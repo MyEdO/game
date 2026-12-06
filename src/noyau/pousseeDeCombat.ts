@@ -4,7 +4,9 @@ import { chebyshev } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { evDAction } from './combatLog';
+import { evDAction, evLines } from './combatLog';
+import { applyOps } from '../engine/ops';
+import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { mountMovement } from './mount';
@@ -29,6 +31,9 @@ export function preparerPoussee(battle: BattleState, scene: Scene, active: Comba
   return { origin, poste, hull, movement, reachable: pushReachable(battle, scene, active, hull) };
 }
 
+/** L'action `poussee` (`actions.json`), cause du Mouvement que la poussée ôte aux servants de l'engin. */
+const POUSSEE = { kind: 'action', id: 'poussee' } as const;
+
 /** LDB 13 l.79, l.106. */
 export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): boolean {
   const { battle, scene } = get();
@@ -40,13 +45,13 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   const deplaces = translaterFormation(battle.combatants, scene, plan.hull, plan.poste.crewIds ?? [], delta);
   if (!deplaces) return false;
   for (const { mobile, depart } of deplaces) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
-  for (const id of plan.poste.crewIds ?? []) {
-    if (id === active.id) continue;
-    const servant = inBattleId(battle, id);
-    if (servant) servant.loseNextMovement = { kind: 'action', id: 'poussee' };
-  }
+  const servants = (plan.poste.crewIds ?? []).flatMap((id) => {
+    const servant = id === active.id ? undefined : inBattleId(battle, id);
+    return servant && !servant.loseNextMovement ? [servant] : [];
+  });
+  const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
   const dist = chebyshev(delta, { x: 0, y: 0 });
-  const log = [...battle.log, evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id)];
+  const log = [...battle.log, evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()];
   set({
     battle: {
       ...get().battle!,

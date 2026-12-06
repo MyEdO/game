@@ -643,7 +643,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nomDe(s.serieSubie!.assaillant) }));
+    expect(s.journal[s.journal.length - 1]?.sorte, 'le journal finit sur le coup joué : l’attaque décomptée n’ajoute aucune entrée').toBe('coup');
     expect(s.pendingDefense).not.toBeNull();
     defendre(banc, 5);
     expect(banc.getState().serieSubie).toBeNull();
@@ -657,8 +657,13 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     defendre(banc, 5);
     const s = banc.getState();
     const nom = nomDe(s.serieSubie!.assaillant);
-    expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(nom, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nom }));
+    const oups = s.journal.findIndex((e) => ligneDOups(nom, 'Vous ne tenez pas votre arme')(texteDe(e)));
+    expect(oups, s.journal.map((e) => texteDe(e)).join(' | ')).toBeGreaterThanOrEqual(0);
+    const assaillant = s.serieSubie!.assaillant;
+    expect(s.journal.slice(oups + 1), 'après la rangée, la pose du tour perdu, puis rien : l’attaque décomptée se tait').toEqual([{
+      sorte: 'fait', nom, source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } },
+      fait: { genre: 'effet', cible: assaillant.id, camp: 'hostile', op: { op: 'loseTurn', what: 'action' }, valeur: 1 },
+    }]);
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });

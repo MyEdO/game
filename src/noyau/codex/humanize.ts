@@ -490,6 +490,9 @@ export function humanizeResolveWindow(w: ResolveWindow | undefined, cat: Catalog
 }
 
 /** Un montant d'op en sous de cuivre : la monnaie s'il est fixe, sa formule sinon. */
+/** Ce qu'un tour perdu ôte : la ressource `what`, sinon l'Action et le Mouvement. */
+const quoiDuTourPerdu = (o: { what?: 'action' | 'movement' }): string => (o.what ? libelleDeValeur(loseTurnWhatSchema, o.what) : t('codex.op.tourPerdu.tout'));
+
 const montantEnSous = (brass: Formula, cat: Catalogue): string =>
   typeof brass === 'number' ? formatMoney(fromBrass(brass)) : t('codex.op.argent.enSous', { valeur: humanizeQuantite(brass, cat).valeur });
 
@@ -696,7 +699,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'disarm': return t('codex.op.desarmement');
     case 'handGate': return t('codex.op.mainRequise');
     case 'senseLoss': return t('codex.op.perd', { quoi: t(`codex.sens.${o.sense}`) });
-    case 'loseTurn': return t('codex.op.perd', { quoi: o.what ? libelleDeValeur(loseTurnWhatSchema, o.what) : t('codex.op.tourPerdu.tout') });
+    case 'loseTurn': return t('codex.op.perd', { quoi: quoiDuTourPerdu(o) });
     case 'testDAgir': return t('codex.op.testDAgir', { car: deElide(CHAR_LABELS[o.characteristic]) });
     case 'diseaseTestMod': return t(o.amount >= 0 ? 'codex.op.modificateurDeTestDeMaladie.gagne' : 'codex.op.modificateurDeTestDeMaladie.subit', { mod: signe(o.amount) })
       + (o.diseases?.length ? t('codex.op.modificateurDeTestDeMaladie.cible', { noms: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(', ') }) : '');
@@ -879,6 +882,7 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
     case 'grantTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
     case 'effetDurable': return t('codex.op.retraitDEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'maladresseIgnoree': return t('codex.op.retraitDeMaladresseIgnoree');
+    case 'loseTurn': return t('codex.op.tourRendu', { quoi: quoiDuTourPerdu(o) });
   }
   return assertNever(o);
 }

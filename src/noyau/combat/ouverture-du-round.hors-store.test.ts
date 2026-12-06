@@ -8,7 +8,7 @@ import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
 import { COND, poserEtatAAuteur } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
-import { faitDEtat, texteDe } from '../../engine/journal.testkit';
+import { faitDEtat, opPoseeDe } from '../../engine/journal.testkit';
 import { isImportantEvent } from '../combatLog';
 import { faitsDuJournal } from '../combatLog.testkit';
 
@@ -61,7 +61,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     banc.getState().fenetreValider('debutDuRound');
     banc.reprendreLesEnAttente();
     const b = banc.getState().battle!;
-    expect(b.log.slice(avant).some((e) => /déclenche Tir rapide/.test(texteDe(e.entree))), 'les hooks de début de Round jouent').toBe(true);
+    expect(b.log.slice(avant).some((e) => opPoseeDe(e.entree)?.op === 'loseTurn'), 'les hooks de début de Round jouent : un Tir rapide pose son tour perdu').toBe(true);
     // Le tir d'interruption a pu ouvrir sa défense : on lit le tour posé, pas l'issue du tir.
     expect(b.order[b.turn]).toBe('protegee');
     expect(b.acted).toBe(false);
