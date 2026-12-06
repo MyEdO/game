@@ -52,7 +52,7 @@ const CAT = catalogueDeTest({
   }],
   'planDeBestiaire.json': [
     ...LIVRE_DU_PERSONNAGE['planDeBestiaire.json'],
-    ...['amibe', 'goule', 'sangsue-geante'].map((id) => ({ id, type: 'planDeBestiaire' as const, label: id, omis: 'Pas de rendu attendu.' })),
+    ...['amibe', 'goule', 'sangsue-geante'].map((id) => ({ id, type: 'planDeBestiaire' as const, label: id, omis: 'Pas de rendu attendu.', localisations: 'humanoide' as const, maison: 'fixture' })),
   ],
   'traits.json': [{ id: 'corruption', type: 'traits', label: 'Corruption', specsSource: 'exposureLevels', source }],
   'props.json': [
