@@ -36,7 +36,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import type { LootGear } from '../noyau/pendings';
 import { tableTotale } from '../lib/tableTotale';
 
-const ENTREES = { graine: 2, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 12, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
 const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];

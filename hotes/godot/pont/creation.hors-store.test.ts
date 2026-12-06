@@ -81,7 +81,13 @@ describe('la création d’un héros par le pont', () => {
 
     // Signe astral.
     expect(titre(s)).toBe('Signe astral · 4/10');
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
+    // L'ascendant et les cinq demeures célestes : chacune une rangée imprimée du Tableau. ADE II 03 l.496, l.514
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'astrologie')));
+    const astres = s.vue.zones['creation.corps'].filter((e): e is Puce => e.type === 'puce' && (e.id === 'ascendant' || e.id.startsWith('demeure/')));
+    const rangees = catalogue['stars.json'].entries.filter((r) => !r.sub).map((r) => r.label);
+    expect(astres.map((p) => p.libelle)).toEqual(['Ascendant', ...catalogue['astrology.json'].map((h) => h.label)]);
+    expect(astres.filter((p) => !rangees.includes(p.valeur ?? '')), 'chaque astre nomme une rangée imprimée').toEqual([]);
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 
     // Compétences de race, de carrière, Talents : chaque choix ouvert tranché par sa première option libre.

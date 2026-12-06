@@ -14,6 +14,8 @@ import { tenuParUnHumain } from '../sieges';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { caracteristiquesTirees, especesQuiOffrent, recrueDeLaCarriere, validateStep, type CreatorDraft } from './brouillon';
 import { brouillonDeLaPartie, rubriquesDeLaPage } from './vueDeLaCreation';
+import { variantesDuSigneAuJet } from '../../engine/creation';
+import { brouillonAuxJets } from './remplir.testkit';
 
 const leve = (d: CreatorDraft | { refus: string }): CreatorDraft => {
   if ('refus' in d) throw new Error(d.refus);
@@ -37,6 +39,21 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     } finally {
       resetDesFixes();
     }
+  });
+
+  it('un signe levé qui tombe sur une rangée à variantes tire d’office son sous-tirage : le brouillon porte une variante, la levée est retirée. ADE II 03 l.63', () => {
+    const banc = ouvrirLeBanc();
+    const cat = banc.getState().catalogue;
+    const d = brouillonAuxJets(brouillonDeLaPartie(1, 0, cat), 'chars', cat);
+    const tirage = garanti(rubriquesDeLaPage(d, 'star', undefined, cat).flatMap((r) => (r.genre === 'geste' && r.geste.geste === 'tirerLeSigne' ? [r.geste] : []))[0], 'signe', 'tirage offert');
+    let variantes: string[] = [];
+    for (let n = 0; n < 200 && !variantes.length; n++) {
+      const leve = banc.getState().leverLeTirage(d, tirage);
+      expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
+      variantes = variantesDuSigneAuJet(garanti(leve.starRollValue, 'levée', 'jet du signe'), cat).map((v) => v.id);
+      if (variantes.length) expect([variantes.includes(leve.star!), leve.starRoll]).toEqual([true, leve.star]);
+    }
+    expect(variantes.length, 'aucun signe tombé sur une rangée à variantes en 200 levées').toBeGreaterThan(0);
   });
 
   it('le porteur de la levée n’est tenu par aucun siège, pendant qu’une création d’un siège reste la sienne', () => {

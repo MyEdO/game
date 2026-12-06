@@ -27,8 +27,9 @@ import {
   validateStep,
   stepIds,
   starXp,
-  rollDraftStar,
-  rollDraftAstrology,
+  avecLeJetDuSigne,
+  avecLeJetDeLAstre,
+  astrologieTiree,
   buildHero,
   draftWealth,
   draftStatus,
@@ -661,28 +662,29 @@ describe('signe astral (ADE II 3) — étape, tirage, PX et effet', () => {
     expect(ids.indexOf('star')).toBe(ids.indexOf('chars') + 1);
   });
 
-  it('rollDraftStar : tirage FIGÉ (seed) ; le signe gardé = le signe tiré', () => {
-    const d = rollDraftStar(draft(), cat);
-    expect(d.starRoll).toBeTruthy();
-    expect(d.star).toBe(d.starRoll);
-    expect(rollDraftStar(draft(), cat).starRoll).toBe(d.starRoll); // déterministe
+  it('avecLeJetDuSigne : le signe du jet donné, gardé ; une rangée à variantes se lit à son sous-jet (ADE II 03 l.36-63)', () => {
+    const d = avecLeJetDuSigne(draft(), 1, undefined, cat);
+    expect([d.starRoll, d.star, d.starRollValue]).toEqual([stars.find((s) => s.min <= 1 && 1 <= s.max)!.id, d.starRoll, 1]);
+    expect(avecLeJetDuSigne(draft(), 100, 10, cat).star).toBe('l-etoile-du-sorcier-sorcier');
   });
 
   it('starXp : +25 si le tirage est gardé, 0 si choix libre (l.36)', () => {
-    const rolled = rollDraftStar(draft(), cat);
+    const rolled = avecLeJetDuSigne(draft(), 1, undefined, cat);
     expect(starXp(rolled)).toBe(25);
     const other = stars.find((s) => s.id !== rolled.starRoll)!.id;
     expect(starXp({ ...rolled, star: other })).toBe(0);
     expect(starXp(draft())).toBe(0); // aucun tirage
   });
 
-  it('rollDraftAstrology : une lecture par Demeure céleste, depuis la DONNÉE (ADE II 3 l.504-512)', () => {
-    const d = rollDraftAstrology(draft(), cat);
-    expect(d.ascendant).toBeTruthy();
-    expect(celestialHouses.length).toBe(5);
-    expect(d.dwellings!.map((w) => w.house)).toEqual(celestialHouses.map((h) => h.id));
-    for (const w of d.dwellings!) expect(w.sign).toBeTruthy();
-    expect(rollDraftAstrology(draft(), cat).dwellings).toEqual(d.dwellings); // figé par le seed
+  it('l’ascendant et chaque Demeure céleste prennent la rangée imprimée de leur jet, sans sous-tirage ni toucher au signe astral (ADE II 03 l.496, l.514)', () => {
+    const rangee = (jet: number) => stars.find((s) => !s.sub && s.min <= jet && jet <= s.max)!.id;
+    const signe = avecLeJetDuSigne(draft(), 1, undefined, cat);
+    const d = celestialHouses.reduce((x, h, i) => avecLeJetDeLAstre(x, { demeure: h.id }, 20 * i + 1, cat), avecLeJetDeLAstre(signe, 'ascendant', 100, cat));
+    expect(astrologieTiree(d)).toBe(true);
+    expect([d.star, d.starRoll, d.ascendant]).toEqual([signe.star, signe.starRoll, rangee(100)]);
+    expect(stars.find((s) => s.id === d.ascendant)!.sub, 'la rangée, jamais une variante').toBeUndefined();
+    expect(d.dwellings).toEqual(celestialHouses.map((h, i) => ({ house: h.id, sign: rangee(20 * i + 1) })));
+    expect(avecLeJetDeLAstre(d, { demeure: celestialHouses[0]!.id }, 1, cat).dwellings!.length, 'une demeure retirée se remplace').toBe(celestialHouses.length);
   });
 
   it('buildHero applique les ±carac du signe aux attributs de départ', () => {

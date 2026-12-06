@@ -57,6 +57,7 @@ const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   cotiers: 'crea.vue.cotiers',
   tirerLaBourse: 'crea.vue.tirerBourse',
   tirerLePhysique: 'crea.vue.tirerPhysique',
+  tirerLAstrologie: 'crea.vue.tirerAstrologie',
 };
 
 /** La part d'un gain en mots, par sa part. */
@@ -179,8 +180,8 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number]): string {
 
 /** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Une
  *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
- *  gardés leur Destin, une langue courante ses points ; une entité, un Talent ou le nom du héros (`nom`) se nomment au
- *  libellé, le nom tiré (`nomTire`) à la valeur. */
+ *  gardés leur Destin, une langue courante ses points, un astre du thème son signe ; une entité, un Talent ou le nom du
+ *  héros (`nom`) se nomment au libellé, le nom tiré (`nomTire`) à la valeur. */
 function puceDeValeur(r: Rubrique<'valeur'>): Puce {
   const v = r.donnee;
   const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {
@@ -191,6 +192,7 @@ function puceDeValeur(r: Rubrique<'valeur'>): Puce {
       case 'langue': return [v.nom, t('crea.vue.langueCourante', { n: v.points }), null];
       case 'carac': return [charAbr(v.cle), v.valeur === null ? null : String(v.valeur), CHAR_LABELS[v.cle]];
       case 'entite': return [v.nom, null, null];
+      case 'astre': return [v.astre, v.signe, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
       case 'nom': return r.id === 'nomTire' ? [t('crea.vue.nom'), v.nom, null] : [v.nom, null, null];
       case 'age': return [t('crea.vue.age'), String(v.ans), null];

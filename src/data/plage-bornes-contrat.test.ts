@@ -391,29 +391,38 @@ describe('Couverture des tables de création', () => {
     ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
   });
   const simple = signe('simple', 1, 3);
-  const varianteA = { ...signe('variante-a', 4, 6), sub: { min: 1, max: 2 } };
-  const varianteB = { ...signe('variante-b', 4, 6), sub: { min: 3, max: 4 } };
+  const rangee = signe('rangee', 4, 6);
+  const variante = (id: string, sub: { min: number; max: number }) => ({ ...repere(id, 4, 6), source, sub });
+  const varianteA = variante('variante-a', { min: 1, max: 2 });
+  const varianteB = variante('variante-b', { min: 3, max: 4 });
   const table = {
     id: 'table-test', type: 'stars', label: 'Table de test', source, die: { n: 1, sides: 6 }, sub: { die: { n: 1, sides: 4 } },
   };
   const erreursDesSignes = (entries: unknown[]) => validateDataset('stars.json', { ...table, entries }, catalogueDuProcessus());
 
   it('un groupe à largeur et rattachement communs couvre le sous-dé, dans tout ordre', () => {
-    expect(erreursDesSignes([varianteB, simple, varianteA])).toBeNull();
-    expect(erreursDesSignes([simple, varianteA, { ...varianteB, max: 5 }])).toMatch(/stars\.json/);
-    expect(erreursDesSignes([simple, varianteA, { ...varianteB, min: 5 }])).toMatch(/stars\.json/);
-    expect(erreursDesSignes([simple, varianteA])).toMatch(/stars\.json/);
-    expect(erreursDesSignes([simple, varianteA, signe('intrus', 4, 6), varianteB])).toMatch(/stars\.json/);
-    expect(erreursDesSignes([simple, signe('doublon', 1, 3), varianteA, varianteB])).toMatch(/stars\.json/);
+    expect(erreursDesSignes([varianteB, simple, varianteA, rangee])).toBeNull();
+    expect(erreursDesSignes([simple, rangee, varianteA, { ...varianteB, max: 5 }])).toMatch(/stars\.json/);
+    expect(erreursDesSignes([simple, rangee, varianteA, { ...varianteB, min: 5 }])).toMatch(/stars\.json/);
+    expect(erreursDesSignes([simple, rangee, varianteA])).toMatch(/stars\.json/);
+    expect(erreursDesSignes([simple, varianteA, varianteB]), 'une bande à variantes sans sa rangée').toMatch(/stars\.json/);
+    expect(erreursDesSignes([simple, rangee, varianteA, signe('intrus', 4, 6), varianteB])).toMatch(/stars\.json/);
+    expect(erreursDesSignes([simple, signe('doublon', 1, 3), rangee, varianteA, varianteB])).toMatch(/stars\.json/);
+  });
+
+  it('la rangée porte ses champs imprimés, ses variantes ne les répètent pas. ADE II 03 l.42-63', () => {
+    expect(erreursDesSignes([simple, rangee, { ...varianteA, desc: 'Un signe.' }, varianteB])).toMatch(/variante « variante-a » porte desc/);
+    const { desc: _desc, ...sansDesc } = rangee;
+    expect(erreursDesSignes([simple, sansDesc, varianteA, varianteB])).toMatch(/rangée « rangee » ne porte pas desc/);
   });
 
   it('les plages principales et secondaires couvrent leur dé sans trou, recouvrement ou fraction', () => {
-    expect(erreursDesSignes([{ ...simple, max: 2 }, varianteA, varianteB])).toMatch(/couvr/i);
-    expect(erreursDesSignes([{ ...simple, max: 4 }, varianteA, varianteB])).toMatch(/couvr/i);
-    expect(erreursDesSignes([simple, varianteA, { ...varianteB, sub: { min: 4, max: 4 } }])).toMatch(/couvr/i);
-    expect(erreursDesSignes([simple, varianteA, { ...varianteB, sub: { min: 2, max: 4 } }])).toMatch(/couvr/i);
+    expect(erreursDesSignes([{ ...simple, max: 2 }, rangee, varianteA, varianteB])).toMatch(/couvr/i);
+    expect(erreursDesSignes([{ ...simple, max: 4 }, rangee, varianteA, varianteB])).toMatch(/couvr/i);
+    expect(erreursDesSignes([simple, rangee, varianteA, { ...varianteB, sub: { min: 4, max: 4 } }])).toMatch(/couvr/i);
+    expect(erreursDesSignes([simple, rangee, varianteA, { ...varianteB, sub: { min: 2, max: 4 } }])).toMatch(/couvr/i);
     expect(erreursDesSignes([
-      simple, { ...varianteA, sub: { min: 1, max: 2.5 } }, { ...varianteB, sub: { min: 3.5, max: 4 } },
+      simple, rangee, { ...varianteA, sub: { min: 1, max: 2.5 } }, { ...varianteB, sub: { min: 3.5, max: 4 } },
     ])).toMatch(/entier/i);
   });
 });

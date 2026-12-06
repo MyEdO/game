@@ -14,7 +14,6 @@ import {
   careerCharKeys,
   withCareer,
   caracteristiquesTirees,
-  rollDraftStar,
   rollDraftTalents,
   rollDraftWealth,
   withEvenCareerSkillAdvances,
@@ -71,7 +70,7 @@ export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouill
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
-function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
+function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 'star', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
   for (const r of rubriquesDeLaPage(d, page, undefined, cat)) if (r.genre === 'geste' && r.geste.geste === nom && r.refus === null) return r.geste;
   return undefined;
 }
@@ -118,8 +117,9 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
   return cur;
 }
 
-function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft {
-  return d.star ? d : rollDraftStar(d, cat);
+/** Le signe : le tirage accepté (ADE II 03 l.36). */
+function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
+  return d.star ? d : { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
 }
 
 function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {

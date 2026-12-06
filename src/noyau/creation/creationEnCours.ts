@@ -20,6 +20,8 @@ import {
   avecLeJetDEspece,
   avecLeSecondLancer,
   avecLaFaceDeCaracteristique,
+  avecLeJetDuSigne,
+  avecLeJetDeLAstre,
   draftSpecies,
   especesOffertes,
   rangeesDuTirageDEspece,
@@ -48,7 +50,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { tableDesRacesAleatoires } from '../../data/schemas/catalogue/creation';
+import { deDuSousTirageDesSignes, tableDesRacesAleatoires } from '../../data/schemas/catalogue/creation';
 import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -60,6 +62,7 @@ import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
+import { rangeeDuSigneAuJet, variantesDuSigneAuJet } from '../../engine/creation';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
@@ -155,8 +158,10 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
 /** Les genres d'étape de la création (table `appliers`) : l'espèce sur le Tableau des Races aléatoires, ou parmi les
  *  espèces qui offrent la carrière déjà choisie (1d(total)) ; la variante d'espèce, aucune ou tirée (1d2), la variante
  *  tirée parmi les offertes (1dN), la mutation de sa variante sur son Tableau ; la carrière sur le Tableau des Classes
- *  et Carrières aléatoires, le second lancer sur la table de sa variante. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ;
- *  LDB 85 l.245 ; LDB 05 l.208-212 ; AA 02 l.109-113 ; #6048 */
+ *  et Carrières aléatoires, le second lancer sur la table de sa variante ; chaque d10 des Caractéristiques ; le signe
+ *  astral sur le Tableau des Signes astrologiques et le sous-tirage de sa rangée à variantes, l'ascendant et chaque
+ *  demeure céleste sur le même Tableau. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ; LDB 05 l.208-212,
+ *  l.337 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
   'tirageDEspeceParCarriere',
@@ -166,6 +171,9 @@ export const GENRES_D_ETAPE = [
   'tirageDeCarriere',
   'secondLancerDeCarriere',
   'jetDeCaracteristique',
+  'tirageDuSigne',
+  'sousTirageDuSigne',
+  'tirageDeLAstrologie',
 ] as const;
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
 
@@ -229,6 +237,55 @@ function etapeDuSecondLancer(d: CreatorDraft, porteur: string, cat: Catalogue, i
   });
 }
 
+/** L'id de la table du sous-tirage de la rangée `rangee` du Tableau des Signes astrologiques `signes`. */
+const tableDuSousTirage = (signes: string, rangee: string): string => `${signes}/${rangee}`;
+
+/** Le Tableau des Signes astrologiques, une ligne par rangée imprimée, et la table du sous-tirage de chaque rangée à
+ *  variantes. ADE II 03 l.42-63 */
+const tablesDesSignes = memoParIdentite((cat: Catalogue) => {
+  const doc = cat['stars.json'];
+  const rangees = doc.entries.filter((s) => !s.sub);
+  const principale: [string, TableStepDef] = [doc.id, {
+    label: dataLabel(doc.label),
+    die: deDeLaTableTiree(doc),
+    rows: rangees.map(({ id, min, max }) => ({ id, min, max })),
+    lines: (de) => [dataLabel(findTableEntry(rangees, de).label)],
+    entryCategory: 'stars',
+  }];
+  const sousTirages = rangees.flatMap((r): [string, TableStepDef][] => {
+    const variantes = variantesDuSigneAuJet(r.min, cat);
+    const signe = (de: number) => garanti(entreeDe('stars', findTableEntry(variantes, de).id, cat), r.id, 'signe astral');
+    return variantes.length
+      ? [[tableDuSousTirage(doc.id, r.id), { label: dataLabel(r.label), die: deDuSousTirageDesSignes(cat), rows: variantes, lines: (de) => [dataLabel(signe(de).label)], entryCategory: 'stars' }]]
+      : [];
+  });
+  return new Map([principale, ...sousTirages]);
+});
+
+/** L'étape du jet du signe astral du porteur `porteur` sur le Tableau des Signes astrologiques, ou, au jet `jet` d'une
+ *  rangée à variantes, sur la table de son sous-tirage. ADE II 03 l.36, l.63 */
+function etapeDuSigne(porteur: string, cat: Catalogue, jet?: number): BuiltCascadeStep | undefined {
+  const signes = cat['stars.json'].id;
+  const commun = { actorId: porteur, label: t('crea.etape.signe'), stake: stakeRef('flux', 'signe-astrologique', undefined, cat) };
+  return jet === undefined
+    ? tableStep({ ...commun, id: `tirageDuSigne-${porteur}`, kind: 'tirageDuSigne', table: { tableId: signes } })
+    : tableStep({
+      ...commun, id: `sousTirageDuSigne-${porteur}`, kind: 'sousTirageDuSigne', meta: { jetDuSigne: jet },
+      table: { tableId: tableDuSousTirage(signes, rangeeDuSigneAuJet(jet, cat)) },
+    });
+}
+
+/** L'étape du jet de l'ascendant, ou de la demeure céleste `demeure`, du porteur `porteur` sur le Tableau des Signes
+ *  astrologiques. ADE II 03 l.496, l.514 */
+function etapeDeLAstrologie(porteur: string, cat: Catalogue, demeure?: { id: string; label: string }): BuiltCascadeStep | undefined {
+  return tableStep({
+    id: `tirageDeLAstrologie-${porteur}-${demeure?.id ?? 'ascendant'}`, kind: 'tirageDeLAstrologie', actorId: porteur,
+    ...(demeure && { meta: { demeure: demeure.id } }),
+    label: demeure ? dataLabel(demeure.label) : t('crea.etape.ascendant'),
+    table: { tableId: cat['stars.json'].id }, stake: stakeRef('flux', 'astrologie', undefined, cat),
+  });
+}
+
 /** L'étape du tirage de l'espèce de `d` (`rangeesDuTirageDEspece`) : le Tableau des Races aléatoires de ses espèces
  *  offertes ; la recrue d'une carrière (`especeParLaCarriere`), un dé 1d(total) parmi les espèces qui l'offrent ; aucune
  *  si aucune ne l'offre. LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
@@ -254,10 +311,10 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
 
 /** L'étape qu'un geste du brouillon ouvre au porteur, sur le brouillon qu'il laisse et avec ses arguments, et la page
  *  qui titre sa séquence : le tirage de l'espèce, celui de la variante, la mutation d'une variante choisie, le jet de
- *  carrière et son second lancer. */
+ *  carrière et son second lancer, les d10 des Caractéristiques, le signe astral, l'ascendant et les demeures célestes. */
 function etapeDuGeste(
   d: CreatorDraft, porteur: string, cat: Catalogue, g: GesteDuBrouillon,
-): { page: 'species' | 'variante' | 'career' | 'chars'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
+): { page: 'species' | 'variante' | 'career' | 'chars' | 'star'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
   switch (g.geste) {
     case 'tirerLEspece': return { page: 'species', etapes: [etapeDeLEspece(d, porteur, cat)] };
     case 'tirerUneVariante': return { page: 'variante', etapes: [deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune'))] };
@@ -266,6 +323,11 @@ function etapeDuGeste(
     case 'tirerLaVariante': return { page: 'career', etapes: [etapeDuSecondLancer(d, porteur, cat, g.args[0])] };
     case 'tirerLesCaracteristiques':
     case 'relancerLesCaracteristiques': return { page: 'chars', etapes: etapesDesCaracteristiques(d, porteur) };
+    case 'tirerLeSigne': return { page: 'star', etapes: [etapeDuSigne(porteur, cat)] };
+    case 'tirerLAstrologie': return {
+      page: 'star',
+      etapes: [etapeDeLAstrologie(porteur, cat), ...collectionDuCatalogue('celestialHouses', cat).map((h) => etapeDeLAstrologie(porteur, cat, h))],
+    };
     default: return undefined;
   }
 }
@@ -418,6 +480,31 @@ export const TABLES = {
       const ou = ouMene(get, step.actorId);
       ecrire(get, set, ou, avecLaFaceDeCaracteristique(menee(get, ou).brouillon, garanti(step.de?.result, step.id, 'dé tombé').roll));
     },
+    /** Le signe de la rangée que le d100 tombé atteint (`avecLeJetDuSigne`) ; une rangée à variantes appelle son
+     *  sous-tirage. ADE II 03 l.36-63 */
+    tirageDuSigne: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const c = menee(get, ou);
+      const cat = get().catalogue;
+      const { roll } = garanti(step.table?.result, step.id, 'ligne tirée');
+      if (variantesDuSigneAuJet(roll, cat).length) return { insert: [garanti(etapeDuSigne(c.porteur, cat, roll), step.id, 'sous-tirage du signe')] };
+      ecrire(get, set, ou, avecLeJetDuSigne(c.brouillon, roll, undefined, cat));
+    },
+    /** La variante de la rangée du jet de l'étape que le dé tombé atteint (`avecLeJetDuSigne`). ADE II 03 l.63 */
+    sousTirageDuSigne: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const jet = garanti(step.meta?.jetDuSigne, step.id, 'jet du signe');
+      const { roll } = garanti(step.table?.result, step.id, 'ligne tirée');
+      ecrire(get, set, ou, avecLeJetDuSigne(menee(get, ou).brouillon, jet, roll, get().catalogue));
+    },
+    /** La rangée imprimée que le d100 tombé atteint, posée à l'ascendant ou à la demeure céleste de l'étape
+     *  (`avecLeJetDeLAstre`). ADE II 03 l.496, l.514 */
+    tirageDeLAstrologie: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { roll } = garanti(step.table?.result, step.id, 'ligne tirée');
+      const demeure = step.meta?.demeure;
+      ecrire(get, set, ou, avecLeJetDeLAstre(menee(get, ou).brouillon, demeure ? { demeure } : 'ascendant', roll, get().catalogue));
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tablesDesRaces, tablesDesCarrieres],
+  famillesTirables: [tablesDesRaces, tablesDesCarrieres, tablesDesSignes],
 } satisfies FragmentDeTables;

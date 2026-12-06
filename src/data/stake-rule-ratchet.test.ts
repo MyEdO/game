@@ -34,6 +34,7 @@ import {
   domains,
   species,
   careers,
+  stars,
 } from './index';
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
@@ -190,6 +191,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       symptoms, seaShanties, crewTestTypes, maladies, psychologies, maneuvers, spells, skills,
       especes: species,
       careers,
+      stars,
       // Familles à TABLE (vague 4b) : la ligne tirée est l'entrée jouée — les pools sont lus sur les
       // MÊMES fichiers que le Codex édite, jamais sur une copie du résolveur.
       mutations, mutationTables,

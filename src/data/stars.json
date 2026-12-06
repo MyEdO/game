@@ -631,8 +631,8 @@
       }
     },
     {
-      "id": "l-etoile-du-sorcier-sixieme-sens",
-      "label": "L'Étoile du Sorcier (Sixième sens)",
+      "id": "l-etoile-du-sorcier",
+      "label": "L'Étoile du Sorcier",
       "min": 96,
       "max": 100,
       "signe": "Signe de la Magie",
@@ -641,6 +641,17 @@
       "dates": "32 ulriczeit - 11 vorhexen",
       "dieux": "Soll",
       "apparence": "une étoile très lumineuse",
+      "desc": "Magique et mystérieuse, l'Étoile du Sorcier est considérée comme un signe inquiétant par la plupart des astrologues. Ceux qui naissent sous sa lumière font preuve d'un grand courage. Ils sont également d'une versatilité à la limite de l'inconstance ou de la malhonnêteté, ce qui peut causer des problèmes à ceux qui les entourent. Quel que soit le pétrin dans lequel ils se mettent, les natifs de ce signe s'en sortent généralement plutôt bien. Leur charme peut parfois sembler presque mystique, comme s'ils avaient été bénis par les Vents de Magie eux-mêmes.",
+      "source": {
+        "book": "archives-de-l-empire-2",
+        "page": 47
+      }
+    },
+    {
+      "id": "l-etoile-du-sorcier-sixieme-sens",
+      "label": "L'Étoile du Sorcier (Sixième sens)",
+      "min": 96,
+      "max": 100,
       "ops": [
         {
           "op": "grantTalent",
@@ -653,7 +664,6 @@
         "min": 1,
         "max": 3
       },
-      "desc": "Magique et mystérieuse, l'Étoile du Sorcier est considérée comme un signe inquiétant par la plupart des astrologues. Ceux qui naissent sous sa lumière font preuve d'un grand courage. Ils sont également d'une versatilité à la limite de l'inconstance ou de la malhonnêteté, ce qui peut causer des problèmes à ceux qui les entourent. Quel que soit le pétrin dans lequel ils se mettent, les natifs de ce signe s'en sortent généralement plutôt bien. Leur charme peut parfois sembler presque mystique, comme s'ils avaient été bénis par les Vents de Magie eux-mêmes.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47
@@ -664,12 +674,6 @@
       "label": "L'Étoile du Sorcier (Seconde vue)",
       "min": 96,
       "max": 100,
-      "signe": "Signe de la Magie",
-      "classique": "Solkios",
-      "ascendant": "hiver",
-      "dates": "32 ulriczeit - 11 vorhexen",
-      "dieux": "Soll",
-      "apparence": "une étoile très lumineuse",
       "ops": [
         {
           "op": "charMod",
@@ -687,7 +691,6 @@
         "min": 4,
         "max": 6
       },
-      "desc": "Magique et mystérieuse, l'Étoile du Sorcier est considérée comme un signe inquiétant par la plupart des astrologues. Ceux qui naissent sous sa lumière font preuve d'un grand courage. Ils sont également d'une versatilité à la limite de l'inconstance ou de la malhonnêteté, ce qui peut causer des problèmes à ceux qui les entourent. Quel que soit le pétrin dans lequel ils se mettent, les natifs de ce signe s'en sortent généralement plutôt bien. Leur charme peut parfois sembler presque mystique, comme s'ils avaient été bénis par les Vents de Magie eux-mêmes.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47
@@ -698,12 +701,6 @@
       "label": "L'Étoile du Sorcier (Magie mineure)",
       "min": 96,
       "max": 100,
-      "signe": "Signe de la Magie",
-      "classique": "Solkios",
-      "ascendant": "hiver",
-      "dates": "32 ulriczeit - 11 vorhexen",
-      "dieux": "Soll",
-      "apparence": "une étoile très lumineuse",
       "ops": [
         {
           "op": "charMod",
@@ -721,7 +718,6 @@
         "min": 7,
         "max": 9
       },
-      "desc": "Magique et mystérieuse, l'Étoile du Sorcier est considérée comme un signe inquiétant par la plupart des astrologues. Ceux qui naissent sous sa lumière font preuve d'un grand courage. Ils sont également d'une versatilité à la limite de l'inconstance ou de la malhonnêteté, ce qui peut causer des problèmes à ceux qui les entourent. Quel que soit le pétrin dans lequel ils se mettent, les natifs de ce signe s'en sortent généralement plutôt bien. Leur charme peut parfois sembler presque mystique, comme s'ils avaient été bénis par les Vents de Magie eux-mêmes.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47
@@ -732,12 +728,6 @@
       "label": "L'Étoile du Sorcier (Sorcier !)",
       "min": 96,
       "max": 100,
-      "signe": "Signe de la Magie",
-      "classique": "Solkios",
-      "ascendant": "hiver",
-      "dates": "32 ulriczeit - 11 vorhexen",
-      "dieux": "Soll",
-      "apparence": "une étoile très lumineuse",
       "ops": [
         {
           "op": "charMod",
@@ -755,7 +745,6 @@
         "min": 10,
         "max": 10
       },
-      "desc": "Magique et mystérieuse, l'Étoile du Sorcier est considérée comme un signe inquiétant par la plupart des astrologues. Ceux qui naissent sous sa lumière font preuve d'un grand courage. Ils sont également d'une versatilité à la limite de l'inconstance ou de la malhonnêteté, ce qui peut causer des problèmes à ceux qui les entourent. Quel que soit le pétrin dans lequel ils se mettent, les natifs de ce signe s'en sortent généralement plutôt bien. Leur charme peut parfois sembler presque mystique, comme s'ils avaient été bénis par les Vents de Magie eux-mêmes.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47

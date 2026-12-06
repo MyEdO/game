@@ -1,10 +1,11 @@
 /**
  * Brouillon de création de personnage (état + dérivations PURES de l'assistant) — LDB 04/05.
  *
- * L'espèce, la carrière et les Caractéristiques se tirent par la porte des jets (`creationEnCours.ts`) : le jet tombé
- * est STOCKÉ au brouillon (`speciesRoll`, `avecLeJetDEspece` ; `careerRolls`, `avecLeJetDeCarriere`,
- * `avecLeSecondLancer` ; `charFaces`, `avecLaFaceDeCaracteristique`), jamais re-tiré. LDB 04 l.91 ; LDB 05 l.208-212,
- * l.337-341 ; AA 02 l.109-113 ; #6048
+ * L'espèce, la carrière, les Caractéristiques, le signe astral, l'ascendant et les demeures célestes se tirent par la
+ * porte des jets (`creationEnCours.ts`) : le jet tombé est STOCKÉ au brouillon (`speciesRoll`, `avecLeJetDEspece` ;
+ * `careerRolls`, `avecLeJetDeCarriere`, `avecLeSecondLancer` ; `charFaces`, `avecLaFaceDeCaracteristique` ;
+ * `starRollValue`, `avecLeJetDuSigne` ; `ascendant` et `dwellings`, `avecLeJetDeLAstre`), jamais re-tiré. LDB 04 l.91 ;
+ * LDB 05 l.208-212, l.337-341 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048
  *
  * Le reste de l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
  * de l'assistant : re-calculer une dérivation redonne le MÊME résultat (anti-savescum), et les
@@ -15,7 +16,7 @@
  * AGENTIVITÉ (#393, amendement « ossature enforcée » 2026-07-15) : figé par le seed ≠ pré-affiché.
  * AUCUN résultat aléatoire n'existe à l'écran avant le GESTE du joueur — chaque famille de tirage
  * porte son drapeau de geste (`speciesRoll` absent, `careerRolls` vide, `charFaces` incomplet,
- * `talentsRolled`, `wealthRoll`) ; le geste découvre un résultat déjà déterminé (zéro savescum), ou
+ * `starRollValue` absent, `ascendant` absent, `talentsRolled`, `wealthRoll`) ; le geste découvre un résultat déjà déterminé (zéro savescum), ou
  * le siège le pose sous « Dés fixés », et la validation d'étape EXIGE le geste.
  */
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
@@ -35,7 +36,8 @@ import {
   rollInitialWealth,
   type TirageDeRichesse,
   tirerLesDetails,
-  rollStar,
+  rangeeDuSigneAuJet,
+  signeAuJet,
   XP_STAR_ROLLED,
   pettySpellQuotaFor,
 } from '../../engine/creation';
@@ -175,14 +177,12 @@ export interface CreatorDraft
   // 3bis) Signe astral (ADE II 3 — étape optionnelle, gated par la règle creation-signes-astraux)
   /** Signe astral choisi — `id` STABLE (≠ libellé) ; son `effect` est appliqué aux attributs de départ. */
   star?: string;
-  /** Signe TIRÉ (1d100 figé, `id`) : si `star` lui reste égal → +25 PX (RAW l.36) ; un choix libre l'écarte. */
+  /** Le signe TIRÉ (`id`, `avecLeJetDuSigne`). ADE II 03 l.36 */
   starRoll?: string;
-  /** Valeur d100 BRUTE du tirage de signe (même patron que `speciesRoll.roll`/`careerRolls[].roll`) —
-   *  seule donnée qui permet à `CreatorDice` d'animer les VRAIES faces (#396 v5) ; `starRoll` ne
-   *  conserve que l'id résolu, insuffisant pour `d100Faces`. */
+  /** Le d100 tombé du signe tiré. ADE II 03 l.36 */
   starRollValue?: number;
-  /** Ascendant (ADE II 3 l.492-498) + 5 demeures célestes (ADE II 3 l.500-514) — flavor pur, aucun
-   *  effet mécanique (l.492 : « pas directement liés aux mécaniques de jeu »). */
+  /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`).
+   *  ADE II 03 l.492-514 */
   ascendant?: string;
   dwellings?: { house: string; sign: string }[];
   /** Apparence du héros d'un seul tenant ; l'espèce de rendu se dérive de `speciesId` (`createHero`). */
@@ -619,7 +619,7 @@ export function withAssignment(d: CreatorDraft, k: CharKey, idx: number): Creato
   return { ...d, assignment: { ...d.assignment, [k]: idx, [holder]: d.assignment[k] } };
 }
 
-/** PX du signe astral : +25 si le signe choisi reste celui qui a été TIRÉ (ADE II 3 l.36), sinon 0. */
+/** PX du signe astral. ADE II 03 l.36 */
 export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? XP_STAR_ROLLED : 0);
 
 export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => speciesXp(d) + careerXp(d, cat) + charsXp(d, cat) + starXp(d);
@@ -631,22 +631,26 @@ function ventilation(d: CreatorDraft): Record<'augmentations' | 'base', Partial<
 }
 
 // ── 3bis) Signe astral (ADE II 3) ──
-/** Tirage 1d100 FIGÉ du signe (anti-savescum, comme l'espèce) : on le garde (+25 PX) ou on choisit
- *  librement ensuite (+0 PX, RAW l.36). Pas de relance — RAW n'en offre aucune. */
-export function rollDraftStar(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { roll: r, id } = rollStar(fluxDeCreation(d.seed, 'signe'), cat); // `id` STABLE du signe (≠ libellé)
-  return { ...d, starRoll: id, starRollValue: r, star: id };
+/** Un astre du thème hors du signe astral : l'ascendant, ou une demeure céleste par son `id`. ADE II 03 l.496, l.514 */
+export type Astre = 'ascendant' | { demeure: string };
+
+/** Le signe astral de `d` posé au jet `jet` du Tableau des Signes astrologiques et au sous-jet `sousJet` d'une rangée à
+ *  variantes (`signeAuJet`). ADE II 03 l.36-63 */
+export function avecLeJetDuSigne(d: CreatorDraft, jet: number, sousJet: number | undefined, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const id = signeAuJet(jet, sousJet, cat);
+  return { ...withStar(d, id), starRoll: id, starRollValue: jet };
 }
 
-/** Ascendant (ADE II 3 l.496) + un signe par demeure céleste (l.514, la donnée `celestialHouses`
- *  ADE II 3 l.504-512) — flavor pur, tirages figés par le seed. `dwellings[].house` = ID de la demeure
- *  (ids internes, libellés à l'affichage) ; `sign` reste un libellé lisible (flavor stocké sur la
- *  fiche, aucune mécanique n'y référence un signe). */
-export function rollDraftAstrology(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const rng = fluxDeCreation(d.seed, 'astrologie');
-  const signLabel = (): string => { const id = rollStar(rng, cat).id; return garanti(entreeDe('stars', id, cat), id, 'signe astral').label; };
-  return { ...d, ascendant: signLabel(), dwellings: collectionDuCatalogue('celestialHouses', cat).map((h) => ({ house: h.id, sign: signLabel() })) };
+/** L'ascendant ou la demeure céleste `astre` de `d` posé à la rangée imprimée du jet `jet` (`rangeeDuSigneAuJet`).
+ *  ADE II 03 l.496, l.514 */
+export function avecLeJetDeLAstre(d: CreatorDraft, astre: Astre, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const id = rangeeDuSigneAuJet(jet, cat);
+  if (astre === 'ascendant') return { ...d, ascendant: id };
+  return { ...d, dwellings: [...(d.dwellings ?? []).filter((x) => x.house !== astre.demeure), { house: astre.demeure, sign: id }] };
 }
+
+/** L'ascendant et les demeures célestes de `d` sont tirés. ADE II 03 l.496, l.514 */
+export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== undefined;
 
 /** Signe astral `star` (`id`), ou aucun (ADE II 3 l.36) ; changer de signe efface les spécialisations de l'ancien
  *  (famille `signe` de `specChoices`). */

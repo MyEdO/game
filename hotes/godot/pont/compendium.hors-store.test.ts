@@ -371,10 +371,10 @@ describe('compendium', () => {
 
   describe('édition des plages de création', () => {
     const couleur = { id: 'couleur-test', label: 'Une couleur', min: 2, max: 20 };
-    const signe = {
-      id: 'signe-test', label: 'Un signe', min: 1, max: 100, desc: 'Un signe', signe: 'Signe',
-      classique: 'Classique', ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
-      source: { book: 'archives-de-l-empire-2', page: 39 }, sub: { min: 1, max: 5 },
+    const signe = { id: 'signe-test', label: 'Un signe', min: 1, max: 100, source: { book: 'archives-de-l-empire-2', page: 39 }, sub: { min: 1, max: 5 } };
+    const rangeeDuSigne = {
+      id: 'rangee-test', label: 'Une rangée', min: 1, max: 100, desc: 'Une rangée', signe: 'Signe', classique: 'Classique',
+      ascendant: 'Ascendant', dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence', source: signe.source,
     };
     const formulaire = (zones: ZonesDuCompendium, chemin: string): Formulaire => {
       const trouve = zones['compendium.atelier'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === `valeur/${chemin}`);
@@ -396,7 +396,7 @@ describe('compendium', () => {
         categorie: 'stars', id: signe.id, chemin: 'sub', max: 5,
         poser: () => {
           setEnTete('stars', [{ ancetre: '', champ: 'sub', valeur: { die: { n: 1, sides: 10 } } }]);
-          setDataset('stars', [signe, { ...signe, id: 'autre-signe', sub: { min: 6, max: 10 } }]);
+          setDataset('stars', [rangeeDuSigne, signe, { ...signe, id: 'autre-signe', sub: { min: 6, max: 10 } }]);
         },
       },
       {

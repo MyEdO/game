@@ -12,10 +12,8 @@ import { tableDeCarrieres, type varianteDe } from '../data/schemas/catalogue/car
 import {
   deDAge,
   deDeTaille,
-  deDuSousTirageDesSignes,
   deDuTableauDeCouleur,
   documentDeRace,
-  starDie,
   tableDesRacesAleatoires,
   type TableauDeCouleur,
 } from '../data/schemas/catalogue/creation';
@@ -159,19 +157,36 @@ function rollDetail(tableau: TableauDeCouleur, race: string, rng: RNG, cat: Cata
   return { id: rangee.id, colonne: race };
 }
 
-/** ADE II 03 l.36-63. */
-export function rollStar(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
-  const starsTable = collectionDuCatalogue('stars', cat);
-  const r = rollDice(starDie(cat), rng);
-  const hit = garanti(starsTable[findTableEntryIndex(starsTable, r)], r, 'tableau des signes astrologiques');
-  if (!hit.sub) return { roll: r, id: hit.id };
-
-  const variantes = starsTable.flatMap(({ id, min, max, sub }) =>
-    min === hit.min && max === hit.max && sub ? [{ ...sub, id }] : []);
-  const sousJet = rollDice(deDuSousTirageDesSignes(cat), rng);
-  const variante = garanti(variantes[findTableEntryIndex(variantes, sousJet)], sousJet, 'sous-tirage des signes astrologiques');
-  return { roll: r, id: variante.id };
+/** La rangée imprimée du Tableau des Signes astrologiques que le jet `jet` atteint (`id`). ADE II 03 l.42-63 */
+export function rangeeDuSigneAuJet(jet: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
+  return garanti(rangees[findTableEntryIndex(rangees, jet)], jet, 'tableau des signes astrologiques').id;
 }
+
+/** La rangée imprimée du signe astral `signe` : elle-même, ou la rangée de sa variante, qui porte son nom, ses dates, ses
+ *  dieux et sa description. ADE II 03 l.42-63 */
+export const rangeeDuSigne = (signe: { min: number }, cat: Catalogue = catalogueDuProcessus()) =>
+  garanti(entreeDe('stars', rangeeDuSigneAuJet(signe.min, cat), cat), signe.min, 'tableau des signes astrologiques');
+
+/** Les variantes de la rangée que le jet `jet` atteint, chacune à sa plage du sous-tirage ; aucune quand la rangée est
+ *  un signe. ADE II 03 l.63 */
+export function variantesDuSigneAuJet(jet: number, cat: Catalogue = catalogueDuProcessus()): { id: string; min: number; max: number }[] {
+  return collectionDuCatalogue('stars', cat).flatMap(({ id, min, max, sub }) => (sub && jet >= min && jet <= max ? [{ ...sub, id }] : []));
+}
+
+/** Le signe astral (`id`) au jet `jet` du Tableau des Signes astrologiques, et au sous-jet `sousJet` quand sa rangée a
+ *  des variantes. ADE II 03 l.36-63 */
+export function signeAuJet(jet: number, sousJet: number | undefined, cat: Catalogue = catalogueDuProcessus()): string {
+  const variantes = variantesDuSigneAuJet(jet, cat);
+  if (!variantes.length) return rangeeDuSigneAuJet(jet, cat);
+  const s = garanti(sousJet, jet, 'sous-jet des signes astrologiques');
+  return garanti(variantes[findTableEntryIndex(variantes, s)], s, 'sous-tirage des signes astrologiques').id;
+}
+
+/** Les signes astraux que la création offre au choix : chaque rangée simple et chaque variante, jamais la rangée de
+ *  variantes seule. ADE II 03 l.36, l.63 */
+export const signesAuChoix = (cat: Catalogue = catalogueDuProcessus()) =>
+  collectionDuCatalogue('stars', cat).filter((s) => s.sub || !variantesDuSigneAuJet(s.min, cat).length);
 
 /** Applique les `ops` ADE II d'un signe astral AUX ATTRIBUTS DE DÉPART (ch.03 l.38) : `charMod` ajuste
  *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`

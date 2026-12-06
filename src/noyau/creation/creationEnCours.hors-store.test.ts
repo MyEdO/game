@@ -22,12 +22,14 @@ import {
 import { creationDuSiege } from './creationEnCours';
 import { fermerLeSiege } from '../sieges';
 import { brouillonComplet } from './engagement.testkit';
+import { brouillonAuxJets } from './remplir.testkit';
 import { t } from '../../i18n';
 import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { findTableEntry } from '../../engine/tables';
-import { randomSpeciesTable } from '../../engine/creation';
+import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
 import { charRollPairs, especesOffertes } from './brouillon';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** La table de deux sièges : l'hôte (0), qui ouvre, et l'invité (1). */
 const aDeux = (banc: Banc) => banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
@@ -180,6 +182,45 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       expect([brouillon().charRerolls, brouillon().charFaces]).toEqual([1, []]);
       poser([...faces].reverse());
       expect(brouillon().charFaces).toEqual([...faces].reverse());
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  it('sous « Dés fixés », le siège qui crée pose le d100 du signe et le d10 de son sous-tirage, puis l’ascendant et chaque demeure céleste (ADE II 03 l.36, l.63, l.496, l.514)', () => {
+    setDesFixes(true);
+    try {
+      const banc = ouvrirLeBanc();
+      banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+      const jouer = (nom: GesteDuBrouillon['geste']) => {
+        const g = gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((x) => x.refus === null && x.geste.geste === nom)!;
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g.cle])).toBe('appliquee');
+      };
+      const poser = (jets: readonly number[]) => {
+        for (const jet of jets) {
+          const cascade = banc.getState().pendingCascade!;
+          const etape = cascade.participants[cascade.cursor];
+          expect(etape.actorId, 'le porteur du brouillon').toBe(banc.getState().creation!.porteur);
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', jet, etape.id])).toBe('appliquee');
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+        }
+        expect(banc.getState().pendingCascade).toBeNull();
+      };
+      const cat = banc.getState().catalogue;
+      const brouillon = () => banc.getState().creation!.brouillon;
+      const creation = banc.getState().creation!;
+      banc.setState({ creation: { ...creation, brouillon: brouillonAuxJets(creation.brouillon, 'chars', cat) } });
+      jouer('tirerLeSigne');
+      poser([100, 10]);
+      expect([brouillon().star, brouillon().starRoll, brouillon().starRollValue]).toEqual([signeAuJet(100, 10, cat), signeAuJet(100, 10, cat), 100]);
+      jouer('tirerLAstrologie');
+      const demeures = collectionDuCatalogue('celestialHouses', cat);
+      const jets = demeures.map((_h, i) => 20 * i + 1);
+      poser([100, ...jets]);
+      expect(brouillon().ascendant, 'la rangée imprimée, sans sous-tirage').toBe(rangeeDuSigneAuJet(100, cat));
+      expect(brouillon().dwellings).toEqual(demeures.map((h, i) => ({ house: h.id, sign: rangeeDuSigneAuJet(jets[i]!, cat) })));
+      expect(brouillon().star, 'le signe astral reste le sien').toBe(signeAuJet(100, 10, cat));
     } finally {
       resetDesFixes();
     }

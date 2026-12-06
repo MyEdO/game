@@ -16,7 +16,9 @@ import {
   rollEyes,
   rollHair,
   tirerLesDetails,
-  rollStar,
+  rangeeDuSigneAuJet,
+  signeAuJet,
+  signesAuChoix,
   applyStarOps,
   XP_SPECIES_ACCEPTED,
   XP_CAREER_FIRST,
@@ -46,11 +48,15 @@ describe('bonus de PX des choix aléatoires (LDB 04 l.91 / 05 l.208-341)', () =>
   });
 });
 
-describe('rollStar — signe astral (ADE II, table d100)', () => {
+describe('signeAuJet — signe astral au jet donné (ADE II, table d100)', () => {
   const signe = (id: string, min: number, max: number) => ({
     id, label: id, min, max, source: { book: 'archives-de-l-empire-2', page: 39 },
     desc: 'Un signe.', signe: 'Signe', classique: 'Classique', ascendant: 'Ascendant',
     dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
+  });
+
+  const variante = (id: string, min: number, max: number, sub: { min: number; max: number }) => ({
+    id, label: id, min, max, sub, source: { book: 'archives-de-l-empire-2', page: 39 },
   });
 
   // Les deux premiers sous-tirages n’ont ni le même rattachement ni la même partition.
@@ -60,36 +66,44 @@ describe('rollStar — signe astral (ADE II, table d100)', () => {
       die: { n: 1, sides },
       sub: { die: { n: 1, sides: 4 } },
       entries: [
-        { ...signe('variante-b2', 6, 8), sub: { min: 3, max: 4 } },
-        { ...signe('variante-a2', 3, 5), sub: { min: 2, max: 4 } },
+        variante('variante-b2', 6, 8, { min: 3, max: 4 }),
+        signe('rangee-b', 6, 8),
+        variante('variante-a2', 3, 5, { min: 2, max: 4 }),
         signe('simple', 1, 2),
-        { ...signe('variante-a1', 3, 5), sub: { min: 1, max: 1 } },
-        { ...signe('variante-b1', 6, 8), sub: { min: 1, max: 2 } },
+        variante('variante-a1', 3, 5, { min: 1, max: 1 }),
+        signe('rangee-a', 3, 5),
+        variante('variante-b1', 6, 8, { min: 1, max: 2 }),
       ],
     },
   });
 
   it('chaque résultat est rattaché à sa propre plage principale, dans tout ordre', () => {
     const cat = groupes(8);
-    expect(rollStar(desEnSuite([1]), cat)).toEqual({ roll: 1, id: 'simple' });
-    expect(rollStar(desEnSuite([2]), cat)).toEqual({ roll: 2, id: 'simple' });
+    expect([signeAuJet(1, undefined, cat), signeAuJet(2, undefined, cat)]).toEqual(['simple', 'simple']);
     for (let principal = 3; principal <= 8; principal++) {
       for (let secondaire = 1; secondaire <= 4; secondaire++) {
         const id = principal <= 5
           ? (secondaire === 1 ? 'variante-a1' : 'variante-a2')
           : (secondaire <= 2 ? 'variante-b1' : 'variante-b2');
-        expect(rollStar(desEnSuite([principal, secondaire]), cat)).toEqual({ roll: principal, id });
+        expect(signeAuJet(principal, secondaire, cat)).toBe(id);
       }
     }
   });
 
-  it('un jet sans rangée nomme la table et le total, y compris pour le sous-tirage', () => {
-    expect(() => rollStar(deMax, groupes(9))).toThrow(/signes astrologiques.*9/i);
-    expect(() => rollStar(desEnSuite([8, 5]), groupes(8))).toThrow(/sous-tirage des signes astrologiques.*5/i);
+  it('la rangée imprimée d’un jet est la rangée sans sous-tirage de sa plage ; les signes au choix sont les rangées simples et les variantes', () => {
+    const cat = groupes(8);
+    expect([1, 2, 3, 5, 6, 8].map((jet) => rangeeDuSigneAuJet(jet, cat))).toEqual(['simple', 'simple', 'rangee-a', 'rangee-a', 'rangee-b', 'rangee-b']);
+    expect(signesAuChoix(cat).map((s) => s.id).sort()).toEqual(['simple', 'variante-a1', 'variante-a2', 'variante-b1', 'variante-b2']);
+  });
+
+  it('un jet sans rangée nomme la table et le total, y compris pour le sous-tirage ; une rangée à variantes exige son sous-jet', () => {
+    expect(() => signeAuJet(9, undefined, groupes(9))).toThrow(/signes astrologiques.*9/i);
+    expect(() => signeAuJet(8, 5, groupes(8))).toThrow(/sous-tirage des signes astrologiques.*5/i);
+    expect(() => signeAuJet(8, undefined, groupes(8))).toThrow(/sous-jet des signes astrologiques/i);
   });
 
   it('les quatre variantes de l’Étoile du Sorcier sont atteintes aux bornes imprimées (ADE II 03 l.63)', () => {
-    expect([1, 4, 7, 10].map((face) => rollStar(desEnSuite([100, face]), cat).id)).toEqual([
+    expect([1, 4, 7, 10].map((face) => signeAuJet(100, face, cat))).toEqual([
       'l-etoile-du-sorcier-sixieme-sens', 'l-etoile-du-sorcier-seconde-vue',
       'l-etoile-du-sorcier-magie-mineure', 'l-etoile-du-sorcier-sorcier',
     ]);

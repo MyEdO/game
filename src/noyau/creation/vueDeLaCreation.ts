@@ -11,9 +11,9 @@ import {
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName, rollDraftStar,
+  rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
-  speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet,
+  speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
@@ -36,7 +36,7 @@ import { documentDeRace, libelleDeCouleur, starDie, tableDeTalents, type Tableau
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
 import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
-import { randomSpeciesTable, XP_STAR_ROLLED } from '../../engine/creation';
+import { randomSpeciesTable, rangeeDuSigne, signesAuChoix, XP_STAR_ROLLED } from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar } from '../../engine/characteristics';
 import type { Money } from '../../engine/money';
@@ -88,7 +88,8 @@ const GESTES_DU_BROUILLON = {
   relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rerollDraftChars(d),
   assigner: (d: CreatorDraft, _cat: Catalogue, k: CharKey, jet: number) => withAssignment(d, k, jet),
   compteur: (d: CreatorDraft, cat: Catalogue, c: Compteur, v: number) => withCompteur(d, c, v, cat),
-  tirerLeSigne: (d: CreatorDraft, cat: Catalogue) => rollDraftStar(d, cat),
+  tirerLeSigne: (d: CreatorDraft, _cat: Catalogue) => d,
+  tirerLAstrologie: (d: CreatorDraft, _cat: Catalogue) => d,
   signe: (d: CreatorDraft, _cat: Catalogue, id: string) => withStar(d, id),
   competencesDEspece: (d: CreatorDraft, cat: Catalogue) => withSpeciesSkillDefaults(d, cat),
   palier: (d: CreatorDraft, cat: Catalogue, ref: RefASpecialisation, palier: 0 | 3 | 5) => withSpeciesSkillTier(d, ref, palier, cat),
@@ -217,6 +218,7 @@ type DonneeDeValeur =
   | { genre: 'ohFickleFate'; destin: number }
   | { genre: 'carac'; cle: CharKey; valeur: number | null }
   | { genre: 'entite'; id: string; nom: PlayerText }
+  | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
@@ -382,7 +384,20 @@ function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[]
   ];
 }
 
-/** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe. */
+/** L'ascendant et les demeures célestes de `d` : leur tirage, puis la rangée imprimée de chacun. ADE II 03 l.490-514 */
+function astrologieDe(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  if (!astrologieTiree(d)) return [gesteDe('astrologie', geste('tirerLAstrologie'))];
+  const signe = (id: string): PlayerText => dataLabel(garanti(entreeDe('stars', id, cat), id, 'signe astral').label);
+  return [
+    valeur('ascendant', { genre: 'astre', astre: t('crea.vue.ascendant'), signe: signe(d.ascendant!) }),
+    ...collectionDuCatalogue('celestialHouses', cat).flatMap((h) => {
+      const tombe = d.dwellings?.find((x) => x.house === h.id);
+      return tombe ? [valeur(`demeure/${h.id}`, { genre: 'astre', astre: dataLabel(h.label), signe: signe(tombe.sign) })] : [];
+    }),
+  ];
+}
+
+/** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe ; l'ascendant et les demeures célestes. */
 function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
   const de: DiceSpec = starDie(cat);
@@ -391,8 +406,9 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     d.starRollValue === undefined
       ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain: { px: XP_STAR_ROLLED } })
       : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null }),
-    choix('signe', null, collectionDuCatalogue('stars', cat).map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
-    ...(signe ? [valeur('signeChoisi', { genre: 'entite', id: signe.id, nom: dataLabel(signe.label) }, signe.desc ?? null)] : []),
+    choix('signe', null, signesAuChoix(cat).map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
+    ...(signe ? [valeur('signeChoisi', { genre: 'entite', id: signe.id, nom: dataLabel(signe.label) }, rangeeDuSigne(signe, cat).desc ?? null)] : []),
+    ...astrologieDe(d, cat),
     ...gains({ px: starXp(d) }),
   ];
 }
