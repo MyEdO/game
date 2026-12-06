@@ -30259,8 +30259,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'effet (ligne de 2 mètres de large)"
+      "kind": "area",
+      "span": "ligne-largeur",
+      "meters": 2
     },
     "duration": {
       "kind": "instant"
@@ -30590,8 +30591,12 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'effet (Force Mentale) mètres"
+      "kind": "area",
+      "span": "ligne-longueur",
+      "meters": {
+        "charOf": "force-mentale"
+      },
+      "largeur": 1
     },
     "duration": {
       "kind": "instant"

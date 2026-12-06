@@ -6,14 +6,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, castCommitZone, castZoneSpell, zoneRadiusTilesAt } from './combatFlow';
+import { applyCast, castCommitZone, castZoneSpell } from './combatFlow';
 import { wardedAgainst, organicProjectile } from './combat/hitModifiers';
 import { emptyScene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
-import type { CastResult, MissileResult } from '../engine/magic';
+import { formeDeLaZdE, type CastResult, type MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -103,10 +103,13 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('gabarit de zone : 4 m de rayon = 2 cases à 2 m/case, 0 case à 10 m/case', () => {
     const mptTerre = sceneMetresPerTile(emptyScene('scene-test', 1, 1));
-    expect([mptTerre, zoneRadiusTilesAt(4, 0, mptTerre)]).toEqual([2, 2]);
-    expect(zoneRadiusTilesAt(4, 0, 10)).toBe(0);
+    const rayon4m = { target: { kind: 'area', span: 'radius', meters: 4 } } as const;
+    const lanceur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'L', seed: 3 });
+    const forme = (zone: number, mpt: number) => formeDeLaZdE(rayon4m, lanceur, { zone, range: 0 }, mpt);
+    expect([mptTerre, forme(0, mptTerre)]).toEqual([2, { kind: 'disque', rayon: 2 }]);
+    expect(forme(0, 10)).toEqual({ kind: 'disque', rayon: 0 });
     // La Surincantation « +Zone » agrandit le MÊME gabarit métrique : elle suit l'échelle elle aussi.
-    expect(zoneRadiusTilesAt(4, 1, mptTerre)).toBeGreaterThan(zoneRadiusTilesAt(4, 0, mptTerre));
+    expect(forme(1, mptTerre)).toEqual({ kind: 'disque', rayon: 4 });
   });
 
   it('organicProjectile : flag maison Weapon.organicProjectile — flèches/carreaux/javelots oui, poudre/fronde/couteaux non', () => {

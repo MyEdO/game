@@ -8,6 +8,7 @@ import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 
 /** Mesure → prose : `6` → « 6 », `{charOf}` → « (Force Mentale) », `{bonusOf}` → « (Bonus de Force Mentale) ». */
 function fmtMeasure(f: Formula): string {
@@ -32,13 +33,22 @@ export function formatSpellRange(r: SpellRange): string {
   }
 }
 
+function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
+  switch (zde.span) {
+    case 'radius': return t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: fmtMeasure(zde.meters) });
+    case 'diameter': return t('spellFmt.area', { span: t('spellFmt.spanDiameter'), n: fmtMeasure(zde.meters) });
+    case 'ligne-largeur': return t('spellFmt.ligneLargeur', { n: fmtMeasure(zde.meters) });
+    case 'ligne-longueur': return t('spellFmt.ligneLongueur', { n: fmtMeasure(zde.meters), largeur: fmtMeasure(garanti(zde.largeur, zde.span, 'largeur de la ligne')) });
+  }
+}
+
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
     case 'count': return typeof t2.n === 'number'
       ? (t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: t2.n }))
       : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
-    case 'area': return t('spellFmt.area', { span: t2.span === 'radius' ? t('spellFmt.spanRadius') : t('spellFmt.spanDiameter'), n: fmtMeasure(t2.meters) });
+    case 'area': return formatZdE(t2);
     case 'special': return t2.text;
   }
 }

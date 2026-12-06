@@ -449,7 +449,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
-    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), t('ecran.incantation.cote', { cote: f.zone.cote }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
+    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), f.zone.forme.kind === 'disque' ? t('ecran.incantation.cote', { cote: f.zone.forme.cote }) : t('ecran.incantation.ligne', { largeur: f.zone.forme.largeur, longueur: f.zone.forme.longueur }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),

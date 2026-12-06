@@ -1454,11 +1454,10 @@ export interface PendingCast {
    *  (bandeau TargetPrompt + clic carte → réglage cast.ciblesSupplementaires), « Valider » la restaure. */
   pickingTargets?: boolean;
   /** Sort à Zone d'Effet (LDB 47 l.28) — flux « jet PUIS pose » : la modale s'ouvre SANS cible
-   *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone via `r0m`,
-   *  rayon initial en mètres) précèdent la pose ; `placing` = choix de la case en cours sur la
-   *  carte (la modale s'efface). À la pose : tous les combattants dans `radius` (cases,
-   *  Chebyshev) sont visés par le MÊME jet. */
-  zone?: { center: { x: number; y: number } | null; radius: number; r0m?: number; placing?: boolean;
+   *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone, +Portée d'une ligne) précèdent
+   *  la pose ; `placing` = choix de la case en cours sur la carte (la modale s'efface). La forme se dérive du lancement
+   *  (`formeDuLancer`) ; à la pose, tous les combattants de ses cases sont visés par le MÊME jet. */
+  zone?: { center: { x: number; y: number } | null; placing?: boolean;
     /** ZdE d'un lanceur IA : CENTRE auto-choisi par l'IA pure (sur un paquet de héros, `ai.ts`
      *  `castArea.center`), MÉMORISÉ tant que `center` reste null. C'est l'ÉQUIVALENT du curseur souris
      *  d'un héros : `jetValider('incantation')` (chemin PARTAGÉ) le lit pour poser la zone tout seul quand le lanceur

@@ -311,7 +311,7 @@ function estAppelDeDe(node) {
  *
  * CE QUI TIENT LA CLÔTURE AU DÉ RÉEL : le moteur sépare la LECTURE d'une Formule de son TIRAGE. Une
  * estimation sans dé (`valeurSansTirage`, `formulaExpectation`) ne reçoit aucun RNG et n'appelle pas
- * `resolveFormula` : `spellRangeTiles`, `zdeRadiusTiles` restent dehors. Une fonction qui entre
+ * `resolveFormula` : `spellRangeTiles`, `formeDeLaZdE` restent dehors. Une fonction qui entre
  * atteint une primitive sur au moins un chemin, dont certains ne s'ouvrent que si la donnée porte un
  * `{dice}` que son schéma admet (`resolveWindowDuration`, `endOfRound`) — le statut même de
  * `resolveFormula` et d'`applyOps`.

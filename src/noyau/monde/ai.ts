@@ -71,7 +71,8 @@ import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
 import { creatureAttacks } from '../../engine/creatureAttacks';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
-import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher } from '../../engine/magic';
+import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
+import { casesCouvrent, casesDeLaZdE } from './zones';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -94,10 +95,11 @@ export interface CastableSpell {
   data: SpellData;
   /** Niveau d'Incantation (0 pour une Prière). */
   cn: number;
-  /** Portée en CASES (`spellRangeTiles`) ; null = non chiffrable → pas de gate de portée. */
+  /** Portée en CASES de la cible ou de la visée (`porteeDeLaVisee` : la longueur d'une ligne) ; null = non chiffrable →
+   *  pas de gate de portée. */
   range: number | null;
-  /** `single` (mono-cible) / `self` (sur soi) / `{area}` (ZdE, rayon en cases). */
-  shape: 'single' | 'self' | { area: { radius: number } };
+  /** `single` (mono-cible) / `self` (sur soi) / `{area}` (ZdE, sa forme en cases, `formeDeLaZdE`). */
+  shape: 'single' | 'self' | { area: FormeDeZdE };
   /** Probabilité (0..1) DÉTERMINISTE que l'incantation aboutisse (réussite ET DR≥NI) — `castLandProbability`. */
   landProb: number;
   /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
@@ -369,17 +371,25 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
   return Math.max(1, danger) * reachability * fragility;
 }
 
+/** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent, quel que soit
+ *  l'étage (`casesDeLaZdE`, comme `castCommitZone`). */
+const couvertureDeLaZdE = (forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
+  const cases = casesDeLaZdE(forme, origine, visee);
+  return (p) => casesCouvrent(cases, { x: p.x, y: p.y });
+};
+
 /**
- * Meilleur CENTRE d'un sort de ZONE (ZdE, LDB 47 l.28) couvrant le plus de héros : on essaie chaque
- * case occupée par un héros comme centre candidat (déterministe, suffisant pour « un paquet ») et on
- * compte les héros dans le rayon (Chebyshev, comme `castCommitZone`). Un centre VALIDE doit respecter
- * la portée du sort (Chebyshev depuis le lanceur) et la Ligne de Vue (LDB 46 l.121). Renvoie le centre
- * couvrant le plus de héros (≥2) ou null. Tie-break déterministe : couverture ↓, puis coordonnées ↑.
+ * Meilleure VISÉE d'un sort de ZONE (ZdE, LDB 47 l.28) couvrant le plus de héros : on essaie chaque
+ * case occupée par un héros comme visée candidate (déterministe, suffisant pour « un paquet » ; une ligne y prend sa
+ * direction) et on compte les héros dans les cases de la ZdE (`casesDeLaZdE`, comme `castCommitZone`). Une visée
+ * VALIDE doit respecter la portée de la visée (`porteeDeLaVisee`, Chebyshev depuis le lanceur) et la Ligne de Vue
+ * (LDB 46 l.121). Renvoie la visée couvrant le plus de héros (≥2) ou null. Tie-break déterministe : couverture ↓,
+ * puis coordonnées ↑.
  */
 function bestAreaCenter(
   enemyPos: Pt,
   heroes: Combatant[],
-  radius: number,
+  forme: FormeDeZdE,
   range: number | null,
   losAt: (pt: Pt) => boolean,
 ): { center: Pt; covered: number } | null {
@@ -388,7 +398,8 @@ function bestAreaCenter(
     const center = h.pos!;
     if (range != null && chebyshev(enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
-    const covered = heroes.filter((o) => chebyshev(center, o.pos!) <= radius).length;
+    const couvre = couvertureDeLaZdE(forme, enemyPos, center);
+    const covered = heroes.filter((o) => couvre(o.pos!)).length;
     if (
       !best || covered > best.covered ||
       (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
@@ -643,7 +654,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const canCast = !frenzied && spells.some((sp) => !sp.active && sp.landProb > 0 && spellIsOffensive(sp.data) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => sp.range == null || fpDist(h) <= sp.range)
       : sp.shape === 'self' ? false
-        : !!bestAreaCenter(pos, shootableHeroes, sp.shape.area.radius, sp.range, losAt)));
+        : !!bestAreaCenter(pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -1068,30 +1079,31 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const v = spellActionValue(enemy, sp.data, { kind: 'self' }, ctx);
         if (v > 0 && !priereFeraitPecher(enemy, sp.id, enemy.id)) candidates.push({ action: { kind: 'incantation', targetId: enemy.id, spell: sp.id }, kind: 'incantation', utility: v, targetId: enemy.id, coord: pos });
       } else if (typeof sp.shape === 'object') {
-        // ZdE : on choisit le CENTRE au meilleur NET. Une AoE pleut sur TOUS dans le rayon (indiscriminée,
-        // RAW) → un sort OFFENSIF marque `Σ dégâts ENNEMIS − Σ TIR AMI` (alliés/soi pris dans le rayon) ;
-        // un sort BÉNÉFIQUE (buff/soin de ZONE, ex. Prouesses Martiales) marque `Σ valeur aux ALLIÉS
-        // couverts`. Pas de cast si net ≤ 0 (anti tir-ami suicidaire / buff qui ne couvre personne d'utile).
-        const radius = sp.shape.area.radius;
+        // ZdE : on choisit la VISÉE au meilleur NET (une ligne garde la direction qui le maximise). Une AoE pleut
+        // sur TOUS dans ses cases (indiscriminée, RAW) → un sort OFFENSIF marque `Σ dégâts ENNEMIS − Σ TIR AMI`
+        // (alliés/soi pris dans la zone) ; un sort BÉNÉFIQUE (buff/soin de ZONE, ex. Prouesses Martiales) marque
+        // `Σ valeur aux ALLIÉS couverts`. Pas de cast si net ≤ 0 (anti tir-ami suicidaire / buff qui ne couvre
+        // personne d'utile).
+        const forme = sp.shape.area;
         const offensiveZde = spellIsOffensive(sp.data);
         const allies = [enemy, ...squad].filter((a) => a.pos);
-        const inRadius = (center: Pt, p: Pt) => chebyshev(center, p) <= radius;
         let best: { center: Pt; net: number } | null = null;
         for (const cand of offensiveZde ? shootableHeroes : allies) {
           const center = cand.pos!;
           if (sp.range != null && chebyshev(pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
+          const dansLaZone = couvertureDeLaZdE(forme, pos, center);
           let net: number;
           if (offensiveZde) {
-            const foesIn = shootableHeroes.filter((e) => inRadius(center, e.pos!));
+            const foesIn = shootableHeroes.filter((e) => dansLaZone(e.pos!));
             // TIR AMI : on évalue le MAL fait aux alliés couverts comme aux ennemis (dégâts ET États hostiles,
             // via `spellTargetHarm` — l'ancien calcul ne comptait QUE les dégâts → une ZdE de contrôle KO les
             // alliés sans pénalité). AVERSION ×2 : blesser/incapaciter un allié coûte deux fois un gain ennemi
             // équivalent — un lanceur ne nuke pas son propre camp pour un gain marginal (retour playtest 2026-06-27).
-            const allyHarm = allies.reduce((s, a) => inRadius(center, a.pos!) ? s + sp.landProb * finite(spellTargetHarm(enemy, a, sp.data), 0) : s, 0);
+            const allyHarm = allies.reduce((s, a) => dansLaZone(a.pos!) ? s + sp.landProb * finite(spellTargetHarm(enemy, a, sp.data), 0) : s, 0);
             net = spellActionValue(enemy, sp.data, { kind: 'area', covered: foesIn }, ctx) - FRIENDLY_FIRE_AVERSION * allyHarm;
           } else {
-            net = spellActionValue(enemy, sp.data, { kind: 'area', covered: allies.filter((a) => inRadius(center, a.pos!)) }, ctx);
+            net = spellActionValue(enemy, sp.data, { kind: 'area', covered: allies.filter((a) => dansLaZone(a.pos!)) }, ctx);
           }
           if (!best || net > best.net) best = { center, net };
         }

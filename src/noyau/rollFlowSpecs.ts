@@ -946,7 +946,7 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(p, cat);
   const plan = caster && spell ? surincantationDuMoteur(s, p, caster, spell, result, p.critChoice) : {};
-  return { result, ...overcastReset(p, sceneMetresPerTile(s.scene), cat), ...plan };
+  return { result, ...overcastReset(), ...plan };
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
