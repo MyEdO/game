@@ -18,7 +18,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
 import { herosPlaces } from '../compagnies';
-import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
+import { ecrireLeCorpsDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
@@ -144,14 +144,14 @@ export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possession
   return betes.length ? betes.map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)) : [];
 }
 
-/** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris les Blessures de sa
- *  projection (`ecrireLesBlessuresDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 */
+/** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris l'état de corps de sa
+ *  projection (`ecrireLeCorpsDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 #6143 */
 export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions'> & Partial<CatalogueDeLaPartie>): Possession[] {
   const projections = new Map(betesHorsRencontre(s).map((c) => [c.id, c]));
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {
     const c = p.nature === 'bete' ? projections.get(p.uid) : undefined;
-    return c && p.nature === 'bete' ? ecrireLesBlessuresDeLaBete(p, c) : p;
+    return c && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, c) : p;
   });
   return suivantes.some((p, i) => p !== s.possessions[i]) ? suivantes : s.possessions;
 }
