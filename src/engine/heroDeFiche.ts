@@ -8,7 +8,7 @@ import { CHAR_KEYS } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import { assemblerLeHeros, augmenterLaCompetence, fluxDeCreation, poseDeLaVariante, type CreateHeroOptions, type ReferenceDeVariante } from './character';
@@ -20,6 +20,7 @@ import { baseWithTalents, talentCharBonusById } from './talentEffects';
 import type { FabriqueDId } from './fabriqueDId';
 import { tableTotale } from '../lib/tableTotale';
 import { porteurDeLEspece } from './trappingChoices';
+import { cleDeProgression, especeDuModele } from './modeleDeProgression';
 
 /** Une fiche de héros imprimée, en ids. */
 export interface FicheDeHeros {
@@ -87,13 +88,17 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: Fabr
   ];
 }
 
+/** L'espèce de la fiche `fiche` sous le modèle d'un héros sans progression (`cleDeProgression`), que `heroDeFiche`
+ *  assemble : la fiche ne porte pas le sien. #6003 */
+export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
+
 /** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`) et son parcours
  *  (`refusDuParcours`), puis ses Talents, chacun sous son Maxi (`acquerirTalent`). */
 type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
 function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[] } | { refus: string } {
-  const espece = entreeDe('species', fiche.speciesId, cat);
+  const espece = especeDeLaFiche(fiche, cat);
   if (!espece) return { refus: `espèce inconnue « ${fiche.speciesId} »` };
   if (fiche.variante && !poseDeLaVariante(espece, fiche.variante, cat)) return { refus: `variante « ${fiche.variante.facultatif} » hors de celles que l'espèce offre` };
   const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece, cat), cat);
@@ -127,7 +132,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const acquis = acquisDeLaFiche(fiche, cat);
   if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${acquis.refus}`);
   const { characteristics, talents } = acquis;
-  const espece = entreeDe('species', fiche.speciesId, cat)!;
+  const espece = especeDeLaFiche(fiche, cat)!;
   const actuelle = carriereActuelle(fiche.parcours)!;
 
   const skills: SkillInstance[] = [];

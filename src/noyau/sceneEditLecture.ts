@@ -133,7 +133,7 @@ import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type Ma
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
-import { refusDeLaFiche } from '../engine/heroDeFiche';
+import { especeDeLaFiche, refusDeLaFiche } from '../engine/heroDeFiche';
 import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
 import { garanti } from '../lib/garanti';
 import { traitLisible } from '../engine/traits/dispatch';
@@ -897,7 +897,7 @@ function choixDeLaFicheDeHeros(cat: Catalogue): readonly ChoixDuContexte[] {
 function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
   const [cle, ...plus] = reste;
   if (plus.length || (cle !== undefined && cle !== 'facultatif' && cle !== 'mutation')) return undefined;
-  const espece = entreeDe('species', heros.species.id, cat);
+  const espece = especeDeLaFiche({ speciesId: heros.species.id }, cat);
   const offertes = espece ? variantesDeLEspece(espece, cat) : [];
   const tableDe = (facultatif: string | undefined) => {
     const pose = offertes.find((p) => cleDuTrait(p) === facultatif);

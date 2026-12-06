@@ -7,6 +7,7 @@
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { Combatant } from './types';
+import type { OptionalEntry } from './statEntry';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
 export type CleDeProgression = '4e' | '5e';
@@ -141,16 +142,24 @@ export const cleDeProgression = (hero: Pick<Combatant, 'progression'>): CleDePro
 /** Le modèle de progression de `hero`. */
 export const modeleDe = (hero: Pick<Combatant, 'progression'>): ModeleDeProgression => MODELES_DE_PROGRESSION[cleDeProgression(hero)];
 
-/** L'espèce `id` telle que le modèle `cle` la joue : celle de `species.json`, ou surchargée par son entrée
- *  d'`especesCrb.json` (sans entrée : absente). Une espèce du CRB n'a ni Résilience ni points supplémentaires de Destin.
- *  CRB 006 l.19-29 */
-export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue): EntreeDuDataset<'species'> | undefined {
+/** Une espèce telle qu'un modèle la joue (`especeDuModele`), avec les Traits facultatifs de son profil sous ce modèle,
+ *  seule source de ses variantes (`variantesDeLEspece`). LDB 76 l.45 ; CRB 102 l.13 ; #6003 */
+export type EspeceDuModele = EntreeDuDataset<'species'> & { facultatifs: readonly OptionalEntry[] };
+
+/** L'espèce `id` telle que le modèle `cle` la joue : celle de `species.json`, les Facultatifs de son profil standard du
+ *  bestiaire, ou surchargée par son entrée d'`especesCrb.json` (sans entrée : absente), ses Optional Traits compris. Une
+ *  espèce du CRB n'a ni Résilience ni points supplémentaires de Destin. CRB 006 l.19-29 ; LDB 76 l.45 ; CRB 102 l.13 */
+export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue): EspeceDuModele | undefined {
   const sp = entreeDe('species', id, cat);
+  if (!sp) return undefined;
   switch (MODELES_DE_PROGRESSION[cle].especes.type) {
-    case 'ldb': return sp;
+    case 'ldb': return { ...sp, facultatifs: entreeDe('creatures', sp.profilStandard?.id, cat)?.optionals ?? [] };
     case 'crb': {
       const e = entreeDe('especesCrb', id, cat);
-      return sp && e ? { ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 } } : undefined;
+      return e ? {
+        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 },
+        facultatifs: e.optionals ?? [],
+      } : undefined;
     }
   }
 }

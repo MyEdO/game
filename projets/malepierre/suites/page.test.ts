@@ -2,12 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { jouerAuClic } from '../../../hotes/pions/combatTenu.testkit';
 import {
-  candidatsOfferts, effectifDeLaCompagnie, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
-import type { Jeu } from '../../../src/hote/elements';
+import type { Jeu, Puce } from '../../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { garder, leverLaBande, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre } from '../partie';
+import {
+  ecranDe, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre,
+} from '../partie';
+import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
@@ -58,8 +61,9 @@ function page(stockage: Stockage) {
     o.partie.fermer();
     return etat;
   };
-  /** Un membre créé par la création générique, ouverte par `ouvrir`, chaque page menée jusqu'à « Engager ». */
-  const creer = (ouvrir: HTMLElement | null) => {
+  /** La création ouverte menée de sa page courante jusqu'à « Engager » : chaque tirage de la page, la fenêtre qu'il
+   *  ouvre menée (`mener`), puis chaque choix ouvert à sa première valeur libre. */
+  const achever = () => {
     const corps = () => [...racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
     const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
     const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
@@ -69,16 +73,23 @@ function page(stockage: Stockage) {
       const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
       return ouvert ? valeurs(ouvert).find(libre) ?? null : corps().find((c) => c.dataset.element === 'bouton' && libre(c)) ?? null;
     };
-    cliquer(ouvrir);
     for (let page = 0; page < 12 && suivante(); page++) {
       for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
         const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
-        if (tirage) cliquer(tirage);
+        if (tirage) {
+          cliquer(tirage);
+          mener();
+        }
       }
       for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) cliquer(aTrancher());
       cliquer(suivante());
     }
     cliquer($('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
+  };
+  /** Un membre créé par la création générique, ouverte par `ouvrir`, menée jusqu'à « Engager » (`achever`). */
+  const creer = (ouvrir: HTMLElement | null) => {
+    cliquer(ouvrir);
+    achever();
   };
   /** La bataille livrée et rejouée jusqu'à sa fin ; rend les noms des adverses posés sur le plateau. */
   const bataille = (): string[] => {
@@ -91,7 +102,7 @@ function page(stockage: Stockage) {
     expect(combat.hidden, 'le rejeu fermé').toBe(true);
     return adverses;
   };
-  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, creer, bataille };
+  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, achever, creer, bataille };
 }
 
 /** Une partie de `membres` membres levés par la façade, `avant` jouée sur elle, gardée dans un stockage neuf. */
@@ -408,5 +419,69 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
     p.geste('bataille');
     expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'la bataille suivante s’ouvre tenue').toEqual([false, true]);
+  }, 120_000);
+});
+
+describe('les variantes d’espèce de la page malepierre, sous la règle de sa composition (#6003)', () => {
+  poserLEcranDeJsdom();
+  sousLaCadence('auto');
+
+  /** La création ouverte sur la page `p`, l'espèce `espece` choisie, menée à la page suivante, celle de la variante. */
+  function aLaVariante(p: ReturnType<typeof page>, espece: string): void {
+    p.cliquer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    p.cliquer(p.jouant((j) => 'creation' in j && j.creation?.geste === 'espece' && j.creation.args[0] === espece)[0] ?? null);
+    p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="suivante"]'));
+  }
+
+  it('sous la création 5e, la page « Variante » d’un orc offre les Optional Traits de son profil CRB, aucune autre que la sienne', () => {
+    const stockage = stockageEnMemoire();
+    const p = page(stockage);
+    aLaVariante(p, 'orcs');
+    const lue = reprendre(stockage)!;
+    const painless = entreeDe('traits', 'insensible-a-la-douleur', lue.partie.etat().catalogue)!.label;
+    lue.partie.fermer();
+    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] [data-element="choix"] button[data-jeu]')]
+      .filter((b) => (JSON.parse(b.dataset.jeu!) as Jeu & { creation?: { args: unknown[] } }).creation?.args[0] !== null)
+      .map((b) => b.textContent?.trim());
+    expect(options, 'CRB 107 l.99').toEqual([painless]);
+  }, 60_000);
+
+  it('la page « Variante » d’un gobelin dessine la fenêtre du dé de la variante, qui se mène jusqu’à la variante tranchée', () => {
+    const p = page(stockageEnMemoire());
+    aLaVariante(p, 'gobelins');
+    p.cliquer(p.$('[data-zone="creation.corps"] [data-element="bouton"][data-id="tirage"]'));
+    expect(p.$('.vue [data-zone="fenetre.gestes"]'), 'la fenêtre du dé dessinée').toBeTruthy();
+    const ouverte = p.gardee().pendingCascade!;
+    expect(ouverte.participants.map((x) => x.kind), 'le dé de la variante tient la main').toContain('facultatifsALaCreation');
+    p.mener();
+    const menee = p.gardee();
+    expect([menee.pendingCascade, menee.creation!.brouillon.variante !== undefined], 'la fenêtre menée, la variante tranchée par le dé').toEqual([null, true]);
+  }, 60_000);
+
+  it('un gobelin choisi Venimeux à sa création, seul contre un adversaire, l’empoisonne en bataille du coup qui le blesse, et sa fiche montre le Venin', () => {
+    const stockage = stockageEnMemoire();
+    const p = page(stockage);
+    aLaVariante(p, 'gobelins');
+    const lue = reprendre(stockage)!;
+    const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
+    lue.partie.fermer();
+    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] [data-element="choix"] button[data-jeu]')];
+    p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
+    p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="suivante"]'));
+    p.achever();
+    const o = reprendre(stockage)!;
+    try {
+      const [gobelin, ...autres] = o.partie.etat().party;
+      expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
+      const fiche = ecranDe(o, { fiche: { porteur: gobelin!.id } })['fiche.sections'];
+      expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
+      const { adversaire } = leverLaBandeAdverse(o, 1);
+      const issue = livrerBataille(o, adversaire);
+      const empoisonnes = issue.pas.flatMap((pas) => pas.coups
+        .filter((c) => c.de === gobelin!.id && c.touche && c.blessures > 0 && pas.etats.some((e) => e.porteur === c.vers && e.etat === 'empoisonne')));
+      expect(empoisonnes.length, 'aucun coup blessant du gobelin n’a empoisonné sa cible').toBeGreaterThan(0);
+    } finally {
+      o.partie.fermer();
+    }
   }, 120_000);
 });

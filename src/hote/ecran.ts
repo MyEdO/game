@@ -114,7 +114,7 @@ import {
 } from '../noyau/index';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
+import { combattantDeLEcran, etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
 import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
@@ -368,9 +368,10 @@ const jet = (id: string, parties: Partial<Omit<Jet, 'type' | 'id'>> & { libelle:
   type: 'jet', id, ton: 'neutre', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null, ...parties,
 });
 
-/** Qui jette (`id`, `null` : nul ne jette) : son nom en vue (`nomEnVue`) et son id, `null` hors de vue (`porteurEnVue`). */
+/** Qui jette (`id`, `null` : nul ne jette) : son nom en vue (`nomEnVue`) et son id, `null` hors de vue (`porteurEnVue`) ou
+ *  sans corps à l'écran (`combattantDeLEcran`), tel le porteur du brouillon d'une création. #6048 */
 const jeteur = (etat: Jeu, id: string | null): Pick<Jet, 'qui' | 'combattant'> =>
-  id === null ? { qui: null, combattant: null } : { qui: nomEnVue(etat, id), combattant: porteurEnVue(etat, id) ? id : null };
+  id === null ? { qui: null, combattant: null } : { qui: nomEnVue(etat, id), combattant: porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? id : null };
 
 const verdictDuTest = (reussi: boolean) => ({ verdict: t(reussi ? 'ecran.jet.reussite' : 'ecran.jet.echec'), ton: reussi ? 'reussite' as const : 'echec' as const });
 
