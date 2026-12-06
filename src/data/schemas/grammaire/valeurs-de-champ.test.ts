@@ -257,7 +257,7 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
   'available|immediate',
-  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.46-50).
+  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
   'plusPrecieux|auHasard',

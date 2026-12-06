@@ -296,7 +296,7 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     expect(mbState().planningBonus).toBe(10);
   });
 
-  it('Avantage de Test : le dé du Test combiné est modulé pour ses DEUX Tests (CRB 024 l.46-50 ; LDB 12 l.206)', () => {
+  it('Avantage de Test : le dé du Test combiné est modulé pour ses DEUX Tests (CRB 024 l.50-54 ; LDB 12 l.206)', () => {
     start();
     prep('reperage');
     const pa = pending()!;

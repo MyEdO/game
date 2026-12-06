@@ -678,7 +678,7 @@ export function classer(pages, fichiers, gabarit) {
  *    (`ancre-vide.ts#foliosRoulants`), c'est celui d'une autre ligne de prose `j` du fichier, qui FINIT par
  *    `a`. Une seule paire `(b, j)`, sinon pas de site. Les deux clés font au moins `CLE_MIN` caractères ;
  *    une ligne d'une page qu'aucune ancre du livre ne folioie n'a pas de folio, D ne la voit pas (mesure
- *    #1739, CRB : 378 pages PDF, 378 folioées) ;
+ *    #1739, CRB : 379 pages PDF, 379 folioées) ;
  *  — A : appel de figure — un nombre imprimé dans une pastille (`cercles` de `lib/pdf-lignes.py`), MÊLÉ
  *    en queue de la ligne du `.md` qui porte les mots d'une ligne voisine (même colonne, 16 pt) ;
  *  — G : gras italique perdu — un run `BoldItalic` du PDF rendu `*x*` par la ligne du `.md` qui porte

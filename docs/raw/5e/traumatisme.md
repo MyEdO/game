@@ -133,7 +133,7 @@ Le chapitre 038 fixe la Difficulty du Heal Test selon les circonstances et la na
 - [Healing Critical Wounds — guérison, Medical Attention et Surgery](#healing-critical-wounds--guérison-medical-attention-et-surgery)
 - [tests.md — Fortune](tests.md#fortune--spend-a-fortune-point-to-et-replenishing-fortune) et [tests.md — CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double) — relance, Fumble d'un Test
 - aire [`etats`](etats.md) — *Bleeding*, Bandage (`CRB 042 l.51-57`)
-- aire `talents` (fiche à extraire) — *Field Dressing* (Heal avec Advantage), *Surgery* (`CRB 021 l.264-266`, `CRB 021 l.682-684`)
+- aire `talents` (fiche à extraire) — *Field Dressing* (Heal avec Advantage), *Surgery* (`CRB 021 l.264-266`, `CRB 021 l.678-680`)
 - [activites.md](activites.md) — Downtime
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismeecart-raw-la-difficulty-du-heal-test-qui-retire-les-bleeding)
@@ -146,19 +146,19 @@ Le chapitre 038 fixe la Difficulty du Heal Test selon les circonstances et la na
 
 Le personnage qui a **perdu des Wounds** sans appliquer de **Bandage** (renvoi `page 316`) ni faire soigner sa blessure autrement — par exemple par un usage réussi de Heal — **risque l'infection**. **En fin de journée**, il fait un **Average (+2 SL) Endurance** Test ; **en cas d'échec**, il contracte le Symptom ***Infection*** (renvoi `page 182`) jusqu'à être traité par un **Difficult (-1 SL) Heal** Test réussi, ou jusqu'à obtenir un **Remedy** d'herbes (renvoi `page 314`) ou un autre remède approprié (`CRB 038 l.31`).
 
-> « If you lose Wounds and do not apply a Bandage (page 316) or have your injury seen to in some other way, such as by a successful use of the Heal Skill, you risk infection. At the end of the day, make an **Average (+ 2 SL) Endurance** Test. If you fail, you incur the *Infection* Symptom (page 182) until you are treated with a successful **Difficult (-1 SL) Heal** Test, or obtain a herbal Remedy (page 314) or other suitable cure. » — `CRB 038 l.31`
+> « If you lose Wounds and do not apply a Bandage (page 316) or have your injury seen to in some other way, such as by a successful use of the Heal Skill, you risk infection. At the end of the day, make an **Average (+2 SL) Endurance** Test. If you fail, you incur the *Infection* Symptom (page 182) until you are treated with a successful **Difficult (-1 SL) Heal** Test, or obtain a herbal Remedy (page 314) or other suitable cure. » — `CRB 038 l.31`
 
 Le Symptom *Infection* (un Wound non récupérable par Symptom, Endurance quotidien contre *Festering Wound* puis *Blood Rot*) vit à l'aire `maladies` (`CRB 039 l.171-173`, fiche à extraire). Le Bandage (`CRB 100 l.12`, `l.44`), le *Healing Poultice* et le *Remedy (Symptom)* (`CRB 097 l.35`, `l.37`) vivent à l'aire `equipement` (fiche à extraire).
 
 ### Magic, Alchemy, and Healing
 
-Spells, Blessings et quelques rares préparations (renvoi `page 314`) peuvent aussi soigner des Wounds, mais tous ces moyens sont **rares, chers, ou les deux** (`CRB 038 l.35`). Le chapitre ne chiffre aucun de ces soins : chacun est porté par son entrée (aires `magie`, `religion`, `equipement`, fiches à extraire).
+Les **Spells** et les **Blessings** peuvent aussi soigner des Wounds, mais tous ces moyens sont **rares, chers, ou les deux** (`CRB 038 l.35`). Le passage, sous le titre **Magic, Alchemy, and Healing** (`CRB 038 l.33`), ne nomme aucun soin alchimique et ne chiffre aucun de ces soins : chacun est porté par son entrée (aires `magie`, `religion`, fiches à extraire).
 
-> « Spells, Blessings, and some rare concoctions (page 314) can also heal Wounds, though such means are all either rare, expensive, or both. » — `CRB 038 l.35`
+> « Spells and Blessings can also heal Wounds, though such means are all either rare, expensive, or both. » — `CRB 038 l.35`
 
 **Sources RAW** :
 - `CRB 038 l.29-31` — **OPEN WOUNDS** : Wounds perdus sans Bandage ni soin → Average (+2 SL) Endurance en fin de journée ; échec → Symptom *Infection* jusqu'à Difficult (-1 SL) Heal, Remedy ou autre remède
-- `CRB 038 l.33-35` — **Magic, Alchemy, and Healing** : Spells, Blessings, concoctions rares soignent des Wounds ; rares et/ou chers
+- `CRB 038 l.33-35` — **Magic, Alchemy, and Healing** : Spells et Blessings soignent des Wounds ; rares et/ou chers
 - `CRB 039 l.171-173` — Symptom *Infection* — aire `maladies`
 - `CRB 097 l.35`, `l.37` — *Healing Poultice* (pas d'*Infections* d'une Critical Wound traitée), *Remedy (Symptom)* — aire `equipement`
 - `CRB 100 l.12`, `l.44` — Bandage — aire `equipement`
@@ -202,7 +202,7 @@ Si des Damage devaient réduire un personnage **sous 0 Wounds**, on le réduit *
 
 **Tout Critical** sur un **Melee ou Ranged Test**, **en attaque comme en défense**, est un Critical Hit et inflige une Critical Wound (`CRB 038 l.49`). Pour cette Critical Wound, on **n'inverse pas** le jet d'attaque pour trouver la Location (comme pour un coup normal) : on **relance un d100** pour la Location (renvoi `page 164`), **puis un autre d100** sur la table Critical Wounds de cette Location (`CRB 038 l.51`). Le passage ne prévoit pas de bonus de +10 sur cette voie.
 
-**Critical Hit en défense.** Il vaut aussi pour le défenseur d'un Opposed Test (`CRB 036 l.72`), et la Critical Wound frappe **l'adversaire** (« on your opponent », `CRB 024 l.44`). Sa Location se tire **au hasard** par le nouveau d100 de `CRB 038 l.51` ; `CRB 025 l.32` le confirme en sens inverse : choisir un Critical par *I Will Not Fail!* permet de choisir la Location « instead of rolling randomly ».
+**Critical Hit en défense.** Il vaut aussi pour le défenseur d'un Opposed Test (`CRB 036 l.72`), et la Critical Wound frappe **l'adversaire** (« on your opponent », `CRB 024 l.48`). Sa Location se tire **au hasard** par le nouveau d100 de `CRB 038 l.51` ; `CRB 025 l.32` le confirme en sens inverse : choisir un Critical par *I Will Not Fail!* permet de choisir la Location « instead of rolling randomly ».
 
 > « Any successful Melee or Ranged Test that rolls a double is a Critical Hit, even if you are defending in an Opposed Test. » — `CRB 036 l.72`
 
@@ -216,7 +216,7 @@ Si des Damage devaient réduire un personnage **sous 0 Wounds**, on le réduit *
 
 > « Attack Tests that both result in a Critical Hit and which inflict Damage that would reduce Wounds below zero inflict two Critical Wounds — one inflicted to a hit location determined by reversing the roll, and an additional one inflicted to a random hit location, as explained above. » — `CRB 038 l.53`
 
-La définition du Critical (double réussi), le Critical Hit au combat et son périmètre (« Melee » seul en `CRB 024 l.44`, « Melee or Ranged » en `CRB 036 l.72`) sont portés par [tests.md — CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double) (écart déjà nommé là) et l'aire `combat`.
+La définition du Critical (double réussi), le Critical Hit au combat et son périmètre (« Melee » seul en `CRB 024 l.48`, « Melee or Ranged » en `CRB 036 l.72`) sont portés par [tests.md — CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double) (écart déjà nommé là) et l'aire `combat`.
 
 ### Additional Wound Loss from Critical Wounds
 
@@ -226,7 +226,7 @@ La colonne **Wounds** des tables Critical Wounds donne les **Wounds supplémenta
 
 ### Modificateurs du jet sur les tables, hors de ce chapitre (renvois)
 
-Le jet sur une table Critical Wounds est modifié ailleurs dans le livre, sans que le chapitre 038 le rappelle : *Undamaging* (attaque à mains nues comprise) — on lance deux fois et on garde le **plus bas** (`CRB 036 l.233`, `CRB 086 l.304`) ; Talent *Strike to Injure* — deux jets, au choix (`CRB 021 l.640`) ; Blessing — deux jets, le meilleur (`CRB 066 l.175`) ; Talent *Dirty Fighting* — infliger *Low Blow!* au lieu des Damage (`CRB 021 l.191`) ; Spells à *Critical Damage* — Critical Wound à la Location frappée, ou au corps (`CRB 070 l.15`). Traits de créature qui ignorent ou filtrent les Critical Wounds (*Painless*, *Regeneration*, *Immunity*, *Many Heads*…) : `CRB 115 l.142`, `l.154`, `l.194`, `l.202`. Ces règles vivent à leurs aires (`combat`, `equipement`, `talents`, `religion`, `magie`, [bestiaire.md](bestiaire.md)).
+Le jet sur une table Critical Wounds est modifié ailleurs dans le livre, sans que le chapitre 038 le rappelle : *Undamaging* (attaque à mains nues comprise) — on lance deux fois et on garde le **plus bas** (`CRB 036 l.233`, `CRB 086 l.304`) ; Talent *Strike to Injure* — deux jets, au choix (`CRB 021 l.636`) ; Blessing — deux jets, le meilleur (`CRB 066 l.175`) ; Talent *Dirty Fighting* — infliger *Low Blow!* au lieu des Damage (`CRB 021 l.191`) ; Spells à *Critical Damage* — Critical Wound à la Location frappée, ou au corps (`CRB 070 l.15`). Traits de créature qui ignorent ou filtrent les Critical Wounds (*Painless*, *Regeneration*, *Immunity*, *Many Heads*…) : `CRB 115 l.142`, `l.154`, `l.194`, `l.202`. Ces règles vivent à leurs aires (`combat`, `equipement`, `talents`, `religion`, `magie`, [bestiaire.md](bestiaire.md)).
 
 ### Silence RAW — le bonus de +10 dans le cumul de deux Critical Wounds
 
@@ -241,9 +241,9 @@ L'encadré du cumul (`CRB 038 l.53`) ne dit pas si le bonus de +10 par Wound exc
 - `CRB 038 l.47-51` — voie du Critical Hit : tout Critical en Melee/Ranged, attaque ou défense ; nouveau d100 de Location puis d100 sur la table
 - `CRB 038 l.53` — cumul : deux Critical Wounds (Location inversée + Location aléatoire)
 - `CRB 038 l.70-72` — **Additional Wound Loss from Critical Wounds** : colonne Wounds, calculée en dernier, sans nouveau jet
-- `CRB 024 l.44`, `CRB 036 l.72-74` — Critical Hit au combat, défenseur compris, Critical Wound à l'adversaire — [tests.md](tests.md#criticals-and-fumbles--le-double), aire `combat`
+- `CRB 024 l.48`, `CRB 036 l.72-74` — Critical Hit au combat, défenseur compris, Critical Wound à l'adversaire — [tests.md](tests.md#criticals-and-fumbles--le-double), aire `combat`
 - `CRB 025 l.32` — *I Will Not Fail!* : Location choisie au lieu d'être tirée au hasard — [tests.md](tests.md#achieving-the-impossible--i-will-not-fail)
-- `CRB 036 l.233`, `CRB 086 l.304`, `CRB 021 l.191`, `CRB 021 l.640`, `CRB 066 l.175`, `CRB 070 l.15`, `CRB 115 l.142`, `CRB 115 l.154`, `CRB 115 l.194`, `CRB 115 l.202` — modificateurs du jet et traits, hors foyer
+- `CRB 036 l.233`, `CRB 086 l.304`, `CRB 021 l.191`, `CRB 021 l.636`, `CRB 066 l.175`, `CRB 070 l.15`, `CRB 115 l.142`, `CRB 115 l.154`, `CRB 115 l.194`, `CRB 115 l.202` — modificateurs du jet et traits, hors foyer
 
 **Voir aussi** :
 
@@ -261,11 +261,11 @@ L'encadré du cumul (`CRB 038 l.53`) ne dit pas si le bonus de +10 par Wound exc
 
 **Principe.** Les règles supposent qu'on **veut** infliger toute Critical Wound possible. Pour maîtriser sans tuer, ou à l'entraînement, on peut **ignorer toute Critical Wound** qu'on devrait infliger à ses adversaires, **si l'on déclare** retenir ses coups (*pulling your blow*) **avant** le jet pour toucher ; on décrit alors la scène en conséquence (plat de la lame, etc.) — `CRB 038 l.57`.
 
-**Exclusions et pertes.** On ne peut pas retenir ses coups avec des **projectiles** (*missiles*), des **Spells**, des **Miracles**, ni des armes qui infligent la Condition *Ablaze*. En retenant ses coups, on **perd** les Weapon Qualities *Damaging*, *Hack*, *Impact*, *Impale* et *Penetrating* (`CRB 038 l.59`).
+**Exclusions et pertes.** On ne peut pas retenir ses coups avec des **projectiles** (*missiles*), des **Spells**, des **Miracles**, ni des armes qui infligent la Condition *Ablaze*. En retenant ses coups, on **perd** les Weapon Qualities *Damaging*, *Hack*, *Impale* et *Penetrating* (`CRB 038 l.59`).
 
 > « The rules assume you wish to inflict every possible Critical Wound you can. It is also possible you may just want to subdue, not kill, your opponents — or you may be sparring. With that in mind, you may ignore any Critical Wound you should inflict upon your opponents if you declare you are 'pulling your blow' before you roll to hit. If you do this, make sure you describe the situation appropriately, making it clear you are using the flat of your blade or otherwise doing what you can to avoid properly hurting your opponent. » — `CRB 038 l.57`
 
-> « You may not pull blows with missiles, Spells, Miracles, or weapons that cause *Ablaze* Conditions. The following Weapon Qualities are lost when pulling your blows: *Damaging*, *Hack*, *Impact*, *Impale*, and *Penetrating*. » — `CRB 038 l.59`
+> « You may not pull blows with missiles, Spells, Miracles, or weapons that cause *Ablaze* Conditions. The following Weapon Qualities are lost when pulling your blows: *Damaging*, *Hack*, *Impale*, and *Penetrating*. » — `CRB 038 l.59`
 
 **Assommer** — quatre conditions, toutes requises (`CRB 038 l.61-66`) :
 
@@ -276,7 +276,7 @@ L'encadré du cumul (`CRB 038 l.53`) ne dit pas si le bonus de +10 par Wound exc
 > - 3. Use a weapon with the *Pummel* Quality.
 > - 4. Inflict more *Stunned* Conditions than your target's Toughness Bonus. » — `CRB 038 l.61-66`
 
-Ou bien on emploie les règles de **Silent Takedown** (renvoi `page 135`) — `CRB 038 l.68`. La quatrième condition reprend le seuil de *Stunned* : plus de *Stunned* que de Toughness Bonus donne *Unconscious* (`CRB 042 l.119`, aire `etats`) ; la Quality *Pummel* inflige *Stunned* sur un coup à la tête qui inflige des Wounds égaux au Toughness Bonus (`CRB 086 l.262`, aire `equipement`). Les **Silent Takedowns** (hors combat, cible non avertie, Opposed Melee contre Endurance) vivent à l'aire `intrigue` (`CRB 027 l.80-86`, fiche à extraire) ; le Talent *Strike to Stun* (Improvised Weapons comptées *Pummel*) à l'aire `talents` (`CRB 021 l.644`).
+Ou bien on emploie les règles de **Silent Takedown** (renvoi `page 135`) — `CRB 038 l.68`. La quatrième condition reprend le seuil de *Stunned* : plus de *Stunned* que de Toughness Bonus donne *Unconscious* (`CRB 042 l.119`, aire `etats`) ; la Quality *Pummel* inflige *Stunned* sur un coup à la tête qui inflige des Wounds égaux ou supérieurs au Toughness Bonus (`CRB 086 l.262`, aire `equipement`). Les **Silent Takedowns** (hors combat, cible non avertie, Opposed Melee contre Endurance) vivent à l'aire `intrigue` (`CRB 027 l.80-86`, fiche à extraire) ; le Talent *Strike to Stun* (Improvised Weapons comptées *Pummel*) à l'aire `talents` (`CRB 021 l.640`).
 
 > « Or use the Silent Takedown rules (page 135). » — `CRB 038 l.68`
 
@@ -288,7 +288,7 @@ Ou bien on emploie les règles de **Silent Takedown** (renvoi `page 135`) — `C
 - `CRB 042 l.119` — *Stunned* au-delà du Toughness Bonus → *Unconscious* — aire `etats`
 - `CRB 086 l.260-262` — Quality *Pummel* — aire `equipement`
 - `CRB 027 l.80-86` — **Silent Takedowns** — aire `intrigue`
-- `CRB 021 l.642-644` — Talent *Strike to Stun* — aire `talents`
+- `CRB 021 l.638-640` — Talent *Strike to Stun* — aire `talents`
 
 **Voir aussi** :
 
@@ -318,7 +318,7 @@ Plusieurs résultats de Critical Wound et Conditions **ne peuvent être résolus
 
 ### Surgery
 
-Certaines blessures dépassent la simple suture. Une Critical Wound **marquée « Surgery »** inflige ses pénalités **jusqu'à** ce qu'on consulte un **doktor** ou **barber-surgeon** formé, ou qu'on trouve un **équivalent magique ou divin**. Un personnage doté du Talent ***Surgery*** peut traiter une telle Critical Wound par un **Challenging (+0 SL) Heal** Test (`CRB 038 l.88`). Le Talent lui-même (SL ou dé des unités au choix pour Heal hors combat ; traitement des Critical Wounds à Surgery) vit à l'aire `talents` (`CRB 021 l.682-684`).
+Certaines blessures dépassent la simple suture. Une Critical Wound **marquée « Surgery »** inflige ses pénalités **jusqu'à** ce qu'on consulte un **doktor** ou **barber-surgeon** formé, ou qu'on trouve un **équivalent magique ou divin**. Un personnage doté du Talent ***Surgery*** peut traiter une telle Critical Wound par un **Challenging (+0 SL) Heal** Test (`CRB 038 l.88`). Le Talent lui-même (SL ou dé des unités au choix pour Heal hors combat ; traitement des Critical Wounds à Surgery) vit à l'aire `talents` (`CRB 021 l.678-680`).
 
 > « Some wounds are beyond simple stitching and foul-smelling poultices. If you suffer a Critical Wound where surgery is required to attend to it (marked 'Surgery'), you suffer the marked penalties until you visit an appropriately trained doktor or barber-surgeon, or somehow source a magical or divine surgery equivalent. A character with the Surgery Talent can treat such a Critical Wound by making a **Challenging (+0 SL) Heal** Test. » — `CRB 038 l.88`
 
@@ -335,7 +335,7 @@ La liste de Medical Attention est ouverte : d'autres moyens et effets peuvent co
 - `CRB 038 l.78-84` — **Medical Attention** : Heal réussi, Bandage/Healing Poultice, Prayer ou Spell de soin ; liste ouverte au GM
 - `CRB 038 l.86-88` — **Surgery** : pénalités jusqu'au chirurgien ou équivalent magique/divin ; Talent *Surgery* + Challenging (+0 SL) Heal
 - `CRB 038 l.202`, `CRB 038 l.252` — Injury et amputation retardent la guérison de la Critical Wound
-- `CRB 021 l.682-684` — Talent *Surgery* — aire `talents`
+- `CRB 021 l.678-680` — Talent *Surgery* — aire `talents`
 - `CRB 067 l.296` — Miracle de Shallya : soin de Critical Wounds — aire `religion`
 
 **Voir aussi** :
@@ -373,9 +373,9 @@ Option du GM : plutôt que de suivre le détail des blessures de tous les partic
 
 ### Silence RAW — l'articulation du compte à rebours avec les autres voies de mort
 
-Le livre porte d'autres morts à rebours hors de ce chapitre, sans les articuler avec `CRB 038 l.92` : *Unconscious* + *Bleeding* à 0 Wounds → d10 par Round, mort si le résultat est inférieur ou égal au nombre de *Bleeding* (`CRB 042 l.55`) ; *Unconscious* + *Poisoned* → Endurance Test tous les Toughness Bonus Rounds ou la mort (`CRB 042 l.103`) ; suffocation → mort en Toughness Bonus Rounds après *Unconscious* à 0 Wounds (`CRB 037 l.51`) ; froid et chaleur → *Unconscious* à 0 Wounds puis mort en Toughness Bonus heures (`CRB 037 l.57`, `CRB 037 l.59`) ; soif → mort en Toughness Bonus jours (`CRB 037 l.65`). Le chapitre 038 nomme le *Bleeding* parmi les déclencheurs de son propre compte à rebours, mais ne dit pas si les deux mécaniques (TB rounds, et d10 du *Bleeding*) courent ensemble. Silence RAW, non tranché ici.
+Le livre porte d'autres morts à rebours hors de ce chapitre, sans les articuler avec `CRB 038 l.92` : *Unconscious* + *Bleeding* à 0 Wounds → d10 par Round, mort si le résultat est inférieur ou égal au nombre de *Bleeding*, ou dès 10 *Bleeding* ou plus (`CRB 042 l.55`) ; *Unconscious* + *Poisoned* → Endurance Test tous les Toughness Bonus Rounds ou la mort (`CRB 042 l.103`) ; suffocation → mort en Toughness Bonus Rounds après *Unconscious* à 0 Wounds (`CRB 037 l.51`) ; froid et chaleur → *Unconscious* à 0 Wounds puis mort en Toughness Bonus heures (`CRB 037 l.57`, `CRB 037 l.59`) ; soif → mort en Toughness Bonus jours (`CRB 037 l.65`). Le chapitre 038 nomme le *Bleeding* parmi les déclencheurs de son propre compte à rebours, mais ne dit pas si les deux mécaniques (TB rounds, et d10 du *Bleeding*) courent ensemble. Silence RAW, non tranché ici.
 
-> « If you are *Unconscious*, *Bleeding*, and at 0 Wounds, then at the end of each Round roll a d10. If the result is equal to or less than the number of *Bleeding* Conditions you have, you die. If you roll a 10, remove one *Bleeding* Condition. You cannot wake up until all *Bleeding* Conditions are removed. » — `CRB 042 l.55`
+> « If you are *Unconscious*, *Bleeding*, and at 0 Wounds, then at the end of each Round roll a d10. If the result is equal to or less than the number of *Bleeding* Conditions you have, you die. If you roll a 10, remove one *Bleeding* Condition. You cannot wake up until all *Bleeding* Conditions are removed. If you reach 10 or more *Bleeding* Conditions in this state, you die. » — `CRB 042 l.55`
 
 ### Silence RAW — « healed of one or more Critical Wounds » en quelques rounds
 
@@ -440,14 +440,14 @@ Table d100 de la Location **Head**, colonnes `d100`, `Description`, `Wounds` (pe
 
 `Dramatic Injury` donne +1 SL aux Tests sociaux **appropriés**, une seule fois, sans les nommer (`CRB 038 l.104`). `Major Ear Wound` détruit l'ouïe d'une oreille et, au second tirage, l'ouïe est perdue **permanently** (`CRB 038 l.116`), sans que le livre en chiffre l'effet ; la règle de l'oreille amputée ne vise que la perte des **deux** oreilles (Disadvantage aux Perception Tests d'ouïe, `CRB 038 l.264`). Silence RAW.
 
-### Constat de lecture — la table Head absente de l'Appendix III
+### Appendix III — la table Head reprise à l'identique
 
-L'**Appendix III** reprend les tables Critical Wounds pour Arm, Body et Leg (`CRB 118 l.5-80`), mais la source `.md` n'y porte **pas** de table Head : elle commence à `ARM CRITICAL WOUNDS` (`CRB 118 l.7`). Le PDF du CRB n'est pas au dépôt : absence non vérifiée au folio 365 (défaut d'extraction possible, signalé au rendu).
+L'**Appendix III** reprend les quatre tables Critical Wounds (`CRB 118 l.5-105`), dans l'ordre Arm, Head, Body, Leg : la table **HEAD CRITICAL WOUNDS** y suit la table Arm (`CRB 118 l.32-55`). Ses vingt lignes sont identiques à celles du chapitre (`CRB 038 l.100-123`), renvoi de la Medical Attention à `page 172` compris (`CRB 118 l.46` comme `CRB 038 l.114`).
 
 **Sources RAW** :
 - `CRB 038 l.100-123` — **HEAD CRITICAL WOUNDS** : 20 lignes, de `03 or less` (`Dramatic Injury`) à `00 or more` (`Shattered Skull`, Death)
 - `CRB 038 l.264` — oreilles perdues — topic [Amputated Parts — effets par partie perdue](#amputated-parts--effets-par-partie-perdue)
-- `CRB 118 l.5-7` — Appendix III, ouverture sur la table Arm
+- `CRB 118 l.32-55` — Appendix III, même table
 
 **Voir aussi** :
 
@@ -455,7 +455,7 @@ L'**Appendix III** reprend les tables Critical Wounds pour Arm, Body et Leg (`CR
 - [Amputated Parts — effets par partie perdue](#amputated-parts--effets-par-partie-perdue) — Ear, Eye, Nose, Teeth, Tongue
 - aire [`etats`](etats.md) — *Bleeding*, *Blinded*, *Deafened*, *Stunned*, *Fatigued*
 
-**Implémente :** [État calculé](../implemente.generated.md#5etraumatismeconstat-de-lecture-la-table-head-absente-de-l-appendix-iii)
+**Implémente :** [État calculé](../implemente.generated.md#5etraumatismeappendix-iii-la-table-head-reprise-a-l-identique)
 
 ---
 
@@ -541,11 +541,11 @@ Table d100 de la Location **Body**, de `10 or less` (`Winded`) à `116 or more` 
 
 — `CRB 038 l.150-173`
 
-L'**Appendix III** reprend cette table (`CRB 118 l.32-55`), avec le renvoi **Amputated Parts** à `page 178` (`CRB 118 l.42`) contre `page 177` au chapitre (`CRB 038 l.160`).
+L'**Appendix III** reprend cette table (`CRB 118 l.57-80`), avec le renvoi **Amputated Parts** à `page 178` (`CRB 118 l.67`) contre `page 177` au chapitre (`CRB 038 l.160`).
 
 ### Écart RAW — le seuil de l'Astounding Failure de `Painful Cut`
 
-`Painful Cut` donne *Unconscious* « On an Astounding Failure (-6 SL) » (`CRB 038 l.164`) ; l'**Outcomes Table** range sous `Astounding Failure` la ligne `–5 or less` (`CRB 024 l.104`). Écart RAW, non tranché ici.
+`Painful Cut` donne *Unconscious* « On an Astounding Failure (-6 SL) » (`CRB 038 l.164`) ; l'**Outcomes Table** range sous `Astounding Failure` la ligne `–5 or less` (`CRB 024 l.108`). Écart RAW, non tranché ici.
 
 ### `Spinal Cord Damage` : les deux jambes — lecture par composition, et ce qui reste non dit
 
@@ -557,8 +557,8 @@ L'**Appendix III** reprend cette table (`CRB 118 l.32-55`), avec le renvoi **Amp
 
 **Sources RAW** :
 - `CRB 038 l.150-173` — **BODY CRITICAL WOUNDS** : 20 lignes, de `10 or less` à `116 or more` (Death)
-- `CRB 118 l.32-55` — Appendix III, même table, renvoi `page 178`
-- `CRB 024 l.104` — Outcomes Table, Astounding Failure à –5 — [tests.md](tests.md#outcomes-table--lecture-du-sl-final)
+- `CRB 118 l.57-80` — Appendix III, même table, renvoi `page 178`
+- `CRB 024 l.108` — Outcomes Table, Astounding Failure à –5 — [tests.md](tests.md#outcomes-table--lecture-du-sl-final)
 - `CRB 039 l.37`, `CRB 039 l.59-65` — *Blood Rot*, *Festering Wound* — aire `maladies`
 - `CRB 037 l.47-51` — **Drowning and Suffocation** — aire `combat`
 
@@ -604,7 +604,7 @@ Table d100 de la Location **Leg**, de `10 or less` (`Jabbed Toe`) à `126 or mor
 
 — `CRB 038 l.175-198`
 
-L'**Appendix III** reprend cette table (`CRB 118 l.57-80`), avec le renvoi **Amputated Parts** à `page 178` (`CRB 118 l.74`) contre `page 177` au chapitre (`CRB 038 l.192`).
+L'**Appendix III** reprend cette table (`CRB 118 l.82-105`), avec le renvoi **Amputated Parts** à `page 178` (`CRB 118 l.99`) contre `page 177` au chapitre (`CRB 038 l.192`).
 
 ### Silence RAW — `Crushed Foot` : la perte du pied sans marque Amputation propre
 
@@ -612,7 +612,7 @@ L'**Appendix III** reprend cette table (`CRB 118 l.57-80`), avec le renvoi **Amp
 
 **Sources RAW** :
 - `CRB 038 l.175-198` — **LEG CRITICAL WOUNDS** : 20 lignes, de `10 or less` à `126 or more` (Death)
-- `CRB 118 l.57-80` — Appendix III, même table, renvoi `page 178`
+- `CRB 118 l.82-105` — Appendix III, même table, renvoi `page 178`
 
 **Voir aussi** :
 
@@ -785,7 +785,7 @@ Cicatrices et amputations sont courantes dans l'Empire, voire recherchées. Qui 
 
 ### Écart RAW — le seuil de l'Impressive Failure du marquage Amputation
 
-Le marquage Amputation fixe l'*Unconscious* à « an Impressive Failure (-4 SL or worse) » (`CRB 038 l.252`) ; l'**Outcomes Table** range sous `Impressive Failure` la ligne `–3 to –4` (`CRB 024 l.103`). La borne « Failure (-1 SL) or worse » du même passage concorde, elle, avec la ligne `–1 to –2` (`CRB 024 l.102`). Écart RAW, non tranché ici.
+Le marquage Amputation fixe l'*Unconscious* à « an Impressive Failure (-4 SL or worse) » (`CRB 038 l.252`) ; l'**Outcomes Table** range sous `Impressive Failure` la ligne `–3 to –4` (`CRB 024 l.107`). La borne « Failure (-1 SL) or worse » du même passage concorde, elle, avec la ligne `–1 to –2` (`CRB 024 l.106`). Écart RAW, non tranché ici.
 
 ### Silence RAW — « a sufficient number » de cicatrices
 
@@ -795,7 +795,7 @@ Le nombre de cicatrices qui ouvre **IMPRESSIVE SCARS** n'est pas fixé ; la règ
 - `CRB 038 l.248-250` — **Amputated Parts** : perte de parties du corps ; remplacement (Consumer Guide)
 - `CRB 038 l.252` — marquage **Amputation (Difficulty)** : Endurance Test ou *Prone* ; *Stunned* sur Failure ; *Unconscious* sur Impressive Failure (-4 SL) ; Surgery requise, Critical Wound non guérie avant le chirurgien
 - `CRB 038 l.254-256` — **IMPRESSIVE SCARS** : +1 SL Intimidate, -1 SL Charm, permanent, avec accord du GM
-- `CRB 024 l.102-103` — Outcomes Table, lignes Failure et Impressive Failure — [tests.md](tests.md#outcomes-table--lecture-du-sl-final)
+- `CRB 024 l.106-107` — Outcomes Table, lignes Failure et Impressive Failure — [tests.md](tests.md#outcomes-table--lecture-du-sl-final)
 
 **Voir aussi** :
 

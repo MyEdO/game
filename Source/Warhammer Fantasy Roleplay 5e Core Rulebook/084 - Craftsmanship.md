@@ -4,11 +4,9 @@
 
 The items available in the shops, stalls, and merchant halls of the Empire vary significantly in quality. Not everything is made equal, and the Craftsmanship rules reflect this using Item Qualities and Item Flaws.
 
-An Item Quality makes the trapping a little better, but harder to find. An Item Flaw makes the trapping a little worse, but easier to find.
-
 # **Item Qualities**
 
-A Trapping is called a Quality Trapping if it has more Item Qualities than Flaws.
+A Trapping is called a Quality Trapping if it has more Item Qualities than Flaws. An Item Quality makes the trapping a little better, but harder to find. Each Quality doubles the listed price and reduces Availability by on step.
 
 #### **Durable**
 

@@ -28,7 +28,7 @@ To those untouched by the blight of Chaos, its corruption appears horrifyingly a
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -51,6 +51,10 @@ Few fates are more tragic than succumbing to the mutating touch of Chaos. It str
 #### **Attacks**
 
 **Hand Weapon:** (35/+7)
+
+#### **Armour**
+
+**Toughness Bonus:** 3
 
 #### **Skills**
 
@@ -86,7 +90,7 @@ Heavily armoured hulking brutes adorned with ornate spikes and eye-watering symb
 
 **Heavy Armour:** +5 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 

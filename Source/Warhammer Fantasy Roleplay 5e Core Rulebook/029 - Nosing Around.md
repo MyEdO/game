@@ -14,20 +14,6 @@ Instead, allow Characters to notice one or two important clues straight away. Us
 
 Let the Players piece the evidence together where possible, and if they still become stuck, provide another lead. If all else fails, a helpful NPC can always point the way. An unsolved mystery is intriguing — one the Characters never discover is simply frustrating.
 
-**COMMON MEANS OF INVESTIGATION AND RESEARCH**
-
-| Action | Test |
-|---|---|
-| Tell how an animal died | An Average (+2 SL) Animal Care Test, or Challenging (+0 SL) if a subtle poison or illness was the cause. |
-| Tell a lie, or spot one | The liar makes a Charm Test, opposed by the target's Intuition. The Difficulty can increase if the lie is particularly outrageous. |
-| Ask around about someone | A Gossip Test to learn what others think of the subject, with better rolls revealing more secretive or pertinent information. A successful Bribery Test can tell you someone is corrupt enough to take a bribe, and what their price might be. |
-| Wring a secret from someone | A Charm Test, opposed by the target's Cool to trick them into letting something slip, or an Intimidate Test opposed by Cool to force the information from them. The Difficulty is set by just how sensitive the information is. |
-| Search a room or a crime scene | A successful Perception Test spots hidden or subtle details, with better results revealing more information. A disturbed scene increases the Test's Difficulty. |
-| Extract information from books | A successful Research Test will tell you what library or book to consult to learn something, or help you find pertinent facts buried within large and mouldering tomes. |
-| Recall a useful fact | Having an Advance in a Lore Skill will tell you basic information about that subject, with a Test required only to recall particularly obscure or unusual information. |
-| Spot a forgery | An Evaluate Test, with a Difficulty set by the quality of the work. |
-| Follow someone's trail | A Track Test, with a Difficulty set by the conditions and age of the trail. Opposed by your quarry's Track only if they took the time to cover their trail. |
-
 <span id="page-146-0" data-folio="147"></span>**COMMON MEANS OF INVESTIGATION AND RESEARCH**
 
 | Action | Test |
