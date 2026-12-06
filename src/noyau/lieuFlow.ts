@@ -53,10 +53,10 @@ import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
 
-/** Le groupe arrive au lieu `to` au bout d'un trajet : l'état après l'op `deplacerCompagnie` qui l'y pose
- *  (`apresLeDeplacement`). */
+/** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
+ *  pose (`apresLeDeplacement`), et son écran tient la main. */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
-  set(apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()));
+  set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
 }
 
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
