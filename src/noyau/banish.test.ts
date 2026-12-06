@@ -6,14 +6,15 @@ import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { BANNI_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testkit';
 
 /**
- * Démoniaque — bannissement à 0 Point de Blessure (LDB 85 l.98). L'effet est 100 % DONNÉE : op `banish` portée par
- * l'`effects` du trait, déclenchée par `onSlain` sous la condition `woundsCurrent <= 0` (#5347), sans branche en dur
- * dans applyAttackResult. Le porteur réagit à SA PROPRE chute (le dispatcher autorise `on:'self'` sur une cible
- * hors-combat) ; `onSlain` n'est tiré qu'UNE fois par bascule (garde `slainNotified`, posée par `notifySlain`).
+ * Le retrait du jeu à 0 Point de Blessure (LDB 85 l.98) : l'op `banish` portée en DONNÉE par l'`effects` d'un Trait,
+ * déclenchée par `onSlain` sous la condition `woundsCurrent <= 0` (#5347). Le porteur réagit à SA PROPRE chute ; sa
+ * mort se constate par `constaterDeces`, cause `bannissement` (#4574).
  */
+
+poserLesTraitsDuBannissement();
 
 const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id: 'd', label: 'Démon', kind: 'ennemi', characteristics: { endurance: 40 },
@@ -24,19 +25,21 @@ const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 const slain = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onSlain', {} as never);
 
-describe('Démoniaque — banni à la mort (op `banish` en DONNÉE, déclenché par onSlain)', () => {
-  it('mis hors de combat AVEC des PB restants (Critique LÉTAL — démembrement) : pas à 0 PB, pas banni', () => {
-    const demon = mk({ traits: [{ id: 'demoniaque', value: 8 }] as never, wounds: blessuresDeBase(12, 6), dead: true as never });
-    expect(slain(demon).map((e) => texteDe(e)).join(' ')).not.toMatch(/banni/i);
+describe('banni à 0 PB (op `banish` en DONNÉE, déclenchée par onSlain) : LDB 85 l.98', () => {
+  it('à 0 PB : exactement le fait de mort `bannissement`, et le décès constaté', () => {
+    const demon = mk({ traits: [{ id: BANNI_A_ZERO }] });
+    expect(slain(demon)).toEqual([{ sorte: 'fait', nom: 'Démon', fait: { genre: 'mort', cible: 'd', camp: 'hostile', cause: 'bannissement', valeur: -1 } }]);
+    expect(demon).toMatchObject({ dead: true, deces: { genre: 'bannissement' } });
   });
-  it('réduit à 0 PB → banni (dead)', () => {
-    const demon = mk({ traits: [{ id: 'demoniaque', value: 8 }] as never });
-    slain(demon);
-    expect(demon.dead).toBe(true);
+  it('hors de combat avec des PB restants : rien, et vivant', () => {
+    const demon = mk({ traits: [{ id: BANNI_A_ZERO }], wounds: blessuresDeBase(12, 6) });
+    expect(slain(demon)).toEqual([]);
+    expect(demon.dead).toBeFalsy();
   });
-  it('créature SANS Démoniaque mise hors de combat → inerte (pas de bannissement)', () => {
-    const mortal = mk({ traits: [{ id: 'bestial' }] as never, dead: true as never });
-    expect(slain(mortal).map((e) => texteDe(e)).join(' ')).not.toMatch(/banni/i);
+  it('déjà mort à 0 PB : rien, et la cause du décès reste la sienne', () => {
+    const demon = mk({ traits: [{ id: BANNI_A_ZERO }], dead: true, deces: { genre: 'coup', assaillantId: 'h' } });
+    expect(slain(demon)).toEqual([]);
+    expect(demon.deces).toEqual({ genre: 'coup', assaillantId: 'h' });
   });
 });
 

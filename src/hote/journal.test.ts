@@ -597,7 +597,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   const CAUSES = {
     coup: { genre: 'coup', assaillantId: 'e' }, agonie: { genre: 'agonie' }, hemorragie: { genre: 'hemorragie' },
     maladie: { genre: 'maladie', maladieId: 'mal-du-banc' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'sort-du-banc' } },
-    noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' },
+    noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' }, bannissement: { genre: 'bannissement' }, dissolution: { genre: 'dissolution' },
   } as const satisfies { [G in CauseDuDeces['genre']]: Extract<CauseDuDeces, { genre: G }> };
   for (const [genre, cause] of Object.entries(CAUSES) as [CauseDuDeces['genre'], CauseDuDeces][]) {
     it(`${genre} : \`constaterDeces\` émet exactement le fait de mort, sourcé à l’entité de la cause, que le journal dit`, () => {
@@ -613,7 +613,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
 
   it('l’entité de la cause : la maladie, la source de l’effet, rien d’autre', () => {
     expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
-      undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined,
+      undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined,
     ]);
   });
 });

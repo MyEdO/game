@@ -339,7 +339,7 @@ export interface DetailDIvresse {
  * Le détail d'une conséquence de genre `mort`. LDB 18 l.34 ; CRB 038 l.92
  */
 export interface DetailDeMort {
-  /** La cause de la mort : `coup`, `agonie`, `hemorragie`, `maladie`, `effet`, `noyade` ou `suffocation`. */
+  /** La cause de la mort : `coup`, `agonie`, `hemorragie`, `maladie`, `effet`, `noyade`, `suffocation`, `bannissement` ou `dissolution`. */
   cause: CauseDuDeces['genre'];
 }
 
