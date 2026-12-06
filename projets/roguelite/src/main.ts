@@ -255,7 +255,7 @@ function demarrer(): void {
         const m = ouvert;
         const { combat } = ouvert.recit;
         ouvert = null; rendre();
-        return revoirLeCombat(combat, m.destination, () => { ouvert = m; rendre(); });
+        return revoirLeCombat(etat, combat, m.destination, () => { ouvert = m; rendre(); });
       }
       case 'rentrer': {
         if (!etat.expedition) return;

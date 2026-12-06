@@ -32,7 +32,10 @@ export function ouvrirLeCombatDeSalle(e: J.PartieDuRoguelite, combat: J.CombatDe
   });
 }
 
-/** Rouvre en source figée le `combat` joué d'une salle de la destination `destination`, que `fin` referme. */
-export function revoirLeCombat(combat: IssueDuCombat, destination: string, fin: () => void): void {
-  ouvrirLeCombat(document.querySelector<HTMLElement>('#combat')!, { issue: combat, suite: '', fin, stockage: stockage(), habillage: habillageDe(destination) });
+/** Rouvre en source figée le `combat` joué d'une salle de la destination `destination` dans la partie `e`, aux dessins de
+ *  la page, que `fin` referme. */
+export function revoirLeCombat(e: J.PartieDuRoguelite, combat: IssueDuCombat, destination: string, fin: () => void): void {
+  ouvrirLeCombat(document.querySelector<HTMLElement>('#combat')!, {
+    issue: combat, suite: '', dessins: dessinsDeLaPage(() => e.session.partie.etat()), fin, stockage: stockage(), habillage: habillageDe(destination),
+  });
 }

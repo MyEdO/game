@@ -109,15 +109,12 @@
     'colonne-gestion/plein': [15, 20, 324, 228], 'colonne-gestion/note': [15, 254, 324, 17], 'colonne-gestion/documents': [12, 278, 330, 252],
     /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
     'colonne-gestion/geste': [12, 490, 330, 40],
-    /* sous la bannière d'issue d'un combat : ce que l'issue laisse, sur sa largeur ; la sortie, de la largeur de la plus
-       longue */
     /* le grand titre libre de l'ouverture : le sur-titre, le nom, le filet, ce qui le suit ; sous le cadre, le chapitre sur
        sa toile et le corps */
     'titre-libre/sur': [4, 0, 976, 20], 'titre-libre/nom': [0, 20, 980, 92], 'titre-libre/filet': [4, 118, 560, 7], 'titre-libre/suite': [4, 130, 760, 42],
     'titre-libre/toile': [-6, 176, 612, 58], 'titre-libre/corps': [4, 242, 976, 240],
     /* la colonne des entrées : la principale, l'instant qu'elle reprend, les autres */
     'entrees/principale': [0, 0, 330, 52], 'entrees/reprise': [4, 58, 326, 18], 'entrees/autres': [0, 88, 330, 372],
-    'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
     /* l'outil d'édition, sur la grille des colonnes : aux volets le contenu de l'ouvert, ses gestes au pied ; à
        l'inspecteur ce qui est choisi, ses propriétés, la validation au pied */
     'volets/plein': [10, 34, 202, 446], 'volets/geste': [10, 492, 202, 96],
@@ -491,14 +488,6 @@
     ...(e.pose ? POSES[e.pose.role](e.pose, e) : []),
     ...(e.offres ?? []).map(offre),
   ];
-
-  /* 7. Ce que rend une victoire, dans une fenêtre du bas sous la bannière : l'Expérience et l'argent, les vaincus, le
-     butin, à qui va chaque objet ; l'action unique de l'issue en pied */
-  const butin = (b, action) => bandeauDuJet('Butin', 'butin', places('fenetre', {
-    gauche: `<div class="gains">${Kit.reserves([jetonDe({ id: 'experience', nom: 'Expérience', valeur: b.experience })], 'grand')}<div class="argent"><b class="gothique">${b.argent.shillings}/${b.argent.pence}</b><span class="rubrique">Argent</span></div></div>`,
-    centre: `<div class="vaincus">${Kit.rubrique({ texte: 'Vaincus' })}${b.vaincus.map((v) => Kit.ligneDeListe({ nom: `${echapper(v.nom)} ×${v.nombre}`, fin: v.depecer ? options([['Dépecer']]) : '' })).join('')}</div>`,
-    droite: `<div class="lignes-b">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span><i class="rubrique">Attribuer</i>${o.pour.map((h) => portraitDuBuste(h, { taille: 'menu' })).join('')}</div>`).join('')}</div>` }),
-  [Kit.plaque(echapper(action), '', { armee: true, taille: 'geste' })]);
 
   /* ───────── les options ───────── */
   const curseur = (v, min, max, texte = v, l = 118) => `<span class="curseur">${Kit.reglette((v - min) / (max - min), l)}<span class="val gothique">${texte}</span></span>`;
@@ -1658,7 +1647,7 @@
     /* 5. Combat : le tour de l'actif */
     combat: { ...COUR, poser: tourDeCombat },
     /* 7. Issue d'un combat : la bannière, l'action unique dessous, le système */
-    recit: { ...COUR, poser: (e) => [SYSTEME, issueAuxPlaces(echapper(e.titre), { suite: e.suite ? echapper(e.suite) : '', geste: e.butin ? '' : Kit.plaque(echapper(e.action), '', { armee: true, taille: 'appel' }) }), ...(e.butin ? [butin(e.butin, e.action)] : [])] },
+    recit: { ...COUR, feuilles: [...COUR.feuilles, '../../../../kit/page.css', '../../../../kit/ecran.css'], poser: (e) => [SYSTEME, Kit.monterLeGabarit('recit', e.zones, DESSINS, { geste: Kit.plaque(echapper(e.action), '', { armee: true, taille: 'appel' }) })] },
   };
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = 'possession' in etat

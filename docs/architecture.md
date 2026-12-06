@@ -716,8 +716,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
                             vitesse, coupure et réglages du son (`son.ts`, #6000), coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
                             habillage, icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
-                            l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
-                            (`SourceFigee`) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
+                            l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière au gabarit `recit` du kit, sa
+                            suite au bilan (`SourceFigee`, avec ses dessins) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
                             chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est
                             rattrapée et rendue au projet avec l'`IssueDuCombat` de la rencontre close (`SourceVivante`) ; il branche
                             lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
@@ -761,12 +761,15 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
                             du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans, chaque cadre
-                            à son rôle de `CADRES`, son ruban et les zones de `ZonesDeLEcran` et `ZonesDuSalon` qu'il porte,
-                            chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
-                            socle, chaque entité en carte ;
-                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
-                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
-                            qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            à son rôle de `CADRES`, son ruban, sa disposition et les zones de `ZonesDeLEcran`, `ZonesDuSalon`
+                            et `ZonesDuRecit` qu'il porte : en liste qui défile, chaque entité à son rang, ou en cases
+                            comme le socle, chaque entité en carte et le reste dans une case qui défile ; puis les zones
+                            de son socle, en cases ;
+                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre,
+                            au cartouche (`cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi) ou en bannière
+                            d'issue (`issue` de `pages.ts`, sur l'écran neutre, sans socle : le gabarit `recit`), et la
+                            plaque (`plaque`) du geste qui fait avancer l'écran, que le projet dessine, lui passe et
+                            écoute, en `actionDeCoin`, ou sous la bannière d'issue, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le

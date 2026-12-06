@@ -31,8 +31,7 @@ du tour (`ordre/actif`) ; les onglets des sections de la fiche, des dossiers et 
 fiche du héros dans l'ordre Attaques, Compétences, Talents, Sorts, Possessions) et ceux du panneau de bord ; la colonne du choix de la création (quatre rangées, la haute des deuxième
 et troisième, la liste et son pied : `heros.md`, « Grille du choix ») ; le pied de
 l'identité qui progresse ; le grand titre libre de l'ouverture (sur-titre, nom, filet, suite, puis au chapitre la toile
-et le corps) et la colonne des entrées (la principale, l'instant qu'elle reprend, les autres) ; sous la bannière d'issue
-d'un combat, ce qu'elle laisse et sa sortie ; la grille des colonnes (`colonne`, `sources/gestes.js` : la tête, le corps qui défile sous
+et le corps) et la colonne des entrées (la principale, l'instant qu'elle reprend, les autres) ; la grille des colonnes (`colonne`, `sources/gestes.js` : la tête, le corps qui défile sous
 elle, ou le plein, le corps sur la bande de la tête quand le panneau n'en a pas, ce qui décide au pied du corps
 (`pied`, une place fixe que le corps laisse dans tous les états : à la page d'un service, les bourses du groupe, la mise
 d'une partie, ce que le patient paie), le geste au pied, la note sous lui ;
@@ -402,7 +401,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 |---|---|---|
 | `EtatDeCombat` :386 | `'fenetre'` | `gabarit` |
 | `TourDeCombat` :483 | `'tour'` | `gabarit` |
-| `IssueDuCombat` :505 | `'issue'` | `gabarit` |
+| `IssueDuCombat` :501 | `'issue'` | `gabarit` |
 | `Poursuite` :601 | `'poursuite'` | `decor` `mer`, `foret` |
 | `Voyage` :669 | `'voyage'` | `decor` `route`, `fleuve`, `traversee` |
 | `Bord` :716 | `'bord'` | `decor` `bord` |

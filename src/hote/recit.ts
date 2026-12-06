@@ -42,11 +42,15 @@ function bilanDuHeros(etat: Jeu, issue: IssueDuCombat, h: Combatant): Entite {
   };
 }
 
-/** Le récit de l'`issue` d'un combat sur `etat` : l'issue en titre, au ton de la victoire ou de l'échec ; au bilan, chaque
- *  héros du groupe (`bilanDuHeros`), puis les `lignes` du solde, dans leur ordre. PUR. */
+/** L'entité qui titre l'issue `issue` d'un combat : son nom, au ton de la victoire ou de l'échec. PUR. */
+export const titreDeLIssue = (issue: IssueDuCombat['issue']): Entite =>
+  ({ type: 'entite', id: 'issue', ton: issue === 'victoire' ? 'reussite' : 'echec', nom: t(`ecran.issue.${issue}`), elements: [] });
+
+/** Le récit de l'`issue` d'un combat sur `etat` : l'issue en titre (`titreDeLIssue`) ; au bilan, chaque héros du groupe
+ *  (`bilanDuHeros`), puis les `lignes` du solde, dans leur ordre. PUR. */
 export function recitDuCombat(etat: Jeu, issue: IssueDuCombat, lignes: readonly Ligne[]): ZonesDuRecit {
   return {
-    'recit.titre': [{ type: 'entite', id: 'issue', ton: issue.issue === 'victoire' ? 'reussite' : 'echec', nom: t(`ecran.issue.${issue.issue}`), elements: [] }],
+    'recit.titre': [titreDeLIssue(issue.issue)],
     'recit.bilan': [...issue.groupe.map((h) => bilanDuHeros(etat, issue, h)), ...lignes],
   };
 }

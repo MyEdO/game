@@ -11,7 +11,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { traceDeLIcone } from '../../src/hote/elements';
 import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
-import { installerLaPage } from '../../hotes/pions/page';
+import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
 import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
@@ -178,6 +178,11 @@ import {
   type Cadenas,
   type PnjGarde,
 } from './mesPnj';
+
+/** Les dessins de l'issue d'une rencontre rejouée, dont le bilan ne porte que sa suite, sans combattant. */
+const DESSINS_DE_L_ISSUE = dessinsDeLaPage(() => {
+  throw new Error('l’issue d’une rencontre de l’atelier ne porte aucun combattant');
+});
 
 /** Les modes de création d'un PNJ. */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
@@ -925,7 +930,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     dialogues.hidden = true;
     e.bilan = suiteDeLaRencontre(issue, texteDeLEtat);
     ouvrirLeCombat(combat, {
-      issue, suite: e.bilan,
+      issue, suite: e.bilan, dessins: DESSINS_DE_L_ISSUE,
       fin: () => { vue.hidden = false; dialogues.hidden = false; montrer(); },
     });
   }

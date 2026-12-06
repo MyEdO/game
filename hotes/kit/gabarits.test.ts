@@ -173,3 +173,49 @@ describe('le gabarit de la gestion', () => {
     expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
   });
 });
+
+/** Les zones du récit d'un combat, à la forme que `recitDuCombat` leur donne (`src/hote/recit.ts`) : l'issue en titre,
+ *  une ligne qui porte un caractère à échapper ; au bilan, un héros et une ligne du solde. */
+const RECIT = {
+  'recit.titre': [{ ...entite('issue', 'Victoire', [
+    { type: 'ligne', id: 'aide', ton: 'neutre', texte: 'Les ruines <au> Nord & l’Est', detail: null, touche: null },
+    { type: 'ligne', id: 'jours', ton: 'neutre', texte: 'Deux jours', detail: null, touche: null },
+  ]), ton: 'reussite' }],
+  'recit.bilan': [
+    entite('heros/bjorn', 'Bjorn', [{ type: 'portrait', id: 'portrait', combattant: 'bjorn' }, { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 4, max: 12, texte: '4 / 12' }]),
+    { type: 'ligne', id: 'px', ton: 'neutre', texte: '20 PX', detail: null, touche: null },
+  ],
+} satisfies Parameters<typeof monterLeGabarit<'recit'>>[1];
+
+describe('le gabarit du récit', () => {
+  const continuer = plaque('Continuer', 'data-geste="continuer"', { armee: true, taille: 'appel' });
+  const poserLeRecit = (o?: Parameters<typeof monterLeGabarit<'recit'>>[3]) => {
+    document.body.innerHTML = monterLeGabarit('recit', RECIT, DESSINS, o);
+    return document.body;
+  };
+
+  it('l’issue se pose en bannière, ses lignes dessous, échappées une fois et jointes, puis le geste passé', () => {
+    const banniere = poserLeRecit({ geste: continuer }).querySelector('.scene-fixe > [data-primitive="issue"]')!;
+    expect(banniere.querySelector('.banniere')!.textContent).toBe('Victoire');
+    const suite = banniere.querySelector('p')!;
+    expect(suite.textContent).toBe('Les ruines <au> Nord & l’Est · Deux jours');
+    expect(suite.querySelector('au')).toBeNull();
+    expect([...banniere.children].map((c) => c.getAttribute('data-geste') ?? c.className)).toEqual(['banniere', 'ombre', 'continuer']);
+    expect(document.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Victoire');
+  });
+
+  it('ce que l’issue rend se lit dans la fenêtre du bas, au ruban « Bilan », en cases : chaque héros en carte, puis le reste dans une case qui défile', () => {
+    const fenetre = cadreAuRole(poserLeRecit(), 'fenetre')!;
+    expect(fenetre.querySelector('.ruban')!.textContent).toBe('Bilan');
+    const cases = [...fenetre.querySelector('.rang-heros')!.children];
+    expect(cases.map((c) => (c.hasAttribute('data-entite') ? c.getAttribute('data-id') : c.getAttribute('data-defile')))).toEqual(['heros/bjorn', 'liste']);
+    expect(cases[0].querySelector(':scope > .carte .n')!.textContent).toBe('Bjorn');
+    expect([...cases[1].querySelectorAll('[data-element]')].map((e) => e.getAttribute('data-id'))).toEqual(['px']);
+  });
+
+  it('sur la cour : ni cartouche, ni action de coin, ni socle, ni fond plein', () => {
+    const page = poserLeRecit({ geste: continuer });
+    expect([cadreAuRole(page, 'cartouche'), cadreAuRole(page, 'socle'), page.querySelector('[data-primitive="actionDeCoin"]')]).toEqual([null, null, null]);
+    expect(page.querySelector('[data-primitive="ecran"]')!.classList.contains('neutre')).toBe(true);
+  });
+});

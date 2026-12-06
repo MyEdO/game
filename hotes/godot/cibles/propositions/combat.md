@@ -146,32 +146,37 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   aucune marque au sol.
 
 ## fin-du-combat
-- À valider (#4585) : sous la bannière d'issue d'un combat, la sortie a une largeur (254) pour toutes les issues.
+- Le gabarit `recit` du kit (`hotes/kit/gabarits.ts`, #5742) sur les zones de l'hôte (`ZonesDuRecit`,
+  `src/hote/recit.ts`) : l'issue en bannière sur la cour, ce qu'elle laisse dessous, l'action unique sous elle, centrée,
+  254 de large (`.issue-du-combat>.plaque` de `hotes/kit/pages.css`), sans socle ; ce que l'issue rend dans la fenêtre
+  du bas, ruban « Bilan », qui remplace le socle : chaque membre en carte, côte à côte, le reste dans une case qui
+  défile à côté.
+- À valider : à 1280 × 720, la case du butin de `fin-victoire` montre 165 px de ses 312 ; les trois objets se lisent
+  en la faisant défiler.
 
 ## fin-victoire (F1)
-- Le cartouche « Victoire » remonte ; le bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory`
-  (`src/noyau/pendings.ts:84-99`) : « Expérience » de chaque héros et « Argent » (`ecran.victoire.*`), les vaincus groupés, le butin
-  ligne par ligne.
+- Le bilan, un membre par entité (`recitDuCombat`) : son portrait s'il est encore là, sa mort, ses Blessures en jauge,
+  ses séquelles ; puis ce que porte `PendingVictory` (`src/noyau/pendings.ts:84-99`) : « Expérience » et « Argent »
+  (`ecran.victoire.*`), les vaincus groupés, le butin ligne par ligne, chaque objet attribué d'un clic à un héros.
 - Verbes : un portrait d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (« Attribuer », la ligne quitte la liste ;
   non attribuée, elle va au premier héros à la fermeture, `src/noyau/issueDeCombat.ts:47`) ; « Dépecer »,
   `fenetreChoisir('victoire', 'depecer', creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
 - Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
   `src/noyau/combatEffects.ts:359`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
-- À valider : le cartouche reste centré au-dessus du bandeau (tension F1 inchangée) ; 20 PX, 14/6 et les trois objets
-  sont des valeurs d'exemple (donnée de scène) ; « Reprendre » (charte) là où le jeu dit « Continuer »
-  (`verbe.victoire.fermer`, `src/i18n/messages/fr.ts:352`) ; deux portraits par ligne plutôt que les colonnes de
-  `exploration-et-recit/butin`.
+- À valider : 20 PX, 14/6, les trois objets et le bilan des membres sont des valeurs d'exemple (donnée de scène) ;
+  « Reprendre » (charte) là où le jeu dit « Continuer » (`verbe.victoire.fermer`, `src/i18n/messages/fr.ts:411`) ; un
+  bouton par héros qui peut prendre l'objet plutôt que les colonnes de `exploration-et-recit/butin`.
 
 ## fin-defaite, fin-repli, fin-aneantissement (F2)
-- Un cartouche par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,
+- Une bannière par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,
   `src/i18n/messages/fr.ts:388-390`, `fr.ts:503-505`) : « Défaite » et « Reprendre » ; « Repoussés » et
   « Poursuivre la bataille » ; « Le groupe a péri » et « Retour au menu ».
 - Verbes : `fenetreFermer('defaite')`, `fenetreFermer('repli')`, `fenetreFermer('aneantissement')`.
 - Réfs : le repli est la défaite d'une Scène de combat de bataille de masse, la bataille continue (ADE II 08 l.175,
   l.223 ; `src/noyau/issueDeCombat.ts:71-84`) ; l'anéantissement ramène au menu (`issueDeCombat.ts:67`).
-- À valider : la ligne de conséquence sous le cartouche (« Le combat est perdu, la compagnie reprend pied sur les
+- À valider : la ligne de conséquence sous la bannière (« Le combat est perdu, la compagnie reprend pied sur les
   lieux. », « Les héros sont soignés, la bataille continue. », « Aucun héros ne tient debout. ») est une phrase
-  d'exemple, absente du jeu ; cartouche centré, comme `fin-defaite`.
+  d'exemple, absente du jeu ; bannière centrée, comme `fin-defaite`.
 
 ## journal-ouvert (T19)
 - Panneau de parchemin ouvert au-dessus de sa pastille, qui passe en laiton plein ; rangé par round, ruban
