@@ -2672,5 +2672,47 @@
       "page": 24,
       "note": "LDB 04 l.91"
     }
+  },
+  {
+    "id": "mendier-ennuis",
+    "type": "stakes",
+    "label": "Ennuis du mendiant",
+    "cascade": "combat",
+    "template": "Un d10 sur la table des ennuis du mendiant : les gardes, les autres mendiants, ou une journée perdue.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.97"
+    }
+  },
+  {
+    "id": "vdm-symbole-augure",
+    "type": "stakes",
+    "label": "Symbole de l’augure",
+    "cascade": "combat",
+    "template": "Un d10 sur le Tableau des Symboles : le symbole que révèle l’augure.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 45,
+      "note": "VDM 03 l.499"
+    }
+  },
+  {
+    "id": "vdm-catastrophe-de-brassage",
+    "type": "stakes",
+    "label": "Catastrophe de brassage",
+    "cascade": "combat",
+    "template": "Un d10, plus les degrés d’échec, sur le Tableau des Catastrophes de brassage.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.389, l.423"
+    }
   }
 ]

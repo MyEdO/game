@@ -213,7 +213,8 @@ describe('Mes PNJ', () => {
 
   it('exporte la sélection, que l’import rend à l’identique ; refuse un document v1', async () => {
     let exporte = '';
-    window.claude = { use: async () => ({ save: async ({ data }) => { exporte = data; } }) };
+    const lienDeFichier = URL.createObjectURL;
+    URL.createObjectURL = (b: Blob | MediaSource) => { void (b as Blob).text().then((t) => { exporte = t; }); return 'blob:'; };
     let racine = page();
     choisir(racine, 'profil', profils[2].id);
     choisir(racine, 'rencontre', 'Rencontre de test');
@@ -233,7 +234,7 @@ describe('Mes PNJ', () => {
     expect(gardes()).toEqual(avant);
     await importer(JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj: [] }));
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(REFUS_DE_LA_VERSION_1);
-    delete window.claude;
+    URL.createObjectURL = lienDeFichier;
   });
 
   it('copie le texte et le Markdown de la fiche du noyau', async () => {

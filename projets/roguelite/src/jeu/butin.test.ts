@@ -13,11 +13,11 @@ const BOSS_DE_L_AUTEL = DESTINATIONS.find((d) => d.id === 'autel')!.boss;
 const SUBMERGE: Salle = { type: 'combat', ennemis: [...BOSS_DE_L_AUTEL, ...BOSS_DE_L_AUTEL], faite: false };
 const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
-/** Une partie à la graine 1 : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de départ
+/** Une partie à la graine `graine` (1 par défaut) : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de départ
  *  partis au Reikwald, leur première salle remplacée par `salle`. */
 /** La graine dont la déroute met un héros hors de la rencontre par son Destin, cas émergent de la bataille : mesurée, la
- *  première de 1 à 40. */
-const GRAINE_DU_DESTIN = 12;
+ *  première de 1 à 120. */
+const GRAINE_DU_DESTIN = 42;
 
 function enRoute(salle: Salle, graine = 1) {
   const e = nouvellePartie(graine);

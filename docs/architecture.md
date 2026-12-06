@@ -613,7 +613,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             lignées, carrières et spécialités accessibles et fournir la graine du nom.
   persistance/              documents PERSISTÉS, sans stockage : `elagage.ts` (`elaguerLePersiste`, seul élagage
                             des ids hors du catalogue `cat` de la partie qui reprend le document — règles, États,
-                            plans de carrière et doctrines, Cible d'un Trait psychologique hors de ses Groupes, Trait
+                            plans de carrière, doctrines et factions, Cible d'un Trait psychologique hors de ses Groupes, Trait
                             retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
                             export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
