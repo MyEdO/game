@@ -1,0 +1,87 @@
+/**
+ * Un objet RÉUTILISABLE ne se consomme pas à l'usage (#6280) : le geste `utiliserLObjet` joue son effet et l'objet reste
+ * à son porteur ; refusé sans objet, il reste aussi. Un outil qui soigne une maladie ne retire que celle qu'il vise.
+ * LDB 67 l.13 ; MSR 08 l.70 ; LDB 13 l.106
+ */
+import { describe, it, expect } from 'vitest';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { contractDisease } from '../engine/disease';
+import { desDuTest } from '../engine/dice.testkit';
+import { addCondition } from '../engine/conditions';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
+
+type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
+type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
+const source = { book: 'livre-du-banc', page: 1 };
+const base = livreDe(catalogueDuBanc());
+const vide = catalogueDeTest({});
+const poux = idDeFixtureSousCatalogue('maladie', 'poux-fixture', undefined, vide);
+const autre = idDeFixtureSousCatalogue('maladie', 'autre-fixture', undefined, vide);
+const maladie = (id: string): MaladieDuBanc => ({
+  id, type: 'maladies', label: id, source, contractDifficulty: 'accessible',
+  incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [],
+});
+const objet = (id: string, champs: Pick<ObjetDuBanc, 'consumable' | 'reutilisable'>): ObjetDuBanc => ({
+  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,
+});
+const catalogue = catalogueDeTest({
+  ...base,
+  'maladies.json': [...(base['maladies.json'] ?? []), maladie(poux), maladie(autre)],
+  'trappings.json': [
+    ...(base['trappings.json'] ?? []),
+    objet('outil-du-banc', {
+      reutilisable: true,
+      consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'cureDisease', disease: { id: poux } }] } },
+    }),
+    objet('trousse-du-banc', {
+      reutilisable: true,
+      consumable: {
+        kind: 'test', test: { skill: { id: 'guerison' }, label: 'Trousse du banc' },
+        reussite: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }] } },
+        echec: { kind: 'sequence', etapes: [] },
+      },
+    }),
+  ],
+});
+
+/** Un banc dont le héros porte l'objet `trappingId` (uid `objet`), sa fiche ajustée par `fiche`. */
+function avecLObjet(trappingId: string, fiche: (h: Combatant) => void = () => {}): Banc {
+  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+  h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet' }];
+  fiche(h);
+  return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
+}
+const heros = (banc: Banc) => banc.getState().party[0];
+const garde = (banc: Banc) => heros(banc).items?.some((i) => i.uid === 'objet');
+const porte = (...ids: string[]) => (h: Combatant) => {
+  h.diseases = ids.map((id) => contractDisease(id, desDuTest, { incubation: 0 }, catalogue)!);
+};
+
+describe('Objet réutilisable — l’usage ne le consomme pas', () => {
+  it('l’outil guérit la maladie qu’il vise, et reste', () => {
+    const banc = avecLObjet('outil-du-banc', porte(autre, poux));
+    banc.actions.utiliserLObjet('objet');
+    expect((heros(banc).diseases ?? []).map((d) => d.id)).toEqual([autre]);
+    expect(garde(banc), 'l’outil reste').toBe(true);
+  });
+
+  it('sans la maladie visée, l’usage est refusé et l’outil reste', () => {
+    const banc = avecLObjet('outil-du-banc', porte(autre));
+    banc.actions.utiliserLObjet('objet');
+    expect((heros(banc).diseases ?? []).map((d) => d.id)).toEqual([autre]);
+    expect(garde(banc), 'l’outil reste').toBe(true);
+  });
+
+  it('la trousse à Test reste après usage', () => {
+    const banc = avecLObjet('trousse-du-banc', (h) => addCondition(h, 'extenue', 1));
+    const avant = banc.getState().journal.length;
+    banc.actions.utiliserLObjet('objet');
+    expect(banc.getState().journal.slice(avant).map((e) => texteDe(e))).toContain('Hans utilise : trousse-du-banc.');
+    expect(garde(banc), 'la trousse reste').toBe(true);
+  });
+});
