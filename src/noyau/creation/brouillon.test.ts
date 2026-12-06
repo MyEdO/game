@@ -53,13 +53,14 @@ import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { especeDApparence } from '../../engine/authoringAppearance';
-import { pettySpellQuota, probeHero, draftFromHero, type CreatorDraft } from './brouillon';
+import { pettySpellQuota, probeHero, draftFromHero, withStar, type CreatorDraft } from './brouillon';
 import { speciesSkillDefaults, designer, createHero, resolveSpeciesTalents } from '../../engine/character';
 import { adresseDeCreation, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { dotationsDuHeros, emplacementsDeDotation } from '../../engine/trappingChoices';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerSkillAdditions } from '../../engine/talentEffects';
+import { magieMineureOuverte } from '../../engine/grimoire';
 import { careersForSpecies, offreDuJet } from '../../data/schemas/catalogue/carrieresAleatoires';
 
 const catDeBase = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -618,6 +619,14 @@ describe('Magie mineure à la création (LDB 10 l.714) — BFM sorts inclus au T
     const hero = buildHero({ ...d, pettySpells: picks }, idsDeTest, 'h-petty', cat);
     for (const m of picks) expect(hero.spells).toContain(m);
     expect(hero.xp).toBe(xpTotal(d, cat)); // rien payé
+  });
+
+  it('quota du brouillon = quota du héros bâti, sous chaque signe astral (ADE II 03 l.38 ; LDB 10 l.714)', () => {
+    for (const { id } of stars) for (let fm = 0; fm < 10; fm++) {
+      const d = { ...withStar(sorcererDraft(), id), charAdvancesAlloc: { 'force-mentale': fm } };
+      const hero = buildHero({ ...d, pettySpells: magieMineureOuverte(probeHero(d, true, true, cat), cat) }, idsDeTest, 'h-petty', cat);
+      expect(hero.spells, `${id}, FM +${fm}`).toHaveLength(pettySpellQuota(d, cat));
+    }
   });
 
   it('sans le Talent : quota 0, aucune exigence à l\'étape 4', () => {

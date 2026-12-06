@@ -40,6 +40,7 @@ import {
   signeAuJet,
   XP_STAR_ROLLED,
   pettySpellQuotaFor,
+  applyStarOps,
 } from '../../engine/creation';
 import { listeEt, t } from '../../i18n';
 import {
@@ -749,10 +750,10 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
   return speciesTalentRandomDrawn(d, cat).filter((t) => t.utilisations.length > 0 && t.utilisationChoisie == null);
 }
 
-/** Probe : héros partiel (caracs + talents d'espèce + talent de carrière) pour Maxi/additions.
- *  `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis par
- *  `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les
- *  autres appelants (Maxi de talent, additions de carrière). */
+/** Probe : héros partiel (caracs + talents d'espèce + talent de carrière + effet du signe, dans l'ordre de
+ *  `createHero`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
+ *  par `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
+ *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const characteristics = draftChars(d, cat);
   const acquis: PorteurDeTalents = { characteristics, talents: [] };
@@ -761,8 +762,10 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
   };
   for (const t of resolvedSpeciesTalents(d, cat)) add(t);
   if (withCareerTalent && d.careerTalent) add(d.careerTalent);
+  const sp = draftSpecies(d, cat);
+  if (d.star && sp) applyStarOps(d.star, characteristics, caracteristiquesDeLEspece(sp), (ref, k) => add(designer('talent', ref, d.specChoices[adresseDeCreation.signe(k)], undefined, undefined, cat)), cat);
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, talents: acquis.talents ?? [], skills: [], movement: draftSpecies(d, cat)?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 /** Compétences de carrière allouables : un emplacement par entrée du Niveau 1 (LDB 05 l.535) — `cle`
