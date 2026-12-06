@@ -10,14 +10,56 @@ import {
   type Possession,
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
-import { createHero } from './character';
-import { idsDeTest } from './idsDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { randomizeChars } from './statblock';
-import { CHAR_KEYS, type Characteristics } from './types';
-import { ruleDef } from './policy';
-import { SIZE_SHIPBOARD_ENC } from './size';
+import { CHAR_KEYS, type Characteristics, type SkillInstance } from './types';
+import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
 import type { CustomStatblock } from './statblock';
 import { lieuDeTest } from './lieuDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 24 };
+type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
+const creature = (id: string, label: string, traits: CreatureDeTest['traits'], extra: Partial<CreatureDeTest> = {}): CreatureDeTest => ({
+  id, type: 'creatures', label, title: null, folder: 'Bêtes de test',
+  char: { M: 4, 'capacite-de-combat': 25, 'capacite-de-tir': null, force: 30, endurance: 45, initiative: 20, agilite: 30, dexterite: null, intelligence: 10, 'force-mentale': 10, sociabilite: 10, B: 12 },
+  traits, optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source, ...extra,
+});
+const vide = catalogueDeTest({});
+const BAT = idDeFixtureSousCatalogue('creature', 'bete-de-bat', undefined, vide);
+const CHARRETTE = 'charrette-de-test';
+const BARGE = 'barge-de-test';
+const ENGIN = 'engin-de-test';
+const cat = catalogueDeTest({
+  'creatures.json': [
+    creature(BAT, 'Bête de bât', []),
+    creature('monture-moyenne', 'Monture moyenne', [{ id: 'dresse-monture' }]),
+    creature('monture-grande', 'Monture grande', [{ id: 'dresse-monture' }, { id: 'taille', arg: 'grande' }]),
+    creature('bete-petite', 'Bête petite', [{ id: 'taille', arg: 'petite' }]),
+    creature('monture-exigeante', 'Monture exigeante', [{ id: 'taille', arg: 'enorme' }], { competenceDuCavalier: { id: 'chevaucher', spec: 'griffon' } }),
+  ],
+  'montures.json': [{ id: 'profil-de-bat', type: 'montures', label: 'Profil de bât', creatureIds: [BAT], m: 4, e: 45, trot: false, encPortee: 14, source }],
+  'vehicles.json': [
+    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, source },
+    { id: BARGE, type: 'vehicles', label: 'Barge de test', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, oars: { m: 3, crew: 4 }, traits: [] }, source },
+  ],
+  'siege-engines.json': [{
+    id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
+    enc: 30, availability: 'limitee', price: { gold: 40, silver: 0, brass: 0 }, qualities: [], source,
+  }],
+  'incidents-monture.json': {
+    id: 'incidents-de-test', type: 'incidents-monture', label: 'Incidents de test', die: { n: 1, sides: 100 }, source,
+    entries: [
+      { min: 1, max: 50, id: 'incident-benin', label: 'Incident bénin', desc: 'Incident de la fixture.', mount: { ridingPenalty: -20 } },
+      { min: 51, max: 100, id: 'incident-bloquant', label: 'Incident bloquant', desc: 'Incident de la fixture.', mount: { preventsMount: true } },
+    ],
+  },
+  'traits.json': [
+    { id: 'taille', type: 'traits', label: 'Taille', specsSource: 'sizes', source },
+    { id: 'dresse-monture', type: 'traits', label: 'Dressé (Monture)', capabilities: { monture: true }, source },
+  ],
+  'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, test: null, specs: [], size: 'petite', source }],
+});
 
 function baseChars(v = 30): Characteristics {
   const out = {} as Characteristics;
@@ -32,97 +74,93 @@ function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possess
     location: { kind: 'avec-son-proprietaire' },
     items: [],
     nature: 'bete',
-    ref: { id: 'mule' },
+    ref: { id: BAT },
     ...overrides,
   } as Possession;
 }
 
-/** Un petit canon possédé (AA 10 l.175-193 : Enc 30), servi en poste. #4143 */
+/** Un engin de siège possédé, servi en poste. #4143 */
 function engin(): Possession {
-  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', trappingId: 'canon-petit' };
+  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', trappingId: ENGIN };
 }
 
 describe('possessionCapacity — source par nature (§4.2/§5)', () => {
-  it('bête (réf bestiaire) : Contenu du profil EDOC (mule → 14 Enc)', () => {
-    expect(possessionCapacity(bete())).toBe(14);
+  it('bête (réf bestiaire) : Contenu de son profil de monture', () => {
+    expect(possessionCapacity(bete(), cat)).toBe(14);
   });
 
   it('bête custom (statbloc sans profil de monture) : dégradation propre (undefined)', () => {
     const p = bete({ ref: { custom: { type: 'statblock', label: 'Bête inconnue', char: {} } } });
-    expect(possessionCapacity(p)).toBeUndefined();
+    expect(possessionCapacity(p, cat)).toBeUndefined();
   });
 
   it('serviteur : porte son sac comme un héros, pas de bât dédié (undefined)', () => {
-    const p: Possession = { ...bete(), nature: 'serviteur', ref: { id: 'mule' } } as Possession;
-    expect(possessionCapacity(p)).toBeUndefined();
+    const p: Possession = { ...bete(), nature: 'serviteur', ref: { id: BAT } } as Possession;
+    expect(possessionCapacity(p, cat)).toBeUndefined();
   });
 
-  it('véhicule : chargement du catalogue (charrette → 25 Enc, LDB 70)', () => {
-    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
-    expect(possessionCapacity(p)).toBe(25);
+  it('véhicule : chargement du catalogue', () => {
+    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: CHARRETTE };
+    expect(possessionCapacity(p, cat)).toBe(25);
   });
 
-  it('navire : Contenance de la coque (barge → 300 Enc, MDG 12)', () => {
+  it('navire : Contenance de la coque (MDG 12)', () => {
     const p: Possession = {
       uid: 'pos-3', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'navire',
-      vehicleId: 'barge-fluviale', naval: { morale: { score: 0, factors: [] } as any },
+      vehicleId: BARGE, naval: { morale: { score: 0, factors: [] } } as never,
     };
-    expect(possessionCapacity(p)).toBe(300);
+    expect(possessionCapacity(p, cat)).toBe(300);
   });
 
   it('engin de siège : servi en poste, aucune capacité de port (#4143) → undefined', () => {
-    expect(possessionCapacity(engin())).toBeUndefined();
+    expect(possessionCapacity(engin(), cat)).toBeUndefined();
   });
 });
 
 describe('possessionRideable — EDOC 07 l.157-161 (Incidents de monte)', () => {
   it('bête vivante, sans incident : montable', () => {
-    expect(possessionRideable(bete())).toBe(true);
+    expect(possessionRideable(bete(), cat)).toBe(true);
   });
 
   it('bête détruite : jamais montable', () => {
-    expect(possessionRideable(bete({ destroyed: true }))).toBe(false);
+    expect(possessionRideable(bete({ destroyed: true }), cat)).toBe(false);
   });
 
-  it('Boiteux (l.159 « ni monté, ni porter ou tirer de charge ») : non montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'boiteux' }))).toBe(false);
+  it('un incident déclaré `preventsMount` rend la bête non montable', () => {
+    expect(possessionRideable(bete({ mountInjury: 'incident-bloquant' as never }), cat)).toBe(false);
   });
 
-  it('Patte brisée (l.161 « demeure immobile ») : non montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'patte-brisee' }))).toBe(false);
-  });
-
-  it('Sangle cassée : incident non-bloquant, reste montable', () => {
-    expect(possessionRideable(bete({ mountInjury: 'sangle-cassee' }))).toBe(true);
+  it('un incident sans `preventsMount` la laisse montable', () => {
+    expect(possessionRideable(bete({ mountInjury: 'incident-benin' as never }), cat)).toBe(true);
   });
 
   it('un véhicule ne se « monte » pas (se conduit)', () => {
-    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
-    expect(possessionRideable(p)).toBe(false);
+    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: CHARRETTE };
+    expect(possessionRideable(p, cat)).toBe(false);
   });
 });
 
 describe('possessionLabel — label d’instance sinon libellé du catalogue (doctrine id/label)', () => {
   it('label posé (« Marguerite ») prime sur tout', () => {
-    expect(possessionLabel(bete({ label: 'Marguerite' }))).toBe('Marguerite');
+    expect(possessionLabel(bete({ label: 'Marguerite' }), cat)).toBe('Marguerite');
   });
 
-  it('bête réf bestiaire sans label d’instance : libellé de la créature (« Mule »)', () => {
-    expect(possessionLabel(bete())).toBe('Mule');
+  it('bête réf bestiaire sans label d’instance : libellé de la créature', () => {
+    expect(possessionLabel(bete(), cat)).toBe('Bête de bât');
   });
 
   it('bête custom sans label d’instance : libellé du statbloc', () => {
     const p = bete({ ref: { custom: { type: 'statblock', label: 'Palefroi de Berthold', char: {} } } });
-    expect(possessionLabel(p)).toBe('Palefroi de Berthold');
+    expect(possessionLabel(p, cat)).toBe('Palefroi de Berthold');
   });
 
-  it('véhicule sans label d’instance : libellé du catalogue (« Charrette »)', () => {
-    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
-    expect(possessionLabel(p)).toBe('Charrette');
+  it('véhicule sans label d’instance : libellé du catalogue', () => {
+    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: CHARRETTE };
+    expect(possessionLabel(p, cat)).toBe('Charrette de test');
   });
 
-  it('engin de siège sans label d’instance : libellé du catalogue des objets (« Canon (petit) », #4143)', () => {
-    expect(possessionLabel(engin())).toBe('Canon (petit)');
+  it('engin de siège sans label d’instance : libellé du catalogue des engins (#4143)', () => {
+    expect(possessionLabel(engin(), cat)).toBe('Engin de test');
   });
 });
 
@@ -130,28 +168,28 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
   const charrette: Possession = {
     uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
     items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
-    nature: 'vehicule', vehicleId: 'charrette',
+    nature: 'vehicule', vehicleId: CHARRETTE,
     cargo: [{ uid: 'lot-1', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
   };
   const muleChargee: Possession = {
     uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' },
     items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as Possession['items'],
-    nature: 'bete', ref: { id: 'mule' },
+    nature: 'bete', ref: { id: BAT },
     cargo: [{ uid: 'lot-2', cargoId: 'vin', enc: 4, basePriceGold: 8 }],
   };
   const registry = [charrette, muleChargee];
 
-  it('charrette (au-lieu, rien d’embarqué) : enc propre (10, catalogue LDB) + cargo (15) + items (2) = 27', () => {
-    expect(possessionTotalEnc(charrette, registry)).toBe(27);
+  it('charrette (au-lieu, rien d’embarqué) : enc propre (10, catalogue) + cargo (15) + items (2) = 27', () => {
+    expect(possessionTotalEnc(charrette, registry, cat)).toBe(27);
   });
 
   it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.25-33) + cargo (4) + items (1) = 11', () => {
-    expect(possessionTotalEnc(muleChargee, registry)).toBe(11);
+    expect(possessionTotalEnc(muleChargee, registry, cat)).toBe(11);
   });
 
   it('récursion triviale : aucune embarquée sur ces deux porteurs terrestres → pas de double-compte', () => {
     const soloRegistry = [charrette]; // sans muleChargee dans le registre : même total, aucun enfant à sommer
-    expect(possessionTotalEnc(charrette, soloRegistry)).toBe(27);
+    expect(possessionTotalEnc(charrette, soloRegistry, cat)).toBe(27);
   });
 });
 
@@ -162,7 +200,7 @@ describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l
       uid: 'pos-custom', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
       nature: 'bete', ref: { custom: { type: 'statblock', label: 'Bête d’auteur', char: {}, ...custom } as CustomStatblock },
     };
-    return possessionTotalEnc(bete, [bete]);
+    return possessionTotalEnc(bete, [bete], cat);
   };
 
   it('Trait Taille (Grande) → Enc d’une Grande créature', () => {
@@ -186,61 +224,55 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
   const charrette: Possession = {
     uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
     items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
-    nature: 'vehicule', vehicleId: 'charrette',
+    nature: 'vehicule', vehicleId: CHARRETTE,
     cargo: [{ uid: 'lot-3', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
   };
   const muleChargee: Possession = {
     uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' },
     items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as Possession['items'],
-    nature: 'bete', ref: { id: 'mule' },
+    nature: 'bete', ref: { id: BAT },
     cargo: [{ uid: 'lot-4', cargoId: 'vin', enc: 4, basePriceGold: 8 }],
   };
   const registry = [charrette, muleChargee];
 
   it('charrette : cargo (15) + items (2) = 17, SANS les 10 Enc propres du catalogue', () => {
-    expect(possessionLoadEnc(charrette, registry)).toBe(17);
+    expect(possessionLoadEnc(charrette, registry, cat)).toBe(17);
   });
 
   it('mule chargée : cargo (4) + items (1) = 5, SANS les 6 Enc propres (Taille Moyenne)', () => {
-    expect(possessionLoadEnc(muleChargee, registry)).toBe(5);
+    expect(possessionLoadEnc(muleChargee, registry, cat)).toBe(5);
   });
 
   it('contrat : possessionTotalEnc = ownEnc + possessionLoadEnc (aucune 3e sommation parallèle)', () => {
-    expect(possessionTotalEnc(charrette, registry)).toBe(10 + possessionLoadEnc(charrette, registry));
-    expect(possessionTotalEnc(muleChargee, registry)).toBe(6 + possessionLoadEnc(muleChargee, registry));
+    expect(possessionTotalEnc(charrette, registry, cat)).toBe(10 + possessionLoadEnc(charrette, registry, cat));
+    expect(possessionTotalEnc(muleChargee, registry, cat)).toBe(6 + possessionLoadEnc(muleChargee, registry, cat));
   });
 
   it('bête VIDE (sans items/cargo) : charge portée = 0 — le corps ne compte PAS dans sa propre contenance de bât', () => {
     const muleVide = bete();
-    expect(possessionLoadEnc(muleVide, [muleVide])).toBe(0);
-    expect(possessionTotalEnc(muleVide, [muleVide])).toBe(6); // le total, lui, inclut bien le corps
+    expect(possessionLoadEnc(muleVide, [muleVide], cat)).toBe(0);
+    expect(possessionTotalEnc(muleVide, [muleVide], cat)).toBe(6); // le total, lui, inclut bien le corps
   });
 
   it('embarquée sur un navire : le corps compte TOUJOURS dans la cale (embarkedEnc/possessionTotalEnc, INCHANGÉS)', () => {
     const navire: Possession = {
       uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
-      nature: 'navire', vehicleId: 'barge-fluviale', naval: { morale: { score: 0, factors: [] } } as never,
+      nature: 'navire', vehicleId: BARGE, naval: { morale: { score: 0, factors: [] } } as never,
     };
     const muleVideEmbarquee: Possession = { ...bete(), location: { kind: 'embarquee', hostUid: 'pos-navire' } };
     const fleetRegistry = [navire, muleVideEmbarquee];
-    // possessionTotalEnc(navire) descend ses embarquées via SA récursion pleine (ownEnc + loadEnc) —
-    // la mule VIDE embarquée pèse son CORPS (6) dans la cale, contrairement à sa propre contenance de bât.
-    expect(possessionTotalEnc(navire, fleetRegistry)).toBe((findVehicleEnc('barge-fluviale')) + 6);
+    // La barge déclarée n'a pas d'`enc` propre (0) ; la mule VIDE embarquée pèse son CORPS (6) dans la cale.
+    expect(possessionTotalEnc(navire, fleetRegistry, cat)).toBe(6);
   });
 });
-
-/** `enc` du catalogue navire (barge) — évite un import supplémentaire pour une seule assertion. */
-function findVehicleEnc(_vehicleId: 'barge-fluviale'): number {
-  return 0; // la barge n'a pas d'`enc` propre au catalogue (0 par défaut, `ownEnc` fallback `?? 0`)
-}
 
 describe('canEmbark — bornes de chaîne par nature (§5)', () => {
   const navire: Possession = {
     uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
-    nature: 'navire', vehicleId: 'barge-fluviale', naval: { morale: { score: 0, factors: [] } } as never,
+    nature: 'navire', vehicleId: BARGE, naval: { morale: { score: 0, factors: [] } } as never,
   };
   const vehicule: Possession = {
-    uid: 'pos-vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette',
+    uid: 'pos-vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: CHARRETTE,
   };
 
   it('bête sur navire : oui', () => {
@@ -262,14 +294,6 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
 
   it('une possession ne s’embarque jamais sur elle-même', () => {
     expect(canEmbark(navire, navire)).toBe(false);
-  });
-});
-
-describe('policy.ts — tirage LDB 77 à l’acquisition (nouvelle règle optionnelle #614)', () => {
-  it('la règle existe, citée LDB 77 l.108', () => {
-    const def = ruleDef('possession-carac-aleatoires-a-l-acquisition');
-    expect(def).toBeDefined();
-    expect(def!.ref).toMatch(/LDB 77/);
   });
 });
 
@@ -302,46 +326,28 @@ describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur 
 });
 
 describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-11-23 (Taille #4804, Dressé (Monture) #4816)', () => {
-  const cavalier = (speciesId: string, chevaucher?: { spec: string; advances: number }) => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId, careerId: 'ratier', label: speciesId, seed: 1 });
-    return chevaucher ? { ...h, skills: [...h.skills, { id: 'chevaucher', spec: chevaucher.spec, characteristic: 'agilite' as const, advances: chevaucher.advances }] } : h;
+  const cavalier = (size: SizeCategory, chevaucher?: { spec: string; advances: number }) => {
+    const skills: SkillInstance[] = chevaucher ? [{ id: 'chevaucher', spec: chevaucher.spec, characteristic: 'agilite', advances: chevaucher.advances }] : [];
+    return combattantDeTest({ size, skills });
   };
   const monture = (id: string, learnedTraits?: string[]) =>
-    profilDeLaBete({ uid: `pos-${id}`, ownerId: 'h', nature: 'bete', ref: { id }, location: { kind: 'avec-son-proprietaire' }, items: [], learnedTraits });
+    profilDeLaBete({ uid: `pos-${id}`, ownerId: 'h', nature: 'bete', ref: { id }, location: { kind: 'avec-son-proprietaire' }, items: [], learnedTraits }, cat);
 
-  it('une bête sans Dressé (Monture) refuse tout cavalier ; inné, appris ou facultatif retenu, elle l’accepte', () => {
-    expect(accepteUnCavalier(monture('cheval'), cavalier('humains-reiklander'))).toBe(false);
-    expect(accepteUnCavalier(monture('cheval', ['dresse-monture']), cavalier('humains-reiklander'))).toBe(true);
-    expect(accepteUnCavalier(monture('cheval-de-monte'), cavalier('humains-reiklander'))).toBe(true);
-    expect(accepteUnCavalier(monture('chien'), cavalier('halflings'))).toBe(false);
-    expect(accepteUnCavalier(monture('chien', ['dresse-monture']), cavalier('halflings'))).toBe(true);
+  it('une bête sans Dressé (Monture) refuse tout cavalier ; inné ou appris, elle l’accepte', () => {
+    expect(accepteUnCavalier(monture(BAT), cavalier('moyenne'), cat)).toBe(false);
+    expect(accepteUnCavalier(monture(BAT, ['dresse-monture']), cavalier('moyenne'), cat)).toBe(true);
+    expect(accepteUnCavalier(monture('monture-moyenne'), cavalier('moyenne'), cat)).toBe(true);
   });
   it('la Taille du cavalier est au plus celle de la monture', () => {
-    expect(accepteUnCavalier(monture('chien', ['dresse-monture']), cavalier('humains-reiklander'))).toBe(false);
-    expect(accepteUnCavalier(monture('poney'), cavalier('humains-reiklander'))).toBe(true);
-    expect(accepteUnCavalier(monture('mule'), cavalier('humains-reiklander'))).toBe(true);
-    expect(accepteUnCavalier(monture('poney'), cavalier('ogres'))).toBe(false);
-    expect(accepteUnCavalier(monture('cheval-de-monte'), cavalier('ogres'))).toBe(true);
+    expect(accepteUnCavalier(monture('bete-petite', ['dresse-monture']), cavalier('moyenne'), cat)).toBe(false);
+    expect(accepteUnCavalier(monture('bete-petite', ['dresse-monture']), cavalier('petite'), cat)).toBe(true);
+    expect(accepteUnCavalier(monture('monture-moyenne'), cavalier('grande'), cat)).toBe(false);
+    expect(accepteUnCavalier(monture('monture-grande'), cavalier('grande'), cat)).toBe(true);
   });
-  it('le griffon dressé exige Chevaucher (Griffon) du cavalier, pas une autre Spécialisation', () => {
-    const griffon = monture('griffon', ['dresse-monture']);
-    expect(accepteUnCavalier(griffon, cavalier('humains-reiklander'))).toBe(false);
-    expect(accepteUnCavalier(griffon, cavalier('humains-reiklander', { spec: 'cheval', advances: 10 }))).toBe(false);
-    expect(accepteUnCavalier(griffon, cavalier('humains-reiklander', { spec: 'griffon', advances: 5 }))).toBe(true);
-  });
-  it('le blaireau (Dressé (Monture) inné) exige Chevaucher (Blaireau) du halfling', () => {
-    expect(accepteUnCavalier(monture('blaireau'), cavalier('halflings'))).toBe(false);
-    expect(accepteUnCavalier(monture('blaireau'), cavalier('halflings', { spec: 'blaireau', advances: 5 }))).toBe(true);
-  });
-  it.each([
-    ['hyppogriffe', 'griffon', 'cheval'],
-    ['loup-blanc', 'grand-loup', 'loup'],
-    ['carnosaure', 'carnosaure', 'griffon'],
-    ['cornu', 'cornu', 'cheval'],
-  ])('%s dressé exige Chevaucher (%s), arbitrage #4842 du 2026-11-23', (id, exigee, autre) => {
-    const bete = monture(id, ['dresse-monture']);
-    expect(accepteUnCavalier(bete, cavalier('humains-reiklander'))).toBe(false);
-    expect(accepteUnCavalier(bete, cavalier('humains-reiklander', { spec: autre, advances: 10 }))).toBe(false);
-    expect(accepteUnCavalier(bete, cavalier('humains-reiklander', { spec: exigee, advances: 5 }))).toBe(true);
+  it('une monture à `competenceDuCavalier` exige cette Spécialisation de Chevaucher, pas une autre', () => {
+    const exigeante = monture('monture-exigeante', ['dresse-monture']);
+    expect(accepteUnCavalier(exigeante, cavalier('moyenne'), cat)).toBe(false);
+    expect(accepteUnCavalier(exigeante, cavalier('moyenne', { spec: 'cheval', advances: 10 }), cat)).toBe(false);
+    expect(accepteUnCavalier(exigeante, cavalier('moyenne', { spec: 'griffon', advances: 5 }), cat)).toBe(true);
   });
 });

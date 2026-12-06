@@ -12,7 +12,8 @@
  */
 import type { Combatant } from './types';
 import type { GameOp } from './ops';
-import { findCreatureById, findTraitById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { baseWithTraits } from './characteristics';
 import { nomDe } from './nom';
 import { t } from '../i18n';
@@ -25,8 +26,8 @@ export function liveMorphRef(c: Combatant): string | undefined {
   return ref;
 }
 
-export function polymorphOps(target: Combatant, ref: string): GameOp[] {
-  const cr = findCreatureById(ref);
+export function polymorphOps(target: Combatant, ref: string, cat: Catalogue = catalogueDuProcessus()): GameOp[] {
+  const cr = entreeDe('creatures', ref, cat);
   if (!cr) return [{ op: 'narrative', text: `Forme bestiale : « ${ref} » introuvable au bestiaire.` }];
   const ops: GameOp[] = [];
   // F/E/Ag/Dex de la créature, par DIFFÉRENCE (effectiveChar = base + bonus = valeur de la créature).
@@ -39,7 +40,7 @@ export function polymorphOps(target: Combatant, ref: string): GameOp[] {
   }
   // `TraitData.nonTransferable` (LDB 48 l.23). L'op accorde le Trait posé de la créature, résolu pour la cible.
   for (const trait of cr.traits ?? []) {
-    if (findTraitById(trait.id)?.nonTransferable) continue;
+    if (entreeDe('traits', trait.id, cat)?.nonTransferable) continue;
     ops.push({ op: 'grantTrait', trait });
   }
   ops.push({
