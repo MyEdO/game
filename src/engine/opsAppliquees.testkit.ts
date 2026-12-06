@@ -51,7 +51,11 @@ const ARME = { items: [EPEE], loadouts: [{ id: 'set', main: EPEE.uid }], activeL
 const EN_FLAMMES_A_LA_TOUCHE: TriggeredEffect[] = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } }];
 /** La forme d'arme que le lanceur choisit pour l'arme qu'il invoque, et son modèle. */
 const FORME = { weapon: 'rapiere-de-la-matrice', group: 'escrime' } as const;
-const RAPIERE = { id: FORME.weapon, label: 'Rapière de la matrice', reach: 'Longue', hands: 1 } as never;
+const ARME_DE_LA_MATRICE = 'Arme de la matrice';
+const RAPIERE_DE_LA_MATRICE = 'Rapière de la matrice';
+/** Le nom de l'arme invoquée sous la forme choisie, composé par `specDArmeInvoquee`. */
+const ARME_EN_RAPIERE = `${ARME_DE_LA_MATRICE} (${RAPIERE_DE_LA_MATRICE})`;
+const RAPIERE = { id: FORME.weapon, label: RAPIERE_DE_LA_MATRICE, reach: 'Longue', hands: 1 } as never;
 /** Le lanceur que la matrice tient à part de la cible. */
 export const LANCEUR_DE_LA_MATRICE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros' });
 /** La Zone d'Effet d'un Sort de garde. LDB 47 l.28 */
@@ -153,13 +157,13 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'augmentWeapon', onHitEffects: EN_FLAMMES_A_LA_TOUCHE, removeQualities: ['pointue'], suppressEnchants: true, passive: [{ op: 'testMod', amount: -10 }] }, { rounds: 3 }, objetTenu(EPEE)),
   },
   {
-    nom: 'grantWeapon', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'grantWeapon', label: 'Arme de la matrice', damage: { bonusOf: 'force-mentale' }, damagePlus: 1, qualities: ['magique'] }],
-    attendus: () => unique({ op: 'grantWeapon', label: 'Arme de la matrice', damage: 5, damagePlus: 1, qualities: ['magique'] }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel('Arme de la matrice') }),
+    nom: 'grantWeapon', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: { bonusOf: 'force-mentale' }, damagePlus: 1, qualities: ['magique'] }],
+    attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 5, damagePlus: 1, qualities: ['magique'] }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_DE_LA_MATRICE) }),
   },
   {
     nom: 'grantWeapon d’une forme choisie', ctx: { ...PENDANT_3_ROUNDS, conjureForm: FORME, resolveTrapping: (id) => (id === FORME.weapon ? RAPIERE : undefined) },
-    ops: [{ op: 'grantWeapon', label: 'Arme de la matrice', damage: 3, chooseForm: true }],
-    attendus: () => unique({ op: 'grantWeapon', label: 'Arme de la matrice', damage: 3, chooseForm: true }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel('Arme de la matrice (Rapière de la matrice)') }),
+    ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }],
+    attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_EN_RAPIERE) }),
   },
   { nom: 'arrowWard', ctx: { ...PENDANT_3_ROUNDS, ...ZONE }, ops: [{ op: 'arrowWard' }], attendus: () => unique({ op: 'arrowWard' }, { rounds: 3 }) },
   {
