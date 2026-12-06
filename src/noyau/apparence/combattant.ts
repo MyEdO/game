@@ -16,6 +16,7 @@ import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { piecesDeLObjet, tenueDeLaCarriere } from '../../data/schemas/catalogue/garde-robe';
+import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
 import {
@@ -34,11 +35,6 @@ import {
 import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
 import { footprintN } from '../monde/footprint';
 import { hullNavalTraits } from '../../engine/navalTraits';
-
-/** Le plan de bestiaire (#2993) d'une espèce : celui de la race d'apparence d'une espèce jouable (`refChar`), sinon
- *  celui de l'espèce. */
-const planDeLEspece = (species: string | undefined, cat: Catalogue) =>
-  entreeDe('planDeBestiaire', entreeDe('species', species, cat)?.refChar ?? species, cat);
 
 /** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
  *  humanoïde. */
