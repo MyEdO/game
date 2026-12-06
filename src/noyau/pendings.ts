@@ -117,11 +117,12 @@ export interface PendingVictory {
   gear?: LootGear[];
   /** Les vaincus par fiche et par vue du groupe (`porteurEnVue`) : un groupe hors de vue porte le nom neutre (#4017). */
   defeated: { nom: PlayerText; count: number; creatureId?: string; enVue: boolean }[];
+  /** Le destinataire de chaque ligne de `gear`, par `uid` de ligne (`destinerLaLigne`), que la sortie de la victoire
+   *  livre ; une ligne sans destinataire va au premier héros (`livrerLeButin`). */
+  destinataires: Readonly<Record<string, string>>;
   /** Créatures déjà récoltées (« Précieuses Entrailles », ZI) sur cet écran — grise le bouton (par id). */
   harvested?: string[];
-  /** Messages de journal de la victoire (Effets `journal` de onVictory) — affichés DANS l'écran (#9). */
-  messages?: string[];
-  /** Effets DIFFÉRÉS au clic « Continuer » (téléport/dialogue/combat) — sinon ils masquent l'écran (#9). */
+  /** Effets DIFFÉRÉS à la sortie de la victoire (téléport/dialogue/combat) — sinon ils masquent l'écran (#9). */
   onContinue?: Effect[];
   /** COOP (spec §4bis) : ✓ de chaque siège — l'écran est synchronisé, l'hôte ferme à l'unanimité. */
   readyBySeat?: Record<number, boolean>;
@@ -1756,7 +1757,7 @@ export type Cloture =
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */

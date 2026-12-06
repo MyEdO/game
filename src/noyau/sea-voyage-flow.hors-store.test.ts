@@ -1666,12 +1666,12 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     checkBattleOver(get, set);
     expect(get().pendingVictory).toBeTruthy();
     expect(get().battle?.over).toBe('victoire');
-    // AVANT « Continuer » : la cascade-jour reste SUSPENDUE — l'écran de victoire passe devant.
+    // AVANT la sortie de la victoire : la cascade-jour reste SUSPENDUE — l'écran de victoire passe devant.
     expect(get().pendingCascade).toBeNull();
     expect(get().suspendedCascades.length).toBe(1);
 
     get().fenetreFermer('victoire');
-    // APRÈS « Continuer » : la victoire s'efface ET la cascade-jour REPREND (teardown de combat,
+    // APRÈS la sortie de la victoire : elle s'efface ET la cascade-jour REPREND (teardown de combat,
     // couture universelle `resumeSuspendedCascade`).
     expect(get().pendingVictory).toBeNull();
     expect(get().battle).toBeNull();

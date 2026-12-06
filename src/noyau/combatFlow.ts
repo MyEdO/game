@@ -8399,8 +8399,8 @@ export function finishVictory(get: Get, set: SetFn): void {
   const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
   const brassBefore = toBrass(partyMoneyTotal(get));
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
-  // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS au clic « Continuer »
-  // (la sortie de la victoire) — sinon le téléport masque l'écran de victoire (cas de l'arène).
+  // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS à la sortie de la
+  // victoire — sinon le téléport masque l'écran de victoire (cas de l'arène).
   const CONTEXT = new Set(['transition', 'transitionBack', 'startDialogue', 'startCombat']);
   // onVictory est un Flow (UN format avec triggers/dialogues) — on l'APLATIT ici (les `si` résolus contre
   // l'état courant) pour garder la partition CONTEXT/immédiat + la mesure de récompense sur la séquence plate.
@@ -8413,7 +8413,6 @@ export function finishVictory(get: Get, set: SetFn): void {
   // (gearFromEffects). Un giveTrapping ciblé (heroId d'auteur) s'applique directement.
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
   const gear = battle.butinDesVaincus ? [...dons, ...butinDesVaincus(get().battle!.combatants, get().forgerUnId)] : dons;
-  const messages = immediate.flatMap((e) => (e.type === 'journal' && e.desc ? [e.desc] : []));
   const issue = immediate.length ? applyEffects(get, set, immediate) : undefined;
   const counts = new Map<string, PendingVictory['defeated'][number]>();
   for (const c of battle.combatants) if (c.kind === 'ennemi') {
@@ -8432,7 +8431,6 @@ export function finishVictory(get: Get, set: SetFn): void {
     ecran: {
       gear: gear.length ? gear : undefined,
       defeated: [...counts.values()],
-      messages: messages.length ? messages : undefined,
       onContinue: deferred.length ? deferred : undefined,
       pertes,
     },
@@ -10516,6 +10514,7 @@ export const TABLES = {
       set({
         pendingVictory: {
           ...c.ecran,
+          destinataires: {},
           xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {
             const avant = c.xpAvant[h.id];
             const gain = avant === undefined ? 0 : (h.xp ?? 0) - avant;

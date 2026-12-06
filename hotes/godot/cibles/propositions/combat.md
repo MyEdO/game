@@ -160,13 +160,13 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   maître de la fin du tour, à sa place. Cas limites : `fin-victoire-compagnie` (quinze membres, les pertes d'un membre
   l'une sous l'autre, les PX regroupés par montant), `fin-victoire-sans-butin` (« Aucune perte. », « Aucun objet. »,
   l'argent omis quand il est nul), `fin-impasse` (« Le combat s'enlise », « Reprendre » sous la bannière).
-- Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (non attribuée, elle va au premier
-  héros à la fermeture, `src/noyau/issueDeCombat.ts:50`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
+- Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)`, reprenable jusqu'à la fermeture, qui
+  livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
 - Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
-  `src/noyau/combatEffects.ts:506`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
+  `src/noyau/combatEffects.ts:544`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
-  (charte) là où le jeu dit « Continuer » (`verbe.victoire.fermer`).
+  (charte), le libellé du jeu (`verbe.victoire.fermer`).
 
 ## fin-defaite, fin-repli, fin-aneantissement (F2)
 - Un cartouche par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,

@@ -227,7 +227,7 @@ describe('fenetreChoisir', () => {
       const { a, b } = hoteEtUnInvite(banc);
       const gear = [{ uid: 'L0', label: 'Épée', magic: false, effect: { type: 'giveTrapping', objet: { id: 'epee' } } }];
       banc.setState({
-        pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [] },
+        pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} },
         pendingLoot: { title: 'Coffre', gear },
         pendingRest: { places: { camp: true }, lieu: { nom: 'x' }, quality: 'normale', days: 1, perHero: { [a]: { lodging: 'dehors', food: 'rien' }, [b]: { lodging: 'dehors', food: 'rien' } }, phase: 'setup' },
         merchant: {
@@ -239,7 +239,7 @@ describe('fenetreChoisir', () => {
     }
     const admis = (banc: Banc, args: ArgumentsDuChoix) => [0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', args));
 
-    it('la ligne de victoire se prend au siège du héros qui la prend ; l’hôte ne la donne pas au héros de l’invité', () => {
+    it('la ligne de victoire se destine au siège du héros qui la reçoit ; l’hôte ne la destine pas au héros de l’invité', () => {
       const banc = ouvrirLeBanc();
       const { a, b } = tout(banc);
       expect(admis(banc, ['victoire', 'ligne', 'L0', a]), 'le héros de l’hôte').toEqual([0]);
@@ -247,7 +247,7 @@ describe('fenetreChoisir', () => {
       banc.getState().fenetreChoisir('victoire', 'ligne', 'L0', b);
       expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('choix.refus.autreSiege'));
       banc.getState().fenetreChoisir('victoire', 'ligne', 'L0', a);
-      expect(banc.getState().pendingVictory?.gear, 'la ligne a quitté la fenêtre').toEqual([]);
+      expect(banc.getState().pendingVictory?.destinataires, 'la ligne est destinée au héros de l’hôte').toEqual({ L0: a });
     });
 
     it('chaque dormeur règle sa nuit à son siège', () => {
