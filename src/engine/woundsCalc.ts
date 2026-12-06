@@ -53,12 +53,12 @@ export function woundsFromHit(
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
-  const rawAP = (location ? effectiveArmourAt(target, location, cat) : 0) + extraAP;
+  const rawAP = (location ? effectiveArmourAt(target, location, cat, weapon?.type) : 0) + extraAP;
   // ORDRE (LDB 62 l.270) : bypass (`weapon.bypass` — Épée de justice → 'all', etc. — et les bypass de
   // qualité, ex. Perforante) sur le reliquat AVANT le retrait plat (`armourReduction`) — jamais l'inverse.
   let ap = rawAP;
   if (location && weapon) {
-    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat));
+    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type));
   }
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
   const effAP = inoffensive ? ap * 2 : ap; // LDB 62 l.327 — PA doublés contre cette arme

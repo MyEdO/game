@@ -6,9 +6,9 @@ dans `maquettes/` et `maquettes.json`. Les choix qu'aucune cible écrite ne tran
 Dessinées depuis les cibles écrites (`ecrites/`) et les maquettes validées, jamais depuis un écran existant
 (fiche `user-doctrine-la-cible-prime-sur-l-ancien-ecran`).
 
-## Images cibles validées (2026-11-13 au 2026-11-15)
+## Images cibles (2026-11-13 au 2026-11-15)
 
-Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles d'une planche en PNG, déclarées dans
+Validées à titre provisoire le 2026-11-15, désavouées le 2026-11-19 (#4411) : des propositions, pas des maquettes validées. Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles d'une planche en PNG, déclarées dans
 `maquettes.json` ; les autres en JPEG, référence de leur famille. Légende de chacune :
 
 | Image | Ce qu'elle tranche |

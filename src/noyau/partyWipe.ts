@@ -6,7 +6,7 @@
  * ne constatait la non-viabilité du groupe : un groupe entier mort de faim en mer laissait le voyage
  * continuer. `checkPartyWiped` est le pendant hors-combat, appelé aux carrefours de mort hors combat
  * (`avancerLeTemps` après l'entretien, la clôture de toute séquence hors combat — modale ou pilote
- * immédiat, `clotureHorsCombat` —, la damnation) — il présente le
+ * immédiat, `piloteInterrompu` —, la damnation) — il présente le
  * MÊME écran de défaite (drapeau `partyWiped`, lu par `CampaignView`) et purge les flux SUSPENDUS.
  *
  * Prédicat IDENTIQUE à la victoire de combat : « aucun héros hors d'action » (`isOutOfAction` couvre
@@ -55,16 +55,16 @@ function groupeNonViable(get: Get): boolean {
 }
 
 /**
- * CLÔTURE D'UNE SÉQUENCE HORS COMBAT par le pilote IMMÉDIAT (`runCascadeImmediate`) — pendant de
- * `dispatchCascadeDone`, qui constate au slot déjà rendu. Vrai = la séquence n'a PAS de dénouement
- * à enchaîner : un combat a pris la main, un slot actif a changé, ou le groupe est anéanti.
+ * LE PILOTE IMMÉDIAT ALLÉ AU BOUT A-T-IL ÉTÉ INTERROMPU ? (`runCascadeImmediate`, `piloterDepuisLeCurseur`) — pendant de
+ * `dispatchCascadeDone`, qui constate au slot déjà rendu. Vrai = la séquence n'a PAS de dénouement à enchaîner : un slot
+ * actif a changé, ou le groupe est anéanti. Un combat ouvert en vol a déjà arrêté le pilote ; un combat ouvert À
+ * L'ENTRÉE n'est pas une interruption : la séquence qu'il a pilotée en bataille se dénoue (#5647).
  * Hors combat, le pilote à contexte parque sa séquence dès qu'un applier ouvre ou étend celle du slot.
  * La garde du slot reste pour le pilote sans contexte : la clôture de ce qui est au slot prend la suite.
  * Sous un slot vivant, la défaite se constate à sa clôture (`dispatchCascadeDone`) : une purge ici
  * laisserait sa réconciliation le ressusciter sous l'écran de défaite.
  */
-export function clotureHorsCombat(get: Get, set: Set, slotALEntree: PendingCascade | null): boolean {
-  if (get().battle) return true;
+export function piloteInterrompu(get: Get, set: Set, slotALEntree: PendingCascade | null): boolean {
   const slot = get().pendingCascade;
   if (slot && slot !== slotALEntree) return true;
   if (slot) return groupeNonViable(get);
