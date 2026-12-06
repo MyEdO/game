@@ -94,10 +94,10 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       expect([joue?.issue, joue?.pas.length]).toEqual(['victoire', releves!.length]);
       expect(joue!.pas, 'les pas du combat joué, relevés par l’écran vivant').toBe(releves);
       let revu = false;
-      revoirLeCombat(e, joue!, 'reikwald', () => { revu = true; });
+      revoirLeCombat(joue!, 'reikwald', () => { revu = true; });
       expect([ecran.hidden, !!ecran.querySelector('.main'), !!ecran.querySelector('.cadence')], 'la source figée : ni main ni cadence').toEqual([false, false, false]);
       cliquer(ecran.querySelector('[data-v="0"]')!);
-      expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('#combat-fin-place [data-primitive="issue"] .banniere')?.textContent])
+      expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('.banniere-issue')?.textContent])
         .toEqual([`Round ${joue!.pas[joue!.pas.length - 1].round}`, 'Victoire']);
       cliquer(ecran.querySelector('#combat-fin')!);
       expect([revu, ecran.hidden]).toEqual([true, true]);

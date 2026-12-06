@@ -126,7 +126,7 @@ describe('la rencontre composée et lancée depuis la page', () => {
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
     const debout = jouerLaRencontre(CAMPS, GRAINE).combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
     expect(debout.length, 'aucun ennemi debout à cette graine').toBeGreaterThan(0);
-    const suite = combat.querySelector('#combat-fin-place [data-id="suite"]')!.textContent!;
+    const suite = combat.querySelector('.suite-issue')!.textContent!;
     expect(suite.startsWith('Le camp allié est vaincu. Survivants alliés : aucun. Survivants ennemis : '), suite).toBe(true);
     for (const c of debout) expect(suite, c.label).toContain(`${c.label} (${Math.max(0, c.wounds.current)}/${c.wounds.max} Blessures`);
     combat.querySelector<HTMLElement>('#combat-fin')!.click();

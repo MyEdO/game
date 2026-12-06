@@ -173,9 +173,9 @@ Le nom du rang tient sur une ligne, tronqué par points de suspension ; `cle` no
 Signatures : `defile(contenu, { classe, liste, cle })`, `colonne({ tete, corps, pied, geste, note, liste, place })` et
 `issue(texte, { suite, geste, cle, attrs })` de `hotes/kit/pages.ts` ; `place` (type `Place`) rend les attributs de la
 place d'une part, de son nom (`data-place="<nom>"` sans elle). Leurs règles : `.defile`, `.colonne-de-panneau` et
-`.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)`
-(`S/gestes.js`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ; la
-bannière d'issue se pose par le gabarit `recit` du kit (`monterLeGabarit`), sa suite et son geste dessous ; `suites` et `paginer` (`S/gestes.js`) et le
+`.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)` et
+`issueAuxPlaces(texte, { suite, geste })` (`S/gestes.js`) posent chaque part au rect de sa place (`aLaPlace` :
+`cadre/<part>`, `cadre/plein` sans tête ; `issue/suite`, `issue/geste`) ; `suites` et `paginer` (`S/gestes.js`) et le
 fondu sans barre (`.defile` de `S/gestes.css`) restent aux maquettes.
 
 #### Onglets et signets : `onglets`, `signets`
@@ -245,7 +245,7 @@ Variantes : **21 aujourd'hui**. **Cible : 11.**
 | **Total des 20 natures** | **141** | **51** | **48** | **63** |
 | Natures ajoutées par les tables d'essai (10) | 21 | non relevé | non relevé | 11 |
 
-**Ce que le catalogue laisse ouvert.** Le relevé `brut` nomme des éléments que cette section ne range sous aucune nature, faute d'avoir lu leur gabarit : `fenetre-du-bas`, le pilote (`p.vieux` ×86, `p.ombre`, `p.borne-j`, `div.camp`, `div.regle`, `div.enjeu`, `div.pv`, `div.bascules`, `div.annonce`, `div.rangees`), `combat` (`div.action`, `div.situation`, `div.rapides`), le reste de `fiche` (`div.talent`, `div.bourse-px`, `div.exigences`, `div.bloc-t`, `div.arme`, `div.embarquee`, `p.livre`), `consultation` (`div.groupe`, `div.livres`, `div.noms`, `div.familles`, `div.categories`), `gestion` (`div.code`, `div.mj`), `ouverture` (`div.solde`, `div.reprise`, `div.tome`, `div.campagne`), `lieu-et-voyage` hors voyage (`div.couche`, `div.ost`, `div.voies`, `div.patient`, `div.forces`) et `edition` (`div.pinceau`, `div.terrains`). Chacun reçoit sa nature dans le lot de son gabarit ; une nature neuve passe par un « À valider ».
+**Ce que le catalogue laisse ouvert.** Le relevé `brut` nomme des éléments que cette section ne range sous aucune nature, faute d'avoir lu leur gabarit : `fenetre-du-bas`, le pilote (`p.vieux` ×86, `p.ombre`, `p.borne-j`, `div.camp`, `div.regle`, `div.enjeu`, `div.pv`, `div.bascules`, `div.annonce`, `div.rangees`), `combat` (`div.action`, `div.situation`, `div.rapides`), `recit` (`div.gains`, `div.vaincus`, `div.lignes-b`), le reste de `fiche` (`div.talent`, `div.bourse-px`, `div.exigences`, `div.bloc-t`, `div.arme`, `div.embarquee`, `p.livre`), `consultation` (`div.groupe`, `div.livres`, `div.noms`, `div.familles`, `div.categories`), `gestion` (`div.code`, `div.mj`), `ouverture` (`div.solde`, `div.reprise`, `div.tome`, `div.campagne`), `lieu-et-voyage` hors voyage (`div.couche`, `div.ost`, `div.voies`, `div.patient`, `div.forces`) et `edition` (`div.pinceau`, `div.terrains`). Chacun reçoit sa nature dans le lot de son gabarit ; une nature neuve passe par un « À valider ».
 
 Part de design seule : ce document tranche, il ne code rien. Il n'y a pas de troisième kit : la définition unique de
 chaque pièce commune va dans `sources/gestes.js` et `sources/gestes.css`, que `sources/rendu.html` charge

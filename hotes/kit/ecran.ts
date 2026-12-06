@@ -62,26 +62,18 @@ export const cartoucheAuTitre = (o: { icone: string; nom: string; sous: string |
  *  choisisse, et le dit sur son ruban ; `vide` : ce qu'il dit sans carte. */
 interface Socle { cartes: string[]; consigne?: string; vide?: string }
 
-/** Les `cases` déjà rendues (`carte`) en rangée, de quatre à six de front, serrées au-delà de quatre ; la rangée défile
- *  au-delà de six. */
-export const rangeeDeCases = (cases: readonly string[]): string =>
-  `<div class="rang-heros${cases.length > 4 ? ' serre' : ''}" style="--n:${Math.min(6, Math.max(4, cases.length))}">${cases.join('')}</div>`;
-
-/** Le socle posé de l'écran : ses cartes en rangée (`rangeeDeCases`), ou ce qu'il dit sans carte. */
-const socleDeLEcran = ({ cartes, consigne, vide }: Socle): string => {
-  const rangee = cartes.length ? rangeeDeCases(cartes) : `<p class="glose courante vide">${esc(vide ?? '')}</p>`;
-  return cadreA(CADRES.socle, rangee, { fond: '', classe: `socle-compagnie${consigne ? ' a-choisir' : ''}`, ruban: consigne ? esc(consigne) : '' });
-};
-
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle et, si l'écran se ferme,
  *  la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même d'un lieu, posée sur
- *  son décor, sans croix ni dialogue ; `neutre` se pose sur ce qu'il recouvre, qui reste visible, sans fond plein ni
- *  socle. */
-export function ecran(o: { nom: string; classe?: 'lieu' | 'neutre'; cadres: string; socle: Socle; fermer?: string }): string {
+ *  son décor, sans croix ni dialogue. */
+export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: Socle; fermer?: string }): string {
+  const { cartes, consigne, vide } = o.socle;
   const lieu = o.classe === 'lieu';
+  const rangee = cartes.length
+    ? `<div class="rang-heros${cartes.length > 4 ? ' serre' : ''}" style="--n:${Math.min(6, Math.max(4, cartes.length))}">${cartes.join('')}</div>`
+    : `<p class="glose courante vide">${esc(vide ?? '')}</p>`;
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
     ${o.cadres}
-    ${o.classe === 'neutre' ? '' : socleDeLEcran(o.socle)}
+    ${cadreA(CADRES.socle, rangee, { fond: '', classe: `socle-compagnie${consigne ? ' a-choisir' : ''}`, ruban: consigne ? esc(consigne) : '' })}
     ${lieu || o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
   </div></div>`;
 }

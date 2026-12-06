@@ -8,21 +8,18 @@
  * parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant qu'elle dure, joués par le
  * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), l'ordre du round, la
  * vitesse, le journal, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
- * d'un combat déjà joué, close par sa bannière au gabarit `recit` du kit ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
+ * d'un combat déjà joué, close par sa bannière ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
  * chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en tête, la main
  * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
  * habillage, le stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
-import { ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import type { PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { titreDeLIssue } from '../../src/hote/recit';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
-import { ajusterLaScene } from '../kit/ecran';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
-import { monterLeGabarit } from '../kit/gabarits';
 import { brancherLaCadence, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
@@ -137,12 +134,11 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
 
 // ─── L'écran de combat ─────────────────────────────────────────────────────────────────────────────────────────
 
-/** La source figée : l'`issue` d'un combat déjà joué, `suite`, ce qu'elle laisse (le butin), dit au bilan sous sa
- *  bannière, les `dessins` des éléments de son issue, et `fin`, qui reprend la main. */
+/** La source figée : l'`issue` d'un combat déjà joué, `suite`, ce qu'elle laisse (le butin), dit sous sa bannière, et
+ *  `fin`, qui reprend la main. */
 export interface SourceFigee {
   issue: IssueDuCombat;
   suite: string;
-  dessins: DessinsDeLHote;
   fin: () => void;
 }
 
@@ -309,7 +305,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
     </div>
-    <div id="combat-fin-place"></div>
+    <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
   brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, stockage, accorderLeSon);
   const etat = { scene: ecran, habillage, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
@@ -787,16 +783,13 @@ function poserLePasALEcran(p: Pas, anime = true) {
   j.scrollTop = j.scrollHeight;
 }
 
-/** L'issue de la source figée au gabarit `recit` du kit, posée sur la scène : sa bannière (`titreDeLIssue`), « Continuer »
- *  dessous, sa suite au bilan. */
+/** L'issue de la source figée : sa bannière, sa suite et « Continuer ». */
 function terminerLeCombat() {
   const place = $('#combat-fin-place');
   const f = enCours?.fige;
   if (!place || place.innerHTML || !f) return;
-  place.innerHTML = monterLeGabarit('recit', { 'recit.titre': [titreDeLIssue(f.issue.issue)], 'recit.bilan': f.suite ? [ligne('suite', f.suite)] : [] }, f.dessins, {
-    geste: plaque('Continuer', 'id="combat-fin"', { armee: true, taille: 'appel' }),
-  });
-  ajusterLaScene(720);
+  const victoire = f.issue.issue === 'victoire';
+  place.innerHTML = `<div class="banniere-issue ${victoire ? 'victoire' : 'defaite'}"><span class="gothique">${victoire ? 'Victoire' : f.issue.issue === 'defaite' ? 'Déroute' : 'Le combat s’enlise'}</span></div>${f.suite ? `<p class="suite-issue">${esc(f.suite)}</p>` : ''}${plaque('Continuer', 'id="combat-fin"', { armee: true, taille: 'appel' })}`;
   $('#combat-fin').focus();
 }
 

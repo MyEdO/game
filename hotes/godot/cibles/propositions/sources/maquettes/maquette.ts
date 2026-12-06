@@ -496,14 +496,24 @@ export interface TourDeCombat {
   offres?: OffreDuChamp[];
 }
 
-/** L'issue d'un combat, sur la cour : les zones de l'hôte que nomme le gabarit `recit` du kit (`monterLeGabarit`),
- *  l'issue en titre et ce qu'elle rend au bilan ; l'action unique sous la bannière. */
+/** Ce que rend une victoire : l'Expérience, l'argent, les vaincus (leur nombre ; `depecer`, ceux qu'on peut dépecer),
+ *  le butin, chaque objet avec les héros qui peuvent le prendre. */
+export interface Butin {
+  experience: number;
+  argent: { shillings: number; pence: number };
+  vaincus: { nom: string; nombre: number; depecer?: true }[];
+  objets: { nom: string; pour: string[] }[];
+}
+
+/** L'issue d'un combat : son titre, sa suite, l'action unique, sur la cour ; le butin d'une victoire. */
 export interface IssueDuCombat {
   nom: string;
   gabarit: 'recit';
   cour: Cour;
-  zones: Parameters<typeof monterLeGabarit<'recit'>>[1];
+  titre: string;
+  suite: string | null;
   action: string;
+  butin?: Butin;
 }
 
 /* ───────── les lieux et la route ───────── */

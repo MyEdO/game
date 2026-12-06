@@ -6,7 +6,7 @@
  *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
-import { dessinsDeLaPage, installerLaPage } from './page';
+import { installerLaPage } from './page';
 import { esc, plaque } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
@@ -96,7 +96,7 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, { ouvrir, jouerLeTou
     const revoir = cible.closest<HTMLElement | SVGElement>('[data-revoir]');
     if (!revoir) return;
     ouvrirLeCombat(combat, {
-      issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', dessins: dessinsDeLaPage(() => o.partie.etat()), fin: () => {},
+      issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {},
     });
   });
 }
