@@ -34,7 +34,7 @@ export function devant(type: TypeDeSalle, graine: number, renforts: string[] = [
 }
 
 /** Le récit d'une action jouée ; un refus fait échouer le test. */
-export const recit = (r: RecitDeSalle | string): RecitDeSalle => { if (typeof r === 'string') throw new Error(r); return r; };
+export const recit = <R extends RecitDeSalle>(r: R | string): R => { if (typeof r === 'string') throw new Error(r); return r; };
 
 /** Les Blessures courantes de chaque héros du groupe, par id. */
 export const blessures = (e: PartieDuRoguelite) => new Map(herosDuGroupe(e).map((h) => [h.c.id, h.c.wounds.current]));

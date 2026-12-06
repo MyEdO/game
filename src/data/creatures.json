@@ -94290,7 +94290,8 @@
     "spells": [],
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 19
+      "page": 19,
+      "note": "TT 03 l.567-573"
     },
     "appearance": {
       "species": "sanglier"
@@ -94364,7 +94365,8 @@
     "spells": [],
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 19
+      "page": 19,
+      "note": "TT 03 l.575-581"
     },
     "appearance": {
       "species": "loup"
@@ -94445,7 +94447,8 @@
     "spells": [],
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 19
+      "page": 19,
+      "note": "TT 03 l.583-589"
     },
     "appearance": {
       "species": "araignee-geante"
@@ -94508,7 +94511,8 @@
     "spells": [],
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 19
+      "page": 19,
+      "note": "TT 03 l.591-597"
     },
     "appearance": {
       "species": "squig-des-cavernes"
@@ -94575,7 +94579,8 @@
     "spells": [],
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 19
+      "page": 19,
+      "note": "TT 03 l.599-605"
     },
     "appearance": {
       "species": "squig-des-cavernes"
@@ -94648,7 +94653,8 @@
     "spells": [],
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 19
+      "page": 19,
+      "note": "TT 03 l.607-613"
     },
     "appearance": {
       "species": "sanglier"

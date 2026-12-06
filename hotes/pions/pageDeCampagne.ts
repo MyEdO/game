@@ -1,11 +1,11 @@
 /** La page d'un jeu de campagne (MyEdO/game#5651, MyEdO/game#5585, MyEdO/game#5858, MyEdO/game#5906, MyEdO/game#5994) :
  *  une partie ouverte à la graine 1, sur l'écran de la carte du monde (`ouvrirLEcranDeLaCarte`) : ses compagnies en pions,
- *  leurs trajets, les rencontres du dernier tour marquées sur la carte, que l'on rejoue (`ouvrirLeRejeu`) ; son cartouche
+ *  leurs trajets, les rencontres du dernier tour marquées sur la carte, que l'on revoit dans l'écran de combat (`ouvrirLeCombat`) ; son cartouche
  *  dit la date impériale, l'heure et le tour, que « Tour suivant » joue, les pions glissant vers leur nouvelle place ; ses
  *  panneaux, la chronique de chaque tour joué dans la session (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
  *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type RencontreDeLaCarte } from './ecranDeLaCarte';
-import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from './rejeu';
+import { ouvrirLeCombat } from './ecranDeCombat';
 import { installerLaPage } from './page';
 import { esc, plaque } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -90,15 +90,12 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, { ouvrir, jouerLeTou
     }
     ecran.redessiner({ anime: true });
   };
-  combat.addEventListener('click', (e) => {
-    if (rejeuOuvert()) cliquerDansLeRejeu(e.target as Element);
-  });
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (cible.closest('[data-tour]')) return tourSuivant();
     const revoir = cible.closest<HTMLElement | SVGElement>('[data-revoir]');
     if (!revoir) return;
-    ouvrirLeRejeu(combat, {
+    ouvrirLeCombat(combat, {
       issue: rencontres[Number(revoir.dataset.revoir)].jouee.combat, suite: '', fin: () => {},
     });
   });

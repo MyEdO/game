@@ -5,10 +5,9 @@
  *  sa scène posée à l'écran, ses survols et le glossaire du livre (`installerLaPage`) (MyEdO/game#5742) ; puis la partie de sa
  *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, à l'ouverture de leur création, `optionsDuMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
- *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), livrée en cadence `auto` puis rejouée par les
- *  pions (`livrerBataille`, `ouvrirLeRejeu`), jouée au clic en cadence `manuel` ou `rapide` (`entrerEnBataille`,
- *  `ouvrirLeCombatTenu`), soldée à sa fin, ses morts et la bande adverse renvoyés ; tant qu'un écran de combat tient la
- *  main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
+ *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), engagée (`entrerEnBataille`) puis jouée dans
+ *  l'écran de combat des pions en source vivante (`ouvrirLeCombat`), au clic ou pas à pas selon la cadence, soldée à sa fin, ses
+ *  morts et la bande adverse renvoyés ; tant que l'écran de combat tient la main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
  *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
  *  chaque geste, la partie reprise à l'ouverture. */
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
@@ -25,7 +24,6 @@ import {
   formatMoney,
   gesteDuRepos,
   membresDeLaCompagnieDuGroupe,
-  preferenceDef,
   totalDesBourses,
   type AdversaireDuCombat,
   type ResultatDeLAppel,
@@ -37,11 +35,10 @@ import { monterLeGabarit } from '../../hotes/kit/gabarits';
 import { glose } from '../../hotes/kit/textes';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
-import { ouvrirLeCombatTenu } from '../../hotes/pions/combatTenu';
 import { dessinerLesZones } from '../../hotes/pions/elements';
 import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
-import { cliquerDansLeRejeu, ouvrirLeRejeu } from '../../hotes/pions/rejeu';
-import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
+import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
+import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
   ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, lierAuChef, optionsDuMembre, ouvrir, ouvrirLInterlude, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse,
@@ -134,10 +131,6 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     poserLaVue(vue);
   };
 
-  /** Un écran de combat, rejeu ou combat tenu, tient la main : il est montré dans `combat`, qu'il cache avant de
-   *  rendre la main à la page (`fin`). */
-  const combatOuvert = (): boolean => !combat.hidden;
-
   /** Joue `faire`, puis garde la partie dans `stockage` (`garder`) ; le refus qu'il lève dit en tête de la page, ou au rôle
    *  `avis` de l'écran de la fondation ; puis redessine. Rien tant qu'un écran de combat tient la main. */
   const tenter = (faire: () => void): void => {
@@ -161,8 +154,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     resoudre(renvoyerLaBandeAdverse(o, adversaire));
   });
 
-  /** Lève une bande adverse à l'effectif vivant du groupe et la combat : en cadence `auto`, le rejeu montre la bataille
-   *  livrée ; sinon, elle se joue au clic dans l'écran tenu. */
+  /** Lève une bande adverse à l'effectif vivant du groupe, l'engage et ouvre la bataille dans l'écran de combat en source vivante. */
   const livrer = (): void => {
     const refusDeLaBataille = refusDeLivrer(o.partie.etat());
     if (refusDeLaBataille) throw new Error(refusDeLaBataille);
@@ -170,15 +162,8 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
     const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
     lignes = [...lignes, ...journal];
-    if (preferenceDef('combat-cadence')!.get() !== 'auto') {
-      const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
-      ouvrirLeCombatTenu(combat, o, [entree], { dessins, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
-      return;
-    }
-    const issue = livrerBataille(o, adversaire);
-    ouvrirLeRejeu(combat, {
-      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), stockage,
-    });
+    const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
+    ouvrirLeCombat(combat, { partie: o, recus: [entree], dessins, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
   };
 
   const gestes: Record<Geste, () => void> = {
@@ -210,10 +195,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
   brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
   racine.addEventListener('click', (ev) => {
     const cible = ev.target as Element;
-    if (combatOuvert()) {
-      if (combat.contains(cible)) cliquerDansLeRejeu(cible);
-      return;
-    }
+    if (combatOuvert()) return;
     const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
     if (ong) {
       onglet = ong.dataset.k as Onglet;

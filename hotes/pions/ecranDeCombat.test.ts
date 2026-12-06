@@ -5,7 +5,8 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
+import { cliquer } from './ecranDeCombat.testkit';
+import { combatOuvert, dureeDesEffets, fermerLeCombat, gisant, ouvrirLeCombat, pionsDu, poserLePas, type CombatDuProjet } from './ecranDeCombat';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
@@ -120,7 +121,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   });
 });
 
-describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effetsDeLAppel`, #5784)', () => {
+describe('l’écran de combat joue les effets d’un pas tels que le noyau les donne (`effetsDeLAppel`, #5784)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
@@ -135,7 +136,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
   const ouvrir = (effets: Effet[]) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
   };
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
   const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
@@ -145,8 +146,8 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     vi.useFakeTimers();
   });
   afterEach(() => {
-    fermerLeRejeu();
-    fermerLeRejeu();
+    fermerLeCombat();
+    fermerLeCombat();
     ecran.remove();
     vi.useRealTimers();
   });
@@ -165,7 +166,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     ecran = document.createElement('section');
     document.body.append(ecran);
     const marques = { ...base.marques, [b.id]: [marque] };
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
     const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
     expect(noms(b.id)).toEqual([[texteDeLaMarque(marque), 'rgb(18, 52, 86)']]);
     expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [texteDeLaMarque(m), expect.any(String)]));
@@ -178,7 +179,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     ecran = document.createElement('section');
     document.body.append(ecran);
     const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
     const pose = () => [pion(b.id).classList.contains('couche'), pion(b.id).classList.contains('gisant')];
     const tete = () => { const el = pion(b.id).querySelector<HTMLElement>('.marques-d-etat')!; return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
     expect(pose()).toEqual([true, false]);
@@ -193,7 +194,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     const pas = { ...pasAvec([]), marques: { ...base.marques, [a.id]: [marque] }, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
     const dans = (c: typeof a) => ecran.querySelector(`.ordre li[data-bulle="${CSS.escape(c.nom)}"]`)!.classList.contains('hors');
     const pose = (c: typeof a) => [pion(c.id).classList.contains('couche'), pion(c.id).classList.contains('gisant'), dans(c)];
     expect([pose(b), pose(a)]).toEqual([[true, true, true], [true, false, false]]);
@@ -206,7 +207,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
     const pile = (id: string) => {
       const el = pion(id).querySelector<HTMLElement>('.marques-d-etat')!;
       return [parseFloat(el.style.left), parseFloat(el.style.top)];
@@ -229,7 +230,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     ouvrir([coup()]);
     vi.advanceTimersByTime(20);
     expect(pion(b.id).classList.contains('cible'), 'la cible est marquée pendant le coup').toBe(true);
-    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    cliquer(ecran.querySelector('[data-v="0"]')!);
     expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
   });
 
@@ -281,47 +282,56 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
   });
 });
 
-describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5850)', () => {
+describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (MyEdO/game#5850)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
   const fin = vi.fn();
-  const projet: RejeuDuProjet = { issue, suite: '', fin };
-  /** Ouvre le rejeu et le joue jusqu’au premier pas qui anime des coups ou des États : des minuteurs en vol en plus de
+  const projet: CombatDuProjet = { issue, suite: '', fin };
+  /** Ouvre l'écran de combat et le joue jusqu’au premier pas qui anime des coups ou des États : des minuteurs en vol en plus de
    *  celui du pas suivant. */
   const ouvrirEnPleineAnimation = (ecran: HTMLElement) => {
-    ouvrirLeRejeu(ecran, projet);
+    ouvrirLeCombat(ecran, projet);
     while (vi.getTimerCount() === 1) vi.advanceTimersToNextTimer();
   };
   poserLEcranDeJsdom();
   afterEach(() => vi.useRealTimers());
 
-  it('« Passer » au milieu des animations n’en laisse aucun ; fermé à son issue, le rejeu n’en laisse aucun', () => {
+  it('« Passer » au milieu des animations n’en laisse aucun ; fermé à son issue, l’écran de combat n’en laisse aucun', () => {
     vi.useFakeTimers();
     const ecran = document.createElement('div');
     ouvrirEnPleineAnimation(ecran);
     expect(vi.getTimerCount(), 'des animations en vol').toBeGreaterThan(1);
-    fermerLeRejeu();
+    fermerLeCombat();
     expect([vi.getTimerCount(), !!ecran.querySelector('#combat-fin'), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
-    fermerLeRejeu();
-    expect([vi.getTimerCount(), rejeuOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
+    fermerLeCombat();
+    expect([vi.getTimerCount(), combatOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
   });
 
-  it('rouvert par-dessus un rejeu en vol, il ne garde que les minuteurs du rejeu neuf', () => {
+  it('rouvert par-dessus un écran de combat en vol, il ne garde que les minuteurs de l’écran neuf', () => {
     vi.useFakeTimers();
     const ecran = document.createElement('div');
-    ouvrirLeRejeu(ecran, projet);
+    ouvrirLeCombat(ecran, projet);
     const neuf = vi.getTimerCount();
     ouvrirEnPleineAnimation(ecran);
-    ouvrirLeRejeu(ecran, projet);
+    ouvrirLeCombat(ecran, projet);
     expect(vi.getTimerCount()).toBe(neuf);
-    fermerLeRejeu();
-    fermerLeRejeu();
-    expect([vi.getTimerCount(), rejeuOuvert()]).toEqual([0, false]);
+    fermerLeCombat();
+    fermerLeCombat();
+    expect([vi.getTimerCount(), combatOuvert()]).toEqual([0, false]);
+  });
+
+  it('un combat dont l’écran a quitté le document ne tient plus la main : la page qui le remplace la reprend', () => {
+    vi.useFakeTimers();
+    const ecran = document.body.appendChild(document.createElement('div'));
+    ouvrirLeCombat(ecran, projet);
+    const tenu = combatOuvert();
+    ecran.remove();
+    expect([tenu, combatOuvert()]).toEqual([true, false]);
   });
 });
 
-describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du rejeu (#5792)', () => {
+describe('l’écran de combat joue les sons de ses effets et de ses marques, au rythme de ses pas (#5792)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
@@ -334,10 +344,10 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
   const pasAvec = (effets: Effet[], marques: Pas['marques'] = sansMarque): Pas => ({ ...base, effets, marques, coups: [], journal: [] });
   let ecran: HTMLElement;
   let audio: ReturnType<typeof audioEnregistre>;
-  const ouvrir = (pas: Pas[], stockage: RejeuDuProjet['stockage'] = null) => {
+  const ouvrir = (pas: Pas[], stockage: CombatDuProjet['stockage'] = null) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {}, stockage });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {}, stockage });
   };
   /** Les sons demandés, par leur fichier, et s'ils jouent encore. */
   const lus = () => audio.lus.map((l) => [l.src.split('/').pop(), l.joue]);
@@ -350,8 +360,8 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     audio = audioEnregistre();
   });
   afterEach(() => {
-    fermerLeRejeu();
-    fermerLeRejeu();
+    fermerLeCombat();
+    fermerLeCombat();
     ecran.remove();
     vi.useRealTimers();
     audio.restaurer();
@@ -377,9 +387,9 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     expect(lus()).toEqual(attendus.map((id) => [`${id}.ogg`, true]));
   });
 
-  it('un son joue `fois` fois à `ecartS` d’écart, au temps du rejeu : deux fois plus serrés à ×2', () => {
+  it('un son joue `fois` fois à `ecartS` d’écart, au temps de l’écran de combat : deux fois plus serrés à ×2', () => {
     ouvrir([pasAvec([]), pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }]), pasAvec([])]);
-    cliquerDansLeRejeu(ecran.querySelector('[data-v="2"]')!);
+    cliquer(ecran.querySelector('[data-v="2"]')!);
     const instants: number[] = [];
     for (let ms = 1; ms <= 1000; ms++) {
       vi.advanceTimersByTime(1);
@@ -406,14 +416,14 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['crepitement.ogg', true], ['pas.ogg', true]]);
-    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    cliquer(ecran.querySelector('[data-v="0"]')!);
     vi.runAllTimers();
     expect(lus()).toEqual([['crepitement.ogg', false], ['pas.ogg', false]]);
-    fermerLeRejeu();
+    fermerLeCombat();
     ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.runAllTimers();
     expect(lus().slice(2), 'au dernier pas, la marque dure encore').toEqual([['crepitement.ogg', true]]);
-    fermerLeRejeu();
+    fermerLeCombat();
     expect(lus().slice(2)).toEqual([['crepitement.ogg', false]]);
   });
   it('le volume d’un canal réglé dans les options du son (#6000) règle sa préférence, le gain des sons joués ensuite et de la boucle qui joue, et survit au rechargement depuis le stockage', () => {
@@ -421,7 +431,8 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
-    expect(cliquerDansLeRejeu(ecran.querySelector('[data-options-du-son]')!)).toBe(true);
+    cliquer(ecran.querySelector('[data-options-du-son]')!);
+    expect(ecran.querySelector('[data-options-du-son]')!.getAttribute('aria-expanded')).toBe('true');
     const curseur = ecran.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!;
     expect([curseur.min, curseur.max, curseur.step, curseur.value]).toEqual(['0', '100', '5', '100']);
     curseur.value = '40';
@@ -438,7 +449,7 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBeCloseTo(0.2);
   });
 
-  it('la coupure du rejeu (#6000) rend le gain nul, tait la boucle qui joue et persiste ; rétablie, la boucle reprend son gain', () => {
+  it('la coupure de l’écran de combat (#6000) rend le gain nul, tait la boucle qui joue et persiste ; rétablie, la boucle reprend son gain', () => {
     const stockage = stockageEnMemoire();
     const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };

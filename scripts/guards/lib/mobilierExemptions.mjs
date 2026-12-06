@@ -44,6 +44,7 @@ export const EXEMPTIONS_MOBILIER = [
   { fichier: 'Source/Archives of the Empire - Volume III/04 - Front Matter.md', ancre: /So, with my mind set on escape,/, jetons: 9, raison: PRONOM, date: '2026-11-29' },
   { fichier: 'Source/Archives of the Empire - Volume III/12 - Criminal Gang.md', ancre: /When determining Events for a criminal enterprise/, jetons: 1, raison: 'titre d’événement « I Need a Holiday », mot du livre', date: '2026-11-29' },
   { fichier: 'Source/Deft Steps Light Fingers/003 - Contents.md', ancre: /I THE CULT OF RANALD/, jetons: 1, raison: 'numéro de chapitre « I » du sommaire imprimé', date: '2026-11-29' },
+  { fichier: 'Source/Tribes and Tribulations/02 - Contents.md', ancre: /^\| I INTRODUCTION +\|/, jetons: 1, raison: 'numéro de chapitre « I » du sommaire imprimé', date: '2026-12-05' },
   { fichier: 'Source/Deft Steps Light Fingers/005 - Aspects of Ranald.md', ancre: /^Upon a Bezahltag evening, it is my habit/, jetons: 1, raison: PRONOM, date: '2026-11-29' },
   { fichier: 'Source/Deft Steps Light Fingers/005 - Aspects of Ranald.md', ancre: /^"Of course, there is no official account of the origins/, jetons: 2, raison: PRONOM, date: '2026-11-29' },
   { fichier: 'Source/Deft Steps Light Fingers/005 - Aspects of Ranald.md', ancre: /^Gronighof and I caught each other's eye/, jetons: 1, raison: PRONOM, date: '2026-11-29' },

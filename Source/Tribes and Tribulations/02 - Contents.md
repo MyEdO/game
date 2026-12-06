@@ -1,102 +1,103 @@
-# Contents
+*Pages PDF 3*
 
-*Page PDF 3*
+## <span id="page-2-0" data-folio="3"></span>**CONTENTS**
 
-## **Contents**
-## Introduction the Black Mountain Boyz Trolls in Several Forms
-An introduction to Orcs, Goblins, and related species, their territories, and their culture. 
+| I INTRODUCTION                                                                                                                      |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|-------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|-----------------------------------|-------------------------------------------------------------|------------------------------------------------------------|--------------|---------------|-----|------|----|----|---|
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    | IV |   |
+|                                                                                                                                     |                                                                                                                                                     | THE BLACK MOUN                                          |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+| An introduction to Orcs, Goblins, and related species, their territories, and their culture.                                        |                                                                                                                                                     | A vicious band of Orcs accom of banditry and extortion. |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | The Black Mountain Boyz...        |                                                             |                                                            |              |               |     |      |    |    |   |
+| Orcs and Goblins ........................................4 History, Culture, and Belief.........................5                   |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Olde Weirde’s Incunabulum         |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Encounters with Black Mou         |                                                             |                                                            |              |               |     |      |    |    |   |
+| Orc and Goblin Animosity..........................6                                                                                 |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Personalities of Black Moun       |                                                             |                                                            |              |               |     |      |    |    |   |
+| Goblins........................................................8 Orcs...........................................................10  |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    | V |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | THE STONE S                       |                                                             |                                                            |              |               |     |      |    |    |   |
+| Black Orcs.................................................11 Hobgoblins................................................12          |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Savage Orcs engaged in an on      |                                                             |                                                            |              |               |     |      |    |    |   |
+| Snotlings....................................................13                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | against the depredations of Ch    |                                                             |                                                            |              |               |     |      |    |    |   |
+| Ogres.........................................................14 Trolls .........................................................15 |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | The Stone Snakes ................ |                                                             |                                                            |              |               |     |      |    |    |   |
+| How to use Templates...............................16                                                                               |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Olde Weirde’s Incunabulum         |                                                             |                                                            |              |               |     |      |    |    |   |
+| Orc and Goblin Names.............................18 Mounts......................................................19                  |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Encounters with the Stone S       |                                                             |                                                            |              |               |     |      |    |    |   |
+| II THE CLUSTER-EYE TRIBE                                                                                                            |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         | Personalities of the Stone Sn     |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      | VI |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            | THE WOLFBOYZ |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     | KHAN |    |    |   |
+| The Terrors of the Drakwald, a band of Forest Goblins hungry for captives.                                                          |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   | A band of Hobgoblin scouts f pronounced reputation for trea |                                                            |              |               |     |      |    |    |   |
+| The Cluster-Eye Tribe ...............................20 Olde Weirde’s Incunabulum......................22                           |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   | The Wolfboyz of Oglah Kha                                   |                                                            |              |               |     |      |    |    |   |
+| Encounters with the Cluster-Eye Tribe.....24 Personalities of the Cluster-Eye Tribe.......26 THE BROKEN NOSE TRIBE                  |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   | Olde Weirde’s Incunabulum                                   |                                                            |              |               |     |      |    |    |   |
+| III Notorious breakers of several Dwarf Holds and incorrigible looters of artillery.                                                |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              |               | VII |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   | Encounters with the Wolfbo Personalities of the Wolfboy     |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             |                                                            |              | MATTHOGG’S PA |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             | A brutal group of mercenary located in the wilds of Osterm |              |               |     |      |    |    |   |
+|                                                                                                                                     | The Broken Nose Tribe..............................30 Olde Weirde’s Incunabulum......................32 Encounters with the Broken Nose Tribe ...34 |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             | Matthogg’s Payswords.........                              |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             | Olde Weirde’s Incunabulum                                  |              |               |     |      |    |    |   |
+|                                                                                                                                     | Personalities of the Broken Nose Tribe .....36 Orc and Goblin War Machines.................40                                                       |                                                         |                                   |                                                             |                                                            |              |               |     |      |    |    |   |
+|                                                                                                                                     |                                                                                                                                                     |                                                         |                                   |                                                             | Encounters with the Payswo                                 |              |               |     |      |    |    |   |
 
-- Orcs and Goblins — p. 4
-- History, Culture, and Belief — p. 5
-- Orc and Goblin Animosity — p. 6
-- Goblins — p. 8
-- Orcs — p. 10
-- Black Orcs — p. 11
-- Hobgoblins — p. 12
-- Snotlings — p. 13
-- Ogres — p. 14
-- Trolls — p. 15
-- How to use Templates — p. 16
-- Orc and Goblin Names — p. 18
-- Mounts — p. 19
+#### THE BLACK MOUNTAIN BOYZ
 
-## II
-## The Cluster-Eye Tribe
-The Terrors of the Drakwald, a band of Forest Goblins hungry for captives. 
+A vicious band of Orcs accomplished in the arts
 
-- The Cluster-Eye Tribe — p. 20
-- Olde Weirde’s Incunabulum — p. 22
-- Encounters with the Cluster-Eye Tribe — p. 24
-- Personalities of the Cluster-Eye Tribe — p. 26
+[The Black Mountain Boyz.](#page-41-0)........................42 Olde Weirde's Incunabulum......................34 Encounters with Black Mountain Boyz ....46 Personalities of Black Mountain Boyz.......48
 
-## III
-## The Broken Nose Tribe
-Notorious breakers of several Dwarf Holds and incorrigible looters of artillery. 
-
-- The Broken Nose Tribe — p. 30
-- Olde Weirde’s Incunabulum — p. 32
-- Encounters with the Broken Nose Tribe — p. 34
-- Personalities of the Broken Nose Tribe — p. 36
-- Orc and Goblin War Machines — p. 40
-
-A vicious band of Orcs accomplished in the arts of banditry and extortion. 
-
-- The Black Mountain Boyz — p. 42
-- Olde Weirde’s Incunabulum — p. 34
-- Encounters with Black Mountain Boyz — p. 46
-- Personalities of Black Mountain Boyz — p. 48
+#### [THE STONE SNAKES](#page-51-0)
 
 ## V
-## The Stone Snakes
-Savage Orcs engaged in an ongoing campaign against the depredations of Chaos Dwarfs. 
 
-- The Stone Snakes — p. 52
-- Olde Weirde’s Incunabulum — p. 54
-- Encounters with the Stone Snakes — p. 56
-- Personalities of the Stone Snakes — p. 58
+Savage Orcs engaged in an ongoing campaign against the depredations of Chaos Dwarfs.
 
-## The Wolfboyz of Oglah Khanvi
-A band of Hobgoblin scouts for hire, with a pronounced reputation for treachery. 
+[The Stone Snakes](#page-51-0) ......................................52 Olde Weirde's Incunabulum......................54
 
-- The Wolfboyz of Oglah Khan — p. 62
-- Olde Weirde’s Incunabulum — p. 64
-- Encounters with the Wolfboyz — p. 66
-- Personalities of the Wolfboyz — p. 68
+Encounters with the Stone Snakes............56
 
-## VII
-## Matthogg’s Payswords
-A brutal group of mercenary Ogres currently located in the wilds of Ostermark. 
+Personalities of the Stone Snakes ..............58
 
-- Matthogg’s Payswords — p. 72
-- Olde Weirde’s Incunabulum — p. 74
-- Encounters with the Payswords — p. 76
-- Personalities of the Payswords — p. 78
-- Gut Magic — p. 82
+VI X [THE WOLFBOYZ OF OGLAH](#page-61-0)  [KHAN](#page-61-0)
 
-The various forms taken by these ferocious monsters and insights into their behaviour. 
+A band of Hobgoblin scouts for hire, with a
 
-- Trolls in Several Forms — p. 84
-- Olde Weirde’s Incunabulum — p. 86
-- Templates for Trolls — p. 88
-- Encounters with Trolls — p. 90
-- Troll Personalities — p. 92
+pronounced reputation for treachery.
 
-## IX
-## Waaagh! Magic
-The shamanic practices of Orc and Goblin magic users and the spells they employ. 
+[The Wolfboyz of Oglah Khan](#page-61-0) ...................62 Olde Weirde's Incunabulum......................64
 
-- Waaagh! Magic — p. 94
-- Waaagh! Miscast Table — p. 96
-- Orc and Goblin Magic Items — p. 97
-- Spells of the Little Waaagh! — p. 98
-- Spells of the Big Waaagh! — p. 100
+Encounters with the Wolfboyz..................66
 
-## X
-## Orc and Goblin Nemeses
-A guide to powerful Orc and Goblin foes and notorious warlords and monsters. 
+Personalities of the Wolfboyz ....................68
 
-- Orc and Goblin Nemeses — p. 102
-- Orc and Goblin Nemesis Traits — p. 103
-- Skarsnik — p. 104
-- Gorfang Rotgut — p. 106
-- Sog’Kog — p. 108
+#### MATTHOGG'S PAYSWORDS
+
+A brutal group of mercenary Ogres currently located in the wilds of Ostermark.
+
+Matthogg's Payswords...............................72 Olde Weirde's Incunabulum......................74 Encounters with the Payswords.................76 Personalities of the Payswords...................78 [Gut Magic](#page-81-0).................................................82
+
+### IV VIII [TROLLS IN SEVERAL FORMS](#page-83-0)
+
+The various forms taken by these ferocious monsters and insights into their behaviour.
+
+[Trolls in Several Forms](#page-83-0)..............................84 Olde Weirde's Incunabulum......................86 [Templates for Trolls](#page-83-0)...................................88 Encounters with Trolls ..............................90 Troll Personalities......................................92
+
+### IX WAAAGH! MAGIC
+
+The shamanic practices of Orc and Goblin magic users and the spells they employ.
+
+Waaagh! Magic..........................................94 Waaagh! Miscast Table..............................96 [Orc and Goblin Magic Items](#page-96-0)....................97 Spells of the Little Waaagh! ......................98 [Spells of the Big Waaagh!](#page-99-0)........................100
+
+ORC AND GOBLIN NEMESES
+
+A guide to powerful Orc and Goblin foes and notorious warlords and monsters.
+
+[Orc and Goblin Nemeses](#page-101-0)........................102 Orc and Goblin Nemesis Traits...............103 [Skarsnik](#page-103-0)...................................................104 [Gorfang Rotgut](#page-105-0).......................................106 Sog'Kog...................................................108

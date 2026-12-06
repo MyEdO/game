@@ -11,6 +11,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../../noyau/cascade.testkit';
 import { scenario } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
+import { computeVisible } from '../../noyau/monde/vision';
 
 const CAT = catalogueDuBanc();
 
@@ -150,5 +151,23 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
     const cible = g().battle!.combatants.find((c) => c.id === def.defenderId)!;
     expect(cible.pos!.z).toBe(1);
     expect(homme().pos!.z).toBe(1);
+  });
+});
+
+describe('Scénario « La fenêtre sur les écuries » — la vue d’un étage à l’autre s’arrête aux murs (#5864)', () => {
+  const scene = scenario.construire(idsDeTest, CAT).scene;
+  const vues = (x: number, y: number, z: number) => computeVisible(scene, [{ pos: { x, y }, z, radiusTiles: 30, darkTiles: 0 }], { at: () => 1 }, [], undefined, CAT);
+  const cachette = ['4,1,1', '5,1,1', '4,2,1', '5,2,1', '4,3,1', '5,3,1'];
+
+  it('de la cour, la cachette close de murs reste cachée ; le couloir se voit par la croisée', () => {
+    const v = vues(11, 7, 0);
+    expect(cachette.filter((k) => v.has(k))).toEqual([]);
+    expect(vues(10, 3, 0).has('7,2,1'), 'le couloir derrière la croisée').toBe(true);
+  });
+
+  it('du couloir, la cour au-delà du mur est cachée ; celle que la croisée découvre se voit', () => {
+    const v = vues(6, 3, 1);
+    expect(['10,7,0', '11,7,0'].filter((k) => v.has(k))).toEqual([]);
+    expect(v.has('10,1,0'), 'la cour devant la croisée').toBe(true);
   });
 });

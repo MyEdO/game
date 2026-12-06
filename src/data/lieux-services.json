@@ -49,7 +49,9 @@
             "ecran": "repos"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       },
       {
         "id": "informations",
@@ -60,7 +62,11 @@
             "ecran": "rumeurs"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": {
+            "rule": "auberge-recueillir-informations-minutes"
+          }
+        }
       }
     ]
   },
@@ -83,7 +89,9 @@
             "ecran": "port"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },
@@ -106,7 +114,9 @@
             "ecran": "marche"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },
@@ -137,7 +147,9 @@
             "ecran": "boutique"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },
@@ -159,7 +171,9 @@
             "ecran": "boutique"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },
@@ -184,7 +198,9 @@
             "ecran": "port"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },
@@ -206,7 +222,9 @@
             "ecran": "boutique"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },
@@ -228,7 +246,9 @@
             "ecran": "boutique"
           }
         },
-        "minutes": 0
+        "temps": {
+          "minutes": 0
+        }
       }
     ]
   },

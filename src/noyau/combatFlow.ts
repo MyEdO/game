@@ -664,6 +664,7 @@ import {
   consumeAiRanking,
   degatsDeLaFrappe,
   frappeEsperee,
+  nouveauMemoDeLaDecision,
   type EnemyAction,
   type EnemyTurnInput,
   type CastableSpell,
@@ -1640,7 +1641,7 @@ export function previewAttack(
  *  l'échelle + modificateur combiné quand la composition ne tombe sur aucun cran), que l'affichage met
  *  en mots par l'unique `noyau/difficultyText`. `undefined` sur un aperçu sans cible atteignable (hors
  *  portée / LdV coupée), où `previewAttack` ne compose aucune Difficulté. SOURCE UNIQUE de la question
- *  « que dira le jet de ce geste ? » : réticule au survol comme badge de l'aperçu tap-1. PUR. */
+ *  « que dira le jet de ce geste ? » : réticule au survol comme aperçu d'attaque de la projection. PUR. */
 export function difficultyOf(p: AttackPreview): DifficultyShown | undefined {
   if (p.blocked || !p.inRange) return undefined;
   return { difficulty: p.difficulty, ...(p.difficultyCombined != null ? { difficultyCombined: p.difficultyCombined } : {}) };
@@ -2164,9 +2165,9 @@ export function aiApproachPlan(
   if (!enemy.weapons.some((w) => w.type === 'melee')) return none;
   if (none.auContact) return none; // la Marche suffit déjà
   // Les deux ré-énumérations ci-dessous rejouent l'approche à un budget de mouvement SUPÉRIEUR sur la
-  // MÊME géométrie : elles partagent les mémos de la décision, Ligne de Vue et distances à fermer (posés par
+  // MÊME géométrie : elles partagent les mémos de la décision, Ligne de Vue, distances à fermer et Blessures espérées (posés par
   // `buildAiInput` ; un appel PUR sans mémo en reçoit ici) — une case ou une cible n'est évaluée qu'une fois.
-  const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.smoke ?? [], cat), memoDesApproches: input.memoDesApproches ?? new Map() };
+  const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.smoke ?? [], cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
   const charge = budgets.charge != null && budgets.charge > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.charge }) : null;
   if (charge?.kind === 'deplacement' && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
   const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.course }) : action;
@@ -6619,7 +6620,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et les fumées de
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
     losMemo: makeLosMemo(scene, smoke, get().catalogue),
-    memoDesApproches: new Map(),
+    memoDeLaDecision: nouveauMemoDeLaDecision(),
     // « Servir cette pièce » (MDG 12) : postes de siège NON servis adjacents — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
     servablePostes: servablePostes(get().scene, enemy, battle.combatants).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
@@ -9857,7 +9858,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
       frappe = frappeDeLaFrenesie(get, input, b, clone, false);
       if (frappe == null || frappe < sB) continue;
     } else {
-      const apres: EnemyTurnInput = { ...input, enemy: clone, memoDesApproches: new Map() };
+      const apres: EnemyTurnInput = { ...input, enemy: clone, memoDeLaDecision: nouveauMemoDeLaDecision() };
       frappe = frappeDeLAction(s.scene, battle, apres, chooseEnemyAction(apres), get().catalogue);
       if (frappe <= sB) continue;
     }
@@ -9882,7 +9883,7 @@ function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyT
  *  (`frappeDeLAction`), autant de fois que le tour lui donne d'attaques d'Arme (`frappesDArmeDuTour`). LDB 21 l.33 */
 function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, input: EnemyTurnInput, actionPrise: boolean): number {
   const battle: BattleState = { ...get().battle!, acted: actionPrise };
-  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleDeFrenesie: cible, actionPrise, memoDesApproches: new Map() };
+  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleDeFrenesie: cible, actionPrise, memoDeLaDecision: nouveauMemoDeLaDecision() };
   const frappe = distanceDeContact(get().scene, frenetique, cible, get().catalogue) <= meleeReachTiles(frenetique.weapons, sceneMetresPerTile(get().scene))
     ? frappeEsperee(apres, { kind: 'melee', targetId: cible.id })
     : frappeDeLAction(get().scene, battle, apres, chooseEnemyAction(apres), get().catalogue);

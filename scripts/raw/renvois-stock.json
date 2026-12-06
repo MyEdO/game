@@ -1144,6 +1144,62 @@
       "occurrence": 1,
       "lot": "#5224",
       "date": "2026-11-30"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/03 - Introduction.md",
+      "ref": "how-to-use-templates#1 :: p.310 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/04 - The Cluster-Eye Tribe.md",
+      "ref": "spider-venom-arrows#1 :: p.169 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/08 - The Wolfboyz of Oglah Khan.md",
+      "ref": "medium-encounter#1 :: p.163 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/10 - Trolls in Several Forms.md",
+      "ref": "bile-troll#1 :: p.257 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/10 - Trolls in Several Forms.md",
+      "ref": "chaos-troll#1 :: p.184 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/10 - Trolls in Several Forms.md",
+      "ref": "hungry-troll#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Tribes and Tribulations/11 - WAAAGH! MAGIC.md",
+      "ref": "waaagh-miscast-table#1 :: p.318 :: rang 1",
+      "occurrence": 1,
+      "lot": "#6016",
+      "date": "2026-12-05"
     }
   ]
 }

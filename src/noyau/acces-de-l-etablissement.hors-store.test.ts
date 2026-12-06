@@ -55,7 +55,7 @@ describe('un club fermé tant que le groupe n’en est pas membre', () => {
   it('fermé, le geste direct qui l’ouvre est refusé au noyau, et le refus est dit', () => {
     g().ouvrirLeRepos('club');
     expect([dernier(), g().pendingRest]).toEqual([REFUS, null]);
-    g().recueillirLesRumeurs('club');
+    g().prendreLOffre('club', 'informations');
     expect([dernier(), g().pendingCascade]).toEqual([REFUS, null]);
     g().ouvrirLaBoutique('forge');
     expect([dernier(), g().merchant]).toEqual([PARRAINE, null]);

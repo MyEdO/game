@@ -61,7 +61,9 @@ import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 const LIEUX = [A, B, C, D, E];
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre', sceneDeRoute: 'scene-route' };
+const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+/** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
+const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
 const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 const CONQUERANTS: ProfilDeCompagnie = {
@@ -91,7 +93,7 @@ const sceneDu = (lieu: string, rencontre = true, triggers: Parameters<typeof bui
 const carte = (): WorldMap => ({
   id: 'carte-du-tour', label: 'Carte du tour',
   places: LIEUX.map((id, i) => ({ id, label: `Lieu ${i}`, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === E ? {} : { tenant: { faction: { id: GUILDE } } }) })),
-  routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'] })),
+  routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE })),
 });
 
 /** La chaîne de `carte`, ses compagnies de départ déclarées sous le profil `profil` : deux de la guilde en B, une de la
@@ -284,17 +286,20 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('l’ouverture et le lancement d’un projet refusent un réglage d’une durée nulle, dont la scène d’un lieu ne porte pas la rencontre, ou dont la scène de route manque ou ne la porte pas', () => {
-    const ouvrir = (reglage: ReglageDuTour, scenes: Scene[]) => ouvrirAuGroupe(ENTREES, jeu(reglage), () => {}, 0, {
-      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carte(), screen: 'campaign',
+  it('l’ouverture et le lancement d’un projet refusent un réglage d’une durée nulle, dont la scène d’un lieu ne porte pas la rencontre, ou dont une route n’a pas de combat, ou un combat à scène absente ou sans sa rencontre (MyEdO/game#6082)', () => {
+    const ouvrir = (reglage: ReglageDuTour, scenes: Scene[], carteDuTour = carte()) => ouvrirAuGroupe(ENTREES, jeu(reglage), () => {}, 0, {
+      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carteDuTour, screen: 'campaign',
     });
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const avecLeCombat = (ambush?: NonNullable<WorldMap['routes'][number]['ambush']>): WorldMap =>
+      ({ ...carte(), routes: carte().routes.map((r) => (r.id === 'route-1' ? { ...r, ambush } : r)) });
     expect(() => ouvrir({ ...REGLAGE, duree: 0 }, scenes)).toThrow(ErreurDeGeste);
     expect(() => ouvrir(REGLAGE, scenes.map((s, i) => (i === 2 ? sceneDu(C, false) : s)))).toThrow(t('tour.reglage.sansRencontre', { lieu: 'Lieu 2', scene: `scene-${C}`, rencontre: REGLAGE.rencontre }));
-    expect(() => ouvrir({ ...REGLAGE, sceneDeRoute: 'scene-absente' }, scenes)).toThrow(t('tour.reglage.sceneDeRouteAbsente', { scene: 'scene-absente' }));
-    expect(() => ouvrir(REGLAGE, scenes.map((s) => (s.id === REGLAGE.sceneDeRoute ? sceneDu('route', false) : s)))).toThrow(t('tour.reglage.routeSansRencontre', { scene: REGLAGE.sceneDeRoute, rencontre: REGLAGE.rencontre }));
-    const lancer = (reglage: ReglageDuTour) => ouvrirLeLancement(ENTREES, jeu(reglage), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-    expect(() => lancer({ ...REGLAGE, sceneDeRoute: 'scene-absente' }), 'jugé sur la carte et les scènes du projet lancé').toThrow(t('tour.reglage.sceneDeRouteAbsente', { scene: 'scene-absente' }));
+    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat())).toThrow(t('tour.reglage.routeSansPlateau', { route: 'route-1' }));
+    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-absente' }, encounter: 'rencontre' }))).toThrow(t('tour.reglage.plateauDeRouteAbsent', { route: 'route-1', scene: 'scene-absente' }));
+    expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-route' }, encounter: 'embuscade' }))).toThrow(t('tour.reglage.routeSansRencontre', { route: 'route-1', scene: 'scene-route', rencontre: 'embuscade' }));
+    const lancer = (reglage: ReglageDuTour, carteDuTour = carte()) => ouvrirLeLancement(ENTREES, jeu(reglage), () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    expect(() => lancer(REGLAGE, avecLeCombat()), 'jugé sur la carte et les scènes du projet lancé').toThrow(t('tour.reglage.routeSansPlateau', { route: 'route-1' }));
     expect(jeuBranche(), 'la partie refusée au lancement est fermée').toBeNull();
     const o = ouvrir(REGLAGE, scenes);
     try {
@@ -419,7 +424,7 @@ const carteDuChemin = (km: number): WorldMap => ({
     { id: X, label: 'Lieu X', pos: { x: 0, y: 0 }, scene: { id: `scene-${X}` }, tenant: { faction: { id: GUILDE } } },
     { id: Y, label: 'Lieu Y', pos: { x: 10, y: 0 }, scene: { id: `scene-${Y}` }, tenant: { faction: { id: LIGUE } } },
   ],
-  routes: [{ id: XY, a: { id: X }, b: { id: Y }, km, modes: ['pied'] }],
+  routes: [{ id: XY, a: { id: X }, b: { id: Y }, km, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
 });
 
 /** La partie lancée sur la carte `carte`, le groupe vide. */
@@ -666,7 +671,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
         { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
         { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
       ],
-      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: ['barge-fluviale'], river: true }],
+      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: ['barge-fluviale'], river: true, ambush: COMBAT_DE_ROUTE }],
     };
     const o = lancerSur(carte);
     try {
@@ -943,7 +948,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
         { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
         { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
       ],
-      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 120, modes: ['barge-fluviale'], river: true }],
+      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 120, modes: ['barge-fluviale'], river: true, ambush: COMBAT_DE_ROUTE }],
     };
     const o = lancerSur(carte);
     const c = poser(o, 'Guilde', 'ga', P, GUILDE, false);
@@ -1306,7 +1311,7 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     const losange: WorldMap = {
       id: 'losange', label: 'Losange',
       places: [P, Q, R, S].map((id, i) => ({ id, label: id, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === S ? {} : { tenant: { faction: { id: GUILDE } } }) })),
-      routes: [[P, R], [P, Q], [Q, S], [R, S]].map(([a, b]) => ({ id: `${a}-${b}`, a: { id: a }, b: { id: b }, km: 4, modes: ['pied'] })),
+      routes: [[P, R], [P, Q], [Q, S], [R, S]].map(([a, b]) => ({ id: `${a}-${b}`, a: { id: a }, b: { id: b }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE })),
     };
     const o = lancerSur(losange, jeuAuxProfils({ proche: auxButs({ conquerir: 1 }, 1), loin: auxButs({ conquerir: 1 }, 1000) }));
     try {
