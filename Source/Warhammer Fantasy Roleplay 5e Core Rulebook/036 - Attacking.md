@@ -2,7 +2,7 @@
 
 # <span id="page-163-0" data-folio="164"></span>**ATTACKING**
 
-To make a Ranged Attack, your target must be within your weapon's range (see **Chapter 11: Consumer Guide**) and in your line of sight. To make a Melee Attack, you must be Engaged with your target (page 163) and have a weapon ready.
+To make a Ranged Attack, your target must be within your weapon's range (page 302) and in your line of sight. To make a Melee Attack, you must be within Weapon Reach of your target (page 300) and have a weapon ready.
 
 # **1: Roll to Hit**
 
@@ -16,7 +16,7 @@ In both melee and ranged combat, rolling double on a success is a Critical Hit, 
 
 # **2: Determine Hit Location**
 
-If your attack hits, reverse the digits of your successful hit roll and compare the result to the **Hit Locations** table. For example, a roll of 23 becomes 32, striking the right arm.
+If your attack hits, reverse the digits of your successful hit roll and compare the result to the **Hit Locations** table. For example, a roll of 23 becomes 32, striking the right arm. When rolling with Advantage, reverse the final result not the original dice roll.
 
 Creatures with unusual anatomies may use different **Hit Location** tables (see **Chapter 12: Bestiary**).
 
@@ -71,7 +71,7 @@ In the cut and thrust of combat, moments of extraordinary skill and disastrous m
 
 Any successful Melee or Ranged Test that rolls a double is a Critical Hit, even if you are defending in an Opposed Test.
 
-A Critical Hit inflicts an immediate Critical Wound (see page 171). Beyond that, resolve the attack normally, including calculating SL and determining the winner of any Opposed Test.
+A Critical Hit inflicts an immediate Critical Wound (see page 171). The attack is otherwise resolved normally, including calculating SL and determining the winner of any Opposed Test.
 
 # **Fumbles**
 
@@ -81,7 +81,7 @@ By default, you drop your weapon and must spend your next Action retrieving it. 
 
 **OOPS! TABLE**
 
-| 1d10        | Result                                                                                                                                                                                                                                                   |
+| d10         | Result                                                                                                                                                                                                                                                   |
 |-------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1–2         | You catch a part of your anatomy (we recommend you play this for laughs) — lose 1 Wound, ignoring Toughness Bonus or Armour Points.                                                                                                                |
 | 3–4         | Your melee weapon jars badly, or ranged weapon malfunctions or slightly breaks — your weapon suffers 1 Damage. Next Round, you will act last regardless of Combat Initiative order, Talents, or special rules as you recover (see page 161). |
@@ -112,11 +112,11 @@ There are some extra considerations that apply to ranged attacks:
 | 1–8  | The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud.               |
 | 9–10 | Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit. |
 
-- Ranged Attacks cannot normally be opposed with Melee Skills. At Point Blank Range (page 166), however, the target may oppose the attack with Dodge.
+- Ranged Attacks cannot normally be opposed with Melee Skills. At Point Blank Range (page 302), however, the target may oppose the attack with Dodge.
 - You cannot make Ranged Attacks while Engaged, unless your weapon has the Pistol Quality (see page 305).
 - If you make a Ranged Attack against a target you are Engaged with, they may oppose the attack with any Melee Skill.
 
-#### <span id="page-165-0" data-folio="166"></span>**Weapon Groups**
+# <span id="page-165-0" data-folio="166"></span>**Weapon Groups**
 
 Knowing how to swing a sword doesn't necessarily make you an expert with a spear, and the technique and understanding required to use a bow is quite different from the skills required to use a blackpowder weapon. When you use a weapon, roll against the appropriate Skill Specialisation, such as Melee (Basic) or Ranged (Blackpowder). Weapons are broken into various Weapon Groups, each tied to a Skill Specialisation.
 
@@ -148,25 +148,25 @@ Weapon reach (page 300) has the following impacts:
 
 Combat Tests are usually Challenging (+0 SL). Circumstances may grant an SL modifier or penalty to Ranged or Melee Tests.
 
-These modifiers apply to Attack Tests only, not to Tests made to oppose an attack. If an attacker gains Advantage on a Melee Test due to outnumbering their target, the defender does not automatically suffer Disadvantage on a Melee Test made to parry that blow simply because they are outnumbered.
+These modifiers apply to Attack Tests only, not to Tests made to oppose an attack. If an attacker gains +1 SL on a Melee Test due to outnumbering their target, the defender does not automatically suffer -1 SL on a Melee Test made to parry that blow simply because they are outnumbered.
 
 **RANGED ATTACK MODIFIERS - ADD ALL THAT APPLY**
 
 | Positive Modifiers                                            | Negative Modifiers                                                                                   |
 |---------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| Size is larger than you (+1 SL) or Monstrous (+2 SL)          | Target is smaller than you (-1 SL), or Tiny (-2 SL)                                                  |
+| Size is larger than you (+1 SL) or Monstrous (+2 SL)          | Target is smaller than you (-1 SL), see Size (page 360)                                              |
 | Range is Short (+1 SL) or Point Blank (+2 SL)                 | Range is Long (-1 SL), or Extreme (-2 SL)                                                            |
 | Target is Surprised (+1 SL)                                   | Target is in cover or Prone (-1 SL)                                                                  |
 | You spent an Action last Turn aiming at the target (+1 SL) | Fog or poor lighting (-1 SL), rain and wind (-2 SL) or extreme weather or pitch blackness (-3 SL) |
 |                                                               | Attacker moved before firing (-1 SL)                                                                 |
 
-**MELEE ATTACK MODIFIERS**
+**MELEE ATTACK MODIFIERS - ADD ALL THAT APPLY**
 
 | Positive Modifiers                                  | Negative Modifiers                                                                             |
 |-----------------------------------------------------|------------------------------------------------------------------------------------------------|
 | Target is outnumbered (+1 SL) or surrounded (+2 SL) | Attacker is in mud, water, or difficult terrain (-1 SL)                                        |
 | Target is Surprised (+1 SL)                         | Attacker is in an enclosed space with a weapon of Average (-1 SL) or greater (-2 SL) reach. |
-| Target is Prone or attacker has high ground (+1 SL) | Attacker is Prone (-1 SL)                                                                      |
+| Attacker has high ground (+1 SL)                    | Attacker is Prone (-1 SL)                                                                      |
 | Target is Entangled (+1 SL)                         | Attacker's weapon is in the off-hand (-2 SL)                                                   |
 |                                                     | Defender has high ground (-1 SL)                                                               |
 
@@ -200,7 +200,7 @@ Shooting into a group of half a dozen or more grants Advantage, but you cannot c
 
 # **Shooting into Melee**
 
-Ranged attacks against Engaged targets suffer Disadvantage. If this causes an attack that would otherwise have hit to miss, you instead hit one of the target's Engaged opponents, chosen at random by the GM.
+Ranged attacks against Engaged targets suffer Disadvantage. If this causes an attack that would otherwise have hit to miss, you instead hit a combatant engaged in the melee chosen at random by the GM.
 
 If you do not care who you hit, treat the melee as a group instead (see **Shooting into a Group**).
 
@@ -239,7 +239,7 @@ Riding into combat, sword swinging, guns blazing, is not only terrifying for tho
 - For the purposes of their Move, riders count as having the Movement Attribute of their mount. Further, riders take Ride Tests as Free Actions for any Tests to Sprint, Leap, Charge, or similar, and use their mount's Movement Attribute.
 - Any Melee Test made with a Cavalry weapon by a rider against a target smaller than their mount gains Advantage.
 - You choose whether to target a rider or their mount. If you attempt to hit the rider in melee, touch them, or similar, you suffer Disadvantage on the Test if you are smaller Size than the mount (see page 360), unless your weapon has a reach of Long or greater.
-- A mount without the *Skittish* Trait (see page 361) is effectively another combatant, and may use its own Action to attack targets.
+- In order for a mount to be effective in combat, it must have the *Trained (War)* Trait (page 363). Otherwise they are subject to the penalties described on page 157.
 - When Charging, you may count as having your mount's Strength Bonus for the purpose of calculating Weapon Damage.
 - When riding, you suffer Disadvantage on Dodge Tests unless you have the *Trick Rider* Talent.
 

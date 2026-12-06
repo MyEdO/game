@@ -43,6 +43,7 @@ function rendu() {
   // Lexique de concepts (français), appliqué aux noms, champs et libellés des opérations.
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
+    ['Bêtes possédées : incidents, séquelles de monte', /^(?:incidentDeBete|sequelleDeMonte)\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
     ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
@@ -58,7 +59,7 @@ function rendu() {
     ['États (LDB 16) : poser, retirer, ignorer une pénalité d\'État', /[ÉéEe]tats?\b|condition/i],
     ['Factions : tenue d\'un lieu, présence, attitude', /faction|\btenant\b|attitude/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|manger|\bboire\b|provision|\brations?\b|alcool|ivresse|boisson/i],
-    ['Intermède : activités, événements et marchés', /^(?:rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|incidentDeBete|activitesDIntermede|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|expertTrouve|expertConnu)\b/i],
+    ['Intermède : activités, événements et marchés', /^(?:rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|expertTrouve|expertConnu)\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard/i],
     ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^tirageDeDivinite\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],

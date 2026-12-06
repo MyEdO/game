@@ -74,7 +74,7 @@ export interface Jet {
   resultat: string | null;
   /** les Degrés de Réussite. */
   dr: string | null;
-  /** la réussite ou l'échec, ou ce que la table ou le dé lit. */
+  /** la réussite ou l'échec, Succès ou Échec Stupéfiant à son palier, ou ce que la table ou le dé lit. */
   verdict: string | null;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
@@ -302,10 +302,11 @@ export interface Plan {
   surligne: string | null;
 }
 
-/** Le contour d'une zone ou le tracé du décor qui s'esquisse à l'outil de l'éditeur `outil` (`etendue`, `trace`), pas
- *  encore posé sur la carte : le motif de l'outil (`IdDeMotif`) et les points appuyés jusqu'ici, dans le cadre du plan
- *  (0..1 sur chaque axe). */
-export interface EsquisseDuPlan { outil: 'etendue' | 'trace'; motif: IdDeMotif; points: { x: number; y: number }[] }
+/** Le contour d'une zone ou le tracé du décor, ou le contour d'une région, qui s'esquisse à l'outil de l'éditeur `outil`
+ *  (`etendue`, `trace`, `region`), avant sa pose sur la carte : le motif de l'outil (`IdDeMotif`), `null` pour une
+ *  région, et les points appuyés jusqu'ici, dans le cadre du plan (0..1 sur chaque axe) ; seul le tracé se clôt sur son
+ *  dernier point, un contour sur son premier. */
+export interface EsquisseDuPlan { outil: 'etendue' | 'trace' | 'region'; motif: IdDeMotif | null; points: { x: number; y: number }[] }
 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
 export interface Portrait { type: 'portrait'; id: string; combattant: string }

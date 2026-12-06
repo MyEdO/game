@@ -38,7 +38,7 @@ type OpsDuCycle = Extract<FeuilleDOp, { type: 'ops' }>['ops'];
 
 const unDix = { n: 1, sides: 10 } as const;
 const enJours = { dice: unDix, unit: 'days' } as const;
-const fixe = (plus: number, unit: MaladieDuBanc['duration']['unit']): MaladieDuBanc['duration'] => ({ dice: { n: 0, sides: 1, plus }, unit });
+const fixe = (plus: number, unit: MaladieDuBanc['incubation']['unit']): MaladieDuBanc['incubation'] => ({ dice: { n: 0, sides: 1, plus }, unit });
 const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptomId: symptomeId(id), difficulty });
 const maladie = (
   id: string, symptoms: MaladieDuBanc['symptoms'], surcharges: Partial<MaladieDuBanc> = {},

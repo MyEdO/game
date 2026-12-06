@@ -27,11 +27,11 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 2,
-                "sum": "75527eb6021dec9d"
+                "sum": "d580717b01a4d774"
               }
             ]
           },
-          "ref": "024 l.140",
+          "ref": "024 l.144",
           "titre": "Getting Help",
           "role": "modifie",
           "preuve": "Characters cannot normally help resist disease, poison, fear, hazards, or physically assist if they aren't close enough."
@@ -66,8 +66,8 @@
                 "sec": "hiding-clues",
                 "secOcc": 1,
                 "b0": 0,
-                "b1": 8,
-                "sum": "d1918ae3d32f3832"
+                "b1": 6,
+                "sum": "6a64db8cd18d0cbb"
               }
             ]
           },
@@ -147,7 +147,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 3,
-                "sum": "71107523c8ea3d50"
+                "sum": "9520510ae9599ff3"
               }
             ]
           },
@@ -321,7 +321,7 @@
               }
             ]
           },
-          "ref": "024 l.27",
+          "ref": "024 l.31",
           "titre": "DARKNESS AND TESTS",
           "role": "modifie",
           "preuve": "If your target is in darkness, Melee Tests, Ranged Tests, and Perception Tests based on sight incur Disadvantage."
@@ -341,7 +341,7 @@
               }
             ]
           },
-          "ref": "024 l.54",
+          "ref": "024 l.58",
           "titre": "DIFFICULTY AND CHARACTER MODIFIERS",
           "role": "définit",
           "preuve": "Typical Ranged and Melee attack Tests, climbing a stone wall"
@@ -357,14 +357,14 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 0,
-                "sum": "35589621d3422312"
+                "sum": "42bcf69a54ebc0e5"
               }
             ]
           },
           "ref": "036 l.5",
           "titre": "ATTACKING",
           "role": "définit",
-          "preuve": "To make a Ranged Attack, your target must be within your weapon's range (see **Chapter 11: Consumer Guide**) and in your line of sight."
+          "preuve": "To make a Ranged Attack, your target must be within your weapon's range (page 302) and in your line of sight."
         },
         {
           "adresse": {
@@ -417,7 +417,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 1,
-                "sum": "2bf5964521893f70"
+                "sum": "01cf6059ce7576a6"
               }
             ]
           },
@@ -437,7 +437,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 3,
-                "sum": "02f7be57e340b184"
+                "sum": "ddeca496dc8910eb"
               }
             ]
           },
@@ -477,7 +477,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 3,
-                "sum": "c08e43f612ade333"
+                "sum": "a61f7cf60fbfdc87"
               }
             ]
           },
@@ -517,7 +517,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 5,
-                "sum": "b6b07a69ce682c16"
+                "sum": "f26fcc02800a3b43"
               }
             ]
           },
@@ -597,7 +597,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 1,
-                "sum": "3984fcc3c4863e54"
+                "sum": "4c3744b866bf53a3"
               }
             ]
           },
@@ -677,7 +677,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 4,
-                "sum": "cedadec46b9e6097"
+                "sum": "2656f8fe30d55bd9"
               }
             ]
           },
@@ -1016,7 +1016,7 @@
               }
             ]
           },
-          "ref": "024 l.27",
+          "ref": "024 l.31",
           "titre": "DARKNESS AND TESTS",
           "role": "déclenche",
           "preuve": "If your target is in darkness, Melee Tests, Ranged Tests, and Perception Tests based on sight incur Disadvantage."
@@ -1036,7 +1036,7 @@
               }
             ]
           },
-          "ref": "024 l.48",
+          "ref": "024 l.52",
           "titre": "ADVANTAGE AND DISADVANTAGE",
           "role": "définit",
           "preuve": "When making a Test with Advantage, you may reverse the digits of a roll if that would improve your result, so a 71 could become a 17."
@@ -1052,11 +1052,11 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 1,
-                "sum": "30e061a7d923fe0a"
+                "sum": "5bd9b268f21301a7"
               }
             ]
           },
-          "ref": "024 l.128",
+          "ref": "024 l.132",
           "titre": "Rolling with Advantage",
           "role": "définit",
           "preuve": "Disadvantage works the same way, but you must reverse the results if they would be worse."
@@ -1072,11 +1072,11 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 2,
-                "sum": "75527eb6021dec9d"
+                "sum": "d580717b01a4d774"
               }
             ]
           },
-          "ref": "024 l.140",
+          "ref": "024 l.144",
           "titre": "Getting Help",
           "role": "déclenche",
           "preuve": "The character with the highest Skill (or Characteristic) makes the Test with Advantage."
@@ -1252,7 +1252,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 9,
-                "sum": "48fdee6107474e14"
+                "sum": "d0034d857823040e"
               }
             ]
           },
@@ -1352,7 +1352,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 3,
-                "sum": "ce4aa20bd108f724"
+                "sum": "f3640a5d3708ef54"
               }
             ]
           },
@@ -1360,26 +1360,6 @@
           "titre": "Disengaging",
           "role": "déclenche",
           "preuve": "While Outnumbered (page 167), make this Test with Disadvantage."
-        },
-        {
-          "adresse": {
-            "book": "core-rulebook-5e",
-            "ch": "036",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "combat-modifiers",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 5,
-                "sum": "b6b07a69ce682c16"
-              }
-            ]
-          },
-          "ref": "036 l.149",
-          "titre": "Combat Modifiers",
-          "role": "modifie",
-          "preuve": "If an attacker gains Advantage on a Melee Test due to outnumbering their target, the defender does not automatically suffer Disadvantage on a Melee Test made to parry that blow simply because they are outnumbered."
         },
         {
           "adresse": {
@@ -1412,7 +1392,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 1,
-                "sum": "3984fcc3c4863e54"
+                "sum": "4c3744b866bf53a3"
               }
             ]
           },
@@ -1432,7 +1412,7 @@
                 "secOcc": 1,
                 "b0": 0,
                 "b1": 2,
-                "sum": "2f1a4e02ddc87f87"
+                "sum": "3e269b9d4d795f50"
               }
             ]
           },

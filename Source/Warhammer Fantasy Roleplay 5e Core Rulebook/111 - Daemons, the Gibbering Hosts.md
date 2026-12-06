@@ -18,7 +18,7 @@ Khorne's chosen, bloodletters stalk the battlefields of the Old World, harvestin
 
 #### **Attacks**
 
-**Hellblade:** (65/+9) *Damaging, Impact, Magical*
+**Hellblade:** (65/+9) *Damaging, Magical*
 
 **Horns:** (55/+8) Free Attack only when Charging, *Magical*
 
@@ -30,7 +30,7 @@ Khorne's chosen, bloodletters stalk the battlefields of the Old World, harvestin
 
 #### **Skills**
 
-Cool 80, Melee (Two-handed) 60, Perception 50
+Cool 80, Melee (Basic) 65, Perception 50
 
 #### **Traits**
 
@@ -52,7 +52,7 @@ Cool 80, Melee (Two-handed) 60, Perception 50
 
 **Painless:** All non-amputation penalties suffered from Critical Wounds are ignored
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 # <span id="page-349-0" data-folio="350"></span>**Daemonette of Slaanesh**
 
@@ -88,15 +88,13 @@ Charm 55, Cool 80, Dodge 70, Melee (Brawling) 55, Perception 60
 
 **Fear:** The creature causes *Fear*, see page 183 for details
 
-**Frenzy:** Test WP to enter *Frenzy*: Free Attack each Round, +1 Damage, may only attack or move to attack
-
 **Hatred (Daemons of Khorne):** Must attack by fastest and most deadly means possible, +1 SL on Melee and Ranged Tests, immune to *Intimidate* and *Fear* caused by them
 
 **Mark of Chaos (Slaanesh):** See page 359 for details
 
 **Painless:** All non-amputation penalties suffered from Critical Wounds are ignored
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 *'Come stranger, and rest with us a while, for everyone who enjoys our company and heeds our sweet song benefits greatly from the experience. Is there anything you might like to know? Anything you might like to feel? Anything you might like to become? Heed our sweet song, and you will never regret it.'.'*
 

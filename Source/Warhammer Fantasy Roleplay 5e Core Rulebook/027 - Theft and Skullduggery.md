@@ -177,7 +177,7 @@ If time is not an issue and discovery is unlikely, a character with the Pick Loc
 | Success (+1 to +2 SL)                 | Difficult (-1 SL)                               |
 | Marginal Success (+0 SL)              | Challenging (+0 SL)                             |
 
-If no difficulty is specified, or if the trap was left long ago or by an unknown person, the Difficulty is Challenging (+0 SL). Exceedingly obvious traps, or those set in extremely barren areas or open plains with few places to hide the mechanisms involved, may only require an Average (+2 SL) or easier Perception Test.
+If no Difficulty is specified, or if the trap was left long ago or by an unknown person, the Difficulty is Challenging (+0 SL). Exceedingly obvious traps, or those set in extremely barren areas or open plains with few places to hide the mechanisms involved, may only require an Average (+2 SL) or easier Perception Test.
 
 #### <span id="page-137-0" data-folio="138"></span>**Forced Entry**
 
