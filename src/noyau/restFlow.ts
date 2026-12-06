@@ -34,7 +34,7 @@ import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
-import { partyAssisted } from '../engine/skills';
+import { partyAssisted, partyBest, peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, loseWounds } from '../engine/conditions';
@@ -443,17 +443,36 @@ export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeS
     rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire', stake: stakeRef('nuit', 'marche-forcee', undefined, cat),
     ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }, cat);
 
-/** Le Test de Survie en extérieur du camp des `campeurs` d'une compagnie au monde, à l'aube du jour `day` : leur
- *  meilleur, Soutenu par les autres, à la Difficulté maison `campement-difficulte`. LDB 09 l.554 ; LDB 12 l.187-200 */
-export function etapesDuCamp(campeurs: Combatant[], day: number, cat: Catalogue): BuiltCascadeStep[] {
-  const survie = { skill: { id: 'survie-en-exterieur' } } as const;
-  const best = partyAssisted(campeurs, survie, undefined, undefined, cat);
-  if (!best) return [];
-  const st = monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
-    rollLabel: refLabel('skills', survie.skill, undefined, cat), difficulty: regle('campement-difficulte', cat),
+const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
+
+/** Ce que la chaîne du camp d'une compagnie porte d'étape en étape : l'aube `day`, ses `campeurs`, les `pourvus` et les
+ *  `testes`. */
+interface ChaineDuCamp { day: number; campeurs: string[]; pourvus: string[]; testes: string[] }
+
+/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`partyBest`), à la
+ *  Difficulté maison `campement-difficulte`, portant la chaîne `chaine` ; aucune sans candidat qui peut tenter.
+ *  LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
+function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
+  const best = partyBest(candidats, SURVIE, undefined, undefined, cat);
+  if (!best) return undefined;
+  return monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
+    rollLabel: refLabel('skills', SURVIE.skill, undefined, cat), difficulty: regle('campement-difficulte', cat),
     stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
-    ligne: { test: survie, valeur: best.value, soutien: best.support },
-    meta: { day, campeurs: campeurs.map((h) => h.id).join(',') } }, cat);
+    ligne: { test: SURVIE }, meta: { ...chaine } }, cat);
+}
+
+/** Les `campeurs` dans l'ordre où le DR d'un testeur les pourvoit : ceux qui ne peuvent pas tenter (`peutTenter`), puis
+ *  les plus faibles valeurs de Survie en extérieur (`testValue`), l'ordre des `campeurs` à égalité.
+ *  LDB 09 l.554 ; MyEdO/game#6112 */
+function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combatant[] {
+  const cle = (h: Combatant) => (peutTenter(h, SURVIE, cat) ? testValue(h, SURVIE, undefined, cat) : -Infinity);
+  return campeurs.map((h, i) => ({ h, i, k: cle(h) })).sort((a, b) => a.k - b.k || a.i - b.i).map(({ h }) => h);
+}
+
+/** Le camp des `campeurs` d'une compagnie au monde, à l'aube du jour `day` : l'étape de son premier testeur
+ *  (`etapeDuCamp`). LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
+export function etapesDuCamp(campeurs: Combatant[], day: number, cat: Catalogue): BuiltCascadeStep[] {
+  const st = etapeDuCamp(campeurs, { day, campeurs: campeurs.map((h) => h.id), pourvus: [], testes: [] }, cat);
   return nightBands(st ? [st] : []);
 }
 
@@ -1137,22 +1156,36 @@ export const TABLES = {
       }
       return { applique: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, insert };
     },
-    // LDB 09 l.554
+    // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
       const { catalogue } = get();
+      const ids = (cle: keyof ChaineDuCamp) => { const v = band.meta?.[cle]; return Array.isArray(v) ? v.map(String) : []; };
+      const campeurs = ids('campeurs').flatMap((id) => {
+        const h = porteurParId(get(), id);
+        return h && !h.dead ? [h] : [];
+      });
+      const pourvus = ids('pourvus');
+      const testes = [...ids('testes'), hero.id];
+      const applique: Applique = [];
+      const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
-        const campeurs = String(band.meta?.campeurs ?? '').split(',').flatMap((id) => {
-          const h = porteurParId(get(), id);
-          return h && !h.dead ? [h] : [];
-        });
-        return { applique: donnerLesRations(campeurs, forageYield(row.result!, 'recherche'), get().forgerUnId, catalogue, { libelle: t('step.campement') }) };
+        const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
+        for (const h of [hero, ...autres].slice(0, forageYield(row.result!, 'recherche'))) {
+          pourvus.push(h.id);
+          applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
+        }
+      } else {
+        const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
+          icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',
+          stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
+          ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
+          meta: { day: Number(band.meta?.day) } }, catalogue);
+        if (resistance) insert.push(resistance);
       }
-      const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
-        icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',
-        stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
-        ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
-        ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue);
-      return { insert: resistance ? [resistance] : [] };
+      const suivant = etapeDuCamp(campeurs.filter((h) => !pourvus.includes(h.id) && !testes.includes(h.id)),
+        { day: Number(band.meta?.day), campeurs: ids('campeurs'), pourvus, testes }, catalogue);
+      if (suivant) insert.push(suivant);
+      return { applique, insert };
     }),
     'campement-resistance': bandeDeNuit((get, _set, _band, row, hero) => {
       if (row.result!.success) return {};

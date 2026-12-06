@@ -336,7 +336,10 @@ export function focusSpecOf(spell: SpellLike): string | undefined {
 /** VENT à AFFICHER pour la Focalisation de ce sort (id de domaine « bete » → « Ghur »), lu par la gate
  *  `sort-focalisable` (`noyau/actionRegistry.ts`). Aucun Vent pour un Sort d'Arcane commun. */
 export function focusWindLabel(spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const spec = focusSpecOf(spell);
+  return ventDuDomaine(focusSpecOf(spell), cat);
+}
+
+function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {
   if (!spec) return undefined;
   const domaine = entreeDe('domains', spec, cat);
   return domaine?.wind ?? domaine?.label ?? spec;
@@ -368,6 +371,28 @@ export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue 
   const source = entreeDe('spells', focus.spell, cat);
   const vent = isArcaneSpell(spell) && source ? focusSkillFor(c, spell) : undefined;
   return !!vent && vent === focusSkillFor(c, source!);
+}
+
+/** Sous `magie-vdm-incantation`, le Vent de la réserve de `c` quand elle ne sert pas `spell` (`focalisationPour`),
+ *  sinon `null` : une seule réserve, d'un seul Vent. Lu par la gate `sort-focalisable`, `focaliserLeSort` et l'offre
+ *  de l'IA. VDM 02 l.131 */
+export function reserveDUnAutreVent(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string | null {
+  const focus = c.focus;
+  if (regle('magie-vdm-incantation', cat) !== true || !focus || focus.dr <= 0 || focalisationPour(c, spell, cat)) return null;
+  const source = garanti(entreeDe('spells', focus.spell, cat), focus.spell, 'sort de la réserve de Focalisation');
+  return ventDuDomaine(focusSkillFor(c, source)?.spec, cat) ?? source.label;
+}
+
+/** Sous `magie-vdm-incantation`, `c` porte-t-il une réserve de Focalisation à évacuer ? Lu par la gate
+ *  `reserve-a-evacuer` et `quitterLaFocalisation`. VDM 02 l.141 */
+export function reserveAEvacuer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return regle('magie-vdm-incantation', cat) === true && (c.focus?.dr ?? 0) > 0;
+}
+
+/** Sous `magie-vdm-incantation`, l'Action dépensée de ce Tour (`actionDepensee`, lue à sa fin) rompt-elle la réserve
+ *  de `c`, faute d'avoir été tenue (`reserveTenue` : Focalisation, ou Action perdue) ? VDM 02 l.139 */
+export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: boolean | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return reserveAEvacuer(c, cat) && actionDepensee && !reserveTenue;
 }
 
 /** Réserve de Focalisation de `c` que le lancement de `spell` consomme, en points de NI. LDB 46 l.132 :

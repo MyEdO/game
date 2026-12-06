@@ -345,7 +345,7 @@ function maladiesEtConvalescence(
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
- *  groupe y campe, son Test joué d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803). Les Tests vont à `onDeferTest`, les
+ *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
