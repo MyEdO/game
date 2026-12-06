@@ -4,7 +4,7 @@ import {
   acheterUneProvision,
   agirDansLaSalle,
   ameliorer,
-  avancer,
+  avancerEnAuto,
   BATIMENTS,
   constater,
   disponible,
@@ -55,7 +55,7 @@ describe('la quête d’une partie neuve : le tutoriel, puis les routes jusqu’
     while (e.expedition && !e.expedition.salles.some((s) => s.faite)) {
       const salle = e.expedition.salles[e.expedition.index];
       if (salle.ouverte) agirDansLaSalle(e, salle.type === 'camp' ? 'reposer' : 'passer');
-      else avancer(e);
+      else avancerEnAuto(e);
     }
     if (e.expedition) {
       expect(quete(e)).toBe('rentrer');

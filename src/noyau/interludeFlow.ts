@@ -91,7 +91,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { echoppesDuLieu, refusDuService } from './lieuFlow';
+import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import { offresDeCommerceDeScene } from './interactionsDExploration';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -367,10 +367,12 @@ export interface EchoppeDInterlude {
   refus: string | null;
 }
 
-/** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu. */
+/** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
+ *  échoppe du lieu qui en a une (`echoppesAchetables`), prise par `prendreLOffre` sous le refus de l'offre
+ *  (`refusDeLOffreDuService`), et les capacités de commerce des PNJ de la scène. #5477 */
 export function echoppesDInterlude(s: Jeu): EchoppeDInterlude[] {
-  const boutiques = echoppesDuLieu(s).map((svc): EchoppeDInterlude => ({
-    id: svc.id, libelle: svc.label, geste: { verbe: 'ouvrirLaBoutique', args: [svc.id] }, refus: refusDuService(s, svc),
+  const boutiques = echoppesAchetables(s).map(({ echoppe, offre }): EchoppeDInterlude => ({
+    id: echoppe.id, libelle: echoppe.label, geste: { verbe: 'prendreLOffre', args: [echoppe.id, offre.id] }, refus: refusDeLOffreDuService(s, echoppe.id, offre.id),
   }));
   const marchands = offresDeCommerceDeScene(s).map((o): EchoppeDInterlude => ({
     id: `scene/${o.id}`, libelle: o.libelle, geste: { verbe: 'jouerAction', args: [o.id, o.actionId] }, refus: null,

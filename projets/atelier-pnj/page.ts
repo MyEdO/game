@@ -5,14 +5,14 @@
  *  fiche montrée est toujours celle que rend le noyau pour elle (`ficheDuPersonnage`), ou ses fautes. Modes de création
  *  (profil du bestiaire, PNJ de carrière, façon PJ, statbloc), aides de création, options, Mes PNJ, troupe, export, import,
  *  conversion d'un export v1, impression et copies ; la rencontre de deux camps de Mes PNJ, jouée par la façade
- *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
+ *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeCombat`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
 import { traceDeLIcone } from '../../src/hote/elements';
 import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
 import { installerLaPage } from '../../hotes/pions/page';
-import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
+import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
@@ -914,17 +914,17 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
 
   /** Joue la rencontre des camps à une graine tirée et la rejoue par les pions, la main rendue à l'atelier à sa fin ;
-   *  une impasse se dit sans rejeu. */
+   *  une impasse se dit sans combat à montrer. */
   function lancer(): void {
     const issue = jouerLaRencontre(camps(), tirerUneGraine());
     if (issue.issue === 'impasse') {
-      e.message = 'La rencontre s’est enlisée sans issue : aucun rejeu à montrer.';
+      e.message = 'La rencontre s’est enlisée sans issue : aucun combat à montrer.';
       return montrer();
     }
     vue.hidden = true;
     dialogues.hidden = true;
     e.bilan = suiteDeLaRencontre(issue, texteDeLEtat);
-    ouvrirLeRejeu(combat, {
+    ouvrirLeCombat(combat, {
       issue, suite: e.bilan,
       fin: () => { vue.hidden = false; dialogues.hidden = false; montrer(); },
     });
@@ -1438,7 +1438,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
 
   racine.addEventListener('click', (ev) => {
-    if (rejeuOuvert()) return void cliquerDansLeRejeu(ev.target as Element);
+    if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
     if (cible.classList.contains('voile-du-dialogue')) return geste('fermerDialogue', cible);
     const terme = cible.closest<HTMLElement>('.terme[data-renvoi]');

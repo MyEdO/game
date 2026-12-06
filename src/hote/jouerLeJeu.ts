@@ -168,14 +168,19 @@ export function lignesSuivantes(o: PartieDeLHote, journal: ResultatDeLAppel['jou
 /** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que
  *  `jouer` remet à son `apresLAppel` sur `o` : le panneau que `jouer` rend, rouvert sur la création quand un événement
  *  la demande (`panneauDesEvenements`), les lignes du journal de chaque résultat et ces résultats, reprises de
- *  l'horloge comprises. */
-function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauDeLHote): CoupJoue {
+ *  l'horloge comprises. `ecouter` reçoit chaque résultat dès qu'il tombe, la partie dans l'état qu'il laisse, comme
+ *  l'`ecouter` de `jouerLaRencontre` (`EcouteDeLaRencontre`, `src/hote/rencontre.ts`). */
+function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue {
   const resultats: ResultatDeLAppel[] = [];
-  const apresLAppel = (r: ResultatDeLAppel): void => {
+  const recevoir = (r: ResultatDeLAppel): void => {
     resultats.push(r);
+    ecouter?.(r);
+  };
+  const apresLAppel = (r: ResultatDeLAppel): void => {
+    recevoir(r);
     horlogeVirtuelle((id) => {
       const repris = o.jetons.reprendre(id);
-      resultats.push(repris);
+      recevoir(repris);
       return o.jetons.programmes(repris);
     }, o.jetons.programmes(r)).vider();
   };
@@ -189,12 +194,15 @@ function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauD
 }
 
 /** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`sousLHorloge`) : rend le
- *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent. */
-export const jouerLeJeu = (o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote): CoupJoue => sousLHorloge(o, (hote) => panneauApres(o, jeu, panneau, hote));
+ *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent ; `ecouter` reçoit chaque résultat
+ *  dès qu'il tombe. */
+export const jouerLeJeu = (o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue =>
+  sousLHorloge(o, (hote) => panneauApres(o, jeu, panneau, hote), ecouter);
 
 /** Remet à l'hôte sans stockage (`sousLHorloge`) le résultat `r` d'un appel que l'hôte a joué sur `o` hors d'un élément,
- *  sous le panneau `panneau` : rend le panneau suivant et les lignes du journal que `r` et ses reprises écrivent. */
-export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: PanneauDeLHote): CoupJoue => sousLHorloge(o, (hote) => {
+ *  sous le panneau `panneau` : rend le panneau suivant et les lignes du journal que `r` et ses reprises écrivent ;
+ *  `ecouter` reçoit chacun dès qu'il tombe. */
+export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue => sousLHorloge(o, (hote) => {
   hote.apresLAppel(r);
   return panneau;
-});
+}, ecouter);

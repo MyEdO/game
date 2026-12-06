@@ -1768,16 +1768,16 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     expect(banc.getState().journal.length, 'aucune ligne de journal').toBe(avant);
   });
 
-  it('le coût de temps est une DONNÉE d’auteur : `minutes` avance l’horloge d’autant, absent = TIME_COST.search', () => {
-    poser([{ id: 'ouvrir', flow: don(1), minutes: 5 }, { id: 'fouiller', flow: don(1) }]);
+  it('le coût de temps est une DONNÉE d’auteur : `temps.minutes` avance l’horloge d’autant, absent = TIME_COST.search', () => {
+    poser([{ id: 'ouvrir', flow: don(1), temps: { minutes: 5 } }, { id: 'fouiller', flow: don(1) }]);
     banc.setState({ gameTime: campaignStart() });
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().gameTime, '`minutes: 5` — pas les 10 de la fouille').toBe(campaignStart() + 5);
+    expect(banc.getState().gameTime, '`temps: { minutes: 5 }` — pas les 10 de la fouille').toBe(campaignStart() + 5);
 
     banc.getState().fenetreFermer('butin');
     banc.setState({ gameTime: campaignStart() });
     banc.getState().jouerAction('coffre', 'fouiller');
-    expect(banc.getState().gameTime, 'sans `minutes` : le défaut').toBe(campaignStart() + TIME_COST.search);
+    expect(banc.getState().gameTime, 'sans `temps` : le défaut').toBe(campaignStart() + TIME_COST.search);
   });
 
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {

@@ -143,11 +143,11 @@ describe('siège de l’enceinte — tir du chemin de ronde', () => {
 describe('opéra — diagonales près des coins des masses opaques', () => {
   const { scene: theatre } = opera.construire(idsDeTest, CAT);
 
-  it('le tir passe quand le rayon touche seulement le coin de la masse ; le bord du balcon (2,4,1) cache la surface de la case à la vue (#4106)', () => {
+  it('le tir et la vue passent quand le rayon touche seulement le coin de la masse, par-dessus le bord du balcon (2,4,1) (#4106, #5864)', () => {
     const tireur = { x: 1, y: 5, z: 1 };
     const cible = { x: 3, y: 3 };
     const visibles = computeVisible(theatre, [{ pos: tireur, z: tireur.z, radiusTiles: 3, darkTiles: 0 }], BRIGHT);
-    expect(visibles.has('3,3,0')).toBe(false);
+    expect(visibles.has('3,3,0')).toBe(true);
     expect(lineOfSightCover(theatre, tireur, cible, []).blocked).toBe(false);
   });
 
@@ -170,7 +170,7 @@ describe('lineOfSightCover — murs d’arête sur la même couche', () => {
   });
 });
 
-describe('computeVisible — vision inter-couche (vers le bas seulement)', () => {
+describe('computeVisible — vision inter-couche', () => {
   it('un viewer z=1 révèle une case z=0 dans sa LdV (et sa propre case z=1)', () => {
     const v = computeVisible(scene(6, 1), [{ pos: { x: 0, y: 0 }, z: 1, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
     expect(v.has('3,0,0')).toBe(true); // contrebas révélé
@@ -185,11 +185,12 @@ describe('computeVisible — vision inter-couche (vers le bas seulement)', () =>
     const v = computeVisible(etages(), [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
     for (const k of ['2,0,1', '2,0,2', '4,0,1', '4,0,2']) expect(v.has(k), k).toBe(true);
   });
-  it('un viewer z=0 ne voit ni un plancher z=1 ni rien au-dessus (pas de vision à travers un sol)', () => {
-    const v = computeVisible(etages(), [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
-    expect(v.has('3,0,0')).toBe(true);
-    expect(v.has('3,0,1')).toBe(false);
-    expect(v.has('3,0,2')).toBe(false);
+  it('un viewer z=0 sous un plancher z=1 plein ne voit ni ce plancher ni rien au-dessus (#5864)', () => {
+    const z1 = new Array(6).fill('vide').fill('pierre', 0, 4);
+    const h1 = new Array(6).fill(0).fill(METRES_PER_LEVEL, 0, 4);
+    const sousLePlancher: Scene = { ...scene(6, 1), layers: [{ z: 0, tiles: new Array(6).fill('herbe') }, { z: 1, tiles: z1, height: h1 }, { z: 2, tiles: new Array(6).fill('vide') }] };
+    const v = computeVisible(sousLePlancher, [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
+    expect(['3,0,0', '3,0,1', '3,0,2'].map((k) => v.has(k))).toEqual([true, false, false]);
   });
   it('l’air d’une case hors de vue reste hors de vue', () => {
     const v = computeVisible(etages(), [{ pos: { x: 0, y: 0 }, radiusTiles: 2, darkTiles: 0 }], BRIGHT);

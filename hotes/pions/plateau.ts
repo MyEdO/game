@@ -5,7 +5,7 @@
  * qui l'affiche l'habille (`Habillage`) : le décor hors des cases.
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
-import type { TerrainEnVue } from '../../src/hote/projection';
+import type { FaceEnVue, TerrainEnVue } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 
 /** Ce qu'un habillage sait du plateau qu'il entoure : ses dimensions en cases, le point du dessin d'une coordonnée de
@@ -84,6 +84,44 @@ function dessinDeLArete(piece: TerrainEnVue['aretes'][number]['piece'], palette:
   }
 }
 
+/** La teinte `couleur` (`#rrggbb`) assombrie de la part `k` (0 : inchangée). */
+function assombrie(couleur: string, k: number): string {
+  const n = Number.parseInt(couleur.slice(1, 7), 16);
+  const canal = (decalage: number) => Math.round(((n >> decalage) & 255) * (1 - k));
+  return `rgb(${canal(16)},${canal(8)},${canal(0)})`;
+}
+
+/** Le bloc plein de la case (x, y), haut de `hauteur` pixels, teint de `couleur` : ses deux flancs tournés vers le
+ *  regard (les côtés +x et +y), puis son dessus. */
+function bloc(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string): string {
+  const [n, e, sud, o] = [point(x - 0.5, y - 0.5), point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
+  const leve = ([px, py]: [number, number]) => `${px},${py - hauteur}`;
+  return pan(e, sud, hauteur, assombrie(couleur, 0.35)) + pan(sud, o, hauteur, assombrie(couleur, 0.2))
+    + `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="${couleur}" ${TRAIT}/>`;
+}
+
+/** Les faces `faces` d'un décor en volume, projetées (`projete`) : chacune tournée vers le regard, son sens de parcours
+ *  à l'écran (`FaceEnVue`, faces orientées vers le dehors), de la plus lointaine à la plus proche, ombrée selon sa
+ *  pente. */
+function volumeDesFaces(faces: readonly FaceEnVue[], projete: (x: number, y: number, hM: number) => [number, number]): string {
+  return faces.map((f) => {
+    const ecran = f.sommets.map(([x, y, hM]) => projete(x, y, hM));
+    let aire = 0;
+    for (let i = 0; i < ecran.length; i++) {
+      const [a, b] = [ecran[i], ecran[(i + 1) % ecran.length]];
+      aire += a[0] * b[1] - b[0] * a[1];
+    }
+    const centre = f.sommets.reduce(([sx, sy, sh], [x, y, hM]) => [sx + x, sy + y, sh + hM], [0, 0, 0]).map((v) => v / f.sommets.length);
+    const plate = f.sommets.every(([, , hM]) => Math.abs(hM - f.sommets[0][2]) < 1e-6);
+    return { ecran, aire, profondeur: centre[0] + centre[1], haut: centre[2], ombre: plate ? 0 : 0.25, couleur: f.couleur };
+  }).filter((f) => f.aire * SENS_DES_FACES_VUES > 1e-6)
+    .sort((a, b) => a.profondeur - b.profondeur || a.haut - b.haut)
+    .map((f) => `<path d="M${f.ecran.map(pt).join('L')}Z" fill="${assombrie(f.couleur, f.ombre)}" ${TRAIT}/>`).join('');
+}
+
+/** Le signe de l'aire à l'écran (repère y vers le bas) d'une face tournée vers le regard. */
+const SENS_DES_FACES_VUES = -1;
+
 /** Un volume de décor posé au centre (cx, cy) d'une case : une caisse isométrique. */
 function volume(cx: number, cy: number): string {
   const a = TW * 0.24, b = TH * 0.24, h = TH * 0.6;
@@ -101,19 +139,25 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
   const [haut, bas] = [point(-0.5 - MARGE, -0.5 - MARGE)[1] - 160, point(w - 0.5 + MARGE, h - 0.5 + MARGE)[1] + 20];
   const boite = { x: gauche, y: haut, largeur: droite - gauche, hauteur: bas - haut };
   let s = habillage?.autour?.({ w, h, point, boite }) ?? '';
+  const pixelsParMetre = HAUTEUR_D_ARETE / terrain.metresParCase;
+  const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
+  const blocs: [number, string][] = [];
   terrain.cases.forEach((c, i) => {
     if (!c) return;
     const x = i % w, y = Math.floor(i / w);
-    s += `<path class="case" data-cle="${x},${y}" d="${diamondPath(x, y, dims)}" fill="${c.couleur}" stroke="#00000033"${c.vue === 1 ? ' opacity=".45"' : ''}/>`;
+    const voile = c.vue === 1 ? ' opacity=".45"' : '';
+    s += `<path class="case" data-cle="${x},${y}" d="${diamondPath(x, y, dims)}" fill="${c.couleur}" stroke="#00000033"${voile}/>`;
+    if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.couleur)}</g>`]);
   });
   const debout: [number, string][] = [
+    ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
       return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}">${dessinDeLArete(a.piece, a.palette, d, f)}</g>`];
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [cx, cy] = point(e.pos[0], e.pos[1]);
-      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${volume(cx, cy)}</g>`];
+      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${e.faces ? volumeDesFaces(e.faces, projete) : volume(cx, cy)}</g>`];
     }),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;

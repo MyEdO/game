@@ -37,7 +37,7 @@ const ENTITE = 'epreuve';
 function sceneDeLEpreuve(epreuve: Epreuve): Scene {
   const scene = arena({ id: 'epreuve', label: epreuve.label, w: 8, h: 8, heroStart: { x: 2, y: 4 } });
   scene.entities.push({ id: ENTITE, kind: 'prop', decor: { id: 'caisse' }, pos: { x: 3, y: 4 }, label: epreuve.label,
-    usable: { actions: [{ id: ENTITE, label: epreuve.label, minutes: TIME_COST.combatRound, flow: epreuve.flux }] } });
+    usable: { actions: [{ id: ENTITE, label: epreuve.label, temps: { minutes: TIME_COST.combatRound }, flow: epreuve.flux }] } });
   return scene;
 }
 

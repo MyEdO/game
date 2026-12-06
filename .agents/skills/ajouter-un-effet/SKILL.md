@@ -55,7 +55,7 @@ Le vocabulaire est fermé de chaque côté, à étendre ensemble :
 - hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), ou de `MARQUES` pour la marque d'un
   État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
   d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
-  (`marqueCouleur`). Le rejeu des pions (`hotes/pions/rejeu.ts`) ne peint que les phases et
+  (`marqueCouleur`). L'écran de combat des pions (`hotes/pions/ecranDeCombat.ts`) ne peint que les phases et
   trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; il joue le son de chaque effet et de chaque
   phase, et celui de chaque marque en boucle, par le lecteur du kit (`hotes/kit/sons.ts`), que le site des pages sert
   sous `sons/` (`deposerLesSons`, `scripts/web/construire-le-site.mjs`) : un son neuf du registre y part seul ;
@@ -83,7 +83,7 @@ Le vocabulaire est fermé de chaque côté, à étendre ensemble :
 - Ce qui change l'image se prouve sous les deux rendus, Forward+ hors d'une page et compatibilité dans la page
   (#3951) : une recette `const RECETTE_RENDUE := true`, lue aux pixels, que `npm run godot:rendus` joue sous chacun.
 - Hôte 2D : la planche du kit (`node hotes/kit/construire.mjs`, puis `npx vite dist/kit` et
-  `recette.html` ; publiée sous https://myedo.github.io/game/kit/) rejoue chaque effet en boucle ; le rejeu d'une
+  `recette.html` ; publiée sous https://myedo.github.io/game/kit/) rejoue chaque effet en boucle ; l'écran de combat d'une
   bataille de Malepierre le montre en jeu.
 
 ## 5. La méthode : planche, regard, correction

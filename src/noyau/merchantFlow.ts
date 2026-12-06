@@ -91,7 +91,7 @@ import {
   regionDeLaCompagnie,
   type MapPlace,
 } from './worldMap';
-import { echoppesDuLieu, refusDuService } from './lieuFlow';
+import { echoppesAchetables, echoppesDuLieu, refusDuService } from './lieuFlow';
 import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
@@ -783,14 +783,14 @@ export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeComp
   return svc ? refusDuService(s, svc, compagnie) : t('mf.boutiqueInconnue', { service: echoppeId });
 }
 
-/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte du lieu où se tient la
- *  compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
+/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)
+ *  du lieu où se tient la compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
  *  pas échu, sinon le tirage pur `computeFreshStockLines`, le héros payeur ; aucune hors de tout lieu. PUR.
  *  MyEdO/game#5214 ; MyEdO/game#5601 */
 export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
   const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, heroId), heroId, 'héros placé'));
   const ici = lieuDuGroupe(s, compagnie);
-  return ici ? echoppesDuLieu(s, compagnie).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
+  return ici ? echoppesAchetables(s, compagnie).map((e) => e.echoppe).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
     const arch = entreeDe('merchants', svc.merchantArchetype, s.catalogue);
     if (!arch) return [];
     const entityId = placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id });

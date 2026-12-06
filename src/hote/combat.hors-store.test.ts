@@ -161,18 +161,18 @@ function jeuPresse(o: PartieDeLHote): Bouton['jeu'] | null {
   return (valider ?? fin)?.jeu ?? null;
 }
 
-describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () => {
+describe('le combat joué en cadence manuel, par les gestes communs (#5209)', () => {
   sousLaCadence();
 
-  it('le relevé des pas (`releveDesPas`) nourri des résultats de `jouerLeJeu` relève les pas de chaque geste', () => {
+  it('le relevé des pas (`releveDesPas`), écoute de `jouerLeJeu`, relève les pas de chaque geste', () => {
     const o = salleEtReduit(1, 'manuel');
     try {
       const { relever, pas } = releveDesPas(o);
-      jouerLeResultat(o, o.lancement, null).resultats.forEach(relever);
+      jouerLeResultat(o, o.lancement, null, relever);
       for (let n = 0; n < 40 && !o.partie.etat().battle?.over; n++) {
         const jeu = jeuPresse(o);
         if (!jeu) break;
-        jouerLeJeu(o, jeu, null).resultats.forEach(relever);
+        jouerLeJeu(o, jeu, null, relever);
       }
       expect(pas.length, 'aucun pas relevé').toBeGreaterThan(1);
       expect(pas.flatMap((p) => p.journal).length, 'aucune entrée de journal relevée').toBeGreaterThan(0);

@@ -2,7 +2,7 @@
 /** La bataille des ruines rejouée dans `pions` (MyEdO/game#5203) : chaque pas posé jusqu'au dernier, chaque vaincu
  *  dessiné selon son état. */
 import { describe, expect, it } from 'vitest';
-import { gisant, pionsDu, poserLePas } from '../../../hotes/pions/rejeu';
+import { gisant, pionsDu, poserLePas } from '../../../hotes/pions/ecranDeCombat';
 import { livrerBataille } from '../bataille';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { deuxBandes } from './bandes.testkit';

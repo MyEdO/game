@@ -829,10 +829,10 @@ export function refusDuRepos(s: Jeu, hebergementId?: string): string | null {
   return restPlacesHere(s) ? null : t('repos.refus.aucunIci');
 }
 
-/** L'offre de dormir là où se tient le groupe, à l'hébergement `hebergementId` d'un lieu de la carte (`ouvrirLeRepos`) :
- *  son refus, `refusDuRepos`. PUR. */
-export function gesteDuRepos(s: Jeu, hebergementId?: string): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeRepos', args: hebergementId === undefined ? [] : [hebergementId] }, refus: refusDuRepos(s, hebergementId) };
+/** L'offre de dormir là où se tient le groupe, porteur la scène (`restPlacesHere`, `ouvrirLeRepos`) : son refus,
+ *  `refusDuRepos`. PUR. #5477 */
+export function gesteDuRepos(s: Jeu): GesteFermable {
+  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).

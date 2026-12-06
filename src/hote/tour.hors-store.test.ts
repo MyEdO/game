@@ -40,7 +40,9 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 const LIEUX = [A, B, C, D, E];
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre', sceneDeRoute: 'scene-route' };
+const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+/** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
+const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
 const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 const CONQUERANTS: ProfilDeCompagnie = {
@@ -63,7 +65,7 @@ const sceneDu = (lieu: string, cote = 12): Scene => buildScene({
 const carte = (): WorldMap => ({
   id: 'carte-du-tour', label: 'Carte du tour',
   places: LIEUX.map((id, i) => ({ id, label: `Lieu ${i}`, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === D || id === E ? {} : { tenant: { faction: { id: GUILDE } } }) })),
-  routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'] })),
+  routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE })),
 });
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
@@ -212,7 +214,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 });
 
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
-  it('deux compagnies de l’IA qui se croisent sur la route se battent sur la scène de route du réglage, et l’issue désigne la route', () => {
+  it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {
       id: 'carte-du-chemin', label: 'Carte du chemin',
@@ -220,9 +222,10 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
         { id: X, label: 'Lieu X', pos: { x: 0, y: 0 }, scene: { id: `scene-${X}` }, tenant: { faction: { id: LIGUE } } },
         { id: Y, label: 'Lieu Y', pos: { x: 10, y: 0 }, scene: { id: `scene-${Y}` }, tenant: { faction: { id: GUILDE } } },
       ],
-      routes: [{ id: 'route-xy', a: { id: X }, b: { id: Y }, km: 8, modes: ['pied'] }],
+      routes: [{ id: 'route-xy', a: { id: X }, b: { id: Y }, km: 8, modes: ['pied'], ambush: { scene: { id: 'scene-foret' }, encounter: 'embuscade' } }],
     };
-    const scenes = [sceneDu(X), sceneDu(Y), sceneDu('route', 14)];
+    const foret = sceneDu('foret', 14);
+    const scenes = [sceneDu(X), sceneDu(Y), sceneDu('route'), { ...foret, encounters: foret.encounters!.map((e) => ({ ...e, id: 'embuscade' })) }];
     const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDuChemin, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     try {
       const g = poser(o, 'Guilde', 'g', Y, GUILDE);
@@ -231,7 +234,7 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
       expect(autres).toEqual([]);
       expect(jouee.rapport.compagnies.map((c) => c.id)).toEqual([g, l]);
       expect('route' in jouee && jouee.route, 'la rencontre en chemin').toBe('route-xy');
-      expect(jouee.combat.pas[0].terrain.w, 'jouée sur la scène de route').toBe(14);
+      expect(jouee.combat.pas[0].terrain.w, 'jouée sur la scène du combat de sa route').toBe(14);
       const faits = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
       expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);

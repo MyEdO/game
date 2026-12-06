@@ -23,6 +23,10 @@ import type { IdDeCompagnie } from './designations';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
+const SORTE_SANS_BOUTIQUE = 'echoppe-sans-boutique-de-test';
+/** L'offre d'achat de l'échoppe du banc : un id hors du catalogue d'offres, que seul son Flow désigne (`echoppesAchetables`). */
+export const OFFRE_D_ACHAT = 'commercer';
+export const LIBELLE_DE_L_OFFRE = 'Commercer';
 export const ARTICLE = 'article-de-test';
 const PLAN = 'plan-de-test';
 const source = { book: 'livre-de-base', page: 291 };
@@ -33,7 +37,16 @@ export const DECLARES = {
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
   'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],
-  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE } }],
+  'lieux-services.json': [
+    {
+      id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE },
+      offres: [{ id: OFFRE_D_ACHAT, label: LIBELLE_DE_L_OFFRE, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } }, temps: { minutes: 0 } }],
+    },
+    {
+      id: SORTE_SANS_BOUTIQUE, type: 'lieux-services', label: 'Échoppe sans boutique de test', merchantArchetype: { id: ARCHETYPE },
+      offres: [{ id: 'entrer', flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'port' } }, temps: { minutes: 0 } }],
+    },
+  ],
   'plans-de-carriere.json': [{
     id: PLAN, type: 'plans-de-carriere', label: 'Plan de test', carriere: { id: 'soldat' },
     talents: {}, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: { 1: [{ id: ARTICLE }] },
@@ -47,12 +60,14 @@ const Y = lieuDeTest('hameau');
 export const ECHOPPE = etablissementDeTest('echoppe');
 export const ETAL = placeServiceMerchantId({ lieu: X, etablissement: ECHOPPE });
 
-const carte = (): WorldMap => ({
+/** La carte du banc, l'échoppe du Bourg de la sorte dont une offre ouvre la boutique, ou de celle dont aucune ne l'ouvre si
+ *  `sansBoutique`. */
+const carte = (sansBoutique: boolean): WorldMap => ({
   id: 'carte', label: 'Carte', routes: [],
   places: [
     {
       id: X, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' }, taille: 3,
-      services: [{ id: ECHOPPE, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'L’échoppe' }],
+      services: [{ id: ECHOPPE, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', sansBoutique ? SORTE_SANS_BOUTIQUE : SORTE, undefined, CATALOGUE) }, label: 'L’échoppe' }],
     },
     { id: Y, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-hameau' } },
   ],
@@ -78,12 +93,12 @@ export interface BancDuPlan {
 }
 
 /** Le groupe `a1` et la compagnie formée au Bourg avec `b1`, chacun soldat au plan de la suite, `xp` PX et 100 CO ; le
- *  groupe passe au Hameau si `groupeAilleurs`. */
-export function ouvrirLeBancDuPlan(xp: number, groupeAilleurs: boolean): BancDuPlan {
+ *  groupe passe au Hameau si `groupeAilleurs` ; l'échoppe est d'une sorte sans offre de boutique si `sansBoutique`. */
+export function ouvrirLeBancDuPlan(xp: number, groupeAilleurs: boolean, sansBoutique = false): BancDuPlan {
   resetSceneRegistry();
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
   const g = banc.getState;
-  g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(), projet: null });
+  g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(sansBoutique), projet: null });
   g().recruterLeHeros(engage('a1'));
   g().creerLaCompagnie('Bande du bourg');
   g().recruterLeHeros(engage('b1'), g().compagnies[g().compagnies.length - 1].id);
