@@ -16,11 +16,12 @@ import { mountIncidentEffects } from './travelTables';
 import type { CrewHire, ShipMoraleState } from './crewMorale';
 import type { LotDeVivres } from './provisions';
 import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './seaVoyage';
-import { findVehicleById, findCreatureById, findSiegeEngineById, tailleDuProfil } from '../data';
+import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { tailleDuProfil as tailleSousCatalogue } from '../data/schemas/catalogue/porteurs';
+import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type PossessionLocation =
@@ -72,6 +73,7 @@ export type Possession = PossessionCommon &
         charsRolled?: Characteristics; // LDB 77 l.108 — tiré UNE fois, seedé sur l'UID, FIGÉ
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
+        corps?: CorpsDeLaBete; // #6143
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
@@ -150,21 +152,34 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
   return {
     traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
-    size: tailleSousCatalogue(profil ?? {}, catalogue),
+    size: tailleDuProfil(profil ?? {}, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };
 }
 
-/** La bête `p` après qu'a fini `c`, sa projection (`projeterLaBete`) : ses Blessures courantes, absentes au maximum
- *  du profil. Rend `p` inchangée quand rien ne bouge. #4804 */
-export function ecrireLesBlessuresDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds'>): Possession & { nature: 'bete' } {
-  const blessures = c.wounds.current;
-  if (blessures >= c.wounds.max) {
-    if (p.blessures === undefined) return p;
-    const { blessures: _pleine, ...reste } = p;
-    return reste;
-  }
-  return blessures === p.blessures ? p : { ...p, blessures };
+/** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
+ *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, et les gardes de sa mise hors de
+ *  combat (`slainNotified`, `mortNotifiee`, #5347). Les Blessures courantes vivent à part (`blessures`). LDB 16 ;
+ *  LDB 18 l.25, l.34 ; #6143 */
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'traumas', 'handGates', 'diseases', 'slainNotified', 'mortNotifiee'] as const satisfies readonly (keyof Combatant)[];
+type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
+
+const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
+
+/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; sinon ses Blessures
+ *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
+ *  une valeur. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
+export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
+  if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
+  const corps = tableTotale(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => porteUneValeur(c[k])), (k) => structuredClone(c[k])) as CorpsDeLaBete;
+  const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
+  const { blessures: _b, corps: _c, ...reste } = p;
+  const suivante: Possession & { nature: 'bete' } = {
+    ...reste,
+    ...(blessures !== undefined ? { blessures } : {}),
+    ...(Object.keys(corps).length ? { corps } : {}),
+  };
+  return jsonCanonique(suivante) === jsonCanonique(p) ? p : suivante;
 }
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
@@ -199,24 +214,24 @@ export function idDuCatalogue(p: PossessionInput): string | undefined {
 
 /** Taille effective d'un VIVANT (bête/serviteur) — la Taille de son profil (`tailleDuProfil`, `size`
  *  explicite d'un statbloc custom compris, comme au spawn) ; défaut Moyenne (LDB 85, standard implicite des espèces sans Trait). */
-function livingSize(ref: LivingRef): SizeCategory {
-  return tailleDuProfil(('custom' in ref ? ref.custom : findCreatureById(ref.id)) ?? {});
+function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
+  return tailleDuProfil(('custom' in ref ? ref.custom : entreeDe('creatures', ref.id, cat)) ?? {}, cat);
 }
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
  *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
  *  0 sans lui. */
-function ownEnc(p: Possession): number {
+function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':
     case 'navire':
-      return findVehicleById(p.vehicleId)?.enc ?? 0;
+      return entreeDe('vehicles', p.vehicleId, cat)?.enc ?? 0;
     case 'bete':
     case 'serviteur':
-      return sizeShipboardEnc(catalogueDuProcessus())[livingSize(p.ref)];
+      return sizeShipboardEnc(cat)[livingSize(p.ref, cat)];
     case 'engin': {
-      const enc = findSiegeEngineById(p.trappingId)?.enc;
+      const enc = entreeDe('siegeEngines', p.trappingId, cat)?.enc;
       return typeof enc === 'number' ? enc : 0;
     }
   }
@@ -239,10 +254,10 @@ export function canEmbark(child: Possession, host: Possession): boolean {
 /** Enc DÉJÀ embarqué sur un hôte (Σ `possessionTotalEnc` des possessions `embarquee` sur lui) —
  *  brique de `refusDEmbarquer` et de l'affichage de la cale : SOURCE UNIQUE de ce calcul, jamais une
  *  2e sommation parallèle. PUR. */
-export function embarkedEnc(hostUid: string, all: Possession[]): number {
+export function embarkedEnc(hostUid: string, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
   return all
     .filter((p) => !p.destroyed && p.location.kind === 'embarquee' && p.location.hostUid === hostUid)
-    .reduce((s, p) => s + possessionTotalEnc(p, all), 0);
+    .reduce((s, p) => s + possessionTotalEnc(p, all, cat), 0);
 }
 
 /** Motif TYPÉ d'un embarquement refusé (§5) : nature incompatible (`canEmbark`), ou capacité libre de
@@ -253,11 +268,11 @@ export type RefusDEmbarquement =
 
 /** `child` peut-elle embarquer sur `host` MAINTENANT (nature ET capacité libre, §5) ? `null` = oui,
  *  sinon le motif. Verdict UNIQUE du geste (`noyau/possessionsFlow.ts`) et de ses cibles. PUR. */
-export function refusDEmbarquer(child: Possession, host: Possession, all: Possession[]): RefusDEmbarquement | null {
+export function refusDEmbarquer(child: Possession, host: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): RefusDEmbarquement | null {
   if (!canEmbark(child, host)) return { motif: 'nature' };
-  const capacity = possessionCapacity(host);
+  const capacity = possessionCapacity(host, cat);
   if (capacity == null) return null;
-  const used = embarkedEnc(host.uid, all) + possessionTotalEnc(child, all);
+  const used = embarkedEnc(host.uid, all, cat) + possessionTotalEnc(child, all, cat);
   return used <= capacity ? null : { motif: 'capacite', used, capacity };
 }
 
@@ -268,12 +283,17 @@ export function refusDEmbarquer(child: Possession, host: Possession, all: Posses
  *  à vide » — le corps ne compte QUE quand la bête est elle-même embarquée sur un navire, cf.
  *  `embarkedEnc`/`possessionTotalEnc`, INCHANGÉS). Même garde-fou anti-cycle que `possessionTotalEnc`
  *  (les deux partagent `visited` — brique commune, pas de 3e sommation). PUR. */
-export function possessionLoadEnc(p: Possession, all: Possession[], visited: Set<string> = new Set()): number {
+export function possessionLoadEnc(p: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
+  return chargePortee(p, all, new Set(), cat);
+}
+
+/** `possessionLoadEnc`, `visited` partagé avec `encTotal` le long de la descente. */
+function chargePortee(p: Possession, all: Possession[], visited: Set<string>, cat: Catalogue): number {
   visited.add(p.uid);
   const childrenEnc = all
     .filter((c) => !c.destroyed && c.location.kind === 'embarquee' && c.location.hostUid === p.uid)
-    .reduce((s, child) => s + possessionTotalEnc(child, all, visited), 0);
-  return itemsEncumbrance(p.items) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+    .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
+  return itemsEncumbrance(p.items, cat) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de
@@ -281,8 +301,13 @@ export function possessionLoadEnc(p: Possession, all: Possession[], visited: Set
  *  formé n'en a pas — l'embarquement le valide via `canEmbark`+capacité — mais la sommation ne doit
  *  jamais boucler sur un registre corrompu) : un uid déjà visité n'est pas re-descendu, sa part n'est
  *  pas recomptée. MDG 12 l.35 · #2311 */
-export function possessionTotalEnc(p: Possession, all: Possession[], visited: Set<string> = new Set()): number {
+export function possessionTotalEnc(p: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
+  return encTotal(p, all, new Set(), cat);
+}
+
+/** `possessionTotalEnc`, `visited` partagé avec `chargePortee` le long de la descente. */
+function encTotal(p: Possession, all: Possession[], visited: Set<string>, cat: Catalogue): number {
   if (visited.has(p.uid)) return 0;
   visited.add(p.uid);
-  return ownEnc(p) + possessionLoadEnc(p, all, visited);
+  return ownEnc(p, cat) + chargePortee(p, all, visited, cat);
 }

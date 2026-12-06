@@ -1,7 +1,8 @@
 /**
- * Cascade combat → Possession (#618, #4804) — une bête possédée entre en rencontre par `projeterLaBete`
+ * Cascade combat → Possession (#618, #4804, #6143) — une bête possédée entre en rencontre par `projeterLaBete`
  * (`Combatant.id === Possession.uid`) ; à la fin du combat, `finalizeBattle` écrit son état sur la possession :
- * blessée → `blessures`, morte → `destroyed:true` (items CO-LOCALISÉS), indemne → aucune Blessure portée.
+ * blessée → `blessures`, morte → `destroyed:true` (items CO-LOCALISÉS), indemne → aucune Blessure portée ; ses États
+ * qui sortent de la rencontre et ses Blessures critiques → `corps`, repris à la rencontre suivante et au repos.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -12,6 +13,8 @@ import { testScene } from '../scenes/test-fixture';
 import { inBattleId } from './monde/combatants';
 import type { Possession } from '../engine/possession';
 import type { ItemInstance } from '../engine/types';
+import { addCondition, hasCondition } from '../engine/conditions';
+import { betesHorsRencontre } from './monde/combatants';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,5 +64,45 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
     bete.dead = true;
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).toMatchObject({ destroyed: true, items: [expect.anything()] });
+  });
+
+  it('ses États qui sortent de la rencontre et ses Blessures critiques reviennent à la rencontre suivante et au repos (#6143)', () => {
+    const bete = rencontre();
+    addCondition(bete, 'extenue', 2);
+    addCondition(bete, 'a-terre', 1);
+    bete.criticalWounds = 1;
+    bete.critEntriesSuffered = ['crit-test'];
+    finalizeBattle(banc.getState, banc.setState);
+    banc.setState({ battle: null });
+    const repos = betesHorsRencontre(banc.getState()).find((c) => c.id === 'pos-1')!;
+    expect(repos.conditions.find((x) => x.id === 'extenue')?.value, 'au repos : Exténuée (LDB 16)').toBe(2);
+    expect(hasCondition(repos, 'a-terre'), 'un État de rencontre ne sort pas (LDB 16)').toBe(false);
+    expect(repos).toMatchObject({ criticalWounds: 1, critEntriesSuffered: ['crit-test'] });
+    banc.getState().lancerLeCombat('enc-mutants');
+    const suivante = inBattleId(banc.getState().battle!, 'pos-1')!;
+    expect(suivante.conditions.find((x) => x.id === 'extenue')?.value).toBe(2);
+    expect(suivante).toMatchObject({ criticalWounds: 1, critEntriesSuffered: ['crit-test'] });
+  });
+
+  it('entre en rencontre comme un héros : un État de rencontre gagné hors combat n’y entre pas (#6143, LDB 16)', () => {
+    rencontre();
+    finalizeBattle(banc.getState, banc.setState);
+    banc.setState({ battle: null, possessions: banc.getState().possessions.map((p) => (p.nature === 'bete' ? { ...p, corps: { conditions: [{ id: 'a-terre', value: 1 }, { id: 'extenue', value: 1 }] } } : p)) });
+    banc.getState().lancerLeCombat('enc-mutants');
+    const bete = inBattleId(banc.getState().battle!, 'pos-1')!;
+    expect(hasCondition(bete, 'a-terre')).toBe(false);
+    expect(hasCondition(bete, 'extenue')).toBe(true);
+  });
+
+  it('remise de ses États et Critiques → la possession ne porte plus de corps (#6143)', () => {
+    const bete = rencontre();
+    addCondition(bete, 'extenue', 1);
+    finalizeBattle(banc.getState, banc.setState);
+    expect(possession()).toHaveProperty('corps');
+    banc.getState().lancerLeCombat('enc-mutants');
+    const suivante = inBattleId(banc.getState().battle!, 'pos-1')!;
+    suivante.conditions = [];
+    finalizeBattle(banc.getState, banc.setState);
+    expect(possession()).not.toHaveProperty('corps');
   });
 });

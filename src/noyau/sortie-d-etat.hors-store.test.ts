@@ -99,7 +99,8 @@ describe('chaque voie de retrait traverse la même sortie', () => {
 
   it('réveil par les Blessures : l’Inconscient part, À Terre et Exténué se posent, au journal du soin', () => {
     const c = porteur([{ id: 'inconscient', value: 1 }], 0);
-    const lignes = applyHealWounds(c, 3);
+    const lignes: Applique = [];
+    applyHealWounds(c, 3, lignes);
     expect(portes(c)).toEqual({ 'a-terre': 1, extenue: 1 });
     expect(lignes).toEqual(expect.arrayContaining([ligneDePose(c, 'a-terre'), ligneDePose(c, 'extenue')]));
   });

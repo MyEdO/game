@@ -178,6 +178,19 @@ export function compagnieDeLaPossession(s: Pick<Jeu, 'party' | 'compagnies' | 'c
   return place && compagnieDeLaPlace(s, place);
 }
 
+/** La possession `p`, intacte, est-elle là où est le groupe ? Avec la compagnie du groupe (`compagnieDeLaPossession`), au
+ *  lieu courant (`positionDuGroupe`), ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence d'une
+ *  possession auprès du groupe : gestes de possession (`refusDAcces`) et bêtes hors rencontre (`betesHorsRencontre`).
+ *  #6144 */
+export function possessionLaOuEstLeGroupe(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, vus: ReadonlySet<string> = new Set()): boolean {
+  if (p.destroyed || vus.has(p.uid)) return false;
+  const l = p.location;
+  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === s.compagnieDuGroupe;
+  if (l.kind === 'au-lieu') return l.ref.lieu === positionDuGroupe(s)?.lieu;
+  const hote = s.possessions.find((h) => h.uid === l.hostUid);
+  return !!hote && possessionLaOuEstLeGroupe(s, hote, new Set([...vus, p.uid]));
+}
+
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la
  *  sienne (`Combatant.faction`, un PNJ). Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 ; MyEdO/game#5474 */
 export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?: Id<'faction'> }): Id<'faction'> | undefined {

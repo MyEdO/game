@@ -9,9 +9,7 @@ import { RNG, roll, rollDice } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { GameOp } from './ops';
-import { valeurSansTirage } from './formule';
-import { evalCondition, walkFlow, type ConditionCtx } from './flowCore';
-import { buildActorView } from './actorView';
+import { walkFlow } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
@@ -19,11 +17,7 @@ import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
-import {
-  skills,
-  specPoolOf,
-  type TrappingData,
-} from '../data';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
@@ -162,8 +156,8 @@ export type OutcomeBand = NonNullable<ActivityDef['outcomes']>[number];
 export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
-/** Bandes d'issue applicables à un jet résolu. Maladresse : les bandes `on:'maladresse'` REMPLACENT toute
- *  autre issue (ACE 12 l.15) ; sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
+/** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
+ *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
@@ -223,38 +217,6 @@ export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): numb
  *  de combat). PURE — le résolveur applique ensuite `battle`/`chains` des bandes retenues. */
 export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution): OutcomeBand[] {
   return matchOutcomes(def, r).filter((b) => battleCondMet(b.when, r));
-}
-
-/**
- * CONTEXTE d'évaluation des `Condition` d'une Activité (gates `testMods.when`, `worldRolls.unless`) :
- * l'acteur du Test, vu DEUX fois par la MÊME projection — comme acteur de Flow (`buildActorView`, pour
- * `compare`/`has`/`visiblePassive`) ET comme groupe d'UN pour les Conditions party-level
- * (`status`/`career`/`species`/`skill`).
- *
- * Le membre de groupe est présenté au NIVEAU 1 de sa carrière (LDB 09 l.99). PURE.
- */
-export function activityConditionCtx(actor: Combatant): ConditionCtx {
-  const vue = buildActorView(actor);
-  return {
-    flags: {}, gameTime: 0, target: vue, caster: vue,
-    party: [{ career: actor.career, species: actor.species, careerLevel: 1, skills: actor.skills }],
-  };
-}
-
-/** TOTAL des `testMods` d'une Activité pour un acteur donné, et le LIBELLÉ de la ligne : les termes
- *  gatés sont évalués contre la vue d'acteur (`buildActorView`, la MÊME que les Flows et les verrous
- *  d'État — aucune 2ᵉ projection). PURE. Sans `testMods`, ou tous les gates faux : `mod` 0. */
-export function activityTestMod(def: Pick<ActivityDef, 'testMods'>, actor: Combatant, cat: Catalogue = catalogueDuProcessus()): { mod: number; label?: string } {
-  const ctx = activityConditionCtx(actor);
-  let mod = 0;
-  const labels: string[] = [];
-  for (const m of def.testMods ?? []) {
-    if (m.when != null && !evalCondition(m.when, ctx)) continue;
-    const valeur = valeurSansTirage(m.mod, actor, cat);
-    mod += valeur;
-    if (m.label && valeur !== 0) labels.push(m.label);
-  }
-  return { mod, ...(labels.length ? { label: labels.join(' + ') } : {}) };
 }
 
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
@@ -383,8 +345,8 @@ export interface VoieDActivite { readonly test: TestDesigne; readonly difficulty
 
 /** SPEC influençable d'une Activité tenue par un acteur, SANS lancer le dé — PRÉ-JET UNIQUE des
  *  contextes (voyage, mer, interlude) : la voie retenue (meilleure CIBLE parmi les voies TENTABLES,
- *  first-max), sa valeur, sa Difficulté effective (`classGatedDifficulty`), ses modificateurs nommés
- *  (`testMods` de la donnée, puis ceux de l'appelant) et la CIBLE effective (Difficulté + `skillMod` +
+ *  first-max), sa valeur, sa Difficulté effective (`classGatedDifficulty`), les modificateurs nommés
+ *  de l'appelant et la CIBLE effective (Difficulté + `skillMod` +
  *  modificateurs, bornée — comme `rollTest`). Sert à bâtir une ÉTAPE de cascade influençable ou le
  *  pending d'une Activité ; l'issue s'obtient ensuite par `applyTravelActivityResult`. Une Activité
  *  SANS Test (Récupérer) renvoie `target: null`, sans compétence. Une Activité à compétence LIBRE sans
@@ -402,7 +364,7 @@ export type TravelActivitySpec = {
     test: TestDesigne;
     /** Difficulté effective de la voie (gate de Classe appliqué). */
     difficulty: Difficulty;
-    /** Modificateurs NOMMÉS sur la cible : `testMods` de la donnée, puis ceux de l'appelant. */
+    /** Modificateurs NOMMÉS sur la cible, ceux de l'appelant. */
     mods: ModLine[];
     /** Cible effective (Difficulté + `skillMod` + `mods`, bornée). */
     target: number;
@@ -425,8 +387,7 @@ export function travelActivitySpec(
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
   // Activité SANS Test (Récupérer) : pas d'étape-jet.
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
-  const situation = activityTestMod(def, actor, cat);
-  const mods = [...activityModLines(situation.mod, situation.label), ...(opts.mods ?? [])];
+  const mods = [...(opts.mods ?? [])];
   const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
   const lues = voies.map((voie) => {
     const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);
@@ -442,7 +403,7 @@ export function travelActivitySpec(
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
     target: clampTarget(retenue.brute).target, skillMod, drTarget,
-    ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
+    ...(best ? {} : { refus: refusNePeutTenter(actor, test, cat) }),
   };
 }
 
@@ -456,25 +417,25 @@ function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
-export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>): { ref: RefDesignee; refus?: PlayerText }[] {
+export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: PlayerText }[] {
   const surFiche = (id: string, spec?: string): boolean => actor.skills.some((s) => refCouvre({ id, spec }, s));
   const refs: RefDesignee[] = [
     ...actor.skills.map((s) => ({ id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
-    ...skills.filter((sd) => sd.acces === 'base').flatMap((sd): RefDesignee[] => {
-      const specs = specPoolOf(sd);
+    ...collectionDuCatalogue('skills', cat).filter((sd) => sd.acces === 'base').flatMap((sd): RefDesignee[] => {
+      const specs = poolDeSpecs(sd, cat);
       if (!specs.length) return surFiche(sd.id) ? [] : [{ id: sd.id }];
       return specs.filter((spec) => !surFiche(sd.id, spec)).map((spec) => ({ id: sd.id, spec }));
     }),
   ];
-  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }) }));
+  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }, cat) }));
 }
 
 /** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : la meilleure compétence du
  *  poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
  *  tenter (LDB 09 l.30 ; #2588). `undefined` = candidat ouvert. PUR. */
-export function refusCandidatActivite(actor: Combatant, def: ActivityDef): PlayerText | undefined {
-  if (!def.freeSkill) return travelActivitySpec(actor, def)?.refus;
-  return competencesAPratiquer(actor, def).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: def.label });
+export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+  if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
+  return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: def.label }, cat);
 }
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
@@ -576,8 +537,8 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
 /** Rôle de marche INFÉRÉ d'un héros : parmi les Activités de voyage à Test fixe (hors compétence libre
  *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max). Défaut quand le joueur
  *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
-export function defaultTravelRole(hero: Combatant): string | null {
-  return bestSkilledOption(hero, activitiesFor('voyage').filter((d) => !d.freeSkill && d.tests?.length), testsDeLActivite)?.option.id ?? null;
+export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length), testsDeLActivite, cat)?.option.id ?? null;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -588,27 +549,27 @@ function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesign
 }
 
 /** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`). PUR. */
-export function postingTenu(posting: StagePosting): boolean {
-  const def = activityById(posting.activityId);
+export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const def = activityById(posting.activityId, cat);
   return !!def && activiteTenue(def, posting.freeSkill);
 }
 
 /** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) : un épinglage non tenu
  *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Pick<Combatant, 'travelRole'>): StagePosting | undefined {
-  return hero.travelRole && postingTenu(hero.travelRole) ? hero.travelRole : undefined;
+export function posteEpingle(hero: Pick<Combatant, 'travelRole'>, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
+  return hero.travelRole && postingTenu(hero.travelRole, cat) ? hero.travelRole : undefined;
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants : chaque héros tient son `travelRole`
  *  (ou son rôle inféré). C'est la copie de départ d'un trajet (surchargeable par poste/par Étape) —
  *  un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[]): Record<string, StagePosting> {
+export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, StagePosting> {
   const out: Record<string, StagePosting> = {};
   for (const hero of party) {
-    const pin = posteEpingle(hero);
-    const inferred = pin ? null : defaultTravelRole(hero);
+    const pin = posteEpingle(hero, cat);
+    const inferred = pin ? null : defaultTravelRole(hero, cat);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
-    if (posting && postingTenu(posting)) out[hero.id] = posting;
+    if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }
   return out;
 }

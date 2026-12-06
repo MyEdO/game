@@ -11,30 +11,88 @@
  *    Accessible (+20) de la Compétence de carrière ; Bronze 2d10 sc × Standing, Argent 1d10 pa
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
-import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import type { RNG } from './dice';
-import { toBrass } from './money';
-import { AVAILABILITIES } from './types';
+import { toBrass, priceToMoney } from './money';
+import { AVAILABILITIES, type Combatant } from './types';
 import { parseRefKey } from './careerSlots';
-import { ACTIVITIES, rangeesDesSites } from '../data';
-import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor, activityById,
-  aggregateActivityOutcomes, STAGE_OUTCOME_AGG, type TravelActivityResult,
-  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef } from './activities';
-import { byId } from '../data';
-import activitesDuCatalogue from '../data/activities.json';
+import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor,
+  aggregateActivityOutcomes, type TravelActivityResult,
+  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef,
+  craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, tutorCostRange, metierOf } from './activities';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
-import { versDisque } from '../data/schemas/grammaire/prose';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
+import { desEnSuite } from './dice.testkit';
 import { resetRule, setRule } from './policy';
+
+const source = { book: 'livre-de-test', page: 1 };
+type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
+type TalentDeTest = NonNullable<LivreDeTest['talents.json']>[number];
+type CompetenceDeTest = NonNullable<LivreDeTest['skills.json']>[number];
+const objet = (id: string, availability: ObjetDeTest['availability'], price: ObjetDeTest['price']): ObjetDeTest =>
+  ({ id, type: 'trappings', label: `Objet ${id}`, categorie: 'trapping', subType: null, availability, qualities: [], price, source });
+const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
+  ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
+const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>
+  ({ id, type: 'skills', label: `Compétence ${id}`, characteristic, acces, specs: [], source, ...extra });
+const vide = catalogueDeTest({});
+const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-test', undefined, vide);
+const cat = catalogueDeTest({
+  regles: {},
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'books.json': [
+    { id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', language: 'VF', folder: null },
+    { id: 'livre-4e', type: 'books', label: 'Cœur 4e', abbr: 'T4', language: 'VF', folder: null, coeur: '4e' },
+    { id: 'livre-5e', type: 'books', label: 'Cœur 5e', abbr: 'T5', language: 'VF', folder: null, coeur: '5e' },
+  ],
+  'skills.json': [
+    competence('perception', 'initiative', 'base'),
+    competence('survie', 'intelligence', 'base'),
+    competence('competence-de-carriere', 'force', 'base'),
+    competence('competence-avancee', 'intelligence', 'avancee'),
+    competence('metier', 'dexterite', 'avancee', { label: 'Métier', specs: [{ id: 'forgeron', label: 'Forgeron' }] }),
+  ],
+  'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de test', class: { id: idDeFixtureSousCatalogue('classe', 'classe-de-test', undefined, vide) }, source }],
+  'careerLevels.json': [{
+    id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', career: { id: CARRIERE }, level: 1,
+    skills: [{ id: 'competence-de-carriere' }], talents: [{ id: 'talent-de-carriere' }], trappings: [],
+    characteristics: ['capacite-de-combat', 'endurance', 'force-mentale'], status: { tier: 'bronze', standing: 1 }, source,
+  }],
+  'talents.json': [
+    talent('talent-de-carriere'),
+    talent('talent-libre'),
+    talent('talent-deja-pris'),
+    talent('talent-au-maxi', { max: 1 }),
+    talent('talent-a-spec', { specs: [{ id: 'spec-a', label: 'Spec A' }] }),
+    talent('destinee-4e', { max: 1, editionExclusive: true, source: { book: 'livre-4e', page: 1 } }),
+    talent('destinee-5e', { max: 1, editionExclusive: true, source: { book: 'livre-5e', page: 1 } }),
+  ],
+  'advancementCosts.json': [{ id: 'adv-0-5', type: 'advancementCosts', label: '0–5', min: 0, max: 5, coutCarac: 25, coutCompetence: 10, source }],
+  'trappings.json': [
+    objet('objet-commun', 'commune', { gold: 0, silver: 5, brass: 0 }),
+    objet('objet-exotique', 'exotique', { gold: 2, silver: 0, brass: 0 }),
+    objet('objet-sans-disponibilite', null, { gold: 15, silver: 0, brass: 0 }),
+    objet('objet-sans-prix', 'ND', 'ND'),
+  ],
+  'activities.json': [
+    { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'perception' }, difficulty: 'intermediaire' }], failExtenue: true, stageOutcome: 'noSurprise', source },
+    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', source },
+    { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
+    { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
+  ],
+});
 
 function seq(values: number[]): RNG {
   return desEnSuite(values, { ensuite: 1 });
 }
 
-/** Héros au modèle de progression par défaut (`'4e'`). */
-const heros4e = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H4', seed: 1 });
+/** Héros au modèle de progression par défaut (`'4e'`), dans la carrière déclarée. */
+const heros = (over: SurchargeDeCombattant = {}): Combatant =>
+  combattantDeTest({ id: 'h', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
 
 describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
   it('gammes de prix : Bronze 5 / Argent 10 / Or 15 DR', () => {
@@ -58,11 +116,11 @@ describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
 
 describe('apprenticeshipTutorCost — « 2D10 pistoles d’argent par 100PX » (LDB 23 l.72)', () => {
   it('un Talent à 100 PX : un seul 2d10 en pa', () => {
-    const m = apprenticeshipTutorCost(heros4e(), 100, seq([4, 6])); // 10 pa
+    const m = apprenticeshipTutorCost(heros(), 100, seq([4, 6])); // 10 pa
     expect(toBrass(m)).toBe(10 * 12);
   });
   it('un Talent à 300 PX : trois tranches de 2d10', () => {
-    const m = apprenticeshipTutorCost(heros4e(), 300, seq([1, 2, 3, 4, 5, 6])); // 3+7+11 = 21 pa
+    const m = apprenticeshipTutorCost(heros(), 300, seq([1, 2, 3, 4, 5, 6])); // 3+7+11 = 21 pa
     expect(toBrass(m)).toBe(21 * 12);
   });
 });
@@ -108,21 +166,14 @@ describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l
   });
 });
 
+
 // ── Catalogues UI (sélecteurs alimentés par la donnée — audit POC→produit) ──────────────────
-import { craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, tutorCostRange, metierOf } from './activities';
-import { createHero } from './character';
-import { combattantDeTest } from './combattantDeTest.testkit';
-import { findTrappingById, skillInstanceLabel, talentConcrete, talents, trappings } from '../data';
-import { priceToMoney } from './money';
-import { desEnSuite } from './dice.testkit';
 
 describe('craftSpecOf — dérivation partagée flux/catalogue', () => {
   it('matériaux = ¼ du prix (ch.23 l.66), gamme par pièce dominante', () => {
-    const dague = findTrappingById('dague')!;
-    const spec = craftSpecOf(dague)!;
-    expect(spec).not.toBeNull();
+    const spec = craftSpecOf({ price: { gold: 0, silver: 16, brass: 0 }, availability: 'commune' })!;
     expect(spec.materialsBrass).toBe(Math.max(1, Math.floor(spec.priceBrass / 4)));
-    expect(['bronze', 'argent', 'or']).toContain(spec.tier);
+    expect(spec.tier).toBe('argent');
   });
   it('les 4 classes RAW (LDB 59 l.15) donnent une spec ; la Disponibilité est reportée telle quelle', () => {
     for (const av of AVAILABILITIES) {
@@ -136,154 +187,67 @@ describe('craftSpecOf — dérivation partagée flux/catalogue', () => {
 });
 
 describe('craftCatalog / orderCatalog', () => {
-  it('le catalogue d’Artisanat ne liste que des objets à prix chiffré, avec cible de Test', () => {
-    const cat = craftCatalog();
-    expect(cat.length).toBeGreaterThan(100);
-    for (const o of cat.slice(0, 20)) {
+  const objetDeclare = (id: string) => entreeDe('trappings', id, cat)!;
+
+  it('le catalogue d’Artisanat liste les objets chiffrés d’une des 4 classes, avec cible de Test (LDB 23 l.76)', () => {
+    const fabricables = craftCatalog(cat);
+    expect(fabricables.map((o) => o.id).sort()).toEqual(['objet-commun', 'objet-exotique']);
+    for (const o of fabricables) {
       expect(o.priceBrass).toBeGreaterThan(0);
       expect(o.dr).toBeGreaterThanOrEqual(1);
     }
-    expect(cat.some((o) => o.id === 'epee-batarde')).toBe(true);
   });
-  it('Passer commande : marchandise chiffrée que les boutiques ne tiennent pas (ch.23 l.180)', () => {
-    const cat = orderCatalog();
-    expect(cat.length).toBeGreaterThan(0);
-    for (const o of cat) expect(o.priceBrass).toBeGreaterThan(0);
-    // Aucune Commune/Limitée/Rare : celles-là se tiennent en stock (LDB 59 l.17-19) → marchand.
-    expect(cat.filter((o) => AVAILABILITIES.filter((a) => a !== 'exotique').includes(findTrappingById(o.id)!.availability as never))).toEqual([]);
-    // Tous les Exotiques chiffrés y sont (LDB 59 l.21).
-    const exotiques = trappings.filter((t) => t.availability === 'exotique' && toBrass(priceToMoney(t.price)) > 0).map((t) => t.id);
-    const ids = new Set(cat.map((o) => o.id));
-    for (const id of exotiques) expect(ids.has(id), `${id} (Exotique chiffré) doit être commandable`).toBe(true);
+  it('Passer commande : la marchandise chiffrée que les boutiques ne tiennent pas, Exotique ou sans Disponibilité (LDB 23 l.180 ; LDB 59 l.21 ; VDM 12 l.42)', () => {
+    expect(orderCatalog(cat).map((o) => o.id)).toEqual(['objet-exotique', 'objet-sans-disponibilite']);
+    expect(orderCatalog(cat)[1].priceBrass).toBe(toBrass(priceToMoney({ gold: 15, silver: 0, brass: 0 })));
   });
-  /** VDM 12 l.42 : les bâtons enchantés perdus ou brisés « peuvent être remplacés, mais nécessitent
-   *  l'Activité Passer commande et coûtent 15 CO ». Aucune Disponibilité au livre : la porte d'entrée
-   *  du catalogue est donc le PRIX, pas la classe de Disponibilité. */
-  it('COMMANDE : le bâton enchanté est commandable à 15 CO, sans Disponibilité déclarée', () => {
-    const bat = findTrappingById('baton-enchante')!;
-    expect(bat.availability).toBeNull();
-    const entry = orderCatalog().find((o) => o.id === 'baton-enchante');
-    expect(entry, 'baton-enchante doit être commandable (VDM 12 l.42)').toBeDefined();
-    expect(entry!.priceBrass).toBe(toBrass(priceToMoney({ gold: 15, silver: 0, brass: 0 })));
-    expect(orderBlockOf(bat)).toBeNull();
-  });
-  /** HORS COMMERCE (LDB 59 l.15) : sans Disponibilité NI prix, ni FABRICATION ni COMMANDE — « Les
-   *  licences de Guilde ne s'achètent pas ; elles sont accordées » (LDB 68 l.25). Contre-épreuve sur
-   *  un objet ordinaire, qui doit rester au catalogue d'Artisanat. */
-  it('FABRICATION / COMMANDE : les objets hors commerce sont absents des deux catalogues', () => {
-    const hors = ['arme-improvisee', 'licence-de-guilde', 'mains-nues', 'malepierre-brute', 'malepierre-raffinee', 'sel-sacre', 'carte-marine'];
-    const craft = new Set(craftCatalog().map((o) => o.id));
-    const order = new Set(orderCatalog().map((o) => o.id));
-    for (const id of hors) {
-      expect(craft.has(id), `${id} ne doit pas être fabricable`).toBe(false);
-      expect(order.has(id), `${id} ne doit pas être commandable`).toBe(false);
-      expect(orderBlockOf(findTrappingById(id)!)).toBe('sans-prix');
-    }
-    expect(craft.has('dague')).toBe(true); // contre-épreuve
-    expect(orderBlockOf(findTrappingById('dague')!)).toBe('stock-ordinaire');
+  it('les motifs de refus de la commande : sans prix (LDB 68 l.25), stock ordinaire (LDB 59 l.17-19)', () => {
+    expect(orderBlockOf(objetDeclare('objet-sans-prix'))).toBe('sans-prix');
+    expect(orderBlockOf(objetDeclare('objet-commun'))).toBe('stock-ordinaire');
+    expect(orderBlockOf(objetDeclare('objet-exotique'))).toBeNull();
+    expect(orderBlockOf(objetDeclare('objet-sans-disponibilite'))).toBeNull();
   });
 });
 
 describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.23 l.59)', () => {
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 1 });
-  it('exclut les talents de la Carrière courante (eux passent par l’Avancement)', () => {
-    const labels = learnableTalents(hero).map((t) => t.label);
-    // « Guerrier né » est un talent du Soldat Niveau 1 (Recrue) → exclu de l'Apprentissage.
-    expect(labels).not.toContain('Guerrier né');
-    expect(labels).not.toContain('Infatigable');
-    expect(labels).toContain('Chanceux'); // hors carrière Soldat
-  });
-  it('exclut les Talents à spécialisation (aucun sélecteur de spec dans ce catalogue)', () => {
-    // « Magie des Arcanes » (specsSource: arcaneDomains) ne doit jamais apparaître : l'Activité
-    // achèterait sans spec (`engineBuyTalent(h, talentId)`), contournant `arcaneDomainGate`.
-    const labels = learnableTalents(hero).map((t) => t.label);
-    expect(labels).not.toContain('Magie des Arcanes');
+  const hero = heros({ talents: [{ talentId: 'talent-deja-pris', times: 1 }, { talentId: 'talent-au-maxi', times: 1 }] });
+
+  it('offre exactement les Talents hors carrière, sans spécialisation, sous leur Maxi et de l’édition du héros', () => {
+    expect(learnableTalents(hero, cat).map((t) => t.id).sort()).toEqual(['destinee-4e', 'talent-deja-pris', 'talent-libre']);
   });
   it('coût PX de la prochaine acquisition + fourchette tuteur 2d10 pa/100 PX', () => {
-    const lt = learnableTalents(hero);
-    const fresh = lt.find((x) => !hero.talents.some((t) => talentConcrete(t) === x.label))!;
+    const lt = learnableTalents(hero, cat);
+    const fresh = lt.find((x) => x.id === 'talent-libre')!;
     expect(fresh.xpCost).toBe(100); // 1re acquisition
-    // Un Talent déjà pris 1× (tirage de création) → la 2e acquisition coûte 200 PX.
-    const deja = lt.find((x) => hero.talents.some((t) => talentConcrete(t) === x.label && t.times === 1));
-    expect(deja, 'prémisse : un Talent acquis une fois à la création reste apprenable').toBeDefined();
-    expect(deja!.xpCost).toBe(200);
+    expect(lt.find((x) => x.id === 'talent-deja-pris')!.xpCost).toBe(200); // 2e acquisition
     expect(fresh.tutorMinBrass).toBe(tutorCostRange(hero, fresh.xpCost).minBrass);
     expect(tutorCostRange(hero, 250)).toEqual({ minBrass: 3 * 2 * 12, maxBrass: 3 * 20 * 12 }); // 3 tranches
   });
   it('learnOptionOf : l’option d’UN Talent égale celle de la liste, apprenable ou non', () => {
-    const liste = learnableTalents(hero);
-    for (const { id } of talents) expect(learnOptionOf(hero, id), id).toEqual(liste.find((o) => o.id === id));
-    expect(talents.filter(({ id }) => !learnOptionOf(hero, id)).length, 'témoin : des Talents hors liste').toBeGreaterThan(0);
-    expect(learnOptionOf(hero, 'talent-inconnu')).toBeUndefined();
+    const liste = learnableTalents(hero, cat);
+    for (const { id } of collectionDuCatalogue('talents', cat)) expect(learnOptionOf(hero, id, cat), id).toEqual(liste.find((o) => o.id === id));
+    expect(learnOptionOf(hero, 'talent-inconnu', cat)).toBeUndefined();
   });
   it.each([
-    { progression: undefined, offerte: 'destinee', refusee: 'destinee-5e' },
-    { progression: '5e' as const, offerte: 'destinee-5e', refusee: 'destinee' },
+    { progression: undefined, offerte: 'destinee-4e', refusee: 'destinee-5e' },
+    { progression: '5e' as const, offerte: 'destinee-5e', refusee: 'destinee-4e' },
   ])('apprentissage de $offerte et refus de sa jumelle $refusee', ({ progression, offerte, refusee }) => {
-    const h = combattantDeTest({ kind: 'heros', progression });
-    expect(learnOptionOf(h, offerte)?.id).toBe(offerte);
-    expect(learnOptionOf(h, refusee)).toBeUndefined();
-    const ids = learnableTalents(h).map(({ id }) => id);
+    const h = heros({ progression });
+    expect(learnOptionOf(h, offerte, cat)?.id).toBe(offerte);
+    expect(learnOptionOf(h, refusee, cat)).toBeUndefined();
+    const ids = learnableTalents(h, cat).map(({ id }) => id);
     expect(ids).toContain(offerte);
     expect(ids).not.toContain(refusee);
   });
   it('metierOf : Compétence Métier avec avances seulement', () => {
-    expect(metierOf(hero)).toBeUndefined();
-    hero.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
-    expect(skillInstanceLabel(metierOf(hero)!)).toBe('Métier (Forgeron)');
-  });
-});
-
-describe('catalogue d’Activités data-driven (activities.json)', () => {
-  it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site', () => {
-    const ids = ACTIVITIES.map((a) => a.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
-    expect(ACTIVITIES.filter((a) => !a.contexts.length).map((a) => a.id).sort()).toEqual([...fouilles].sort());
-  });
-
-  it('les 8 Activités de voyage EDOC sont présentes (contexte "voyage")', () => {
-    const voyage = activitiesFor('voyage').map((a) => a.id).sort();
-    expect(voyage).toEqual(
-      [
-        'approvisionnement', 'etablir-cartes', 'monter-camp', 'plein-air',
-        'pratiquer-competence', 'recueillir-informations', 'recuperer', 'rester-aux-aguets',
-      ].sort(),
-    );
-  });
-
-  it('toute compétence référencée (`tests[].skill.id`) résout dans le catalogue de Compétences', () => {
-    for (const a of ACTIVITIES) {
-      for (const o of a.tests ?? []) if (o.skill) expect(byId('skill', o.skill.id), `${a.id} → ${o.skill.id}`).toBeTruthy();
-    }
-  });
-
-  it('chaque Activité a un mode de Test cohérent (tests, freeSkill, ou sans Test)', () => {
-    for (const a of activitiesFor('voyage')) {
-      const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
-      // Une Activité sans Test (Récupérer) ne déclare pas failExtenue (pas de jet à rater).
-      if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();
-      else expect(a.failExtenue, a.id).toBe(true);
-    }
-  });
-
-  it('Établir des cartes = Test ÉTENDU spec-aware (Cartographe / Dessin)', () => {
-    const carto = activityById('etablir-cartes')!;
-    expect(carto.extended?.drPerStage).toBe(2);
-    expect(carto.tests).toEqual([
-      { skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' },
-      { skill: { id: 'art', spec: 'dessin' }, difficulty: 'intermediaire' },
-    ]);
+    const h = heros();
+    expect(metierOf(h)).toBeUndefined();
+    h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
+    expect(skillInstanceLabel(metierOf(h)!, cat)).toBe('Métier (Forgeron)');
   });
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('toute issue d’ACTIVITÉ de voyage a une classification d’agrégation', () => {
-    for (const a of activitiesFor('voyage')) {
-      if (a.stageOutcome) expect(STAGE_OUTCOME_AGG[a.stageOutcome], `${a.id} → ${a.stageOutcome}`).toBeDefined();
-    }
-  });
-
   it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
@@ -306,17 +270,17 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
   });
 });
 
+
 describe('rôle de marche persistant (travelRole) — « les mêmes au même poste »', () => {
-  const mk = (n: string) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: n, seed: 3 });
+  const mk = (id: string) => heros({ id });
 
   it('defaultTravelRole : poste où la meilleure compétence du héros est la plus haute', () => {
     const guetteur = mk('G');
     guetteur.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
-    expect(defaultTravelRole(guetteur)).toBe('rester-aux-aguets');
+    expect(defaultTravelRole(guetteur, cat)).toBe('guet');
     const survivant = mk('S');
-    survivant.skills.push({ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 80 });
-    // Survie alimente Plein air, Approvisionnement et Monter le camp : l'un de ces postes ressort.
-    expect(['plein-air', 'approvisionnement', 'monter-camp']).toContain(defaultTravelRole(survivant));
+    survivant.skills.push({ id: 'survie', characteristic: 'intelligence', advances: 80 });
+    expect(defaultTravelRole(survivant, cat)).toBe('fourrage');
   });
 
   // EDOC 8 l.131 ; LDB 09 l.30 ; #2588.
@@ -324,94 +288,72 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     const ko = mk('K');
     ko.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
     ko.conditions.push({ id: 'inconscient', value: 1 });
-    expect(defaultTravelRole(ko)).toBeNull();
-    expect(stageAssignmentFromRoles([ko])).toEqual({});
+    expect(defaultTravelRole(ko, cat)).toBeNull();
+    expect(stageAssignmentFromRoles([ko], cat)).toEqual({});
   });
 
   it("l'assignation d'Étape est initialisée depuis les rôles (0 clic) ; travelRole épinglé prime", () => {
     const a = mk('A'), b = mk('B');
     a.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
-    b.travelRole = { activityId: 'recuperer' }; // épinglé par le joueur → prime sur l'inférence
-    const asg = stageAssignmentFromRoles([a, b]);
-    expect(asg[a.id].activityId).toBe('rester-aux-aguets'); // inféré
-    expect(asg[b.id].activityId).toBe('recuperer');         // épinglé
+    b.travelRole = { activityId: 'repos' }; // épinglé par le joueur → prime sur l'inférence
+    const asg = stageAssignmentFromRoles([a, b], cat);
+    expect(asg[a.id].activityId).toBe('guet'); // inféré
+    expect(asg[b.id].activityId).toBe('repos'); // épinglé
   });
 
   it('le rôle persistant se répète : même assignation à chaque Étape sans ré-saisie', () => {
-    const a = mk('A'); a.travelRole = { activityId: 'approvisionnement' };
-    const s1 = stageAssignmentFromRoles([a]);
-    const s2 = stageAssignmentFromRoles([a]); // « étape suivante » : aucun nouveau choix
+    const a = mk('A'); a.travelRole = { activityId: 'fourrage' };
+    const s1 = stageAssignmentFromRoles([a], cat);
+    const s2 = stageAssignmentFromRoles([a], cat); // « étape suivante » : aucun nouveau choix
     expect(s2).toEqual(s1);
-    expect(s1[a.id].activityId).toBe('approvisionnement');
+    expect(s1[a.id].activityId).toBe('fourrage');
+  });
+
+  it('un poste à compétence libre sans compétence nommée n’est pas tenu (EDOC 8 l.172)', () => {
+    const a = mk('A'); a.travelRole = { activityId: 'pratique' };
+    a.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
+    expect(stageAssignmentFromRoles([a], cat)[a.id].activityId).toBe('guet');
   });
 });
 
-describe('Convalescence — Activité d’interlude (ADE II Annexe I « Les choses s’arrangent »)', () => {
-  it("existe en contexte interlude, Test de Calme Très Difficile ; réussite : removePsychTrait, échec : jeton d'inversion psych", () => {
-    const conv = activityById('convalescence');
-    expect(conv).toBeTruthy();
-    expect(conv!.contexts).toContain('interlude');
-    expect(conv!.flow).toEqual({ // ADE II 09 l.33
-      kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'tresDifficile' },
-      reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'removePsychTrait' }] } },
-      echec: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }] } },
-    });
-    expect(conv!.temps).toEqual({ activites: 1 }); // LDB 23 l.5
-    expect(conv!.source.book).toBe('archives-de-l-empire-2');
-  });
-  it("apparaît dans le catalogue des Activités d'interlude", () => {
-    expect(activitiesFor('interlude').some((a) => a.id === 'convalescence')).toBe(true);
+describe('activitiesFor — les Activités d’un contexte', () => {
+  it('rend les Activités déclarées du contexte, aucune autre', () => {
+    expect(activitiesFor('voyage', cat).map((a) => a.id)).toEqual(['guet', 'fourrage', 'repos', 'pratique']);
+    expect(activitiesFor('interlude', cat)).toEqual([]);
   });
 });
 
-// ── Activités d'Altdorf (ACE 12 l.9-67) : bandes d'issue + gate géographique ─────────────
+// ── Bandes d'issue (ACE Annexe I) + gate géographique ─────────────
 
 describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
-  const pen = activityById('penitence')!;
-  const tst = activityById('tester-objets-magiques')!;
-  const mec = activityById('mecenat')!;
+  const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
+  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res).map((b) => b.note);
+  const paliers = avec([
+    { on: 'reussite', minSL: 4, note: 'grand' },
+    { on: 'reussite', maxSL: 3, note: 'petit' },
+    { on: 'echec', note: 'echec' },
+    { on: 'maladresse', note: 'maladresse' },
+  ]);
 
-  it('Pénitence : −1 Péché en succès, −2 dès +4 DR (« Succès Impressionnant ou mieux »)', () => {
-    expect(matchOutcomes(pen, { roll: 42, success: true, sl: 2 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'sinMod', amount: -1 }]);
-    expect(matchOutcomes(pen, { roll: 42, success: true, sl: 4 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'sinMod', amount: -2 }]);
+  it('les bornes `minSL`/`maxSL` d’une réussite départagent ses bandes', () => {
+    expect(notes(paliers, { roll: 42, success: true, sl: 2 })).toEqual(['petit']);
+    expect(notes(paliers, { roll: 42, success: true, sl: 4 })).toEqual(['grand']);
   });
 
-  it('Pénitence : échec → État Exténué ; Maladresse → Colère des dieux « à la place » (bande exclusive)', () => {
-    expect(matchOutcomes(pen, { roll: 42, success: false, sl: -1 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'condition', id: { id: 'extenue' } }]);
-    const fumbled = matchOutcomes(pen, { roll: 42, success: false, sl: -1, fumble: true });
-    expect(fumbled).toHaveLength(1);
-    expect(fumbled[0].resolver).toBe('wrathOfTheGods');
-    expect(fumbled[0].ops).toBeUndefined(); // « à la place » : l'Exténué d'échec ne tombe PAS
+  it('une Maladresse prend sa bande « à la place » de celle de l’échec', () => {
+    expect(notes(paliers, { roll: 42, success: false, sl: -1 })).toEqual(['echec']);
+    expect(notes(paliers, { roll: 42, success: false, sl: -1, fumble: true })).toEqual(['maladresse']);
   });
 
-  it('bandes ±0 : « +0 à +1 » réussit (fonction principale), « −0 à −1 » échoue (rien) — distinguées par `on`', () => {
-    const ok0 = matchOutcomes(tst, { roll: 42, success: true, sl: 0 });
-    expect(ok0).toHaveLength(1);
-    expect(ok0[0].resolver).toBe('identifyByResearch');
-    const ko0 = matchOutcomes(tst, { roll: 42, success: false, sl: 0 });
-    expect(ko0).toHaveLength(1);
-    expect(ko0[0].ops).toBeUndefined(); // « ne découvre aucune information utile »
+  it('bandes ±0 : « +0 à +1 » réussit, « −0 à −1 » échoue — distinguées par `on`', () => {
+    const zero = avec([{ on: 'reussite', minSL: 0, maxSL: 1, note: 'ok' }, { on: 'echec', minSL: -1, maxSL: 0, note: 'ko' }]);
+    expect(notes(zero, { roll: 42, success: true, sl: 0 })).toEqual(['ok']);
+    expect(notes(zero, { roll: 42, success: false, sl: 0 })).toEqual(['ko']);
   });
 
-  it('Tester des objets : ≤ −4 DR → Test d’Exposition mineure à la Corruption (op GameOp)', () => {
-    const bad = matchOutcomes(tst, { roll: 42, success: false, sl: -5 });
-    expect(bad.flatMap((b) => b.ops ?? [])).toEqual([{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }]);
-  });
-
-  it('Mécénat : 6 bandes — 120 % à +6, 100 % à +3..+5, 50 % à +0..+2, 0 en échec', () => {
-    expect(matchOutcomes(mec, { roll: 42, success: true, sl: 6 })[0].payoutPct).toBe(120);
-    expect(matchOutcomes(mec, { roll: 42, success: true, sl: 4 })[0].payoutPct).toBe(100);
-    expect(matchOutcomes(mec, { roll: 42, success: true, sl: 1 })[0].payoutPct).toBe(50);
-    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -1 })[0].payoutPct).toBe(0);
-    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -4 })[0].payoutPct).toBe(0);
-    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -7 })[0].payoutPct).toBe(0);
-    for (const res of [{ roll: 42, success: true, sl: 6 }, { roll: 42, success: false, sl: -7 }]) {
-      expect(matchOutcomes(mec, res)).toHaveLength(1); // bandes exclusives (jamais deux paiements)
-    }
-  });
-
-  it('Maladresse SANS bande fumble déclarée = échec ordinaire (Mécénat)', () => {
-    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -1, fumble: true })[0].payoutPct).toBe(0);
+  it('Maladresse SANS bande fumble déclarée = échec ordinaire', () => {
+    const sansMaladresse = avec([{ on: 'echec', note: 'echec' }]);
+    expect(notes(sansMaladresse, { roll: 42, success: false, sl: -1, fumble: true })).toEqual(['echec']);
   });
 });
 
@@ -446,106 +388,61 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
   });
 
   it('le schéma refuse une bande à `palier` et `minSL`', () => {
-    const doc = versDisque(activitesDuCatalogue).map((a, i) => (i === 0 ? { ...a, outcomes: [{ palier: 'impressionnant', minSL: 4 }] } : a));
-    const r = parserSousCatalogue(activitesSchema, doc, catalogueDuProcessus());
+    const doc = collectionDuCatalogue('activities', cat).map((a, i) => (i === 0 ? { ...a, outcomes: [{ palier: 'impressionnant', minSL: 4 }] } : a));
+    const r = parserSousCatalogue(activitesSchema, doc, cat);
     expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'palier'] })]);
   });
 });
 
-describe('Augure (VDM 03 l.466-514) — tire réellement le Tableau des Symboles', () => {
-  const aug = activityById('augure')!;
-
-  it('Succès Minime (+0 à +1 DR) : un lancer sur `vdm-symboles-augure`', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 0 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([{ op: 'rollTable', table: { id: 'vdm-symboles-augure' } }]);
-  });
-
-  it('Succès Impressionnant (+4 à +5 DR) : deux lancers', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 4 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([
-      { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
-      { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
-    ]);
-  });
-
-  it('Échec Stupéfiant (−6 DR ou moins) : trois lancers, symboles inversés', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -6 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toHaveLength(3);
-  });
-
-  it('Échec Minime (−0 à −1 DR) : aucun lancer (« Aucune information n’est reçue »)', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -1 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([]);
-  });
-});
-
-describe('activityAvailableAt — gate géographique `where` (ACE = « à Altdorf »)', () => {
-  it('les 5 Activités d’ACE sont gatées sur le lieu `altdorf` ; la Convalescence est partout', () => {
-    for (const id of ['penitence', 'entrainement-arme-inhabituelle', 'tester-objets-magiques', 'mecenat', 'recherche-universitaire']) {
-      const def = activityById(id)!;
-      expect(def.contexts, id).toContain('interlude');
-      expect(def.where, id).toEqual(['altdorf']);
-      expect(def.source.book, id).toBe('altdorf-couronne-de-l-empire');
-      expect(def.desc, id).toBeTruthy(); // description VERBATIM (règle 5)
-      expect(activityAvailableAt(def, 'altdorf'), id).toBe(true);
-      expect(activityAvailableAt(def, 'ubersreik'), id).toBe(false);
-      expect(activityAvailableAt(def, null), id).toBe(false); // hors carte = pas à Altdorf
-    }
-    const conv = activityById('convalescence')!;
-    expect(activityAvailableAt(conv, null)).toBe(true);
-    expect(activityAvailableAt(conv, 'ubersreik')).toBe(true);
-  });
-
-  it('Mécénat : variante d’Opération bancaire — mise minimale 5 CO portée par la donnée', () => {
-    expect(activityById('mecenat')!.minInvest).toEqual({ gold: 5 });
-    expect(activityById('mecenat')!.resolver).toBe('mecenat');
+describe('activityAvailableAt — gate géographique `where`', () => {
+  it('une Activité à `where` ne s’offre qu’à ses lieux ; sans `where`, partout', () => {
+    const situee = { where: ['lieu-a'] } as ActivityDef;
+    expect(activityAvailableAt(situee, 'lieu-a')).toBe(true);
+    expect(activityAvailableAt(situee, 'lieu-b')).toBe(false);
+    expect(activityAvailableAt(situee, null)).toBe(false); // hors carte
+    const partout = {} as ActivityDef;
+    expect(activityAvailableAt(partout, null)).toBe(true);
+    expect(activityAvailableAt(partout, 'lieu-b')).toBe(true);
   });
 });
 
 describe('entrainementTutorCost — « PX + 1D10 sous de cuivre » (LDB 23 l.132-136)', () => {
   it('Compétence de Base / Caractéristique : 1d10 sc simple', () => {
-    expect(toBrass(entrainementTutorCost(heros4e(), { advanced: false, xpCost: 50 }, seq([7])))).toBe(7);
+    expect(toBrass(entrainementTutorCost(heros(), { advanced: false, xpCost: 50 }, seq([7])))).toBe(7);
   });
   it('Compétence Avancée : le tutorat est DOUBLÉ (l.135)', () => {
-    expect(toBrass(entrainementTutorCost(heros4e(), { advanced: true, xpCost: 50 }, seq([7])))).toBe(14);
+    expect(toBrass(entrainementTutorCost(heros(), { advanced: true, xpCost: 50 }, seq([7])))).toBe(14);
   });
   it('fourchette affichée AVANT engagement : [1,10] sc / [2,20] sc si Avancée', () => {
-    expect(entrainementTutorRange(heros4e(), { advanced: false, xpCost: 50 })).toEqual({ minBrass: 1, maxBrass: 10 });
-    expect(entrainementTutorRange(heros4e(), { advanced: true, xpCost: 50 })).toEqual({ minBrass: 2, maxBrass: 20 });
+    expect(entrainementTutorRange(heros(), { advanced: false, xpCost: 50 })).toEqual({ minBrass: 1, maxBrass: 10 });
+    expect(entrainementTutorRange(heros(), { advanced: true, xpCost: 50 })).toEqual({ minBrass: 2, maxBrass: 20 });
   });
 });
 
+
 describe('entrainementOptions — Compétences/Caractéristiques HORS carrière seulement (LDB 23 l.130-136)', () => {
-  it('exclut les Caractéristiques DE la carrière (Soldat : CC/End/FM), inclut les autres, PX déjà doublé hors carrière (LDB 07 l.91)', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    const opts = entrainementOptions(h);
-    const chars = opts.filter((o) => o.kind === 'caracteristique');
+  it('exclut les Caractéristiques DE la carrière, inclut les autres, PX déjà doublé hors carrière (LDB 07 l.91)', () => {
+    const chars = entrainementOptions(heros(), cat).filter((o) => o.kind === 'caracteristique');
     expect(chars.every((o) => !o.advanced)).toBe(true);
-    // Capacité de Combat/Endurance/Force Mentale SONT de la carrière du Soldat (careerLevels.json) : absentes ici.
     expect(chars.some((o) => o.id === 'capacite-de-combat')).toBe(false);
     expect(chars.some((o) => o.id === 'endurance')).toBe(false);
     expect(chars.some((o) => o.id === 'force-mentale')).toBe(false);
-    // Sociabilité N'est PAS de la carrière du Soldat : entraînable, coût hors carrière (doublé).
-    const soc = chars.find((o) => o.id === 'sociabilite');
-    expect(soc).toBeTruthy();
-    expect(soc!.xpCost).toBeGreaterThan(0);
+    expect(chars.find((o) => o.id === 'sociabilite')!.xpCost).toBe(25 * 2);
   });
-  it('marque `advanced` pour les Compétences Avancées, jamais pour une Compétence de Base', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    const opts = entrainementOptions(h);
-    const skillOpts = opts.filter((o) => o.kind === 'competence');
-    expect(skillOpts.length).toBeGreaterThan(0);
-    const advanced = skillOpts.find((o) => o.advanced);
-    expect(advanced).toBeTruthy();
-    expect(advanced!.tutorMaxBrass).toBe(20);
-    const base = skillOpts.find((o) => !o.advanced);
-    expect(base!.tutorMaxBrass).toBe(10);
+  it('exclut les Compétences de la carrière ; marque `advanced` pour une Compétence Avancée, jamais pour une de Base', () => {
+    const skillOpts = entrainementOptions(heros(), cat).filter((o) => o.kind === 'competence');
+    expect(skillOpts.some((o) => o.id === 'competence-de-carriere')).toBe(false);
+    const avancee = skillOpts.find((o) => o.id === 'competence-avancee')!;
+    expect(avancee.advanced).toBe(true);
+    expect(avancee.tutorMaxBrass).toBe(20);
+    const base = skillOpts.find((o) => o.id === 'perception')!;
+    expect(base.advanced).toBe(false);
+    expect(base.tutorMaxBrass).toBe(10);
   });
   it('nomme chaque option de sa seule clé, Caractéristique comme Compétence spécialisée', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    const opts = entrainementOptions(h);
+    const opts = entrainementOptions(heros(), cat);
     expect(opts.find((o) => o.id === 'sociabilite')!.label).toBe('Sociabilité');
-    expect(opts.some((o) => o.spec)).toBe(true);
-    for (const o of opts) expect(libelleDEntrainement(parseRefKey(cleDEntrainement(o)))).toBe(o.label);
+    expect(opts.find((o) => o.id === 'metier')!.spec).toBe('forgeron');
+    for (const o of opts) expect(libelleDEntrainement(parseRefKey(cleDEntrainement(o)), cat)).toBe(o.label);
   });
 });
