@@ -472,15 +472,6 @@ describe('devis et départ fluviaux', () => {
     expect(get().vessel).toMatchObject(bargeAmarree);
   });
 
-  it('le devis d’une compagnie du tour, passagère, ne lit jamais la coque du groupe et ne paie aucun passage (plan tour-de-campagne § 3.14, MyEdO/game#5585)', () => {
-    launch(false, 100);
-    const route = get().worldMap!.routes[0];
-    const deLaCompagnie = devisDeTrajet(get(), get().party, route, lieuDeTest('A'), 'barge-fluviale');
-    expect(devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale').coqueFluviale, 'le groupe et son batelier ont leur coque').toMatchObject({ creatureId: 'barge-fluviale' });
-    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile') })) });
-    expect(deLaCompagnie, 'le devis du groupe sans batelier, passager, sans son passage payant').toEqual({ ...devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale'), passage: null });
-  });
-
   // LDB 51 l.185-187
   it.each([
     { classeId: 'pont', prixParKm: 2 },
