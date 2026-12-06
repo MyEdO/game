@@ -12,7 +12,7 @@ Those dedicating themselves to the cults of the ancestor gods do not use the Nun
 
 Because of this, if you wish to play a dwarf dedicated to one of the ancestor gods, simply choose an appropriate Career to best act like that god. So, if you wanted to emulate Grimnir, effectively becoming a priest of Grimnir, perhaps play a Slayer and join the Cult of the Slayer, or maybe become a Soldier.
 
-# **Elven Gods**
+# **ELVEN GODS**
 
 The elves worshipped their own gods long before humans and most other species existed in their current forms. Their pantheon is extensive, with different groups of deities being held as important by wood elves and high elves.
 

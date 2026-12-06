@@ -2,7 +2,7 @@
 const PRONOM = 'pronom anglais « I », mot du livre'
 
 export const EXEMPTIONS_MOBILIER = [
-  { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md', ancre: /^\| Weapon Reach and Defence300 +\| Griffon332 +\| Appendix I +\|/, jetons: 1, raison: 'entrée « Appendix I » du sommaire imprimé', date: '2026-09-23' },
+  { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md', ancre: /^\| Beasts of Burden 299 +\| Bog Octopus 328 +\| Appendix I +\|/, jetons: 1, raison: 'entrée « Appendix I » du sommaire imprimé', date: '2026-12-06' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/004 - Introduction.md', ancre: /^\*Adventure is what fools call the miseries/, jetons: 1, raison: PRONOM, date: '2026-09-23' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/004 - Introduction.md', ancre: /^The return of young Stefan from his trip to Sylvania/, jetons: 3, raison: PRONOM, date: '2026-09-23' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/004 - Introduction.md', ancre: /^Alas, I neglected to consider/, jetons: 1, raison: PRONOM, date: '2026-09-23' },
@@ -27,7 +27,7 @@ export const EXEMPTIONS_MOBILIER = [
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/120 - Appendix V.md', ancre: /^\| Navigation +\| I +\| B +\| Find your way +\|$/, jetons: 1, raison: 'colonne Caractéristique de la table des Compétences : « I » = Initiative', date: '2026-09-23' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/120 - Appendix V.md', ancre: /^\| Perception +\| I +\| B +\| Notice things +\|$/, jetons: 1, raison: 'colonne Caractéristique de la table des Compétences : « I » = Initiative', date: '2026-09-23' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/120 - Appendix V.md', ancre: /^\| Track +\| I +\| A +\| Follow someone +\|$/, jetons: 1, raison: 'colonne Caractéristique de la table des Compétences : « I » = Initiative', date: '2026-09-23' },
-  { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/121 - Index.md', ancre: /^\| Gaining Corruption Points 187 +\| Gunner \(Talent\) 120 +\| I +\|/, jetons: 1, raison: 'lettre de section « I » de l’index imprimé', date: '2026-09-23' },
+  { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/121 - Index.md', ancre: /^\| G +\| Guard \(Career\) 64 +\| I +\| Lie of the Land \(Spell\) 251 +\|/, jetons: 1, raison: 'lettre de section « I » de l’index imprimé', date: '2026-12-06' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md', ancre: /^\| +\| WS +\| BS +\| S +\| T +\| I +\| Ag +\|/, jetons: 1, raison: 'rangée des Caractéristiques de la feuille de personnage : « I » = Initiative', date: '2026-12-01' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md', ancre: /^\| Dodge +\| +\| Ag +\| +\| +\| +\| +\| Perception +\| I +\|/, jetons: 1, raison: 'colonne Caractéristique de la feuille de personnage : « I » = Initiative', date: '2026-12-01' },
   { fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md', ancre: /^\| Athletics +\| +\| Ag +\| +\| +\| +\| +\| Intuition +\| I +\|/, jetons: 1, raison: 'colonne Caractéristique de la feuille de personnage : « I » = Initiative', date: '2026-09-23' },

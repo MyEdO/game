@@ -836,13 +836,18 @@ const DECLARATIONS_D_OPS = {
     .refine((v) => v.pct !== undefined || v.standing !== undefined || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain) ou « activitesComptees » (Activités que les Revenus valent aussi).' }), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
-  /** LDB 22 l.24, l.103 */
+  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : `issue`, ce que devient la bête sur un Échec ; `skill` sans
+   *  Spécialisation prend celle de la bête (`specialisationDeLaBete`). LDB 22 l.24, l.103 ; LDB 09 l.200 */
   incidentDeBete: nommerChamps(z.strictObject({
     op: z.literal('incidentDeBete'),
     cible: enumNomme({ monture: 'monture', animal: 'animal possédé' }),
     ...sujetDuJetSchema.pick({ skill: true }).required().shape,
     difficulty: difficultySchema,
-  }), { op: { label: "opération" }, cible: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" } }),
+    issue: enumNomme({ perdue: 'perdue', morte: 'morte' }),
+  }), { op: { label: "opération" }, cible: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" }, issue: { label: "issue sur un Échec" } }),
+  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : la séquelle `incident` posée sur la bête liée, sans Test du
+   *  cavalier. EDOC 07 l.157-174 */
+  sequelleDeMonte: nommerChamps(z.strictObject({ op: z.literal('sequelleDeMonte'), incident: ref('incidentDeMonte') }), { op: { label: "opération" }, incident: { label: "Incident de monte", texte: { regime: "technique" } } }),
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
   /** `objetSousLeButin` : sous ce butin (sous de cuivre), l'objet le plus précieux du héros est pris aussi. LDB 22 l.107 */
   planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee'), objetSousLeButin: z.number().int().min(1).optional() }), { op: { label: "opération" }, objetSousLeButin: { label: "objet le plus précieux pris sous ce butin (sous de cuivre)" } }),
@@ -1135,6 +1140,13 @@ const DECLARATIONS_D_OPS = {
     testDR: z.number().optional(),
     suffocates: z.boolean().optional(),
   }), { op: { label: "opération"  }, terrain: { label: "terrain" , texte: { regime: "technique"} }, mSet: { label: "Mouvement imposé" }, testDR: { label: "DR de Test" }, suffocates: { label: "asphyxie" } }),
+  /** `jetDeTraitDivise` — passif : le dé que lance le Trait `trait` (op `rollThreshold`) vaut ⌊dé / `parTranche`⌋ pour les
+   *  ops de ses seuils, que le dé lui-même départage. TT 10 l.167 */
+  jetDeTraitDivise: nommerChamps(z.strictObject({
+    op: z.literal('jetDeTraitDivise'),
+    trait: ref('trait'),
+    parTranche: z.number().int().min(2),
+  }), { op: { label: "opération" }, trait: { label: "Trait", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, parTranche: { label: "diviseur du dé" } }),
   skillMod: nommerChamps(z.strictObject({ op: z.literal('skillMod'), skill: refOuSpec('skill'), mod: z.number(), sense: senseSchema.optional() }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, sense: { label: "sens"  } }),
   /** Durée EXCLUSIVE, en heures OU en jours (`engine/ops.ts`, union `deitySkillMod`). */
   deitySkillMod: z.union([
@@ -1189,7 +1201,7 @@ const DECLARATIONS_D_OPS = {
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee') }), { op: { label: "opération" } }),
   /** Sans `sens`, une inversion offerte au joueur (LDB 23 l.209/218) ; avec `sens`, une source d'Avantage ou de
-   *  Désavantage appliquée d'office par la porte des jets (CRB 024 l.46-50). */
+   *  Désavantage appliquée d'office par la porte des jets (CRB 024 l.50-54). */
   grantReverseToken: nommerChamps(z.strictObject({
     op: z.literal('grantReverseToken'), ...sujetDuJetSchema.shape, contexte: contexteDeTestSchema.optional(), illimite: z.literal(true).optional(),
     sens: enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' }).optional(),
@@ -1597,8 +1609,10 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
 
 /** Les Conditions RÉSERVÉES à un porteur, admises par le régime `condition.<kind>` de sa famille et refusées
  *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique ; `allieAuContact`
- *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`). LDB 85 l.335 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact'] as const;
+ *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`) ; `aBougeOuAgi` qu'à la fin
+ *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`). LDB 85 l.335 ;
+ *  TT 10 l.181 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -1920,6 +1934,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
+    variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
+    variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Au sein d’un Test d’équipage (à bord)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('crewTest') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.crewTest')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
@@ -2502,6 +2518,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   leverLEffetDurable: 'Lever un effet durable',
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
+  jetDeTraitDivise: 'Dé d’un Trait divisé',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
   incomingAdvantage: 'Avantage donné à l’attaquant',
@@ -2542,6 +2559,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsDIntermede: 'Dépôts bancaires de l’intermède (±%)',
   activitesDIntermede: 'Activités de l’intermède (±)',
   incidentDeBete: 'Test pour préserver une bête possédée',
+  sequelleDeMonte: 'Séquelle de monte posée sur la bête',
   planquePillee: 'Planque pillée',
   coutDActivite: 'Coût d’une Activité de l’intermède (±)',
   activiteOfferte: 'Activité offerte sans dépense (intermède)',

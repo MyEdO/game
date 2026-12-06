@@ -153,6 +153,12 @@ export function feedFromMeal(c: Combatant): void {
   c.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
 }
 
+/** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
+ *  LDB 18 l.338 ; valeur maison `animal-neglige` (`stakes.json`) */
+export function jourSansSoins(c: Combatant): void {
+  c.hunger = { days: (c.hunger?.days ?? 0) + 1, tests: 0, failures: 0 };
+}
+
 export interface FoodUpkeepResult {
   /** A mangé aujourd'hui (ration consommée, ou jour « gratuit » de Brouet). */
   ate: boolean;

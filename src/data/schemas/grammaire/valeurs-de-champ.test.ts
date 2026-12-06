@@ -94,6 +94,8 @@ const NOMMES = [
   'accuse-de-sorcellerie',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
+  'perdue|morte',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
   'destinee',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
@@ -259,7 +261,7 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
   'available|immediate',
-  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.46-50).
+  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
   'plusPrecieux|auHasard',

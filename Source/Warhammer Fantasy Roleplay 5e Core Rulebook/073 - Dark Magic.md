@@ -64,7 +64,7 @@ You channel worming strands of thick *Dhar* before you, sinking it into corpses,
 
 **CN:** 8 **Range:** Willpower yards **Target:** Special **Duration:** Instant
 
-You shriek the high-pitched words of the spell and a large, black skull wreathed with greenish-purple fire forms before you, then flies forwards, screaming and cackling as it goes. The skull moves in a straight line for the Spell range, following the contours of the land, passing through any obstacles in its way. *Screaming Skull* is a *magic missile* with Damage +WPB that only affects targets without the *Undead* Creature Trait. Any suffering Wounds from the Spell must pass a **Challenging (+0 SL) Psychology** Test or take a *Broken* Condition.
+You shriek the high-pitched words of the spell and a large, black skull wreathed with greenish-purple fire forms before you, then flies forwards, screaming and cackling as it goes. The skull moves in a straight line for the Spell range, following the contours of the land, passing through any obstacles in its way. *Screaming Skull* is a *magic missile* with Damage +5 that only affects targets without the *Undead* Creature Trait. Any suffering Wounds from the Spell must pass a **Challenging (+0 SL) Psychology** Test or take a *Broken* Condition.
 
 # **Vanhel's Call**
 

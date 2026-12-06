@@ -13,13 +13,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import type { IdDeCompagnie } from './designations';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import { avecLaPosition, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -67,19 +68,23 @@ const CATALOGUE = catalogueAvec({
 const X = lieuDeTest('bourg');
 const Y = lieuDeTest('hameau');
 const ECHOPPE = etablissementDeTest('echoppe');
+const NORD = regionDeTest('nord');
+const SUD = regionDeTest('sud');
 const ETAL = placeServiceMerchantId({ lieu: X, etablissement: ECHOPPE });
 
-/** La carte de la suite ; l'échoppe du Bourg, `reservee`, n'ouvre qu'à qui se tient au Bourg. */
+/** La carte de la suite : le Bourg au Nord, le Hameau au Sud ; l'échoppe du Bourg, `reservee`, n'ouvre qu'à qui se tient
+ *  au Bourg. */
 const carte = (reservee: boolean): WorldMap => {
   const echoppe = { id: ECHOPPE, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'L’échoppe' };
   return {
     id: 'carte', label: 'Carte', routes: [],
+    regions: [{ id: NORD, label: 'Nord' }, { id: SUD, label: 'Sud' }],
     places: [
       {
-        id: X, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' }, taille: 3,
+        id: X, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' }, taille: 3, region: { id: NORD },
         services: [reservee ? { ...echoppe, when: { kind: 'position', lieu: { lieu: { id: X } } }, refus: { texte: 'Réservée' } } : echoppe],
       },
-      { id: Y, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-hameau' } },
+      { id: Y, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-hameau' }, region: { id: SUD } },
     ],
   };
 };
@@ -245,24 +250,20 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
 
 /** Le Bourg, où se tient `B`, est au Nord ; le Hameau, où se tient le groupe, au Sud. Le marché d'intermède porte
  *  `effets`. */
-const marcheDesRegions = (...effets: ModificateurDuMarcheDIntermede[]) => banc.setState((s) => ({
-  lieuOuvert: true,
-  campaignDoc: { ...(s.campaignDoc ?? {}), regions: { nord: ['Nord', ['scene-bourg']], sud: ['Sud', ['scene-hameau']] } } as never,
-  modificateursDuMarcheDIntermede: effets,
-}));
-const hausse = (region: string): ModificateurDuMarcheDIntermede => ({ source: 'hausse', region, prixDesAlimentsPct: 100 });
-const routes = (region: string): ModificateurDuMarcheDIntermede => ({ source: 'routes', region, disponibiliteNonExotique: true });
+const marcheDesRegions = (...effets: ModificateurDuMarcheDIntermede[]) => banc.setState({ modificateursDuMarcheDIntermede: effets });
+const hausse = (region: IdDeRegion): ModificateurDuMarcheDIntermede => ({ source: 'hausse', region, prixDesAlimentsPct: 100 });
+const routes = (region: IdDeRegion): ModificateurDuMarcheDIntermede => ({ source: 'routes', region, disponibiliteNonExotique: true });
 
 describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le marché de SA région (MyEdO/game#5214)', () => {
   let B: IdDeCompagnie;
   beforeEach(() => { B = ouvrir(); });
 
   it('le prix des aliments suit la hausse de la région de la compagnie qui visite, non celle du groupe', () => {
-    marcheDesRegions(hausse('sud'));
+    marcheDesRegions(hausse(SUD));
     g().ouvrirLaBoutique(ECHOPPE, B);
     const facteur = () => contexteDAchat(g(), g().merchant!, g().catalogue).facteurRegional?.(PAIN) ?? 1;
     expect(facteur()).toBe(1);
-    marcheDesRegions(hausse('nord'));
+    marcheDesRegions(hausse(NORD));
     expect(facteur()).toBe(2);
   });
 
@@ -274,8 +275,8 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
       return g().merchantStocks[ETAL];
     };
     const sans = tirage();
-    expect(tirage(routes('sud')), 'les routes du groupe').toEqual(sans);
-    expect(tirage(routes('nord')), 'les routes de la compagnie qui visite').not.toEqual(sans);
+    expect(tirage(routes(SUD)), 'les routes du groupe').toEqual(sans);
+    expect(tirage(routes(NORD)), 'les routes de la compagnie qui visite').not.toEqual(sans);
   });
 
   it('la vente se cote à la région de la compagnie qui visite', () => {
@@ -290,7 +291,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
     g().fenetreChoisir('marchand', 'ajouterALaVente', 'pain-b1');
     const sans = gain();
     expect(sans).toBeGreaterThan(0);
-    expect([gain(hausse('sud')), gain(hausse('nord'))]).toEqual([sans, 2 * sans]);
+    expect([gain(hausse(SUD)), gain(hausse(NORD))]).toEqual([sans, 2 * sans]);
   });
 
   it('`selectionDuLieu` écarte l’aliment que la hausse de la région de la compagnie rend trop cher', () => {
@@ -299,7 +300,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
     const prix = toBrass(garanti(lignesDAchat(g(), g().merchant!, CATALOGUE).find((l) => l.id === PAIN && l.qty > 0)?.prix, PAIN, 'pain en stock'));
     banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, fromBrass(Math.ceil(prix * 1.5)), idsDeTest)));
     const achetable = (...effets: ModificateurDuMarcheDIntermede[]) => { marcheDesRegions(...effets); return selectionDuLieu(g(), 'b1')(objet(PAIN)); };
-    expect([achetable(hausse('sud')), achetable(hausse('nord'))]).toEqual([true, false]);
+    expect([achetable(hausse(SUD)), achetable(hausse(NORD))]).toEqual([true, false]);
   });
 
   it('la recherche active est refusée à la compagnie qui visite', () => {

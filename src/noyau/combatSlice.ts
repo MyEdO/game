@@ -245,7 +245,7 @@ import {
   IDS_DU_TEST_DE_SOIN,
 } from '../engine/healing';
 import { jetDuSoigneur, refusDesBandages, refusDuModeDuSoin, refusDuSoigneur, refusDuTestDuSoin } from './soin';
-import { soinDeLActe } from './acteDeSoin';
+import { patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
@@ -3341,7 +3341,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!ph) return;
       set({ pendingHeal: null });
       const st = get();
-      const target = membreParId(st, ph.targetId);
+      const target = patientDuSoin(st, ph.targetId);
       if (!target) return;
       const log: EntreeDuJournal[] = [];
       // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).

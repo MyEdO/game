@@ -396,7 +396,7 @@ export function rollTableStep(decl: CascadeTableDecl, rng: RNG, ctx?: TableStepC
  * de l'op `rollTable`, `engine/ops.ts`), `findTableEntry` (brique partagée) trouve la ligne, et
  * l'issue porte son id stable + ses lignes. PURE.
  *
- * Une table absente est signalée par son `tableId`. `clamp` pose le plancher des tables qui le
+ * Une table absente est signalée par son `tableId`. `clamp` borne le dé effectif des tables qui le
  * déclarent. Un dépassement des bornes nomme la table, le dé naturel et le modificateur.
  * À l'intérieur des bornes, `findTableEntry` signale un jet qui n'a aucune rangée.
  */
@@ -408,7 +408,7 @@ export function lireEnTable(decl: CascadeTableDecl, de: CascadeDeResult, ctx?: T
 function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeResult, ctx: TableStepCtx | undefined): CascadeTableResult {
   const lo = def.rows[0].min;
   const hi = def.rows[def.rows.length - 1].max;
-  const die = decl.clamp ? Math.max(de.total, lo) : de.total;
+  const die = decl.clamp === undefined ? de.total : Math.max(decl.clamp === 'plage' ? Math.min(de.total, hi) : de.total, lo);
   if (die < lo || die > hi) {
     throw new Error(
       `rollTableStep : dé effectif ${die} hors de la plage [${lo}, ${hi}] de la table « ${decl.tableId} » (dé naturel ${de.roll}, mod ${decl.mod ?? 0}).`,

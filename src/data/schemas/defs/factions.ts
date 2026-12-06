@@ -1,14 +1,15 @@
 /**
  * Schéma de `factions.json` — les factions du monde (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4) :
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
- * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), et son emblème (`embleme`, MyEdO/game#5638).
+ * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), son emblème (`embleme`, MyEdO/game#5638) et sa
+ * couleur d'affichage (`couleur`, MyEdO/game#5490).
  */
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { relationSchema } from '../grammaire/faction';
 import { refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { emblemeSchema } from '../grammaire/valeurs';
+import { couleurHexSchema, emblemeSchema } from '../grammaire/valeurs';
 
 export const file = 'factions.json';
 export const famille = 'entite';
@@ -23,11 +24,14 @@ const doc = document(
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
+    /** La couleur d'affichage de la faction : la zone sur la carte d'une région qu'elle tient (`decorDuPlan`). MyEdO/game#5490 */
+    couleur: couleurHexSchema.optional(),
   },
   {
     relations: { label: 'Relations', inverseCodex: true, hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes d’appartenance accordés à tout membre de cette faction' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
+    couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la zone, sur la carte, de chaque région que tient la faction' },
   },
   {
     codex: { keys: ['factions'] },
