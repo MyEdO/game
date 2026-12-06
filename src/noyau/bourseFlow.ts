@@ -131,7 +131,7 @@ export function payerLePrix(get: Get, set: Set, prix: PrixResolu): string | null
 }
 
 /** Ce que l'étape d'un nœud `choix` porte de son prix, sérialisable. */
-type MetaDuPrix = { prixDuChoix?: number; payeurDuChoix?: Prix['payeur'] };
+export type MetaDuPrix = { prixDuChoix?: number; payeurDuChoix?: Prix['payeur'] };
 export const metaDuPrix = (prix: PrixResolu): MetaDuPrix => ({ prixDuChoix: toBrass(prix.montant), payeurDuChoix: prix.payeur });
 /** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` pour un payeur `heros`. */
 export const prixDeLEtape = (meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>

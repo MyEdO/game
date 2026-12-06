@@ -2321,10 +2321,9 @@ export const fr = {
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'dev.creatorNotMounted': "✗ créateur non monté — ouvrir l'écran de création de personnage (__wfrp.screen('creator') ou équivalent)",
   'if.drawPending': '{name} ne peut rien entreprendre tant que les Événements de la période ne sont pas tirés.',
+  'if.deEnAttente': '{name} ne peut rien entreprendre tant que le dé en cours n’est pas posé.',
   'if.noActivityLeft': '{name} n’a plus d’Activité d’interlude.',
   'if.entrainementUnknown': '{name} : rien à entraîner ici — Compétence/Caractéristique de carrière, ou inconnue.',
-  'if.tuteurMinKo': '{name} : la bourse ne couvre même pas le tuteur le moins cher ({cost}).',
-  'if.tuteurKo': '{name} : le tuteur demande {cost}, la bourse ne suit pas.',
   'if.acharnement': 'Acharnement',
   'if.talentNonApprenable': '{name} ne peut pas apprendre {label} par Apprentissage particulier (Talent de carrière, au Maxi, ou à spécialisation).',
   'if.entrainementDone': '{name} s’entraîne hors carrière : {label} (−{cost} PX + {tutor} de tuteur).',
