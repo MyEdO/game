@@ -363,7 +363,7 @@ const PORTES_HORS_MAPPING: Record<string, readonly ('desc' | 'source')[]> = {
   cargoes: ['source'],
 };
 /** Cliquet POSITIF DÉCROISSANT : catégories dont ≥1 item DÉFAUSSE une `source`/`desc` que la donnée
- *  porte (#1472 T3). Plus AUCUN item apparié ne tait ce que sa donnée porte. Le gel à vide est l'assertion : une projection qui redroppe un champ
+ *  porte (#1472 T3). AUCUN item apparié ne tait ce que sa donnée porte. Le gel à vide est l'assertion : une projection qui redroppe un champ
  *  repeuple cette table et rougit, nominativement. Ne JAMAIS y réinscrire une catégorie. */
 const MUETS: Record<string, number> = {};
 

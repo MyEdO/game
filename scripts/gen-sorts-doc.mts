@@ -3,8 +3,7 @@
  * pour chacun, son niveau de prise en charge mécanique et CE QUI RESTE à
  * implémenter (le texte « arbitrage MJ » journalisé en jeu).
  *
- * Migration #5 : les métadonnées de résolution (durée, ZdE, etc.) vivent désormais
- * dans SpellData (spells.json) — plus de src/data/spellspecs/.
+ * Les métadonnées de résolution (durée, ZdE, etc.) vivent dans `SpellData` (`spells.json`).
  *
  * Le lanceur des dérivés applique le mode `--check` en CLI et depuis `build-all.mjs`.
  *

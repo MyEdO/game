@@ -1,7 +1,7 @@
 /**
  * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep`
- * (EDOC 13 l.270-276), pour la feuille `on:'target'` NON-missile (site `runCastFlow` ~combatFlow.ts l.4048) —
- * la 3ᵉ des trois occurrences de `runCastFlow` dans `applyCast`. Passe par le VRAI flux de commit
+ * (EDOC 13 l.270-276), pour la feuille `on:'target'` NON-missile (son site `runCastFlow`
+ * dans `applyCast`, `src/noyau/combatFlow.ts`). Passe par le VRAI flux de commit
  * (réglage `incantation.surincantationDuree` + `jetValider('incantation')`, comme la modale) — AUCUN `extras`/`ctx` forgé à la main : si
  * le site d'appel omet `overcastDurationSteps`, ce test doit ÉCHOUER.
  *

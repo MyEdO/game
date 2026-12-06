@@ -1,3 +1,10 @@
+/**
+ * Recette des documents joueur de L'Ennemi dans l'Ombre (#679) : une liasse, dans un cabinet dédié,
+ * offre la lecture de chacun des documents du registre `narratif.documents` du paquet EDO
+ * (`diligence-projet.json`, passé par `parseProject`), rangés par chapitre. Affaire et indice de
+ * FIXTURE (prose maison, sans source) dont deux stades croisent les Documents 8 et 9
+ * (`IndiceStade.documentId`) — terrain de la recette du Carnet.
+ */
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import {
   buildScene,
@@ -12,14 +19,6 @@ import {
 import type { DocumentNarratif, NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
-
-/**
- * Recette des documents joueur de L'Ennemi dans l'Ombre (#679) : une liasse, dans un cabinet dédié,
- * offre la lecture de chacun des documents du registre `narratif.documents` du paquet EDO
- * (`diligence-projet.json`, passé par `parseProject`), rangés par chapitre. Affaire et indice de
- * FIXTURE (prose maison, sans source) dont deux stades croisent les Documents 8 et 9
- * (`IndiceStade.documentId`) — terrain de la recette du Carnet.
- */
 
 /** Documents de la liasse, par chapitre d'EDO. */
 const CHAPITRES: readonly { id: string; label: string; documents: readonly string[] }[] = [

@@ -10,12 +10,9 @@ const CAT = catalogueDeTest({
   'structures.json': [structureDeTest('mur-en-bois', 'mur'), MUR_DE_CHATEAU_DU_BANC],
 });
 
-/**
- * Modèle « relief unifié » : un bâtiment n'est plus une entité monolithique (périmètre implicite +
- * porte + reveal). Il est COMPOSÉ — des `WallSeg` d'arête (destructibles) sur un sol de terrain, coiffés
- * d'une masse de toit. Le blocage d'intérieur passe donc par `wallBetween` (+ marchabilité du terrain),
- * et le cutaway du toit par `roofHidden(empreinte)` — plus aucune fonction `buildingBlockedAt`/`defaultDoor`.
- */
+// Modèle « relief unifié » : un bâtiment est COMPOSÉ — des `WallSeg` d'arête (destructibles) sur un sol de terrain, coiffés
+// d'une masse de toit. Le blocage d'intérieur passe donc par `wallBetween` (+ marchabilité du terrain),
+// et le cutaway du toit par `roofHidden(empreinte)`.
 
 /** Maison 3×3 en (2,2) : cloisons `mur-en-bois` tout autour, une PORTE au sud (arête N de (3,5)). */
 function houseScene() {

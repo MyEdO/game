@@ -7,7 +7,7 @@ import { projForPiece, type TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * SIÈGE COMPLET — défendre l'enceinte, entièrement DÉCLARÉ en UN `MapSpec` (plus aucune plomberie bespoke :
+ * SIÈGE COMPLET — défendre l'enceinte, entièrement DÉCLARÉ en UN `MapSpec` (sans plomberie bespoke :
  * `buildScene` rejoue les primitives de l'éditeur). Carte PROFONDE (30×46, 2 couches) à l'échelle d'un vrai siège :
  *  - au NORD, le CAMP assaillant (tentes, braséros, bannières) et sa BATTERIE braquée sur la HERSE : une
  *    CATAPULTE pilonne de TRÈS LOIN en tir indirect (~71 m), un CANON de siège AVANCÉ tire en direct (~46 m) —
@@ -25,7 +25,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *  - le CHEMIN DE RONDE (couche z1, 4 m) est garni de PIÈCES servies (baliste au rang intérieur, canon au rang
  *    extérieur, son empreinte 2×2 tenant sur la bande) et d'ARCHERS PNJ alliés-IA ;
  *    on le rejoint par UNE RAMPE au FLANC GAUCHE (cols 3-4, montant ≤1 m/case — le moteur en fait une pente,
- *    plus aucun escalier), DÉPORTÉE de la porte pour dégager la cour DERRIÈRE la porte (zone de mort) ;
+ *    sans escalier), DÉPORTÉE de la porte pour dégager la cour DERRIÈRE la porte (zone de mort) ;
  *  - au SUD, une COUR pavée MODESTE où démarre le groupe.
  * Combat VERTICAL : les archers et le canon du rempart (couche z1, 4 m) tirent en contrebas ; contact et portée se mesurent par
  * `distanceDeContact` et `distanceDeCombat` (footprint.ts) ; la crénelure (rendu, PAS un WallSeg) ne coupe pas la
@@ -86,7 +86,7 @@ export function spec(cat: Catalogue): MapSpec {
     //   (le chemin de ronde SOUS les pièces/archers est auto-posé par `cells`, pas par le fill du marqueur).
     markerFill: { '@': 'P' },
     // HAUTEURS pilotées par l'ASCII : SEULE la RAMPE ('4/3/2/1', pente ≤1 m/case). La hauteur du rempart est
-    //   auto-posée par `cells` (bande → zone rempart à 4 m sur z1) — plus aucun 'elevate W'.
+    //   auto-posée par `cells` (bande → zone rempart à 4 m sur z1) — sans 'elevate W'.
     elevate: { '4': 4, '3': 3, '2': 2, '1': 1 },
     // ── RECETTE `cells` : une LETTRE = la case COMPLÈTE. '#' = ENCEINTE PLEINE (fondation 'pierre' + zone rempart
     //   auto sur z1 : bloc solide 4 m + chemin de ronde marchable + crénelure ; le z0 devient impassable). 'D' =

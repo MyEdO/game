@@ -34,7 +34,7 @@ export const TOUR_DE_L_ORC = (journal: EntreeDuJournal[]): Combat => tour(4, 4, 
 /** Le tour `rang` sur `sur` de l'ordre `ordre`. */
 export const TOUR = tour;
 
-/** Les raisons de fermeture des gestes d'un jet (`src/i18n/messages/fr.ts:146-149`). */
+/** Les raisons de fermeture des gestes d'un jet (`jet.ferme.*`, `src/i18n/messages/fr.ts`). */
 const FERME = { jetReussi: 'Le jet est réussi.', dejaRelance: 'Ce Test a déjà été relancé.', sansChance: 'Plus de Point de Chance.', sansResilience: 'Plus de Point de Résilience.' };
 
 /** Les réserves d'un héros. */

@@ -1390,7 +1390,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
  *
  * `skills.json` stocke les spécialisations en `{ id, label }` (`construction-de-bateaux` / « Construction
  * de bateaux ») et un `SkillInstance` porte l'ID (`creatures.json` : `"spec": "armes-d-hast"`).
- * `testValue` compare STRICTEMENT (`s.spec === spec`, `engine/skills.ts:78`) : une demande par libellé ne
+ * `testValue` compare STRICTEMENT (`refCouvre`, `engine/skills.ts`) : une demande par libellé ne
  * matche AUCUNE instance, la compétence est réputée absente et la valeur retombe sur la caractéristique
  * NUE — le personnage est jaugé sans ses avances, en silence.
  *

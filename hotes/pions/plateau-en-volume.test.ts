@@ -1,4 +1,10 @@
 // @vitest-environment jsdom
+/**
+ * Le plateau des pions en volume (MyEdO/game#6082) : une case à hauteur d'affichage se dresse en bloc, à proportion de
+ * sa hauteur ; un décor à volume se dessine par les faces de ses primitives tournées vers le regard, un décor sans
+ * volume reste une caisse ; la projection donne à chaque case sa hauteur (`displayHeightAt`) et à chaque décor les
+ * faces de sa pose (`posesDesDecors`, `facesDuDecor`).
+ */
 import { afterAll, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../src/data/schemas/props.types';
@@ -7,13 +13,6 @@ import { buildPropVolumes } from '../../src/noyau/monde/volume/propVolumes';
 import { displayHeightAt, facesDuDecor, posesDesDecors } from '../../src/noyau';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
-
-/**
- * Le plateau des pions en volume (MyEdO/game#6082) : une case à hauteur d'affichage se dresse en bloc, à proportion de
- * sa hauteur ; un décor à volume se dessine par les faces de ses primitives tournées vers le regard, un décor sans
- * volume reste une caisse ; la projection donne à chaque case sa hauteur (`displayHeightAt`) et à chaque décor les
- * faces de sa pose (`posesDesDecors`, `facesDuDecor`).
- */
 
 /** Une caisse d'un mètre de côté, posée au sol, au centre de la case (0, 0). */
 const CAISSE: PropData = {

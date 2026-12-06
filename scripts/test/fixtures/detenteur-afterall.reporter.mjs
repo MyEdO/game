@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 const erreurs = valeurs => valeurs.map(({ name, message }) => ({ name, message }));
 const chemin = valeur => valeur.replaceAll('\\', '/');
 
-/** node_modules/vitest/dist/chunks/plugin.d.BsjqSb4-.d.ts:2126 */
+/** L'interface `Reporter` de Vitest : `onHookStart`, `onTestRunEnd`. */
 export default class DetenteurAfterAllReporter {
   hooks = [];
 

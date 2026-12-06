@@ -5,7 +5,7 @@
  * mono, table, hôte) et `revealStep.ts` (la révélation — module feuille consommé par `pushReveal` ET
  * par la migration de save, qui ne peut pas tirer `rollSeam`).
  *
- * La propriété est REQUISE : un littéral nu n'est plus assignable à `BuiltCascadeStep`, et le SEUL
+ * La propriété est REQUISE : un littéral nu n'est pas assignable à `BuiltCascadeStep`, et le SEUL
  * moyen d'en produire une est le cast interne d'un minteur (lint `murs/marques`,
  * `oxlint.config.mjs` : `as BuiltCascadeStep` hors des minteurs échoue).
  *
@@ -20,8 +20,8 @@
  *     (`import type { BuiltCascadeStep as S }`), alias GÉNÉRIQUE ou calculé (`type S<T> = …`,
  *     conditionnel, accès indexé). Résidus ASSUMÉS et étroits — la route par ALIAS DIRECT
  *     (`type S = BuiltCascadeStep`, y compris en tableau/`readonly`/union), elle, est FERMÉE
- *     (#1262 V3 Lf) : c'était la forme naturelle, elle passait tsc ET eslint (mesuré), un 3ᵉ sélecteur
- *     la refuse désormais à la DÉCLARATION. Il ne mord PAS sur une signature qui EMPLOIE la marque
+ *     (#1262 V3 Lf) : la forme naturelle, qui passe tsc ET eslint (mesuré) — un 3ᵉ sélecteur
+ *     la refuse à la DÉCLARATION. Il ne mord PAS sur une signature qui EMPLOIE la marque
  *     (type de callback exigeant des étapes mintées : `nightBands.ts`, `cascade.ts` — 4 sites mesurés) :
  *     employer la marque, c'est le murage ; l'aliaser, c'est la porte. Sonde `built-brand-lint.test.ts`.
  * Dans ces cas c'est la relecture du site qui couvre, pas le compilateur. Le lint mure les routes de

@@ -172,8 +172,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   apparence: ref('apparence').optional(),
   /** Aura détectée / Détection déjà tentée / jour de la
    *  dernière Évaluation ratée — posés par la fenêtre de loot AVANT attribution, propagés sur
-   *  l'ItemInstance à la remise. */
-  /** LDB 10 l.332-336 */
+   *  l'ItemInstance à la remise. LDB 10 l.332-336 */
   magicKnown: z.boolean().optional(),
   detectTriedBy: z.array(z.string()).optional(),
   appraiseTriedDay: z.number().optional(),
@@ -206,8 +205,7 @@ export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('
 
 /** Combat de masse / Puissance de Bataille : ouvre l'écran de bataille sur le
  *  `MassBattleSpec` AUTHORÉ (armées, Rounds prévus, situations de Scènes par Round, rencontres des
- *  Scènes de combat, modificateur permanent). Appliqué par le store `amorcerLaBataille` (noyau/massBattleFlow). */
-/** ADE II 8 */
+ *  Scènes de combat, modificateur permanent). Appliqué par le store `amorcerLaBataille` (noyau/massBattleFlow). ADE II 8 */
 export const startMassBattleSchema = nommerChamps(z.strictObject({ type: z.literal('startMassBattle'), battle: massBattleSpecSchema }), { type: { label: "type"  }, battle: { label: "bataille" } });
 
 export const transitionSchema = nommerChamps(z.strictObject({ type: z.literal('transition'), scene: ref(SCENES_DU_PROJET), entry: z.string().optional() }), { type: { label: "type"  }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} } });
@@ -283,17 +281,16 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
- *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). */
-/** MDG 15 l.127-129 */
+ *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 15 l.127-129 */
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
 
-/** LDB 75 l.19 */
 /** Les actes de l'infirmerie (`HealMode`), dans l'ordre où elle les présente. */
 const acteDeSoinSchema = enumNomme({
   blessures: 'Soigner les Blessures', hemorragie: 'Arrêter l’Hémorragie', munition: 'Retirer une munition',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
 } satisfies Record<HealMode, string>);
 
+/** LDB 75 l.19 */
 export const medicalAidSchema = nommerChamps(z.strictObject({
   type: z.literal('medicalAid'),
   acts: z
@@ -334,8 +331,7 @@ export const inflictPsychologySchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, kind: { label: "type"  }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
- *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. */
-/** LDB 20 */
+ *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */
 export const inflictDiseaseSchema = nommerChamps(z.strictObject({
   type: z.literal('inflictDisease'),
   disease: idDe('maladie', undefined, { nue: true }),

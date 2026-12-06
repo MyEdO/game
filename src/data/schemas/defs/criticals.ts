@@ -15,6 +15,7 @@ import {
 } from '../grammaire/valeurs';
 import { executeesDe, flowSchema, noeudTest, passifsDe } from '../grammaire/mecanique';
 import { idDe, refs } from '../grammaire/ref';
+import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
 
 
 export const critTableSchema = enumNomme({ tete: 'Tête', bras: 'Bras', corps: 'Corps', jambe: 'Jambe' });
@@ -30,8 +31,8 @@ const noeudCritique = noeudTest(flowSchema, { difficulteRequise: true });
 
 export const critEscalationSchema = nommerChamps(z.strictObject({
 
-  perRound: nommerChamps(z.strictObject({ versTraumaId: idDe('trauma'), unites: z.number().optional() }), { versTraumaId: { label: 'séquelle résultante' }, unites: { label: 'unités' } }).optional(),
-  apresDelai: nommerChamps(z.strictObject({ jours: formulaSchema, versTraumaId: idDe('trauma') }), { jours: { label: 'jours' }, versTraumaId: { label: 'séquelle résultante' } }).optional(),
+  perRound: nommerChamps(z.strictObject({ versTraumaId: idDe('trauma', SANS_CONVALESCENCE), unites: z.number().optional() }), { versTraumaId: { label: 'séquelle résultante' }, unites: { label: 'unités' } }).optional(),
+  apresDelai: nommerChamps(z.strictObject({ jours: formulaSchema, versTraumaId: idDe('trauma', SANS_CONVALESCENCE) }), { jours: { label: 'jours' }, versTraumaId: { label: 'séquelle résultante' } }).optional(),
 
   medicalAidGate: nommerChamps(z
     .strictObject({
@@ -70,7 +71,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
   })
     .optional(),
   // LDB 18 l.304.
-  onHealGrant: nommerChamps(z.strictObject({ scar: idDe('trauma'), whenClear: refs('etat') }), { scar: { label: 'cicatrice' }, whenClear: { label: 'États à retirer' } }).optional(),
+  onHealGrant: nommerChamps(z.strictObject({ scar: idDe('trauma', SANS_CONVALESCENCE), whenClear: refs('etat') }), { scar: { label: 'cicatrice' }, whenClear: { label: 'États à retirer' } }).optional(),
 }), {
   perRound: { label: 'par Round' },
   apresDelai: { label: 'après un délai' },

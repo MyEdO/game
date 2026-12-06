@@ -61,7 +61,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
       // via l'étape `jet:'enfoncerLaPorte'`). `pendingForceDoor` reste le porteur des données/participants ;
       // ses résolveurs ferment LES DEUX quand la porte cède. `groupOwner` → l'arbitre coop met l'owner à
       // '*' (action de GROUPE : chacun pilote ses héros), faute d'acteur unique sur l'étape.
-      // #1262 V2 L4 : par la PORTE (`hostStep`, forme de GROUPE) — l'étape n'est plus un littéral, et le
+      // #1262 V2 L4 : par la PORTE (`hostStep`, forme de GROUPE) — l'étape n'est pas un littéral, et le
       // mint vérifie que `pendingForceDoor` est posé (il vient de l'être).
       const steps: BuiltCascadeStep[] = [];
       pousseSi(steps, hostStep(get, { id: 'forceDoor', kind: 'enfoncerLaPorte', jet: 'enfoncerLaPorte', groupOwner: true, meta: { differeLaSuite: true } }));

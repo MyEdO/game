@@ -28,7 +28,7 @@ export type PossessionLocation =
   | { kind: 'au-lieu'; ref: RefDeLieu }
   | { kind: 'embarquee'; hostUid: string };
 
-/** Réf du VIVANT — la même dualité que le spawn (spawnEnemy ref|statblock, spawn.ts:347). */
+/** Réf du VIVANT — la même dualité que le spawn (`spawnEnemy` ref|statblock, `noyau/monde/spawn.ts`). */
 export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').livingRefSchema>;
 
 /** TRONC — toute possession : une identité possédée, localisée, qui PORTE. */

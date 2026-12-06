@@ -462,7 +462,7 @@ function matchApplies(
  * pour toute utilisation RÉUSSIE de la Compétence liée au Talent. » SOURCE UNIQUE du bonus de DR de Talent
  * (incantation ET Tests de compétence) : Σ des acquisitions des Talents dont un `TestMatch` structuré
  * (`talent.test.matches`, lu sur l'entrée EFFECTIVE — la variante réglée active peut republier la ligne
- * « Tests » du Talent, #563/#564) correspond au Test (`SujetDuJet`). Plus AUCUN match par libellé.
+ * « Tests » du Talent, #563/#564) correspond au Test (`SujetDuJet`) ; aucun match par libellé.
  * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
  * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat).
  */
@@ -974,17 +974,6 @@ export function isDispellableSpell(spell: SpellLike): boolean {
   return !castInfoIsPrayer(spell);
 }
 
-/**
- * Dissipation (LDB 46 l.156) : « vous pouvez opposer le Test d'Incantation avec Langue
- * (Magick), car vous chantez un Contre-sort. Effectuez un Test opposé de Langue (Magick). Sur un
- * succès, vous dissipez le Sort ; sur un échec, le Sort utilise le DR du Test opposé pour
- * déterminer si l'incantation a réussi normalement. Vous ne pouvez tenter de dissiper qu'un seul
- * Sort chaque Round. »
- * `castT` = le Test d'Incantation du lanceur, DÉJÀ jeté (DR ajustés : talents, armure). Le jet du
- * contre-lanceur subit les mêmes règles de Test de Langue (Magick) : « Repousser les Vents »
- * (l.150, −1 DR/PA) et +1 DR par Talent lié réussi (LDB 10 l.19 — Diction instinctive).
- * Égalité du Test opposé : personne ne gagne → pas de dissipation, DR net 0 appliqué au NI.
- */
 /** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */
 export const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
 const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
@@ -997,7 +986,18 @@ export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'bas
   return { roll: res.roll, target: res.target, success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
-/** Issue d'un Contre-sort à partir d'un jet de contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà
+/**
+ * Dissipation (LDB 46 l.156) : « vous pouvez opposer le Test d'Incantation avec Langue
+ * (Magick), car vous chantez un Contre-sort. Effectuez un Test opposé de Langue (Magick). Sur un
+ * succès, vous dissipez le Sort ; sur un échec, le Sort utilise le DR du Test opposé pour
+ * déterminer si l'incantation a réussi normalement. Vous ne pouvez tenter de dissiper qu'un seul
+ * Sort chaque Round. »
+ * `castT` = le Test d'Incantation du lanceur, DÉJÀ jeté (DR ajustés : talents, armure). Le jet du
+ * contre-lanceur subit les mêmes règles de Test de Langue (Magick) : « Repousser les Vents »
+ * (l.150, −1 DR/PA) et +1 DR par Talent lié réussi (LDB 10 l.19 — Diction instinctive).
+ * Égalité du Test opposé : personne ne gagne → pas de dissipation, DR net 0 appliqué au NI.
+ *
+ * Issue d'un Contre-sort à partir d'un jet de contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà
  *  ajusté) opposé au Test d'Incantation figé. Source UNIQUE de l'opposition + du journal — partagée
  *  par le jet RNG (`resolveCounterspell`), la Chance « +1 DR », la Résilience et le dé posé.
  *  POINT UNIQUE aussi de la valeur NUE du contre-lanceur : elle est RELUE ici (`castingBaseValue`),

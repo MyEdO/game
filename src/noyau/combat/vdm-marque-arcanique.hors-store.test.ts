@@ -14,13 +14,12 @@ import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 
-/**
- * Marque Arcanique — PREUVE DE CÂBLAGE sur le chemin RÉEL (`applyMiscast` → rangée « Marqué par la
- * Magie » → table de Marques du Vent → op `grantTalent`), pas sur un `talents[]` posé à la main.
- * Ce que le trajet doit produire : une POSSESSION au même titre qu'un Talent acheté — `hasTalent`,
- * fiche (`effectiveTalents`) ET +DR de Talent de la ligne « Tests » (`talentTestSLBonus`).
- * `VDM 02 l.238` · `VDM 13 l.461` · `LDB 10 l.19`
- */
+// Marque Arcanique — PREUVE DE CÂBLAGE sur le chemin RÉEL (`applyMiscast` → rangée « Marqué par la
+// Magie » → table de Marques du Vent → op `grantTalent`), pas sur un `talents[]` posé à la main.
+// Ce que le trajet doit produire : une POSSESSION au même titre qu'un Talent acheté — `hasTalent`,
+// fiche (`effectiveTalents`) ET +DR de Talent de la ligne « Tests » (`talentTestSLBonus`).
+// `VDM 02 l.238` · `VDM 13 l.461` · `LDB 10 l.19`
+
 /** Hysh (Domaine de la Lumière) : sa rangée 10 octroie `empreint-de-hysh`, dont la ligne « Tests »
  *  désigne Recherche. */
 const DOMAIN = 'lumiere';

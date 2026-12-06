@@ -1,6 +1,3 @@
-import { describe, it, expect } from 'vitest';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-
 /**
  * GARDE STRUCTURELLE — PROPRIÉTAIRE UNIQUE de l'état de charge : charger une arme sélectionne sa munition,
  * et deux armes à distance gèrent chacune leur rechargement et leur munition (LDB 62 l.335 pour le Test
@@ -23,6 +20,8 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
  * une écriture par index (`obj['loaded'] = …`) passerait aussi. Le scan est TEXTUEL (pas d'AST) : il
  * couvre la forme réellement rencontrée (`x.champ = …`), qui est celle des deux régressions mesurées.
  */
+import { describe, it, expect } from 'vitest';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 /** Champs de l'état de charge — mêmes noms sur `Weapon`, `ItemInstance` et `ShipPoste`. */
 export const LOAD_FIELDS = ['loaded', 'loadedAmmoUid', 'reloadProgress', 'chambered', 'ammoUid'] as const;

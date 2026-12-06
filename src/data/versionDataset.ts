@@ -13,8 +13,8 @@
  */
 import type { CleDeDataset } from './schemas/_cles-de-dataset.generated';
 
-/** Le compteur d'UN dataset, dans une CELLULE que le mémo capture UNE fois : une lecture chaude n'est
- *  plus une recherche par chaîne dans une `Map` mais une lecture de champ. */
+/** Le compteur d'UN dataset, dans une CELLULE que le mémo capture UNE fois : une lecture chaude est
+ *  une lecture de champ, jamais une recherche par chaîne dans une `Map`. */
 type Cellule = { v: number };
 
 const VERSIONS = new Map<string, Cellule>();

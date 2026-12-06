@@ -61,6 +61,9 @@ export function pontDuBundleDeReference(code, console, stockage) {
   return evaluerLePont(code, createContext(apiDeLaPage(console, stockage)))
 }
 
+/** Le délai après lequel un processus dont l'entrée a fini sort, quoi que le retienne. */
+export const BORNE_DE_SORTIE_MS = 1_000
+
 /**
  * @contrat Transport
  * - Le processus du pont (`tenirLeTuyau`, `hotes/godot/processus.mjs`) tire le pont de son bundle dans un contexte neuf
@@ -84,10 +87,6 @@ export function pontDuBundleDeReference(code, console, stockage) {
  * - Après la fin de son entrée, rien de non vide ne s'écrit sur sa sortie standard : Godot ferme le tuyau, ses deux
  *   bouts, et une écriture non vide y lève `EPIPE`, qui tue le processus.
  */
-
-/** Le délai après lequel un processus dont l'entrée a fini sort, quoi que le retienne. */
-export const BORNE_DE_SORTIE_MS = 1_000
-
 function fichierDeStockage() {
   const { values: options } = parseArgs({ options: { stockage: { type: 'string' } } })
   return options.stockage ?? null

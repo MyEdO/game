@@ -6,16 +6,14 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
 import { RACINES_PRESENTES } from '../scripts/guards/lib/racinesPresentes.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 
-/**
- * Garde-fou anti-emoji (LOT 4) : aucun emoji dans le code, la donnée ni la prose affichée (journal, logs) — une
- * icône de donnée est un id du registre (`src/data/schemas/icons/`).
- * Couverture EXHAUSTIVE par défaut : ce test de BUILD balaie TOUTES les racines des zones que l'arbre porte (`RACINES_PRESENTES`,
- * `racinesPresentes.mjs` : parcours récursif des scripts et des fichiers JSON) ; il n'y a PAS de liste opt-in de dossiers (tout nouveau dossier
- * naît couvert). Seules des EXCLUSIONS explicites et justifiées existent (ci-dessous), chacune par NATURE, jamais par
- * état de migration.
- * Mécanique de détection (plages Unicode, glyphes tolérés `✓ ☰ …`, `emojisIn`) :
- * `scripts/guards/lib/emojiAffordance.mjs` (module .mjs pur, partagé avec le hook pre-commit).
- */
+// Garde-fou anti-emoji (LOT 4) : aucun emoji dans le code, la donnée ni la prose affichée (journal, logs) — une
+// icône de donnée est un id du registre (`src/data/schemas/icons/`).
+// Couverture EXHAUSTIVE par défaut : ce test de BUILD balaie TOUTES les racines des zones que l'arbre porte (`RACINES_PRESENTES`,
+// `racinesPresentes.mjs` : parcours récursif des scripts et des fichiers JSON) ; il n'y a PAS de liste opt-in de dossiers (tout nouveau dossier
+// naît couvert). Seules des EXCLUSIONS explicites et justifiées existent (ci-dessous), chacune par NATURE, jamais par
+// état de migration.
+// Mécanique de détection (plages Unicode, glyphes tolérés `✓ ☰ …`, `emojisIn`) :
+// `scripts/guards/lib/emojiAffordance.mjs` (module .mjs pur, partagé avec le hook pre-commit).
 
 /** Exclusions par NATURE (jamais par état de migration) :
  *  - `*.test.*` : les tests portent les emojis de leurs composants non migrés et sont réécrits AVEC

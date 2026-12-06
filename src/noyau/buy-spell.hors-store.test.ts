@@ -30,7 +30,7 @@ describe('acheterLeSort', () => {
     // Sans Talent aléatoire (`talentsRolled: false`) : aucun tirage ne touche la FM.
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
     // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
-    // désormais les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
+    // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
     // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
     // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.718).
     w.spells = ['flechette', 'choc'];

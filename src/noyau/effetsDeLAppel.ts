@@ -465,6 +465,7 @@ function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | n
 }
 
 /**
+ * @contrat Effets
  * - Un coup, une incantation ou une zone dont un combattant n'est pas posé sur le plateau ne rend aucun effet ;
  *   l'incantation ratée ne dépend que de son lanceur.
  * - Ce que le groupe ne voit pas ne se montre pas (`src/noyau/visionDuGroupe.ts`) : un coup ou une incantation sur une
@@ -475,7 +476,6 @@ function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | n
  * - `couleur` (`#rrggbb`) teint les visuels qui prennent la teinte de l'effet. Un son nomme ses variantes, des noms nus
  *   que Godot lit sous `res://sons/` et joue l'une à son tour (`Effets.variante_du_son`), le dossier épinglé des sons
  *   (`projet/sons/provenance.json`, `hotes/godot/asset/epingles.ts`), et son `volume` propre (0..1).
- * @contrat Effets
  */
 /** Les effets des événements `evenements` d'un appel (`ResultatDeLAppel.evenements`) sur l'état `etat` qui le suit, dans
  *  leur ordre, chacun tel que le groupe le voit (`aLaVueDuGroupe`). */

@@ -460,8 +460,8 @@ function playAfter(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, 
 }
 
 /** `playAfter` d'un applier de cascade, puis le drain de la file différée (`drainPendingLog`,
- *  combatEffects.ts:123) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
- *  journalise après l'applier (cascade.ts:1339). */
+ *  `combatEffects.ts`) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
+ *  (`cascade.ts`) journalise après l'applier. */
 function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc?: ExecCtx['opsCtx']): EntreeDuJournal[] {
   playAfter(get, set, c, after, label, oc);
   return drainPendingLog(get, set).map((e) => e.entree);

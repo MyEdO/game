@@ -3,7 +3,7 @@
  *
  * Source unique de vérité pour le journal, le bandeau d'événements, et (à venir) le feedback
  * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + `entree`
- * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind` (plus aucun devinage par mots-clés).
+ * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
 import { conditionIdInText, conditionSeverity } from '../engine/conditions';
 import { entreeDeDonnee, ligneDeTexte, type CampDuJet, type EntreeDuJournal } from '../engine/journal';

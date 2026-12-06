@@ -7,11 +7,9 @@ import type { Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil } from './combattantDeTest.testkit';
 
-/**
- * Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.27) : un `attrMod` de Blessures
- * `auTotal` déplace les Blessures max d'exactement `mod`, quels que soient les `charMod` de sa liste et les
- * autres modificateurs de F/E/FM, et son retrait rend la valeur d'avant.
- */
+// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.27) : un `attrMod` de Blessures
+// `auTotal` déplace les Blessures max d'exactement `mod`, quels que soient les `charMod` de sa liste et les
+// autres modificateurs de F/E/FM, et son retrait rend la valeur d'avant.
 
 /** F 38 (BF 3), E 35 (BE 3), FM 31 (BFM 3) : B = 3 + 2×3 + 3 = 12. +10 en F ou en E franchit une dizaine. */
 const heros = (): Combatant => {

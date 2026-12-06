@@ -914,12 +914,6 @@ export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat
   return dr;
 }
 
-/**
- * Modificateurs étiquetés d'un Test d'attaque (source UNIQUE : le moteur les somme pour le jet,
- * l'UI les affiche). Les valeurs des règles chiffrées se lisent dans leur fiche (`ligneDeRegle`) :
- * Avantage (LDB 14 l.215), portée (LDB 14 l.54-84), Viser (LDB 14 l.61), Précise (LDB 62 l.292),
- * Localisation visée (LDB 14 l.73), Cible vulnérable (LDB 14 l.64).
- */
 /** Lignes de mod des ÉTATS d'un combattant — SOURCE UNIQUE des trois producteurs (attaque, défense,
  *  Test de combat « brut »). Chaque composante de la pénalité arrive NOMMÉE et liée au Codex
  *  (`combatTestPenaltyParts`) : le gagnant du pool non-cumul porte le nom de SON État (« −30 Brisé »),
@@ -934,6 +928,12 @@ export function conditionModLines(c: Combatant, ctx: EtatTestCtx = {}, cat: Cata
 export type AttackModOpts = { kind: 'melee' | 'distance'; location?: HitLocation | null; env?: ModLine[]; flankRear?: boolean }
   & ({ distanceTiles?: undefined } | { distanceTiles: number; metresPerTile: number; resolveTrapping: TrappingResolver });
 
+/**
+ * Modificateurs étiquetés d'un Test d'attaque (source UNIQUE : le moteur les somme pour le jet,
+ * l'UI les affiche). Les valeurs des règles chiffrées se lisent dans leur fiche (`ligneDeRegle`) :
+ * Avantage (LDB 14 l.215), portée (LDB 14 l.54-84), Viser (LDB 14 l.61), Précise (LDB 62 l.292),
+ * Localisation visée (LDB 14 l.73), Cible vulnérable (LDB 14 l.64).
+ */
 export function attackModifiers(
   attacker: Combatant,
   target: Combatant | null,
@@ -1235,12 +1235,12 @@ export function rollDisengageAttack(foe: Combatant, rng: RNG, cat: Catalogue = c
   return { ...t, base: combatBaseValue(foe, 'melee', foe.weapons[0], { cat }) }; // LDB 12 l.160
 }
 
-/** Jet de FORCE « brut » pour le Test opposé d'Empoignade (LDB 14 l.161 : « un Test opposé de Force »).
- *  Valeur = caractéristique de Force + Avantage×10 + pénalités d'États (`baseTestMods`), sans Atout
- *  d'arme (c'est une lutte au corps à corps, pas une frappe portée). Partagé flux joueur + IA. */
 /** Contexte du Test de Force d'Empoignade : il implique un déplacement (LDB 16 l.64). */
 export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
 
+/** Jet de FORCE « brut » pour le Test opposé d'Empoignade (LDB 14 l.161 : « un Test opposé de Force »).
+ *  Valeur = caractéristique de Force + Avantage×10 + pénalités d'États (`baseTestMods`), sans Atout
+ *  d'arme (c'est une lutte au corps à corps, pas une frappe portée). Partagé flux joueur + IA. */
 export function rollGrappleForce(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const force = effectiveChar(c, 'force', cat); // valeur NUE : `baseTestMods` voyage dans le modificateur (LDB 12 l.160)
   return { ...rollTest({ porteur: c.id, teste: { characteristic: 'force' } }, force, 'intermediaire', rng, baseTestMods(c, 'force', GRAPPLE_TEST_CTX, cat)), base: force };
@@ -1354,7 +1354,7 @@ function combineOpposed(
   const defBd = bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, dodgeMods, parryWeapon, weapon, cat), undefined, cat), defenseMode);
   const usedParry = defenseMode === 'parade' ? parryWeapon : undefined; // arme de parade (Critiques opposés / Piège-lame)
   // Z5c — la RAISON du départage (LDB 12 l.160) va sur la LIGNE du camp qu'elle explique : le
-  // résolveur la dit une fois, l'affichage n'a plus rien à déduire ni à recomparer.
+  // résolveur la dit une fois, l'affichage n'a rien à déduire ni à recomparer.
   // CONDITION d'annotation : les DR que les lignes AFFICHENT (`atkBd.sl`/`defBd.sl`)
   // doivent être égaux EUX AUSSI. Les ajustements de DR (Taille en Parade, Défensive, Peur/Haine…)
   // entrent dans le verdict sans paraître sur les lignes : quand ils créent ou effacent l'égalité,

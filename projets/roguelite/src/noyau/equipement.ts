@@ -124,11 +124,11 @@ export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qu
     return { nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, texte: d?.desc ?? '', defaut: d?.polarite === 'defaut' };
   });
 
-/** L'arme `id` du catalogue entre les mains de `c` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
- *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
 /** `maitrise` : `complet`, la Spécialisation du Groupe de l'arme ; `degrade`, une autre Spécialisation de Tir qui garde
  *  son bonus mais fait perdre les Atouts de l'arme (Arbalète, Lancer : LDB 62 l.184) ; `aucun`, la Caractéristique seule. */
 export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: 'complet' | 'degrade' | 'aucun'; degats: number; rangDAllonge: number | null }
+/** L'arme `id` du catalogue entre les mains de `c` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
+ *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
 export function maniement(c: Combatant, id: string): Maniement {
   const arme = profilDArmeDuGabarit(gabaritDObjet(id)!);
   const genre = arme.type === 'distance' ? 'distance' : 'melee';

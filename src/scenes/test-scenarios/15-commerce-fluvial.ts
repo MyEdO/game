@@ -1,17 +1,3 @@
-import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
-import type { Combatant, ItemInstance } from '../../engine/types';
-import { buildScene } from '../../noyau/mapSpec';
-import type { Scene } from '../../noyau/monde/scene';
-import { carteEcrite, type CarteEcrite, type WorldMap } from '../../noyau/worldMap';
-import { renforcerCompetence, type TestScenario } from './_shared';
-import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
-import { especeDApparence } from '../../engine/authoringAppearance';
-import { adresseDeCreation } from '../../engine/adresseDeCreation';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
-
 /**
  * « Commerce fluvial sur le Reik » — le commerce de cargaison de Mort sur le Reik Compagnon (ch.11
  * « Règles du commerce ») rendu JOUABLE. Une portion du Reikland avec ses VRAIES localités marchandes
@@ -27,6 +13,19 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
  * aval), et les distances sont des valeurs d'auteur. Seuls les Hameaux (Taille 1) sont laissés hors carte
  * (l.139 : « les hameaux n'ont généralement aucune demande de biens ») — ils restent dans les données.
  */
+import type { FabriqueDId } from '../../engine/fabriqueDId';
+import { createHero } from '../../engine/character';
+import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
+import type { Combatant, ItemInstance } from '../../engine/types';
+import { buildScene } from '../../noyau/mapSpec';
+import type { Scene } from '../../noyau/monde/scene';
+import { carteEcrite, type CarteEcrite, type WorldMap } from '../../noyau/worldMap';
+import { renforcerCompetence, type TestScenario } from './_shared';
+import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
+import { especeDApparence } from '../../engine/authoringAppearance';
+import { adresseDeCreation } from '../../engine/adresseDeCreation';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 
 /** Quatre marchands ambulants. Berta tient le commerce : Marchandage (négocier l'achat/la vente),
  *  Ragot (dénicher une rumeur commerciale au marché, l.180) et Évaluation + Résistance à l'alcool

@@ -9,7 +9,7 @@
  *
  * `type` = la clé de CATÉGORIE Codex de l'entrée quand elle en a une (elle tranche les homonymes, cf.
  * `PRIORITY_CAT_ORDER`), sinon le `type` du dataset (`lieux-services`…). `id` = l'id STABLE de l'entrée.
- * `chemin` = chemin de clés jusqu'au champ, en notation `scripts/source/adresses.mjs:72-84` (clés par `.`,
+ * `chemin` = chemin de clés jusqu'au champ, en notation du `walk` d'`adressesDuDepot` (`scripts/source/adresses.mjs` : clés par `.`,
  * index accolés : `rows[3].text`, `details.texts.age.bySpecies.humain`).
  *
  * Un texte qui n'existe verbatim dans AUCUN champ (synthèse, gabarit substitué, chaîne d'UI) n'a pas

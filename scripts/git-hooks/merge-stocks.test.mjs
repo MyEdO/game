@@ -163,7 +163,7 @@ test('une collection vide des deux côtés → pas de plantage', () => {
 })
 
 test('un fichier SANS collection modifié des deux côtés → 3-voies, propre sur des lignes disjointes, marqueurs sur les mêmes', () => {
-  for (const chemin of ['scripts/guards/lib/plageStock.mjs', 'scripts/guards/lib/legacyVocabStock.mjs', 'scripts/guards/lib/structuresStock.mjs']) {
+  for (const chemin of ['scripts/guards/lib/plageStock.mjs', 'scripts/guards/lib/structuresStock.mjs']) {
     const O = lu(chemin)
     assert.equal(FORMAT_MJS.lire(O, chemin).collections.size, 0, chemin)
     const lignes = O.split('\n')

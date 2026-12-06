@@ -4,12 +4,9 @@ import { hasCondition } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
-/**
- * CHUTE MÉTRIQUE (LDB 15 l.78-84) — `applyFall(c, metres, d10Chute)` : dégâts = 3 × mètres + 1d10,
- * réduits par le Bonus d'Endurance mais PAS par les PA ; État À Terre si les Blessures subies
- * DÉPASSENT le BE. Modèle unifié : la chute se mesure en MÈTRES (Δhauteur du relief), plus en
- * « niveaux » forfaitaires. NE PAS changer la formule (RAW).
- */
+// CHUTE MÉTRIQUE (LDB 15 l.78-84) — `applyFall(c, metres, d10Chute)` : dégâts = 3 × mètres + 1d10,
+// réduits par le Bonus d'Endurance mais PAS par les PA ; État À Terre si les Blessures subies
+// DÉPASSENT le BE. La chute se mesure en MÈTRES (Δhauteur du relief). NE PAS changer la formule (RAW).
 
 /** Combattant minimal à Endurance `E` et `wounds` PB courants. */
 function mkC(E: number, wounds = 20): Combatant {

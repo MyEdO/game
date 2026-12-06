@@ -177,7 +177,7 @@ export function sellDemandTarget(place: LandMarketProfile, cat: Catalogue = cata
 
 /** Mise à prix d'un acheteur (l.148-156) : % du prix de base selon l'Indice de richesse du Lieu. PUR.
  *  Renvoie le POURCENTAGE (ex. 80, 100). Le tableau donne une ligne par indice de 1 à 5 et rien
- *  au-delà : un indice hors de ce domaine est NOMMÉ, jamais rabattu en silence sur une bande. */
+ *  au-delà : un indice hors de ce domaine est NOMMÉ, jamais rabattu en silence sur une bande. MSRC 13 l.150-156 */
 export function sellOfferPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
   const { offreParRichesse } = cat['land-cargo.json'].vente;
   const i = findTableEntryIndex(offreParRichesse, place.richesse);

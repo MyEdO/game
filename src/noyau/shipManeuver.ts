@@ -96,7 +96,7 @@ export function forceCrewRole(
   // PRÉSERVÉ, ajouté au DR (jamais double-compté).
   // La cible passe par le MONTEUR, donc par `clampTarget` — le MÊME écrêtage que `rollTest` applique
   // au jumeau qui roule (`rollCrewRole`, ci-dessus). Effet MESURÉ aux bornes seulement : une valeur
-  // de rôle à 110 forçait un DR 11 et rend désormais DR 9 (cible 99). Alignement VOULU : les deux
+  // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
   // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
   const target = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat).target;
   const die = bestForcedRoll(target);

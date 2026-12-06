@@ -30,9 +30,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
  * l'initiative, que je le subit, face a un adversaire ou face a ... une maladie ».
  *
  * Le Test que la rangée exige (LDB 18 l.72 « Réussissez un Test de Résistance Intermédiaire (+0), ou
- * gagnez l'État Sonné ») était joué DANS le moteur, avec le RNG du combat, à l'intérieur de la fenêtre
- * du d100 de sévérité — donc sans Chance, sans Pacte, sans Résilience, et sans les États du jeteur.
- * Il naît désormais comme une ÉTAPE, et c'est le socle (`resolveFlowTest`) qui décide de sa surface.
+ * gagnez l'État Sonné ») naît comme une ÉTAPE, hors de la fenêtre du d100 de sévérité : c'est le socle
+ * (`resolveFlowTest`) qui décide de sa surface, avec Chance, Pacte, Résilience et les États du jeteur.
  */
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };

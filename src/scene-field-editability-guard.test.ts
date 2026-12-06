@@ -110,7 +110,7 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     // Un littéral rendu par un callback de `map` perd sa freshness : `getContextualType` ne le
     // rattache à rien, et `tsc` lui-même ne signale pas la suppression du champ écrit. Un champ
     // vivant y était donc rapporté « écrivains : AUCUN » — un faux négatif qui invite à supprimer du
-    // code vivant. `src/noyau/mapSpec.ts:902` (`const namedZones: SceneEffectZone[] = […].map(…)`)
+    // code vivant. `buildScene` (`src/noyau/mapSpec.ts`, `const namedZones: SceneEffectZone[] = […].map(…)`)
     // est la sonde : l'annotation de la collection porte le type, la garde doit la lire.
     const rows = auditReel();
     const zone = (field: string) => rows.find((r) => r.id === `SceneEffectZone.${field}`);
@@ -491,7 +491,7 @@ export const tracerCalque = () => {
       // COMPOSE : elle n'entre que par l'inclusion par IDENTITÉ — une frontière posée sur le MODULE
       // perdait les 3 champs de coût d'un choix de dialogue (239 → 236, cf. le test d'identité).
       'MoneyPartial.gold',
-      // `Rect` est déclaré DANS le document (`defs-scenes/scene.ts:24`) : il ne doit rien à l'inclusion
+      // `Rect` est déclaré DANS le document (`rectSchema`, `defs-scenes/scene.ts`) : il ne doit rien à l'inclusion
       // par identité — `Trigger.rect.*` → `Rect.*` relève du NOMMAGE du porteur rendu par `z.infer`.
       'Rect.z',
       'EncounterDef.victoryCondition',

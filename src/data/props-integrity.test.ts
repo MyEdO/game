@@ -91,12 +91,6 @@ describe('props.json — formes strictes de la recette volumique et des places a
   });
 
   /**
-   * REPÈRE DÉCLARÉ (#1680 ligne 16) : `capIdentite` est le marqueur qui dit dans quel repère la
-   * géométrie est écrite. Il est REQUIS — une recette mutée sous l'ancien repère (`N`) ou sans repère
-   * du tout ne peut pas entrer, et c'est aussi ce qui rend la migration `2026-09-02-1680-cap-identite-
-   * sud.mjs` idempotente : une rotation de 180° est sa propre inverse, aucune FORME ne la distingue.
-   */
-  /**
    * ID DE PLACE SANS CÔTÉ (#1680 ligne 16) : la clé d'une place porte son RANG, jamais un point
    * cardinal ni une main — un id cardinal ment dès que le repère de la recette bouge, et le côté est
    * déjà porté par `anchor`/`facing`/`approach`, qui tournent avec le cap de l'instance.

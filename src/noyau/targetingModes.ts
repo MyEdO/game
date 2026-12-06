@@ -178,7 +178,7 @@ export interface TargetingMode {
    *  et de quelle TEINTE ? `'ami'` = la cible élue est un allié (anneau vert : Soin) ; `'hostile'` =
    *  un adversaire. Absent = ce mode ne peint aucun anneau de candidat (l'attaque en mode neutre a les
    *  siens, `validTargets` ; Dissiper n'en peint pas). SÉMANTIQUE D'AFFICHAGE déclarée au
-   *  mode — le peintre (`gameIso/stage/highlightLayer` → `builders/highlights`) ne connaît aucun id. */
+   *  mode : le peintre ne connaît aucun id. */
   anneauCandidats?: 'ami' | 'hostile';
   commitCombatant?(get: Get, set: Set, active: Combatant, id: string, opts?: BattleClickOpts): void;
   /** Ce clic-token, sur CETTE cible, n'ouvre-t-il qu'un CHOIX D'ÉCRAN — le paramètre borné qui reste
@@ -293,8 +293,8 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const spell = entreeDe('spells', sid, cat);
   if (!spell) return { kind: 'none' };
   const missile = isMagicMissile(spell);
-  // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), plus du seul flag Projectile : un sort
-  // offensif non-Projectile (Choc, Sommeil…) se cible désormais sur l'ennemi, comme le tir.
+  // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
+  // offensif non-Projectile (Choc, Sommeil…) se cible sur l'ennemi, comme le tir.
   const aff = spellAffinity(spell);
   const enemyOk = target.kind !== active.kind && !isOutOfAction(target, cat);
   const allyOk = target.kind === active.kind && !target.dead && !target.outOfRencontre;

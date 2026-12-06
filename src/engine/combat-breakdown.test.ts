@@ -161,7 +161,7 @@ describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118
   });
   it('Peur : −1 DR au jet (PAS un −10 sur la cible) quand l’attaquant vise sa source (LDB 21 l.27)', () => {
     const a = mk({ psychState: [{ type: 'peur', sourceId: 'B', calmeDR: 0 }] });
-    // Le modificateur n'est PLUS une ligne de mods sur la cible : c'est un ajustement de DR (psychDRAdjust).
+    // Le modificateur n'est PAS une ligne de mods sur la cible : c'est un ajustement de DR (psychDRAdjust).
     const mods = attackModifiers(a, mk({ id: 'B' }), sword, { kind: 'melee', env: [] }, cat);
     expect(ligneDe(mods, { category: 'psychologies', id: 'peur' })).toBeUndefined();
     // …ni une ligne SANS renvoi : les lignes et leurs valeurs sont celles d'un attaquant sans Peur.
@@ -299,7 +299,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
 
 /**
  * Z5c (`docs/ajouter-un-flux-de-jet.md`) — le RÉSOLVEUR du Test opposé dit POURQUOI il a tranché, sur la LIGNE
- * du camp concerné : le départage à la valeur nue (LDB 12 l.160) n'est plus une déduction de l'UI.
+ * du camp concerné : le départage à la valeur nue (LDB 12 l.160) n'est jamais une déduction de l'UI.
  * L'annotation est CONDITIONNÉE aux DR que les lignes AFFICHENT (les DR naturels) : un verdict rendu
  * sur des DR AJUSTÉS (Taille en Parade, Défensive…) reste MUET — sa phrase citerait une égalité de DR
  * introuvable à l'écran.
@@ -468,20 +468,18 @@ describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14
   });
 });
 
-/**
- * TRANSPORT DE LA DIFFICULTÉ sur les chemins de RE-DÉRIVATION (#1153 L4) — promotion des sondes du
- * juge adversarial.
- *
- * CONTRAT : pour tout `AttackResult` produit par un chemin de re-dérivation (Chance « +1 DR », dé
- * choisi, Résilience, touche déviée), `attackerDetail` s'explique intégralement (`inexplique === 0`)
- * ET annonce la MÊME `difficulty`/`difficultyParts` que la résolution d'ORIGINE de la même attaque.
- *
- * Le défaut mesuré : le détail recomposait la Difficulté depuis des modificateurs RECONSTRUITS, alors
- * que la cible venait d'un jet fait ailleurs. Un re-jet ne connaît ni la distance, ni l'`env` de
- * scène, ni le flanc/dos — la ligne annonçait « Intermédiaire (+0) » sur une attaque à −30 et l'écart
- * partait en chip « autres ». La Difficulté est désormais COMPOSÉE une fois par qui roule le jet, puis
- * TRANSPORTÉE (`frozenDifficulty`) : dépenser un point de Chance ne rejoue pas les circonstances.
- */
+// TRANSPORT DE LA DIFFICULTÉ sur les chemins de RE-DÉRIVATION (#1153 L4) — promotion des sondes du
+// juge adversarial.
+//
+// CONTRAT : pour tout `AttackResult` produit par un chemin de re-dérivation (Chance « +1 DR », dé
+// choisi, Résilience, touche déviée), `attackerDetail` s'explique intégralement (`inexplique === 0`)
+// ET annonce la MÊME `difficulty`/`difficultyParts` que la résolution d'ORIGINE de la même attaque.
+//
+// Le défaut mesuré : le détail recomposait la Difficulté depuis des modificateurs RECONSTRUITS, alors
+// que la cible venait d'un jet fait ailleurs. Un re-jet ne connaît ni la distance, ni l'`env` de
+// scène, ni le flanc/dos — la ligne annonçait « Intermédiaire (+0) » sur une attaque à −30 et l'écart
+// partait en chip « autres ». La Difficulté est COMPOSÉE une fois par qui roule le jet, puis
+// TRANSPORTÉE (`frozenDifficulty`) : dépenser un point de Chance ne rejoue pas les circonstances.
 /** L'arithmétique EXACTE de l'écran (`reconciled`) — reste ≠ 0 ⇒ chip « autres ». */
 const inexplique = (d: RollBreakdown): number =>
   d.target - d.base

@@ -3,12 +3,10 @@ import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
 
-/**
- * GARDE-FOU « TOUR GÂCHÉ » (spec HUD combat §1c-bis, COIN) — module FEUILLE : finir son tour avec
- * l'Action INTACTE demande DEUX gestes. La POLITIQUE est celle de l'entrée de registre `fin-de-tour`
- * (`actionRegistry`), franchie par la plaque de sortie de la console COMME par la touche ; l'armement
- * vit dans le combat (`battle.endTurnArmed`), donc il est répliqué et il se LIT à l'écran.
- */
+// GARDE-FOU « TOUR GÂCHÉ » (spec HUD combat §1c-bis, COIN) — module FEUILLE : finir son tour avec
+// l'Action INTACTE demande DEUX gestes. La POLITIQUE est celle de l'entrée de registre `fin-de-tour`
+// (`actionRegistry`), franchie par la plaque de sortie de la console COMME par la touche ; l'armement
+// vit dans le combat (`battle.endTurnArmed`), donc il est répliqué et il se LIT à l'écran.
 /**
  * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, Mouvement dépensé, Action prise.
  * Support de l'armement du garde-fou de fin de tour (ci-dessous) : tout geste qui touche à l'économie

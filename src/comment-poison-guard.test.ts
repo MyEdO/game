@@ -13,7 +13,8 @@ import {
   scanExcuses,
   legacyVocabIn,
   scanLegacyVocab,
-  scanLegacyVocabHorsStock,
+  scanJsdocOrphelines,
+  scanRenvoisDeLigne,
   scanRawClaims,
   scanDecisionClaims,
   extractComments,
@@ -22,12 +23,10 @@ import {
   excerptAt,
   loadDecisionsBaseline,
   partitionBaseline,
-  partitionVocabulaire,
   formatBaselineReport,
   DECISIONS_BASELINE_PATH,
   type BaselineEntry,
 } from '../scripts/guards/lib/commentPoison.mjs';
-import { LEGACY_VOCAB_SITES } from '../scripts/guards/lib/legacyVocabStock.mjs';
 import { EXTENSIONS_DE_SCRIPT } from '../scripts/guards/lib/dialecte.mjs';
 import { estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
 import { detenteur } from './lib/detenteur.testkit';
@@ -38,25 +37,45 @@ import { detenteur } from './lib/detenteur.testkit';
 const GARDE = {
   question:
     'A — quel COMMENTAIRE du dépôt porte du poison (AGENTS.md règle 6, credo règle 1) : excuse sans tag, ' +
-    'pierre tombale, revendication d’autorité, vocabulaire de l’ANCIEN ÉTAT ? ' +
-    'B — pour la seule famille (e), le stock NOMINATIF DATÉ des sites restants, nommés par fichier + ancre. ' +
-    'C — chaque ligne du stock porte le LOT qui l’éteint (#1486) et part avec lui ; les familles excuse et ' +
-    'tombale n’ont AUCUN stock (tolérance zéro : le site se reformule dans le geste).',
+    'pierre tombale, revendication d’autorité, affirmation RAW non ancrée, vocabulaire de l’ANCIEN ÉTAT, JSDoc orpheline, ' +
+    'renvoi de ligne vers du code ? ' +
+    'B — excuse, tombale, ancien état, JSDoc orpheline et renvoi de ligne se jugent sur le corpus ENTIER, sans stock, à ' +
+    'tolérance ZÉRO. La revendication d’autorité n’est REFUSÉE que dans les tests de `src/**`, hors de la liste nominative ' +
+    '`TEST_DECISION_SITES` ; l’affirmation RAW non ancrée n’est refusée NULLE PART. Ces deux familles sont un canal ALERTE : ' +
+    'le pre-commit et le hook au stylo les impriment, rangées en NOUVEAU / BASELINE par la baseline nominative ' +
+    '`scripts/guards/lib/decisions-baseline.json` (fichier + ancre), dont la suite refuse les seules entrées périmées. ' +
+    'C — un site trouvé se corrige dans le geste qui le porte (le renvoi de ligne passe au SYMBOLE, la JSDoc ' +
+    'orpheline rejoint son symbole ou meurt) ; seul le tag `[entériné AAAA-MM-JJ]` de l’utilisateur soustrait un commentaire.',
   primitive:
-    '`extractComments` + `scanTombstones`/`scanExcuses`/`scanLegacyVocab`/`scanDecisionClaims` ' +
+    '`extractComments` + `scanTombstones`/`scanExcuses`/`scanLegacyVocab`/`scanJsdocOrphelines`/`scanRenvoisDeLigne`/' +
+    '`scanDecisionClaims`/`scanRawClaims` + `partitionBaseline` ' +
     '(`scripts/guards/lib/commentPoison.mjs`), sur `corpusDesGardes()`, le corpus de `readCorpus` ' +
     '(`scripts/guards/lib/sourceCorpus.mjs`, #1462) sur `PERIMETRE_DES_GARDES`.',
   perimetre:
-    '`PERIMETRE_DES_GARDES` (`scripts/guards/lib/commentPoison.mjs`). Familles excuse, tombale et (e) : TESTS ' +
+    '`PERIMETRE_DES_GARDES` (`scripts/guards/lib/commentPoison.mjs`). Familles excuse, tombale, (e), JSDoc orpheline ' +
+    'et renvoi de ligne : TESTS ' +
     'INCLUS (le poison écrit dans un test est du poison). ' +
-    'Cliquet des revendications d’autorité : les tests de `src/**`.',
+    'Cliquet des revendications d’autorité : les tests de `src/**`. Baseline du canal ALERTE : les fichiers qu’elle nomme.',
   angleMort: [
     'Les commentaires HTML (`<!-- … -->`), les `.css` et les `.md` ne sont pas scannés (#593).',
+    'Un renvoi au SYMBOLE dont le symbole est renommé n’est vu par rien : ni le typecheck ni `docs:check` ne lisent ' +
+      'les commentaires (#2962).',
+    'La JSDoc orpheline ne se juge qu’entre deux blocs de documentation : un bloc suivi d’un commentaire de ligne, ' +
+      'puis du code, reste rattaché au code (#5177). Deux blocs en sont écartés par leur FORME : le bloc de DÉCLARATION ' +
+      '(premier tag `@typedef`, `@callback` ou `@import`, et aucun tag hors de ce qu’il déclare), qui déclare son ' +
+      'symbole ; le bloc du contrat du pont, dont une ligne porte `@contrat <Titre>` (`titreDuContrat`, la lecture même de ' +
+      '`scripts/docs/build-contrat-du-pont.mjs`). Un bloc ordinaire déguisé par l’une de ces formes passerait la garde.',
+    'La pierre tombale qui raconte l’origine du corps n’est lue qu’avec un adverbe de fidélité, le corps de code pour ' +
+      'sujet ou un FICHIER de script pour origine : le participe de reprise nu devant un artefact (« recopié de », ' +
+      '« déplacés de ») reste HORS famille — mesuré le 2026-12-06 sur `src/**`+`scripts/**`+`projets/**`, ses sites ' +
+      'nomment une copie de DONNÉE à l’exécution ou un déplacement de géométrie ; « copié tel quel » sans origine ni corps ' +
+      'pour sujet, idem (5 sites, tous une copie à l’exécution ou de fixture).',
     'Un énoncé de règle qui n’emploie AUCUN mot des familles passe : la garde mesure un vocabulaire, pas une intention.',
     'Une occurrence en CHAÎNE est invisible par construction (`extractComments` ne lit que les commentaires) — dont les DONNÉES d’une garde.',
+    'Le lexeur d’`extractComments` perd les commentaires qui suivent un gabarit IMBRIQUÉ (`` `…${`…`}…` ``) : mesuré le ' +
+      '2026-12-06 contre oxc-parser, 538 commentaires perdus dans 81 fichiers, qu’aucune famille ne lit (#6274).',
     'Le cliquet des revendications d’autorité ne couvre que les tests de `src/**` : un test de `scripts/**` y échappe — ' +
       '12 sites mesurés le 2026-08-23 dans `scripts/**` (dont `structures-lexique.mts`, `registryIdBranch.mjs`, les ateliers `*.dessin.mts`) ne sont vus par AUCUN canal.',
-    'La famille (e) ne mesure QUE le code de production : 17 sites vivent dans des tests le 2026-08-23.',
     'Motifs NON couverts par la famille (e), mesurés le 2026-08-23 : « obsolescence », « hérité », « transitoire », ' +
       '« provisoire », « compatibilité ascendante » — aucun n’est détecté.',
     'Les motifs « fin du/de la <nom> » et « était <participe> » restent HORS des familles : mesurés le 2026-08-23 à ' +
@@ -66,8 +85,9 @@ const GARDE = {
       '(« une entrée portant déjà `id` et plus de `key` », « le nœud scellé n’expose plus de `.shape` ») — seule la ' +
       'NATURE révolue (« n’est plus du code ») y entre, à 1 site mesuré.',
     'Le SITE quitté n’est mesuré que devant l’adverbe de PROXIMITÉ : l’adverbe de DISTANCE reste HORS de la ' +
-      'famille tombale — 5 sites mesurés le 2026-09-05 (`src/noyau/partyFlow.ts:767`, `src/noyau/combat/triggeredTest.ts:375`, ' +
-      '`src/noyau/poste-ammo.hors-store.test.ts:162` et deux sites du rendu), ' +
+      'famille tombale — 5 sites mesurés le 2026-09-05 (`remplacerLeHeros` de `src/noyau/partyFlow.ts`, l’applier ' +
+      '`triggeredBatchTest` de `src/noyau/combat/triggeredTest.ts`, le test d’`approvisionnerLaPiece` sur une pièce ' +
+      'CHARGÉE de `src/noyau/poste-ammo.hors-store.test.ts` et deux sites du rendu), ' +
       'tous une absence À L’EXÉCUTION, aucun une tombale.',
     'Le DÉPART au passé composé n’est mesuré que collé à un artefact BACK-TICKÉ : sans lui, la forme reste HORS de la ' +
       'famille tombale — 13 commentaires mesurés le 2026-09-22 dans `src/**`+`scripts/**` après purge, dont aucun ne ' +
@@ -82,34 +102,19 @@ const GARDE = {
       'emporté ») : 4 sites, tous du vocabulaire de JEU.',
   ],
   baseline: {
-    fichier: 'scripts/guards/lib/legacyVocabStock.mjs',
-    decroissant: true,
+    fichier: 'scripts/guards/lib/decisions-baseline.json',
+    decroissant: false,
     raison:
-      'Le stock est le dénominateur des COMMENTAIRES de #1486 (credo règle 1) : chaque ligne se solde par la mort du site ' +
-      'dans le commit de son lot. Il ne couvre PAS les sites de #1486 portés par du CODE — identifiants et chaînes : ' +
-      '`scripts/agents/compat-core.mjs` — invisibles à `extractComments` par construction : ceux-là meurent avec leurs lots, ' +
-      'listés au ticket, jamais par cette garde. Une ligne neuve est une dérive, jamais une exception à inscrire — seul le ' +
-      'tag `[entériné AAAA-MM-JJ]` de l’utilisateur soustrait un commentaire à la famille.',
+      'Excuse, tombale, ancien état, JSDoc orpheline et renvoi de ligne n’ont AUCUN stock : tolérance ZÉRO sur le corpus ' +
+      'entier. Les deux listes nominatives du dépôt servent le canal ALERTE et le cliquet des tests : ' +
+      '`decisions-baseline.json` (familles affirmation RAW et revendication d’autorité) range les signaux déjà tranchés ' +
+      'pour que le NOUVEAU saute aux yeux, et `TEST_DECISION_SITES` admet les revendications d’autorité validées dans les ' +
+      'tests. Aucune n’est DÉCROISSANTE : rien ne refuse une entrée neuve, la suite ne refuse qu’une entrée PÉRIMÉE ' +
+      '(sans site propre). Les sites de #1486 portés par du CODE (identifiants, chaînes) sont invisibles à ' +
+      '`extractComments` par construction : ils meurent avec leurs lots, au ticket, jamais par cette garde.',
   },
-  ticket: '#1486',
+  ticket: '#2962 #5177 #2874 #1486',
 } as const;
-
-/** Ensemble FERMÉ des lots de #1486 (relevé au ticket le 2026-08-23, étendu le 2026-09-26 par le lot
- *  `L7` : #1486 #1509) : le `lot` d’une ligne de stock
- *  est un ou plusieurs de ces jetons séparés par ` / `. Aucun placeholder n’est admis. */
-const LOTS_1486 = [
-  'L1b #1467',
-  'L1c #1468',
-  'L2',
-  'L3',
-  'L4',
-  'L5',
-  'L6',
-  '#1473',
-  '#1474',
-  'lot rendu',
-  'L7 désormais',
-] as const;
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)); // racine du projet (src/ → ..)
 // #828 : les gardes sont soumises à la règle qu'elles font respecter — la mécanique de détection est
@@ -120,13 +125,14 @@ const CORPUS = corpusDesGardes();
 const TESTS_SRC = detenteur(() => CORPUS.filter((f) => estSuiteVitest(f.rel) && f.rel.startsWith('src/')));
 
 describe('garde-fou commentaires — en-tête structuré (#1475)', () => {
-  it('la garde se déclare : question A→B→C, primitive, périmètre, angles morts, baseline décroissante, ticket', () => {
+  it('la garde se déclare : question A→B→C, primitive, périmètre, angles morts, baseline nominative, ticket', () => {
     expect(GARDE.question).toMatch(/A —.*B —.*C —/s);
     expect(GARDE.primitive).toContain('sourceCorpus.mjs');
     expect(GARDE.perimetre, 'le périmètre doit NOMMER sa déclaration.').toContain('PERIMETRE_DES_GARDES');
     expect(GARDE.angleMort.length).toBeGreaterThanOrEqual(4);
-    expect(GARDE.baseline).toMatchObject({ fichier: 'scripts/guards/lib/legacyVocabStock.mjs', decroissant: true });
-    expect(GARDE.ticket).toBe('#1486');
+    expect(GARDE.baseline).toMatchObject({ fichier: 'scripts/guards/lib/decisions-baseline.json', decroissant: false });
+    expect(DECISIONS_BASELINE_PATH.replace(/\\/g, '/')).toContain(GARDE.baseline.fichier);
+    expect(GARDE.ticket).toContain('#2962');
   });
 
   it('le corpus couvre chaque racine et accepte les dialectes du périmètre', () => {
@@ -437,6 +443,61 @@ describe('garde-fou commentaires — pierres tombales (#136, AGENTS.md règle 6)
     expect(tombstonesIn('// d’autant plus de mode que la scène en déclare')).toEqual([]);
     expect(tombstonesIn('// la cible ne peut plus se déplacer ce Round : vocabulaire de JEU')).toEqual([]);
     expect(tombstonesIn('// si le héros n’a plus de créneau, la journée se clôt.')).toEqual([]);
+    // Le QUANTIFIEUR de vacuité dit un contrat au présent (#1728).
+    expect(tombstonesIn('// plus AUCUN match par libellé : le registre porte l’id')).toEqual([]);
+    expect(tombstonesIn('// plus aucune liste `specs[]` maintenue à la main')).toEqual([]);
+  });
+
+  it('cas plantés : le corps DÉPLACÉ verbatim raconte son origine, coupure de ligne comprise (#2874)', () => {
+    const L = 'déplacé(e)(s) verbatim (origine révolue du corps)';
+    expect(tombstonesIn('// Corps DÉPLACÉ verbatim de `battleClickEntity`.')).toContain(L);
+    expect(tombstonesIn('/** Actions de combat inline du store — déplacées VERBATIM. */')).toContain(L);
+    expect(tombstonesIn(' * `costNote` EST la raison ; il est déplacé VERBATIM dans `maison`')).toContain(L);
+    expect(tombstonesIn('// les champs sont déplacés\n// verbatim dans la fiche')).toContain(L);
+  });
+
+  it('faux positifs écartés : la citation verbatim sans déplacement, le déplacement sans verbatim, le mot plus long (#2874)', () => {
+    const L = 'déplacé(e)(s) verbatim (origine révolue du corps)';
+    expect(tombstonesIn('// Verbatim utilisateur : « nos fichiers peuvent être déplacé, par exemple »')).not.toContain(L);
+    expect(tombstonesIn('// le pion déplacé garde son texte verbatim (LDB 13 l.106)')).not.toContain(L);
+    expect(tombstonesIn('// texte verbatim de la case déplacée')).not.toContain(L);
+    expect(tombstonesIn('// un pion redéplacé verbatimement')).not.toContain(L);
+  });
+
+  it('cas plantés : le corps REPRIS de son origine, sous tous ses tours (#2962)', () => {
+    const L = 'corps repris de son origine (origine révolue du corps)';
+    for (const site of [
+      '// Corps DÉPLACÉ tel quel de `battleClickEntity`.',
+      "// Corps déplacé à l'identique depuis `battleClickEntity`.",
+      '// le geste, copié mot pour mot de `battleClickEntity`.',
+      '// le geste, déplacé (verbatim) de `battleClickEntity`.',
+      '// le geste, déplacé, verbatim, de `battleClickEntity`.',
+      '// le geste, déplacé intégralement de `battleClickEntity`.',
+      '// le geste, repris verbatim de `battleClickEntity`.',
+      '// le geste, copié VERBATIM de combatFlow.ts.',
+      '// la boucle, extraite telle quelle du `src/noyau/combatFlow.ts`.',
+      '// Corps DÉPLACÉ ici de `battleClickEntity`.',
+      '// le geste, déplacé de `src/noyau/combatFlow.ts`.',
+      // Le site réel de `src/noyau/combat/roundHooks.ts` (reformulé dans le même geste), coupure de ligne comprise.
+      '// --- derniers blocs du franchissement de Round (corps copiés tel quel,\n//     `ctx.sink` remplace `tickLine`).',
+      // Le site réel de `projets/jeu-de-role/campagnes/barge-du-sel/generate.mjs` (reformulé dans le même geste).
+      " * ASCII de mer (`seaRows()`) repris À L'IDENTIQUE de `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` :",
+    ]) expect(tombstonesIn(site), site).toContain(L);
+  });
+
+  it('faux positifs écartés : la copie de DONNÉE à l’exécution, le déplacement de géométrie, la copie de test nommée (#2962)', () => {
+    const L = 'corps repris de son origine (origine révolue du corps)';
+    for (const site of [
+      '// copiée telle quelle ; effectiveRange la résout au tir',
+      "// Copié TEL QUEL sur l'état de bataille au démarrage",
+      '// `spec.architecture` copié tel quel (masses/façades)',
+      '/** Polygone DÉPLACÉ de `d` le long de `n`. */',
+      '/** ses os déplacés de `osDesSilhouettes`. */',
+      '// `ship.cargoEnc` recopié de `CampaignVessel.cargo`',
+      '/** Libellé de chaque document — repris TEL QUEL des catégories Codex existantes (`registry.ts`). */',
+      '/** Copie VERBATIM de `groupsFor` d’AVANT #1357 (tables vivantes). */',
+      '// le corps à corps reprend au Round suivant',
+    ]) expect(tombstonesIn(site), site).not.toContain(L);
   });
 
   it('aucun commentaire de src/** ni de scripts/** ne porte une pierre tombale (tolérance ZÉRO)', () => {
@@ -720,7 +781,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
 // ---------------------------------------------------------------------------------------------
 // Famille (e) — VOCABULAIRE DE L'ANCIEN ÉTAT (#1486, credo règle 1). Les mots couverts sont plantés
 // ici en LITTÉRAUX DE CHAÎNE (jamais lus par `extractComments`) : c'est la spécification exécutable
-// du détecteur. Stock nominatif daté : `scripts/guards/lib/legacyVocabStock.mjs`.
+// du détecteur. Tolérance ZÉRO, sans stock.
 // ---------------------------------------------------------------------------------------------
 
 /** Un chemin hors de l'outillage de QC (`estOutillageDeQc`) : les familles à `domaine` s'y jouent selon lui. */
@@ -882,7 +943,7 @@ describe('garde-fou commentaires — vocabulaire de l’ancien état (#1486, cre
   it('faux positifs écartés : l’IDENTIFIANT et le NOM DE FICHIER cités en commentaire ne sont pas des sites', () => {
     expect(legacyVocabIn('// `legacyVocabIn` rend les motifs portés par un commentaire', HORS_ART)).toEqual([]);
     expect(legacyVocabIn('// scanner `scanLegacyVocab` (motifs des commentaires)', HORS_ART)).toEqual([]);
-    expect(legacyVocabIn('// stock nominatif : `legacyVocabStock.mjs`', HORS_ART)).toEqual([]);
+    expect(legacyVocabIn('// stock nominatif : `legacyCodes.mjs`', HORS_ART)).toEqual([]);
     expect(legacyVocabIn('// Message du joueur par CAUSE de rejet (`ObsoleteCause`)', HORS_ART)).toEqual([]);
   });
 
@@ -916,56 +977,105 @@ describe('garde-fou commentaires — vocabulaire de l’ancien état (#1486, cre
     expect(legacyVocabIn('// une entrée obsolète est refusée à la lecture', HORS_ART)).toContain('obsolète');
   });
 
-  it('tout site de src/** et scripts/** (tests compris) est au stock nominatif daté, et aucune ligne du stock n’est périmée', () => {
-    const findings: { file: string; line: number; detail: string }[] = [];
-    const textesScannes = new Map<string, string>();
-    for (const { rel, text } of CORPUS) {
-      textesScannes.set(rel, text);
-      for (const x of scanLegacyVocab(rel, text)) findings.push({ file: rel, line: x.line, detail: x.detail });
-    }
-    const { nouveaux, perimees } = partitionVocabulaire(findings, textesScannes);
+  it('aucun commentaire de src/** ni de scripts/** (tests compris) ne nomme l’ancien état (tolérance ZÉRO)', () => {
+    const offenders: string[] = [];
+    for (const { rel, text } of CORPUS) for (const x of scanLegacyVocab(rel, text)) offenders.push(`${rel}:${x.line} ${x.detail}`);
     expect(
-      nouveaux.map((f) => `${f.file}:${f.line} ${f.detail}`),
-      'Vocabulaire de l’ancien état hors stock : tuer le site (credo règle 1), ou le faire couvrir par un tag `[entériné AAAA-MM-JJ]` de l’utilisateur. Le stock ne s’allonge JAMAIS (#1486).',
+      offenders,
+      `Vocabulaire de l’ancien état — tuer le site (credo règle 1), ou le faire couvrir par un tag \`[entériné AAAA-MM-JJ]\` de l’utilisateur :\n${offenders.join('\n')}`,
     ).toEqual([]);
-    expect(
-      perimees.map((e) => `${e.fichier} — ${e.motif} : ${e.ancre}`),
-      'Ligne(s) du stock sans site correspondant : purger `scripts/guards/lib/legacyVocabStock.mjs` dans le MÊME commit.',
-    ).toEqual([]);
-    expect(LEGACY_VOCAB_SITES.length, 'une ligne de stock par finding : un commentaire à 2 motifs = 2 lignes.').toBe(
-      findings.length,
-    );
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// JSDOC ORPHELINE (#5177, #2955) et RENVOI DE LIGNE vers du code (#2962). Tolérance ZÉRO, sans stock.
+// Formes couvertes et faux positifs : LITTÉRAUX ci-dessous (#828).
+// ---------------------------------------------------------------------------------------------
+
+describe('garde-fou commentaires — JSDoc orpheline (#5177, #2955)', () => {
+  const lignes = (rel: string, src: string) => scanJsdocOrphelines(rel, src).map((x) => x.line);
+
+  it('cas plantés : une JSDoc suivie, après des blancs seulement, d’une autre JSDoc ne documente rien', () => {
+    expect(lignes('src/x.ts', 'const a = 1;\n/** Doc perdue. */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
+    // Un tag qui documente le symbole SUIVANT fait d'un bloc à `@typedef` une JSDoc ordinaire.
+    expect(lignes('src/x.ts', 'const a = 1;\n/** @typedef {number} T @type {T} */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
+    expect(lignes('src/x.ts', 'const a = 1;\n/** Doc. @param {number} x @typedef {number} T */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
+    expect(lignes('src/x.ts', 'const a = 1;\n/** @property {number} x */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
+    // Un tag `@contrat` sans titre ne fait pas un bloc du contrat (`titreDuContrat`).
+    expect(lignes('hotes/godot/pont/x.ts', 'const a = 1;\n/** @contrat */\n/** Doc de f. */\nfunction f() {}')).toEqual([2]);
+    expect(lignes('scripts/x.mjs', 'import a from "a";\n/** Un. */\n/** Deux. */\n/** Trois. */\nexport const t = 1;')).toEqual([2, 3]);
+    expect(lignes('src/x.ts', '// tête de ligne\n/** Perdue. */\n/** Doc. */\nexport const t = 1;')).toEqual([2]);
   });
 
-  it('refuse le doublon d’un fragment lexical dans le même bloc de commentaire', () => {
-    const fichier = 'src/noyau/combatEndBands.ts';
-    const texte = readFileSync(join(ROOT, fichier), 'utf8');
-    const entree = LEGACY_VOCAB_SITES.find((e) => e.fichier === fichier)!;
-    const lignes = texte.split('\n');
-    const index = lignes.findIndex((ligne) => ligne.includes(entree.ancre));
-    const signal = scanLegacyVocab(fichier, texte).find((f) => f.line === index + 1);
-    expect(signal).toBeDefined();
-    expect(scanLegacyVocabHorsStock(fichier, texte)).toEqual([]);
-    expect(scanLegacyVocabHorsStock(fichier, `\n${texte}`)).toEqual([]);
-
-    const double = [...lignes.slice(0, index + 1), lignes[index], ...lignes.slice(index + 1)].join('\n');
-    expect(scanLegacyVocab(fichier, double).filter((f) => f.detail === signal?.detail)).toEqual([signal]);
-    expect(scanLegacyVocabHorsStock(fichier, double)).toEqual([signal]);
+  it('faux positifs écartés : le bloc d’EN-TÊTE du fichier, le code ou le commentaire de ligne entre deux, le bloc simple, le GDScript', () => {
+    // Le bloc de DÉCLARATION déclare lui-même son symbole : `@typedef` (et ses `@property`), `@callback` (et sa signature), `@import`.
+    expect(lignes('src/x.ts', 'const a = 1;\n/**\n * @typedef {{ x: number }} T\n */\n\n\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('scripts/x.mjs', 'const a = 1;\n/**\n * Résultat d’une mesure.\n * @typedef {object} T\n * @property {number} x\n */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('scripts/x.mjs', 'const a = 1;\n/** @callback C @param {string} x @returns {void} */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('scripts/x.mjs', "const a = 1;\n/** @import { X } from './x.mjs' */\n/** @typedef {X} Y */\n/** Doc de f. */\nfunction f() {}")).toEqual([]);
+    // Le bloc du contrat se lit comme le lit `build-contrat-du-pont.mjs` : une ligne `@contrat <Titre>`, où qu’elle soit.
+    expect(lignes('hotes/godot/pont/x.ts', 'const a = 1;\n/**\n * Texte libre.\n * @contrat Corps\n */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('src/x.ts', '/** En-tête du module. */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('scripts/x.mjs', '#!/usr/bin/env node\n\n/** En-tête. */\n/** Doc. */\nexport const t = 1;')).toEqual([]);
+    expect(lignes('src/x.ts', 'const a = 1;\n/** Doc de b. */\nconst b = 2;\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('src/x.ts', 'const a = 1;\n/** Doc. */\n// note de ligne\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('src/x.ts', 'const a = 1;\n/* bloc simple */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('hotes/godot/pont/x.ts', 'const a = 1;\n/**\n * @contrat Corps d’un combattant\n * Bloc libre.\n */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('src/hote/x.ts', 'const a = 1;\n/** @contrat En-tête */\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('src/x.ts', 'const a = 1;\nconst s = "/** pas un commentaire */";\n/** Doc de f. */\nfunction f() {}')).toEqual([]);
+    expect(lignes('hotes/godot/projet/scripts/x.gd', '## En-tête.\nvar a := 1\n## Doc.\n## Doc de f.\nfunc f():\n\tpass')).toEqual([]);
   });
 
-  it('chaque ligne du stock est bien formée : fichier existant, ancre, LOT de l’ensemble fermé de #1486, date ISO', () => {
-    for (const s of LEGACY_VOCAB_SITES) {
-      expect(statSync(join(ROOT, s.fichier)).isFile(), `${s.fichier} introuvable`).toBe(true);
-      expect(s.motif, JSON.stringify(s)).toBeTruthy();
-      expect(s.ancre, JSON.stringify(s)).toBeTruthy();
-      expect(s.date, JSON.stringify(s)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      for (const jeton of s.lot.split(' / ')) {
-        expect(
-          LOTS_1486 as readonly string[],
-          `lot inconnu « ${jeton} » sur ${s.fichier} — un site se rattache à un lot RÉEL de #1486, jamais à un placeholder.`,
-        ).toContain(jeton);
-      }
-    }
+  it('aucune JSDoc orpheline dans src/** ni scripts/** (tolérance ZÉRO)', () => {
+    const offenders: string[] = [];
+    for (const { rel, text } of CORPUS) for (const x of scanJsdocOrphelines(rel, text)) offenders.push(`${rel}:${x.line} ${x.detail}`);
+    expect(offenders, `JSDoc orpheline(s) — la rattacher à son symbole ou la supprimer :\n${offenders.join('\n')}`).toEqual([]);
+  });
+});
+
+describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () => {
+  const nb = (rel: string, src: string) => scanRenvoisDeLigne(rel, src).length;
+
+  it('cas plantés : fichier de code + numéro de ligne, plage comprise, quel que soit le fichier visé', () => {
+    expect(nb('src/x.ts', '// voir src/noyau/partyFlow.ts:767')).toBe(1);
+    expect(nb('src/x.ts', '// voir `combatFlow.ts:521-540` puis store.ts:12')).toBe(2);
+    expect(nb('src/x.ts', '/** cf. scripts/guards/lib/stock.mjs:40,\n *  et vendor/three/OrbitControls.js:9 */')).toBe(2);
+    expect(nb('src/x.ts', '// fichier disparu : src/gameIso/IsoStage.tsx:257')).toBe(1);
+    expect(nb('src/x.mts', '// a.mts:1 b.cts:2 c.mjs:3 d.cjs:4 e.jsx:5 f.js:6 g.gd:7')).toBe(7);
+    // Toute notation du numéro après un fichier de code : back-tick, espace, ancre d'URL, abréviation ou mot de ligne.
+    for (const site of [
+      '// voir `src/noyau/combatFlow.ts`:3870',
+      '// voir combatFlow.ts :3870',
+      '// voir src/noyau/combatFlow.ts l.3870',
+      '// voir `src/noyau/creation/brouillon.ts` l.284-308',
+      '// voir combatFlow.ts, l. 3870',
+      '// voir combatFlow.ts (l.3870)',
+      '// voir ~combatFlow.ts l.4048',
+      '// voir combatFlow.ts ligne 3870',
+      '// voir combatFlow.ts lignes 3870-3875',
+      '// https://github.com/o/r/blob/main/src/noyau/combatFlow.ts#L3870',
+      '/** `nightBands.ts` l.104/115/116 et\n *  `cascade.ts` l.57 */',
+    ]) expect(nb('src/x.ts', site), site).toBeGreaterThan(0);
+    expect(nb('src/x.ts', '/** `nightBands.ts` l.104/115/116 et\n *  `cascade.ts` l.57 */')).toBe(2);
+    expect(nb('hotes/godot/projet/scripts/x.gd', '# voir combat.gd:42\nvar t := "combat.gd:42"')).toBe(1);
+  });
+
+  it('faux positifs écartés : la réf de RÈGLE, le document, le symbole, l’extension plus longue et la chaîne', () => {
+    expect(nb('src/x.ts', '// LDB 41 l.142, ADE II 8 p.12')).toBe(0);
+    expect(nb('src/x.ts', '// Amphibie (LDB 85 l.21, VERBATIM du desc), `magic.ts` lit sa ligne de règle EDOC 13 l.270')).toBe(0);
+    expect(nb('src/x.ts', '// voir docs/raw/4e/combat.md l.12 et donnees.json ligne 3')).toBe(0);
+    expect(nb('src/x.ts', '// `src/geometry/iso.ts` : 0 au sud-est, `formule.ts` : 3044 arêtes')).toBe(0);
+    expect(nb('src/x.ts', '// `combatFlow.ts` lignes de code, `a.ts`#ancre')).toBe(0);
+    expect(nb('src/x.ts', '// voir docs/architecture.md:12 et donnees.json:3')).toBe(0);
+    expect(nb('src/x.ts', '// `remplacerLeHeros` (`src/noyau/partyFlow.ts`)')).toBe(0);
+    expect(nb('src/x.ts', '// le type x.tsxy:3 et x.tsxy l.3')).toBe(0);
+    expect(nb('src/x.ts', 'const s = "src/noyau/partyFlow.ts:767";')).toBe(0);
+  });
+
+  it('aucun renvoi de ligne vers du code dans src/** ni scripts/** (tolérance ZÉRO)', () => {
+    const offenders: string[] = [];
+    for (const { rel, text } of CORPUS) for (const x of scanRenvoisDeLigne(rel, text)) offenders.push(`${rel}:${x.line} ${x.detail}`);
+    expect(offenders, `Renvoi(s) de ligne — renvoyer au SYMBOLE, une ligne dérive :\n${offenders.join('\n')}`).toEqual([]);
   });
 });
 
@@ -1086,8 +1196,9 @@ describe('baseline nominative des signaux de commentaires (#136, 2026-08-03)', (
 // ---------------------------------------------------------------------------------------------
 
 /** Sites de test tolérés, PAR FICHIER + ANCRE : tout autre signal famille 4 dans un test bloque, et
- *  une entrée dont le site ne matche plus se purge (les listes décroissent). Chaque entrée cite la
- *  SOURCE du verbatim — sans elle, la revendication n'est qu'une évaluation d'ingénierie. */
+ *  une entrée dont le site ne matche plus se purge (liste NON décroissante : une entrée neuve s'y
+ *  admet). Chaque entrée cite la SOURCE du verbatim — sans elle, la revendication n'est qu'une
+ *  évaluation d'ingénierie. */
 const TEST_DECISION_SITES: BaselineEntry[] = [
   {
     fichier: 'src/data/schemas/defs-scenes/projet-schema.test.ts',

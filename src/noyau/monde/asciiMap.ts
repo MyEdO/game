@@ -5,10 +5,8 @@ import { wallOverlayOf } from './scene';
 import { terrainWalkable, terrainsAvecGlyphe } from './terrain';
 import { FOND_ECRIT, GRAMMAIRE_ASCII } from '../../data/schemas/grammaire/carte-ascii';
 
-/**
- * Authoring de carte par ASCII (1 char = 1 tuile) — lisible et fidèle pour reproduire un plan. Une
- * grille par ÉTAGE (z) pour le multi-niveaux. Source unique réutilisable par les scénarios.
- */
+// Authoring de carte par ASCII (1 char = 1 tuile) — lisible et fidèle pour reproduire un plan. Une
+// grille par ÉTAGE (z) pour le multi-niveaux. Source unique réutilisable par les scénarios.
 
 /** LÉGENDE COMMUNE — DÉRIVÉE du dataset : chaque terrain qui porte un glyphe d'authoring
  *  (`terrains.json › ascii`) s'écrit dans tout plan, sans qu'aucun lecteur ne récite d'id. `.`/espace =

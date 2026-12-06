@@ -25,8 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const ARC = (): Weapon => ({ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);
 const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
-/** Les Tirs rapides déclenchés par `id`, comptés à leur marqueur de journal. */
-/** Les marqueurs de Tir rapide de `id`, nommé comme le groupe le voit (#4017). */
+/** Les Tirs rapides déclenchés par `id`, comptés à leur marqueur de journal, nommé comme le groupe le voit (#4017). */
 const tirsDe = (id: string) => g().battle!.log.filter((l) => l.actorId === id && texteDe(l.entree) === t('cf.tirRapide', { name: nomEnVue(g(), id)! })).length;
 const etape = () => { const c = g().pendingCascade; return c?.participants[c.cursor]; };
 

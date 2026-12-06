@@ -3,8 +3,8 @@
  *
  * Deux gestes, un seul lot :
  *  1. `terrains.json` — chaque terrain à BLOC PLEIN (`solidHeightM`) reçoit la MATIÈRE de ses flancs
- *     (`matiere`, id de `materials.json` domaine `relief`). Le builder de sols (`floors.ts:198`) la LIT
- *     désormais au lieu de choisir `pierre` en dur ; le schéma exige le champ ⟺ `solidHeightM`.
+ *     (`matiere`, id de `materials.json` domaine `relief`). Le builder de sols (`floorFaces`,
+ *     `src/noyau/monde/volume/floors.ts`) la LIT, sans choisir `pierre` en dur ; le schéma exige le champ ⟺ `solidHeightM`.
  *     La valeur posée est celle que le code choisissait, terrain par terrain (table `MATIERE_DE_BLOC`) :
  *     l'identité de rendu est le contrat de ce lot, pas une occasion de retoucher le monde.
  *  2. `materials.json` — l'entrée de toiture qui EST le plan vu du dessus se DÉCLARE (`vueDeDessus`),

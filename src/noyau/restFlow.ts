@@ -1181,7 +1181,7 @@ export const TABLES = {
     dessoulage: bandeDeNuit((get, _set, band, row, hero) => {
       // Dessoûlage (LDB 09 l.485) : le 1ᵉʳ Test INFLUENÇABLE fixe la dissipation (10−DR h). Le 2ᵉ Test — « Une
       // fois tous les effets dissipés, effectuez un nouveau Test » — devient sa PROPRE rangée influençable
-      // (patron `insert`, re-bandée par la fabrique) : plus AUCUN jet silencieux (#253), et la gueule de bois
+      // (patron `insert`, re-bandée par la fabrique) : AUCUN jet silencieux (#253), et la gueule de bois
       // est due par TOUTE rangée du dessoûlage, pas seulement par les perdantes.
       const { catalogue } = get();
       const d = soberUpDissipate(hero, row.result!.sl);
@@ -1196,7 +1196,7 @@ export const TABLES = {
       return { applique: d.log.map((x) => ligneDeTexte(x)), insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
-      // 2ᵉ Test du dessoûlage (l.485), désormais influençable : le DR fixe la durée de la gueule de bois.
+      // 2ᵉ Test du dessoûlage (l.485), influençable : le DR fixe la durée de la gueule de bois.
       return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)) };
     }),
     'convalescence-fracture': bandeDeNuit((_get, _set, _band, row, hero) => {

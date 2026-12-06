@@ -91,7 +91,7 @@ function estTableTiree(v) {
  *   `ranges` imbriqués ne comptent pas). Une propriété DIRECTE nœud `{ die, entries }` compte ses
  *   `entries` comme une telle catégorie (`land-cargo.json.rumeurs`).
  * - `single` : objet de config unique — cité si sa RACINE porte `source` (convention
- *   documentée `src/data/schemas/grammaire/valeurs.ts:350-355` : "à la racine quand le dataset est un objet de config unique
+ *   documentée `SourceRef`, `src/data/schemas/grammaire/valeurs.ts` : "à la racine quand le dataset est un objet de config unique
  *   plutôt qu'une liste" — couvre alors TOUT le fichier, y compris les tableaux/sous-tables
  *   imbriqués, ex. `river-criticals.json.tables`). Sans racine citée ET sans
  *   tableau à convention par-entrée, le fichier entier est UNE entrée non citée.
@@ -127,7 +127,7 @@ export function auditDataset(data) {
     return { total, cited, missing, shape: 'array' };
   }
   if (estObjet(data)) {
-    // La RACINE citée prime (convention documentée `src/data/schemas/grammaire/valeurs.ts:350-355`) : elle couvre tout le
+    // La RACINE citée prime (convention documentée `SourceRef`, `src/data/schemas/grammaire/valeurs.ts`) : elle couvre tout le
     // fichier, y compris les tableaux/sous-tables imbriqués (`river-criticals.json.tables`…) — même quand une valeur scalaire annexe (`crew-morale.json.base`) est la seule
     // réellement visée par cette réf précise, le fichier est considéré couvert.
     if (isCitedItem(data)) return { total: 1, cited: 1, missing: [], shape: 'single' };

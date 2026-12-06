@@ -1,6 +1,3 @@
-import { parterreSeatCells, puitsRim } from './floorplan';
-import type { SceneEntity } from '../../noyau/monde/scene';
-
 /**
  * Meublage FIDÈLE du Théâtre Staatsoper d'après le plan officiel (NADJ 08 folio 38 rez / folio 39 étage, images) — la
  * géométrie vit dans `opera/floorplan.ts`, ce module ne porte que le MOBILIER posé pièce par pièce.
@@ -14,6 +11,8 @@ import type { SceneEntity } from '../../noyau/monde/scene';
  * axe x=21.5. Le public regarde la scène, vers le HAUT. `facing:'N'` = tourné vers la scène (y bas) ;
  * sur l'étage les sièges regardent le PUITS (centre). Les props 1×1 PIVOTENT avec la caméra (`project`).
  */
+import { parterreSeatCells, puitsRim } from './floorplan';
+import type { SceneEntity } from '../../noyau/monde/scene';
 
 /** Rangée de sièges 1×1 sur l'axe x de [x0..x1] à la rangée y, regardant `dir` (défaut Nord = scène). */
 const seatRow = (id: string, y: number, x0: number, x1: number, dir: SceneEntity['facing'] = 'N', z = 0): SceneEntity[] => {
