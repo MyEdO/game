@@ -17,7 +17,6 @@ import {
   collectionDuCatalogue,
   entreeDe,
   offertASonEdition as offertSousLeCatalogue,
-  offertSousSonEffet,
   regle,
   type Catalogue,
 } from '../data/schemas/catalogue/catalogue';
@@ -38,6 +37,7 @@ import { possesses, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { buildWeapon } from '../engine/items';
+import { classesDeCarriere } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -159,11 +159,6 @@ export function refusDeRetrait(s: EtatDeComposition, depotId: IdDeDepot): string
 /** L'Activité de Mécénat, variante d'Opération bancaire. ACE 12 l.45-49 */
 const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'mecenat');
 
-/** Classe du héros, `id` STABLE (`ClassData.id`) — les ops d'intermède visent une Classe par id. */
-export function heroClass(h: Combatant, cat: Catalogue = catalogueDuProcessus()): string {
-  return entreeDe('careers', h.career, cat)?.class.id ?? '';
-}
-
 /** La table d'événements d'intermède `tableId` (`tables.json`), lue à l'appel (une édition au Codex s'y voit). */
 export const tableDIntermede = (tableId: string, cat: Catalogue = catalogueDuProcessus()) => findEffectTableById(tableId, cat);
 
@@ -217,7 +212,11 @@ function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Je
 }
 
 /** Le modificateur vise-t-il la Classe du héros (sans `classes`, toutes) ? */
-const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Catalogue): boolean => !m.classes || m.classes.includes(heroClass(h, cat));
+const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Catalogue): boolean => {
+  if (!m.classes) return true;
+  const siennes = classesDeCarriere(h, undefined, cat);
+  return m.classes.some((c) => siennes.has(c));
+};
 
 /** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros, et leur pourcentage cumulé : chacun
  *  vise le gain de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 */
@@ -627,7 +626,7 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
   if (refus) return refus;
   if (!h) return t('if.herosInconnu', { id: heroId });
   const ouverture = ouvertureDe(def);
-  if (!def.contexts.includes('interlude') || def.blocked || !offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s)) || !offertSousSonEffet(def, h)) {
+  if (!def.contexts.includes('interlude') || def.blocked || !offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s))) {
     return t('if.activiteFermee', { label: def.label });
   }
   if (def.flow) return refusDeLOffre(s, def, def.flow, h);
@@ -756,8 +755,7 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
   const opt = pa.talent ? learnOptionOf(h, pa.talent, cat) : undefined;
-  return (def && !offertSousSonEffet(def, h) ? t('if.activiteFermee', { label: def.label }) : null)
-    ?? (def?.resolver === 'dressageAnimal' ? refusDeDressage(s, h, pa.dressage ?? {}, true) : null)
+  return (def?.resolver === 'dressageAnimal' ? refusDeDressage(s, h, pa.dressage ?? {}, true) : null)
     ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent, cat) : null)
     ?? (opt && pa.success ? refusDePx(h, opt.xpCost) : null)
     ?? (pa.tutorBrass ? refusDeBourse(h, fromBrass(pa.tutorBrass), 'if.tuteurKo') : null)

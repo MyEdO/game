@@ -10,7 +10,7 @@ import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from './schemas/catalogue/catalogue';
-import { factionSemee, objetSeme } from './schemas/catalogue/semences';
+import { classeSemee, factionSemee, objetSeme } from './schemas/catalogue/semences';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
@@ -70,6 +70,13 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'talent': return cond.kind === 'talent' ? cond : { kind: 'talent', id: '', who: HEROS };
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
+    case 'classeDeCarriere': {
+      if (cond.kind === kind) return cond;
+      const id = classeSemee(cat);
+      return id === undefined ? undefined : { kind, classes: [id] };
+    }
+    case 'expertConnu': return { kind: 'expertConnu' };
+    case 'effetDurable': return cond.kind === 'effetDurable' ? cond : { kind: 'effetDurable', id: 'accuse-de-sorcellerie' };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
     case 'tenant': {
       if (cond.kind === kind) return cond;

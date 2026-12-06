@@ -2417,6 +2417,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(portes);
         break;
       }
+      // LDB 23 l.126 ; CRB 048 l.88
+      case 'expertTrouve': {
+        if (target.expertConnu) break;
+        target.expertConnu = true;
+        appliquer(o);
+        break;
+      }
       // CRB 047 l.21
       case 'maladresseIgnoree': {
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);

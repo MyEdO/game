@@ -5,7 +5,8 @@
  * appartenu à la Classe des Guerriers »). `classGate.scope` distingue les deux (défaut `'current'`).
  */
 import { describe, it, expect } from 'vitest';
-import { classGatedDifficulty, everBelongedClasses, statusIncomeMax } from './activities';
+import { classGatedDifficulty, statusIncomeMax } from './activities';
+import { classesDeCarriere } from './groups';
 import { toBrass } from './money';
 import type { Combatant } from './types';
 
@@ -71,12 +72,15 @@ describe('classGatedDifficulty — scope « ever » (AA 12 l.5 « n\'a jamais ap
   });
 });
 
-describe('everBelongedClasses', () => {
-  it('sans careerHistory : la seule Classe COURANTE', () => {
-    expect([...everBelongedClasses(hero('soldat'))]).toEqual(['guerriers']);
+describe('classesDeCarriere — la Classe courante, ou toutes depuis toujours (LDB 23 l.197 ; AA 12 l.5)', () => {
+  it('sans `depuis` : la seule Classe de la Carrière COURANTE, même avec un historique', () => {
+    expect([...classesDeCarriere(hero('erudit', ['soldat', 'erudit']))]).toEqual(['lettres']);
   });
-  it('avec careerHistory : toutes les Classes CUMULÉES, sans doublon', () => {
-    expect([...everBelongedClasses(hero('erudit', ['soldat', 'colporteur', 'erudit']))].sort()).toEqual(['guerriers', 'itinerants', 'lettres']);
+  it('`toujours` sans careerHistory : la seule Classe COURANTE', () => {
+    expect([...classesDeCarriere(hero('soldat'), 'toujours')]).toEqual(['guerriers']);
+  });
+  it('`toujours` avec careerHistory : toutes les Classes CUMULÉES, sans doublon', () => {
+    expect([...classesDeCarriere(hero('erudit', ['soldat', 'colporteur', 'erudit']), 'toujours')].sort()).toEqual(['guerriers', 'itinerants', 'lettres']);
   });
 });
 

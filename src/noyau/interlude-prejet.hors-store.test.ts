@@ -82,14 +82,10 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   identify: { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
   'entrainement-arme-inhabituelle': { test: 'Corps à corps', valeur: 41, difficulte: 'complexe' },
   mecenat: { test: 'Évaluation', valeur: 39, difficulte: 'intermediaire' },
-  'dernieres-nouvelles': { test: 'Ragot', valeur: 36, difficulte: 'complexe' },
   'entrainement-au-combat': { test: 'Corps à corps', valeur: 41, difficulte: 'intermediaire' },
-  'observer-une-cible': { test: 'Perception', valeur: 29, difficulte: 'complexe' },
   'recherche-de-savoir': { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
   reputation: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'complexe' },
   'semer-dissension-reperage': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
-  leitdorf: { test: 'Corps à corps', valeur: 41, difficulte: 'complexe' },
-  alcatani: { test: 'Commandement', valeur: 41, difficulte: 'complexe' },
   punchausen: { test: 'Divertissement (Narration)', valeur: 36, difficulte: 'intermediaire' },
   'remaniement-contremaitre': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
   mendier: { test: 'Charme', valeur: 41, difficulte: 'intermediaire' },
@@ -100,7 +96,6 @@ const ORACLES_INSTRUIT: Record<string, { test: string; valeur: number; difficult
   penitence: { test: 'Prière', valeur: 41, difficulte: 'accessible' },
   'tester-objets-magiques': { test: 'Recherche', valeur: 41, difficulte: 'complexe' },
   'recherche-universitaire': { test: 'Recherche', valeur: 41, difficulte: 'intermediaire' },
-  fanmaris: { test: 'Projectiles (Arc)', valeur: 36, difficulte: 'complexe' },
   augure: { test: 'Augure', valeur: 41, difficulte: 'intermediaire' },
 };
 
@@ -109,7 +104,6 @@ const REFUS: Record<string, string> = {
   penitence: 'Vétéran ne peut pas tenter le Test de Prière.',
   'tester-objets-magiques': 'Vétéran ne peut pas tenter le Test de Recherche.',
   'recherche-universitaire': 'Vétéran ne peut pas tenter le Test de Recherche.',
-  fanmaris: 'Vétéran ne peut pas tenter le Test de Projectiles (Arc).',
   augure: 'Vétéran ne peut pas tenter le Test d’Augure.',
 };
 
@@ -172,6 +166,33 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     expect(b.getState().pendingActivity, 'aucun jet d’Activité : le Flow pose son Test').toBeNull();
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
       .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: 'convalescence' }, sujet: { skill: { id: 'calme' } }, valeur: 42, difficulte: 'tresDifficile' });
+  });
+
+  /** Le Test que le Flow de l'Activité de Classe pose au Vétéran (soldat, Guerriers), plus dur d'un Niveau hors de sa
+   *  Classe (LDB 23 l.197), couvert par les Activités de Guerrier (AA 12 l.5). */
+  const DE_CLASSE: [string, boolean, { skill: { id: string; spec?: string } }, number, Difficulty][] = [
+    ['dernieres-nouvelles', false, { skill: { id: 'ragot' } }, 36, 'complexe'],
+    ['observer-une-cible', false, { skill: { id: 'perception' } }, 29, 'complexe'],
+    ['leitdorf', false, { skill: { id: 'corps-a-corps' } }, 41, 'complexe'],
+    ['alcatani', false, { skill: { id: 'commandement' } }, 41, 'complexe'],
+    ['fanmaris', true, { skill: { id: 'projectiles', spec: 'arc' } }, 36, 'complexe'],
+  ];
+  it.each(DE_CLASSE)('%s (instruit : %s) : le Test du Flow, jeté par le Vétéran à sa Difficulté de Classe', (id, instruit, sujet, valeur, difficulte) => {
+    const h = vétéran(undefined, instruit);
+    const b = banc([h]);
+    pratiquer(b.getState, h.id, id);
+    const pt = b.getState().pendingTest;
+    expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
+      .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: id }, sujet, valeur, difficulte });
+  });
+
+  it('fanmaris : le Vétéran sans Projectiles (Arc) est refusé et le dit, rien ne s’ouvre, rien n’est consommé (LDB 09 l.30)', () => {
+    const h = vétéran();
+    const b = banc([h]);
+    const n = b.getState().journal.length;
+    pratiquer(b.getState, h.id, 'fanmaris');
+    expect([b.getState().pendingTest, b.getState().journal.slice(n).map((e) => texteDe(e)), b.getState().interlude!.perHero[h.id].left])
+      .toEqual([null, ['Vétéran ne peut pas tenter le Test de Projectiles (Arc).'], 3]);
   });
 });
 

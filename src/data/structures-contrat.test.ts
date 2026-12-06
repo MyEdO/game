@@ -880,10 +880,11 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
     expect(documents.every((c) => (c.noyau?.length ?? 0) > 0), 'un concept d’enveloppe sans noyau ne reconnaît rien.').toBe(true);
   });
 
-  it('B — les noyaux d’enveloppe ne DÉBORDENT pas : chaque site classé `Document` est un projet de scène', () => {
+  it('B — chaque site classé `Document` est un projet de scène, ou un site dont la déclaration de schéma reconnaît la prose nommée', () => {
     const projets = new Set(scan.documents.filter((d) => d.racine === 'src/scenes').map((d) => d.nom));
+    const declares = new Set(scan.sitesDeProseNommee);
     expect(
-      lignes(scan.formes.filter((f) => f.strate === 'Document' && !projets.has(f.dataset)).map((f) => `${f.concept} | ${f.dataset} › ${f.champ} | ${f.signature}`)),
+      lignes(scan.formes.filter((f) => f.strate === 'Document' && !projets.has(f.dataset) && !declares.has(`${f.dataset} › ${f.champ}`)).map((f) => `${f.concept} | ${f.dataset} › ${f.champ} | ${f.signature}`)),
       'un noyau d’enveloppe a mordu hors des projets de scène — un concept qui déborde est le débordement global que le DoD interdit (le diff sans débordement est la sonde D).',
     ).toEqual([]);
     expect(
@@ -939,6 +940,7 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
     '  comptes: { formes: avec.formes.length, invisibles: avec.objets.invisibles, orphelines: avec.orphelines.length },',
     '  invisiblesEteints: sans.objets.invisibles - avec.objets.invisibles,',
     '  documentsEmbarquesClasses: avec.objets.documentsEmbarquesAvecForme - sans.objets.documentsEmbarquesAvecForme,',
+    '  opsClassees: avec.objets.opsAvecForme - sans.objets.opsAvecForme,',
     '  formesGagnees: seuls(avec.formes, sans.formes, kf),',
     '  formesVolees: seuls(sans.formes, avec.formes, kf),',
     '  orphelinesEteintes: seuls(sans.orphelines, avec.orphelines, ko),',
@@ -952,7 +954,7 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
    * `Valeur`/`Référence` — une forme volée disparaîtrait de son concept d’origine sans qu’aucune
    * égalité de stock ne bouge (les lignes volées seraient simplement absentes des deux côtés).
    * Ici on mesure les DEUX scans et on exige : ce que la strate `Document` gagne, elle le prend à ce
-   * qui ne portait aucune forme (objets invisibles, orphelines et documents embarqués).
+   * qui ne portait aucune forme (objets invisibles, orphelines, documents embarqués et GameOps).
    */
   it('D — DIFF avec/sans la strate `Document` : ce qu’elle gagne vient du NON-CLASSÉ, zéro forme VOLÉE', { timeout: 60_000 }, () => {
     const dossier = mkdtempSync(join(tmpdir(), 'structures-strate-'));
@@ -965,6 +967,7 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
         comptes: { formes: number; invisibles: number; orphelines: number };
         invisiblesEteints: number;
         documentsEmbarquesClasses: number;
+        opsClassees: number;
         formesGagnees: string[];
         formesVolees: string[];
         orphelinesEteintes: string[];
@@ -990,7 +993,7 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
         'les formes que la strate `Document` ajoute ne sont pas exactement celles que le scan lui compte.',
       ).toEqual(lignes(scan.formes.filter((f) => f.strate === 'Document').map((f) => `${f.concept} | ${f.dataset} › ${f.champ} | ${f.signature} | ${f.occurrences}`)));
 
-      // La contrepartie se compte en objets : invisibles, orphelines et documents embarqués jusque-là sans forme.
+      // La contrepartie se compte en objets : invisibles, orphelines, documents embarqués et GameOps jusque-là sans forme.
       expect(diff.orphelinesNees, 'la strate `Document` fabrique une ORPHELINE : elle en perd une au lieu d’en classer.').toEqual([]);
       const siteDe = (l: string) => l.split(' | ')[0];
       const sitesGagnes = new Set(diff.formesGagnees.map((l) => l.split(' | ')[1]));
@@ -1000,8 +1003,8 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
       ).toEqual([]);
       const occurrences = (l: string) => Number(l.split(' | ').pop());
       expect(
-        diff.invisiblesEteints + diff.documentsEmbarquesClasses + diff.orphelinesEteintes.map(occurrences).reduce((a, n) => a + n, 0),
-        'le compte doit se refermer avec les objets invisibles, les orphelines et les documents embarqués jusque-là sans forme.',
+        diff.invisiblesEteints + diff.documentsEmbarquesClasses + diff.opsClassees + diff.orphelinesEteintes.map(occurrences).reduce((a, n) => a + n, 0),
+        'le compte doit se refermer avec les objets invisibles, les orphelines, les documents embarqués et les GameOps jusque-là sans forme.',
       ).toBe(diff.formesGagnees.map(occurrences).reduce((a, n) => a + n, 0));
     } finally {
       rmSync(dossier, { recursive: true, force: true });

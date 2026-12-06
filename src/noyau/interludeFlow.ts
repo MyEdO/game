@@ -66,7 +66,7 @@ import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
-import { collectionDuCatalogue, entreeDe, offertASonEdition, offertSousSonEffet, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { qualityRefLabel, refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -587,17 +587,17 @@ function construireLInvention(get: Get, set: Set, heroId: string): void {
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
 
 /** Activités du catalogue proposables ICI au héros `hero` (contexte 'interlude', gate géographique `where`, livre de
- *  l'édition du héros `offertASonEdition`, effet durable qu'elle exige `offertSousSonEffet`). Quand une bataille de masse est en attente de préparation
+ *  l'édition du héros `offertASonEdition`). Quand une bataille de masse est en attente de préparation
  *  (`massBattle.phase === 'prep'`), les Activités de PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au
  *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-35 */
-export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'massBattle'> & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
+export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'massBattle'> & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'progression'>): ActivityDef[] {
   const cat = catalogueDu(s);
   const place = positionDuGroupe(s)?.lieu ?? null;
   const edition = cleDeProgression(hero);
-  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && offertSousSonEffet(d, hero));
+  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat));
   if (s.massBattle?.phase !== 'prep') return base;
   return [...base, ...battlePrepEntries(s.massBattle, cat).map((e) => e.def)];
 }
@@ -1218,28 +1218,6 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return { lines, closeOps: ops.filter((o) => o.op === 'condition') };
 }
 
-/** La réussite d'une Activité qui trouve l'expert (`ActivityDef.expert` `trouve`) : le héros le connaît, et lui doit la
- *  Faveur `faveurDue`. CRB 048 l.88-92 */
-function trouverLExpert(get: Get, h: Combatant, def: ActivityDef): void {
-  if (def.expert !== 'trouve') return;
-  h.expertConnu = true;
-  if (def.faveurDue) get().accorderLaFaveur(h.id, def.faveurDue, t('if.lExpert'), def.label, 'due');
-}
-
-/** Pratique l'Activité SANS Test `def` (`activityRolls` faux, ou expert déjà connu de l'Activité qui le trouve, sans
- *  résolveur) : sa réussite (`onSuccess`) lui est acquise, l'Activité est dépensée. Le choix `pratiquer` l'a jugée (`refusDeLaComposition`). CRB 048 l.76 */
-function activiteSansTest(get: Get, set: Set, heroId: string, def: ActivityDef): void {
-  const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
-  const st = garanti(heroState(get(), heroId), heroId, 'héros de l’interlude');
-  const { lines, closeOps } = jouerLesOpsDIssue(get, set, h, def.onSuccess ?? [], def, 0);
-  trouverLExpert(get, h, def);
-  depenserDesActivites(get, set, heroId, def, closeOps.length
-    ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source: { kind: 'activite', id: def.id } }) }] }
-    : {});
-  set({ party: [...get().party] });
-  for (const l of lines) get().ecrireAuJournal(l);
-}
-
 /** Applique le jet d'Activité confirmé (consomme l'Activité). CHEMIN UNIQUE data-driven :
  *  l'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes`/`onSuccess` (GameOp + `resolver`
  *  de bande) OU `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les
@@ -1308,7 +1286,6 @@ function appliquerLActivite(get: Get, set: Set): void {
       }
     }
   }
-  if (pa.success) trouverLExpert(get, h, def);
   // SEAM `onOwnTestFailed` (chemin JOUEUR hors combat — Activité d'interlude) : un Test d'Activité RATÉ émet
   // le trigger (Crampes abdominales : rate l'Artisanat → Sonné, MSRC 16 l.152). AVANT l'écriture UNIQUE : les
   // mutations Sonné (palier 1/3) sont captées par l'écriture party ci-dessous, aucun set brut de plus.
@@ -1569,8 +1546,6 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     apprentissageSansTest(get, set, heroId, def, garanti(c.cibles.talentId, heroId, 'Talent composé'));
   } else if (def.resolver === 'reputation' && !activityRolls(def)) {
     reputationSansTest(get, set, heroId, def);
-  } else if (!def.resolver && (!activityRolls(def) || (def.expert === 'trouve' && get().party.find((h) => h.id === heroId)?.expertConnu))) {
-    activiteSansTest(get, set, heroId, def);
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }

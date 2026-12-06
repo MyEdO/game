@@ -175,7 +175,6 @@ import {
   leafOpsCtx,
   lierLesTirages,
   EMPTY_FLOW,
-  avecLePorteur,
   testFlow,
   type ArretDeFlow,
   type ResteDuFlow,
@@ -1155,7 +1154,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
  *    placement ;
  *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
- *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`avecLePorteur`), dont la grammaire
+ *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`makeEffectEnv`), dont la grammaire
  *    (`sceneFlowSchema`) prouve le placement du testeur.
  */
 export const CIBLES_PAR_RACINE = {
@@ -1553,8 +1552,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const porte = porteur !== undefined ? avecLePorteur(flow, porteur.heroId) : flow;
-  const lie = lierLesValeursDuFlow(get, set, structuredClone(porte), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }); // #2097
+  const lie = lierLesValeursDuFlow(get, set, structuredClone(flow), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   return executerFlow<Effect, SignalDeSuite>(lie, {
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
@@ -1684,6 +1682,9 @@ export interface EffectEnv {
   label?: string;
   /** La rangée de table qui a tiré ce lot (`PorteurDuFlow.source`, id stable) : les ops du monde s'écrivent sous elle. */
   source?: string;
+  /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
+   *  LDB 22 l.5 */
+  porteurId?: string;
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -1704,15 +1705,17 @@ export interface EffectEnv {
   ): Combatant | null;
 }
 
-function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, source?: string): EffectEnv {
+/** L'environnement d'un lot d'Effets, sous son `porteur` quand il en a un. */
+function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteur?: PorteurDuFlow): EffectEnv {
   return {
     get,
     set,
     sl,
     label,
-    ...(source !== undefined ? { source } : {}),
+    ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
+    ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     pushReveal: (entry) => pushReveal(set, entry),
-    targets: (on, heroId) => effectTargets(get(), on, heroId),
+    targets: (on, heroId) => effectTargets(get(), on, heroId ?? porteur?.heroId),
     hero: (heroId, pick) => choisirHeros(get(), heroId, pick),
     mutateHero: (heroId, mutate, pick) => {
       const chosen = choisirHeros(get(), heroId, pick);
@@ -1829,12 +1832,13 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 /** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
-/** La compagnie se choisit explicitement pour un effet hors scène. MyEdO/game#5251 */
-function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Combatant[] {
-  if (e.portee === undefined || s.battle) return effectTargets(s, on, e.heroId);
+/** Les cibles des ops `e`, le héros `heroId` pour `heros` ; la compagnie se choisit explicitement pour un effet hors
+ *  scène. MyEdO/game#5251 */
+function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp, heroId = e.heroId): Combatant[] {
+  if (e.portee === undefined || s.battle) return effectTargets(s, on, heroId);
   const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
-  const id = e.heroId ?? vivants[0]?.id;
+  const id = heroId ?? vivants[0]?.id;
   return vivants.filter((h) => h.id === id);
 }
 
@@ -2355,7 +2359,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           return;
         }
         targets = [tire.heros];
-      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e);
+      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId);
       if (!targets.length) {
         if (typeof on === 'object') env.get().ecrireAuJournal(ligneDeTexte(t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) })));
         return;
@@ -3048,7 +3052,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
  * ne se perd ni ne passe devant.
  */
 export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: number, label?: string, porteur?: PorteurDuFlow): SignalDeSuite {
-  const env = makeEffectEnv(get, set, sl, label, porteur?.source);
+  const env = makeEffectEnv(get, set, sl, label, porteur);
   const file = structuredClone(effects); // #2097
   let differe: SignalDeSuite;
   while (file.length) {
