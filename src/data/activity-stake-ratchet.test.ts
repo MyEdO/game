@@ -24,7 +24,7 @@ const SANS_ENJEU: Record<string, string> = {};
  *  issue n'est pas écrite, donc rien de mécanique à mettre en jeu. Elles reviennent avec leur
  *  résolveur — l'enjeu naîtra avec lui. */
 const BLOQUEES_SANS_ISSUE = [
-  'accomplir-un-rituel', 'alchimie-ordinaire', 'brasser-une-potion', 'haute-alchimie',
+  'accomplir-un-rituel',
 ];
 
 describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {

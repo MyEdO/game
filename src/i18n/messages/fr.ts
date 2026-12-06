@@ -129,6 +129,7 @@ export const fr = {
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
+  'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
@@ -581,6 +582,9 @@ export const fr = {
   'jet.testEtendu': 'Test étendu',
   'jet.desengagement': 'Se désengager',
   'jet.enfoncerLaPorte': 'Enfoncer la porte',
+  // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
+  'jet.succesStupefiant': 'Succès Stupéfiant',
+  'jet.echecStupefiant': 'Échec Stupéfiant',
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran.ts`) : le panneau du combat.
   'ecran.round': 'Round {round}',
   'ecran.tour': 'Round {round} · tour {tour} sur {tours}',
@@ -1379,6 +1383,7 @@ export const fr = {
   'menu.options': 'Options',
   'menu.options.title': 'Clavier, audio, confort de jeu et règles optionnelles (Livre de base et suppléments)',
   'houseRules.refus.inconnue': 'règle optionnelle inconnue : « {id} »',
+  'houseRules.refus.horsCoeur': 'règle optionnelle « {id} » non offerte sous le cœur {coeur}',
   'houseRules.refus.valeur': 'valeur {valeur} non conforme à la règle « {id} »',
   'houseRules.retirees': 'Règles maison enregistrées que cette version du jeu refuse, retirées : {liste}. Les autres restent appliquées.',
   'houseRules.lockedForGuest': 'L’hôte règle les règles maison.',
@@ -1413,6 +1418,7 @@ export const fr = {
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
   'party.ficheInconnue': 'Aucune créature ne porte l’id « {id} ».',
   'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
+  'party.editionHorsCoeur': 'Héros de l’édition {edition} : une partie au cœur {coeur} ne l’engage pas.',
   'party.niveauEtBudget': 'Un héros s’engage à un niveau ou par un budget, pas les deux.',
   'party.budgetInvalide': 'Un budget se compte en PX et en pièces entiers et positifs : {px} PX, {or} CO, {argent} pistoles, {cuivre} sous.',
   'party.planHorsCarriere': 'Aucun plan de carrière « {plan} » ne vise la carrière « {carriere} ».',
@@ -1678,6 +1684,7 @@ export const fr = {
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.blessures': '{name} subit {n} Blessure(s){mitig}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
+  'op.soinNul': '{name} ne regagne aucune Blessure.',
   'op.chute': '{name} — {table} : chute de {m} m.',
   // Les deux DÉS de la chute, tels que la porte les montre (#1508) — la hauteur (MDG 13 l.684) puis les
   // Dégâts (LDB 15 l.80). Le libellé dit ce que le dé DÉCIDE, l'unité vit sur la déclaration.
@@ -1691,6 +1698,7 @@ export const fr = {
   'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.zone.deDuree': 'Durée de la zone',
+  'op.rollThreshold.de': 'Jet à paliers (d{faces})',
   'op.reconstitution.deDelai': 'Délai de la reconstitution',
   'op.reconstitution.deNombre': 'Nombre de créatures reconstituées',
   'op.gainDAvantage': '{name} gagne {n} Avantage{s}.',
@@ -2075,8 +2083,7 @@ export const fr = {
   'cs.defensive': '{name} se met sur la défensive (+20 en défense).',
   'cs.draw': '{name} dégaine : {weapon}.',
   'cs.aim': '{name} vise soigneusement (+20 au prochain tir).',
-  'cs.fragGettingUp': ' (+1 PB en se relevant)',
-  'cs.determinationRemove': "{name} retire l'État {cond}{extra}.",
+  'cs.determinationRemove': "{name} retire l'État {cond}.",
   'offre.sansEntree': 'Aucune offre ne déclare ce geste.',
   'offre.sansCandidat': 'Aucun candidat ne porte cette offre.',
   'offre.sansCandidatDuContexte': 'Aucun candidat ne correspond au contexte.',
@@ -2282,6 +2289,8 @@ export const fr = {
   'casc.dieTraceLabel': 'Tirage',
   'casc.autoRowHit': 'réussi',
   'casc.autoRowMiss': 'échec',
+  // Le DR d'un camp à son palier Stupéfiant (`jet.succesStupefiant|echecStupefiant`).
+  'casc.drStupefiant': '{dr}, {palier}',
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
@@ -2585,7 +2594,6 @@ export const fr = {
   'mbf.holdHeld': "Tenez votre position : la position tient (Point de rupture {bp}/{max}) — Puissance ennemie −2. L'ennemi redoublera d'efforts (opposition +{bonus} au prochain Round).",
   'mbf.holdBreak': 'Tenez votre position : la position CÈDE (Point de rupture {bp}/{max}) — les Personnages sont submergés, déroute.',
   'mbf.holdLose': "Tenez votre position : l'ennemi gagne du terrain (Point de rupture {bp}/{max}).",
-  'mbf.rallyHeal': '{name} récupère au Rassemblement : +{heal} Blessures soignées (DR {dr} + BE {be}).',
   'mbf.rallyFail': '{name} ne parvient pas à récupérer au Rassemblement.',
   'mbf.noEncounter': 'Scène « {scene} » : aucune rencontre « {enc} » dans la scène courante.',
   'mbf.engage': "Scène « {scene} » : les Personnages s'engagent dans la mêlée.",
@@ -3319,8 +3327,6 @@ export const fr = {
   'tf.tableDePeril': 'Péripétie de voyage — {label} : {text}',
   'tf.sansPeril': 'Aucune péripétie',
   'tf.evenementDePeril': 'Péripétie !',
-  'tf.soinComplet': '{name} récupère toutes ses Blessures.',
-  'tf.soinPartiel': '{name} récupère des Blessures (munition logée bloque le reste).',
   'tf.plusExtenue': '{name} n’est plus Exténué.',
   'tf.sansEmbuscade': '(Aucune rencontre d’embuscade n’est configurée sur cette route — l’alerte reste sans suite.)',
   'tf.survieReussie': '{who} — Survie en extérieur (+20) : un itinéraire de substitution est trouvé.',
@@ -3449,12 +3455,6 @@ export const fr = {
 
   // ── #1318 V8c₃ — GUÉRISON (`engine/healing.ts`, `heal.*`, LDB 09/16/18/62). Le moteur PUR résout par
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
-  'heal.nothing': "{name} : le soin n'apporte rien.",
-  'heal.gain': '{name} : +{n} PB ({cur}/{max}).',
-  'heal.lodgedBlocks': '{name} : une munition logée bloque le soin.',
-  // Reprise de connaissance (LDB 18 l.15) : émise par le soin ET par le repos (`engine/rest.ts`) —
-  // une seule clé, jamais deux jumelles.
-  'heal.awake': '{name} reprend connaissance.',
   'heal.bleedResists': "{name} : l'hémorragie ne cède pas.",
   'heal.bleedStopped': '{name} : {n} État(s) Hémorragique stoppé(s).',
   'heal.noLodged': '{name} : aucune munition logée à retirer.',
@@ -3499,9 +3499,6 @@ export const fr = {
   'rest.refus.instable': 'à stabiliser (pas de repos réparateur)',
   'rest.refus.prive': 'privé de vivres ou d’eau (pas de récupération)',
   'rest.refus.empoisonne': 'empoisonné à 0 Blessure (aucune Blessure soignée)',
-  'rest.spanDays': '{n} jours de repos',
-  'rest.spanNight': 'une nuit de repos',
-  'rest.healed': '{name} récupère {n} PB ({span}).',
   'rest.deprived': '{name} est {etat} — pas de récupération naturelle (Faim & Soif).',
   'rest.deprivedBoth': 'affamé et assoiffé',
   'rest.deprivedThirst': 'assoiffé',
@@ -3580,8 +3577,6 @@ export const fr = {
   'rf.nuit': 'Nuit',
   'rf.titleDays': '— Le groupe se repose {n} jours —',
   'rf.titleNight': '— Le groupe dort jusqu’à l’aube —',
-  'rf.recovered': '{name} récupère {n} PB.',
-  'rf.noRecovery': '{name} ne récupère aucune Blessure cette nuit.',
   'rf.dreamless': "{name} dort d'un sommeil sans rêve.",
   'rf.nightmareFail': '{name} est en proie à de terribles cauchemars (Calme +40 raté) → Exténué.',
   'rf.shelterOk': '{name} dresse un abri — le camp tient la nuit.',
@@ -4352,7 +4347,7 @@ export const fr = {
   'tour.journal.rencontre': 'À {lieu}, {camp} rencontre {adverse}.',
   'tour.journal.victoire': 'À {lieu}, {camp} l’emporte.',
   'tour.journal.impasse': 'À {lieu}, la rencontre reste sans issue.',
-  'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {camp} rencontre {adverse}.',
+  'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {le}{date}, {camp} rencontre {adverse}.',
   'tour.journal.victoireEnRoute': 'Sur la route {de} à {a}, {camp} l’emporte.',
   'tour.journal.impasseEnRoute': 'Sur la route {de} à {a}, la rencontre reste sans issue.',
   'tour.journal.prise': '{lieu} passe à {tenant}.',
@@ -4523,7 +4518,7 @@ export const fr = {
   'summon.summons': '{name} invoque {n} × {label}{tag}.',
   'summon.fragHostile': ' — hostile, hors de son contrôle !',
   'summon.fragAllies': ' (alliés)',
-  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, effet narratif (arbitrage MJ).',
+  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, sans combat où les placer.',
   'summon.fragHostileHorsCombat': ' (hostile)',
   'summon.dispels': '{name} se dissipe ({label}).',
 
@@ -4641,6 +4636,7 @@ export const fr = {
   'adv.tableEpuisee': 'au-delà de la table des coûts d’Augmentation',
   'adv.caracteristiqueInexistante': 'son espèce n’a pas cette Caractéristique',
   'adv.descenteFermee': 'redescendre dans sa carrière n’est pas permis',
+  'adv.offrandeExigee': 'offrande exigée à ce niveau : un membre recruté dans sa compagnie ou un lieu qu’elle prend',
 
   // Refus de la porte du projet (`noyau/persistance/refusDeLaPorte.ts`) : les fautes après la première, COMPTÉES.
   'projet.refus.autresFautes': '(et {n} autre{s} à corriger)',
@@ -4717,6 +4713,8 @@ export const fr = {
   // Focalisation est une Compétence AVANCÉE (`LDB 09 l.30`), spécialisée par Vent (`LDB 46`).
   'agate.noFocusSkill': '{name} ne maîtrise pas Focalisation',
   'agate.noFocusSkillWind': '{name} ne maîtrise pas Focalisation ({wind})',
+  'agate.reserveDUnAutreVent': 'réserve de {wind} en cours',
+  'agate.noReserveToVent': 'aucune réserve d’énergie à évacuer',
   // ADE II 8 l.233 (seuil de la moitié de l'Équipe requise, `noyau/siegePush.pushCrewOk`).
   'agate.pushUndercrew': 'équipe trop réduite pour pousser l’engin',
   'agate.nothingToReload': 'aucune arme à recharger',
@@ -5022,12 +5020,14 @@ export const fr = {
   'codex.c.etat.vaut': "l'état de campagne « {nom} » vaut « {valeur} »",
   'codex.c.etat.vaut.non': "l'état de campagne « {nom} » ne vaut pas « {valeur} »",
   'codex.c.slThreshold': 'la marge {op} {valeur} DR',
+  'codex.c.maladresse': 'le Test est une Maladresse',
+  'codex.c.maladresse.non': 'le Test n’est pas une Maladresse',
   'codex.c.location': 'la touche atteint {loc}',
   'codex.c.location.non': "la touche n'atteint pas {loc}",
   'codex.c.attackKind': "l'attaque est de type « {type} »",
   'codex.c.attackKind.non': "l'attaque n'est pas de type « {type} »",
-  'codex.c.armeAdverse': "ce qui touche est « {arme} »",
-  'codex.c.armeAdverse.non': "ce qui touche n'est pas « {arme} »",
+  'codex.c.armeAdverse': "l'arme adverse est « {arme} »",
+  'codex.c.armeAdverse.non': "l'arme adverse n'est pas « {arme} »",
   'codex.c.startleCause': "l'effarouchement vient {cause}",
   'codex.c.startleCause.non': "l'effarouchement ne vient pas {cause}",
   'codex.c.startleCause.bruit': "d'un bruit fort",
@@ -5090,6 +5090,8 @@ export const fr = {
   'codex.c.effetDurable.non': '{sujet} n’est pas sous l’effet « {effet} »',
   'codex.c.status': '{sujet} a un Statut au moins « {statut} »',
   'codex.c.status.non': '{sujet} a un Statut inférieur à « {statut} »',
+  'codex.c.status.entree': '{sujet} exerce une carrière dont le Statut d’entrée est au moins « {statut} »',
+  'codex.c.status.entree.non': '{sujet} exerce une carrière dont le Statut d’entrée est inférieur à « {statut} »',
   'codex.parDR': '{n} par {pas}',
   'codex.parDR.echec': '{n} par {pas} d’échec',
   'codex.chute': 'tombe de la hauteur que dit « {table} » ({colonnes}, selon la Taille du bateau)',
@@ -5116,6 +5118,7 @@ export const fr = {
   'codex.op.finDePsychologie.instance': "n'est plus sous l'effet de cet état",
   'codex.op.debutDePsychologie': 'tombe sous {psy}{indice}',
   'codex.op.pa': 'gagne +{n} PA à toutes les Localisations',
+  'codex.op.pa.contre': ', contre les attaques : {attaque}',
   'codex.op.pa.perd': 'perd {n} PA à toutes les Localisations',
   'codex.op.pa.localisation': 'gagne +{n} PA ({loc})',
   'codex.op.pa.localisation.perd': 'perd {n} PA ({loc})',
@@ -5934,7 +5937,6 @@ export const fr = {
   'codex.fiche.groupesCible': 'Groupes (Cible)',
   'codex.fiche.etatsPsychologiques': 'États psychologiques',
   'codex.fiche.chantsDeMarins': 'Chants de marins',
-  'codex.fiche.note': 'Note',
   'codex.fiche.effetEquipage': 'Effet (équipage)',
   'codex.fiche.effetCapitaine': 'Effet (capitaine)',
   'codex.fiche.stationsABord': 'Stations à bord',
@@ -5960,7 +5962,6 @@ export const fr = {
   'codex.fiche.critiquesCorpsApprocheAlternative': 'Critiques — Corps (approche alternative)',
   'codex.fiche.critiquesJambeApprocheAlternative': 'Critiques — Jambe (approche alternative)',
   'codex.fiche.incidentsDeMonte': 'Incidents de monte',
-  'codex.fiche.effetSurLeCavalier': 'Effet sur le cavalier',
   'codex.fiche.problemesDeVehicule': 'Problèmes de véhicule',
   'codex.fiche.effetSurLesOccupants': 'Effet sur les occupants',
   'codex.fiche.rencontresPositives': 'Rencontres — Positives',

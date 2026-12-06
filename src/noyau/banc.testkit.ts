@@ -118,6 +118,9 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
  *  aucun contenu de projet et aucune succession du patron. */
 export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
 
+/** Le jeu des tests (`JEU_DE_TEST`) sous le cœur de règles 5e (`coeurDeLaPartie`). #6161 */
+export const JEU_DE_TEST_5E = Object.freeze({ ...JEU_DE_TEST, composition: { regles: {}, coeur: '5e' as const } });
+
 /** Le catalogue de la bibliothèque sous les règles maison `regles`, composé comme l'hôte le compose (`hote/catalogue`). */
 export const catalogueDuBanc = (regles: Composition['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
 

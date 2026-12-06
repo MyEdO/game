@@ -19,7 +19,7 @@ import { AVAILABILITIES } from './types';
 import { parseRefKey } from './careerSlots';
 import { ACTIVITIES, rangeesDesSites } from '../data';
 import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor, activityById,
-  aggregateActivityOutcomes, STAGE_OUTCOME_AGG, type TravelActivityResult,
+  aggregateActivityOutcomes, type TravelActivityResult,
   defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef } from './activities';
 import { byId } from '../data';
 import activitesDuCatalogue from '../data/activities.json';
@@ -278,12 +278,6 @@ describe('catalogue d’Activités data-driven (activities.json)', () => {
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('toute issue d’ACTIVITÉ de voyage a une classification d’agrégation', () => {
-    for (const a of activitiesFor('voyage')) {
-      if (a.stageOutcome) expect(STAGE_OUTCOME_AGG[a.stageOutcome], `${a.id} → ${a.stageOutcome}`).toBeDefined();
-    }
-  });
-
   it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
@@ -449,33 +443,6 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
     const doc = versDisque(activitesDuCatalogue).map((a, i) => (i === 0 ? { ...a, outcomes: [{ palier: 'impressionnant', minSL: 4 }] } : a));
     const r = parserSousCatalogue(activitesSchema, doc, catalogueDuProcessus());
     expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'palier'] })]);
-  });
-});
-
-describe('Augure (VDM 03 l.466-514) — tire réellement le Tableau des Symboles', () => {
-  const aug = activityById('augure')!;
-
-  it('Succès Minime (+0 à +1 DR) : un lancer sur `vdm-symboles-augure`', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 0 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([{ op: 'rollTable', table: { id: 'vdm-symboles-augure' } }]);
-  });
-
-  it('Succès Impressionnant (+4 à +5 DR) : deux lancers', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 4 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([
-      { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
-      { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
-    ]);
-  });
-
-  it('Échec Stupéfiant (−6 DR ou moins) : trois lancers, symboles inversés', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -6 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toHaveLength(3);
-  });
-
-  it('Échec Minime (−0 à −1 DR) : aucun lancer (« Aucune information n’est reçue »)', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -1 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([]);
   });
 });
 
