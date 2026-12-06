@@ -53,6 +53,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -132,6 +133,10 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
  * (entraînement de la Langue). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
  * par l'applier de cascade `defenseDeManoeuvre` (héros influençable). Renvoie les lignes de journal.
  */
+/** La ligne d'un Sort qui n'atteint plus son NI sur `cible` (`dr` < `ni`). LDB 46 l.24 ; LDB 85 l.302 */
+export const ligneDuSortSousLeNI = (cible: Combatant, sort: string, dr: number, ni: number): EntreeDuJournal =>
+  ligneDeTexte(t('cf.resistanceALaMagieNI', { name: nomDe(cible), spell: sort, dr, ni }));
+
 export function applyManeuverEffects(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined, rng: RNG,
 ): EntreeDuJournal[] {
@@ -391,10 +396,8 @@ export function selectedAttackOption(scene: Scene | null, active: Combatant, bat
 // JET de l'attaquant (le SEUL influençable) — partagé flux joueur + IA
 // ---------------------------------------------------------------------------
 
-/** Jet d'attaquant d'une manœuvre (LDB 85) : CC (mêlée) ou CT (distance/zone). `difficulty` porte le
- *  bonus d'attaquant propre à la manœuvre (Vomissement : Facile +40 à courte distance, LDB 85 l.445) ;
- *  Intermédiaire par défaut. Hurlement n'a PAS de jet d'attaquant (chaque cible teste sa Résistance)
- *  → `stat` absent : `rollManeuverAttacker` n'est jamais appelé pour lui. */
+/** Jet d'attaquant d'une manœuvre : CC (mêlée) ou CT (distance/zone), à la Difficulté `difficulty`
+ *  (`maneuverAttackerDifficulty`). Une manœuvre sans `stat` n'en a pas. LDB 85 l.170, l.320, l.445 */
 export function rollManeuverAttacker(attacker: Combatant, stat: 'capacite-de-combat' | 'capacite-de-tir', rng: RNG, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const kind = stat === 'capacite-de-combat' ? 'melee' : 'distance';
   const jet = { porteur: attacker.id, teste: attackTestOf(attacker, undefined, kind, { cat }) };
@@ -407,8 +410,7 @@ export function ligneDAttaquantDeManoeuvre(attacker: Combatant, stat: 'capacite-
   return rollLine({ actor: attacker, combat: { kind: stat === 'capacite-de-combat' ? 'melee' : 'distance' }, difficulty }, cat);
 }
 
-/** Difficulté du jet d'ATTAQUANT propre à une manœuvre (seul le Vomissement dévie du +0 : Facile +40
- *  à courte distance, LDB 85 l.445). Le store/IA passe ce résultat à `rollManeuverAttacker`. */
+/** Difficulté du jet d'ATTAQUANT propre à une manœuvre, passée à `rollManeuverAttacker`. LDB 85 l.445 */
 export function maneuverAttackerDifficulty(kind: AttackKind): Difficulty {
   return kind === 'vomi' ? 'facile' : 'intermediaire';
 }
@@ -488,6 +490,13 @@ function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: C
   return { affected: tgt ? [tgt] : [], center: tgt };
 }
 
+/** L'Indice de la manœuvre contre `tgt` : celui de l'attaque, ou les Dégâts contre `tgt` du Projectile magique qu'elle
+ *  délivre, dont l'Indice est les Dégâts du Sort. Lu par les voies silencieuse et cascade. LDB 46 l.101 ; LDB 47 l.509 ;
+ *  LDB 51 l.17 */
+function indiceContre(attacker: Combatant, indice: number, projectile: IncantationDuProjectile | undefined, tgt: Combatant, cat: Catalogue): number {
+  return projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice;
+}
+
 /** Les défenseurs SURFACÉS d'une manœuvre — influençables, ils jouent leur défense en cascade
  *  (`defenseDeManoeuvre`) et rien ne leur est appliqué à la résolution. MÊME prédicat que TOUTES les autres
  *  défenses (`defenseSurfaced`, #989). Opposition réelle exigée : jet d'attaquant présent, défense ≠
@@ -521,6 +530,7 @@ export function maneuverDefensePending(s: Jeu & Partial<CatalogueDeLaPartie>): b
  */
 export function resolveManeuver(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
+  projectile?: IncantationDuProjectile,
 ): boolean {
   const { battle, catalogue: cat } = get();
   if (!battle || battle.over || !attacker.pos) return false;
@@ -558,7 +568,7 @@ export function resolveManeuver(
       margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
     }
     emitCoupDeManoeuvre(attacker, def, tgt, true);
-    lines.push(...applyManeuverEffects(get, set, attacker, def, tgt, indice, margin, rng));
+    lines.push(...applyManeuverEffects(get, set, attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin, rng));
   };
 
   // SUR SOI (transformation, mue, auto-buff) : aucune cible adverse ni opposition — jamais de cascade.
@@ -595,16 +605,22 @@ export function resolveManeuver(
   // Trace orientée du Round (LDB 85 l.383, `agressifEnvers`) — MÊME garde qu'aux deux sites de `applyAttackResult` :
   // jamais contre un objet INANIMÉ (il n'a ni psychologie ni Engagement).
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
+  // LDB 46 l.24 ; LDB 85 l.302. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
+  const atteintes = projectile ? affected.filter((tgt) => {
+    if (sortAtteint(projectile, tgt, cat)) return true;
+    if (!projectile.cibles.includes(tgt.id)) lines.push(ligneDuSortSousLeNI(tgt, entreeDe('spells', projectile.sort.id, cat)!.label, drDuSortContre(projectile, tgt, cat), projectile.niRequired ?? 0));
+    return false;
+  }) : affected;
 
   // Split : défenseurs SURFACÉS influençables (défense en cascade, Chance/Résilience) vs le reste
   // (silencieux, IA en masse). MÊME prédicat que TOUTES les autres défenses (`defenseSurfaced`, #989 —
   // un siège humain QUELCONQUE tient le défenseur, fût-il distant) : c'est la parité `maybeOpenDefense`
   // annoncée ci-dessus, et une défense de zone ne peut pas répondre depuis une autre table de vérité.
-  const heroDefenders = defenseursSurfacesDeManoeuvre(get(), def, atk, affected, cat);
-  for (const tgt of affected) if (!heroDefenders.includes(tgt)) hitOne(tgt);
+  const heroDefenders = defenseursSurfacesDeManoeuvre(get(), def, atk, atteintes, cat);
+  for (const tgt of atteintes) if (!heroDefenders.includes(tgt)) hitOne(tgt);
   flushLog();
   if (heroDefenders.length) {
-    openManeuverDefenseCascade(get, set, attacker, def, indice, atk!, spent, heroDefenders);
+    openManeuverDefenseCascade(get, set, attacker, def, indice, atk!, spent, heroDefenders, projectile);
     return true; // tour SUSPENDU : reprise via `resumeManeuverDefense` à la fermeture de la cascade
   }
   // Un nœud Flow `test` DANS les effets (Hurlement : « Test de Résistance/Calme ou Brisé », LDB 85) a pu
@@ -645,6 +661,7 @@ function maneuverDefenseLabel(tgt: Combatant, defense: NonNullable<ManeuverDef['
  *  fermeture, le store reprend le tour de la créature (`maneuverResume`). */
 function openManeuverDefenseCascade(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult, spent: number, heroes: Combatant[],
+  projectile: IncantationDuProjectile | undefined,
 ): void {
   const cat = get().catalogue;
   const attackerLabel = dataLabel(def.label);
@@ -663,7 +680,7 @@ function openManeuverDefenseCascade(
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), attackerLabel },
-        defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent },
+        defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent, ...(projectile ? { projectile: structuredClone(projectile) } : {}) },
       },
     };
   });
@@ -849,7 +866,7 @@ export const TABLES = {
       const drow = hydrateTR({ roll: step.result.roll, target: step.result.target, base: step.base, success: evaluateTest(step.result.roll, step.result.target, undefined, getTestPolicy(get().catalogue)).success, sl: step.result.sl });
       const margin = resolveOpposed(opp.aT, drow).netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       emitCoupDeManoeuvre(attacker, def, hero, true);
-      const journal = applyManeuverEffects(get, set, attacker, def, hero, md.indice, margin, battleRng());
+      const journal = applyManeuverEffects(get, set, attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin, battleRng());
       syncManeuver();
       return { applique: journal };
     },

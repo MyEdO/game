@@ -131,8 +131,9 @@ const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
 
 /** Acteur d'un Flow visé par une comparaison : la CIBLE (l'unité affectée) ou le LANCEUR/porteur. */
 export type ActorRef = 'target' | 'caster';
-/** Donnée numérique fixe d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage';
+/** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage ; `blessuresRecues` =
+ *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -154,6 +155,8 @@ export interface ActorView {
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
   psych?: string[];
+  /** Blessures que l'acteur reçoit de la touche courante (`OpsCtx.blessuresRecues`). Absent hors touche. LDB 51 l.17 */
+  blessuresRecues?: number;
   /** Caractéristiques EFFECTIVES (toutes), lues par la Condition `compare` via `{who, characteristic}` (+ `bonus`). */
   chars: Record<CharKey, number>;
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`

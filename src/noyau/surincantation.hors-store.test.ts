@@ -98,7 +98,7 @@ describe('Surincantation — axes jugés par le noyau pour CE sort', () => {
     lancer(FIXTURES.contactBeni, (p) => expect(allouer(p, 'range')).toBe(1));
   });
   it('Durée en minutes : prolongeable ; Instantané : non (`LDB 47 l.15`)', () => {
-    expect(castOvercastAxes({ missile: false }, FIXTURES.minutes)).toContain('duration');
+    expect(castOvercastAxes({}, FIXTURES.minutes)).toContain('duration');
     lancer(FIXTURES.minutes, (p) => expect(allouer(p, 'duration')).toBe(1));
     lancer(FIXTURES.instantane, (p) => {
       expect(allouer(p, 'duration')).toBe(0);
@@ -165,7 +165,7 @@ describe('Surincantation — budget sur le NI effectif du jet', () => {
       const L = p.etat().party.find((c) => c.id === pc.casterId)!;
       const ennemi = { ...L, id: 'E', label: 'E', kind: 'ennemi' as const, pos: { x: 1, y: 0 } };
       const lanceurPose = { ...L, pos: { x: 0, y: 0 } };
-      const plan = (r: typeof pc.result & object) => aiOvercastPlan(p.etat().scene, lanceurPose, { targetId: 'X', missile: false }, findSpellById(FIXTURES.critique.id)!, r, [lanceurPose, ennemi]);
+      const plan = (r: typeof pc.result & object) => aiOvercastPlan(p.etat().scene, lanceurPose, { targetId: 'X' }, findSpellById(FIXTURES.critique.id)!, r, [lanceurPose, ennemi]);
       expect(plan(pc.result!).overcast?.duration, 'témoin : le jet lancé a un plan').toBeGreaterThan(0);
       // Forme que pose l'issue d'un Contre-sort gagnant (`applyCounterspellOutcome`).
       const dissipe = { ...pc.result!, cast: false, dispelled: true };

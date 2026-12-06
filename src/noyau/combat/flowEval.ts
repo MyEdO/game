@@ -13,7 +13,7 @@ import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { executerFlow, flowHasOpADe, leafOpsCtx, type ConditionCtx } from '../../engine/flowCore';
+import { executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 
 
@@ -30,9 +30,13 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue,
-    target: buildActorView(c, cat), caster: buildActorView(ctx.caster, cat),
+    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
   };
 }
+
+/** La vue de la cible, avec les Blessures qu'elle reçoit de la touche courante. LDB 51 l.17 */
+const vueDeLaCible = (vue: ActorView | undefined, blessuresRecues: number | undefined): ActorView | undefined =>
+  vue && blessuresRecues !== undefined ? { ...vue, blessuresRecues } : vue;
 
 /**
  * Hôte PUR (`executerFlow`) d'un Flow d'EFFET DÉCLENCHÉ (traits/talents/atouts/États/psychologie/manœuvres/Attributs de

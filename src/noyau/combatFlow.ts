@@ -221,6 +221,8 @@ import {
 } from '../engine/traits/dispatch';
 import { isRation } from '../engine/provisions';
 import {
+  toucheParLIncantation,
+  type IncantationDuProjectile,
   isMagicMissile,
   prayerWrathTriggered,
   ciblesDejaPriees,
@@ -232,7 +234,7 @@ import {
   prayerTalentMissing,
   prayerBannedOn,
   evaluateMissile,
-  spellDRModFor, spellSLFor, spellLandsOn, talentSpellDRMod, zoneTalentSpellDRMod,
+  spellDRModFor, spellSLFor, spellLandsOn, talentSpellDRMod, zoneTalentSpellDRMod, modDeZoneContre, drDuSortContre, type PorteeDuSort,
   applyFullPower,
   entreeDIncantation,
   defaultCritChoice,
@@ -768,6 +770,7 @@ import {
   attaqueImmediate,
   battementFoes,
   distraireFoes,
+  ligneDuSortSousLeNI,
   type AttackOption,
 } from './combatManeuvers';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
@@ -5341,12 +5344,12 @@ function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatan
 //    Souffle et le Hurlement (`lancerLAttaqueDeZone`). Le flux de manœuvre (`FLOWS.manoeuvre`) appelle les MÊMES
 //    `rollManeuverAttacker` / `resolveManeuver`. ──
 
-/** Souffle du sort (LDB 47) : roule le jet d'attaquant (CT, +40 pour le Vomi) puis résout la
- *  zone via le RÉSOLVEUR GÉNÉRIQUE. `centerOverride` = point d'impact imposé du sort « Souffle » (LDB 47).
- *  Clôt par `checkBattleOver`. */
-export function applyAreaAttack(get: Get, set: SetFn, attacker: Combatant, a: CreatureAttack, centerOverride?: Combatant): boolean {
+/** Attaque de Souffle d'un Sort : roule le jet d'attaquant puis résout la zone via le RÉSOLVEUR GÉNÉRIQUE, centrée sur
+ *  `centerOverride`, chaque victime subissant les Dégâts du Projectile magique `projectile`. Clôt par `checkBattleOver`.
+ *  LDB 47 l.509 ; LDB 51 l.17 */
+export function applyAreaAttack(get: Get, set: SetFn, attacker: Combatant, a: CreatureAttack, centerOverride?: Combatant, projectile?: IncantationDuProjectile): boolean {
   const atk = rollManeuverAttacker(attacker, a.stat ?? 'capacite-de-tir', battleRng(), maneuverAttackerDifficulty(a.kind), get().catalogue);
-  const suspended = resolveManeuver(get, set, attacker, a.def, a.indice, atk, a.avantage, centerOverride);
+  const suspended = resolveManeuver(get, set, attacker, a.def, a.indice, atk, a.avantage, centerOverride, projectile);
   if (!suspended) checkBattleOver(get, set); // la cascade de défense (héros) porte son propre checkBattleOver à la fermeture
   return suspended;
 }
@@ -5993,12 +5996,9 @@ export function castSpell(
     castRefused(get, set, caster, refus);
     return;
   }
-  // Sort « Souffle » (LDB 47 l.509) : délégué à l'attaque de ZONE du Trait — la portée suit le
-  // TRAIT (BE+20 m, LDB 85), pas le champ Portée du sort ; résolu comme zone, pas comme Projectile.
-  const breathSpell = !!spell.breathAttack;
   set({
     pendingCast: {
-      casterId: caster.id, targetId: target.id, spellId: spell.id, missile: breathSpell ? false : isMagicMissile(spell),
+      casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(spell),
       result: null, ...(fromGrimoire ? { grimoire: true } : {}),
     },
   });
@@ -6341,7 +6341,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   }
   set({
     pendingCast: {
-      casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: isMagicMissile(spell),
+      casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: toucheParLIncantation(spell),
       result: null,
       zone: { center: null, radius: zoneRadiusTilesAt(r0m, 0, sceneMetresPerTile(get().scene), get().catalogue), r0m },
     },
@@ -6653,8 +6653,8 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
 
 /** Axes de Surincantation OUVERTS au lancement `pc` : ceux de CE sort (`overcastAxesFor`), tant que
  *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`). Lu par la modale et réglage `cast.surincantation*`. */
-export function castOvercastAxes(pc: Pick<PendingCast, 'zone' | 'missile'>, spell: OvercastSpell, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
-  return pc.zone?.center ? [] : overcastAxesFor(spell, !!pc.missile, cat);
+export function castOvercastAxes(pc: Pick<PendingCast, 'zone'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+  return pc.zone?.center ? [] : overcastAxesFor(spell, isMagicMissile(spell), cat);
 }
 
 /** Un geste a changé le budget de Surincantation après une allocation (effet d'Incantation Critique,
@@ -6685,7 +6685,7 @@ export function surincantationDuMoteur(
 export function aiOvercastPlan(
   scene: Scene | null,
   caster: Combatant,
-  pc: Pick<PendingCast, 'targetId' | 'zone' | 'missile'>,
+  pc: Pick<PendingCast, 'targetId' | 'zone'>,
   spell: SpellData,
   res: CastResult,
   pool: readonly Combatant[],
@@ -7114,7 +7114,7 @@ function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche
   if (drMod !== 0) {
     lignes.push(ligneDeTexte(tr('cf.resistanceALaMagie', { name: nomDe(cible), mr: -drMod })));
     if (!spellLandsOn(mres, cible, touche.zoneTalentMod, get().catalogue)) {
-      lignes.push(ligneDeTexte(tr('cf.resistanceALaMagieNI', { name: nomDe(cible), spell: spell.label, dr: spellSLFor(mres.sl, cible, touche.zoneTalentMod, get().catalogue), ni: mres.niRequired ?? 0 })));
+      lignes.push(ligneDuSortSousLeNI(cible, spell.label, spellSLFor(mres.sl, cible, touche.zoneTalentMod, get().catalogue), mres.niRequired ?? 0));
       return clore(get, touche, lignes, { ...mres, woundsLost: 0 }, 0);
     }
     mres = evaluateMissile(caster, cible, spell, { ...mres, zoneSpellDRMod: touche.zoneTalentMod }, mres.location, touche.overcastDamageSteps, get().catalogue);
@@ -7224,10 +7224,10 @@ export function applyCast(
   // trace orientée du Round posée par le MÊME helper que les armes (`markAttacked`, LDB 85 l.383). Les
   // autres Sorts passent ici aussi bien pour soigner que pour nuire : rien ne s'y marque.
   if (missile) for (const t of targets) markAttacked(caster, t);
-  const zoneTalentMod = zoneTalentSpellDRMod(targets, get().catalogue);
-  const zoneMod = (t: Combatant): number => (targets.includes(t) ? zoneTalentMod : talentSpellDRMod(t, get().catalogue));
-  /** DR du Sort tel que le subit `t` — SITE UNIQUE lu par les Flows, les zones, l'invocation, le NI. */
-  const slFor = (t: Combatant): number => spellSLFor(res.sl, t, zoneMod(t), get().catalogue);
+  const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, zoneTalentMod: zoneTalentSpellDRMod(targets, get().catalogue), cibles: targets.map((t) => t.id) };
+  const zoneMod = (t: Combatant): number => modDeZoneContre(portee, t, get().catalogue);
+  /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
+  const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
 
   const isSort = !castInfoIsPrayer(spell);
   const sourceSpell = sourceDissipableDe(spell, caster, get().catalogue);
@@ -7387,7 +7387,7 @@ export function applyCast(
         if (drMod !== 0) {
           logLines.push(ligneDeTexte(tr('cf.resistanceALaMagie', { name: nomDe(t), mr: -drMod })));
           if (!spellLandsOn(res, t, zoneMod(t), get().catalogue)) {
-            logLines.push(ligneDeTexte(tr('cf.resistanceALaMagieNI', { name: nomDe(t), spell: spell.label, dr: slFor(t), ni: res.niRequired ?? 0 })));
+            logLines.push(ligneDuSortSousLeNI(t, spell.label, slFor(t), res.niRequired ?? 0));
             continue;
           }
         }
@@ -7410,21 +7410,16 @@ export function applyCast(
         // ci-dessus par runCastFlow → applyOps (expansion charMod différentiel + grantTrait via
         // engine/polymorph, auto-restitués à l'expiration). Plus de site dédié.
       }
-      // Sort « Souffle » (LDB 47 l.509) : « comme si vous aviez dépensé 2 Avantages pour activer
-      // le Trait Souffle » — délégué à l'attaque de ZONE du Trait, centrée sur la CIBLE du sort,
-      // Dégâts = Bonus d'Endurance du lanceur, Type mappé du Domaine. Sans coût d'Avantage (le
-      // sort EST l'activation). Hors combat : pas de grille → journalisé.
+      // LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101
       if (spec.breathAttack && ancre) {
         if (battle && caster.pos) {
-          const type = domainBreathType(caster, get().catalogue);
-          // Indice = Bonus d'Endurance du lanceur (RAW : « Dégâts = Bonus d'Endurance »). Coût d'Avantage 0
-          // (le sort EST l'activation).
+          const type = spec.breathType?.id ?? domainBreathType(caster, get().catalogue);
           const sDef = souffleDuType(entreeDe('maneuvers', 'souffle', get().catalogue)!, type, undefined, get().catalogue);
           const indice = bonus(effectiveChar(caster, 'endurance', get().catalogue));
           applyAreaAttack(get, set, caster, {
             cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef,
             trigger: 'free', avantage: 0, aoe: true, magic: true, ...(type ? { type } : {}),
-          }, ancre);
+          }, ancre, { ...portee, sort: { id: spell.id }, overcastDamageSteps, source: overcastSourceOf(spell) });
           if (!type) logLines.push(ligneDeTexte(tr('cf.souffleSansGenre')));
         } else {
           logLines.push(ligneDeTexte(tr('cf.souffleRecit', { name: nomDe(caster) })));

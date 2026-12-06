@@ -10117,7 +10117,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Flot de Corruption : le Souffle ignore les PA et porte les Traits Corrosif et Poison ; une cible qui subit plus de Blessures que son BE teste Résistance (+0) ou contracte Infection du Sang — arbitrage MJ."
+                "text": "Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2."
               }
             ]
           }
@@ -10130,7 +10130,10 @@
     },
     "family": "chaos",
     "missile": true,
-    "breathAttack": true
+    "breathAttack": true,
+    "breathType": {
+      "id": "flot-de-corruption"
+    }
   },
   {
     "id": "consentement",

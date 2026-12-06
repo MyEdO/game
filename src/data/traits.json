@@ -4776,6 +4776,37 @@
     ]
   },
   {
+    "id": "vomi-bileux",
+    "type": "traits",
+    "label": "Vomi bileux",
+    "specsSource": "breathTypes",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT 10 l.169"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bile-troll",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "656c5f80ecec09dd"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "vomi-bileux"
+      }
+    ],
+    "attaque": true
+  },
+  {
     "id": "pas-une-butte",
     "type": "traits",
     "label": "Pas une butte",

@@ -222,7 +222,7 @@
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
-    "ticket": "#6109",
-    "bloque": "Non joués : Vomi bileux (TT 10 l.169), MyEdO/game#6109 ; Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
+    "ticket": "#6170",
+    "bloque": "Non joués : Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
   }
 ]
