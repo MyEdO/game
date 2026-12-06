@@ -6,6 +6,7 @@ import type { Combatant, Weapon } from './types';
 import { makeRNG } from './dice';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from './journal.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** #80 ; LDB 18 l.53, l.55 ; LDB 62 l.135. */
 const weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
@@ -54,6 +55,6 @@ describe('#80 — Dégâts non-critiques à la localisation RE-TIRÉE du Coup Cr
     const res = resolveMeleePassive(combattant({ label: 'A', size: 'moyenne' } as Partial<Combatant>), cible, usee, evaluateTest(35, 60), { rng: makeRNG(1595) }, 'corps', [], undefined, false);
     const blessures = woundsAtCritLocation(res, usee, cible, 'brasG');
     expect(blessures).toBe(0);
-    expect(blessures).toBe(woundsAtCritLocation(res, effectiveWeapon(usee), cible, 'brasG'));
+    expect(blessures).toBe(woundsAtCritLocation(res, effectiveWeapon(usee, undefined, catalogueDuProcessus()), cible, 'brasG'));
   });
 });
