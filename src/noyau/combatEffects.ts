@@ -957,7 +957,7 @@ const _registreExhaustif: [Exclude<SlotAPorteur, (typeof PORTEURS_DE_GESTE)[numb
 void _registreExhaustif;
 
 /** Le geste hors cascade ouvert, s'il y en a un. Deux à la fois n'ont pas d'ordre : ils lèvent. */
-function gesteOuvert(s: Jeu): (typeof PORTEURS_DE_GESTE)[number] | undefined {
+export function gesteOuvert(s: Jeu): (typeof PORTEURS_DE_GESTE)[number] | undefined {
   const ouverts = PORTEURS_DE_GESTE.filter((k) => s[k] != null);
   if (ouverts.length > 1) throw new Error(`#2689 — deux gestes ouverts ensemble (${ouverts.join(', ')}) : la suite n'aurait pas de porteur unique.`);
   return ouverts[0];
