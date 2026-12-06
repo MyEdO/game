@@ -11,7 +11,7 @@ import { flowFromEffects } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { hasTalent } from '../engine/magic';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
 
@@ -22,7 +22,7 @@ const reward = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'px', a
 
 /** Un héros NON-Béni auquel on garantit d'être « entendu » (Prière avancée → seuil très haut). */
 function laypersonSurePray(): Combatant {
-  const p = tousLesHerosDeScenario(idsDeTest).find((h) => !hasTalent(h as Combatant, 'beni'))! as Combatant;
+  const p = tousLesHerosDeScenario(idsDeTest).find((h) => !hasTalent(h as Combatant, 'beni', banc.getState().catalogue))! as Combatant;
   const sk = p.skills.find((s) => s.id === 'priere');
   if (sk) sk.advances = 200; else p.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 200 } as never);
   p.xp = 0;
@@ -32,7 +32,7 @@ function laypersonSurePray(): Combatant {
 
 describe('Petites Prières (LDB 25) — effet de scène', () => {
   it('option active + non-Béni entendu : la récompense authorée s’applique', () => {
-    setRule('priere-petites', true);
+    reglerLaPartie('priere-petites', true);
     const p = laypersonSurePray();
     banc.setState({ party: [p], journal: [] });
     banc.getState().ensemencerLeTirage(1);
@@ -42,7 +42,7 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
   });
 
   it('option désactivée : aucun effet (rien n’est joué)', () => {
-    setRule('priere-petites', false);
+    reglerLaPartie('priere-petites', false);
     const p = laypersonSurePray();
     banc.setState({ party: [p], journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: p.id, reward }]);
@@ -51,8 +51,8 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
   });
 
   it('un Béni est renvoyé à la prière normale (pas de Petite Prière)', () => {
-    setRule('priere-petites', true);
-    const beni = tousLesHerosDeScenario(idsDeTest).find((h) => hasTalent(h as Combatant, 'beni')) as Combatant | undefined;
+    reglerLaPartie('priere-petites', true);
+    const beni = tousLesHerosDeScenario(idsDeTest).find((h) => hasTalent(h as Combatant, 'beni', banc.getState().catalogue)) as Combatant | undefined;
     if (!beni) return; // aucun Béni dans les pregens → cas non applicable
     beni.xp = 0;
     banc.setState({ party: [beni], journal: [] });
