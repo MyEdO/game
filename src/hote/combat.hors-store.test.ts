@@ -3,8 +3,9 @@
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
 import { describe, expect, it } from 'vitest';
-import { areneDuCombat, jouerLeCombat, releveDesPas, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
+import { areneDuCombat, jouerLeCombat, releveDesPas, releveDuCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
+import { plateauEnVue } from './projection';
 import { catalogueDeLaPartie } from './contenu';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from './jouerLeJeu';
@@ -178,6 +179,44 @@ describe('le combat joué en cadence manuel, par les gestes communs (#5209)', ()
       expect(pas.flatMap((p) => p.journal).length, 'aucune entrée de journal relevée').toBeGreaterThan(0);
       expect(pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
       expect(new Set(pas.map((p) => p.round)).size, 'les pas ne passent aucun round').toBeGreaterThan(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le relevé des pas reprend le plateau d’un état du jeu inchangé et reprojette celui d’une bataille remplacée (#5982)', () => {
+    const o = salleEtReduit(1, 'manuel');
+    try {
+      const { relever, pas } = releveDesPas(o);
+      jouerLeResultat(o, o.lancement, null, relever);
+      const resultats: ResultatDeLAppel[] = [];
+      const battle = o.partie.etat().battle;
+      jouerLeJeu(o, jeuPresse(o)!, null, (r) => { resultats.push(r); relever(r); });
+      expect(o.partie.etat().battle, 'le geste ne remplace pas la bataille').not.toBe(battle);
+      const remplace = pas[pas.length - 1];
+      expect(remplace.plateau, 'le plateau d’une bataille remplacée n’est pas celui de l’état du jeu').toEqual(plateauEnVue(o.partie.etat()));
+      expect(remplace.plateau, 'le plateau d’une bataille remplacée n’est pas reprojeté').not.toBe(pas[pas.length - 2].plateau);
+      const etat = o.partie.etat();
+      relever(resultats[resultats.length - 1]);
+      expect(o.partie.etat(), 'le résultat relevé écrit l’état du jeu').toBe(etat);
+      expect(pas.length, 'le résultat relevé sans écriture n’ajoute aucun pas').toBeGreaterThan(pas.indexOf(remplace) + 1);
+      expect(pas[pas.length - 1].plateau, 'le plateau d’un état du jeu inchangé n’est pas repris').toBe(remplace.plateau);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le relevé du combat (`releveDuCombat`) rend après chaque geste l’état de chaque combattant de la bataille (#5794, #5982)', () => {
+    const o = salleEtReduit(1, 'manuel');
+    try {
+      const releve = releveDuCombat(o);
+      jouerLeResultat(o, o.lancement, null, releve.relever);
+      for (let n = 0; n < 40 && !o.partie.etat().battle?.over; n++) {
+        const jeu = jeuPresse(o);
+        if (!jeu) break;
+        jouerLeJeu(o, jeu, null, releve.relever);
+        expect(releve.issue({ issue: 'impasse', fenetre: null }).combattants, `le compte rendu s’écarte de la bataille au geste ${n + 1}`).toEqual(o.partie.etat().battle!.combatants);
+      }
     } finally {
       o.partie.fermer();
     }

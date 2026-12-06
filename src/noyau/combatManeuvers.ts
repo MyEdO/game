@@ -34,7 +34,7 @@ import {
   defenseTestOf,
 } from '../engine/combat';
 import { isInanimate } from '../engine/structures';
-import { rollTest, resolveOpposed, hydrateTR, estJete, evaluateTest, type TestResult } from '../engine/tests';
+import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { testValue, skillBaseValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend } from '../engine/conditions';
@@ -56,7 +56,8 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { startCascade } from './cascade';
+import { oppositionDeLEtape, startCascade } from './cascade';
+import { garanti } from '../lib/garanti';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { inBattleId } from './monde/combatants';
@@ -828,8 +829,7 @@ export const TABLES = {
     defenseDeManoeuvre: (get, set, step, hero) => {
       if (!hero || !estJete(step.result)) return;
       const md = step.meta?.defenseDeManoeuvre;
-      const opp = step.meta?.opposed;
-      if (!md || !opp) return;
+      if (!md || !step.meta?.opposed) return;
       const attacker = inBattleId(get().battle, md.attackerId);
       const def = md.def;
       if (!attacker) return;
@@ -844,10 +844,9 @@ export const TABLES = {
         syncManeuver();
         return { applique: [ligneDeTexte(t('manv.resists', { name: nomDe(hero) }))] };
       }
-      // L'attaquant l'emporte : on re-oppose le jet influencé du défenseur (reproduit `resolveOpposed` de la
-      // cascade) pour la MARGE NETTE (RAW Regard : +1 DR/Avantage variable), puis on applique les effets.
-      const drow = hydrateTR({ roll: step.result.roll, target: step.result.target, base: step.base, success: evaluateTest(step.result.roll, step.result.target, undefined, getTestPolicy(get().catalogue)).success, sl: step.result.sl });
-      const margin = resolveOpposed(opp.aT, drow).netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
+      // L'attaquant l'emporte : l'opposition de l'étape (`oppositionDeLEtape`) donne la MARGE NETTE (RAW Regard :
+      // +1 DR/Avantage variable), puis on applique les effets.
+      const margin = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre').netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       emitCoupDeManoeuvre(attacker, def, hero, true);
       const journal = applyManeuverEffects(get, set, attacker, def, hero, md.indice, margin, battleRng());
       syncManeuver();

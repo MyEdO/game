@@ -26,7 +26,6 @@ import {
   sourceDeLEtat,
   removeCondition,
   loseWounds,
-  basculerHorsDeCombat,
   hasCondition,
   releaseConditionLocks,
   aUnVerrouLevePar,
@@ -100,7 +99,7 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
-import { fateSaveOrDie } from './fortune';
+import { constaterDeces, fateSaveOrDie } from './fortune';
 import { acquerirTalent } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
@@ -1700,9 +1699,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const cause = source?.kind === 'maladie' && source.id
           ? { genre: 'maladie' as const, maladieId: source.id }
           : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
-        const sortie: Applique = [];
-        const message = fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie) ? 'op.mort.sauveParLeDestin' : 'op.mort';
-        lines.push(ligneDeTexte(t(message, { name: nomDe(target) })), ...sortie);
+        fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat);
         break;
       }
       case 'cureCriticalWound': {
@@ -1783,12 +1780,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'banish': {
-        if (!groupGate(o.onlyGroups)) break; // Fauche-démon : ne bannit qu'une cible Démoniaque
-        // Retrait du jeu — pas de corps/Inconscient/Critique. Émet TOUJOURS la narration (la cible peut être
-        // déjà `dead` d'un Critique létal : le retrait est l'issue NARRÉE de SA mort). L'unicité est garantie
-        // en amont (déclencheur `onSlain` pour le Démoniaque, `if woundsCurrent<=0` pour l'Instable).
-        basculerHorsDeCombat(target, auteur, () => { target.dead = true; }, cat);
-        lines.push(ligneDeTexte(t(o.narration === 'unravel' ? 'op.bannissement.dissolution' : 'op.bannissement', { name: nomDe(target) })));
+        if (!groupGate(o.onlyGroups)) break;
+        // LDB 85 l.98, l.199
+        constaterDeces(target, { genre: o.narration === 'unravel' ? 'dissolution' : 'bannissement' }, auteur, sortie);
         break;
       }
       case 'removeShipPoste': {
