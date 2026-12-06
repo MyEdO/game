@@ -96,25 +96,25 @@
     "id": "5e/combat",
     "type": "raw.manifest",
     "label": "Atlas RAW — Combat",
-    "ticket": "#6138"
+    "ticket": "#6163"
   },
   {
     "id": "5e/traumatisme",
     "type": "raw.manifest",
     "label": "Atlas RAW — Traumatisme & Blessures critiques",
-    "ticket": "#6138"
+    "ticket": "#6164"
   },
   {
     "id": "5e/etats",
     "type": "raw.manifest",
     "label": "Atlas RAW — États",
-    "ticket": "#6138"
+    "ticket": "#6165"
   },
   {
     "id": "5e/psychologie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Psychologie",
-    "ticket": "#6138"
+    "ticket": "#6165"
   },
   {
     "id": "5e/tests",

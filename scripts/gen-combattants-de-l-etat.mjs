@@ -1,12 +1,13 @@
 // scripts/gen-combattants-de-l-etat.mjs — LES CHEMINS DES COMBATTANTS de l'état du jeu (#1463), dérivés du
 // TYPE `EtatDeJeu` (src/noyau/etat.ts) : chaque chemin, du champ de premier niveau au `Combatant`
 // (src/engine/types.ts), qu'atteint le type. Une cible de CODE de `GENERATORS` (scripts/docs/build-all.mjs),
-// `src/noyau/combattantsDeLEtat.generated.ts`, jamais commitée. `transitionDuJeu` (src/noyau/transitionDuJeu.ts)
-// y réconcilie les Blessures de tout combattant que l'écriture a pu toucher : un champ neuf qui porte un
-// combattant y entre sans qu'aucune liste ne se tienne à la main.
+// `src/noyau/combattantsDeLEtat.generated.ts`, jamais commitée. `combattantsReecrits` (src/noyau/combattantsDeLEtat.ts)
+// la marche : `transitionDuJeu` y réconcilie les Blessures de tout combattant que l'écriture a pu toucher, et
+// `elaguerSave` y élague chaque combattant d'une save lue ; un champ neuf qui porte un combattant y entre sans
+// qu'aucune liste ne se tienne à la main.
 //
 // Un pas de chemin est un nom de champ, ou `[]` (chaque élément d'un tableau ou d'un tuple). Un combattant
-// atteint par une autre collection (signature d'index, `Map`, `Set`) LÈVE, chemin nommé : la transition ne
+// atteint par une autre collection (signature d'index, `Map`, `Set`) LÈVE, chemin nommé : `combattantsReecrits` ne
 // sait pas l'écrire.
 //
 //   node scripts/gen-combattants-de-l-etat.mjs            écrit la cible
@@ -87,7 +88,7 @@ export function cheminsDeLaSession(session, racine) {
     }
   }
   // 3. Les chemins de la racine au `Combatant`, par les seuls types qui l'atteignent ; un cycle y rendrait des
-  //    chemins sans fin, un pas d'index ou de `Map`/`Set` un combattant que la transition ne sait pas écrire.
+  //    chemins sans fin, un pas d'index ou de `Map`/`Set` un combattant que `combattantsReecrits` ne sait pas écrire.
   const chemins = new Map()
   const enCours = new Set()
   const descendre = (id, chemin) => {
@@ -96,7 +97,7 @@ export function cheminsDeLaSession(session, racine) {
     enCours.add(id)
     for (const [pas, u] of aretes.get(id)) {
       if (!atteint.has(u)) continue
-      if (pas === '{}' || pas?.startsWith('<')) throw new Error(`gen-combattants-de-l-etat : ${nommer([...chemin, pas])} porte un Combatant que transitionDuJeu ne sait pas écrire`)
+      if (pas === '{}' || pas?.startsWith('<')) throw new Error(`gen-combattants-de-l-etat : ${nommer([...chemin, pas])} porte un Combatant que combattantsReecrits ne sait pas écrire`)
       descendre(u, pas === null ? chemin : [...chemin, pas])
     }
     enCours.delete(id)

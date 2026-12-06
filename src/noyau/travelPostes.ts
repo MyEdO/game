@@ -615,17 +615,14 @@ export const TABLES = {
       const usage = step.chosen.slice(0, separateur);
       const patientId = step.chosen.slice(separateur + 1);
       const patient = garanti(get().party.find((h) => h.id === patientId), patientId, 'patient du camp');
-      let lignes: EntreeDuJournal[];
+      const lignes: Applique = [];
       if (usage === 'extenue') {
-        const sortie: Applique = [ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 }))];
-        removeCondition(patient, 'extenue', 1, sortie, get().catalogue);
-        lignes = sortie;
+        lignes.push(ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 })));
+        removeCondition(patient, 'extenue', 1, lignes, get().catalogue);
         const plan = get().travelPlan;
         // EDOC 08 l.176
         if (plan?.stage && !plan.stage.relevesDuCamp.includes(patientId)) set({ travelPlan: { ...plan, stage: { ...plan.stage, relevesDuCamp: [...plan.stage.relevesDuCamp, patientId] } } });
-      } else {
-        lignes = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, get().catalogue), undefined, get().catalogue);
-      }
+      } else applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, get().catalogue), lignes, {}, get().catalogue);
       set({ party: [...get().party] });
       const patientsSoignes = usage === 'guerison' && !soignes.includes(patientId) ? [...soignes, patientId] : soignes;
       const prochainChoix = dr > 1
@@ -644,10 +641,9 @@ export const TABLES = {
       if (entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
-          // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
-          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, { wake: false, log: () => [] }, get().catalogue);
-          const ex = pionsDExtenue(h);
           const sortie: Applique = [];
+          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, sortie, { wake: false }, get().catalogue);
+          const ex = pionsDExtenue(h);
           if (ex > 0) removeCondition(h, 'extenue', ex, sortie, get().catalogue);
           j.push(...sortie);
         }
