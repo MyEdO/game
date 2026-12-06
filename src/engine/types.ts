@@ -1260,7 +1260,9 @@ export type CauseDuDeces =
   | { genre: 'hemorragie' }
   | { genre: 'maladie'; maladieId: string }
   | { genre: 'effet'; source?: EffectSource }
-  | { genre: 'noyade' };
+  | { genre: 'noyade' }
+  /** LDB 18 l.346 */
+  | { genre: 'suffocation' };
 
 /** La raison d'une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
 export type RaisonDuRetrait =

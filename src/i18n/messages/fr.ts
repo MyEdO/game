@@ -2380,6 +2380,7 @@ export const fr = {
   'instructionDestinee.effet': 'Effet mortel',
   'instructionDestinee.effetSource': 'Effet mortel — {nom}',
   'instructionDestinee.noyade': 'Noyade',
+  'instructionDestinee.suffocation': 'Suffocation',
   'pf.destinee.personnage': 'Ce personnage doit être vivant et posséder le talent Destinée.',
   'pf.destinee.figee': 'La Destinée en vigueur est déjà fixée.',
   'pf.destinee.proposee': 'Cette prédiction attend la décision du monde.',

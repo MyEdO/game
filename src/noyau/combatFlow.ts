@@ -430,6 +430,7 @@ import {
   applyZeroWounds,
   loseWounds,
   inDeathCondition,
+  causeDeLaMortLente,
   stacks,
   incomingMeleeAdvantage,
   effectRef,
@@ -8662,13 +8663,13 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   // (1) Un mourant à Destin non résolu → suspend : la RESSOURCE en décide, comme au coup (`finalizeHeroDeath`). LDB 17 l.9, l.29
   const dying = battle.combatants.find((c) => (c.fate ?? 0) > 0 && inDeathCondition(c, catalogue));
   if (dying) {
-    set({ pendingFateSave: { heroId: dying.id, source: 'slow', cause: { genre: 'agonie' } } });
+    set({ pendingFateSave: { heroId: dying.id, source: 'slow', cause: causeDeLaMortLente(dying) } });
     return;
   }
   // (2) Finaliser les morts lentes restantes (sans Destin) ; leurs déclencheurs suivent au balayage (`constaterLesMisesHorsDeCombat`).
   for (const c of battle.combatants) {
     if (!inDeathCondition(c, catalogue)) continue;
-    constaterDeces(c, { genre: 'agonie' }, null);
+    constaterDeces(c, causeDeLaMortLente(c), null);
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
   const doomedBleed = (battle.bleedDoomed ?? [])

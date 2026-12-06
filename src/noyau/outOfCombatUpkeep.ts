@@ -8,6 +8,7 @@ import {
   bleedDeathRoll,
   tickDeath,
   inDeathCondition,
+  causeDeLaMortLente,
   sourceDeLEtat,
   COND,
 } from '../engine/conditions';
@@ -86,7 +87,7 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
   if (!died && !inDeathCondition(c, catalogue)) return lignes;
   const sortie: EntreeDuJournal[] = [...lignes];
-  if (!fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue)) {
+  if (!fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue)) {
     sortie.push(ligneDeTexte(t('upkeep.succumb', { name: nomDe(c) })));
   }
   return sortie;
