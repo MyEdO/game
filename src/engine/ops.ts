@@ -18,7 +18,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { RNG, roll, type DiceSpec, rollDice, totalDuDe } from './dice';
+import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt, blessuresReconciliees } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
@@ -2025,9 +2025,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollThreshold': {
-        const rolled = roll(1, o.sides, rng);
+        const rolled = lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jet');
         for (const th of o.thresholds) {
-          if (rolled >= th.atLeast) absorber(applyOps(target, th.ops, imbrique({ rolled })));
+          if (rolled >= valeurSansTirage(th.atLeast, target, cat)) absorber(applyOps(target, th.ops, imbrique({ rolled })));
         }
         break;
       }
