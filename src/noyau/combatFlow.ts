@@ -260,6 +260,7 @@ import {
   castInfoIsPrayer,
   focusDRExpectation,
   niRestantAFocaliser,
+  reserveDUnAutreVent,
   castLandProbability,
   malevolentInfluenceSeverity,
   malepierreItemOf,
@@ -844,7 +845,7 @@ import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -1098,7 +1099,7 @@ export function attackWardGate(attacker: Combatant, target: Combatant, rng: RNG,
   if (!hasActiveFlag(target, 'attackWardFM')) return { allowed: true, lines: [] };
   const difficulte = DIFFICULTE_DE_LA_GARDE_PAR_FM;
   const t = rollTest({ porteur: attacker.id, teste: FORCE_MENTALE }, testValue(attacker, FORCE_MENTALE, undefined, cat), difficulte, rng, undefined, getTestPolicy(cat));
-  const jet: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(attacker), sujet: { teste: FORCE_MENTALE, difficulte }, roll: t.roll, cible: t.target, dr: t.sl }, reussi: t.success };
+  const jet: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: FORCE_MENTALE, difficulte }, t), reussi: t.success };
   const suite = tr(t.success ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) });
   return { allowed: t.success, lines: [jet, ligneDeTexte(suite, { rattache: true })] };
 }
@@ -4038,17 +4039,18 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
   const actif = inBattleId(battle, battle.order[turn]);
   let movementUsed = 0;
   let acted = false;
+  let reserveTenue: true | undefined;
   if (actif) {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
     if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif, sceneMetresPerTile(get().scene)); actif.loseNextMovement = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
-    if (actif.loseNextAction) { acted = true; actif.loseNextAction = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
+    if (actif.loseNextAction) { acted = true; reserveTenue = true; actif.loseNextAction = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     for (const line of gate.lines) battle.log.push(ev('detail', line, actif.id));
     if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(battle, actif, sceneMetresPerTile(get().scene));
   }
-  set({ battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted } });
+  set({ battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue } });
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   return true;
@@ -4721,7 +4723,7 @@ export function aiHandGate(get: Get, set: SetFn, attacker: Combatant, weaponUid?
   const difficulte: Difficulty = 'accessible';
   const gt = rollSansPilote(get, attacker, DEXTERITE, testValue(attacker, DEXTERITE, undefined, get().catalogue), difficulte, battleRng());
   const bg = get().battle;
-  const jet: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(attacker), sujet: { teste: DEXTERITE, difficulte }, roll: gt.roll, cible: gt.target, dr: gt.sl }, reussi: gt.success, contexte: { id: 'mainEnsanglantee' } };
+  const jet: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: DEXTERITE, difficulte }, gt), reussi: gt.success, contexte: { id: 'mainEnsanglantee' } };
   if (!gt.success) {
     const { lignes, tient } = glisseDeLaMain(get, set, attacker, gHand);
     if (bg) set({ battle: { ...touchActors(get()).battle!, log: [...bg.log, ev('information', jet, attacker.id), ...evLines(lignes, 'detail', attacker.id)] } });
@@ -6593,7 +6595,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const drParRound = !ready && !hasAllySummon && isArcaneSpell(data) ? focusDRExpectation(enemy, data, get().catalogue) : null;
+    const drParRound = !ready && !hasAllySummon && isArcaneSpell(data) && !reserveDUnAutreVent(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
       : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue) }
         : 'none';
@@ -8554,9 +8556,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
-  | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
+  | 'reserveTenue' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
+    reserveTenue: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null,
   };
 }
@@ -9344,7 +9347,7 @@ export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arm
   else setReloadProgress(porteur, arme, total);
   if (pr.success && reloadGrantsAssessAdvantage(porteur, get().catalogue)) campGain(get, porteur, 1);
   const trace: EntreeDuJournal[] = sansTemoin
-    ? [{ sorte: 'jet', camp: { nom: nomDe(porteur), sujet: { teste: pr.teste, difficulte: pr.difficulty }, roll: garanti(pr.roll, pr.actorId, 'jet de recharge'), cible: pr.target, dr: pr.sl }, reussi: pr.success }]
+    ? [{ sorte: 'jet', camp: campDuJet(nomDe(porteur), { teste: pr.teste, difficulte: pr.difficulty }, { roll: garanti(pr.roll, pr.actorId, 'jet de recharge'), target: pr.target, sl: pr.sl, success: pr.success }), reussi: pr.success }]
     : [];
   const recharge: EntreeDuJournal = { sorte: 'recharge', porteur: nomDe(porteur), arme: dataLabel(arme.label), cumul: total, indice: pr.reload };
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;

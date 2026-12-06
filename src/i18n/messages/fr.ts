@@ -129,6 +129,7 @@ export const fr = {
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
+  'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
@@ -581,6 +582,9 @@ export const fr = {
   'jet.testEtendu': 'Test étendu',
   'jet.desengagement': 'Se désengager',
   'jet.enfoncerLaPorte': 'Enfoncer la porte',
+  // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
+  'jet.succesStupefiant': 'Succès Stupéfiant',
+  'jet.echecStupefiant': 'Échec Stupéfiant',
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran.ts`) : le panneau du combat.
   'ecran.round': 'Round {round}',
   'ecran.tour': 'Round {round} · tour {tour} sur {tours}',
@@ -1379,6 +1383,7 @@ export const fr = {
   'menu.options': 'Options',
   'menu.options.title': 'Clavier, audio, confort de jeu et règles optionnelles (Livre de base et suppléments)',
   'houseRules.refus.inconnue': 'règle optionnelle inconnue : « {id} »',
+  'houseRules.refus.horsCoeur': 'règle optionnelle « {id} » non offerte sous le cœur {coeur}',
   'houseRules.refus.valeur': 'valeur {valeur} non conforme à la règle « {id} »',
   'houseRules.retirees': 'Règles maison enregistrées que cette version du jeu refuse, retirées : {liste}. Les autres restent appliquées.',
   'houseRules.lockedForGuest': 'L’hôte règle les règles maison.',
@@ -1413,6 +1418,7 @@ export const fr = {
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
   'party.ficheInconnue': 'Aucune créature ne porte l’id « {id} ».',
   'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
+  'party.editionHorsCoeur': 'Héros de l’édition {edition} : une partie au cœur {coeur} ne l’engage pas.',
   'party.niveauEtBudget': 'Un héros s’engage à un niveau ou par un budget, pas les deux.',
   'party.budgetInvalide': 'Un budget se compte en PX et en pièces entiers et positifs : {px} PX, {or} CO, {argent} pistoles, {cuivre} sous.',
   'party.planHorsCarriere': 'Aucun plan de carrière « {plan} » ne vise la carrière « {carriere} ».',
@@ -2283,6 +2289,8 @@ export const fr = {
   'casc.dieTraceLabel': 'Tirage',
   'casc.autoRowHit': 'réussi',
   'casc.autoRowMiss': 'échec',
+  // Le DR d'un camp à son palier Stupéfiant (`jet.succesStupefiant|echecStupefiant`).
+  'casc.drStupefiant': '{dr}, {palier}',
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
@@ -4510,7 +4518,7 @@ export const fr = {
   'summon.summons': '{name} invoque {n} × {label}{tag}.',
   'summon.fragHostile': ' — hostile, hors de son contrôle !',
   'summon.fragAllies': ' (alliés)',
-  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, effet narratif (arbitrage MJ).',
+  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, sans combat où les placer.',
   'summon.fragHostileHorsCombat': ' (hostile)',
   'summon.dispels': '{name} se dissipe ({label}).',
 
@@ -4628,6 +4636,7 @@ export const fr = {
   'adv.tableEpuisee': 'au-delà de la table des coûts d’Augmentation',
   'adv.caracteristiqueInexistante': 'son espèce n’a pas cette Caractéristique',
   'adv.descenteFermee': 'redescendre dans sa carrière n’est pas permis',
+  'adv.offrandeExigee': 'offrande exigée à ce niveau : un membre recruté dans sa compagnie ou un lieu qu’elle prend',
 
   // Refus de la porte du projet (`noyau/persistance/refusDeLaPorte.ts`) : les fautes après la première, COMPTÉES.
   'projet.refus.autresFautes': '(et {n} autre{s} à corriger)',
@@ -4704,6 +4713,8 @@ export const fr = {
   // Focalisation est une Compétence AVANCÉE (`LDB 09 l.30`), spécialisée par Vent (`LDB 46`).
   'agate.noFocusSkill': '{name} ne maîtrise pas Focalisation',
   'agate.noFocusSkillWind': '{name} ne maîtrise pas Focalisation ({wind})',
+  'agate.reserveDUnAutreVent': 'réserve de {wind} en cours',
+  'agate.noReserveToVent': 'aucune réserve d’énergie à évacuer',
   // ADE II 8 l.233 (seuil de la moitié de l'Équipe requise, `noyau/siegePush.pushCrewOk`).
   'agate.pushUndercrew': 'équipe trop réduite pour pousser l’engin',
   'agate.nothingToReload': 'aucune arme à recharger',
@@ -5926,7 +5937,6 @@ export const fr = {
   'codex.fiche.groupesCible': 'Groupes (Cible)',
   'codex.fiche.etatsPsychologiques': 'États psychologiques',
   'codex.fiche.chantsDeMarins': 'Chants de marins',
-  'codex.fiche.note': 'Note',
   'codex.fiche.effetEquipage': 'Effet (équipage)',
   'codex.fiche.effetCapitaine': 'Effet (capitaine)',
   'codex.fiche.stationsABord': 'Stations à bord',
@@ -5952,7 +5962,6 @@ export const fr = {
   'codex.fiche.critiquesCorpsApprocheAlternative': 'Critiques — Corps (approche alternative)',
   'codex.fiche.critiquesJambeApprocheAlternative': 'Critiques — Jambe (approche alternative)',
   'codex.fiche.incidentsDeMonte': 'Incidents de monte',
-  'codex.fiche.effetSurLeCavalier': 'Effet sur le cavalier',
   'codex.fiche.problemesDeVehicule': 'Problèmes de véhicule',
   'codex.fiche.effetSurLesOccupants': 'Effet sur les occupants',
   'codex.fiche.rencontresPositives': 'Rencontres — Positives',

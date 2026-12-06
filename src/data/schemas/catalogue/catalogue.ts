@@ -8,6 +8,7 @@ import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
 import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
 import type { RegleOptionnelleId, RuleValue } from '../../../engine/policy';
+import type { Coeur } from '../../../engine/modeleDeProgression';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
 import type { Livre, LivreJuge, ModificationsJugees } from './composition';
@@ -15,11 +16,13 @@ import type { Livre, LivreJuge, ModificationsJugees } from './composition';
 export type { Catalogue };
 
 /** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque, les
- *  modifications de ses entrées et le livre de son jeu, jugés par `composerLaComposition` (`./composition`). */
+ *  modifications de ses entrées et le livre de son jeu, jugés par `composerLaComposition` (`./composition`), et le cœur
+ *  de règles de son jeu (`coeurDeLaPartie`). */
 export interface Composition {
   readonly regles: Readonly<Record<string, RuleValue>>;
   readonly modifications?: ModificationsJugees;
   readonly livre?: LivreJuge;
+  readonly coeur?: Coeur;
 }
 
 /** Une clé de dataset dont la collection est une liste d'entrées à `id`. */

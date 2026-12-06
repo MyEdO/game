@@ -11,7 +11,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
-import { lieuDuGroupe, tailleDuLieu } from './worldMap';
+import { lieuDuGroupe, tailleDuLieu, type MapPlace } from './worldMap';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { bourseCouvre, creditBourse } from './bourseFlow';
 import { testDeGain } from './verdictsDInterlude';
@@ -28,16 +29,29 @@ import { garanti } from '../lib/garanti';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
-/** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`tailleDuLieu`), est-elle sans le sou : les bourses de
- *  ses membres vivants ne couvrent pas un jour de leur note au logement du lieu (`logementDuLieu`, `noteDuJour`) ? Hors
- *  d'un lieu habité, jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
+/** Les bourses des membres vivants de la compagnie `id` de `s` couvrent-elles un jour de leur note au logement `ref`
+ *  (`noteDuJour`, `bourseCouvre`) ? PUR. LDB 08 l.107 ; MyEdO/game#6083 */
+function noteCouverte(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, ref: RefDeLieu): boolean {
+  const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
+  const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
+  return bourseCouvre(vivants, fromBrass(nuit));
+}
+
+/** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il a une Taille
+ *  (`tailleDuLieu`), où elle paie ou travaille, soit ses bourses couvrent la note (`noteCouverte`). PUR.
+ *  LDB 08 l.107 ; MyEdO/game#6083, MyEdO/game#6112 */
+export function nourrieAuLieu(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: MapPlace): boolean {
+  const ref = logementDuLieu(s, lieu, id);
+  return ref !== undefined && (tailleDuLieu(lieu) !== undefined || noteCouverte(s, id, ref));
+}
+
+/** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`tailleDuLieu`), est-elle sans le sou : ses bourses ne
+ *  couvrent pas un jour de leur note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Hors d'un lieu habité,
+ *  jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
 export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
   const ref = lieu && tailleDuLieu(lieu) !== undefined ? logementDuLieu(s, lieu, id) : undefined;
-  if (!ref) return false;
-  const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
-  const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
-  return !bourseCouvre(vivants, fromBrass(nuit));
+  return ref !== undefined && !noteCouverte(s, id, ref);
 }
 
 /** La compagnie `id` de `s` doit-elle tenir pour travailler : au travail (`Compagnie.travail`), hors du premier jour d'une

@@ -3,7 +3,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
-import type { VainqueurOppose } from './tests';
+import { palierDuJet, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -41,8 +41,12 @@ export type SujetDuCamp =
   | { teste: TestDesigne; difficulte: Difficulty; precision?: SourceDuFait }
   | { libelle: PlayerText };
 
-/** Un camp d'un jet, tel que le groupe le voit à sa naissance : `nom` par `nomDe`, `null` sans porteur. */
+declare const parSaFabrique: unique symbol;
+
+/** Un camp d'un jet, tel que le groupe le voit à sa naissance : `nom` par `nomDe`, `null` sans porteur. Seul `campDuJet`
+ *  le forge, qui pose son palier ; le lint `murs/marques` refuse le cast qui nomme la marque. #5791 */
 export interface CampDuJet {
+  readonly [parSaFabrique]: true;
   nom: PlayerText | null;
   sujet: SujetDuCamp;
   roll: number;
@@ -51,10 +55,28 @@ export interface CampDuJet {
   dr?: number;
   /** LDB 62 l.280 */
   drAccorde?: number;
+  /** Le verdict du Test au palier Stupéfiant du Tableau des Résultats (`palierDuJet`), absent sous ce palier ou sans DR.
+   *  LDB 12 l.104-114, l.127 */
+  stupefiant?: VerdictDuJet;
 }
 
 /** Un camp d'un Test opposé : nommé, son DR toujours dit. */
 type CampOppose = CampDuJet & { nom: PlayerText; dr: number };
+
+/** Le dé d'un camp sans DR : son d100 et sa cible. */
+type DeDuCamp = { roll: number; target: number; success?: undefined; sl?: undefined };
+/** Le dé d'un camp de Test : son d100, sa cible, son verdict, et son DR quand il en porte un. */
+type DeDuTest = { roll: number; target: number; success: boolean; sl?: number };
+
+/** Le camp `nom` d'un jet de `sujet` tombé `jet`, son palier Stupéfiant posé de son DR et de son dé (`palierDuJet`).
+ *  LDB 12 l.104-114, l.127 */
+export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }): CampDuJet & { nom: N; dr: number };
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp): CampDuJet;
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, success, sl }: DeDuTest | DeDuCamp): CampDuJet {
+  const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
+  // eslint-disable-next-line murs/marques -- #5791 : l'unique cast de la marque, forger le camp EST le corps de métier de `campDuJet`.
+  return { nom, sujet, roll, cible: target, ...palier } as CampDuJet;
+}
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi` ;
  *  `cargaison`, l'id de la cargaison. */
@@ -83,10 +105,10 @@ export type IssueDeLIncantation =
 
 /** L'issue d'un Round de Focalisation : réussi à son DR, raté, ou impossible sans la Compétence Focalisation que le sort
  *  demande, spécialisée au Vent de son Domaine ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
- *  `perdue` : LDB 46 l.130, l.144 */
+ *  `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
 export type IssueDeLaFocalisation =
   | { id: 'reussie'; dr: number } | { id: 'echec' } | { id: 'nonMaitrisee'; competence: TestDesigne }
-  | { id: 'perdue'; dr: number };
+  | { id: 'perdue'; dr: number } | { id: 'evacuee'; dr: number };
 
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
 type Coup =

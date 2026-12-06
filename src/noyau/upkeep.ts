@@ -86,7 +86,7 @@ import { payFromGroup, refusDuMontant } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
-import { avecLaBataille, ecrireActeur, estReservisteHorsGroupe } from './monde/combatants';
+import { avecLaBataille, betesHorsRencontre, ecrireActeur, estReservisteHorsGroupe, possessionsDesBetesTouchees } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { bandesDeContagion, type ContagionSpec } from './contagion';
 import type { Logement, MembreDeLaReserve } from './etat';
@@ -115,8 +115,8 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 /** Purge les effets à durée d'HORLOGE arrivés à échéance (`untilTime` ≤ maintenant) : contrecoups
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
- *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302) ET les combattants
- *  d'une bataille en cours (copies de spawn).
+ *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les bêtes qui le suivent
+ *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const { gameTime: now, catalogue: cat } = get();
@@ -125,7 +125,7 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
-  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...gardees.map((g) => g.fiche)]);
+  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
   for (const h of pool) {
     const lignes: EntreeDuJournal[] = [];
     const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
@@ -150,7 +150,7 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     expiredLog.push(...lignesDEntretien(lignes, h.id));
   }
   if (expiredLog.length) {
-    set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies });
+    set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
     get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }
@@ -345,7 +345,7 @@ function maladiesEtConvalescence(
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
- *  groupe y campe, son Test joué d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803). Les Tests vont à `onDeferTest`, les
+ *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe

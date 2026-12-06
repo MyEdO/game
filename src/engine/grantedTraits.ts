@@ -84,7 +84,7 @@ export const memeTraitPsy = (pt: PsychTrait) => (x: PsychTrait): boolean =>
 
 /** Retire UNE instance du Trait psy accordé `pt` (la dernière occurrence) de `list`, ou `undefined` si
  *  elle n'y est pas. */
-function sansLeTraitPsy(list: readonly PsychTrait[], pt: PsychTrait): PsychTrait[] | undefined {
+export function sansLeTraitPsy(list: readonly PsychTrait[], pt: PsychTrait): PsychTrait[] | undefined {
   const j = dernierIndex(list, memeTraitPsy(pt));
   return j < 0 ? undefined : [...list.slice(0, j), ...list.slice(j + 1)];
 }

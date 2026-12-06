@@ -39,11 +39,11 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits } from './grantedTraits';
+import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { rapprocherDesMutations, type TrappingResolver } from './items';
+import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -1040,6 +1040,20 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   if (recueil) recueil.push(...rendus, ...portes);
   c.wounds = blessuresReconciliees(c, cat);
   return removed;
+}
+
+/** Pose sur `c` les effets actifs `effets` d'un état sauvegardé, avec l'état qu'ils accordent et que seul l'effet
+ *  reconstruit : Traits (`grantedTrait`, uid gardé), Traits psy accordés et suspendus, armes naturelles, Blessures
+ *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
+export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
+  c.activeEffects = structuredClone([...effets]);
+  for (const e of c.activeEffects) {
+    if (e.grantedTrait) grantTrait(c, e.grantedTrait);
+    if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
+    for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
+  }
+  if (effets.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
+  c.wounds = blessuresReconciliees(c, cat);
 }
 
 /** LDB 17 l.60 */
