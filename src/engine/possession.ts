@@ -17,6 +17,7 @@ import type { CrewHire, ShipMoraleState } from './crewMorale';
 import type { LotDeVivres } from './provisions';
 import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './seaVoyage';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { tableTotale } from '../lib/tableTotale';
 import { findVehicleById, findCreatureById, findSiegeEngineById, tailleDuProfil } from '../data';
 import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
@@ -171,7 +172,7 @@ const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v 
  *  une valeur. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
 export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
   if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
-  const corps = Object.fromEntries(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => porteUneValeur(c[k])).map((k) => [k, structuredClone(c[k])])) as CorpsDeLaBete;
+  const corps = tableTotale(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => porteUneValeur(c[k])), (k) => structuredClone(c[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
   const { blessures: _b, corps: _c, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {
