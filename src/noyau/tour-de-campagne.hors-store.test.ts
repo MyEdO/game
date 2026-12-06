@@ -1763,4 +1763,55 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       o.partie.fermer();
     }
   });
+
+  it('une compagnie du siège 1 hostile à une compagnie de l’IA au même lieu tient le premier camp, même venue après (lot B2, test 5)', () => {
+    const { o } = partieDuTour();
+    try {
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false);
+      asseoir(o, null);
+      expect(rencontresDuMonde(o.partie.etat()), 'non attribuée, la bande d’Anna est au monde et suit l’ordre des compagnies').toEqual([{ lieu: { lieu: C }, camps: [[ia], [anna]] }]);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('deux compagnies de sièges hostiles au même lieu n’ont aucune rencontre, la seconde attend ; `lancerLeCombat` refuse une compagnie de siège au camp adverse (lot B2, test 6)', () => {
+    const { o } = partieDuTour();
+    try {
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false);
+      const bruno = poser(o, 'Bande de Bruno', 'b1', C, RIVALE, false);
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      o.partie.etat().affecterLaCompagnieAuSiege(bruno, 2);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([]);
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      expect(rencontresDuMonde(o.partie.etat()), 'la bande de Bruno attend la rencontre d’Anna et de l’IA').toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
+      const avant = o.partie.etat();
+      const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: ia, membres: ['r1'] }], adverses: [{ compagnie: anna, membres: ['a1'] }] } };
+      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(t('combat.refus.compagnieTenueParUnSiege', { nom: 'Bande d’Anna' }));
+      expect(o.partie.etat()).toBe(avant);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('`ordonner` et `resoudreLeTour` sont refusés sous une fenêtre autre que l’écran du lieu ; sous l’écran du lieu seul, l’ordre se donne (plan du lot B, G11)', () => {
+    const { o, h } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
+    try {
+      o.partie.etat().ouvrirLeLieu();
+      o.partie.etat().ouvrirLaCarte();
+      expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu sous la carte').toEqual([true, true]);
+      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBe(t('tour.refus.mainTenue'));
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.mainTenue'));
+      auSiege(o, 'fenetreFermer', ['carteDuMonde']);
+      expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu seul').toEqual([true, false]);
+      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBeNull();
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
+    } finally {
+      o.partie.fermer();
+    }
+  });
 });

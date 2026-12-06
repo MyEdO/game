@@ -164,7 +164,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ rencontre: 'bataille' }, t('combat.refus.adversaireAttendu', { id: 'bataille' }));
       refuse({ rencontre: 'gobelins', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, t('combat.refus.adversaireSansEmplacement', { id: 'gobelins' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: 'inconnue', membres: ['c1'] }] } }, t('combat.refus.compagnieInconnue', { id: 'inconnue' }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, t('combat.refus.compagnieDuGroupe', { nom: t('compagnie.duGroupe') }));
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, t('combat.refus.compagnieTenueParUnSiege', { nom: t('compagnie.duGroupe') }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [] }] } }, t('combat.refus.compagnieSansMembre', { nom: 'Candidats' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [] } }, t('combat.refus.campSansCompagnie'));
       refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.bande, membres: ['b1'] }], adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, t('combat.refus.groupeEngage'));
@@ -225,7 +225,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     }
   });
 
-  it('sous un camp du groupe nommé : chaque compagnie au lieu de la première nommée, celle du groupe admise, aucune dans les deux camps ; le groupe formé au départ de la scène, l’adverse à l’ancre', () => {
+  it('sous un camp du groupe nommé : chaque compagnie au lieu de la première nommée, celle du groupe refusée au camp adverse (MyEdO/game#5221), aucune dans les deux camps ; le groupe formé au départ de la scène, l’adverse à l’ancre', () => {
     const [ICI, AILLEURS] = ['ici', 'ailleurs'].map((id) => lieuDeTest(`camps-${id}`));
     const scene = lisiere();
     const carte: WorldMap = { id: 'carte-des-camps', label: 'Carte des camps', routes: [], places: [ICI, AILLEURS].map((id, i) => ({ id, label: id, pos: { x: i * 10, y: 0 }, scene: { id: scene.id } })) };
@@ -251,7 +251,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ groupe: [loin], adverses: [fort] }, t('pf.autreLieu', { nom: 'Forts' }));
       refuse({ groupe: [{ compagnie: fort.compagnie, membres: ['f1'] }], adverses: [{ compagnie: fort.compagnie, membres: ['f2'] }] }, t('combat.refus.compagnieEnDouble', { nom: 'Forts' }));
       const groupe = partie.etat().compagnieDuGroupe;
-      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, t('combat.refus.compagnieSansMembre', { nom: compagnieParId(partie.etat(), groupe)!.label }));
+      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, t('combat.refus.compagnieTenueParUnSiege', { nom: compagnieParId(partie.etat(), groupe)!.label }));
       partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const { battle, partyPos } = partie.etat();
       const ancre = scene.entryPoints!.adverse;

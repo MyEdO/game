@@ -177,6 +177,11 @@ export function siegeDeLaCompagnie(s: Pick<Jeu, 'net'>, id: IdDeCompagnie): numb
   return s.net.siegesDesCompagnies[id] ?? worldSeat(s);
 }
 
+/** La compagnie `id` est-elle tenue par un siège : celle du groupe, ou une compagnie dont le siège
+ *  (`siegeDeLaCompagnie`) n'est pas celui du monde. MyEdO/game#5221, plan du lot B § « Choix de G2 » */
+export const estTenueParUnSiege = (s: Pick<Jeu, 'net' | 'compagnieDuGroupe'>, id: IdDeCompagnie): boolean =>
+  id === s.compagnieDuGroupe || siegeDeLaCompagnie(s, id) !== worldSeat(s);
+
 /** Le réseau après la pose du RÔLE MJ au siège `seat` (`null` : IA) — UNIQUE, le désigner le retire à tout
  *  autre siège. Décidé par l'hôte, ou en solo pour le siège unique, refusé par `refusDuSiegeMJ` ; chez un invité,
  *  `net` inchangé. */

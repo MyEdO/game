@@ -3170,7 +3170,7 @@ export const fr = {
   'combat.refus.adversaireAttendu': 'La rencontre « {id} » attend une compagnie adverse, nommée au lancement.',
   'combat.refus.adversaireSansEmplacement': 'La rencontre « {id} » n’a pas d’emplacement adverse : aucune compagnie ne peut l’y tenir.',
   'combat.refus.compagnieInconnue': 'Compagnie « {id} » inconnue.',
-  'combat.refus.compagnieDuGroupe': 'La compagnie « {nom} » est celle du groupe : elle ne tient pas le camp adverse.',
+  'combat.refus.compagnieTenueParUnSiege': 'La compagnie « {nom} » est tenue par un siège : elle ne tient pas le camp adverse.',
   'combat.refus.compagnieSansMembre': 'La compagnie « {nom} » n’engage aucun membre.',
   'combat.refus.adversaireTropNombreux': 'Le camp adverse engage {n} membres, plus que la taille du groupe ({max}).',
   'combat.refus.campSansCompagnie': 'Un camp de la rencontre ne nomme aucune compagnie.',

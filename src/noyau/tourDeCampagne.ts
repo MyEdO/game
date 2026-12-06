@@ -28,7 +28,7 @@ import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import { compagnieParId, compagnieTenante, effectifDeLaCompagnie, estUnLieuDeSaFaction, membresDebout, videeParLaMort } from './compagnies';
-import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
+import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
@@ -255,15 +255,15 @@ const refusSansTour = (s: Jeu): string | null => (s.reglageDuTour && s.tourDeCam
 export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =>
   !Number.isInteger(heures) || heures < 1 || heures > maxHoursPerDay(carte);
 
-/** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre qui tient la main (`surfaceTientLaMain`), tour
- *  révélé, compagnie inconnue, en route (son trajet la mène), sans membre vivant, hors carte, allure refusée
- *  (`allureRefusee`), marche sans plan par une route ouverte de son lieu (`routesOuvertes`, `planDeMarche`), ou ordre hors
- *  de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné.
- *  PUR. */
+/** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre autre que l'écran du lieu qui tient la main
+ *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé, compagnie inconnue,
+ *  en route (son trajet la mène), sans membre vivant, hors carte, allure refusée (`allureRefusee`), marche sans plan par
+ *  une route ouverte de son lieu (`routesOuvertes`, `planDeMarche`), ou ordre hors de l'offre (`ordresPossibles`) ;
+ *  `null` : l'ordre est donné. PUR. */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
-  if (surfaceTientLaMain(s)) return t('tour.refus.mainTenue');
+  if (surfaceTientLaMain(s, 'ecranDuLieu')) return t('tour.refus.mainTenue');
   if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
   const c = compagnieParId(s, compagnie);
   if (!c) return t('tour.refus.compagnieInconnue', { compagnie });
@@ -302,15 +302,15 @@ export function siegesEnAttente(s: Jeu): number[] {
 export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie; offre: OrdreDeCampagne[]; ordre?: OrdreDeCampagne }[] =>
   compagniesDuSiege(s, siege).map((c) => ({ compagnie: c.id, offre: offreDOrdres(s, c.id), ordre: s.tourDeCampagne?.ordres[c.id] }));
 
-/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre qui tient la main
- *  (`surfaceTientLaMain`), tour déjà révélé, la compagnie du groupe sur la carte avec un membre vivant (garde du lot A,
- *  plan § 3.4), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont l'ordre de
+/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu qui tient
+ *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, la
+ *  compagnie du groupe sur la carte avec un membre vivant (garde du lot A, plan § 3.4), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont l'ordre de
  *  marche n'a plus de plan (`marcheOrdonnee`) ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
 function refusDeResoudreLeTour(s: Jeu): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return t('tour.refus.enCombat');
-  if (surfaceTientLaMain(s)) return t('tour.refus.mainTenue');
+  if (surfaceTientLaMain(s, 'ecranDuLieu')) return t('tour.refus.mainTenue');
   if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe)) return t('tour.refus.groupeSurLaCarte');
@@ -456,14 +456,17 @@ function hostilite(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie, b: Com
 /** Les deux camps des compagnies `presentes`, dans leur ordre, parmi celles qui en ont une hostile (`hostiles`) : au
  *  premier, la première et chaque suivante hostile à aucune du premier ; au second, chaque suivante hostile à toutes
  *  celles du premier et à aucune du second ; celle que ni l'un ni l'autre n'admet attend une rencontre suivante (N camps,
- *  MyEdO/game#5210). `null` quand le second est vide. Partage d'un lieu et d'une route. PUR. MyEdO/game#6081 */
-function campsDe(presentes: readonly Compagnie[], hostiles: (a: Compagnie, b: Compagnie) => boolean): RencontreDuTour['camps'] | null {
+ *  MyEdO/game#5210). Une compagnie tenue par un siège (`estTenueParUnSiege`) passe avant les autres et n'entre qu'au
+ *  premier (MyEdO/game#5221, plan du lot B § « Choix de G2 »). `null` quand le second est vide. Partage d'un lieu et
+ *  d'une route. PUR. MyEdO/game#6081 */
+function campsDe(s: Jeu, presentes: readonly Compagnie[], hostiles: (a: Compagnie, b: Compagnie) => boolean): RencontreDuTour['camps'] | null {
   const combattantes = presentes.filter((c) => presentes.some((d) => hostiles(c, d)));
+  const tenue = (c: Compagnie): boolean => estTenueParUnSiege(s, c.id);
   const premier: Compagnie[] = [];
   const second: Compagnie[] = [];
-  for (const c of combattantes) {
+  for (const c of [...combattantes.filter(tenue), ...combattantes.filter((d) => !tenue(d))]) {
     if (!premier.some((d) => hostiles(c, d))) premier.push(c);
-    else if (premier.every((d) => hostiles(c, d)) && !second.some((d) => hostiles(c, d))) second.push(c);
+    else if (!tenue(c) && premier.every((d) => hostiles(c, d)) && !second.some((d) => hostiles(c, d))) second.push(c);
   }
   return second.length ? [premier.map((c) => c.id), second.map((c) => c.id)] : null;
 }
@@ -473,7 +476,7 @@ function campsDe(presentes: readonly Compagnie[], hostiles: (a: Compagnie, b: Co
 export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): RencontreDuTour[] {
   const hostiles = hostilite(s);
   return (s.worldMap?.places ?? []).flatMap((p): RencontreDuTour[] => {
-    const camps = campsDe(s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), hostiles);
+    const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), hostiles);
     return camps ? [{ lieu: { lieu: p.id }, camps }] : [];
   });
 }
@@ -598,7 +601,7 @@ function rencontresDesRoutes(s: Jeu): RencontreDuTour[] {
   return (s.worldMap?.routes ?? []).flatMap((r): RencontreDuTour[] => {
     const enChemin = s.compagnies.filter((c) => trajets[c.id]?.route === r.id && enLice(s, c));
     const croisent = enChemin.filter((c) => enChemin.some((d) => croisementsEntre(s, [c.id, d.id]).length > 0));
-    const camps = campsDe(croisent, hostiles);
+    const camps = campsDe(s, croisent, hostiles);
     return camps ? [{ route: r.id, camps }] : [];
   });
 }
