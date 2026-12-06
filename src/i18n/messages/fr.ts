@@ -4353,7 +4353,7 @@ export const fr = {
   'tour.journal.rencontre': 'À {lieu}, {camp} rencontre {adverse}.',
   'tour.journal.victoire': 'À {lieu}, {camp} l’emporte.',
   'tour.journal.impasse': 'À {lieu}, la rencontre reste sans issue.',
-  'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {camp} rencontre {adverse}.',
+  'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {le}{date}, {camp} rencontre {adverse}.',
   'tour.journal.victoireEnRoute': 'Sur la route {de} à {a}, {camp} l’emporte.',
   'tour.journal.impasseEnRoute': 'Sur la route {de} à {a}, la rencontre reste sans issue.',
   'tour.journal.prise': '{lieu} passe à {tenant}.',
