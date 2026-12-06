@@ -8,7 +8,8 @@
  * rejoue la rencontre à l'identique ; la même graine rejoue le même tour ; un rapport faux (autre lieu, membre ajouté,
  * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé. Deux compagnies qui se croisent en
  * chemin se battent sur la scène de route du réglage (plan § 3.13). Une séquence qu'un membre d'une compagnie de l'IA
- * possède, ouverte avant le tour, se joue d'abord, et le tour se résout (MyEdO/game#6002).
+ * possède, ouverte avant le tour, se joue d'abord, et le tour se résout ; une prise de lieu vaut l'offrande des porteurs
+ * d'une carrière d'ascension des compagnies qui la font (MyEdO/game#6002).
  *
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
@@ -30,7 +31,7 @@ import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
-import { compagnieParId } from '../noyau/compagnies';
+import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
 import { rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
 import type { GameOp } from '../engine/ops';
 import type { WorldMap } from '../noyau/worldMap';
@@ -231,13 +232,15 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
       const g = poser(o, 'Guilde', 'g', Y, GUILDE);
       const l = poser(o, 'Ligue', 'l', X, LIGUE);
       const { rencontres: [jouee, ...autres], journal } = jouerLeTourDeCampagne(o, JEU);
-      expect(autres).toEqual([]);
+      const origineDuVaincu = jouee.rapport.issue === 'victoire' ? X : Y;
+      expect(jouee.rapport.issue).not.toBe('impasse');
+      expect(autres.map((r) => ['lieu' in r && r.lieu.lieu, r.camps]), 'le pas repris, vainqueur et vaincu se retrouvent d’où venait le vaincu, à la clôture du même tour').toEqual([[origineDuVaincu, [[g], [l]]]]);
       expect(jouee.rapport.compagnies.map((c) => c.id)).toEqual([g, l]);
       expect('route' in jouee && jouee.route, 'la rencontre en chemin').toBe('route-xy');
       expect(jouee.combat.pas[0].terrain.w, 'jouée sur la scène du combat de sa route').toBe(14);
       const faits = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
-      expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);
+      expect(faits.filter((f, i) => f.genre === 'prise' && faits[i - 1]?.genre === 'issue' && 'route' in faits[i - 1]), 'aucune prise sur une route').toEqual([]);
     } finally {
       o.partie.fermer();
     }
@@ -262,6 +265,37 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
       expect(enAttente?.participants.map((e) => [e.kind, e.actorId]), 'le dé du Niveau 1 de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
       jouerLeTourDeCampagne(o, jeu);
       expect([o.partie.etat().pendingCascade, o.partie.etat().tourDeCampagne?.numero], 'la séquence jouée, le tour résolu').toEqual([null, 2]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+/** Le livre de la recrue, sa carrière d'ascension. MSRC 17 l.303 */
+const LIVRE_DE_L_ASCENSION = {
+  ...LIVRE_D_UNE_RECRUE,
+  'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, ascension: true as const })),
+};
+
+describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyEdO/game#6002 ; MSRC 17 l.303)', () => {
+  it('la ligue prend E sans combat, puis la guilde, victorieuse en D, le prend : chaque prise pose l’offrande des seuls porteurs de ses preneuses', () => {
+    const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_L_ASCENSION } };
+    const { o, g1, l1 } = partieDuTour(ENTREES.graine, jeu);
+    try {
+      const cat = o.partie.etat().catalogue;
+      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
+      o.partie.etat().recruterLeHeros({ brouillon, id: 'elu-de-la-guilde' }, g1);
+      o.partie.etat().recruterLeHeros({ brouillon, id: 'elu-de-la-ligue' }, l1);
+      const offrandes = () => ['elu-de-la-guilde', 'elu-de-la-ligue'].map((id) => placeDuHeros(o.partie.etat(), id)?.heros.offrandeAuNiveau ?? null);
+      expect(offrandes(), 'recrues dernières de leur compagnie').toEqual([null, null]);
+      jouerLeTourDeCampagne(o, jeu);
+      expect(tenantDe(o.partie.etat(), { lieu: E }), 'la ligue, seule en E, le prend').toEqual({ faction: { id: LIGUE } });
+      expect(offrandes(), 'la prise de E').toEqual([null, true]);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      expect(o.partie.etat().tourDeCampagne?.rencontres.map((r) => ['lieu' in r && r.lieu, r.camps]), 'la rencontre de D').toEqual([[{ lieu: D }, [[g1], [l1]]]]);
+      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect(tenantDe(o.partie.etat(), { lieu: D }), 'la guilde victorieuse prend D').toEqual({ faction: { id: GUILDE } });
+      expect(offrandes(), 'la prise de D').toEqual([true, true]);
     } finally {
       o.partie.fermer();
     }

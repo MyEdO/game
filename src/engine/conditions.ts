@@ -39,11 +39,11 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits } from './grantedTraits';
+import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { rapprocherDesMutations, type TrappingResolver } from './items';
+import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -1031,21 +1031,35 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
-  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), cat); // mutation TEMPORISÉE (op rollMutation) détachée
+  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil ?? [], cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);
   if (recueil) recueil.push(...rendus, ...portes);
-  c.wounds = blessuresReconciliees(c, cat);
+  reconcilierLesBlessures(c, recueil ?? [], cat);
   return removed;
 }
 
+/** Pose sur `c` les effets actifs `effets` d'un état sauvegardé, avec l'état qu'ils accordent et que seul l'effet
+ *  reconstruit : Traits (`grantedTrait`, uid gardé), Traits psy accordés et suspendus, armes naturelles, Blessures
+ *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
+export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
+  c.activeEffects = structuredClone([...effets]);
+  for (const e of c.activeEffects) {
+    if (e.grantedTrait) grantTrait(c, e.grantedTrait);
+    if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
+    for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
+  }
+  if (effets.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
+  c.wounds = blessuresReconciliees(c, cat);
+}
+
 /** LDB 17 l.60 */
-export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, cat: Catalogue = catalogueDuProcessus()): void {
-  removeActiveEffects(c, annulateurDeSequelles.designe, undefined, cat);
-  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, cat);
+export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  removeActiveEffects(c, annulateurDeSequelles.designe, a, cat);
+  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, a, cat);
 }
 
 /** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.311) ? Lookup
@@ -1346,6 +1360,20 @@ export function loseWounds(
   }
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
   return perdues;
+}
+
+/** Recale les Blessures de `c` sur leur maximum dérivé (`blessuresReconciliees`), SEULE porte d'un écrivain en jeu :
+ *  les Points courants qu'une baisse du maximum emporte sont une perte, dite et réglée par `loseWounds` dans `a`.
+ *  LDB 48 l.27, LDB 18 l.15 */
+export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  const avant = c.wounds.current;
+  const w = blessuresReconciliees(c, cat);
+  if (w.current >= avant) {
+    c.wounds = w;
+    return;
+  }
+  c.wounds = { ...w, current: avant };
+  loseWounds(c, avant - w.current, null, a, null, cat);
 }
 
 /** Upkeep de mort en fin de Round : LDB 18 l.15 ; MDG 13 l.656, l.674. Retourne le journal. */

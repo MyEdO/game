@@ -30,7 +30,7 @@ Melee (Brawling) 35, Stealth 40, Track 40
 
 #### **Traits**
 
-**Infected:** Wounded opponents must take an *Easy (+4 SL) Endurance* Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an *Easy (+4 SL) Endurance* Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
@@ -60,7 +60,7 @@ Skeletons are the fleshless bones of those long dead, reanimated by dark magic t
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -78,7 +78,7 @@ Melee (Basic) 30
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect *Undead* only
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 #### **Optional Traits**
 
@@ -128,13 +128,13 @@ Melee (Basic) 25, Melee (Brawling) 30
 
 **Fear:** The creature causes Fear, see page 183 for details
 
-**Infected:** Wounded opponents must take an Easy (+4 SL) Endurance Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an Easy (+4 SL) Endurance Test to avoid a Festering Wound
 
 **Painless:** All non-amputation penalties suffered from Critical Wounds are ignored
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect Undead only
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 #### **Optional Traits**
 
@@ -176,11 +176,11 @@ Cool 15, Melee (Brawling) 40, Track 10
 
 **Hungry:** If they incapacitate an opponent or encounter a fresh body, they must pass an **Average (+2 SL) Cool** Test or feast, losing their next Move and Action
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect *Undead* only
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 #### **Optional Traits**
 
@@ -220,7 +220,7 @@ Dodge 40, Melee (Brawling) 40
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect Undead only
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 #### **Optional Traits**
 
@@ -264,7 +264,7 @@ Melee (Brawling) 40, Melee (Two-handed) 45
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect *Undead* only
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 #### **Optional Traits**
 
@@ -278,13 +278,13 @@ Tomb banshees are the spectral remains of once-powerful witches whose spirits ar
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
-| 6 | 30 | –  | 30 | 30 | 10 | 30 | 20  | 15  | 15 | –   | 10 |
+| 6 | 35 | –  | 30 | 30 | 35 | 30 | 25  | 25  | 25 | –   | 11 |
 
 #### **Attacks**
 
 **Hand Weapon:** (45/+7) *Magical*
 
-**Ghostly Howl:** Lose Momentum to make Free Attack. All living targets within 30 yards gain 3 *Deafened* Conditions and suffer 1d10 Wounds ignoring Toughness Bonus and Armour Points. Those affected must also pass an **Average (+2 SL) Cool** Test or gain a *Broken* Condition. This attack is *Magical*.
+**Ghostly Howl:** Lose Momentum to make Free Attack. All living targets within 30 yards who can hear it gain 3 *Deafened* Conditions and suffer 1d10 Wounds ignoring Toughness Bonus and Armour Points. Those affected must also pass an **Average (+2 SL) Cool** Test or gain a *Broken* Condition. This attack is *Magical*.
 
 #### **Armour**
 
@@ -306,7 +306,7 @@ Dodge 40, Melee (Basic) 45
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect *Undead* only
 
-**Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
+**Unstable:** If the creature ends a Round Engaged with opponents who possess Momentum when they do not, they are driven back, and they lose 2 Wounds
 
 #### **Optional Traits**
 
@@ -336,7 +336,7 @@ Vampires see themselves as the rulers of the night. Newly-turned vampires begin 
 
 **Optional Heavy Armour:** +5 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with Dodge or Melee
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with Dodge or Melee
 
 #### **Skills**
 

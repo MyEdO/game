@@ -29,6 +29,7 @@ import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Combatant, type CharKey, type 
 import type { RNG } from './dice';
 import { rollTest, type JetDeTest } from './tests';
 import { addCondition, hasCondition, loseWounds, poserInconscient } from './conditions';
+import { bonusDe } from './characteristics';
 import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
@@ -162,37 +163,37 @@ export function dropHeaviestPossession(c: Combatant): string | undefined {
 }
 
 /**
- * Applique la `failures`-ième défaillance d'Exposition (RAW l.330/334, escalade CUMULATIVE —
- * c'est cette dépendance qui rend la séquence SÉQUENTIELLE). Froid : 1 → −10 CT/Ag/Dex ; 2 → −10 le
- * reste ; 3+ → 1d10 Blessures (ignore les PA), Inconscient à 0 PB. Chaleur : 1 → −10 Int/FM
- * + Exténué ; 2 → −10 le reste + Exténué ; 3+ → 1d10 Blessures (ignore les PA). Mute `c` ; renvoie
- * le journal + les Blessures infligées. Partagé par `exposureNight` (eager), l'applicateur de
+ * Applique la `failures`-ième défaillance d'Exposition de genre `kind` (LDB 18 l.330, l.334). Mute `c` ;
+ * renvoie le journal et les Blessures infligées. Partagé par `exposureNight` (eager), l'applicateur de
  * cascade « exposition-nocturne » et la Température en mer (MDG 13 l.203-225).
  */
 export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, kind: ExposureKind = 'froid'): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
   const effectId = kind === 'froid' ? 'exposition-froid' : 'exposition-chaleur';
+  const avant = c.wounds.current;
+  let wounds = 0;
   if (failures <= 2) {
+    const pertes: Applique = [];
     for (const k of (failures === 1 ? FIRST_FAIL : SECOND_FAIL)[kind]) {
-      applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true });
+      applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes);
     }
     if (kind === 'chaleur') addCondition(c, 'extenue'); // « vous gagnez un État Exténué » (1ᵉʳ ET 2ᵉ échec, l.330)
     log.push(ligneDeTexte(kind === 'froid'
       ? (failures === 1 ? t('exp.shivers', { name: nomDe(c) }) : t('exp.frozen', { name: nomDe(c) }))
-      : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }))));
-    return { log, wounds: 0 };
+      : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }))), ...pertes);
+  } else {
+    wounds = Math.max(1, rng.int(1, 10) - bonusDe(c, 'endurance')); // LDB 18 l.330, l.334
+    const consequences: Applique = [];
+    loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' });
+    log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat') })), ...consequences);
   }
-  const dmg = Math.max(1, rng.int(1, 10));
-  const consequences: Applique = [];
-  loseWounds(c, dmg, null, consequences, 'sans');
-  log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat') })), ...consequences);
-  if (kind === 'froid' && c.wounds.current <= 0) {
+  if (kind === 'froid' && avant > 0 && c.wounds.current <= 0) { // LDB 18 l.334
     const deja = hasCondition(c, 'inconscient');
     poserInconscient(c, null);
     if (!deja) log.push(ligneDeTexte(t('exp.sinksFrozen', { name: nomDe(c) })));
   }
-  return { log, wounds: dmg };
+  return { log, wounds };
 }
 
 /**

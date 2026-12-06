@@ -196,8 +196,9 @@ const doc = document(
     nonTransferable: z.boolean().optional(),
     /** LDB 85 l.9, l.33, l.39 ; #6003 */
     horsDeLaCreation: z.boolean().optional(),
-    /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round (`affinerEntree`). */
-    effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
+    /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round, `aBougeOuAgi` (TT 10 l.181) qu'à la
+     *  fin du tour (`affinerEntree`). */
+    effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
     passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
@@ -282,6 +283,9 @@ const doc = document(
         for (const e of (v as { effects?: { trigger: string; flow: unknown }[] }).effects ?? []) {
           if (porteLaCondition(e.flow, 'allieAuContact') && e.trigger !== 'onRoundStart') {
             ctx.addIssue({ code: 'custom', message: `Condition « allieAuContact » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au début du Round (onRoundStart, LDB 85 l.335).` });
+          }
+          if (porteLaCondition(e.flow, 'aBougeOuAgi') && e.trigger !== 'onTurnEnd') {
+            ctx.addIssue({ code: 'custom', message: `Condition « aBougeOuAgi » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'à la fin du tour (onTurnEnd, TT 10 l.181).` });
           }
         }
       }),

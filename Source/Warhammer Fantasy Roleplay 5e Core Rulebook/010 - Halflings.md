@@ -52,7 +52,7 @@ The first records of halflings come from the fertile lands where the Blue Reach 
 
 #### **Fluent Languages**
 
-Take six Advances (+30) in both the Language (Haffennaff ) and Language (Reikspiel) Skills
+Take six Advances (+30) in both the Language (Haffennaff ) and Language (Reikspiel) Skills.
 
 #### **Starting Skills**
 
@@ -60,7 +60,7 @@ Add one Advance (+5) to any five of the following Skills: Charm, Consume Alcohol
 
 #### **Starting Talents**
 
-*Acute Sense (Taste)*, *Night Vision*, *Resistance (Chaos)*, 2 Random Talents (page 23)
+*Acute Sense (Taste)*, *Night Vision*, *Resistant (Chaos)*, 2 Random Talents (page 23)
 
 #### **Fate**
 

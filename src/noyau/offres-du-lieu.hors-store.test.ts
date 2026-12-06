@@ -20,17 +20,17 @@ import { fromBrass } from '../engine/money';
 import { texteDe } from '../engine/journal.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 
 const MONTANT = 1_000_000;
-const HORS_DE_PORTEE: Prix = { montant: { brass: MONTANT }, payeur: 'groupe' };
+const HORS_DE_PORTEE: PrixSansTirage = { montant: { brass: MONTANT }, payeur: 'groupe' };
 
 /** L'offre `id` qui ouvre l'écran `ecran` de son établissement, au prix `prix` s'il est donné. */
-const offre = (id: string, ecran: 'repos' | 'rumeurs' | 'boutique', prix?: Prix): Offre =>
+const offre = (id: string, ecran: 'repos' | 'rumeurs' | 'boutique', prix?: PrixSansTirage): Offre =>
   ({ id, label: id, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran } }, temps: { minutes: 0 }, ...(prix ? { prix } : {}) });
 
 /** Un bourg à auberge, échoppe et port, dont chaque offre d'auberge et d'échoppe est au prix `prix` s'il est donné. */
-const bourg = (prix?: Prix): WorldMap => ({
+const bourg = (prix?: PrixSansTirage): WorldMap => ({
   id: 'carte', label: 'Carte', routes: [],
   places: [{
     id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 3,

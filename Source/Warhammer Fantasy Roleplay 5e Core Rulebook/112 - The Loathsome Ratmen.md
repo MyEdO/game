@@ -34,7 +34,7 @@ Most skaven are clanrats, hailing from one of the many complex skaven clans that
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -42,7 +42,7 @@ Athletics 40, Climb 40, Dodge 40, Melee (Basic) 35, Perception 45, Track 50, Ste
 
 #### **Traits**
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
@@ -80,15 +80,15 @@ Climb 50, Cool 50, Dodge 60, Intimidate 50, Leadership 25, Melee (Basic 60, Pole
 
 #### **Talents**
 
-**Combat Aware:** ignore *Surprised* Condition from ambush with **Challenging (+0 SL) Perception** Test
+**Combat Aware:** Ignore *Surprised* Condition from ambush with **Challenging (+0 SL) Perception** Test
 
-**Combat Reflexes:** Combat Initiative counts as 75
+**Combat Reflexes:** Roll twice for Combat Initiative
 
-**Resolute:** On gaining a Condition, retain Advantage on a **Challenging (+0 SL) Cool** Test
+**Resolute:** On gaining a Condition, retain Momentum on a **Challenging (+0 SL) Cool** Test
 
 #### **Traits**
 
-**Infected:** Wounded opponents must take an Easy (+4 SL) Endurance Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an Easy (+4 SL) Endurance Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
@@ -126,7 +126,7 @@ Climb 60, Endurance 60, Melee (Brawling) 50
 
 **Bestial:** Animal behaviour is simple and predictable, see page 356
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 

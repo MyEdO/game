@@ -30,6 +30,8 @@ import { skillBaseValue } from './skills';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { AxisData } from '../data';
 import { effectiveTalents } from './talentEffects';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 const ADVANCES_PLEIN = 8;
 const CHAR_MIN = 15;
@@ -43,15 +45,15 @@ const TALENT_BONUS_WEIGHT = 0.3;
  *  `partyCoverage`), cf. tête de fichier. */
 export const AXIS_QUALIFY_MIN = 0.45;
 
-function skillContribution(hero: Combatant, ref: RefDesignee): number {
+function skillContribution(hero: Combatant, ref: RefDesignee, cat: Catalogue): number {
   const advances = hero.skills.find((s) => refCouvre(ref, s))?.advances ?? 0;
-  const char = Math.max(0, Math.min(1, (skillBaseValue(hero, { skill: ref }) - advances - CHAR_MIN) / CHAR_SPAN));
+  const char = Math.max(0, Math.min(1, (skillBaseValue(hero, { skill: ref }, cat) - advances - CHAR_MIN) / CHAR_SPAN));
   return Math.min(1, advances / ADVANCES_PLEIN) * (CHAR_WEIGHT_MIN + (1 - CHAR_WEIGHT_MIN) * char);
 }
 
-function talentContribution(hero: Combatant, ref: RefDesignee): number {
+function talentContribution(hero: Combatant, ref: RefDesignee, cat: Catalogue): number {
   let best = 0;
-  for (const t of effectiveTalents(hero)) {
+  for (const t of effectiveTalents(hero, cat)) {
     if (!refCouvre(ref, { id: t.talentId, spec: t.spec })) continue;
     best = Math.max(best, Math.min(1, TALENT_BASE + TALENT_STEP * (Math.max(1, t.times) - 1)));
   }
@@ -59,11 +61,11 @@ function talentContribution(hero: Combatant, ref: RefDesignee): number {
 }
 
 /** Score normalisé 0..1 d'un Combattant sur UN axe — cf. formule en tête de fichier. */
-export function axisScore(hero: Combatant, axis: AxisData): number {
+export function axisScore(hero: Combatant, axis: AxisData, cat: Catalogue = catalogueDuProcessus()): number {
   let skillPart = 0;
-  for (const ref of axis.skills ?? []) skillPart = Math.max(skillPart, skillContribution(hero, ref));
+  for (const ref of axis.skills ?? []) skillPart = Math.max(skillPart, skillContribution(hero, ref, cat));
   let talentPart = 0;
-  for (const ref of axis.talents ?? []) talentPart = Math.max(talentPart, talentContribution(hero, ref));
+  for (const ref of axis.talents ?? []) talentPart = Math.max(talentPart, talentContribution(hero, ref, cat));
   return Math.max(0, Math.min(1, skillPart + talentPart * TALENT_BONUS_WEIGHT));
 }
 
@@ -74,8 +76,8 @@ export interface AxisValue {
 }
 
 /** Profil complet d'un Combattant sur une liste d'axes (ordre = ordre de `axes`, celui de la rose). */
-export function axesProfile(hero: Combatant, axes: AxisData[]): AxisValue[] {
-  return axes.map((a) => ({ id: a.id, label: a.label, value: axisScore(hero, a) }));
+export function axesProfile(hero: Combatant, axes: AxisData[], cat: Catalogue = catalogueDuProcessus()): AxisValue[] {
+  return axes.map((a) => ({ id: a.id, label: a.label, value: axisScore(hero, a, cat) }));
 }
 
 /** Couverture de GROUPE par axe : agrégat MAX (le rail de composition ne demande pas « la moyenne couvre-t-elle
@@ -83,12 +85,12 @@ export function axesProfile(hero: Combatant, axes: AxisData[]): AxisValue[] {
  *  Vitrine « forces marquées » : une alvéole ne s'allume QUE si le meilleur porteur franchit `AXIS_QUALIFY_MIN` ;
  *  sous le seuil, agrégat ramené à 0 et aucun porteur — « à pourvoir », pas une fausse couverture par
  *  Caractéristique nue (réfutation utilisateur 2026-07-15). */
-export function partyCoverage(members: Combatant[], axes: AxisData[]): (AxisValue & { porteurId?: string })[] {
+export function partyCoverage(members: Combatant[], axes: AxisData[], cat: Catalogue = catalogueDuProcessus()): (AxisValue & { porteurId?: string })[] {
   return axes.map((a) => {
     let best = 0;
     let porteurId: string | undefined;
     for (const m of members) {
-      const v = axisScore(m, a);
+      const v = axisScore(m, a, cat);
       if (v > best) { best = v; porteurId = m.id; }
     }
     return best >= AXIS_QUALIFY_MIN ? { id: a.id, label: a.label, value: best, porteurId } : { id: a.id, label: a.label, value: 0 };
@@ -99,8 +101,8 @@ export function partyCoverage(members: Combatant[], axes: AxisData[]): (AxisValu
  *  « force » affichée exige plus qu'une Caractéristique nue non formée, cf. tête de fichier). SOURCE
  *  UNIQUE des « rôles » en toutes lettres des cartes (`heroRoles`) ET du
  *  mini-radar. */
-export function dominantAxes(hero: Combatant, axes: AxisData[], n: number): AxisValue[] {
-  return axesProfile(hero, axes)
+export function dominantAxes(hero: Combatant, axes: AxisData[], n: number, cat: Catalogue = catalogueDuProcessus()): AxisValue[] {
+  return axesProfile(hero, axes, cat)
     .filter((a) => a.value >= AXIS_QUALIFY_MIN)
     .sort((a, b) => b.value - a.value)
     .slice(0, n);
