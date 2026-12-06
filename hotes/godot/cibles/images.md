@@ -17,7 +17,7 @@ Validées à titre provisoire le 2026-11-15, désavouées le 2026-11-19 (#4411) 
 | `combat-tour-du-heros` | le tour d'un héros : ordre en colonne de portraits, panneau de l'actif, barre d'actions, aperçu de la cible survolée |
 | `attaque-jet-tombe` | le jet d'attaque dans un bandeau de parchemin en bas, les deux dés côte à côte, sans masquer le champ |
 | `combat-liste-ouverte` | variante A : la pastille « Sort » ouvre un panneau au-dessus du meuble qui ne liste que le disponible, fiche au survol, deux clics pour lancer |
-| `combat-barre-de-l-actif` | variante B (retenue) : six emplacements rapides au-dessus des actions, jouables d'un clic ou aux touches 1 à 6 ; les pastilles restent l'entrée de chaque famille |
+| `combat-barre-de-l-actif` | variante B (retenue le 2026-11-15) : six emplacements rapides au-dessus des actions, jouables d'un clic ou aux touches 1 à 6 ; les pastilles restent l'entrée de chaque famille. Leur place a changé le 2026-12-06 : la rangée va au pied de la partie gauche de la barre, les Blessures sous le portrait de l'ordre du tour (`tour-de-combat`, #6296) |
 | `lieu-steinbruck` | l'arrivée dans un bourg : la place, la rue jusqu'à la porte, les services portés par leurs bâtiments, le départ sur le poteau des routes |
 | `echoppe-panier` | le marchand à gauche, l'étal en lignes avec le prix en colonne, le panier et son compte, la vente héros par héros |
 | `lieu-enceintes` | l'enceinte est une donnée du lieu : aucun mur, palissade, rempart, sur le même écran |

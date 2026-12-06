@@ -408,10 +408,11 @@ export interface ActionDuTour {
 }
 
 /** Une famille d'actions de la barre, un onglet : ce qui coûte l'Action, ce que la situation ouvre, les gestes qui
- *  ouvrent un choix ; ou les emplacements rapides, un Sort ou libre chacun, celui qui est armé. */
-export type FamilleDActions =
-  | { id: 'action' | 'situation' | 'gestes'; nom: string; actions: ActionDuTour[] }
-  | { id: 'rapides'; nom: string; sorts: (string | null)[]; arme: number | null };
+ *  ouvrent un choix. */
+export interface FamilleDActions { id: 'action' | 'situation' | 'gestes'; nom: string; actions: ActionDuTour[] }
+
+/** Les emplacements rapides de l'actif, toujours en vue (#6296) : un Sort ou libre chacun, celui qui est armé. */
+export interface Rapides { sorts: (string | null)[]; arme: number | null }
 
 /** La barre de l'actif : le combattant et son arme ; `adverse`, l'adversaire qui joue (rien ne se presse) ; ses pas
  *  restants sur ses pas, ou la charge de la pièce qu'il sert, son Action, son Avantage, sa Détermination ; ses familles
@@ -427,6 +428,7 @@ export interface BarreDeLActif {
   determination?: number;
   familles: FamilleDActions[];
   ouverte: FamilleDActions['id'];
+  rapides?: Rapides;
   outils: ActionDuTour[];
 }
 
