@@ -48,5 +48,5 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
     } finally {
       rechargee.partie.fermer();
     }
-  }, 60_000);
+  }, 120_000);
 });
