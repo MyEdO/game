@@ -225,9 +225,9 @@ export interface ConditionCtx {
   engagedAdvantageLead?: number;
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition `attackKind`. */
   attackKind?: string;
-  /** Matière de l'arme qui touche le porteur (`onHitTaken`) — lue par la Condition `armeAdverse`. */
+  /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition `armeAdverse`. */
   matiereAdverse?: MatiereDArmure;
-  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`) — lue par la Condition `armeAdverse`. */
+  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition `armeAdverse`. */
   contactDuCorps?: boolean;
   /** CAUSE de l'effarouchement courant ('noise'/'magic') — lue par la Condition `startleCause` (exemption Dressé). */
   startleCause?: 'noise' | 'magic';
