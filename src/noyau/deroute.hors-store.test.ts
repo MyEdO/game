@@ -10,7 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { draineEtLit } from './cascade.testkit';
-import { retraitsDuJournal } from './combatLog.testkit';
+import { faitsDuJournal } from './combatLog.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
 import { isOutOfAction } from '../engine/conditions';
@@ -79,7 +79,7 @@ function jouerLaDeroute(banc: Banc, de: number): CascadeStep {
 }
 
 const fuyards = (banc: Banc): string[] => banc.getState().battle!.combatants.filter((c) => c.exitReason === 'fuite').map((c) => c.id);
-const retraits = (banc: Banc) => retraitsDuJournal(banc.getState().battle!.log);
+const retraits = (banc: Banc) => faitsDuJournal(banc.getState().battle!.log, 'retrait');
 
 describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)', () => {
   it('un quart tombé, Test raté : la bande fuit, à 0 Blessure comprise, et perd', () => {

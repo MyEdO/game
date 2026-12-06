@@ -343,7 +343,7 @@ describe('#5347 — la source d’un État', () => {
 describe('#5347 — le fait se lit par une `Formula` après la victoire', () => {
   it('`onVictory` : Dégâts égaux au nombre de combattants que H a mis hors de combat', () => {
     const { H, E, T } = duel('ennemi');
-    for (const c of [E, T]) constaterDeces(c, { genre: 'coup', assaillantId: H.id }, H.id);
+    for (const c of [E, T]) constaterDeces(c, { genre: 'coup', assaillantId: H.id }, H.id, []);
     banc.setState({ battle: { ...g().battle!, onVictory: flowFromEffects([
       { type: 'ops', on: 'heros', heroId: H.id, ops: [{ op: 'wounds', amount: { misHorsDeCombat: true }, ignoreTB: true, ignoreAP: true }] },
     ] as Effect[]) } });

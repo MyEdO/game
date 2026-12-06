@@ -68,6 +68,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
   it('accepter le sort (l.29) : cause du décès conservée, le Destin intact', () => {
     const { banc, H, assaillantId, avant } = coupLetalHorsBataille();
     const groupe = banc.getState().party;
+    const dit = banc.getState().journal.length;
     banc.getState().fenetreChoisir('destin', 'issue', 'accepter');
     const s = banc.getState();
     expect(s.party).not.toBe(groupe);
@@ -78,6 +79,6 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
       deces: { genre: 'coup', assaillantId },
     });
     expect(H.outOfRencontre).toBeFalsy();
-    expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.succumb', { name: nomDe(H) }));
+    expect(faitsDe(s.journal.slice(dit)), 'EXACTEMENT la mort, par le coup').toEqual([{ genre: 'mort', cible: H.id, camp: 'groupe', cause: 'coup', valeur: -1 }]);
   });
 });

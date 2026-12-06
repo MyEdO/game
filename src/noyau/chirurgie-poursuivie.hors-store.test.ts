@@ -245,7 +245,7 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
     banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [] });
     s().laisserPasserLeTemps(TIME_COST.combatRound);
     expect(lePatient().dead).toBe(true);
-    expect(s().journal).toContainEqual(ligneDeTexte(t('upkeep.succumb', { name: 'Mourant' })));
+    expect(faitsDe(s().journal).filter((f) => f.genre === 'mort'), 'EXACTEMENT une mort, par l\'agonie').toEqual([{ genre: 'mort', cible: 'p', camp: 'groupe', cause: 'agonie', valeur: -1 }]);
   });
 
   it('… sauvé par un Point de Destin : 1 PB, Destin −1', () => {

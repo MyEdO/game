@@ -13,7 +13,6 @@ import {
   COND,
 } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
-import { t } from '../i18n';
 import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
@@ -27,9 +26,8 @@ import { hebergerLePnjGarde } from './combatPlacement';
 import { libererLesPnjsHeberges } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
-import { nomDe } from '../engine/nom';
 import { TIME_COST } from '../engine/timeCost';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -87,9 +85,7 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
   if (!died && !inDeathCondition(c, catalogue)) return lignes;
   const sortie: EntreeDuJournal[] = [...lignes];
-  if (!fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue)) {
-    sortie.push(ligneDeTexte(t('upkeep.succumb', { name: nomDe(c) })));
-  }
+  fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
   return sortie;
 }
 

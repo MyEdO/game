@@ -83,7 +83,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     draineCascade(h.get as never);
     expect(c.slainNotified).toBe(true);
     expect(h.state().scheduledEffects).toHaveLength(0);
-    constaterDeces(c, { genre: 'coup' }, null);
+    constaterDeces(c, { genre: 'coup' }, null, []);
     constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
     draineCascade(h.get as never);
     expect(h.state().scheduledEffects).toHaveLength(1);

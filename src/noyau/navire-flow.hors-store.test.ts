@@ -28,7 +28,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, draineCascade, membresHorsDifficulte, poseSurDeNonTombe } from './cascade.testkit';
-import { retraitsDuJournal } from './combatLog.testkit';
+import { faitsDuJournal } from './combatLog.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
@@ -1339,7 +1339,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
   const enMer = () => set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })! });
   const ennemis = () => get().battle!.combatants.filter((c) => c.kind === 'ennemi');
   const aDemi = (c: Combatant) => { c.wounds = { ...c.wounds, current: Math.floor(c.wounds.max / 2) }; };
-  const retraits = () => retraitsDuJournal(get().battle!.log);
+  const retraits = () => faitsDuJournal(get().battle!.log, 'retrait');
 
   it('la donnée porte la RAW : Triton et son issue au 1d10, les monstres du livre repoussés à la moitié de leurs Blessures', () => {
     const combat = (id: string, nombre = 1, extra: object = {}) => ({ op: 'combatEnMer', adversaire: { id, nombre, ...extra }, repousseAPct: 50 });

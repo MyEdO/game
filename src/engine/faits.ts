@@ -16,6 +16,7 @@ import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
 import type {
   BodyShape,
+  CauseDuDeces,
   Combatant,
   ConditionId,
   HitLocation,
@@ -136,6 +137,14 @@ export interface FaitDeRetrait extends FaitSurUneCible {
   genre: 'retrait';
   raison: RaisonDuRetrait;
   /** Un combattant de moins à la rencontre. */
+  valeur: -1;
+}
+
+/** Une mort constatée (`constaterDeces`). LDB 18 l.34 ; CRB 038 l.92 */
+export interface FaitDeMort extends FaitSurUneCible {
+  genre: 'mort';
+  cause: CauseDuDeces['genre'];
+  /** Un combattant de moins. */
   valeur: -1;
 }
 
@@ -332,7 +341,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;

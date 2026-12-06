@@ -1678,7 +1678,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const cause = source?.kind === 'maladie' && source.id
           ? { genre: 'maladie' as const, maladieId: source.id }
           : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
-        if (!fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat)) lines.push(ligneDeTexte(t('op.mort', { name: nomDe(target) })));
+        fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat);
         break;
       }
       case 'cureCriticalWound': {

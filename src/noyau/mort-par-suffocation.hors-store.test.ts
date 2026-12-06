@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { resolveRoundBoundary } from './combatFlow';
+import { faitsDuJournal } from './combatLog.testkit';
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { testScene } from '../scenes/test-fixture';
 import { inDeathCondition } from '../engine/conditions';
 import { suffocationTick } from '../engine/suffocation';
@@ -28,6 +31,7 @@ describe('mort lente par suffocation en fin de Round (`resolveRoundBoundary`)', 
     resolveRoundBoundary(banc.getState, banc.setState);
     const mort = reluDans(banc.getState, E);
     expect([mort.dead, mort.deces]).toEqual([true, { genre: 'suffocation' }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'mort')).toEqual([{ kind: 'mort', fait: { genre: 'mort', cible: E.id, camp: campOf(E), cause: 'suffocation', valeur: -1 } }]);
   });
 
   it('avec Destin : la suspension porte la cause suffocation, que le sort accepté garde', () => {
@@ -49,5 +53,6 @@ describe('mort lente par suffocation hors combat (`traiterLAgonie`)', () => {
     banc.getState().laisserPasserLeTemps(TIME_COST.combatRound);
     const mort = banc.getState().party.find((c) => c.id === 'p')!;
     expect([mort.dead, mort.deces]).toEqual([true, { genre: 'suffocation' }]);
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort')).toEqual([{ genre: 'mort', cible: 'p', camp: 'groupe', cause: 'suffocation', valeur: -1 }]);
   });
 });

@@ -15,7 +15,7 @@ import { runEnemyAI, checkBattleOver } from '../../noyau/combatFlow';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { fr } from '../../i18n/messages/fr';
 import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
-import { retraitsDuJournal } from '../combatLog.testkit';
+import { faitsDuJournal } from '../combatLog.testkit';
 import { texteDe } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 
@@ -129,7 +129,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);
-    expect(retraitsDuJournal(banc.getState().battle!.log)).toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'retrait')).toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
   });
 
   it('IA DE COQUE (runShipAI) : cogue alignée & à portée → BORDÉE décidée et résolue ; la coque joueur perd des Blessures ssi le Test d’équipage réussit', () => {

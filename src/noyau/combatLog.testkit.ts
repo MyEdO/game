@@ -2,6 +2,6 @@
 import type { FaitApplique } from '../engine/faits';
 import type { CombatEvent, CombatEventKind } from './combatLog';
 
-/** Les faits de retrait de `log` (`sortirDeLaRencontre`), chacun avec le kind de son évènement, dans leur ordre. */
-export const retraitsDuJournal = (log: readonly CombatEvent[]): { kind: CombatEventKind; fait: Extract<FaitApplique, { genre: 'retrait' }> }[] =>
-  log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'retrait' ? [{ kind: e.kind, fait: e.entree.fait }] : []));
+/** Les faits de genre `genre` de `log`, chacun avec le kind de son évènement, dans leur ordre. */
+export const faitsDuJournal = <G extends FaitApplique['genre']>(log: readonly CombatEvent[], genre: G): { kind: CombatEventKind; fait: Extract<FaitApplique, { genre: G }> }[] =>
+  log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === genre ? [{ kind: e.kind, fait: e.entree.fait as Extract<FaitApplique, { genre: G }> }] : []));

@@ -356,7 +356,10 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
       const { c, tick } = toxine({ fate: 0 });
       const log = consequence(c, tick, { success: false }, desDuTest);
       expect(c.dead).toBe(true);
-      expect(log.some((l) => /succombe/.test(texteDe(l)))).toBe(true);
+      expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'mort'), 'EXACTEMENT une mort, sourcée à la maladie').toEqual([{
+        sorte: 'fait', nom: 'Malade', fait: { genre: 'mort', cible: c.id, camp: campOf(c), cause: 'maladie', valeur: -1 },
+        source: { entite: { kind: 'maladie', id: 'infection-du-sang' } },
+      }]);
     });
 
     it('Test raté MAIS 1 Point de Destin (LDB 17 l.29-37) → sauvé in extremis, pas mort', () => {
