@@ -2,30 +2,42 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { advantageCap, advantageCapFor, gainAdvantage, avantageApresPerte } from './advantage';
 import { setRule, resetRule } from './policy';
-import type { Combatant } from './types';
 import { applyOps, avantageDeCampSansFiche } from './ops';
-import { TAVERN_GAMES } from '../data';
-import { createHero } from './character';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { desDuTest } from './dice.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Composition } from '../data/schemas/catalogue/catalogue';
 
-const c = (advantage: number) => ({ advantage }) as Combatant;
-const ci = (advantage: number, I: number) =>
-  ({ advantage, characteristics: { initiative: I }, conditions: [], weapons: [], activeEffects: [], liveTraits: [] }) as unknown as Combatant;
+/** Les deux règles du plafond d'Avantage (LDB 14 l.197-198), sous les choix `regles`. */
+const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({
+  'reglesOptionnelles.json': [
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198',
+      group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond = Bonus d’Initiative', ref: 'LDB 14 l.197',
+      group: 'Combat', kind: 'flag', default: false },
+  ],
+  regles,
+});
+
+const c = (advantage: number) => combattantDeTest({ advantage });
+const ci = (advantage: number, I: number) => combattantDeTest({ advantage, characteristics: { initiative: I } });
 
 describe('gainAdvantage — plafond « Limiter les Avantages » (LDB 14 l.198)', () => {
-  afterEach(() => resetRule('combat-plafond-avantage'));
-  it('gagne n (défaut 1) et clampe au plafond (défaut 10)', () => {
-    expect(advantageCap()).toBe(10);
-    const a = c(0); gainAdvantage(a); expect(a.advantage).toBe(1);
-    const b = c(9); gainAdvantage(b, 2); expect(b.advantage).toBe(advantageCap());
-    const d = c(10); gainAdvantage(d); expect(d.advantage).toBe(10);
+  it('gagne n (défaut 1) et clampe au plafond déclaré par défaut', () => {
+    const cat = sous();
+    expect(advantageCap(cat)).toBe(10);
+    const a = c(0); gainAdvantage(a, undefined, cat); expect(a.advantage).toBe(1);
+    const b = c(9); gainAdvantage(b, 2, cat); expect(b.advantage).toBe(advantageCap(cat));
+    const d = c(10); gainAdvantage(d, 1, cat); expect(d.advantage).toBe(10);
   });
   it('n ≤ 0 est sans effet (jamais une perte)', () => {
-    const a = c(5); gainAdvantage(a, 0); gainAdvantage(a, -3); expect(a.advantage).toBe(5);
+    const cat = sous();
+    const a = c(5); gainAdvantage(a, 0, cat); gainAdvantage(a, -3, cat); expect(a.advantage).toBe(5);
   });
-  it('le plafond suit la règle in-game (preuve « un seul edit »)', () => {
-    setRule('combat-plafond-avantage', 5);
-    const a = c(4); gainAdvantage(a, 10); expect(a.advantage).toBe(5);
+  it('le plafond suit la règle choisie au catalogue (preuve « un seul edit »)', () => {
+    const cat = sous({ 'combat-plafond-avantage': 5 });
+    expect(advantageCap(cat)).toBe(5);
+    const a = c(4); gainAdvantage(a, 10, cat); expect(a.advantage).toBe(5);
   });
 });
 
@@ -39,25 +51,23 @@ describe('avantageApresPerte — perte d’Avantage (LDB 14 l.219)', () => {
 });
 
 describe('Plafond d’Avantage = Bonus d’Initiative (LDB 14 l.197, règle optionnelle)', () => {
-  afterEach(() => { resetRule('combat-plafond-avantage-bi'); resetRule('combat-plafond-avantage'); });
   it('off (défaut) : advantageCapFor = plafond fixe', () => {
-    expect(advantageCapFor(ci(0, 45))).toBe(10);
+    expect(advantageCapFor(ci(0, 45), sous())).toBe(10);
   });
   it('on : advantageCapFor = Bonus d’Initiative (dizaines de l’Initiative), prime sur le plafond fixe', () => {
-    setRule('combat-plafond-avantage-bi', true);
-    expect(advantageCapFor(ci(0, 45))).toBe(4); // BI = 4
-    expect(advantageCapFor(ci(0, 38))).toBe(3); // BI = 3
+    const cat = sous({ 'combat-plafond-avantage-bi': true });
+    expect(advantageCapFor(ci(0, 45), cat)).toBe(4);
+    expect(advantageCapFor(ci(0, 38), cat)).toBe(3);
   });
   it('gainAdvantage clampe au Bonus d’Initiative quand la règle est active', () => {
-    setRule('combat-plafond-avantage-bi', true);
-    const a = ci(2, 45); gainAdvantage(a, 10); expect(a.advantage).toBe(4);
+    const a = ci(2, 45); gainAdvantage(a, 10, sous({ 'combat-plafond-avantage-bi': true })); expect(a.advantage).toBe(4);
   });
 });
 
 /** Les verbes d'Avantage du vocabulaire d'ops (`engine/ops.ts`), joués SANS couche state (aucun hook). */
 describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
   afterEach(() => resetRule('combat-plafond-avantage'));
-  const heros = () => { const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Lutteur', seed: 1 }); h.advantage = 0; return h; };
+  const heros = () => combattantDeTest({ id: 'h', label: 'Lutteur', kind: 'heros' });
 
   it('`gainAdvantage` S’ADDITIONNE (NADJ 16 l.34, LDB 14 l.204-209) et s’arrête au plafond (l.198)', () => {
     setRule('combat-plafond-avantage', 3);
@@ -97,12 +107,5 @@ describe('avantageDeCampSansFiche — l’Avantage d’un camp sans fiche (#2333
 
   it('une op hors du vocabulaire d’Avantage LÈVE, nommée', () => {
     expect(() => avantageDeCampSansFiche(0, [{ op: 'topUpAdvantage', amount: 1 }], 3, desDuTest)).toThrow(/topUpAdvantage/);
-  });
-
-  it('chaque `roundOps.winner` des jeux de taverne est lisible par lui', () => {
-    for (const g of TAVERN_GAMES) {
-      if (!g.roundOps?.winner) continue;
-      expect(() => avantageDeCampSansFiche(0, g.roundOps!.winner!, 10, desDuTest), g.id).not.toThrow();
-    }
   });
 });

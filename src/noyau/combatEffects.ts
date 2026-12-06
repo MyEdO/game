@@ -180,6 +180,8 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
+  confierALaSequenceDeLaFenetre,
+  idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
@@ -987,22 +989,25 @@ export function comptePorteursDeSuite(s: Jeu): number {
 }
 
 /**
- * CONFIE la suite de l'appelant au porteur qui tient la main (#2689), dans l'ordre des FAITS : l'étape que
- * l'application en cours vient de pousser, sinon le geste hors cascade ouvert, sinon la DERNIÈRE étape qui attend
- * — au slot, puis dans les séquences parquées, de la plus récente à la plus ancienne. Un lot d'Effets ou une pile
- * de Flow qui poursuivrait par-dessus appliquerait ses conséquences AVANT celle qui attend : l'ordre AUTHORÉ
- * s'inverse.
+ * CONFIE la suite de l'appelant au porteur qui tient la main (#2689, #5904), dans l'ordre des FAITS : l'étape que
+ * l'application en cours vient de pousser, sinon le geste hors cascade ouvert, sinon la DERNIÈRE étape qui attend au
+ * slot, sinon la séquence du slot elle-même (`PendingCascade.apresSequence`, jouée à sa clôture), aux bornes de la
+ * fenêtre d'insertion quand c'est elle que l'application en cours valide (`cascade.confierALaSequenceDeLaFenetre`) ;
+ * slot libre, la séquence parquée la plus récente, à la DERNIÈRE de ses étapes qui attend, sinon à elle-même. Jamais
+ * l'étape en cours de validation : elle rend sa suite à son commit. Un lot d'Effets ou une pile de Flow qui
+ * poursuivrait par-dessus appliquerait ses conséquences AVANT celle qui attend : l'ordre AUTHORÉ s'inverse.
  *
  * Toujours en APPEND : deux confidences sur le même porteur sont deux maillons de la même suite, rejoués
  * dans l'ordre où ils ont été confiés (`jouerLesClotures`).
  *
  * La DERNIÈRE étape, parce qu'une feuille peut en ouvrir plusieurs (une par cible d'un Effet de groupe) :
- * la suite reprend quand le dernier dé du lot est tombé. Aucun porteur : la suite serait perdue, elle lève.
+ * la suite reprend quand le dernier dé du lot est tombé. Aucun porteur ni séquence : la suite serait perdue, elle lève.
  */
 export function confierLaSuite(set: SetFn, suite: Suite): void {
   if (!suite.length) return;
   const ajoute = (actuel: CascadeStepMeta | undefined): CascadeStepMeta => ({ ...actuel, apresSuite: [...(actuel?.apresSuite ?? []), ...suite] });
   const annote = (c: PendingCascade, i: number): PendingCascade => ({ ...c, participants: c.participants.map((x, k) => (k === i ? { ...x, meta: ajoute(x.meta) } : x)) });
+  const aLaSequence = (c: PendingCascade): PendingCascade => ({ ...c, apresSequence: [...(c.apresSequence ?? []), ...suite] });
   // Un dé ouvert PENDANT une application attend dans la fenêtre d'insertion, hors du store : c'est LÀ
   // qu'on lui confie la suite. La chercher dans le slot la donnerait à une autre étape, ou à personne.
   const pousse = idDeLaDernierePoussee();
@@ -1017,9 +1022,15 @@ export function confierLaSuite(set: SetFn, suite: Suite): void {
     const p = s.pendingCascade;
     const i = p ? indexDeLEtapeQuiAttend(p) : -1;
     if (p && i >= 0) return { pendingCascade: annote(p, i) };
-    const k = s.suspendedCascades.map((c) => c.participants.some(attend)).lastIndexOf(true);
-    if (k < 0) throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
-    return { suspendedCascades: s.suspendedCascades.map((c, j) => (j === k ? annote(c, c.participants.map(attend).lastIndexOf(true)) : c)) };
+    if (confierALaSequenceDeLaFenetre(p, suite)) return {};
+    if (p) return { pendingCascade: aLaSequence(p) };
+    const pile = s.suspendedCascades;
+    if (pile.length) {
+      const derniere = pile[pile.length - 1];
+      const k = derniere.participants.map(attend).lastIndexOf(true);
+      return { suspendedCascades: [...pile.slice(0, -1), k >= 0 ? annote(derniere, k) : aLaSequence(derniere)] };
+    }
+    throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
   });
 }
 
@@ -1044,7 +1055,8 @@ function indexDeLEtapeQuiAttend(p: PendingCascade): number {
     }
     if (porteurs.length === 1 && p.participants[porteurs[0]].meta?.differeLaSuite === true) return porteurs[0];
   }
-  return p.participants.map((x) => x.meta?.differeLaSuite === true).lastIndexOf(true);
+  const enValidation = idDeLEtapeEnValidation();
+  return p.participants.map((x) => attend(x) && x.id !== enValidation).lastIndexOf(true);
 }
 
 /**

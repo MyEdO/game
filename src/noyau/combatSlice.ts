@@ -168,6 +168,7 @@ import {
   drainPendingLog,
   rencontreDeLaScene,
   refusDeLancerLeCombat,
+  jouerLesClotures,
   gesteOuvert,
   confierLaSuite,
 } from './combatEffects';
@@ -729,13 +730,15 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
   switch (option) {
     case 'immuniserALaPsychologie': {
-      const depense = spendResolveForPsychImmunity(c);
-      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      const depense = spendResolveForPsychImmunity(c, sortie);
+      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
+      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
@@ -811,6 +814,9 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
     if (!confierLaHalte(get, set)) travelFlow.continueTravelAfterNight(get, set);
     handled = true;
   }
+  // La SUITE confiée à la séquence (#5904, `combatEffects.confierLaSuite`) : la continuation de l'appelant, pas un
+  // dénouement — elle ne retient pas la reprise de l'IA.
+  if (done?.apresSequence) jouerLesClotures(get, set, done.apresSequence);
   // Fin de combat : l'écran de victoire/défaite prend la main. EXCLUSION MÉTIER déclarée avec les deux
   // bornes suivantes (jamais un accident de chaîne) — combat TERMINÉ ⇒ ni tour à reprendre, ni Round
   // suivant à ouvrir.
