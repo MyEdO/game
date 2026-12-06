@@ -592,7 +592,14 @@
         "id": "a-distance",
         "value": 7,
         "arg": "arc-court",
-        "range": 20
+        "range": 20,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "empaleuse"
+            }
+          ]
+        }
       },
       {
         "id": "venin"
