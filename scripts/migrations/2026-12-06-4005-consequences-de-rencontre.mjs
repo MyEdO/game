@@ -24,7 +24,7 @@ const GESTES = [
     id: 'voyage-fatigant',
     consequence: {
       kind: 'test',
-      test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'accessible', stake: { key: { dataset: 'voyage', kind: 'etape-rencontre-voyage-fatigant' } } },
+      test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'accessible', stake: { key: { dataset: 'voyage', kind: 'etape-rencontre-voyage-fatigant', entryId: 'voyage-fatigant', entryCategory: 'rencontresDangereuses' } } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
     },

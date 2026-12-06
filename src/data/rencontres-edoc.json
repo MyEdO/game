@@ -152,7 +152,9 @@
             "stake": {
               "key": {
                 "dataset": "voyage",
-                "kind": "etape-rencontre-voyage-fatigant"
+                "kind": "etape-rencontre-voyage-fatigant",
+                "entryId": "voyage-fatigant",
+                "entryCategory": "rencontresDangereuses"
               }
             }
           },
