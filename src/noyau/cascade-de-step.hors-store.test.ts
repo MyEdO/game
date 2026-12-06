@@ -175,7 +175,7 @@ describe('INVARIANCE — une table rend le même dé après la séparation tirag
 
   /** LA RÉFÉRENCE — l'algorithme d'origine, écrit ici et nulle part ailleurs : `des` sont les dés
    *  ATTENDUS de la table, écrits par le cas. */
-  const reference = (des: DiceSpec, decl: { mod?: number; clamp?: 'plancher' | 'plage' }, seed: number) => {
+  const reference = (des: DiceSpec, decl: { mod?: number; clamp?: 'minimum' | 'plage' }, seed: number) => {
     const naturel = rollDes(des.n, des.sides, makeRNG(seed));
     const brut = naturel + (decl.mod ?? 0);
     return { roll: naturel, die: decl.clamp ? Math.max(brut, 1) : brut };
@@ -186,7 +186,7 @@ describe('INVARIANCE — une table rend le même dé après la séparation tirag
     const cas = [
       { des: D100, decl: { tableId: T } },
       { des: D100, decl: { tableId: T, mod: 10 } },
-      { des: D100, decl: { tableId: T, mod: -20, clamp: 'plancher' as const } },
+      { des: D100, decl: { tableId: T, mod: -20, clamp: 'minimum' as const } },
       { des: { n: 2, sides: 10 }, decl: { tableId: T2D10, mod: 5 } },
     ];
     const divergences: string[] = [];

@@ -2136,10 +2136,10 @@ export interface CascadeDeResult {
  *  `result` absent = dé non jeté (interaction `'table'`). */
 export type CascadeTableDecl = CascadeDeTirage & {
   tableId: string;
-  /** La borne du dé effectif, au lieu de lever hors de la table : `'plancher'` le ramène à la PREMIÈRE ligne (Blessures
+  /** La borne du dé effectif, au lieu de lever hors de la table : `'minimum'` le ramène à la PREMIÈRE ligne (Blessures
    *  critiques, LDB 18 l.17 : « avec un résultat minimum de 01 »), `'plage'` à la première ou à la dernière (le jet de
    *  météo d'étape décalé par la région, MyEdO/game#5490). Sans borne, un dé effectif hors de la table est un fail-fast. */
-  clamp?: 'plancher' | 'plage';
+  clamp?: 'minimum' | 'plage';
   result?: CascadeTableResult | null;
 };
 
