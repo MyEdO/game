@@ -168,7 +168,7 @@ export type PartDeTable<T extends keyof EntreesDesTables, L extends readonly str
 export interface TablesDuJeu {
   /** Conséquence d'une étape de cascade, par `kind`. */
   readonly appliers: Readonly<Record<string, CascadeApplier>>;
-  /** Ce qu'une étape d'affichage annonce à l'arrivée du curseur, par `kind`. */
+  /** Ce qu'une étape dira en se validant, prévu sans dé (`AnnonceDEtape`), par `kind`. */
   readonly annonces: Readonly<Record<string, AnnonceDEtape>>;
   /** Pli « après le dé » d'une étape à table, par `kind`. */
   readonly plis: Readonly<Record<string, CascadeTableFold>>;
