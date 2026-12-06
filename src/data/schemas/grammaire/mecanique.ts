@@ -1132,6 +1132,13 @@ const DECLARATIONS_D_OPS = {
     testDR: z.number().optional(),
     suffocates: z.boolean().optional(),
   }), { op: { label: "opération"  }, terrain: { label: "terrain" , texte: { regime: "technique"} }, mSet: { label: "Mouvement imposé" }, testDR: { label: "DR de Test" }, suffocates: { label: "asphyxie" } }),
+  /** `jetDeTraitDivise` — passif : le dé que lance le Trait `trait` (op `rollThreshold`) vaut ⌊dé / `parTranche`⌋ pour les
+   *  ops de ses seuils, que le dé lui-même départage. TT 10 l.167 */
+  jetDeTraitDivise: nommerChamps(z.strictObject({
+    op: z.literal('jetDeTraitDivise'),
+    trait: ref('trait'),
+    parTranche: z.number().int().min(2),
+  }), { op: { label: "opération" }, trait: { label: "Trait", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, parTranche: { label: "diviseur du dé" } }),
   skillMod: nommerChamps(z.strictObject({ op: z.literal('skillMod'), skill: refOuSpec('skill'), mod: z.number(), sense: senseSchema.optional() }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, sense: { label: "sens"  } }),
   /** Durée EXCLUSIVE, en heures OU en jours (`engine/ops.ts`, union `deitySkillMod`). */
   deitySkillMod: z.union([
@@ -1594,8 +1601,10 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
 
 /** Les Conditions RÉSERVÉES à un porteur, admises par le régime `condition.<kind>` de sa famille et refusées
  *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique ; `allieAuContact`
- *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`). LDB 85 l.335 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact'] as const;
+ *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`) ; `aBougeOuAgi` qu'à la fin
+ *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`). LDB 85 l.335 ;
+ *  TT 10 l.181 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -1916,6 +1925,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
+    variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
+    variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Au sein d’un Test d’équipage (à bord)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('crewTest') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.crewTest')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
@@ -2486,6 +2497,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   leverLEffetDurable: 'Lever un effet durable',
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
+  jetDeTraitDivise: 'Dé d’un Trait divisé',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
   incomingAdvantage: 'Avantage donné à l’attaquant',

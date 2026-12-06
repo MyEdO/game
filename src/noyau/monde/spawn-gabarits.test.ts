@@ -6,7 +6,7 @@
  * Les gabarits et les créatures sont des fixtures de ce livre, aux valeurs des tables du Source.
  */
 import { describe, it, expect } from 'vitest';
-import { spawnEnemy } from './spawn';
+import { spawnEnemy, statblockDeLaCreature } from './spawn';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -51,6 +51,10 @@ const GABARITS_DE_TROLL = [
     ajouteTraits: [{ id: 'souffle', value: 10, arg: 'poison' }, { id: 'taille', arg: 'enorme' }],
     sortsConnus: ['reperes', 'pas-leger', 'drain', 'feux-follets', 'terrifiant', 'protection', 'caresse-de-laniph', 'vortex-d-ames', 'vol-de-vie'],
     requiert: 'riviere-de-test', ...TROLL_SEUL },
+  /** TT 10 l.147-153 */
+  { id: 'chaos-de-test', label: 'Troll du Chaos', source: TT, caracteristiques: chars([10, 0, 5, 0, 5, 0, 0, 0, 10, 0]),
+    ajouteTraits: [{ id: 'mutation', value: 2, alignement: 'khorne' }, { id: 'vomissement', confere: [{ id: 'vomi-corrupteur-de-test' }] }],
+    exclusif: 'type-de-troll', ...TROLL_SEUL },
 ];
 
 /** CRB 113 l.83-97, l.31-45, l.103-121 ; TT 03 l.365-375, l.413-425, l.453-465 */
@@ -97,8 +101,11 @@ const GOBELIN = creature('gobelin-de-la-nuit-de-test', [25, 35, 30, 30, 30, 35, 
 });
 /** TT 03 l.326-332 (Basic Common Troll) */
 const TROLL = creature('troll-de-test', [30, 15, 55, 45, 10, 15, 15, 10, 20, 5], 6, 30, {
-  traits: [{ id: 'armure', value: 2 }, { id: 'morsure', value: 8 }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 9 }], skills: [],
+  // Vomit : CRB 106 l.401
+  traits: [{ id: 'armure', value: 2 }, { id: 'morsure', value: 8 }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 9 }, { id: 'vomissement', value: 8 }], skills: [],
 });
+/** Un mutant à la Mutation imprimée sans alignement. LDB 85 l.245 */
+const MUTANT = creature('mutant-de-test', [30, 30, 30, 30, 30, 30, 30, 30, 30, 30], 4, 12, { traits: [{ id: 'mutation' }], skills: [] });
 
 /** TT 03 l.306-312 (Basic Ogre) */
 const OGRE = creature('ogre-de-test', [30, 20, 45, 45, 20, 25, 20, 20, 30, 20], 6, 30, {
@@ -109,11 +116,24 @@ const SANGLIER_DE_GUERRE = creature('sanglier-de-guerre-de-test', [45, 0, 33, 35
   traits: [{ id: 'armure', value: 1 }, { id: 'bestial' }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 6 }], skills: [],
 });
 
-const cat = catalogueDeTest({
+/** Un Tableau des Corruptions physiques par table que la règle `corruption-tables-edoc` désigne, chacun d'une seule
+ *  mutation qui le signe. EDOC 12 l.63 */
+const MUTATION_DU_TABLEAU = { physique: 'mutation-du-livre-de-base-de-test', 'edoc-phys-khorne': 'mutation-de-khorne-de-test', 'edoc-phys-nurgle': 'mutation-de-nurgle-de-test' } as const;
+const TABLEAUX_DE_TEST = Object.entries(MUTATION_DU_TABLEAU).map(([id, mutation]) => ({
+  id, type: 'mutationTables', label: id, die: { n: 1, sides: 100 }, entries: [{ id: mutation, min: 1, max: 100 }],
+}));
+const MUTATIONS_DE_TEST = Object.values(MUTATION_DU_TABLEAU).map((id) => ({ id, type: 'mutations', label: id, kind: 'physique', desc: '' }));
+
+const livre = {
   ...documents,
   'creatureTemplates.json': GABARITS as never,
-  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL, OGRE, SANGLIER_DE_GUERRE] as never,
-});
+  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL, OGRE, SANGLIER_DE_GUERRE, MUTANT] as never,
+  /** TT 10 l.153 */
+  'traits.json': [...(documents['traits.json'] ?? []), { id: 'vomi-corrupteur-de-test', type: 'traits', label: 'Vomi corrupteur', source: TT }] as never,
+  'mutationTables.json': [...(documents['mutationTables.json'] ?? []).filter((t) => !(t.id in MUTATION_DU_TABLEAU)), ...TABLEAUX_DE_TEST] as never,
+  'mutations.json': [...(documents['mutations.json'] ?? []), ...MUTATIONS_DE_TEST] as never,
+};
+const cat = catalogueDeTest(livre);
 
 /** Les gabarits de fixture `gabarits`, au type de l'entité (ids hors de l'union générée). */
 const fixtures = (gabarits: readonly { id: string; choix?: object }[]): GabaritApplique[] => gabarits as never;
@@ -315,3 +335,42 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
   });
 });
 
+
+describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l.153)', () => {
+  const CHAOS = fixtures([{ id: 'chaos-de-test' }]);
+  /** Le Troll sous ce gabarit, au catalogue `sous`, par le chemin de la créature et par celui du statbloc. */
+  const lesDeuxChemins = (sous: typeof cat) => [
+    spawnEnemy({ ref: TROLL.id }, 'troll-1', undefined, { gabarits: CHAOS }, sous),
+    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sous) }, 'troll-2', undefined, { gabarits: CHAOS }, sous),
+  ];
+  const mutationsDesDeuxChemins = (sous: typeof cat) => lesDeuxChemins(sous).map((c) => (c.mutations ?? []).map((m) => m.id));
+  const sousLaRegle = (mode: string) => catalogueDeTest({ ...livre, regles: { 'corruption-tables-edoc': mode } });
+
+  it('deux Corruptions physiques, tirées au Tableau du Livre de base sans règle (LDB 19)', () => {
+    const t = MUTATION_DU_TABLEAU.physique;
+    expect(mutationsDesDeuxChemins(cat)).toEqual([[t, t], [t, t]]);
+  });
+
+  it('sous `corruption-tables-edoc` à Khorne, à la colonne de Khorne (EDOC 12 l.63)', () => {
+    const t = MUTATION_DU_TABLEAU['edoc-phys-khorne'];
+    expect(mutationsDesDeuxChemins(sousLaRegle('khorne'))).toEqual([[t, t], [t, t]]);
+  });
+
+  it('sous `corruption-tables-edoc` à une autre Puissance, à la colonne de l’alignement du Trait (EDOC 12 l.57)', () => {
+    const t = MUTATION_DU_TABLEAU['edoc-phys-khorne'];
+    expect(mutationsDesDeuxChemins(sousLaRegle('nurgle'))).toEqual([[t, t], [t, t]]);
+  });
+
+  it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 12 l.57)', () => {
+    const sous = sousLaRegle('nurgle');
+    const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, undefined, sous);
+    expect((mutant.mutations ?? []).map((m) => m.id)).toEqual([MUTATION_DU_TABLEAU.physique]);
+  });
+
+  it('le Vomissement que le gabarit pose garde l’Indice imprimé et y ajoute le Trait conféré (TT 10 l.153 ; CRB 106 l.401)', () => {
+    for (const c of lesDeuxChemins(cat)) {
+      const vomi = c.traits!.filter((t) => t.id === 'vomissement');
+      expect(vomi.map((t) => [t.value, t.confere?.map((x) => x.id)])).toEqual([[8, ['vomi-corrupteur-de-test']]]);
+    }
+  });
+});

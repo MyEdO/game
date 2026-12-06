@@ -45,6 +45,7 @@ const ESPECE = 'gnomes-du-livre-de-test';
 const ESPECE_OUVERTE = 'humains-du-livre-de-test';
 const TRAIT_D_AMOUR = 'amour-du-livre-de-test';
 const TRAIT_A_DISTANCE = 'a-distance-du-livre-de-test';
+const TRAIT_DE_MUTATION = 'mutation-du-livre-de-test';
 const OBJET = 'objet-du-livre-de-test';
 const APPARENCE = 'apparence-du-livre-de-test';
 const GROUPE_TIRE = idDeFixture('groupe', 'groupe-tire-du-livre-de-test');
@@ -74,6 +75,7 @@ const CAT = catalogueDeTest({
     { id: TRAIT_D_AMOUR, type: 'traits', label: 'Amour du livre de test', specsSource: 'ciblesPsy', capabilities: { psychType: idDeFixture('psychology', PSY_AMOUR) }, source: SOURCE },
     { id: TRAIT_DE_L_AMOUR_DU_LIVRE, type: 'traits', label: 'Trait de l’Amour du livre', specsSource: 'ciblesPsy', capabilities: { psychType: idDeFixture('psychology', PSY_D_AMOUR) }, source: SOURCE },
     { id: TRAIT_A_DISTANCE, type: 'traits', label: 'À distance du livre de test', specsSource: 'weaponsRanged', source: SOURCE },
+    { id: TRAIT_DE_MUTATION, type: 'traits', label: 'Mutation du livre de test', capabilities: { mutationAtSpawn: 'physique' }, source: SOURCE },
   ],
   'psychology.json': [
     { id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Haine du livre', cibles: ['groupe'], source: SOURCE },
@@ -133,6 +135,11 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
 
   it('un Trait à distance du seul catalogue refuse l’Allonge de son profil d’arme', () => {
     expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, profilDArme: { allonge: 'Longue' } })).toContain('L’Allonge se pose sur un profil de mêlée.');
+  });
+
+  it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 12 l.57 ; TT 10 l.153)', () => {
+    expect(messages(traitInstanceSchema, { id: TRAIT_DE_MUTATION, value: 2, alignement: 'khorne' })).toEqual([]);
+    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, alignement: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.`);
   });
 });
 

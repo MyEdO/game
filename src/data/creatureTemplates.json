@@ -2198,6 +2198,19 @@
       {
         "id": "corruption",
         "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "value": 2,
+        "alignement": "khorne"
+      },
+      {
+        "id": "vomissement",
+        "confere": [
+          {
+            "id": "vomi-corrupteur"
+          }
+        ]
       }
     ],
     "exclusif": "type-de-troll",
@@ -2234,6 +2247,9 @@
       },
       {
         "id": "perturbant"
+      },
+      {
+        "id": "regeneration-pourrie"
       }
     ],
     "exclusif": "type-de-troll",
@@ -2274,6 +2290,9 @@
       {
         "id": "taille",
         "arg": "enorme"
+      },
+      {
+        "id": "pas-une-butte"
       }
     ],
     "seulement": [
@@ -2393,6 +2412,9 @@
         "id": "mage-de-guerre"
       }
     ],
+    "retireTraits": [
+      "stupide"
+    ],
     "ajouteTraits": [
       {
         "id": "souffle",
@@ -2402,6 +2424,9 @@
       {
         "id": "taille",
         "arg": "enorme"
+      },
+      {
+        "id": "sage-des-eaux"
       }
     ],
     "sortsConnus": [
