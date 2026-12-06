@@ -104,7 +104,7 @@ function drainCascade(): void {
 
 /** Dort à une halte de nuit : « Dormir » puis déroule la CASCADE séquentielle (lance + valide chaque
  *  jet) s'il y en a une — sinon (rien à influencer) la route a déjà repris. La fin de cascade reprend
- *  le voyage (purpose 'travel'). */
+ *  le voyage (borne `travelHalt`). */
 function sleepThroughHalt(): void {
   banc.getState().fenetreValider('repos');
   drainCascade();

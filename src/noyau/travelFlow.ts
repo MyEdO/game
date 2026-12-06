@@ -1470,11 +1470,7 @@ export const TABLES = {
         for (const h of party) {
           if (h.dead) continue;
           if (h.wounds.current < h.wounds.max) {
-            // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
-            j.push(...applyHealWounds(h, h.wounds.max - h.wounds.current, {
-              wake: false,
-              log: () => [ligneDeTexte(h.wounds.current >= h.wounds.max ? t('tf.soinComplet', { name: nomDe(h) }) : t('tf.soinPartiel', { name: nomDe(h) }))],
-            }, get().catalogue));
+            applyHealWounds(h, h.wounds.max - h.wounds.current, j, { wake: false }, get().catalogue);
           }
           const n = stacks(h, 'extenue');
           if (n > 0) {
