@@ -2277,9 +2277,10 @@ function piloteImmediat(
     }
     if (get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
     // Un geste hors cascade (document, désignation) que l'étape a ouvert tient la main : la séquence, curseur derrière
-    // cette étape, se confie à sa fermeture, qui la rend à CE pilote (`reprendreLePilote`). #6173
+    // cette étape, se confie à sa fermeture, qui la rend à CE pilote (`reprendreLePilote`). Sans contexte, la reprise ne
+    // lit pas le titre (`piloterDepuisLeCurseur`). #6173
     if (!gesteALEntree && gesteOuvert(get())) {
-      confierAuGeste(set, [{ verbe: 'reprendreLePilote', sequence: parquee(i + 1, ctx?.title ?? cur[i].label ?? 'Séquence') }]);
+      confierAuGeste(set, [{ verbe: 'reprendreLePilote', sequence: parquee(i + 1, ctx?.title ?? '') }]);
       return undefined;
     }
     // La séquence ouverte ou étendue par l'applier passe avant la suite du pilote. La reprise partagée
