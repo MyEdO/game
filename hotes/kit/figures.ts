@@ -18,7 +18,7 @@ export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 
 };
 
 /** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son
- *  `nom` ; sinon en petites capitales), tronqué par points de suspension, `sous` ce qu'il est, `corps` sous son nom, `fin`
+ *  `nom` ; sinon en petites capitales), sur une ligne, `sous` ce qu'il est, `corps` sous son nom, `fin`
  *  au bout du rang ; `ennemi` : son nom à la teinte du camp ; `classe` : un état du projet (`hors`) ; `cle` : le rôle de
  *  son nom au relevé. */
 export interface Rang { portrait: string; nom: string; gothique?: '' | 'grand' | 'moyen' | 'petit'; sous?: string; corps?: string; fin?: string; ennemi?: boolean; classe?: string; cle?: string }
