@@ -353,6 +353,7 @@ import {
   reprendreLaPile,
   sortirDeLHote,
   confierLaHalte,
+  reprendreLePilote,
   bornerLaSequenceOuverte,
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
@@ -846,6 +847,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
 export const TABLES = {
   clotures: {
     denouerLaSequence: (get, set, c) => dispatchCascadeDone(get, set, c.done),
+    reprendreLePilote: (get, set, c) => reprendreLePilote(get, set, c.sequence),
   },
 } satisfies FragmentDeTables;
 
