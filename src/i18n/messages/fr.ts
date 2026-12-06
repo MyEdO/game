@@ -581,6 +581,9 @@ export const fr = {
   'jet.testEtendu': 'Test étendu',
   'jet.desengagement': 'Se désengager',
   'jet.enfoncerLaPorte': 'Enfoncer la porte',
+  // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
+  'jet.succesStupefiant': 'Succès Stupéfiant',
+  'jet.echecStupefiant': 'Échec Stupéfiant',
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran.ts`) : le panneau du combat.
   'ecran.round': 'Round {round}',
   'ecran.tour': 'Round {round} · tour {tour} sur {tours}',
@@ -2285,6 +2288,8 @@ export const fr = {
   'casc.dieTraceLabel': 'Tirage',
   'casc.autoRowHit': 'réussi',
   'casc.autoRowMiss': 'échec',
+  // Le DR d'un camp à son palier Stupéfiant (`jet.succesStupefiant|echecStupefiant`).
+  'casc.drStupefiant': '{dr}, {palier}',
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
@@ -4341,7 +4346,7 @@ export const fr = {
   'tour.journal.rencontre': 'À {lieu}, {camp} rencontre {adverse}.',
   'tour.journal.victoire': 'À {lieu}, {camp} l’emporte.',
   'tour.journal.impasse': 'À {lieu}, la rencontre reste sans issue.',
-  'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {camp} rencontre {adverse}.',
+  'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {le}{date}, {camp} rencontre {adverse}.',
   'tour.journal.victoireEnRoute': 'Sur la route {de} à {a}, {camp} l’emporte.',
   'tour.journal.impasseEnRoute': 'Sur la route {de} à {a}, la rencontre reste sans issue.',
   'tour.journal.prise': '{lieu} passe à {tenant}.',
@@ -4512,7 +4517,7 @@ export const fr = {
   'summon.summons': '{name} invoque {n} × {label}{tag}.',
   'summon.fragHostile': ' — hostile, hors de son contrôle !',
   'summon.fragAllies': ' (alliés)',
-  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, effet narratif (arbitrage MJ).',
+  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, sans combat où les placer.',
   'summon.fragHostileHorsCombat': ' (hostile)',
   'summon.dispels': '{name} se dissipe ({label}).',
 
@@ -5929,7 +5934,6 @@ export const fr = {
   'codex.fiche.groupesCible': 'Groupes (Cible)',
   'codex.fiche.etatsPsychologiques': 'États psychologiques',
   'codex.fiche.chantsDeMarins': 'Chants de marins',
-  'codex.fiche.note': 'Note',
   'codex.fiche.effetEquipage': 'Effet (équipage)',
   'codex.fiche.effetCapitaine': 'Effet (capitaine)',
   'codex.fiche.stationsABord': 'Stations à bord',

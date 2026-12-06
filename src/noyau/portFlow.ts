@@ -88,7 +88,7 @@ import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -781,7 +781,7 @@ export const TABLES = {
       // Né sans jet (LDB 09 l.30 ; #2588 Q1), il n'a ni dé ni cible à tracer : l'échec se dit sans eux.
       const gossip: Applique = [estJete(jet) && step.target != null && step.evaluation !== 'seuil' ? {
         sorte: 'jet',
-        camp: { nom: nomDe(actor), sujet: { teste: step.teste, difficulte: step.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+        camp: campDuJet(nomDe(actor), { teste: step.teste, difficulte: step.difficulty }, jet),
         reussi: jet.success,
         contexte: { id: 'ragot', cargaison: lot.cargoId, ...(jet.success ? {} : { relation }) },
       } : ligneDeTexte(t('port.gossipSansJet', { name: nomDe(actor), issue: t('port.gossipFail', { relation: t(relation === 'surplus' ? 'port.hasSurplus' : 'port.produces') }) }))];

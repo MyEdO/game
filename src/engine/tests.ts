@@ -9,6 +9,8 @@ import { d100, RNG } from './dice';
 import { DIFFICULTE_PAR_DEFAUT, Difficulty, DIFFICULTY_MODIFIERS } from './types';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
 import { rule } from './policy';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 
@@ -543,10 +545,14 @@ export function slTier(sl: number): SLTier {
   return 'minime';
 }
 
-/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé). LDB 12 l.127 */
-export function palierDuJet(sl: number, roll: number | null): SLTier {
-  return roll !== null && rule('test-critiques-doubles') && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl);
+/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé), sous le catalogue reçu.
+ *  LDB 12 l.127 */
+export function palierDuJet(sl: number, roll: number | null, cat: Catalogue = catalogueDuProcessus()): SLTier {
+  return roll !== null && regle('test-critiques-doubles', cat) && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl);
 }
+
+/** Le verdict d'un Test tombé. */
+export type VerdictDuJet = 'reussite' | 'echec';
 
 /** « Succès Impressionnant ou mieux » (DR ≥ +4 sur une réussite, LDB 12 l.108/107). */
 export const isImpressiveSuccess = (success: boolean, sl: number): boolean => success && sl >= SL_IMPRESSIVE;
