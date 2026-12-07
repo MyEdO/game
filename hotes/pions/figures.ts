@@ -172,9 +172,9 @@ const cerne = (d: string, couleur: string, e: number) => trait(d, ENCRE, e + 1.5
 
 const ACIER = 'url(#f-acier)', BRONZE = '#c9a14a', LAME = '#d9dce2', HAMPE = '#6b4a2a';
 
-/** Le document `svg` imbriqué dans la boîte de coin (`x`, `y`), de `largeur` × `hauteur`, sans en rogner le dessin. */
+/** Le document `svg` imbriqué dans la boîte de coin (`x`, `y`), de `largeur` × `hauteur`, rogné à cette boîte. */
 const imbrique = (svg: string, x: number, y: number, largeur: number, hauteur: number) =>
-  svg.replace(/^<svg\b/, `<svg x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${largeur}" height="${hauteur}" overflow="visible"`);
+  svg.replace(/^<svg\b/, `<svg x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${largeur}" height="${hauteur}"`);
 
 /** L'emblème `svg` peint dans le carré de côté `cote` centré en (`x`, `y`). */
 const emblemeEn = (svg: string, x: number, y: number, cote: number) => imbrique(svg, x - cote / 2, y - cote / 2, cote, cote);
@@ -314,7 +314,7 @@ function coiffe(g: Gabarit): string {
 }
 
 /** Où se tient la tête d'un corps : le `pointDeTete` d'une créature, le centre du visage d'un humanoïde. */
-const tete = (g: Gabarit): readonly [number, number] => (g.creature ? g.creature.pointDeTete
+const tete = (g: Gabarit): readonly [number, number] => (g.creature ? [g.creature.pointDeTete.x, g.creature.pointDeTete.y]
   : g.corps === 'voute' ? [5, -56] : g.corps === 'brute' ? [0, -58] : [0, -62]);
 
 const JAMBES = 'M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.6,-3.4L8.4,-36Z';
@@ -535,11 +535,11 @@ export function teteDeLaFigurine(apparence: ApparenceDePion, camp: 'heros' | 'en
   return [(camp === 'ennemi' ? -hx : hx) * g.taille, hy * g.taille];
 }
 
-/** La hauteur de la figurine de `apparence` au-dessus de son pied, jusqu'au haut de sa tête (`tete`), à l'échelle de
- *  sa figure. */
+/** La hauteur de la figurine de `apparence` au-dessus de son pied, à l'échelle de sa figure : jusqu'au `sommet` du dessin
+ *  d'une créature, jusqu'au haut de la tête (`tete`) d'un humanoïde. */
 export function hauteurDeLaFigurine(apparence: ApparenceDePion): number {
   const g = gabaritDe(apparence);
-  return (12 - tete(g)[1]) * g.taille;
+  return (g.creature ? -g.creature.sommet : 12 - tete(g)[1]) * g.taille;
 }
 
 const HAUTES: ReadonlySet<Gabarit['coiffe']> = new Set(['pointu', 'capotain', 'crete', 'beret', 'cornes', 'casque-a-cornes', 'feutre', 'tiare', 'ramure', 'tete-de-loup', 'bonnet']);

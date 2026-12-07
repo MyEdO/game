@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
-import { buste, figurine, teteDeLaFigurine } from './figures';
+import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { dessinDuCorps } from '../../src/noyau/index';
@@ -54,14 +54,14 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const trace = 'M-20,-10L20,-30';
     const id = 'corps-des-figures' as Id<'gardeRobe', 'corps'>;
     poserLeDataset('gardeRobe', (livre) => [...livre, {
-      type: 'garde-robe', id, kind: 'corps', label: 'Corps de test', pointDeTete: [10, -20],
+      type: 'garde-robe', id, kind: 'corps', label: 'Corps de test', pointDeTete: { x: 10, y: -20 }, sommet: -70,
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}" fill="var(--fourrure, #8a7660)"/></svg>`,
     }]);
     const creature: Apparence = { portee: null, forme: { echelle: 1.2, corps: { id, palette: { fourrure: '#446655' } } } };
 
     it('se peint de son dessin dans le repère de la figurine, sous les couleurs de sa palette', () => {
       const pion = figurine(creature, 'ennemi');
-      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" overflow="visible" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
+      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
       expect(pion).toContain('--fourrure:#446655;--fourrure-ombre:#30473c');
       expect(pion).toContain('scale(-1,1) scale(1.2)');
     });
@@ -70,6 +70,10 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(buste(creature, 'heros')).toContain(trace);
       expect(teteDeLaFigurine(creature, 'heros')).toEqual([12, -24]);
       expect(teteDeLaFigurine(creature, 'ennemi')).toEqual([-12, -24]);
+    });
+
+    it('s’élève jusqu’au sommet de son dessin, à son échelle', () => {
+      expect(hauteurDeLaFigurine(creature)).toBeCloseTo(84);
     });
   });
 
@@ -160,7 +164,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       it('se peint sur son insigne et son bouclier', () => {
         const rondache: Element = { cle: { champ: 'apparence', id: 'rond' }, label: 'Rondache', point: 'secondaire' };
         const pretre = figurine(humain([piece('robe'), piece('insigne', 'poitrine'), rondache], { embleme: { id } }), 'heros');
-        expect(pretre).toContain(`<svg x="-7.4" y="-49.6" width="5.6" height="5.6" overflow="visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="${trace}"/></svg>`);
+        expect(pretre).toContain(`<svg x="-7.4" y="-49.6" width="5.6" height="5.6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="${trace}"/></svg>`);
         expect(pretre.split(trace)).toHaveLength(3);
         expect(figurine(humain([piece('robe'), piece('insigne', 'poitrine')]), 'heros'), 'sans emblème, l’insigne reste').toContain('cx="-4.6" cy="-46.8" r="3.4"');
       });
