@@ -32,14 +32,26 @@ import {
   pickWallEdge,
   type Layers,
   type Sel,
+  type SorteDePorteur,
   type Tool,
   FORMULAIRES,
   selDuPorteur,
 } from '../sceneEditLecture';
 import { provenanceDesNavires } from '../planDeNavire';
 import { RAYON_DU_LIEU, auCadre, type WorldMap } from '../worldMap';
-import { ajouterPose, ajouterTrace, ajouterZone, deplacerPoi, deplacerPoint, deplacerPose, deplacerSommet, majLieu } from '../worldMapEdit';
-import { decorNeuf, lieuNeuf, poiNeuf, routeLiee } from '../sceneEdit';
+import {
+  ajouterPose,
+  ajouterTrace,
+  ajouterZone,
+  deplacerPoi,
+  deplacerPoint,
+  deplacerPose,
+  deplacerSommet,
+  deplacerSommetDeRegion,
+  majLieu,
+  tracerLeContourDeRegion,
+} from '../worldMapEdit';
+import { decorNeuf, lieuNeuf, poiNeuf, regionNeuve, routeLiee } from '../sceneEdit';
 import { LARGEUR_DU_TRACE, dansLeContour } from '../decorDeCarte';
 import type { z } from 'zod';
 import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../data/schemas/grammaire/valeurs';
@@ -87,15 +99,16 @@ export type GesteEnCours =
   | GesteSurLaCarte;
 
 /** Le geste en cours sur le plan de la carte du monde : `lieu`, le glissé du lieu `id` appuyé au point `depuis`,
- *  `deplace` une fois la carte écrite ; `pose`, celui d'une pose du décor, comme celui d'un lieu ; `sommet` et `point`,
- *  celui du sommet de rang `rang` du contour d'une zone du décor ou du point de ce rang d'un tracé, comme celui d'un lieu ;
+ *  `deplace` une fois la carte écrite ; `pose`, celui d'une pose du décor, comme celui d'un lieu ; `sommet`, `point` et
+ *  `contour`, celui du sommet de rang `rang` du contour d'une zone du décor, du point de ce rang d'un tracé ou du sommet
+ *  de ce rang du contour d'une région, comme celui d'un lieu ;
  *  `liaison`, la route tirée depuis le lieu `depuis`, son bout au point `bout` ; `esquisse`, le contour d'une zone ou le
- *  tracé que l'outil du décor pose (`OUTILS_DU_DECOR`), ses `points` appuyés jusqu'ici, hors de la carte tant qu'il
- *  n'est pas fini ; `poi`, sur le plan d'un lieu, le glissé de son point d'intérêt `id`, comme celui d'un lieu. */
+ *  tracé que l'outil du décor pose (`OUTILS_DU_DECOR`), ou le contour d'une région neuve (outil `region`), ses `points`
+ *  appuyés jusqu'ici, hors de la carte tant qu'il n'est pas fini ; `poi`, sur le plan d'un lieu, le glissé de son point d'intérêt `id`, comme celui d'un lieu. */
 export type GesteSurLaCarte =
   | { sorte: 'lieu' | 'pose'; id: string; depuis: Pt; deplace: boolean }
   | { sorte: 'poi'; id: string; depuis: Pt; deplace: boolean }
-  | { sorte: 'sommet' | 'point'; id: string; rang: number; depuis: Pt; deplace: boolean }
+  | { sorte: 'sommet' | 'point' | 'contour'; id: string; rang: number; depuis: Pt; deplace: boolean }
   | { sorte: 'liaison'; depuis: string; bout: Pt }
   | { sorte: 'esquisse'; points: readonly Pt[] };
 
@@ -249,6 +262,7 @@ export function glisser(scene: Scene, ctx: ContexteDuPointeur, geste: GesteEnCou
     case 'pose':
     case 'sommet':
     case 'point':
+    case 'contour':
     case 'liaison':
     case 'esquisse':
       return { geste };
@@ -303,10 +317,10 @@ export type OutilDuDecor = { [M in (typeof OUTILS_DU_DECOR)[number]]: { mode: M;
 /** L'outil du décor `mode`, à son premier motif (`MOTIFS_DES_OUTILS`). */
 export const outilDuDecor = (mode: OutilDuDecor['mode']): OutilDuDecor => ({ mode, motif: MOTIFS_DES_OUTILS[mode].options[0] }) as OutilDuDecor;
 
-/** Les outils du pointeur sur la carte du monde : sélectionner un lieu, une route ou un élément du décor (et glisser le
- *  lieu, la pose, le sommet ou le point), poser un lieu sur le fond, tirer une route d'un lieu à un autre, et ceux du
- *  décor (`OUTILS_DU_DECOR`). */
-export const OUTILS_DE_LA_CARTE = ['selection', 'lieu', 'chemin', ...OUTILS_DU_DECOR] as const;
+/** Les outils du pointeur sur la carte du monde : sélectionner un lieu, une route, un élément du décor ou une région
+ *  (et glisser le lieu, la pose, le sommet ou le point), poser un lieu sur le fond, tirer une route d'un lieu à un autre,
+ *  ceux du décor (`OUTILS_DU_DECOR`), et tracer le contour d'une région neuve. */
+export const OUTILS_DE_LA_CARTE = ['selection', 'lieu', 'chemin', ...OUTILS_DU_DECOR, 'region'] as const;
 export type OutilDeLaCarte = (typeof OUTILS_DE_LA_CARTE)[number];
 
 /** L'outil `outil` est-il un outil du décor (`OUTILS_DU_DECOR`) ? */
@@ -364,9 +378,10 @@ const rangSous = <E extends { id: string }>(elements: readonly E[], points: (e: 
 const decorDe = (carte: WorldMap): NonNullable<WorldMap['decor']> => carte.decor ?? { poses: [], zones: [], traces: [] };
 
 /** L'appui de la sélection au point `pt` du plan de la carte `carte`, hors d'un lieu : une pose touchée, un sommet d'une
- *  zone ou un point d'un tracé touché se sélectionne et ouvre son glissé (`rangSous`) ; sinon se sélectionne la route
- *  touchée, puis le tracé touché, puis la zone dont le contour contient le point (la dernière posée, dessinée dessus) ;
- *  sinon rien. #5630 */
+ *  zone, un point d'un tracé ou un sommet du contour d'une région touché se sélectionne et ouvre son glissé
+ *  (`rangSous`) ; sinon se sélectionne la route touchée, puis le tracé touché, puis la zone dont le contour contient le
+ *  point (la dernière posée, dessinée dessus), puis la région dont le contour le contient (la dernière déclarée) ;
+ *  sinon rien. #5630 MyEdO/game#5490 */
 function selectionnerSurLaCarte(carte: WorldMap, pt: PointDeCarte): EffetSurLaCarte {
   const decor = decorDe(carte);
   const pose = pointSous(decor.poses, pt.f);
@@ -375,41 +390,64 @@ function selectionnerSurLaCarte(carte: WorldMap, pt: PointDeCarte): EffetSurLaCa
   if (sommet) return { geste: { sorte: 'sommet', id: sommet.id, rang: sommet.rang, depuis: pt.f, deplace: false }, sel: selDuPorteur('etendue', sommet.id) };
   const point = rangSous(decor.traces, (t) => t.points, pt.f);
   if (point) return { geste: { sorte: 'point', id: point.id, rang: point.rang, depuis: pt.f, deplace: false }, sel: selDuPorteur('trace', point.id) };
+  const contours = (carte.regions ?? []).flatMap((r) => (r.contour ? [{ id: r.id, contour: r.contour }] : []));
+  const sommetDeRegion = rangSous(contours, (r) => r.contour, pt.f);
+  if (sommetDeRegion) return { geste: { sorte: 'contour', id: sommetDeRegion.id, rang: sommetDeRegion.rang, depuis: pt.f, deplace: false }, sel: selDuPorteur('region', sommetDeRegion.id) };
   const route = routeSous(carte, pt.f);
   if (route) return { geste: null, sel: selDeLaRoute(route.id) };
   const trace = traitSous(decor.traces, pt.f, (t, c) => Math.min(...t.points.slice(1).map((b, i) => distanceAuSegment(c, t.points[i], b))),
     (t) => Math.max(DEMI_TRAIT, (t.largeur ?? LARGEUR_DU_TRACE) / 2));
   if (trace) return { geste: null, sel: selDuPorteur('trace', trace.id) };
   const zone = decor.zones.filter((z) => dansLeContour(pt.f, z.contour)).pop();
-  return { geste: null, sel: zone ? selDuPorteur('etendue', zone.id) : null };
+  if (zone) return { geste: null, sel: selDuPorteur('etendue', zone.id) };
+  const region = contours.filter((r) => dansLeContour(pt.f, r.contour)).pop();
+  return { geste: null, sel: region ? selDuPorteur('region', region.id) : null };
+}
+
+/** L'effet de l'élément neuf `neuf` de sorte `sorte` posé sur la carte, sélectionné, sur un cran ; aucun s'il est refusé. */
+const posee = (neuf: { carte: WorldMap; id: string } | undefined, sorte: SorteDePorteur): EffetSurLaCarte =>
+  (neuf ? { geste: null, carte: neuf.carte, cran: true, sel: selDuPorteur(sorte, neuf.id) } : { geste: null });
+
+/** L'appui au point `pt` sur l'esquisse du geste `geste` : un point de plus, ou, appuyé sur le bout qui la clôt (son
+ *  premier point pour un contour, `contour`, son dernier sinon ; `RAYON_DU_LIEU`), l'esquisse finie par `finir` s'il en a
+ *  au moins trois pour un contour, deux sinon ; un appui sur ce bout avant le compte ne fait rien. */
+function esquisser(geste: GesteEnCours | null, pt: PointDeCarte, contour: boolean, finir: (points: readonly Pt[]) => EffetSurLaCarte): EffetSurLaCarte {
+  const points = geste?.sorte === 'esquisse' ? geste.points : [];
+  const bout = contour ? points[0] : points[points.length - 1];
+  if (!bout || !pointSous([{ pos: bout }], pt.f)) return { geste: { sorte: 'esquisse', points: [...points, pt.f] } };
+  if (points.length < (contour ? 3 : 2)) return { geste: { sorte: 'esquisse', points } };
+  return finir(points);
 }
 
 /** L'appui de l'outil du décor `outil` au point `pt` du plan de la carte `carte`, le geste `geste` en cours : l'outil
- *  motif pose une pose neuve au point, sélectionnée ; l'outil etendue ajoute un sommet au contour esquissé, ou, appuyé
- *  sur son premier sommet (`RAYON_DU_LIEU`), le ferme en zone neuve s'il en a au moins trois ; l'outil trace ajoute un
- *  point au tracé esquissé, ou, appuyé sur son dernier point, le finit en tracé neuf s'il en a au moins deux ; l'élément
- *  neuf sélectionné (`decorNeuf`), au motif de l'outil. Un appui sur ce sommet ou ce point avant le compte ne fait
- *  rien. #5630 */
+ *  motif pose une pose neuve au point, sélectionnée ; l'outil etendue esquisse un contour qu'il ferme en zone neuve,
+ *  l'outil trace un tracé qu'il finit en tracé neuf (`esquisser`) ; l'élément neuf sélectionné (`decorNeuf`), au motif
+ *  de l'outil. #5630 */
 function appuyerAuDecor(carte: WorldMap, outil: OutilDuDecor, geste: GesteEnCours | null, pt: PointDeCarte): EffetSurLaCarte {
-  const posee = (neuf: { carte: WorldMap; id: string } | undefined, sorte: 'pose' | 'etendue' | 'trace'): EffetSurLaCarte =>
-    (neuf ? { geste: null, carte: neuf.carte, cran: true, sel: selDuPorteur(sorte, neuf.id) } : { geste: null });
   if (outil.mode === 'motif') return posee(decorNeuf(carte, 'poses', (c, id) => ajouterPose(c, { id, motif: outil.motif, pos: pt.f })), 'pose');
-  const points = geste?.sorte === 'esquisse' ? geste.points : [];
-  const zone = outil.mode === 'etendue';
-  const bout = zone ? points[0] : points[points.length - 1];
-  if (!bout || !pointSous([{ pos: bout }], pt.f)) return { geste: { sorte: 'esquisse', points: [...points, pt.f] } };
-  if (points.length < (zone ? 3 : 2)) return { geste: { sorte: 'esquisse', points } };
-  return zone
-    ? posee(decorNeuf(carte, 'zones', (c, id) => ajouterZone(c, id, outil.motif, points)), 'etendue')
-    : posee(decorNeuf(carte, 'traces', (c, id) => ajouterTrace(c, id, outil.motif, points)), 'trace');
+  return outil.mode === 'etendue'
+    ? esquisser(geste, pt, true, (points) => posee(decorNeuf(carte, 'zones', (c, id) => ajouterZone(c, id, outil.motif, points)), 'etendue'))
+    : esquisser(geste, pt, false, (points) => posee(decorNeuf(carte, 'traces', (c, id) => ajouterTrace(c, id, outil.motif, points)), 'trace'));
+}
+
+/** Le contour `points` fermé à l'outil region sur la carte `carte`, la sélection `sel` : celui de la région sélectionnée
+ *  qui n'en a pas (`tracerLeContourDeRegion`), sinon celui d'une région neuve (`regionNeuve`), sélectionnée, sur un
+ *  cran. MyEdO/game#5490 */
+function contourDeRegion(carte: WorldMap, sel: Sel, points: readonly Pt[]): EffetSurLaCarte {
+  const sansContour = sel?.type === 'region' ? carte.regions?.find((r) => r.id === sel.id && !r.contour) : undefined;
+  if (!sansContour) return posee(regionNeuve(carte, points), 'region');
+  return posee({ carte: tracerLeContourDeRegion(carte, sansContour.id, points), id: sansContour.id }, 'region');
 }
 
 /** L'appui au point `pt` du plan de la carte `carte`, à l'outil `outil` (`OUTILS_DE_LA_CARTE`), le geste `geste` en
- *  cours, les lieux neufs liés à la première des scènes `scenes` : un lieu touché se sélectionne et ouvre son glissé, à
+ *  cours, la sélection `sel`, les lieux neufs liés à la première des scènes `scenes` : un lieu touché se sélectionne et ouvre son glissé, à
  *  tout outil de la carte, sauf à l'outil chemin, où il ouvre la route tirée depuis lui ; hors d'un lieu, un outil du
- *  décor pose au point (`appuyerAuDecor`), la sélection désigne ce qu'elle touche (`selectionnerSurLaCarte`), l'outil
+ *  décor pose au point (`appuyerAuDecor`), l'outil region esquisse un contour qu'il ferme sur la région sélectionnée
+ *  `sel` qui n'en a pas, ou en région neuve (`esquisser`, `contourDeRegion`), la sélection désigne ce qu'elle touche (`selectionnerSurLaCarte`), l'outil
  *  lieu pose un lieu neuf au point, sélectionné (`lieuNeuf`), l'outil chemin ne fait rien. Un autre outil ne fait rien. */
-export function appuyerSurLaCarte(carte: WorldMap, scenes: readonly { id: string }[], outil: { mode: string } | OutilDuDecor, geste: GesteEnCours | null, pt: PointDeCarte, cat: Catalogue): EffetSurLaCarte {
+export function appuyerSurLaCarte(
+  carte: WorldMap, scenes: readonly { id: string }[], outil: { mode: string } | OutilDuDecor, geste: GesteEnCours | null, sel: Sel, pt: PointDeCarte, cat: Catalogue,
+): EffetSurLaCarte {
   const lieu = lieuSous(carte, pt.f);
   if (lieu) {
     const sel = selDuLieu(lieu.id);
@@ -417,6 +455,7 @@ export function appuyerSurLaCarte(carte: WorldMap, scenes: readonly { id: string
     return OUTILS_DE_LA_CARTE.includes(outil.mode as OutilDeLaCarte) ? { geste: { sorte: 'lieu', id: lieu.id, depuis: pt.f, deplace: false }, sel } : { geste: null };
   }
   if (estOutilDuDecor(outil)) return appuyerAuDecor(carte, outil, geste, pt);
+  if (outil.mode === 'region') return esquisser(geste, pt, true, (points) => contourDeRegion(carte, sel, points));
   if (outil.mode === 'selection') return selectionnerSurLaCarte(carte, pt);
   if (outil.mode !== 'lieu') return { geste: null };
   const pose = lieuNeuf(carte, pt.f, scenes, cat);
@@ -424,8 +463,9 @@ export function appuyerSurLaCarte(carte: WorldMap, scenes: readonly { id: string
 }
 
 /** La carte `carte` où le glissé `geste` pose ce qu'il glisse au point `pos` : le lieu (`majLieu`, borné), la pose
- *  (`deplacerPose`), le sommet du contour de la zone (`deplacerSommet`) ou le point du tracé (`deplacerPoint`). */
-function poseeAuGlisse(carte: WorldMap, geste: Extract<GesteEnCours, { sorte: 'lieu' | 'pose' | 'sommet' | 'point' }>, pos: Pt): WorldMap {
+ *  (`deplacerPose`), le sommet du contour de la zone (`deplacerSommet`), le point du tracé (`deplacerPoint`) ou le
+ *  sommet du contour de la région (`deplacerSommetDeRegion`). */
+function poseeAuGlisse(carte: WorldMap, geste: Extract<GesteEnCours, { sorte: 'lieu' | 'pose' | 'sommet' | 'point' | 'contour' }>, pos: Pt): WorldMap {
   switch (geste.sorte) {
     case 'lieu':
       return majLieu(carte, geste.id, { pos });
@@ -435,6 +475,8 @@ function poseeAuGlisse(carte: WorldMap, geste: Extract<GesteEnCours, { sorte: 'l
       return deplacerSommet(carte, geste.id, geste.rang, pos);
     case 'point':
       return deplacerPoint(carte, geste.id, geste.rang, pos);
+    case 'contour':
+      return deplacerSommetDeRegion(carte, geste.id, geste.rang, pos);
   }
 }
 
@@ -443,7 +485,7 @@ function poseeAuGlisse(carte: WorldMap, geste: Extract<GesteEnCours, { sorte: 'l
  *  suit le point. */
 export function glisserSurLaCarte(carte: WorldMap, geste: GesteEnCours | null, pt: PointDeCarte): EffetSurLaCarte {
   if (geste?.sorte === 'liaison') return { geste: { ...geste, bout: pt.f } };
-  if (geste?.sorte !== 'lieu' && geste?.sorte !== 'pose' && geste?.sorte !== 'sommet' && geste?.sorte !== 'point') return { geste };
+  if (geste?.sorte !== 'lieu' && geste?.sorte !== 'pose' && geste?.sorte !== 'sommet' && geste?.sorte !== 'point' && geste?.sorte !== 'contour') return { geste };
   if (!geste.deplace && memeCase(pt.case, { x: Math.floor(geste.depuis.x), y: Math.floor(geste.depuis.y) })) return { geste };
   return { geste: { ...geste, deplace: true }, carte: poseeAuGlisse(carte, geste, pt.f), cran: !geste.deplace };
 }

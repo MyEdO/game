@@ -30,7 +30,6 @@ const OUTILLAGE = 'outillage (recette `__wfrp`, galerie QC, diagnostic dev, rela
 const EXEMPTES = new Map<string, string>([
   ["src/engine/faits.ts|ctx?.label ?? t(`op.nature.${nature}`)", PRIMITIVE],
   ["src/noyau/combatEffects.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
-  ["src/noyau/pursuitFlow.ts|row.label ?? t('step.pursuitMouvement')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|st.label ?? \'Conséquences\'', AUTHORE],

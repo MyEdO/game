@@ -5,8 +5,6 @@ import type { IconFamily } from '../types';
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const KF = 'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor" stroke="none"';
-/** Silhouette pleine à trou (evenodd) — le trou reste transparent, jamais de couleur en dur. */
-const FE = 'fill="currentColor" fill-rule="evenodd" stroke="none"';
 
 export const icons: IconFamily = [
   {
@@ -22,9 +20,7 @@ export const icons: IconFamily = [
   {
     id: 'interface/fin-du-tour',
     label: 'Fin du tour',
-    svg:
-      `<path ${K} d="M5.4 6.9 H14.4 C17.4 6.9 19.4 8.9 19.4 11.9 C19.4 14.9 17.4 16.7 14.4 16.7 H6.6"/>` +
-      `<path ${K} d="M6.4 16.7 L9.4 14 M6.4 16.7 L9.4 19.4"/>`,
+    trace: '<path d="M7 3h10M7 21h10M8.500 3c0 5 7 6.500 7 9s-7 4-7 9M15.500 3c0 5-7 6.500-7 9s7 4 7 9M10.500 18.500h3"/>',
   },
   {
     id: 'interface/nouveau-round',
@@ -45,17 +41,12 @@ export const icons: IconFamily = [
   {
     id: 'interface/fait',
     label: 'Fait',
-    svg:
-      `<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4.9 12.7 C6.7 14.1 8.3 15.8 9.8 17.9 C12.5 13.4 15.7 9.5 19.3 6.1"/>` +
-      `<path ${KF} opacity="0.5" d="M6.9 11.6 C7.9 12.4 8.8 13.3 9.7 14.4"/>`,
+    trace: '<path d="M5 12.500l4.500 4.500L19 7"/>',
   },
   {
     id: 'interface/revenir',
     label: 'Annuler / revenir',
-    svg:
-      `<path ${K} d="M17.6 5.3 C18.8 7.9 18.6 10.9 17 13.1 C15.4 15.3 12.7 16.4 9 16.4"/>` +
-      `<path ${K} d="M9 16.4 L12.2 13.8 M9 16.4 L12.4 19.2"/>` +
-      `<path ${KF} opacity="0.5" d="M16.4 6.4 C17.2 8.4 17.1 10.5 16 12.2"/>`,
+    trace: '<path d="M9 6.500L4.500 11 9 15.500M4.500 11h9.500a4.500 4.500 0 0 1 0 9H10"/>',
   },
   {
     id: 'interface/interruption',
@@ -65,44 +56,27 @@ export const icons: IconFamily = [
   {
     id: 'interface/reglages',
     label: 'Réglages',
-    // Le pictogramme « système » des maquettes (`propositions/sources/lieux-et-nuit/commun.js`, `PICTOS.systeme`) : un
-    // moyeu et huit rayons.
-    svg:
-      `<circle fill="none" stroke="currentColor" stroke-width="1.6" cx="12" cy="12" r="3.2"/>` +
-      `<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>`,
+    trace: '<circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>',
   },
   {
     id: 'interface/rechercher',
     label: 'Rechercher',
-    // Loupe simple — filtre/recherche générique.
-    svg:
-      `<circle ${K} cx="10.4" cy="10.4" r="6"/>` +
-      `<path ${K} d="M14.8 14.8 L19.9 19.9"/>`,
+    trace: '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>',
   },
   {
     id: 'interface/verrou',
     label: 'Verrouillé',
-    // Cadenas fermé, anse, corps et trou de serrure évidé (evenodd).
-    svg:
-      `<path ${K} d="M7.4 10.4 V7.6 C7.4 5.2 9.4 3.4 12 3.4 C14.6 3.4 16.6 5.2 16.6 7.6 V10.4"/>` +
-      `<path ${FE} d="M5.6 10.4 H18.4 V19.6 C18.4 20.4 17.7 20.9 17 20.9 H7 C6.3 20.9 5.6 20.4 5.6 19.6 Z M11.1 14 C11.1 13.5 11.5 13.1 12 13.1 C12.5 13.1 12.9 13.5 12.9 14 C12.9 14.3 12.7 14.6 12.5 14.8 L12.8 16.6 H11.2 L11.5 14.8 C11.3 14.6 11.1 14.3 11.1 14 Z"/>`,
+    trace: '<rect x="5.500" y="11" width="13" height="9" rx="1.500"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',
   },
   {
     id: 'interface/editer',
     label: 'Éditer',
-    // Crayon incliné, pointe et gomme.
-    svg:
-      `<path ${F} d="M14.9 3.9 L17.4 6.4 L8.3 15.6 L5.3 16.4 L6.1 13.4 Z"/>` +
-      `<path ${K} d="M16.3 2.4 L19.6 5.7 L17.4 6.4 L14.9 3.9 Z"/>` +
-      `<path ${KF} d="M4.6 19.6 H19.4"/>`,
+    trace: '<path d="M20 4c-8 0-13 5-14 13l-2 3M6 17c5 0 9-2 11-6M9 13h6"/>',
   },
   {
     id: 'interface/ajouter',
     label: 'Ajouter',
-    // Croix simple dans un cercle.
-    svg:
-      `<circle ${K} cx="12" cy="12" r="8.1"/>` +
-      `<path ${K} d="M12 7.4 V16.6 M7.4 12 H16.6"/>`,
+    trace: '<path d="M12 6v12M6 12h12"/>',
   },
   {
     id: 'interface/supprimer',
@@ -117,10 +91,7 @@ export const icons: IconFamily = [
   {
     id: 'interface/oeil',
     label: 'Vision',
-    // Œil ouvert, iris central.
-    svg:
-      `<path ${K} d="M2.6 12 C4.9 7.6 8.2 5.4 12 5.4 C15.8 5.4 19.1 7.6 21.4 12 C19.1 16.4 15.8 18.6 12 18.6 C8.2 18.6 4.9 16.4 2.6 12 Z"/>` +
-      `<circle ${F} cx="12" cy="12" r="3.1"/>`,
+    trace: '<path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   },
   {
     id: 'interface/interdit',
@@ -133,28 +104,17 @@ export const icons: IconFamily = [
   {
     id: 'interface/cle',
     label: 'Clé',
-    // Panneton simple, tige et dents.
-    svg:
-      `<circle ${K} cx="7.3" cy="7.3" r="3.9"/>` +
-      `<path ${K} d="M10 10 L19.4 19.4 M16.3 16.1 L18.4 14 M13.7 13.4 L15.7 11.4"/>`,
+    trace: '<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M16.500 16.500l2-2M14 14l2-2"/>',
   },
   {
     id: 'interface/balance',
     label: 'Balance / choix pesé',
-    // Balance à deux plateaux, fléau et pied.
-    svg:
-      `<path ${K} d="M12 3.6 V20.4 M8 20.4 H16"/>` +
-      `<path ${K} d="M4.6 6.6 H19.4"/>` +
-      `<path ${K} d="M4.6 6.6 L2.6 11.6 C3.6 12.6 5.6 12.6 6.6 11.6 Z"/>` +
-      `<path ${K} d="M19.4 6.6 L17.4 11.6 C18.4 12.6 20.4 12.6 21.4 11.6 Z"/>`,
+    trace: '<path d="M12 4v16M7 20h10M4 8h16M4 8l-2 6a3.200 3.200 0 0 0 6 0L6 8M20 8l-2 6a3.200 3.200 0 0 0 6 0l-2-6" transform="translate(-.5 0) scale(.96)"/>',
   },
   {
     id: 'interface/partiel',
     label: 'Partiellement mécanisé',
-    // Point à demi rempli.
-    svg:
-      `<circle ${K} cx="12" cy="12" r="6.4"/>` +
-      `<path ${F} d="M12 5.6 C15.5 5.6 18.4 8.5 18.4 12 C18.4 15.5 15.5 18.4 12 18.4 Z"/>`,
+    trace: '<path d="M5 19L19 5"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>',
   },
   {
     id: 'interface/branchement',
@@ -170,14 +130,12 @@ export const icons: IconFamily = [
   {
     id: 'interface/precedent',
     label: 'Précédent',
-    // Chevron vers la gauche : le feuillet, la valeur d'avant.
-    svg: `<path ${K} d="M14.5 5.5 L8 12 L14.5 18.5"/>`,
+    trace: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
   },
   {
     id: 'interface/suivant',
     label: 'Suivant',
-    // Chevron vers la droite : le feuillet, la valeur d'après.
-    svg: `<path ${K} d="M9.5 5.5 L16 12 L9.5 18.5"/>`,
+    trace: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
   },
   {
     id: 'interface/losange',
@@ -200,8 +158,7 @@ export const icons: IconFamily = [
   {
     id: 'interface/fermer',
     label: 'Fermer',
-    // Croix simple (fermer un panneau/dialogue).
-    svg: `<path ${K} d="M6.5 6.5 L17.5 17.5 M17.5 6.5 L6.5 17.5"/>`,
+    trace: '<path d="M6 6l12 12M18 6L6 18"/>',
   },
   {
     id: 'interface/reflexion',
@@ -282,32 +239,41 @@ export const icons: IconFamily = [
   {
     id: 'interface/etoile',
     label: 'Étoile',
-    // Étoile pleine à cinq branches.
-    svg: `<path ${F} d="M12 2.6 L14.5 8.6 L21 9.2 L16 13.4 L17.6 19.8 L12 16.3 L6.3 19.9 L8 13.4 L3 9.1 L9.6 8.7 Z"/>`,
+    trace: '<path d="M12 3l2.300 6.200 6.700.3-5.200 4.100 1.800 6.400L12 16.300 6.400 20l1.800-6.400L3 9.500l6.700-.3z"/>',
   },
   {
     id: 'interface/pause',
     label: 'Pause',
-    svg: `<g ${K}><path d="M9 6v12M15 6v12"/></g>`,
+    trace: '<path d="M9 6v12M15 6v12"/>',
   },
   {
     id: 'interface/sortir',
     label: 'Sortir',
-    svg: `<g ${K}><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></g>`,
+    trace: '<path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/>',
   },
   {
     id: 'interface/retirer',
     label: 'Retirer',
-    svg: `<g ${K}><path d="M6 12h12"/></g>`,
+    trace: '<path d="M6 12h12"/>',
   },
   {
     id: 'interface/jouer',
     label: 'Jouer',
-    svg: `<g ${K}><path d="M8 5l11 7-11 7z"/></g>`,
+    trace: '<path d="M8 5l11 7-11 7z"/>',
   },
   {
     id: 'interface/refaire',
     label: 'Refaire',
-    svg: `<g ${K}><path d="M15 6.500L19.500 11 15 15.500M19.500 11H10a4.500 4.500 0 0 0 0 9h4"/></g>`,
+    trace: '<path d="M15 6.500L19.500 11 15 15.500M19.500 11H10a4.500 4.500 0 0 0 0 9h4"/>',
+  },
+  {
+    id: 'interface/chevron-droit',
+    label: 'Chevron droit',
+    trace: '<path d="M9 6l6 6-6 6"/>',
+  },
+  {
+    id: 'interface/chevron-gauche',
+    label: 'Chevron gauche',
+    trace: '<path d="M15 6l-6 6 6 6"/>',
   },
 ];

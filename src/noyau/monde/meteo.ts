@@ -1,44 +1,49 @@
 /**
- * LA MÉTÉO À L'ÉCRAN (#3625) : la porte unique de la météo d'une scène (`sceneWeatherFx`) et ce que chaque regard en
- * montre (`meteoDuRegard`), que tout hôte du noyau pose tel quel. Densité, chute, vent, taille, teinte, plafond et nappes
- * viennent de la donnée (`ambiance.json › iso.weather`) ; aucun type de météo n'est nommé ici. Repère des builders :
+ * LA MÉTÉO À L'ÉCRAN (#3625) : la porte unique de ce que la météo du lieu montre (`fxDuLieu`) et ce que chaque regard
+ * en montre (`meteoDuRegard`), que tout hôte du noyau pose tel quel. Densité, chute, vent, taille, teinte, plafond et
+ * nappes viennent de la donnée (`ambiance.json › iso.weather` par temps, `iso.visibilite` par palier de visibilité) ;
+ * aucun temps ni palier n'est nommé ici. Repère des builders :
  * X = est, Y = haut, Z = sud, en mètres, la case centrée sur l'entier.
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Regard } from './aretes';
 import { sonDEffet, type SonDEffet } from '../../data/schemas/sons/registre';
-import { heightAt, isIndoor, type Scene } from './scene';
+import { heightAt, type Scene } from './scene';
+import type { MeteoDuLieu } from '../meteoDuLieu';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { shelterField, shelterSectionAt } from './volume/toits';
 
 type RegistreMeteo = Catalogue['ambiance.json']['iso']['weather'];
+type RegistreVisibilite = Catalogue['ambiance.json']['iso']['visibilite'];
 type WeatherFxDef = NonNullable<RegistreMeteo[keyof RegistreMeteo]>;
-type WeatherBrumeDef = NonNullable<WeatherFxDef['brume']>;
+type VisibiliteFxDef = NonNullable<RegistreVisibilite[keyof RegistreVisibilite]>;
 type WeatherPrecipDef = NonNullable<WeatherFxDef['precip']>;
 
 /** Plafond du nombre de particules d'une scène : au-delà de quelques milliers, la pluie est déjà un rideau plein. */
 export const MAX_PRECIP = 4000;
 
-/** PORTE UNIQUE de la météo à l'écran (#1176 P2-6) : la météo que la scène montre, `null` en intérieur ou pour un id
- *  sans entrée au catalogue, `clair` compris. Le verdict d'intérieur vient de `isIndoor`, la porte de toutes les vues. */
-export function sceneWeatherFx(scene: Pick<Scene, 'weather' | 'ambiance'>, cat: Catalogue = catalogueDuProcessus()): WeatherFxDef | null {
-  if (isIndoor(scene)) return null;
-  const id = scene.weather;
-  if (!id) return null;
-  const registre: Partial<Record<string, WeatherFxDef>> | undefined = cat['ambiance.json']?.iso.weather;
-  return registre?.[id] ?? null;
+/** Ce que la météo du lieu montre : le rendu de son temps et celui de sa visibilité, chacun `null` sans entrée au
+ *  catalogue. */
+export interface FxDuLieu {
+  temps: WeatherFxDef | null;
+  visibilite: VisibiliteFxDef | null;
 }
 
-/** Ce qui tombe sous la météo de la scène, `null` pour une météo sans `precip` (le brouillard). */
-export function scenePrecip(scene: Pick<Scene, 'weather' | 'ambiance'>, cat: Catalogue = catalogueDuProcessus()): WeatherPrecipDef | null {
-  return sceneWeatherFx(scene, cat)?.precip ?? null;
+/** PORTE UNIQUE de la météo à l'écran (#1176 P2-6) : ce que montre la météo du lieu `meteo` (`meteoDuLieu`, vide en
+ *  intérieur). */
+export function fxDuLieu(meteo: MeteoDuLieu, cat: Catalogue = catalogueDuProcessus()): FxDuLieu {
+  const parTemps: Partial<Record<string, WeatherFxDef>> | undefined = cat['ambiance.json']?.iso.weather;
+  const parVisibilite: Partial<Record<string, VisibiliteFxDef>> | undefined = cat['ambiance.json']?.iso.visibilite;
+  return {
+    temps: (meteo.temps && parTemps?.[meteo.temps]) || null,
+    visibilite: (meteo.visibilite && parVisibilite?.[meteo.visibilite]) || null,
+  };
 }
 
-/** Les nappes de brume de la météo de la scène (#1247), `null` pour une météo sans `brume` (la pluie, la neige). */
-export function sceneBrume(scene: Pick<Scene, 'weather' | 'ambiance'>, cat: Catalogue = catalogueDuProcessus()): WeatherBrumeDef | null {
-  return sceneWeatherFx(scene, cat)?.brume ?? null;
-}
+/** Les voiles de `fx` (son temps, puis sa visibilité) : la teinte, l'opacité et la brume de chacun. */
+export const voilesDuLieu = (fx: FxDuLieu): (WeatherFxDef | VisibiliteFxDef)[] =>
+  [fx.temps, fx.visibilite].filter((v): v is WeatherFxDef | VisibiliteFxDef => v !== null);
 
 /** Cotes extrêmes (m) du sol de la carte, toutes couches confondues : la référence verticale de la météo. Ce qui tombe
  *  part du plafond au-dessus du sol le plus haut et cesse au sol le plus bas (une particule passée sous une butte est
@@ -152,7 +157,7 @@ export function positionsDeNappe(runs: readonly OpenRun[], mpt: number, yM: numb
 }
 
 /**
- * Ce que la météo du catalogue `fx` montre sous le regard `regard` (`REGARDS`) au-dessus des bandes à ciel ouvert `runs`
+ * Ce que la météo `fx` montre sous le regard `regard` (`REGARDS`) au-dessus des bandes à ciel ouvert `runs`
  * de cases de `mpt` mètres, entre les cotes `sol` du sol : la part de `meteoDuRegard` qui ne lit aucune `Scene`, que
  * compose aussi la vitrine des effets (#4081). Ce qui tombe ne tombe qu'au-dessus des bandes, sauf au plateau, où une
  * particule vue dans l'axe de sa chute n'est qu'un point. La brume se pose en nappes en tactique ; au plateau,
@@ -160,14 +165,14 @@ export function positionsDeNappe(runs: readonly OpenRun[], mpt: number, yM: numb
  * l'œil (`lumiereDeLaScene`).
  */
 export function meteoSurLesBandes(
-  fx: WeatherFxDef,
+  fx: FxDuLieu,
   runs: readonly OpenRun[],
   mpt: number,
   { groundM, topGroundM }: { groundM: number; topGroundM: number },
   regard: Regard,
 ): MeteoDuRegard {
-  const precip = regard === 'plateau' ? null : fx.precip ?? null;
-  const brume = fx.brume ?? null;
+  const precip = regard === 'plateau' ? null : fx.temps?.precip ?? null;
+  const brumes = regard === 'tactique' && runs.length ? voilesDuLieu(fx).flatMap((v) => (v.brume ? [v.brume] : [])) : [];
   return {
     pluie: precip && {
       averses: averses(runs, mpt, precip.density, topGroundM + precip.ceilingM),
@@ -179,16 +184,15 @@ export function meteoSurLesBandes(
       couleur: precip.color,
       opacite: precip.opacity,
     },
-    nappes: regard === 'tactique' && brume && runs.length
-      ? brume.layers.map((couche) => ({ positions: positionsDeNappe(runs, mpt, groundM + couche.hM), couleur: brume.color, alpha: couche.alpha }))
-      : [],
-    son: fx.son ? sonDEffet(fx.son.id) : null,
+    nappes: brumes.flatMap((brume) => brume.layers.map((couche) => ({ positions: positionsDeNappe(runs, mpt, groundM + couche.hM), couleur: brume.color, alpha: couche.alpha }))),
+    son: fx.temps?.son ? sonDEffet(fx.temps.son.id) : null,
   };
 }
 
-/** La météo de la scène sous le regard `regard` (`meteoSurLesBandes`), au-dessus de ses bandes à ciel ouvert
- *  (`openSkyRuns`), entre les cotes de son sol (`sceneGroundSpan`), `null` sans météo à montrer (`sceneWeatherFx`). */
-export function meteoDuRegard(scene: Scene, regard: Regard, cat: Catalogue = catalogueDuProcessus()): MeteoDuRegard | null {
-  const fx = sceneWeatherFx(scene, cat);
-  return fx && meteoSurLesBandes(fx, openSkyRuns(scene, cat), sceneMetresPerTile(scene), sceneGroundSpan(scene), regard);
+/** La météo du lieu `meteo` (`meteoDuLieu`) sur la scène sous le regard `regard` (`meteoSurLesBandes`), au-dessus de
+ *  ses bandes à ciel ouvert (`openSkyRuns`), entre les cotes de son sol (`sceneGroundSpan`), `null` sans météo à
+ *  montrer (`fxDuLieu`). */
+export function meteoDuRegard(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catalogue = catalogueDuProcessus()): MeteoDuRegard | null {
+  const fx = fxDuLieu(meteo, cat);
+  return fx.temps || fx.visibilite ? meteoSurLesBandes(fx, openSkyRuns(scene, cat), sceneMetresPerTile(scene), sceneGroundSpan(scene), regard) : null;
 }

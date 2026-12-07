@@ -90,7 +90,6 @@ export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-export { findCargoById } from '../engine/cargo';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
@@ -134,7 +133,7 @@ export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
-export type { Prix } from '../data/schemas/grammaire/mecanique';
+export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -334,7 +333,7 @@ export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
-export { fermerLeSiege, siegeDe, siegesDeLaTable, siegesOfferts } from './sieges';
+export { fermerLeSiege, siegeDe, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
 export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
@@ -412,7 +411,6 @@ export {
   BORNES_DE_LA_TROUPE,
   ENVIRONNEMENTS,
   HAUTEURS,
-  METEOS,
   OUVRAGES,
   PINCEAUX,
   PROFILS_DE_TOIT,
@@ -554,6 +552,7 @@ export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, po
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
+export { meteoDuLieu } from './meteoDuLieu';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
@@ -628,7 +627,7 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
-export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
+export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
@@ -741,8 +740,10 @@ export {
   plateauDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,
+  refusDeLaRencontreDistante,
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
+  rencontreAuxDesDuMonde,
   type OuDeLaRencontre,
   type RencontreDuTour,
   type RapportDeRencontre,

@@ -49,6 +49,7 @@ import {
   flowHasTest,
   poserEnjeu,
   EMPTY_FLOW,
+  tiragesDuFlow,
 } from '../../engine/flowCore';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
@@ -56,14 +57,14 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
 import { openSkillTest, applyLeafOps, drainPendingLog, enfilerAuJournal,
-  confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLesValeursDuFlow, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
+  confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep } from '../cascade';
 import type { Jeu } from '../etat';
 
 
-import { rollStep, surfaceOf, bandStep, monoStep, choiceStep, pushChoice, pousseSi } from '../rollSeam';
+import { entreeDOppositionFigee, rollStep, surfaceOf, bandStep, monoStep, choiceStep, pushChoice, pousseSi } from '../rollSeam';
 import { designeGaranti, rollLine } from '../ligneDeJet';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { geometrieDuBrise, effectSourcesOf, fireOwnTestFailed } from '../triggeredEffects';
@@ -405,7 +406,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
   const cat = catalogueDu(etat);
   // `ConditionCtx` de combat (géométrie du Brisé : caché/Engagé/proximité) — MÊME géométrie que celle injectée par le
   // dispatcher dans la voie inline, pour évaluer GATE et difficulté DYNAMIQUE (algèbre fermée : ni `allieAuContact`).
-  const cc = combatConditionCtx(c, { caster: c, catalogue: cat, ...geometrieDuBrise(get, c) });
+  const cc = combatConditionCtx(c, { caster: c, catalogue: cat, round: etat.battle?.round, ...geometrieDuBrise(get, c) });
   for (const src of effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)) {
     for (const eff of src.effects) {
       if (eff.trigger !== 'onRoundEnd' || eff.flow.kind !== 'test') continue;
@@ -483,9 +484,12 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   const etat = ctx.get();
   const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, caster: ctx.caster, ...ctx.opsCtx, catalogue: catalogueDu(etat), auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
-  const lie = lierLesValeursDuFlow(ctx.get, ctx.set, structuredClone(flow), () => suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, oc.auteurId ?? undefined, 'porteur du Flow'), oc, structuredClone(flow))); // #2097
+  // La reprise n'est formée que si le Flow tire une valeur : son contexte doit alors franchir la porte des dés.
+  const lie = tiragesDuFlow(flow).definitions.size
+    ? lierLaSuite(ctx.get, ctx.set, suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, oc.auteurId ?? undefined, 'porteur du Flow'), oc, structuredClone(flow)))
+    : { flow: structuredClone(flow) }; // #2097
   if (lie === MAIN_RENDUE) return;
-  executerFlow<Effect, void>(lie, {
+  executerFlow<Effect, void>(lie.flow, {
     conditions: () => conditionsDuFlow(ctx),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
@@ -647,19 +651,11 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const branchSuccess = opposedBranchSuccess(o, opp.defenderMustWin);
     // Chemin INLINE (défenseur non piloté par un humain — l.358) : ni l'attaquant ni le défenseur
     // n'ont de rangée `CascadeModal`/RollLine — le journal de combat est la SEULE surface des DEUX
-    // jets de ce Test opposé, il les PORTE sur une entrée d'opposition. Le côté attaquant y est nommé par la
-    // MÊME source que la fenêtre (`opposedAttackerFreeze`) et dans le MÊME ordre : le libellé AUTHORÉ
-    // d'abord, la STRUCTURE au catalogue ensuite.
-    const gel = opposedAttackerFreeze(opp);
-    const libelle = gel.attackerLabel != null
-      ? dataLabel(gel.attackerLabel)
-      : testSkillLabel(gel.test, cat);
-    enfilerAuJournal(ctx.get, ctx.set, [{
-      sorte: 'opposition',
-      attaquant: campDuJet(nomDe(attacker), { libelle }, aT),
-      defenseur: { ...campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t), ...(bonusSL ? { drAccorde: bonusSL } : {}) },
-      vainqueur: o.winner,
-    }], c.id);
+    // jets de ce Test opposé, il les PORTE sur une entrée d'opposition (`entreeDOppositionFigee`), le côté
+    // attaquant nommé par la MÊME source que la fenêtre (`opposedAttackerFreeze`).
+    const gel = { aT, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...(bonusSL ? { bonusSL } : {}) };
+    const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
+    enfilerAuJournal(ctx.get, ctx.set, [entreeDOppositionFigee(gel, defenseur, o.winner, cat)], c.id);
     const lines = applyTriggeredTestBranch(c, { success: branchSuccess, sl: t.sl }, { onSuccess: node.reussite, onFail: node.echec }, exec);
     // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test OPPOSÉ PERDU par le porteur). Une
     // égalité parfaite n'est pas un échec (statu quo) : le trigger ne part que si l'attaquant l'emporte.

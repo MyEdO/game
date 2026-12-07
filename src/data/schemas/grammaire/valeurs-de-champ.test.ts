@@ -94,6 +94,8 @@ const NOMMES = [
   'accuse-de-sorcellerie',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
+  'perdue|morte',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
   'destinee',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
@@ -109,7 +111,8 @@ const NOMMES = [
   'incantation|focalisation|seconde-vue',
   // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235
   'incantation',
-  'clair|pluie|brouillard|neige|tempete',
+  // `expositionDuTempsSchema` (#5493) : la sévérité d'Exposition d'un temps (`weather.json › conditions[].exposition`).
+  'difficile|extreme',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',
@@ -249,6 +252,8 @@ const NOMMES = [
   'premier|courant|extreme',
   'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre',
   'quadrupede|quadrupede-aile|oiseau|sans-jambes|theropode|arthropode-a-pinces|sans-membres|amorphe|arachnide|poisson|unique|cephalopode|squig',
+  // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
+  'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
   'amateurDArt|amateurDeTheatre',
   'source-d-eau|blessures-et-etats',
@@ -263,12 +268,14 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
   'available|immediate',
-  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.46-50).
+  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
   'plusPrecieux|auHasard',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
+  // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
+  'jusquAuTraitement',
   'held|mainHand',
   'magic',
   'maxUnits',
@@ -436,7 +443,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
   'rural|urbain|sauvage',
-  'sec|beau|pluie|pluie-diluvienne|neige|blizzard',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',

@@ -120,10 +120,6 @@ export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string
  *  qui MUTE l'état — purement interrogative. */
 /** Bourse (sous-ensemble de `Money`) — comparée en sous de cuivre (1 CO = 240 sc, 1 pistole = 12 sc). */
 export interface Purse { gold?: number; silver?: number; brass?: number }
-/** Le seuil d'une Condition `money` : un montant, ou le nom de la valeur liée qu'il relit. */
-export function seuilDeBourse(atLeast: Extract<Condition, { kind: 'money' }>['atLeast']): { montant: Purse } | { lie: string } {
-  return typeof atLeast.brass === 'object' ? { lie: atLeast.brass.tire } : { montant: atLeast as Purse };
-}
 
 const brassValue = (m: Purse): number => (m.gold ?? 0) * 240 + (m.silver ?? 0) * 12 + (m.brass ?? 0);
 
@@ -169,6 +165,8 @@ export interface ActorView {
   visiblePassive?: boolean;
   /** L'acteur est-il un NAVIRE (`estNavire`) ? Lu par la Condition `navire`. */
   navire?: boolean;
+  /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
+  horsDeSonTerrain?: boolean;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
@@ -244,6 +242,8 @@ export interface ConditionCtx {
   hiddenFromFoes?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
   engaged?: boolean;
+  /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
+  aBougeOuAgi?: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -308,10 +308,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return unitesDuTrapping(porteurs ?? [], id) >= need;
     }
     case 'money': {
-      const seuil = seuilDeBourse(cond.atLeast);
-      if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
-      return bourse !== undefined && brassValue(bourse) >= brassValue(seuil.montant);
+      return bourse !== undefined && brassValue(bourse) >= brassValue(cond.atLeast);
     }
     case 'activitesDuGroupe': {
       const budget = ctx.activites ?? {};
@@ -369,6 +367,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'engaged': return !!ctx.engaged;
+    case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
+    case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
@@ -659,13 +659,23 @@ function passeDuNoeud<E>(f: Flow<E>): 'target' | 'caster' {
   return cible || !lanceur ? 'target' : 'caster';
 }
 
-/** Visite toutes les fenêtres horaires d'une Condition (validation des bornes h/min). */
-export function walkConditionTimes(cond: Condition, cb: (w: TemporalCondition) => void): void {
+/** Visite les feuilles d'une Condition, sous ses `all`, `any` et `not`. */
+export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) => void): void {
   switch (cond.kind) {
-    case 'time': cb(cond.window); break;
-    case 'all': case 'any': cond.of.forEach((c) => walkConditionTimes(c, cb)); break;
-    case 'not': walkConditionTimes(cond.of, cb); break;
+    case 'all': case 'any': cond.of.forEach((c) => walkConditionLeaves(c, cb)); break;
+    case 'not': walkConditionLeaves(cond.of, cb); break;
+    default: cb(cond);
   }
+}
+
+/** Un `si` du Flow lit-il, à quelque profondeur, la Condition `roundDeCombat` ? */
+export function flowLitLeRoundDeCombat<E = EffectOp>(flow: Flow<E>): boolean {
+  let lu = false;
+  walkFlow(flow, (n) => {
+    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === 'roundDeCombat'; });
+    return lu ? 'stop' : undefined;
+  });
+  return lu;
 }
 
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son

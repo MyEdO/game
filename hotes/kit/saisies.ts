@@ -2,21 +2,23 @@
  * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
  * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour les deux dernières, `page.css`.
  */
-import { esc, picto } from './kit';
+import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
 
 /** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` et sa clé
- *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de même
- *  largeur. */
+ *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de 46. */
 export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string, { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${attrs} data-k="${k}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
- *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes`. */
-export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes' } = {}) =>
-  `<label class="champ" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
+ *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
+ *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur (le jeu a
+ *  le curseur natif). */
+export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false } = {}) =>
+  `<label class="champ${enSaisie ? ' en-saisie' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
-    : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}</label>`;
+    : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
+    enSaisie ? `<span class="valeur-saisie" aria-hidden="true">${esc(valeur)}<i class="curseur-texte"></i></span>` : ''}</label>`;
 
 /** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom. */
 export interface Entree { cle: string; nom: string; precision?: string }
@@ -41,9 +43,9 @@ function chercher(b: Branche, cle: string, chemin: number[] = []): { entree: Ent
  *  `champ` qui porte le nom de la choisie (`la`), le bouton qui le vide et le chevron qui montre la liste, déroulée sous
  *  lui par `installerLesListesAChoisir`. Chaque entrée y est un bouton qui porte `attrs` et sa clé (`data-k`) ; `libre` :
  *  une saisie hors de la liste se choisit aussi, sa clé étant le texte saisi ; `coche`, le dessin `interface/fait`. */
-export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: string; libre?: boolean }) => {
+export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: DessinDIcone; libre?: boolean }) => {
   const nomDeLa = chercher(arbre, la)?.entree.nom ?? (libre ? la : '');
-  return `<div class="liste-a-choisir" data-primitive="listeAChoisir" data-arbre="${esc(JSON.stringify(arbre))}" data-la="${esc(la)}" data-nom="${esc(nomDeLa)}" data-attrs="${esc(attrs)}" data-coche="${esc(coche)}"${libre ? ' data-libre' : ''}><div class="tete">${
+  return `<div class="liste-a-choisir" data-primitive="listeAChoisir" data-arbre="${esc(JSON.stringify(arbre))}" data-la="${esc(la)}" data-nom="${esc(nomDeLa)}" data-attrs="${esc(attrs)}" data-coche="${esc(JSON.stringify(coche))}"${libre ? ' data-libre' : ''}><div class="tete">${
     champ(esc(libelle), 'data-filtre role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off"', { valeur: nomDeLa, attente })
   }<button type="button" class="vider" data-vider aria-label="Vider le champ">×</button><button type="button" class="voir" data-voir aria-label="Voir la liste"><i class="chevron"></i></button></div><div class="deroulant" role="listbox" hidden></div></div>`;
 };
@@ -93,12 +95,12 @@ function tenue(d: Deroulee): Entree | undefined {
 function dessiner(d: Deroulee, montrer = false): void {
   const { liste } = d;
   const attrs = liste.dataset.attrs!;
-  const coche = liste.dataset.coche!;
+  const coche: DessinDIcone = JSON.parse(liste.dataset.coche!);
   const ligne = (l: LigneDeLaListe, col: number, rang: number) => {
     const tenu = col === d.colonne && rang === d.rang ? ' tenue' : '';
     if ('groupe' in l) return `<div class="ligne-groupe${d.ouverts[col] === rang ? ' ouvert' : ''}${tenu}" role="option" data-col="${col}" data-ligne="${rang}"><span>${esc(l.groupe.nom)}</span><i class="chevron"></i></div>`;
     const choisie = l.entree.cle === liste.dataset.la;
-    return `<button type="button" class="entree${tenu}" ${attrs} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : ''), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
+    return `<button type="button" class="entree${tenu}" ${attrs} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : undefined), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
   };
   let colonnes: string;
   if (d.filtre) {
@@ -277,5 +279,5 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
 
 /** Cocher : la case du kit, son `libelle` à côté, `attrs` sur la case native (cachée), `cochee` son état, `coche` le
  *  dessin `interface/fait`. */
-export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: string }) =>
+export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 14)}</i><span>${libelle}</span></label>`;

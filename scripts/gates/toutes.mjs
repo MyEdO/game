@@ -40,7 +40,7 @@ export { photoArbre } from '../guards/lib/photoArbre.mjs'
 import { spawnSync } from 'node:child_process'
 import { arretIndetermine } from '../guards/lib/arretNatif.mjs'
 import { spawnBorne, diagnosticArret } from '../guards/lib/processusBorne.mjs'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
@@ -59,6 +59,7 @@ import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
 import { RACINES_PRESENTES } from '../guards/lib/racinesPresentes.mjs'
 import { ouvertes } from '../guards/lib/couches.mjs'
 import { dossierHorsDeSrc } from './classerPush.mjs'
+import { RACINES_CITANTES } from '../raw/lib/fichiersCitants.mjs'
 const RACINE = fileURLToPath(new URL('../..', import.meta.url))
 
 /**
@@ -101,6 +102,10 @@ const RETRAIT_WORKTREE_FERME = "protectionWorktree.mjs : retirerResiduelVide (rm
 /** Le code des zones que l'arbre porte (`RACINES_PRESENTES`, #2928) : une gate qui lit `src/` lit chaque racine des
  *  zones présente, et la première racine posée y entre sans geste. */
 const DOSSIERS_DES_ZONES = RACINES_PRESENTES.map((r) => `${r}/`)
+
+/** Ce que lit une gate qui balaie les CITANTS (`RACINES_CITANTES`, scripts/raw/lib/fichiersCitants.mjs) : chaque racine,
+ *  un dossier sous sa barre finale. Dérivé, jamais recopié : une racine citante neuve entre au `lit` sans geste (#5396 A). */
+const LIT_DES_CITANTS = RACINES_CITANTES.map((r) => (statSync(join(RACINE, r), { throwIfNoEntry: false })?.isFile() ? r : `${r}/`))
 
 /** Ce que lit le code des `zones` : `src/` entier, et le dossier de chaque zone hors de `src/` que ces zones ouvrent,
  *  de proche en proche (`ouvertes`, scripts/guards/lib/couches.mjs) ; un projet n'est ouvert qu'à lui-même. */
@@ -746,7 +751,7 @@ export const ECRIT_LU = {
   },
   test: {
     ecrit: [],
-    lit: [...DOSSIERS_DES_ZONES, 'server/src/', 'scripts/', 'docs/', 'Source/', '.gitattributes', 'vitest.config.ts'],
+    lit: [...new Set([...DOSSIERS_DES_ZONES, ...LIT_DES_CITANTS, 'scripts/', 'docs/', 'server/src/', 'Source/', '.gitattributes', 'vitest.config.ts'])],
     raison:
       'La suite des assets et les bancs du pont récupèrent les GLB épinglés dans des dossiers temporaires hors de l’arbre. ' +
       'LIT scripts/ EN ENTIER, pas les seules racines `scripts/` de son `include` (racinesDeLaSuite.mjs) : ' +
@@ -756,8 +761,10 @@ export const ECRIT_LU = {
       'CLIQUETS ET CONTRATS qui confrontent le code à un doc DÉRIVÉ (data-atlas-complete, ' +
       'index-moteur-ratchet, slots-contrat, structures-contrat, roll-seam-exclusivity-guard, ' +
       'scene-field-editability-guard, oversize-search-blindspot) — d’où la lane ' +
-      'SÉPARÉE des trois écrivains de docs/raw ; AUCUNE lecture sous .claude/ ni de CLAUDE.md ' +
-      '(même sonde) : les deux gardes documentaires qui les balayaient vivent ' +
+      'SÉPARÉE des trois écrivains de docs/raw ; LIT les racines citantes (`LIT_DES_CITANTS`) : ' +
+      'src/raw-ref-integrity.test.ts balaie leurs réfs (`sitesCites`, scripts/guards/lib/rawRefIntegrity.mjs), ' +
+      '.claude/, .agents/ et oxlint.config.mjs compris ; aucune autre lecture de .claude/ ni de CLAUDE.md : ' +
+      'les deux gardes documentaires qui les balayaient vivent ' +
       'en node:test (scripts/guards/lib/memoryLinks.test.mjs dans test:hooks, ' +
       'scripts/corpus/docs/manual-docs-ratchet.test.mjs dans test:corpus) ; LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) : ' +
       'les bancs de verbatim, de folio et de résolution de prose de src/data/ y jugent les livres extraits ' +
@@ -871,10 +878,9 @@ export const ECRIT_LU = {
   },
   'raw:check-code-refs': {
     ecrit: [],
-    lit: ['docs/', ...DOSSIERS_DES_ZONES, 'Source/', 'scripts/', '.claude/', '.agents/', 'oxlint.config.mjs'],
+    lit: [...LIT_DES_CITANTS, 'Source/'],
     raison: RETRAIT_WORKTREE_FERME +
-      'LIT toutes les racines citantes (`RACINES_CITANTES`, scripts/raw/lib/fichiersCitants.mjs) : docs/, scripts/, .claude/, ' +
-      '.agents/ et oxlint.config.mjs en plus des zones (#4397) ; ' +
+      'LIT toutes les racines citantes (`LIT_DES_CITANTS`) ; ' +
       'aucune écriture dans l’arbre : `ecritureJsonAtomique.mjs`, `renommageResilient.mjs` et `test/verrou.mjs`, ACQUIS (#2603) par ' +
       '`build-implemente.mjs` → `ecriture-derives.mjs` → `ecrivain-derives.mjs` (l’écrivain unique des dérivés), n’écrivent ' +
       'que sous la porte `import.meta.main` de scripts/raw/build-implemente.mjs, que la gate n’appelle pas ; ' +

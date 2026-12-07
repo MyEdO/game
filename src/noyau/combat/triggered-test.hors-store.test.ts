@@ -222,8 +222,8 @@ it('« Tout résoudre » du siège invité s’arrête devant le Test d’entret
   const invite = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'I', seed: 1 }, cat);
   const hote = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 }, cat);
   for (const c of [invite, hote]) {
-    c.characteristics.endurance = 90;
-    sonner(c);
+    c.characteristics['force-mentale'] = 90;
+    addCondition(c, COND.brise, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   }
   banc.setState({
     party: [invite, hote],
@@ -239,8 +239,8 @@ it('« Tout résoudre » du siège invité s’arrête devant le Test d’entret
   const restant = cascade.participants[cascade.cursor];
   expect(restant).toMatchObject({ kind: 'testDeclenche', actorId: hote.id, result: null });
   expect(restant.committed).toBeFalsy();
-  expect(get().party.map((c) => stacks(c, COND.sonne, cat))).toEqual([0, 1]);
+  expect(get().party.map((c) => stacks(c, COND.brise, cat))).toEqual([0, 1]);
   expect(modalOwnerOf(get())).toBe(hote.id);
   expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'])).toBe('appliquee');
-  expect(get().party.map((c) => stacks(c, COND.sonne, cat))).toEqual([0, 0]);
+  expect(get().party.map((c) => stacks(c, COND.brise, cat))).toEqual([0, 0]);
 });

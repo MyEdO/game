@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 
 import { creatures, type CreatureData } from '../data';
 import { setDataset } from '../data/overrides';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import * as meteoDeMerNs from '../engine/seaWeather';
 import { windForces } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -98,7 +99,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
@@ -4478,7 +4479,7 @@ describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG
     runSeaDay(get, set);
 
     const journal = get().journal.map((e) => texteDe(e)).join(' | ');
-    expect(journal, 'la Progression du jour n’est pas journalisée au plancher').toMatch(/Progression du jour[^|]*DR d'équipage -2/);
+    expect(journal, 'la Progression du jour n’est pas journalisée au plancher').toMatch(/Progression du jour, au plancher de Manque de bras/);
     const etapes: CascadeStep[] = get().pendingCascade?.participants ?? [];
     expect(etapes.some((e) => e.kind === 'equipage-progression'), 'une étape de Progression a été posée sans PJ apte').toBe(false);
 
@@ -5890,5 +5891,31 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
     });
     expect(journees[journees.length - 1]).toBe(get().travelRecap!.days[0]);
     expect(journees[journees.length - 1].kmTo, 'la dernière journée finit à l’accostage').toBe(get().travelRecap!.km);
+  });
+});
+
+describe('la mer chaude d’une région adoucit la météo de ses routes maritimes (MDG 13 l.166, MyEdO/game#5490)', () => {
+  beforeEach(freshState);
+
+  /** Le drapeau de mer chaude que reçoit le tirage de la météo de mer en bâtissant la traversée de `carte`. */
+  function merChaudeTiree(carte: WorldMap): boolean[] {
+    const vrai = meteoDeMerNs.rollSeaWeather;
+    const recus: boolean[] = [];
+    const ns = meteoDeMerNs as unknown as Record<string, unknown>;
+    vi.spyOn(ns, 'rollSeaWeather', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => (recus.push(a[2] ?? false), vrai(...a)));
+    set({ worldMap: carte });
+    buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0]);
+    vi.restoreAllMocks();
+    return recus;
+  }
+
+  it('une route d’une sous-région d’une mer chaude se tire chaude, une route hors région non', () => {
+    const chaude: WorldMap = {
+      ...seaMap,
+      regions: [{ id: regionDeTest('mer-du-sud'), label: 'Mer du Sud', merChaude: true }, { id: regionDeTest('golfe'), label: 'Golfe', parent: { id: regionDeTest('mer-du-sud') } }],
+      routes: [{ ...seaMap.routes[0], region: { id: regionDeTest('golfe') } }],
+    };
+    expect(merChaudeTiree(chaude)).toEqual([true]);
+    expect(merChaudeTiree(seaMap)).toEqual([false]);
   });
 });

@@ -89,16 +89,6 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(hasCondition(porteur(banc, c), 'extenue')).toBe(true);
   });
 
-  it('Sonné isolé : la récupération ouvre Résistance, retire deux États et donne Exténué (LDB 16 l.127-129)', () => {
-    const c = mk({ conditions: [{ id: 'sonne', value: 2 }] });
-    const banc = decor([c]);
-    avancer(banc);
-    expect(testOuvert(banc, c, 'resistance').difficulty).toBe('intermediaire');
-    jouer(banc, 5);
-    expect(stacks(porteur(banc, c), 'sonne')).toBe(0);
-    expect(stacks(porteur(banc, c), 'extenue')).toBe(1);
-  });
-
   it('Épaule luxée : le Sonné d’Aide Médicale n’ouvre aucun Test à l’horloge (LDB 18 l.120)', () => {
     const c = mk({ endurance: 90 });
     const banc = decor([c]);
@@ -132,7 +122,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('reprend après sérialisation, dans l’ordre des États et des porteurs, avant le Round suivant', () => {
-    const a = mk({ id: 'Alma', current: 8, conditions: [{ id: 'empoisonne', value: 1 }, { id: 'sonne', value: 1 }] });
+    const a = mk({ id: 'Alma', current: 8, conditions: [{ id: 'empoisonne', value: 1 }, { id: 'brise', value: 1 }] });
     const b = mk({ id: 'Bruna', conditions: [{ id: 'brise', value: 1 }] });
     const banc = decor([a, b]);
     avancer(banc, 2);
@@ -141,11 +131,11 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(porteur(banc, a).wounds.current).toBe(7);
     banc.setState({ pendingCascade: JSON.parse(JSON.stringify(banc.getState().pendingCascade)) });
     jouer(banc, 98);
-    expect(testOuvert(banc, a, 'resistance').label).toBe('Résistance au Sonné');
+    expect(testOuvert(banc, a, 'calme').label).toBe('Récupération du Brisé');
     expect(porteur(banc, a).wounds.current).toBe(7);
     jouer(banc, 5);
     testOuvert(banc, b, 'calme');
-    expect(stacks(porteur(banc, a), 'sonne')).toBe(0);
+    expect(stacks(porteur(banc, a), 'brise')).toBe(0);
     expect(stacks(porteur(banc, b), 'brise')).toBe(1);
     jouer(banc, 5);
     testOuvert(banc, a, 'resistance');
@@ -157,11 +147,11 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('le siège qui tient le héros reçoit la fenêtre d’entretien', () => {
-    const c = mk({ conditions: [{ id: 'sonne', value: 1 }] });
+    const c = mk({ conditions: [{ id: 'brise', value: 1 }] });
     const net = { ...initialNet(), mode: 'hote' as const, mySeat: 0, ownership: { [c.id]: 1 }, slots: [0, 1, 0, 0] };
     const banc = decor([c], { etat: { net } });
     avancer(banc);
-    testOuvert(banc, c, 'resistance');
+    testOuvert(banc, c, 'calme');
     expect(modalOwnerOf(banc.getState())).toBe(c.id);
     expect(seatOwns(banc.getState(), 0, c.id)).toBe(false);
     expect(seatOwns(banc.getState(), 1, c.id)).toBe(true);
@@ -206,10 +196,10 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('la présence d’un Test d’État ne déclenche pas la dissipation d’un autre État sur un héros sans péril', () => {
-    const c = mk({ conditions: [{ id: 'sonne', value: 2 }, { id: 'aveugle', value: 1 }] });
+    const c = mk({ conditions: [{ id: 'brise', value: 2 }, { id: 'aveugle', value: 1 }] });
     const banc = decor([c]);
     avancer(banc);
-    testOuvert(banc, c, 'resistance');
+    testOuvert(banc, c, 'calme');
     jouer(banc, 5);
     expect(stacks(porteur(banc, c), 'aveugle')).toBe(1);
     expect(porteur(banc, c).wounds.current).toBe(10);

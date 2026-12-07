@@ -110,7 +110,7 @@ function jouerUnTour(banc: Banc, liaison: ReturnType<typeof relierLeBanc>, conte
     defense ??= s.pendingDefense?.defenderId;
     if (suite?.geste.kind === 'frappe') armements.add(suite.n);
     diffuse ??= suite ? tour : undefined;
-    if (contesterLaFin && !contestation && s.battle!.acted && suite?.geste.kind === 'avancer') {
+    if (contesterLaFin && !contestation && s.battle!.acted && suite?.geste.kind === 'poursuivre') {
       const avant = s.battle!.turn;
       guest.sendIntent('terminerLeTour', []);
       contestation = { avant, apres: banc.getState().battle!.turn };

@@ -1,0 +1,4 @@
+#!/bin/sh
+# #5396 : seul un `git commit` (qui exporte GIT_AUTHOR_DATE à ses hooks) est jugé, à l'état `prepared`.
+[ "${1:-}" = prepared ] && [ -n "${GIT_AUTHOR_DATE:-}" ] || exit 0
+exec "${npm_node_execpath:-node}" "$(dirname "$0")/reference-transaction.mjs" "$@"

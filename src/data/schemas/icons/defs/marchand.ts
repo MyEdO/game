@@ -10,12 +10,7 @@ export const icons: IconFamily = [
   {
     id: 'marchand/panier',
     label: 'Panier',
-    // Panier d'osier, poignée, deux roues.
-    svg:
-      `<path ${K} d="M4.3 6.6 H6.4 L8.6 15.6 H18.1 L20 9.1 H7.3"/>` +
-      `<circle ${F} cx="9.6" cy="19.1" r="1.6"/>` +
-      `<circle ${F} cx="17.1" cy="19.1" r="1.6"/>` +
-      `<path ${KF} d="M9.7 9.1 V15.6 M13 9.1 L13.6 15.6 M16.3 9.1 L15.6 15.6"/>`,
+    trace: '<path d="M4 10h16l-2 9H6zM8 10l4-6 4 6M9.500 13v3M12 13v3M14.500 13v3"/>',
   },
   {
     id: 'marchand/marchander',
@@ -37,16 +32,16 @@ export const icons: IconFamily = [
   {
     id: 'marchand/pieces',
     label: 'Pièces',
-    svg: `<g ${K}><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.700 3.100 3 7 3s7-1.300 7-3V7M5 12v5c0 1.700 3.100 3 7 3s7-1.300 7-3v-5"/></g>`,
+    trace: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.700 3.100 3 7 3s7-1.300 7-3V7M5 12v5c0 1.700 3.100 3 7 3s7-1.300 7-3v-5"/>',
   },
   {
     id: 'marchand/grain',
     label: 'Grain',
-    svg: `<g ${K}><path d="M12 21V9M12 9c-2-1-3-3-3-5 2 .5 3 2 3 5zM12 9c2-1 3-3 3-5-2 .5-3 2-3 5zM12 14c-2-1-4-1-5-3M12 14c2-1 4-1 5-3M12 18c-2-1-4-1-5-3M12 18c2-1 4-1 5-3"/></g>`,
+    trace: '<path d="M12 21V9M12 9c-2-1-3-3-3-5 2 .5 3 2 3 5zM12 9c2-1 3-3 3-5-2 .5-3 2-3 5zM12 14c-2-1-4-1-5-3M12 14c2-1 4-1 5-3M12 18c-2-1-4-1-5-3M12 18c2-1 4-1 5-3"/>',
   },
   {
     id: 'marchand/ballot',
     label: 'Ballot',
-    svg: `<g ${K}><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M9 7v11M15 7v11M4 12.500h16"/></g>`,
+    trace: '<rect x="4" y="7" width="16" height="11" rx="3"/><path d="M9 7v11M15 7v11M4 12.500h16"/>',
   },
 ];

@@ -5,7 +5,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import { emptyNarratif } from './monde/campaignNarratif';
 import type { WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
@@ -19,6 +18,7 @@ import {
   runSeaDay,
   vesselManann,
 } from './seaVoyageFlow';
+import { quitterLeLieu } from './lieuFlow';
 import { rollPortRepair } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { rollShipCritical } from '../engine/shipCritical';
@@ -28,6 +28,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, draineCascade, membresHorsDifficulte, poseSurDeNonTombe } from './cascade.testkit';
+import { faitsDuJournal } from './combatLog.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
@@ -49,7 +50,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { faitsDe, nomDeSource } from '../engine/faits';
 import { findSeaHazard } from '../engine/seaPerils';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { avecLeMontant, formatMoney, fromBrass, toBrass } from '../engine/money';
 import { checkBattleOver } from './combatFlow';
 import { humanizeFlow } from './codex/humanize';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
@@ -62,7 +63,7 @@ import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
@@ -883,15 +884,47 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
   });
 });
 
-describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, valeurs maison du 2026-11-07)', () => {
+describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — MDG 15 l.245-247)', () => {
   beforeEach(etatFrais);
 
   const enSous = () => toBrass(partyMoneyTotal(get));
   const finance = (co: number) => creditBourse(get, set, get().party[0].id, { gold: co, silver: 0, brass: 0 });
   const surLeGroupe = (ops: unknown[]): Effect => ({ type: 'ops', on: 'groupe', ops } as never);
-  const escale = (id: string) => {
-    const { consequence, liaisonEquipage } = seaEvents.portEvents.entries.find((e) => e.id === id)!;
-    poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id: rangee, label, desc, source }) => ({ min, max, id: rangee, label, desc, source, consequence, liaisonEquipage })));
+  const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
+  const RIEN: Flow = { kind: 'sequence', etapes: [] };
+  const prixAuGroupe = (brass: unknown) => ({ montant: { brass }, payeur: 'groupe' }) as Extract<Flow, { kind: 'choix' }>['prix'];
+  const test = (skill: string, difficulty: Difficulty, reussite: Flow, echec: Flow): Flow =>
+    ({ kind: 'test', test: { skill: { id: skill }, difficulty }, reussite, echec } as never);
+  const perdUnD10: Flow = surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 10 } }, factor: -1 } } }]);
+  const rendLesEnleves: Flow = surLeNavire([{ op: 'equipage', delta: { tire: 'enleves' } }]);
+  /** Des marins enlevés (2d10, liés), à racheter (2d10 × 240 sc) ou libérer en douce. */
+  const ENLEVEMENT: Flow = { kind: 'sequence', etapes: [
+    surLeNavire([{ op: 'equipage', delta: { times: { of: { tire: 'enleves', de: { dice: { n: 2, sides: 10 } } }, factor: -1 } } }]),
+    { kind: 'choix', invite: 'Tenter de récupérer l’équipage enlevé', oui: test('ragot', 'intermediaire', {
+      kind: 'choix', invite: 'Payer la rançon', prix: prixAuGroupe({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }),
+      oui: rendLesEnleves,
+      non: { kind: 'choix', invite: 'Les libérer en douce', oui: test('discretion', 'complexe', rendLesEnleves, perdUnD10) },
+    }, perdUnD10) },
+  ] };
+  /** Une bénédiction à 1d10 CO plus la Taille du navire en pistoles, sinon l'Humeur de Manann −4d10. */
+  const BENEDICTION: Flow = {
+    kind: 'choix', invite: 'Payer la bénédiction',
+    prix: prixAuGroupe({ tire: 'benediction', de: { sum: [{ times: { of: { dice: { n: 1, sides: 10 } }, factor: 240 } }, { times: { of: { tailleDuNavire: true }, factor: 12 } }] } }),
+    oui: RIEN, non: surLeNavire([{ op: 'manann', delta: { sign: -1, dice: { n: 4, sides: 10 } } }]),
+  };
+  /** Des droits à 10 % de la valeur de la cargaison, sans tirage, sinon la cale saisie. */
+  const DROITS: Flow = {
+    kind: 'choix', invite: 'Payer les droits de douane', prix: prixAuGroupe({ parTranche: 10, of: { valeurCargaison: true } }),
+    oui: RIEN, non: surLeNavire([{ op: 'cargaison', perduePct: 100 }]),
+  };
+  /** Un pot-de-vin de 2d10 CO, offert à la Subornation réussie, sinon les droits. */
+  const CONTROLE: Flow = test('subornation', 'difficile', {
+    kind: 'choix', invite: 'Verser le pot-de-vin', prix: prixAuGroupe({ tire: 'potDeVin', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }),
+    oui: RIEN, non: DROITS,
+  }, DROITS);
+  /** Accoste avec la seule rangée d'escale `consequence`, liée aux marins `liaisonEquipage`. */
+  const escale = (consequence: Flow, liaisonEquipage?: string) => {
+    poserLesEvenements('portEvents', [{ min: 1, max: 21, id: 'escale', label: 'Escale', desc: 'Escale.', source: { book: 'mer-des-griffes', page: 133 }, consequence, ...(liaisonEquipage ? { liaisonEquipage } : {}) }]);
     finalizePortArrivalTo(get, set, carte.places[1], true);
   };
   const choixOuvert = () => get().pendingCascade?.participants.find((s) => s.kind === 'choixDeFlux' && s.chosen == null);
@@ -946,25 +979,18 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     expect(applyOps(h, [{ op: 'money', montant: { brass: 240 }, groupe: true }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).map((e) => texteDe(e))).toEqual([]);
   });
 
-  it('Prêtre de Manann : la donnée porte la RAW (1d10 CO + Taille en pistoles, ou Humeur −4d10)', () => {
-    const txt = JSON.stringify(seaEvents.portEvents.entries.find((e) => e.id === 'pretre-de-manann')!.consequence);
-    expect(txt).toContain('{"tire":"benediction","de":{"sum":[{"times":{"of":{"dice":{"n":1,"sides":10}},"factor":240}},{"times":{"of":{"tailleDuNavire":true},"factor":12}}]}}');
-    expect(txt).toContain('{"op":"manann","delta":{"sign":-1,"dice":{"n":4,"sides":10}}}');
-  });
-
-  it('Prêtre de Manann : payer débite 1d10 CO + 25 pistoles (cogue de 25 m, MDG 12 l.54), l’Humeur ne bouge pas', () => {
+  it('un prix lié à la Taille du navire : payer débite 1d10 CO + 25 pistoles (cogue de 25 m, MDG 12 l.54), la branche « non » ne se joue pas', () => {
     finance(12);
-    escale('pretre-de-manann');
+    escale(BENEDICTION);
     valeurs(3);
-    expect(choixOuvert()!.options![0].detail).toMatch(/bourse du groupe perd/);
+    expect(choixOuvert()!.options!.map((o) => o.label)).toEqual([avecLeMontant('Payer la bénédiction', fromBrass(3 * 240 + 25 * 12)), t('opt.renoncer')]);
     tranche('Payer la bénédiction', true);
-    expect(12 * 240 - enSous()).toBe(3 * 240 + 25 * 12);
-    expect(get().vessel!.manann?.score ?? 0).toBe(0);
+    expect([12 * 240 - enSous(), get().vessel!.manann?.score ?? 0]).toEqual([3 * 240 + 25 * 12, 0]);
   });
 
-  it('Prêtre de Manann : refuser coûte 4d10 d’Humeur, la bourse reste', () => {
+  it('refuser le prix joue la branche « non », la bourse reste', () => {
     finance(12);
-    escale('pretre-de-manann');
+    escale(BENEDICTION);
     valeurs(3);
     tranche('Payer la bénédiction', false);
     expect(enSous()).toBe(12 * 240);
@@ -972,20 +998,20 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     expect(get().vessel!.manann!.score).toBeGreaterThanOrEqual(-40);
   });
 
-  it('Prêtre de Manann : une bourse sous le prix (2 CO < 1 CO + 25 pistoles) n’offre pas de payer', () => {
+  it('une bourse sous le prix (2 CO < 1 CO + 25 pistoles) n’offre pas de payer : la branche « non » se joue', () => {
     finance(2);
-    escale('pretre-de-manann');
+    escale(BENEDICTION);
     valeurs(1);
     expect(choixOuvert()).toBeUndefined();
     expect(enSous()).toBe(2 * 240);
     expect(get().vessel!.manann!.score).toBeLessThan(0);
   });
 
-  it('Embrigadement : la rançon payée ramène les MÊMES marins enlevés', () => {
+  it('la rançon payée ramène les MÊMES marins enlevés', () => {
     finance(30);
     const crew = [{ roleId: 'mousse', count: 14 }, { roleId: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew } });
-    escale('embrigadement');
+    escale(ENLEVEMENT, 'enleves');
     expect(get().pendingCascade?.portArrival, 'l’arrivée au lieu attend le dé').toMatchObject({ toPlaceId: carte.places[1].id, evenementJoue: true });
     valeurs(5);
     expect(get().vessel!.crewLost, 'les enlevés partent avant tout choix').toBe(5);
@@ -1001,12 +1027,10 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     expect(30 * 240 - enSous()).toBe(4 * 240);
   });
 
-  it('Embrigadement : une liaison inconnue est refusée avant de retirer l’équipage', () => {
-    const { consequence } = seaEvents.portEvents.entries.find((e) => e.id === 'embrigadement')!;
-    poserLesEvenements('portEvents', seaEvents.portEvents.entries.map((e) => ({ ...e, consequence, liaisonEquipage: 'enlevés-introuvables' })));
+  it('une liaison inconnue est refusée avant de retirer l’équipage', () => {
     set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 10 }], crewLost: 2 } });
     const avant = get().vessel!;
-    expect(() => finalizePortArrivalTo(get, set, carte.places[1], true)).toThrow(/enlevés-introuvables/);
+    expect(() => escale(ENLEVEMENT, 'enlevés-introuvables')).toThrow(/enlevés-introuvables/);
     expect(get().vessel).toMatchObject({ crewLost: avant.crewLost, crew: avant.crew });
     expect(get().pendingCascade).toBeNull();
   });
@@ -1019,23 +1043,25 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     expect(apres).toBeLessThanOrEqual(Math.min(15, avant + 10));
   };
 
-  it('Embrigadement : sans payer, la Discrétion réussie les libère tous', () => {
+  it('la rançon refusée, la Discrétion réussie les libère tous', () => {
+    finance(30);
     const crew = [{ roleId: 'mousse', count: 1 }, { roleId: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew, crewLost: 13 } });
-    escale('embrigadement');
+    escale(ENLEVEMENT, 'enleves');
     valeurs(5, 4);
     expect(get().vessel!.crewLost).toBe(15);
     expect(get().vessel!.crew).toEqual([]);
     tranche('Tenter de récupérer l’équipage enlevé', true);
     joueLeTest(true);
+    tranche('Payer la rançon', false);
     tranche('Les libérer en douce', true);
     joueLeTest(true);
-    expect(get().vessel!.crewLost).toBe(13);
+    expect([get().vessel!.crewLost, enSous()]).toEqual([13, 30 * 240]);
     expect([...get().vessel!.crew!].sort((a, b) => a.roleId.localeCompare(b.roleId))).toEqual(crew);
   });
 
-  it('Embrigadement : la Discrétion échouée coûte 1d10 marins de plus', () => {
-    escale('embrigadement');
+  it('la rançon hors de portée de la bourse offre d’emblée la branche « non », dont la Discrétion échouée coûte 1d10 marins de plus', () => {
+    escale(ENLEVEMENT, 'enleves');
     valeurs(5, 4);
     const avant = get().vessel!.crewLost!;
     tranche('Tenter de récupérer l’équipage enlevé', true);
@@ -1045,8 +1071,8 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     unD10DePlus(avant);
   });
 
-  it('Embrigadement : le Ragot échoué coûte 1d10 marins de plus', () => {
-    escale('embrigadement');
+  it('le Ragot échoué coûte 1d10 marins de plus', () => {
+    escale(ENLEVEMENT, 'enleves');
     valeurs(5, 4);
     const avant = get().vessel!.crewLost!;
     tranche('Tenter de récupérer l’équipage enlevé', true);
@@ -1054,9 +1080,9 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     unD10DePlus(avant);
   });
 
-  it('Embrigadement : renoncer ne coûte que les enlevés', () => {
+  it('renoncer ne coûte que les enlevés', () => {
     set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }] } });
-    escale('embrigadement');
+    escale(ENLEVEMENT, 'enleves');
     valeurs(5, 4);
     tranche('Tenter de récupérer l’équipage enlevé', false);
     expect(get().vessel!.crewLost).toBe(5);
@@ -1064,57 +1090,64 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     expect(get().pendingCascade).toBeNull();
   });
 
-  it('Contrôle à quai : les droits valent 10 % de la valeur de la cargaison (MDG 15 l.247, l.436)', () => {
+  it('un prix sans tirage sur la valeur de la cargaison : 10 % de la cale, sans dé (MDG 15 l.247, l.436)', () => {
     finance(50);
     cale(10, 10); // 10 Enc à 10 CO l’Enc : 100 CO
-    escale('controle-a-quai');
+    escale(CONTROLE);
     valeurs(2);
     joueLeTest(false);
+    expect(choixOuvert()!.options!.map((o) => o.label)).toEqual([avecLeMontant('Payer les droits de douane', fromBrass(10 * 240)), t('opt.renoncer')]);
     tranche('Payer les droits de douane', true);
-    expect(enSous()).toBe((50 - 10) * 240);
-    expect(encEnCale()).toBe(10);
+    expect([enSous(), encEnCale()]).toEqual([(50 - 10) * 240, 10]);
   });
 
-  it('Contrôle à quai : refuser les droits, ou ne pas pouvoir les payer, fait saisir la cargaison', () => {
+  it('refuser les droits, ou ne pas pouvoir les payer, fait saisir la cargaison', () => {
     finance(50);
     cale(10, 10);
-    escale('controle-a-quai');
+    escale(CONTROLE);
     valeurs(2);
     joueLeTest(false);
     tranche('Payer les droits de douane', false);
-    expect(encEnCale()).toBe(0);
-    expect(enSous()).toBe(50 * 240);
+    expect([encEnCale(), enSous()]).toEqual([0, 50 * 240]);
 
     etatFrais();
     finance(5);
     cale(10, 10);
-    escale('controle-a-quai');
+    escale(CONTROLE);
     valeurs(2);
     joueLeTest(false);
     expect(choixOuvert()).toBeUndefined();
     expect(encEnCale()).toBe(0);
   });
 
-  it('Contrôle à quai : la Subornation réussie offre un pot-de-vin de 2d10 CO (posés à 2), la cargaison reste', () => {
+  it('la Subornation réussie offre un pot-de-vin de 2d10 CO (posés à 2), la cargaison reste', () => {
     finance(50);
     cale(10, 10);
-    escale('controle-a-quai');
+    escale(CONTROLE);
     valeurs(2);
     joueLeTest(true);
     tranche('Verser le pot-de-vin', true);
-    expect(50 * 240 - enSous()).toBe(2 * 240);
-    expect(encEnCale()).toBe(10);
+    expect([50 * 240 - enSous(), encEnCale()]).toEqual([2 * 240, 10]);
   });
 
-  it('Contrôle à quai : la Subornation réussie mais le pot-de-vin refusé, restent les droits', () => {
+  it('le pot-de-vin refusé, ou hors de portée de la bourse, laisse les droits', () => {
     finance(50);
     cale(10, 10);
-    escale('controle-a-quai');
+    escale(CONTROLE);
     valeurs(2);
     joueLeTest(true);
     tranche('Verser le pot-de-vin', false);
     tranche('Payer les droits de douane', true);
     expect(enSous()).toBe((50 - 10) * 240);
+
+    etatFrais();
+    finance(12);
+    cale(10, 10);
+    escale(CONTROLE);
+    valeurs(15);
+    joueLeTest(true);
+    tranche('Payer les droits de douane', true);
+    expect([enSous(), encEnCale()]).toEqual([(12 - 10) * 240, 10]);
   });
 });
 
@@ -1338,7 +1371,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
   const enMer = () => set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })! });
   const ennemis = () => get().battle!.combatants.filter((c) => c.kind === 'ennemi');
   const aDemi = (c: Combatant) => { c.wounds = { ...c.wounds, current: Math.floor(c.wounds.max / 2) }; };
-  const log = () => JSON.stringify(get().battle!.log);
+  const retraits = () => faitsDuJournal(get().battle!.log, 'retrait');
 
   it('la donnée porte la RAW : Triton et son issue au 1d10, les monstres du livre repoussés à la moitié de leurs Blessures', () => {
     const combat = (id: string, nombre = 1, extra: object = {}) => ({ op: 'combatEnMer', adversaire: { id, nombre, ...extra }, repousseAPct: 50 });
@@ -1424,7 +1457,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(a.outOfRencontre).toBe(true);
     expect(a.exitReason).toBe('repousse');
     expect(b.outOfRencontre).toBeFalsy();
-    expect(log()).toContain(t('cf.repousse', { name: nomDe(a) }));
+    expect(retraits()).toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: a.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
     aDemi(b);
     c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
@@ -1481,10 +1514,11 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   };
   const deBord = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)!;
   const dEscale = (id: string) => seaEvents.portEvents.entries.find((e) => e.id === id)!;
-  /** Accoste à Erengrad avec la seule rangée `id` à l'escale. */
+  /** Accoste à Erengrad, le groupe parti de son lieu (`quitterLeLieu`), avec la seule rangée `id` à l'escale. */
   const escale = (id: string | null) => {
     const c = id ? dEscale(id).consequence : undefined;
     poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id: rangee, label, desc, source }) => ({ min, max, id: rangee, label, desc, source, ...(c ? { consequence: c } : {}) })));
+    set(quitterLeLieu(get()));
     finalizePortArrivalTo(get, set, deuxPorts.places[1], true);
   };
   function jour(evenement: string): void {
@@ -1638,15 +1672,16 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it.each([
     ['ostland', 2],
     ['nordland', 1],
-  ] as const)('avitaille à Erengrad avec une mauvaise récolte en %s', (region, facteur) => {
+  ] as const)('avitaille à Erengrad, en Ostland, avec une mauvaise récolte en %s', (region, facteur) => {
     aQuai('bonne-peche');
-    const scenes = deuxPorts.places.map(({ scene }) => emptyScene(scene.id, 2, 2));
+    const [salzenmund, erengrad] = get().worldMap!.places;
     set({
-      campaignDoc: {
-        scenes, regions: { nordland: ['Nordland', [scenes[0].id]], ostland: ['Ostland', [scenes[1].id]] },
-        startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: null, worldMap: deuxPorts,
+      worldMap: {
+        ...get().worldMap!,
+        regions: [{ id: regionDeTest('nordland'), label: 'Nordland' }, { id: regionDeTest('ostland'), label: 'Ostland' }],
+        places: [{ ...salzenmund, region: { id: regionDeTest('nordland') } }, { ...erengrad, region: { id: regionDeTest('ostland') } }],
       },
-      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region, prixDesAlimentsPct: 100 }],
+      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: regionDeTest(region), prixDesAlimentsPct: 100 }],
     });
     const quantites = commande({ [FRAIS]: 4, [PRESERVEE]: 1, [BISCUITS]: 2 });
     const devis = devisDAvitaillement(get(), quantites, 1);
@@ -1669,8 +1704,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
 
   it('à quai en région inconnue les vivres payants sont refusés, les vivres gratuits et l’eau restent accessibles', () => {
     aQuai(null);
-    set({ campaignDoc: null, journal: [], modificateursDuMarcheDIntermede: [
-      { source: 'mauvaise-recolte', region: 'ostland', prixDesAlimentsPct: 100 },
+    set({ journal: [], modificateursDuMarcheDIntermede: [
+      { source: 'mauvaise-recolte', region: regionDeTest('ostland'), prixDesAlimentsPct: 100 },
     ] });
     const avant = cale();
     const raison = t('if.prixDesAlimentsRegionInconnue');

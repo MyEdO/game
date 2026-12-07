@@ -55,7 +55,7 @@ All the money remaining at the end of your 'Between Adventures' phase is lost be
 #### **Invest with Banking House**
 
 - Gold and Silver Status Characters only.
-- Determine risk and reward — choose a number between 1 and 10 (or roll 1d10). This is the rate of interest you will accrue, and also how risky the investment is.
+- Determine risk and reward — choose a number between 1 and 10 (or roll 1d10). This is the percentage rate of interest you will accrue, and also how risky the investment is.
 - Withdrawing funds requires another *Banking* Endeavour, either immediately after the initial Endeavour, or after subsequent adventures. Roll 1d100: if you roll equal to or less than the risk and reward number, the venture has failed and you have lost all of your money. If you roll over the interest rate, you receive your initial funds, plus the interest accrued.
 
 #### **Stash the Loot**
@@ -63,9 +63,9 @@ All the money remaining at the end of your 'Between Adventures' phase is lost be
 - Hide/bury/give to someone for safekeeping — a high risk option available to all Characters
 - Withdraw money from a stash before the start of an adventure without undertaking an Endeavour. Roll 1d100: if you roll 10 or lower, your stash has been found and you have lost all your money, otherwise you receive your initial funds. If you successfully withdraw your funds they are available for you when you start your next adventure, in addition to any funds secured via an *Income* Endeavour.
 
-**Example:** *Gerhard and Ulli's courage in the face of a horde of goblins (not to mention some judicious looting) has earned them a haul worth 10 gold crowns each. The ever-prudent Gerhard decides to place his money with the esteemed Fooger's Counting House in Marienburg. The GM rolls 1d10 with a result of 6. Gerhard will earn 6% interest on his deposit (12 silver shillings, see page 296), and the investment will fail if he rolls 6 or less on d100 when he tries to make a withdrawal.*
+**Example:** *Gerhard and Ulli's courage in the face of a horde of goblins (not to mention some judicious looting) has earned them a haul worth 10 gold crowns each. The ever-prudent Gerhard decides to place his money with the esteemed Fooger's Counting House in Marienburg, counting as investing with a banking house. Gerhard's player chooses the number 6, representing the amount of risk he is willing to accept. The next time he undertakes a Banking Endeavour, he rolls 29 on 1d100, meaning that he receives back his 10 gold crowns with 6% interest on his deposit (12 silver shillings, see page 296). The investment would have failed if he rolled 6 or less on 1d100 when he tried to make a withdrawal.*
 
-*Ulli — a gambler at heart — buries his money near a mile-marker on the road to Wrecker's Point. He doesn't need to make an Endeavour to get access to his loot, but tragically he rolls 07 when he tries to recover it, and finds nothing but freshly disturbed earth, an empty chest, and a whole heap of regret.*
+*Ulli — a gambler at heart — buries his money near a mile-marker on the road to Wrecker's Point. He doesn't need to make an Endeavour to get access to his loot, but tragically he rolls 07 on 1d100 when he tries to recover it, and finds nothing but freshly disturbed earth, an empty chest, and a whole heap of regret.*
 
 ### **Change Career**
 
@@ -203,7 +203,7 @@ Favours come in three levels: Minor, Major, and Significant. Regardless of a Fav
 - **A Major Favour** is a more time-consuming or risky undertaking. It could take up to several weeks to achieve and may involve travel. Perhaps you are needed to act as lookout on a string of burglaries, convince the Stevedores' and Teamsters' Guild to back down from a guild war, or transport a package to a different city. With the GM's permission, you may undertake two or more consecutive Endeavours to pay off this favour.
 - **A Significant Favour** is relatively rare and will almost certainly involve risking life and limb. Months of travel may be involved, and major violence is likely. Perhaps you will be asked to eliminate a rival gang boss, wipe out a goblin encampment, or instigate a riot. Significant Favours cannot be paid off via Endeavours; they are roleplayed out as full adventures.
 
-In the Old World, breaking one's sworn word carries significant social ramifications. No-one trusts oath breakers, meaning your Status is reduced by 1 Tier (see page @@). Powerful and dangerous folks tend to take it very, very poorly if someone refuses a Favour owed them, so bloody consequences may follow.
+In the Old World, breaking one's sworn word carries significant social ramifications. No-one trusts oath breakers, meaning your Status is reduced by 1 Tier (see page 140). Powerful and dangerous folks tend to take it very, very poorly if someone refuses a Favour owed them, so bloody consequences may follow.
 
 # <span id="page-200-0" data-folio="201"></span>**Study a Mark**
 
@@ -223,4 +223,4 @@ You should be able to find a tutor for most skills, especially in a large city s
 
 It is one thing to pick up a Skill that can be readily practised, quite another to awaken a Talent. This Endeavour allows you to learn the first level of a Talent outside your Career. It cannot be used to gain additional levels in a Talent you already possess.
 
-You must first find a suitable tutor. In most large cities this is straightforward, but particularly obscure Talents, or those sought far from civilisation, may require you to undertake *Consult an Expert* first. Once you have found a tutor, training costs 4d10 silver shillings.
+You must first find a suitable tutor. In most large cities this is straightforward, but particularly obscure Talents, or those sought far from civilisation, may require you to undertake *Consult an Expert* first. Once you have found a tutor, training costs 4d10 silver shillings in addition to the usual XP costs.

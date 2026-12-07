@@ -7,7 +7,6 @@ import {
   CHAR_LABELS,
   conditionLabel,
   DIFFICULTY_LABELS,
-  findCargoById,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -89,7 +88,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, reserve: true, peche: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
 };
 
 /** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
@@ -274,11 +273,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: c.net }),
     nomme: false, dr: true,
   }),
-  ragot: (c, e) => ({
-    label: t('port.gossipRow', { skill: nomDuSujet(e.camp.sujet), label: findCargoById(c.cargaison)?.label ?? c.cargaison }),
-    issue: e.reussi ? t('port.gossipOk') : t('port.gossipFail', { relation: c.relation === 'surplus' ? t('port.hasSurplus') : t('port.produces') }),
-    nomme: true, dr: true,
-  }),
   disponibilite: (c, e) => ({
     label: stepDetail(nomDuSujet(e.camp.sujet), t('mf.traceDeDisponibilite')),
     issue: t('mf.quantiteDisponible', { qty: c.quantite }),
@@ -381,6 +375,7 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
     case 'echec': return t('focalisation.echec', nom);
     case 'nonMaitrisee': return t('focalisation.nonMaitrisee', { name: e.lanceur, competence: testSkillLabel(i.competence) });
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
+    case 'evacuee': return t('focalisation.evacuee', { ...nom, dr: i.dr });
   }
 }
 
@@ -475,6 +470,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   }
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
   if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
+  if (detail?.nature === 'sequelleDeMonte') return t('mt.incident', { mount: detail.animal, label: libelle });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
     : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });
@@ -628,7 +624,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
-    case 'fuite': return t('deroute.fuite', { name });
+    case 'mort': return t(`journal.mort.${f.cause}`, { name, src: nomDeSource({ label: source }) });
+    case 'mortSuspendue': return t('journal.mortSuspendue', { name });
+    case 'retrait': return t(`journal.retrait.${f.raison}`, { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
       const src = lot?.libelle ? ` (${lot.libelle})` : '';

@@ -5,7 +5,7 @@
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
 import type { IdDeMotif } from '../data/schemas/motifs';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, ICON_DEFS } from '../noyau/index';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe } from '../noyau/index';
 import type {
   CoutDeLaValeur,
   DecorDuPlan,
@@ -302,19 +302,18 @@ export interface Plan {
   surligne: string | null;
 }
 
-/** Le contour d'une zone ou le tracé du décor qui s'esquisse à l'outil de l'éditeur `outil` (`etendue`, `trace`), pas
- *  encore posé sur la carte : le motif de l'outil (`IdDeMotif`) et les points appuyés jusqu'ici, dans le cadre du plan
- *  (0..1 sur chaque axe). */
-export interface EsquisseDuPlan { outil: 'etendue' | 'trace'; motif: IdDeMotif; points: { x: number; y: number }[] }
+/** Le contour d'une zone ou le tracé du décor, ou le contour d'une région, qui s'esquisse à l'outil de l'éditeur `outil`
+ *  (`etendue`, `trace`, `region`), avant sa pose sur la carte : le motif de l'outil (`IdDeMotif`), `null` pour une
+ *  région, et les points appuyés jusqu'ici, dans le cadre du plan (0..1 sur chaque axe) ; seul le tracé se clôt sur son
+ *  dernier point, un contour sur son premier. */
+export interface EsquisseDuPlan { outil: 'etendue' | 'trace' | 'region'; motif: IdDeMotif | null; points: { x: number; y: number }[] }
 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
 export interface Portrait { type: 'portrait'; id: string; combattant: string }
 
-/** Une icône : son id au registre des icônes (`src/data/schemas/icons`), dont l'hôte tient le dessin. */
+/** Une icône : son id au registre des icônes (`src/data/schemas/icons`), dont l'hôte tient le dessin (`dessinDeLIcone`,
+ *  `./icones`). */
 export interface Icone { type: 'icone'; id: string; icone: string }
-
-/** Le tracé de l'icône `id` du registre des icônes, celui que l'hôte dessine pour une `Icone` ou un bouton qui la cite. */
-export const traceDeLIcone = (id: string): string => ICON_DEFS[id].svg;
 
 /** Les dessins des symboles d'un plan (`Plan`) : le cadre de chaque dessin, chaque dessin par sa clé `<motif>/<n>`, et
  *  les emblèmes de la garde-robe par leur id (`DessinsDeLaCarte`), lus à l'appel sur la garde-robe vivante. MyEdO/game#5638 #1692 */

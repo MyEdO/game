@@ -247,7 +247,7 @@ function behavioralFloor(): void {
     H.pos = { x: 5, y: 8 };
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive'); H.conditions = [];
     set({ battle: { ...get().battle!, turn: get().battle!.order.indexOf(E.id), acted: true } });
-    aiCreatureFreeAttacks(get, set, E);
+    aiCreatureFreeAttacks(get, E);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'defenseDeManoeuvre' && s.actorId === H.id), 'défense de manœuvre doit REMONTER').toBeTruthy();
   }
   // 7) Corruption au seuil (LDB 19 l.70) — gaté `tenuParUnHumain` (surface, cadence-agnostique, modale).

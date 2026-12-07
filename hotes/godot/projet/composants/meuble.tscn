@@ -7,61 +7,58 @@
 theme_type_variation = &"RangeeDuMeuble"
 
 [node name="Gauche" type="MarginContainer" parent="."]
-custom_minimum_size = Vector2(405, 0)
+custom_minimum_size = Vector2(405, 154)
 theme_type_variation = &"GaucheDuMeuble"
 
 [node name="Pile" type="VBoxContainer" parent="Gauche"]
-theme_type_variation = &"PileTassee"
-
-[node name="Colonnes" type="HBoxContainer" parent="Gauche/Pile"]
-theme_type_variation = &"RangeeDuMeuble"
-
-[node name="Etat" type="VBoxContainer" parent="Gauche/Pile/Colonnes"]
-size_flags_horizontal = 3
 theme_type_variation = &"RangsDuMeuble"
 
-[node name="Vie" type="HBoxContainer" parent="Gauche/Pile/Colonnes/Etat"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Vie" type="HBoxContainer" parent="Gauche/Pile"]
+custom_minimum_size = Vector2(191, 0)
+size_flags_horizontal = 0
 
-[node name="Zone" type="Node" parent="Gauche/Pile/Colonnes/Etat/Vie"]
+[node name="Zone" type="Node" parent="Gauche/Pile/Vie"]
 script = ExtResource("2_zone")
 source = "elements"
 ids = PackedStringArray("blessures")
 formes = PackedStringArray("jauge:mesure")
+repli = true
 
-[node name="Action" type="HBoxContainer" parent="Gauche/Pile/Colonnes/Etat"]
+[node name="Tour" type="HBoxContainer" parent="Gauche/Pile"]
+theme_type_variation = &"LigneDuMeuble"
 
-[node name="Zone" type="Node" parent="Gauche/Pile/Colonnes/Etat/Action"]
+[node name="Action" type="HBoxContainer" parent="Gauche/Pile/Tour"]
+
+[node name="Zone" type="Node" parent="Gauche/Pile/Tour/Action"]
 script = ExtResource("2_zone")
 source = "elements"
 ids = PackedStringArray("action")
 formes = PackedStringArray("puce:sceau")
 
-[node name="Tour" type="VBoxContainer" parent="Gauche/Pile/Colonnes"]
-size_flags_horizontal = 3
-theme_type_variation = &"RangsDuMeuble"
+[node name="Avantage" type="HBoxContainer" parent="Gauche/Pile/Tour"]
 
-[node name="Mouvement" type="HBoxContainer" parent="Gauche/Pile/Colonnes/Tour"]
-custom_minimum_size = Vector2(0, 40)
-
-[node name="Zone" type="Node" parent="Gauche/Pile/Colonnes/Tour/Mouvement"]
-script = ExtResource("2_zone")
-source = "elements"
-ids = PackedStringArray("mouvement")
-formes = PackedStringArray("entite:jetons")
-
-[node name="Avantage" type="HBoxContainer" parent="Gauche/Pile/Colonnes/Tour"]
-
-[node name="Zone" type="Node" parent="Gauche/Pile/Colonnes/Tour/Avantage"]
+[node name="Zone" type="Node" parent="Gauche/Pile/Tour/Avantage"]
 script = ExtResource("2_zone")
 source = "elements"
 ids = PackedStringArray("avantage")
 formes = PackedStringArray("puce:compte")
 
-[node name="Etats" type="HFlowContainer" parent="Gauche/Pile"]
+[node name="Suite" type="HBoxContainer" parent="Gauche/Pile"]
+theme_type_variation = &"LigneDuMeuble"
+
+[node name="Mouvement" type="HBoxContainer" parent="Gauche/Pile/Suite"]
+
+[node name="Zone" type="Node" parent="Gauche/Pile/Suite/Mouvement"]
+script = ExtResource("2_zone")
+source = "elements"
+ids = PackedStringArray("mouvement")
+formes = PackedStringArray("entite:jetons")
+
+[node name="Etats" type="HFlowContainer" parent="Gauche/Pile/Suite"]
+size_flags_horizontal = 3
 theme_type_variation = &"FluxSerre"
 
-[node name="Zone" type="Node" parent="Gauche/Pile/Etats" node_paths=PackedStringArray("masque")]
+[node name="Zone" type="Node" parent="Gauche/Pile/Suite/Etats" node_paths=PackedStringArray("masque")]
 script = ExtResource("2_zone")
 source = "elements"
 ids = PackedStringArray("etat/")

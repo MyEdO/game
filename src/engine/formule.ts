@@ -8,7 +8,7 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
-import type { Formula, FormuleDe, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
+import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
 /** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant et celui du Test d'Incantation. */
 export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'>;
@@ -140,6 +140,12 @@ export function valeurNonLiee(t: TermeLie): never {
 /** Valeur d'une quantité lue avant tout jet, contre son référent : aucun RNG, aucun terme de jet. */
 export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return evaluer<never>(f, referentDe(ref, cat), (t) => t, undefined, undefined, undefined, undefined, cat);
+}
+
+/** Valeur d'un prix lié (`FormuleLiee`) contre son référent : aucun RNG ; une valeur liée encore là n'a pas été tirée,
+ *  elle lève (`valeurNonLiee`). */
+export function valeurLiee(f: FormuleLiee, ref: Combatant | Referent, cat: Catalogue = catalogueDuProcessus()): number {
+  return evaluer<TermeLie>(f, referentDe(ref, cat), valeurNonLiee, undefined, undefined, undefined, undefined, cat);
 }
 
 /** La lecture des Indices formulés d'un porteur de Traits (`PorteurDeTraits`, `engine/statEntry.ts`) sur

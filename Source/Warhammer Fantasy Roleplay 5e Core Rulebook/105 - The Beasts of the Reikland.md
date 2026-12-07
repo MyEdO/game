@@ -112,7 +112,7 @@ Melee (Brawling) 30, Perception 45, Stealth 40
 
 **Bestial:** Animal behaviour is simple and predictable, see page 356
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
@@ -140,6 +140,12 @@ Giant spiders lurk deep within the forests and caves of the Empire, but can live
 
 **Bite:** (40/+4) Lose Momentum to make this Free Attack
 
+#### **Armour**
+
+**Toughness Bonus:** 2
+
+**Chitinous Hide:** +1 AP
+
 #### **Skills**
 
 Dodge 40, Melee (Brawling) 40, Stealth 40
@@ -158,7 +164,7 @@ Dodge 40, Melee (Brawling) 40, Stealth 40
 
 #### **Optional Traits**
 
-*Size (Tiny to Large), Striding Gait (Woodland), Swarm, Trained (Broken, Guard, Magic, Mount, War), Venom (Average)*
+*Size (Small to Large), Striding Gait (Woodland), Swarm, Trained (Broken, Guard, Magic, Mount, War), Venom (Average)*
 
 # <span id="page-326-0" data-folio="327"></span>**Horse**
 

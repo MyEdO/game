@@ -1,6 +1,6 @@
 /**
  * #5927 manque 5 — LES VALEURS LIÉES D'UN FLOW DE COMBAT. `runCombatFlow` lie ses `{tire, de}` par la même primitive que
- * le Flow de scène (`lierLesValeursDuFlow`) : le dé d'une définition s'ouvre à la porte des dés de monde, le reste de la
+ * le Flow de scène (`lierLaSuite`) : le dé d'une définition s'ouvre à la porte des dés de monde, le reste de la
  * pile attend sa chute (clôture `reprendreFlowDeCombat`), et la valeur se relit dans une Condition `compare`.
  * Forme de Torpeur soporifique (AU2 24 l.102) sur un Flow de fixture.
  */

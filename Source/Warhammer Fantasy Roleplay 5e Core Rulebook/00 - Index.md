@@ -118,7 +118,7 @@
 - [Appendix I](<116 - Appendix I.md>) — folio 364
 - [Appendix II](<117 - Appendix II.md>) — folio 364
 - [Appendix III](<118 - Appendix III.md>) — folio 365
-- [Appendix IV](<119 - Appendix IV.md>) — folio 368
-- [Appendix V](<120 - Appendix V.md>) — folio 369
-- [Index](<121 - Index.md>) — folio 370
-- [Character Sheet](<122 - Character Sheet.md>) — folio 376
+- [Appendix IV](<119 - Appendix IV.md>) — folio 369
+- [Appendix V](<120 - Appendix V.md>) — folio 370
+- [Index](<121 - Index.md>) — folio 371
+- [Character Sheet](<122 - Character Sheet.md>) — folio 377

@@ -4,15 +4,11 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { flowSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe } from '../grammaire/ref';
-import { diceSpecSchema, difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
+import { difficultySchema, symptomSeveritySchema } from '../grammaire/valeurs';
+import { delaiDeMaladieSchema, dureeDeMaladieSchema } from '../grammaire/maladie';
 
 export const file = 'maladies.json';
 export const famille = 'entite';
-
-const diseaseTimeSchema = nommerChamps(z.strictObject({
-  dice: diceSpecSchema,
-  unit: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
-}), { dice: { label: 'dés' }, unit: { label: 'unité' } });
 
 const diseaseSymptomSchema = nommerChamps(z.strictObject({
   symptomId: idDe('symptome'),
@@ -29,8 +25,8 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
 const champs = {
   contractDifficulty: difficultySchema,
   testDeContraction: sujetDuJetSchema.optional(),
-  incubation: diseaseTimeSchema,
-  duration: diseaseTimeSchema,
+  incubation: delaiDeMaladieSchema,
+  duration: dureeDeMaladieSchema,
   symptoms: z.array(diseaseSymptomSchema),
   /** LDB 20 l.127-129. */
   immuneAfterCure: z.boolean().optional(),
@@ -45,7 +41,7 @@ const champs = {
   /** MDG 14 l.232. */
   dureeAuFrais: z.boolean().optional(),
   /** EDOC 08 l.122. */
-  reExposition: nommerChamps(z.strictObject({ prolonge: diseaseTimeSchema }), { prolonge: { label: 'prolongation' } }).optional(),
+  reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
 };
 
 const doc = document(
@@ -84,6 +80,7 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export type DiseaseTime = z.infer<typeof diseaseTimeSchema>;
+export type DiseaseTime = z.infer<typeof delaiDeMaladieSchema>;
+export type DureeDeMaladie = z.infer<typeof dureeDeMaladieSchema>;
 /** Instance de symptôme, par `z.input` : l'état d'une maladie portée (`Disease.symptoms`) porte des ids nus. */
 export type DiseaseSymptom = z.input<typeof diseaseSymptomSchema>;

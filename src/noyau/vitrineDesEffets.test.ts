@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 import { sonDEffet, sonsDEffet } from '../data/schemas/sons/registre';
-import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { weatherCondition } from '../engine/travelStages';
+import { visibilityDef } from '../engine/seaWeather';
 import { TEINTE_DU_FLOTTANT, vitrineDesEffets, type Effet, type GenreDeFlottant } from './effetsDeLAppel';
 
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -106,15 +107,22 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
     iso: {
       stageBg: '#252525',
       weather: {
-        brouillard: { tint: '#d0d0d0', alpha: 0.4, brume: { color: '#cbcfdd', layers: [{ hM: 0.2, alpha: 0.3 }, { hM: 0.8, alpha: 0.15 }] } },
         pluie: {
           tint: '#8f93a2', alpha: 0.2, son: { id: 'crepitement' },
           precip: { density: 1, fallMs: 4, windMs: { x: 1, z: 0 }, widthM: 0.05, lengthM: 0.2, ceilingM: 15, color: '#5c8a9b', opacity: 0.5 },
         },
       },
+      visibilite: {
+        brouillard: { tint: '#d0d0d0', alpha: 0.4, brume: { color: '#cbcfdd', layers: [{ hM: 0.2, alpha: 0.3 }, { hM: 0.8, alpha: 0.15 }] } },
+      },
     },
     pov: { skyTop: '#d5e5f5', fogIndoor: '#302010', fogOutdoor: '#dbdbcd', depth: { outdoor: BRUME_EN_IMMERSION, indoor: BRUME_EN_IMMERSION } },
   },
+  'weather.json': {
+    id: 'weather', type: 'weather', label: 'Météo de la vitrine', maison: 'Témoin', seasons: [], physicalTestChars: [],
+    conditions: [{ id: 'pluie', label: 'Pluie de la vitrine' }],
+  },
+  'sea-weather.json': livreDe(catalogueDuProcessus())['sea-weather.json'],
 });
 const CATALOGUE = catalogueDeLaVitrine('#654321', 'Braises', '#ab4321');
 
@@ -206,11 +214,12 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     ]);
   });
 
-  it('chaque météo du catalogue, dans son ordre, à son libellé, tombe et se pose sur la bande de l’auteur à la cible (#4081)', () => {
-    expect(v.meteos.map((m) => [m.id, m.label])).toEqual(
-      ['brouillard', 'pluie'].map((id) => [id, libelleDeValeur(sceneWeatherSchema, id)]),
-    );
-    const [brouillard, pluie] = v.meteos.map((m) => m.meteo);
+  it('chaque temps puis chaque visibilité du catalogue, à son libellé, tombe et se pose sur la bande de l’auteur à la cible (#4081)', () => {
+    expect(v.meteos.map((m) => [m.id, m.label])).toEqual([
+      ['pluie', weatherCondition('pluie', CATALOGUE).label],
+      ['brouillard', visibilityDef('brouillard', CATALOGUE).label],
+    ]);
+    const [pluie, brouillard] = v.meteos.map((m) => m.meteo);
     expect(brouillard.nappes.map((n) => n.alpha)).toEqual([0.3, 0.15]);
     expect(brouillard.son).toBeNull();
     expect(brouillard.pluie).toBeNull();

@@ -48,10 +48,7 @@ export const icons: IconFamily = [
   {
     id: 'melee/fuir',
     label: 'Fuir',
-    // Silhouette en pleine course.
-    svg:
-      `<circle ${F} cx="13.4" cy="4.6" r="1.9"/>` +
-      `<path ${K} d="M11.6 8.6 L14.6 10.1 L17.6 8.9 M14.6 10.1 L13.3 14.4 L16.6 18.9 M13.3 14.4 L8.7 16.3 L6.1 20.3 M13.3 14.4 L10.3 12.6 L7.3 13.4"/>`,
+    trace: '<path d="M4 12h12M12 7l5 5-5 5M20 5v14"/>',
   },
   {
     id: 'melee/retenir-ses-coups',
@@ -75,11 +72,11 @@ export const icons: IconFamily = [
   {
     id: 'melee/pousser',
     label: 'Pousser',
-    svg: `<g ${K}><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></g>`,
+    trace: '<path d="M4 12h11M11 7l5 5-5 5M20 5v14"/>',
   },
   {
     id: 'melee/poing',
     label: 'À mains nues',
-    svg: `<g ${K}><path d="M4.500 9.500a1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0v4.500c0 3.600-3 6.500-7.600 6.500s-7.600-2.900-7.600-6.500zM4.500 14h6.500a2 2 0 0 0 0-4"/></g>`,
+    trace: '<path d="M4.500 9.500a1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0v4.500c0 3.600-3 6.500-7.600 6.500s-7.600-2.900-7.600-6.500zM4.500 14h6.500a2 2 0 0 0 0-4"/>',
   },
 ];

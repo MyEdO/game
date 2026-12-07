@@ -660,7 +660,7 @@ export const champDuClic = (etat: EtatPourLaProjection, projection: Pick<Project
 
 /** Par case et couche `"x,y,z"`, l'id de l'occupant que le clic du champ désigne : en combat, tout combattant posé, hors
  *  de combat exclus (`horsCombat`), seuls ceux en vue pendant la désignation d'une personne (`personneChoisie`,
- *  `combattantEnVue`) ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
+ *  `combattantEnVue`), et sur une case partagée avec un corps hors d'action, qui s'y tient debout ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
 export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Projection, 'fenetre' | 'exploration'>): Record<string, string> {
   if (!etat.battle) {
     return Object.fromEntries((projection.exploration?.entites.liste ?? [])
@@ -668,7 +668,8 @@ export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Proj
       .map((e) => [e.pos.join(','), e.id]));
   }
   const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
-  return Object.fromEntries(etat.battle.combatants.flatMap((c) => {
+  const debout = (c: Combatant) => Number(!isOutOfAction(c, etat.catalogue));
+  return Object.fromEntries([...etat.battle.combatants].sort((a, b) => debout(a) - debout(b)).flatMap((c) => {
     if (!c.pos || horsCombat(c) || (choixDunePersonne && !combattantEnVue(etat, c))) return [];
     return [[`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`, c.id]];
   }));

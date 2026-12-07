@@ -21,9 +21,9 @@ export type PassageDeNiveau =
   | { type: 'completion'; cout: number }
   | { type: 'cases'; seuils: readonly number[]; cout: number };
 
-/** Prix du tuteur d'Entraînement avant le doublement d'une Compétence avancée : un tirage en sous de cuivre, ou le coût
- *  en PX de l'Augmentation en sous de cuivre. */
-export type TuteurDEntrainement = { type: 'tirage'; des: number; faces: number } | { type: 'coutEnPx' };
+/** Prix du tuteur d'Entraînement avant le doublement d'une Compétence avancée, en sous de cuivre : le coût en PX de
+ *  l'Augmentation, plus `des`d`faces` (`des: 0`, sans dé). LDB 23 l.136 ; CRB 048 l.216 */
+export type TuteurDEntrainement = { des: number; faces: number };
 
 /** Champs du héros qui portent ses réserves (CRB 116 l.35). */
 export interface ChampsDesReserves {
@@ -115,7 +115,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true }, // LDB 07 l.118, l.137, l.144
     reglesOptionnelles: true, // LDB 07 l.89, l.140
     conserverLesApparences: true, // LDB 08 l.93-101
-    entrainement: { tuteur: { type: 'tirage', des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
+    entrainement: { tuteur: { des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
     intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation', niveau: 3 }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
@@ -131,7 +131,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     changement: { complete: 100, incomplet: 100, autreClasse: 100, descente: false }, // CRB 048 l.72
     reglesOptionnelles: false,
     conserverLesApparences: false, // CRB 028 l.64-70
-    entrainement: { tuteur: { type: 'coutEnPx' }, avancee: 2 }, // CRB 048 l.216
+    entrainement: { tuteur: { des: 0, faces: 10 }, avancee: 2 }, // CRB 048 l.216
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206

@@ -6,27 +6,18 @@ import type { IconFamily } from '../types';
    Charte de dessin : voir defs/action.ts. */
 
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
-const KF = 'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor" stroke="none"';
 
 export const icons: IconFamily = [
   {
     id: 'ressource/destin',
     label: 'Destin',
-    // Comète à deux queues (le présage de Sigmar).
-    svg:
-      `<path ${F} d="M8.3 13.6 L9.4 15.9 L11.9 16.2 L10.1 17.9 L10.5 20.4 L8.3 19.2 L6.1 20.4 L6.5 17.9 L4.7 16.2 L7.2 15.9 Z"/>` +
-      `<path ${K} d="M10.9 14.9 C13.9 11.9 17 9 20.4 6.4"/>` +
-      `<path ${K} d="M12.5 16.9 C15.5 14.7 18.2 12.2 20.6 9.5"/>`,
+    trace: '<path d="M3.500 17.500c3.500 0 5-2.500 6.200-5.500S12.500 6.500 16 6.500a3 3 0 0 1 0 6c-3.500 0-5-2.200-8-2.200a2.400 2.400 0 0 1 0-4.800c3.500 0 4.800 3 6 6s2.700 5.500 6.500 5.500"/>',
   },
   {
     id: 'ressource/resilience',
     label: 'Résilience',
-    // La tour qui tient bon sous les bourrasques.
-    svg:
-      `<path ${F} d="M9.1 20 C9.3 16 9.3 12.1 9.1 8.1 H10.4 V9.7 H11.4 V8.1 H12.6 V9.7 H13.6 V8.1 H14.9 C14.7 12.1 14.7 16 14.9 20 Z"/>` +
-      `<path ${K} d="M5.5 20.4 C7.6 19.6 9.8 19.2 12 19.2 C14.2 19.2 16.4 19.6 18.5 20.4"/>` +
-      `<path ${KF} d="M3.9 10.6 C5.2 11 6.3 11.7 7.2 12.7 M3.7 14.5 C4.8 14.8 5.8 15.4 6.6 16.2 M20.1 10.6 C18.8 11 17.7 11.7 16.8 12.7 M20.3 14.5 C19.2 14.8 18.2 15.4 17.4 16.2"/>`,
+    trace: '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>',
   },
   {
     id: 'ressource/chance',
@@ -61,21 +52,12 @@ export const icons: IconFamily = [
   {
     id: 'ressource/mouvement',
     label: 'Mouvement',
-    // Botte de cavalier, molette d'éperon au talon.
-    svg:
-      `<path ${F} d="M8.3 4.3 C9.9 3.9 11.5 3.9 13.1 4.3 C12.8 6.9 12.8 9.4 13.2 11.8 C15.8 12.2 17.9 13.5 19.3 15.8 C19.8 16.6 20 17.5 20 18.5 C15.9 19.1 11.9 19.1 7.8 18.5 C7.2 13.8 7.4 9.1 8.3 4.3 Z"/>` +
-      `<circle ${KF} cx="5.2" cy="16.9" r="1.4"/>` +
-      `<path ${KF} d="M6.6 16.9 H7.8 M5.2 15.5 L4.6 14.4 M5.2 18.3 L4.6 19.4 M3.8 16.9 H2.9"/>`,
+    trace: '<path d="M4 8h13M13.500 4.500L17 8l-3.500 3.500M20 16H7M10.500 12.500L7 16l3.500 3.500"/>',
   },
   {
     id: 'ressource/bourse',
     label: 'Bourse',
-    // Bourse de cuir nouée, la pièce d'or qui y tombe.
-    svg:
-      `<path ${F} d="M12 9.2 C15.7 9.2 18.4 11.8 18.4 15.2 C18.4 18.2 15.9 20.2 12 20.2 C8.1 20.2 5.6 18.2 5.6 15.2 C5.6 11.8 8.3 9.2 12 9.2 Z"/>` +
-      `<path ${K} d="M9.6 8.6 C9.2 7.4 9.2 6.3 9.6 5.1 M14.4 8.6 C14.8 7.4 14.8 6.3 14.4 5.1"/>` +
-      `<path ${K} d="M9.2 8.9 C10.7 8.1 13.3 8.1 14.8 8.9"/>` +
-      `<circle fill="var(--gold)" stroke="none" cx="12" cy="3.6" r="1.5"/>`,
+    trace: '<path d="M9 7h6l-1-3h-4zM9 7c-3 2.500-4.500 5.500-4.500 8.500 0 3 3 4.500 7.500 4.500s7.500-1.500 7.500-4.500c0-3-1.500-6-4.500-8.500"/>',
   },
   {
     id: 'ressource/survivre',
@@ -101,6 +83,6 @@ export const icons: IconFamily = [
   {
     id: 'ressource/vivres',
     label: 'Vivres',
-    svg: `<g ${K}><path d="M4 13c0-4 3.500-7 8-7s8 3 8 7v4H4zM8 10v3M12 9v4M16 10v3"/></g>`,
+    trace: '<path d="M4 13c0-4 3.500-7 8-7s8 3 8 7v4H4zM8 10v3M12 9v4M16 10v3"/>',
   },
 ];

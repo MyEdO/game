@@ -28,6 +28,7 @@ type DetailDeDonnee =
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
+  | { nature: 'sequelleDeMonte'; animal: PlayerText }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
 
 /** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
@@ -78,8 +79,7 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
   return { nom, sujet, roll, cible: target, ...palier } as CampDuJet;
 }
 
-/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi` ;
- *  `cargaison`, l'id de la cargaison. */
+/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number }
   | { id: 'marcheForcee'; extenue: number }
@@ -87,7 +87,6 @@ export type ContexteDuJet =
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
-  | { id: 'ragot'; cargaison: string; relation?: 'surplus' | 'produit' }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText };
 
@@ -105,10 +104,10 @@ export type IssueDeLIncantation =
 
 /** L'issue d'un Round de Focalisation : réussi à son DR, raté, ou impossible sans la Compétence Focalisation que le sort
  *  demande, spécialisée au Vent de son Domaine ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
- *  `perdue` : LDB 46 l.130, l.144 */
+ *  `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
 export type IssueDeLaFocalisation =
   | { id: 'reussie'; dr: number } | { id: 'echec' } | { id: 'nonMaitrisee'; competence: TestDesigne }
-  | { id: 'perdue'; dr: number };
+  | { id: 'perdue'; dr: number } | { id: 'evacuee'; dr: number };
 
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
 type Coup =

@@ -162,7 +162,7 @@ describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', (
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
     H.activeEffects = [];
-    for (const e of effets) applyActiveEffect(H, e, banc.getState().catalogue);
+    for (const e of effets) applyActiveEffect(H, e, [], banc.getState().catalogue);
     endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue); // effets GELÉS (awaitingExtension)
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return { H };

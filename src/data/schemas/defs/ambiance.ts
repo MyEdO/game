@@ -5,7 +5,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couleurHexSchema } from '../grammaire/valeurs';
-import { ref } from '../grammaire/ref';
+import { recordDIds, ref } from '../grammaire/ref';
 
 export const file = 'ambiance.json';
 export const famille = 'config';
@@ -93,16 +93,16 @@ const brumeSchema = nommerChamps(z
   povTightenK: { label: 'facteur de réduction de portée' },
 });
 
-// #239 — FX de météo AUTHORÉE de scène (`scene.weather`), par type.
+// #239 — FX du temps qu'il fait au lieu (`meteoDuLieu`), par temps de `weather.json`.
 const weatherFxSchema = nommerChamps(z.strictObject({
   tint: z.string(),
   alpha: z.number(),
-  /** Absent = ce type ne fait TOMBER aucune particule (le brouillard n'en fait pas). */
+  /** Absent = ce temps ne fait TOMBER aucune particule. */
   precip: precipSchema.optional(),
-  /** Absent = ce type ne pose AUCUNE nappe de brume (la pluie et la neige n'en posent pas : leur
+  /** Absent = ce temps ne pose AUCUNE nappe de brume (la pluie et la neige n'en posent pas : leur
    *  expression volumique est le semis plus la teinte dérivée de `tint`/`alpha`). */
   brume: brumeSchema.optional(),
-  /** #3834 : joué en boucle tant que la scène porte cette météo ; absent, elle ne s'entend pas. */
+  /** #3834 : joué en boucle tant que ce temps fait au lieu ; absent, il ne s'entend pas. */
   son: ref('son').optional(),
 }), {
   tint: { label: 'teinte' },
@@ -135,20 +135,12 @@ const doc = document(
   }),
   iso: nommerChamps(z.strictObject({
     stageBg: z.string(),
-    weather: nommerChamps(z.strictObject({
-      pluie: weatherFxSchema.optional(),
-      brouillard: weatherFxSchema.optional(),
-      neige: weatherFxSchema.optional(),
-      tempete: weatherFxSchema.optional(),
-    }), {
-      pluie: { label: 'pluie' },
-      brouillard: { label: 'brouillard' },
-      neige: { label: 'neige' },
-      tempete: { label: 'tempête' },
-    }),
+    weather: recordDIds('weatherCondition', weatherFxSchema),
+    visibilite: recordDIds('visibilite', weatherFxSchema),
   }), {
     stageBg: { label: 'fond de scène' },
     weather: { label: 'météo' },
+    visibilite: { label: 'visibilité' },
   }),
   pov: nommerChamps(z.strictObject({
     skyTop: z.string(),

@@ -94,12 +94,16 @@ tour, et l'id de la rencontre, à ancre `adversaire`, que porte la scène de cha
 d'ouverture refuse une durée non entière ou nulle, et un lieu de la carte dont la scène manque ou ne porte pas cette
 rencontre. Le noyau ne porte aucune valeur du projet : durée, rencontre, compagnies, factions et profils sont à lui.
 
-### 3.4 Qui tient une compagnie (lot A)
+### 3.4 Qui tient une compagnie
 
 Une compagnie pilotée (`Compagnie.pilotage`) est tenue par l'IA : un siège qui joue `ordonner` sur elle est refusé par
-la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:837`), la route d'`ordonner` nommant
-la compagnie en sujet. Une autre compagnie que celle du groupe suit le repli universel de la route (`intentAllowedFor`,
-`:843-845`) ; la règle de route qui la donne à un siège précis est du lot B.
+la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:850`), la route d'`ordonner` nommant
+la compagnie en sujet. Toute autre compagnie est tenue par un siège, `siegeDeLaCompagnie` (`src/noyau/sieges.ts:176`) :
+celui que lui attribue `net.siegesDesCompagnies` (`attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
+le siège du monde (`worldSeat`). La compagnie du groupe n'est jamais attribuée : elle est au siège du monde. `ordonner`
+est un verbe de classe `invité`, dont la route (`src/noyau/netOwnership.ts:752`) n'admet que ce siège. Le tour ne se
+résout pas tant qu'un siège autre que celui du monde doit l'ordre d'une compagnie qu'il tient (`siegesEnAttente`,
+`src/noyau/tourDeCampagne.ts:293`). MyEdO/game#5221
 
 **Garde du lot** : `resoudreLeTour` est refusé tant que la compagnie du groupe est sur la carte avec un membre vivant :
 son groupe engagé vit dans `party` (`etat.ts:509-527`), et sa rencontre est le lot B. Le seul jeu à tour aujourd'hui,
@@ -108,9 +112,10 @@ Chroniques, n'a pas de groupe.
 ### 3.5 Les ordres (phase 1)
 
 - `OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: Id; vers: RefDeLieu }`.
-- Verbe `ordonner(compagnie, ordre)`, classe `monde`. Ordres possibles (`ordresPossibles`) : `tenir`, et `deplacer`
-  par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé : aucun tour déclaré, compagnie en route
-  (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre se change jusqu'à la révélation.
+- Verbe `ordonner(compagnie, ordre)`, classe `invité`, au siège qui tient la compagnie (§ 3.4). Ordres possibles
+  (`ordresPossibles`) : `tenir`, et `deplacer` par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé :
+  aucun tour déclaré, compagnie en route (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre
+  se change jusqu'à la révélation.
 - **Le voyage du groupe** (`partirEnVoyage`) est refusé dans une partie à tour : se déplacer est un ordre du tour
   (D1 de #5325). Un seul trajet de compagnie survit, celui du tour.
 - **La marche à pied** est une valeur maison du tour (aucun livre ne décrit ce tour) : une compagnie marche ; les
@@ -220,7 +225,8 @@ journal du noyau en entrée typée (`ecrireAuJournal`), que la chronique de #558
 ### 3.10 Ce qui reste à d'autres tickets, et pourquoi
 
 - **Le lot B (#5221)** : les compagnies tenues par un siège humain. Il pose la règle de route d'`ordonner` vers le siège
-  qui tient les membres (et une compagnie partagée entre deux sièges), le secret par siège de la projection, la
+  qui tient la compagnie (une seule source, `siegeDeLaCompagnie` ; plan du lot B
+  `docs/plans/2026-12-06-tour-de-campagne-lot-b.md`), le secret par siège de la projection, la
   rencontre où entre la compagnie du groupe (son `party`, toujours au camp `groupe` : un camp `kind: 'ennemi'` est
   joué par le `gmSeat`, `src/noyau/sieges.ts:253-257`), l'échéance et le rattrapage par l'IA (ordres, bataille et
   après-bataille, D2.4 de #5325), le passage de main au même écran (commentaire de #5221 du 2026-11-29), et le DoD
@@ -472,18 +478,23 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
   gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
   l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
-  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Son meilleur membre, avec le
-  Soutien des autres (`partyAssisted`, LDB 12), fait le Test : une étape d'un genre propre au camp, dont l'applicateur
-  donne le rendement et insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu
-  `abri-de-fortune`). Un succès procure la nourriture d'un personnage, plus un par DR : autant de rations, données une
-  par une aux membres qui en ont le moins, sans plafond par membre ; la primitive de distribution est extraite du bilan
-  d'Étape (`bilanDeLEtape`, `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
+  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Chaque campeur qui peut tenter
+  et que le DR d'un autre n'a pas pourvu fait son propre Test (MyEdO/game#6112) : une étape d'un genre propre au camp,
+  dont l'applicateur pourvoit, au succès, son testeur et un campeur non pourvu de plus par DR (une ration chacun), et
+  insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu `abri-de-fortune`) ;
+  puis l'étape du suivant. La chaîne vit dans le `meta` des étapes (`day`, `campeurs`, `pourvus`, `testes`), comme la
+  vague d'Exposition. La primitive de distribution (`donnerLesRations`) est extraite du bilan d'Étape (`bilanDeLEtape`,
+  `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
   du minuit d+1 : l'étape se joue d'office dans l'itération de son aube (surface `'I'`, `runCascadeImmediate`), pas après
   la boucle de `runDailyUpkeep`.
-- **Deux valeurs maison du camp**, que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé par le
-  MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est Accessible
-  (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas d'autre effet
-  que l'échec.
+- **Les valeurs maison du camp**. Deux que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé
+  par le MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est
+  Accessible (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas
+  d'autre effet que l'échec. Quatre lacunes du RAW, tranchées au plus juste et révisables (MyEdO/game#6112) : V1, pas de
+  Soutien au camp (LDB 12 l.189), chaque campeur ayant déjà son Test ; V2, le campeur pourvu par le DR d'un autre ne
+  teste pas ; V3, le surplus de DR au-delà des campeurs non pourvus se perd ; V4, le suivant à tester est le meilleur
+  des non pourvus non testés (`partyBest`), et le DR pourvoit d'abord les campeurs qui ne peuvent pas tenter (hors de
+  combat), puis les plus faibles valeurs de Survie en extérieur, l'ordre de l'effectif à égalité.
 - **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
   l'IA, comme celle du groupe, vit de son sac et de son camp.
 - **Hors de ce lot** : la nuit du groupe ne fait le Test du campement que sous une météo rude et sans tente

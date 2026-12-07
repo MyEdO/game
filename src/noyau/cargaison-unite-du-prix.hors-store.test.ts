@@ -25,9 +25,8 @@ import { acheterAuMarche } from './cargaison.testkit';
 import { draineCascade } from './cascade.testkit';
 import { bulkCarriers } from './carriers';
 import { partyMoneyTotal } from './bourseFlow';
-import { emptyNarratif } from './monde/campaignNarratif';
 import { marcheEnVue } from './marcheEnVue';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
 const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
@@ -63,22 +62,17 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
   const autreOffre = offreDe(nonAliment);
   const land = { taille: 4, richesse: 3, produits: ['commerce-terre', 'vivres', 'metal'] };
   const maritime = { taille: 4, richesse: 4, production: ['commerce-mer', 'cereales', 'sel'] };
-  const ancre = emptyScene('lieu-a', 2, 2);
-  const tactique = emptyScene('ancienne-scene', 2, 2);
+  const reikland = regionDeTest('reikland');
   const carte: WorldMap = {
-    id: 'm', label: 'Carte', routes: [],
-    places: [{ id: lieuDeTest('A'), label: 'Marché', pos: { x: 0, y: 0 }, scene: { id: ancre.id }, taille: 4 }],
+    id: 'm', label: 'Carte', routes: [], regions: [{ id: reikland, label: 'Reikland' }],
+    places: [{ id: lieuDeTest('A'), label: 'Marché', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, taille: 4, ...(regionConnue ? { region: { id: reikland } } : {}) }],
   };
   const pnj = tousLesHerosDeScenario(idsDeTest)[0];
   const h = withBourseMoney(pnj, fromBrass(1_000 * PA_PER_CO), idsDeTest);
   const reserve = { uid: 'reserve', cargoId: aliment, enc: 10, basePriceGold: offre.basePrice };
   const p = partie(carte, {
-    party: [h], scene: tactique,
-    campaignDoc: {
-      scenes: [ancre, tactique], startSceneId: tactique.id, narratif: emptyNarratif(), projet: null, worldMap: carte,
-      regions: { reikland: ['Reikland', [regionConnue ? ancre.id : tactique.id]], ...(regionConnue ? { autre: ['Autre', [tactique.id]] } : {}) },
-    },
-    modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+    party: [h],
+    modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: reikland, prixDesAlimentsPct: 100 }],
     ...(mer ? {
       vessel: { uid: 'navire', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), cargo: [reserve] },
       port: { placeId: lieuDeTest('A'), label: 'Marché', port: maritime, offers: [offre, autreOffre].map((o) => ({ ...o, surplus: false })) },

@@ -692,7 +692,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
       const h2 = mk('heros', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
       setBattle(voisine ? [ogre, h1, h2] : [ogre, h1]);
       seedBattleRng(4);
-      aiCreatureFreeAttacks(banc.getState, banc.setState, ogre);
+      aiCreatureFreeAttacks(banc.getState, ogre);
       return { ogre, h1, h2 };
     };
 

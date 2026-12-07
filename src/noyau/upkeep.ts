@@ -45,6 +45,7 @@ import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
   feedFromMeal,
+  jourSansSoins,
   lotPerime,
   noterLeRepas,
   rationsDeCale,
@@ -53,7 +54,7 @@ import {
   type GardeManger,
 } from '../engine/provisions';
 import { peutTenter, testValue } from '../engine/skills';
-import { HEAL_SKILL } from '../engine/healing';
+import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { echoirLesEffets, echuAHorloge, loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
@@ -323,21 +324,46 @@ function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void):
   };
 }
 
+/** Le Test de Résistance de l'entretien quotidien. LDB 18 l.338 ; AA 09 l.15 */
+const RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
+
+/** Le Test de la bête dont les soins sont négligés un jour, différé à la cascade de nuit. AA 09 l.15 */
+export const testDeLaBeteNegligee = () => ({ kind: 'animal-neglige', label: t('step.animalNeglige'), test: RESISTANCE, difficulty: 'intermediaire' }) as const;
+
+/** Les bêtes-animaux vivantes qui suivent le groupe (`betesHorsRencontre`, `estUnAnimal`), réparties entre ses soigneurs
+ *  (`peutTenter` Soin aux animaux), au plus `animaux-par-soigneur` chacun : ses propres bêtes d'abord, puis les autres
+ *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées. LDB 09 l.523 ;
+ *  AA 09 l.15 */
+function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): { soins: Map<Combatant, Combatant[]>; negligees: Combatant[] } {
+  const etat = get();
+  const proprietaire = new Map(etat.possessions.map((p) => [p.uid, p.ownerId]));
+  const capacite = regle('animaux-par-soigneur', cat);
+  const soins = new Map(party.filter((h) => !h.dead && peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as Combatant[]]));
+  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  for (const siennes of [true, false]) {
+    for (const [soigneur, couvertes] of soins) {
+      const prises = negligees.filter((b) => !siennes || proprietaire.get(b.id) === soigneur.id).slice(0, capacite - couvertes.length);
+      couvertes.push(...prises);
+      negligees = negligees.filter((b) => !prises.includes(b));
+    }
+  }
+  return { soins, negligees };
+}
+
 /** UNE journée d'entretien du héros vivant `h` (#T3 — cascade RAW), Tests différés par `defer` : nourriture, eau,
  *  dessoûlage, maladies, convalescence. Rend ses lignes et si une ration de son sac a été mangée. */
 function journeeDuHeros(
   h: Combatant, service: ServiceDuJour, defer: UpkeepDeferTest, cat: Catalogue,
 ): { lignes: EntreeDuJournal[]; ration: boolean } {
-  const resistance = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
-    h, service.gardeManger, testValue(h, resistance, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
+    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   loseWounds(h, r.damage, null, lignes, { pa: 'ignores', be: 'deduit' });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
-    h, service.hasWater, testValue(h, resistance, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer,
+    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer,
   );
   lignes.push(...w.log);
   loseWounds(h, w.damage, null, lignes, { pa: 'ignores', be: 'deduit' });
@@ -368,7 +394,7 @@ function maladiesEtConvalescence(
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
- *  groupe y campe, son Test joué d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803). Les Tests vont à `onDeferTest`, les
+ *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
@@ -491,6 +517,31 @@ export function runDailyUpkeep(
         if (jour.ration && !cale) rations++;
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
+      // LDB 09 l.523 ; AA 09 l.13, l.15
+      const { soins, negligees } = soinsDesBetes(get, party, cat);
+      const laborieux = regle('entretien-des-animaux-laborieux', cat);
+      for (const [soigneur, couvertes] of soins) {
+        for (const b of couvertes) b.hunger = undefined;
+        if (laborieux !== 'off' && couvertes.length) {
+          differe(get, set, soigneur, d, opts.onDeferTest, cat)({
+            kind: 'soin-des-animaux', label: t('step.soinDesAnimaux'), test: { skill: { id: SOIN_AUX_ANIMAUX } }, difficulty: laborieux,
+            meta: { betes: couvertes.map((b) => b.id) },
+          });
+        }
+      }
+      for (const b of negligees) {
+        jourSansSoins(b);
+        differe(get, set, b, d, opts.onDeferTest, cat)(testDeLaBeteNegligee());
+      }
+      // LDB 09 l.254, l.265, l.521, l.523 ; LDB 20 l.10-14
+      const soignees = new Set([...soins.values()].flat().map((b) => b.id));
+      for (const b of betesHorsRencontre(get())) {
+        if (b.dead) continue;
+        const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
+        const lignes = maladiesEtConvalescence(b, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe') || soignees.has(b.id), peutDeclarer, cat);
+        lines.push(...lignesDEntretien(lignes, b.id));
+      }
+      set({ possessions: possessionsDesBetesTouchees(get()) });
       for (const { entree, heros: h, lieu: borne, services } of reserveDuJour) {
         if (h.dead) continue;
         const service = borne ? services.get(borne) : undefined;

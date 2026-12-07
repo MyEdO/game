@@ -2,8 +2,23 @@ import { describe, it, expect } from 'vitest';
 import { skillDRBonus, incomingAttackLines, attackHasKeyword, incomingDamageNullified } from './ops';
 import { bonus, effectiveChar } from './characteristics';
 import type { Combatant } from './types';
-import { refLabel } from '../data';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+
+const source = { book: 'livre-de-base', page: 339 } as const;
+const cat = catalogueDeTest({
+  'traits.json': [
+    { id: 'furtif', type: 'traits', label: 'Furtif', source, passive: [{ op: 'skillDRBonus', skill: { id: 'discretion' }, bonus: { bonusOf: 'agilite' } }] },
+    { id: 'pisteur', type: 'traits', label: 'Pisteur', source, passive: [{ op: 'skillDRBonus', skill: { id: 'pistage' }, bonus: { bonusOf: 'initiative' } }] },
+    { id: 'parasite', type: 'traits', label: 'Parasité', source, passive: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }] },
+    { id: 'nuee', type: 'traits', label: 'Nuée', source, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: 40 }] },
+    { id: 'magique', type: 'traits', label: 'Magique', source, passive: [{ op: 'attackKeyword', keyword: 'magic' }] },
+    { id: 'demoniaque', type: 'traits', label: 'Démoniaque', source, indice: { label: 'Indice' }, passive: [{ op: 'attackKeyword', keyword: 'magic' }] },
+    { id: 'fabrique', type: 'traits', label: 'Fabriqué', source, passive: [{ op: 'attackKeyword', keyword: 'magic' }] },
+    { id: 'ethere', type: 'traits', label: 'Éthéré', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }] },
+  ],
+});
 
 /** Combattant minimal (Ag 45 → Bonus d'Agilité 4). */
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -18,13 +33,13 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 describe('skillDRBonus — Furtif (LDB 85) : +Bonus d’Agilité au DR de Discrétion', () => {
   it('un combattant Furtif a +BAg au DR de Discrétion', () => {
     const c = mk({ traits: [{ id: 'furtif' }] });
-    expect(skillDRBonus(c, { id: 'discretion' })).toBe(bonus(effectiveChar(c, 'agilite'))); // Ag 45 → 4
+    expect(skillDRBonus(c, { id: 'discretion' }, undefined, cat)).toBe(bonus(effectiveChar(c, 'agilite', cat))); // Ag 45 → 4
   });
   it('sans Furtif : aucun bonus', () => {
-    expect(skillDRBonus(mk(), { id: 'discretion' })).toBe(0);
+    expect(skillDRBonus(mk(), { id: 'discretion' }, undefined, cat)).toBe(0);
   });
   it("n’affecte pas une autre compétence", () => {
-    expect(skillDRBonus(mk({ traits: [{ id: 'furtif' }] }), { id: 'perception' })).toBe(0);
+    expect(skillDRBonus(mk({ traits: [{ id: 'furtif' }] }), { id: 'perception' }, undefined, cat)).toBe(0);
   });
 });
 
@@ -34,50 +49,50 @@ describe('skillDRBonus — Furtif (LDB 85) : +Bonus d’Agilité au DR de Discr�
 describe('skillDRBonus — Pisteur (LDB 85) : +Bonus d’Initiative au DR de Pistage', () => {
   it('un combattant Pisteur a +BI au DR de Pistage (I 40 → 4 ; I 25 → 2)', () => {
     const c = mk({ traits: [{ id: 'pisteur' }] });
-    expect(skillDRBonus(c, { id: 'pistage' })).toBe(bonus(effectiveChar(c, 'initiative')));
-    expect(skillDRBonus(c, { id: 'pistage' })).toBe(4);
+    expect(skillDRBonus(c, { id: 'pistage' }, undefined, cat)).toBe(bonus(effectiveChar(c, 'initiative', cat)));
+    expect(skillDRBonus(c, { id: 'pistage' }, undefined, cat)).toBe(4);
     const lent = mk({ traits: [{ id: 'pisteur' }], characteristics: { ...mk().characteristics, initiative: 25 } });
-    expect(skillDRBonus(lent, { id: 'pistage' })).toBe(2); // par-créature, pas une constante
+    expect(skillDRBonus(lent, { id: 'pistage' }, undefined, cat)).toBe(2); // par-créature, pas une constante
   });
   it('sans Pisteur : aucun bonus', () => {
-    expect(skillDRBonus(mk(), { id: 'pistage' })).toBe(0);
+    expect(skillDRBonus(mk(), { id: 'pistage' }, undefined, cat)).toBe(0);
   });
   it('n’affecte aucune autre compétence (ni celles de Furtif/Amphibie)', () => {
     const c = mk({ traits: [{ id: 'pisteur' }] });
-    expect(skillDRBonus(c, { id: 'perception' })).toBe(0);
-    expect(skillDRBonus(c, { id: 'discretion' })).toBe(0);
-    expect(skillDRBonus(c, { id: 'natation' })).toBe(0);
+    expect(skillDRBonus(c, { id: 'perception' }, undefined, cat)).toBe(0);
+    expect(skillDRBonus(c, { id: 'discretion' }, undefined, cat)).toBe(0);
+    expect(skillDRBonus(c, { id: 'natation' }, undefined, cat)).toBe(0);
   });
 });
 
 describe('incomingAttackLines — le modificateur imposé à l’attaquant, à la fiche du trait (LDB 85)', () => {
   it('Parasité : −10 en mêlée (l.257), une ligne liée au trait', () => {
-    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'melee'))
-      .toEqual([{ label: refLabel('traits', { id: 'parasite' }), value: -10, famille: 'circonstance', ref: { category: 'traits', id: 'parasite' } }]);
+    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'melee', cat))
+      .toEqual([{ label: refLabel('traits', { id: 'parasite' }, undefined, cat), value: -10, famille: 'circonstance', ref: { category: 'traits', id: 'parasite' } }]);
   });
   it('Nuée : +40 au tir (l.253), rien en mêlée', () => {
-    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'distance'))
-      .toEqual([{ label: refLabel('traits', { id: 'nuee' }), value: 40, famille: 'circonstance', ref: { category: 'traits', id: 'nuee' } }]);
-    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'melee')).toEqual([]);
+    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'distance', cat))
+      .toEqual([{ label: refLabel('traits', { id: 'nuee' }, undefined, cat), value: 40, famille: 'circonstance', ref: { category: 'traits', id: 'nuee' } }]);
+    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'melee', cat)).toEqual([]);
   });
   it('aucun effet à distance pour Parasité, ni sans trait', () => {
-    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'distance')).toEqual([]);
-    expect(incomingAttackLines(mk(), 'melee')).toEqual([]);
+    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'distance', cat)).toEqual([]);
+    expect(incomingAttackLines(mk(), 'melee', cat)).toEqual([]);
   });
 });
 
 describe('attackKeyword / mitigateIncoming — Magique & Éthéré (LDB 85)', () => {
   it('attackHasKeyword(magic) : Magique / Démoniaque / Fabriqué', () => {
-    expect(attackHasKeyword(mk({ traits: [{ id: 'magique' }] }), 'magic')).toBe(true);
-    expect(attackHasKeyword(mk({ traits: [{ id: 'demoniaque', value: 8 }] }), 'magic')).toBe(true);
-    expect(attackHasKeyword(mk({ traits: [{ id: 'fabrique' }] }), 'magic')).toBe(true);
-    expect(attackHasKeyword(mk(), 'magic')).toBe(false);
+    expect(attackHasKeyword(mk({ traits: [{ id: 'magique' }] }), 'magic', cat)).toBe(true);
+    expect(attackHasKeyword(mk({ traits: [{ id: 'demoniaque', value: 8 }] }), 'magic', cat)).toBe(true);
+    expect(attackHasKeyword(mk({ traits: [{ id: 'fabrique' }] }), 'magic', cat)).toBe(true);
+    expect(attackHasKeyword(mk(), 'magic', cat)).toBe(false);
   });
   it('Éthéré : nullifie les Dégâts non magiques, laisse passer les attaques magiques', () => {
     const ethere = mk({ traits: [{ id: 'ethere' }] });
-    expect(incomingDamageNullified(ethere, mk(), false)).toBe(true);
-    expect(incomingDamageNullified(ethere, mk({ traits: [{ id: 'magique' }] }), false)).toBe(false);
-    expect(incomingDamageNullified(ethere, mk(), true)).toBe(false);
-    expect(incomingDamageNullified(mk(), mk(), false)).toBe(false);
+    expect(incomingDamageNullified(ethere, mk(), false, cat)).toBe(true);
+    expect(incomingDamageNullified(ethere, mk({ traits: [{ id: 'magique' }] }), false, cat)).toBe(false);
+    expect(incomingDamageNullified(ethere, mk(), true, cat)).toBe(false);
+    expect(incomingDamageNullified(mk(), mk(), false, cat)).toBe(false);
   });
 });
