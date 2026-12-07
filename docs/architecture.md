@@ -712,7 +712,9 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
                             `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors, sur le
-                            hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; l'`Habillage` du projet
+                            hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
+                            `TerrainEnVue.zoneJouable`, la lisière qu'une arène reçoit de `avecLaLisiere`
+                            (`src/noyau/lisiere.ts`), en décor sans geste ; l'`Habillage` du projet
                             dessine son décor hors des cases et sa lumière posée sur elles, sous ce qui s'y dresse),
                             `figures.ts` (les figurines), `ecranDeCombat.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors

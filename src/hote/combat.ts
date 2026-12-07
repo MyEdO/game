@@ -9,6 +9,7 @@
  */
 import {
   arena,
+  avecLaLisiere,
   avecRencontres,
   coupApplique,
   effetsDeLAppel,
@@ -18,6 +19,7 @@ import {
   type ChargeDAttaque,
   type Effet,
   type FlowDeScene,
+  type Lisiere,
   type Combatant,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -88,6 +90,7 @@ export interface CampsDuCombat {
   lumiere?: string;
   terrain?: string;
   victoire?: FlowDeScene;
+  lisiere?: Lisiere;
 }
 
 /** L'id de la rencontre de l'arène. */
@@ -102,8 +105,9 @@ const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 
  *  adversaires tient sa ligne, à sa propre largeur : les ennemis (sans `side` ou `side: 'ennemi'`) au nord, tournés vers
  *  le sud ; les alliés (`side: 'allie'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
  *  noyau pose le groupe dans son ordre en file depuis son départ (`formationDeCombat`), une rangée au sud des alliés,
- *  que l'arène tourne vers le nord, le premier du groupe en tête. MyEdO/game#5786 */
-export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire }: CampsDuCombat): Scene {
+ *  que l'arène tourne vers le nord, le premier du groupe en tête. Une `lisiere` entoure l'arène de son décor
+ *  extérieur (`avecLaLisiere`). MyEdO/game#5786 MyEdO/game#6441 */
+export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat): Scene {
   const allie = (a: Adversaire) => a.side === 'allie';
   const allies = adversaires.filter(allie).length;
   const ennemis = adversaires.length - allies;
@@ -113,13 +117,14 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
   const auNord = ligne(ennemis, largeur, 1);
   const devantLeGroupe = ligne(allies, largeur, ECART);
   const rang = { allie: 0, ennemi: 0 };
-  return avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
+  const posee = avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a) => (allie(a)
       ? { ...a, pos: devantLeGroupe(rang.allie++), facing: a.facing ?? 'N' }
       : { ...a, pos: auNord(rang.ennemi++), facing: a.facing ?? 'S' }) as AuthoredEnemy),
     ...(victoire ? { onVictory: victoire } : {}),
   }]);
+  return lisiere ? avecLaLisiere(posee, lisiere) : posee;
 }
 
 /** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
