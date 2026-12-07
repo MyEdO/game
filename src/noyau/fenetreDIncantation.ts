@@ -17,7 +17,7 @@ import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { ancreDeLaZdE, castOvercastAxes, effectiveSpellOf, overcastTargetCandidates, previewCast } from './combatFlow';
+import { ancreDeLaZdE, castOvercastAxes, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
 import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -80,8 +80,9 @@ export interface FenetreDIncantation {
   /** Le NI effectif : figé au jet, sinon celui que le jet opposera (`castingNumberOf`) ; `null` pour une Prière. */
   ni: number | null;
   surSoi: boolean;
-  /** Le gabarit de la Zone d'Effet (cases de côté) et s'il reste à poser. LDB 47 l.15, l.28 */
-  zone: { cote: number; aPoser: boolean } | null;
+  /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, ou une ligne
+   *  de `largeur` cases sur `longueur` ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+  zone: { forme: { kind: 'disque'; cote: number } | { kind: 'ligne'; largeur: number; longueur: number }; aPoser: boolean } | null;
   jete: boolean;
   ligne: LigneDIncantation;
   ton: ChoixNomme<boolean> | null;
@@ -237,6 +238,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage), choisie, options });
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
+  const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
   const apercu = previewCast(lanceur, sort, { missile: pc.missile, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
   const formes = conjureFormOptions(lanceur, cat);
@@ -255,7 +257,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
     ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
     surSoi: lanceur.id === cible.id,
-    zone: pc.zone ? { cote: pc.zone.radius * 2 + 1, aPoser: zoneAPoser } : null,
+    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
       label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),

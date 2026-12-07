@@ -11,7 +11,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { constructionsReserveesDuCorpus, scanConstructionsReservees, LECTURE_AU_CHEMIN, PREDICAT_D_OBJET } from '../scripts/guards/lib/canonUnique.mjs';
-import { corpusTypeScriptDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
+import { corpusDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
 import { estDialecteDeWorkflow, lireWorkflow } from '../scripts/guards/lib/formeDeWorkflow.mjs';
 
 const FOYER = 'src/lib/objet.mjs';
@@ -61,7 +61,7 @@ it('seul un workflow JavaScript reconnu par le harnais écarte une recopie', () 
 
 describe('prédicat d’objet (#3117)', () => {
   it('aucune recopie du prédicat d’objet hors du foyer', () => {
-    expect(recopiesDesModules(corpusTypeScriptDesGardes(), PREDICAT)).toEqual([]);
+    expect(recopiesDesModules(corpusDesGardes(), PREDICAT)).toEqual([]);
   });
 
   it('la déclaration recopiée, quel que soit son nom et l’ordre de ses opérandes', () => {
@@ -102,7 +102,7 @@ describe('lecture au chemin (#4020)', () => {
   const LU = ['LECTURE_AU_CHEMIN'];
 
   it('aucune recopie de la lecture au chemin hors du foyer', () => {
-    expect(recopiesDesModules(corpusTypeScriptDesGardes(), LECTURE)).toEqual([]);
+    expect(recopiesDesModules(corpusDesGardes(), LECTURE)).toEqual([]);
   });
 
   it('la lecture recopiée, quel que soit son nom, sa conversion et sa garde', () => {

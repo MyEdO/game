@@ -270,7 +270,7 @@ Module secondaire : **`src/engine/size.ts`**
 | `sizeDamageMultiplier` | ×N Dégâts si attaquant > N catégories — LDB 85 l.361 |
 | `sizeGrantedQualities` | Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360 |
 | `forceOpposedOutcome` | Force opposée : auto-victoire ≥ +2 cat, Critique requis si plus petit — LDB 85 l.377-378 |
-| `SIZE_RANGED_MOD` | Modificateurs au Tir selon la Taille cible — LDB 14 l.142-165 |
+| `sizeRangedMod(cat)` | Modificateurs au Tir selon la Taille cible — LDB 14 l.142-165 |
 
 Type de données : **`src/engine/types.ts`**
 

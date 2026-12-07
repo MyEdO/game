@@ -73,7 +73,7 @@ const POSITIONS_OUVERTES = [
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
   'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
-  'tavernGames.json::[].table[]',
+  'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
 ];
 const FICHIERS_OUVERTS = new Set(POSITIONS_OUVERTES.map((p) => p.split('::')[0]));
 const PLAFOND_HISTORIQUE = 100000;
@@ -217,7 +217,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     // Une bande ouverte est une borne que le livre n'imprime pas ; le lookup l'ouvre (`tableOuverte`,
     // `src/engine/tables.ts`). LDB 07 l.49, l.70 ; MDG 15 l.383 ; MDG 12 l.129 ; AA 10 l.127 ;
     // MDG 13 l.71, l.75, l.140, l.316, l.320, l.343, l.380, l.394 ; MDG 14 l.188, l.199 ;
-    // MDG 15 l.33, l.37, l.137, l.235 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89.
+    // MDG 15 l.33, l.37, l.137, l.235 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89 ; EDOC 08 l.230.
     const bornesOuvertes = new Set<unknown>(Object.values(plageOuverteSchema.shape));
     const paires = NOEUDS_DE_DOCUMENT.flatMap(([site, n]) => {
       const bornes = typeDe(n) === 'object' ? enfantsDe(n).filter((e) => e.cle === 'min' || e.cle === 'max') : [];

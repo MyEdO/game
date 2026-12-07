@@ -308,17 +308,17 @@ describe('pastille `charMod` — plancher et durée propre dits au producteur (E
   const CRETIN: GameOp = { op: 'charMod', characteristic: 'intelligence', mod: -40 };
 
   it('le plancher est porté quand il est présent', () => {
-    expect(badge({ ...CRETIN, min: 10 })).toBe('-40 · min 10');
+    expect(badge({ ...CRETIN, min: 10 })).toBe('−40 · min 10');
   });
 
   it('sans plancher, aucune mention', () => {
-    expect(badge(CRETIN)).toBe('-40');
+    expect(badge(CRETIN)).toBe('−40');
   });
 
   it('les trois échelles de durée propre, accordées au réel', () => {
-    expect(badge({ ...CRETIN, durationHours: 3 })).toBe('-40 · 3 heures');
-    expect(badge({ ...CRETIN, durationMinutes: 1 })).toBe('-40 · 1 minute');
-    expect(badge({ ...CRETIN, durationRounds: 2 })).toBe('-40 · 2 Rounds');
+    expect(badge({ ...CRETIN, durationHours: 3 })).toBe('−40 · 3 heures');
+    expect(badge({ ...CRETIN, durationMinutes: 1 })).toBe('−40 · 1 minute');
+    expect(badge({ ...CRETIN, durationRounds: 2 })).toBe('−40 · 2 Rounds');
   });
 
   it('`condition` lit la même durée propre', () => {

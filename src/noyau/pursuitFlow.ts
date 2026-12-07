@@ -25,6 +25,7 @@
  * Un camp tenu par un joueur y ouvre une étape de CHOIX ; un camp PNJ tranche par sa POLITIQUE
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
+import { avecSigne } from '../lib/avecSigne';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
@@ -386,7 +387,7 @@ function pursuitClose(ctx: { get: Get; seq: PursuitSequence; mancheClose: Manche
   const distance = p.distance + delta;
   log.push(ligneDeTexte(t('pursuit.round', {
     round: p.manche, mouvement: t(delta >= 0 ? 'pursuit.roundGain' : 'pursuit.roundLoss'),
-    delta: `${delta >= 0 ? '+' : ''}${delta}`, distance, evasion: p.escapeAt,
+    delta: avecSigne(delta), distance, evasion: p.escapeAt,
   })));
   const outcome = pursuitOutcome(distance, p.escapeAt);
   if (outcome === 'ongoing') return { suite: 'poursuivre', chargeUtile: { ...p, distance, phase: 'course' }, log };
@@ -471,7 +472,7 @@ function recalcul(seq: PursuitSequence, p: PursuitPayload, arreteId: string | un
   const distance = pris.distanceAvant + delta;
   // LDB 15 l.100-102
   log.push(ligneDeTexte(t('pursuit.recompute', {
-    who: pris.laggard.label, delta: `${delta >= 0 ? '+' : ''}${delta}`, distance, evasion: p.escapeAt,
+    who: pris.laggard.label, delta: avecSigne(delta), distance, evasion: p.escapeAt,
   })));
   // Sorties de course : le sacrifié, et le poursuivant qui s'est arrêté.
   const sortis = [pris.laggard, ...(arreteId ? pris.pursuers.filter((r) => r.id === arreteId) : [])];

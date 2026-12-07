@@ -12,6 +12,11 @@ import { testScene } from '../../scenes/test-fixture';
 import { desDuTest } from '../../engine/dice.testkit';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { collectHeroRoundEndUpkeep, TABLES } from './roundHooks';
+import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
+
+/** Un sort de fixture à Durée « + » en Rounds. LDB 47 l.311 */
+const ARME = sortDeTest('arme-prolongeable', { label: 'Arme prolongeable', duration: { kind: 'rounds', value: 1, plus: true } });
+poserLesSorts(ARME);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,9 +37,8 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true)); // aucun ennemi actif
-    // Effet actif d'un sort marqué « + » (arme-aethyrique, LDB 47 l.319), sur le point d'expirer.
-    H.activeEffects = [{ label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: 'arme-aethyrique' }];
-    endOfRound(H, desDuTest, idsDeTest); // simule le décompte de fin de Round → effet GELÉ (awaitingExtension)
+    H.activeEffects = [{ label: ARME.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: ARME.id }];
+    endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue); // simule le décompte de fin de Round → effet GELÉ (awaitingExtension)
     expect(pendingPlusExtensions(H)).toHaveLength(1);
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return { H };
@@ -139,10 +143,10 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
   });
 });
 
-/** Effet posé par l'incantation d'arme-aethyrique (LDB 47 l.319) par `casterId`, marqué `spell` (sort, lanceur). */
+/** Effet posé par l'incantation d'`ARME` par `casterId`, marqué `spell` (sort, lanceur). */
 const sortDe = (casterId: string, characteristic: ActiveEffect['characteristic']): ActiveEffect => ({
-  label: 'Arme aethyrique', characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 },
-  sourceSpellId: 'arme-aethyrique', spell: { spellId: 'arme-aethyrique', ni: 4, casterId, label: 'Arme aethyrique' },
+  label: ARME.label, characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 },
+  sourceSpellId: ARME.id, spell: { spellId: ARME.id, ni: 4, casterId, label: ARME.label },
 });
 
 /** Un Sort = (sort, lanceur), l'identité de `isFromSpell` (LDB 47 l.311 : « lorsque le Sort doit prendre fin »). */
@@ -158,8 +162,8 @@ describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', (
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
     H.activeEffects = [];
-    for (const e of effets) applyActiveEffect(H, e, []);
-    endOfRound(H, desDuTest, idsDeTest); // effets GELÉS (awaitingExtension)
+    for (const e of effets) applyActiveEffect(H, e, [], banc.getState().catalogue);
+    endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue); // effets GELÉS (awaitingExtension)
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return { H };
   }

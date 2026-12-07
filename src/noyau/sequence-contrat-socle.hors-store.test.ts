@@ -43,8 +43,11 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
 import type { Jeu } from './etat';
+import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
+
+poserLesSorts(PROJECTILE_DE_ZONE);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -912,13 +915,13 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.getState().jetValider('incantation');
   }
 
-  /** Incante l'Explosion (ZdE) au jet critique, l'hôte ouvert comme `castSpell`, puis « Appliquer ». */
+  /** Incante le Projectile de zone (ZdE) au jet critique, l'hôte ouvert comme `castSpell`, puis « Appliquer ». */
   function incanteZone(lanceur: Combatant, cible: Combatant, ia: boolean, critChoice: CritChoice): void {
     banc.setState({
       pendingCast: {
-        casterId: lanceur.id, targetId: cible.id, spellId: 'explosion', missile: true, counterspellRouted: true, critChoice,
+        casterId: lanceur.id, targetId: cible.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, counterspellRouted: true, critChoice,
         result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: true, isFumble: false },
-        zone: { center: null, radius: 1, r0m: 2, ...(ia ? { autoCenter: { x: 10, y: 10 } } : {}) },
+        zone: { center: null, ...(ia ? { autoCenter: { x: 10, y: 10 } } : {}) },
       },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
@@ -980,7 +983,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
   });
 
   it('ZdE, lanceur héros : la pose au clic clôt l’hôte et laisse le Tableau à la main du joueur', () => {
-    const { lanceur, cible } = duel(false, 'explosion');
+    const { lanceur, cible } = duel(false, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, false, 'critique');
     commitPlacedZone(banc.getState, banc.setState, { x: 14, y: 10 });
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
@@ -989,18 +992,18 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
   });
 
   it('ZdE, lanceur IA, Puissance totale : la séquence va au bout et son tour reprend une seule fois', () => {
-    const { lanceur, cible } = duel(true, 'explosion');
+    const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'puissance');
     expect(banc.getState().pendingCascade).toBeNull();
     const j = journal();
-    expect(j.some((l) => /lance Explosion/.test(l)), 'la zone est posée d’office').toBe(true);
+    expect(j.some((l) => l.includes(`lance ${PROJECTILE_DE_ZONE.label}`)), 'la zone est posée d’office').toBe(true);
     expect(j.some((l) => /Incantation Imparfaite Mineure/.test(l)), 'l’Imparfaite est appliquée').toBe(true);
     banc.avancer(5000);
     expect(journal().filter((l) => /— Round 2 —/.test(l)), 'une seule reprise du tour').toHaveLength(1);
   });
 
   it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne Tableau tiré puis Déviation', () => {
-    const { lanceur, cible } = duel(true, 'explosion');
+    const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'critique');
     expect(banc.getState().pendingCascade!.cursor).toBe(2);
     expect(etapes()).toEqual(['incantation[C]', 'tableDIncantationImparfaite[C][R]', 'deviation']);
@@ -1008,8 +1011,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
 
   it.each([
     { spellId: 'flechette', zone: false, focalise: false, diction: false },
-    { spellId: 'explosion', zone: true, focalise: false, diction: false },
-    { spellId: 'explosion', zone: true, focalise: true, diction: false },
+    { spellId: PROJECTILE_DE_ZONE.id, zone: true, focalise: false, diction: false },
+    { spellId: PROJECTILE_DE_ZONE.id, zone: true, focalise: true, diction: false },
     { spellId: 'flechette', zone: false, focalise: true, diction: true },
   ])('#4431 — $spellId critique dissipé (focalisé : $focalise, Diction : $diction)', ({ spellId, zone, focalise, diction }) => {
     const { lanceur, cible } = duel(false, spellId);
@@ -1021,7 +1024,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
         casterId: lanceur.id, targetId: zone ? lanceur.id : cible.id, spellId, missile: true,
         counterspellRouted: true, critChoice: 'puissance',
         result: { cast: true, roll: 22, target: 60, sl: 4, isCritical: true, isFumble: false },
-        ...(zone ? { zone: { center: null, radius: 1, r0m: 2 } } : {}),
+        ...(zone ? { zone: { center: null } } : {}),
       },
       pendingCounterspell: { participants: [{
         id: cible.id, interactive: true, declared: 'solo',
@@ -1048,7 +1051,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
   /** Sorcier contre un ennemi, combat ouvert, la main au héros. */
   function duel(): { heros: Combatant; ennemi: Combatant } {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
-    w.spells = ['explosion'];
+    w.spells = [PROJECTILE_DE_ZONE.id];
     banc.getState().ensemencerLeTirage(21);
     banc.setState({ party: [w] });
     banc.getState().lancerLaScene(testScene());
@@ -1071,12 +1074,12 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: ligneDeTexte('suite') }] });
   }
 
-  /** L'Explosion (ZdE) au jet figé, l'hôte ouvert comme `castZoneSpell`. */
+  /** Le Projectile de zone (ZdE) au jet figé, l'hôte ouvert comme `castZoneSpell`. */
   function incanteZone(heros: Combatant, result: CastResult): void {
     banc.setState({
       pendingCast: {
-        casterId: heros.id, targetId: heros.id, spellId: 'explosion', missile: true, counterspellRouted: true,
-        result, zone: { center: null, radius: 1, r0m: 2 },
+        casterId: heros.id, targetId: heros.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, counterspellRouted: true,
+        result, zone: { center: null },
       },
     });
     openCastCascade(banc.getState, banc.setState, heros);
@@ -1140,7 +1143,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('ZdE non posée ratée, focalisée : l’Action et le focus sont consommés, l’Imparfaite Mineure suit l’hôte (LDB 46 l.132)', () => {
       const { heros } = duel();
-      heros.focus = { spell: 'explosion', dr: 4 };
+      heros.focus = { spell: PROJECTILE_DE_ZONE.id, dr: 4 };
       incanteZone(heros, rate);
       banc.getState().jetValider('incantation');
       expect(banc.getState().pendingCast).toBeNull();
@@ -1170,13 +1173,13 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('ZdE posée dans une zone vide : le composant est consumé (LDB 46 l.111), l’Action consommée, personne n’est touché', () => {
       const { heros, ennemi } = duel();
-      heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-explosion', sortLie: 'explosion' })];
+      heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-projectile', sortLie: PROJECTILE_DE_ZONE.id })];
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
       incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
       expect(banc.getState().battle!.acted).toBe(true);
-      expect((heros.items ?? []).some((it) => it.uid === 'comp-explosion'), 'le composant est consumé').toBe(false);
+      expect((heros.items ?? []).some((it) => it.uid === 'comp-projectile'), 'le composant est consumé').toBe(false);
       expect({ h: heros.wounds.current, e: ennemi.wounds.current }).toEqual(avant);
     });
 
@@ -1187,7 +1190,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     ] as const) {
       it(`ZdE non posée ${nom} d’un lanceur IA : la fenêtre se ferme, aucun coup n’est porté`, () => {
         const { ennemi } = duel();
-        ennemi.spells = ['explosion'];
+        ennemi.spells = [PROJECTILE_DE_ZONE.id];
         ennemi.pos = { x: 14, y: 10 };
         const b = banc.getState().battle!;
         banc.setState({ battle: { ...b, turn: b.order.indexOf(ennemi.id) } });

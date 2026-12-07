@@ -1044,6 +1044,22 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   return removed;
 }
 
+/** Échéance des effets actifs de `c` : un effet échu (`echu`) dont le Sort source porte le « + » est GELÉ
+ *  (`awaitingExtension`), les autres sont retirés (`removeActiveEffects`). Seule règle d'échéance, partagée par le
+ *  décompte en Rounds (`tickDurations`) et la purge d'horloge. LDB 47 l.311 ; LRCC 23 l.107 */
+export function echoirLesEffets(
+  c: Combatant, echu: (e: ActiveEffect) => boolean, recueil: Applique | undefined, cat: Catalogue = catalogueDuProcessus(),
+): { echus: ActiveEffect[]; geles: ActiveEffect[] } {
+  const effets = c.activeEffects;
+  if (!effets?.length) return { echus: [], geles: [] };
+  const geles = effets.filter((e) => echu(e) && !e.awaitingExtension && spellDurationPlusSource(e, cat));
+  for (const e of geles) e.awaitingExtension = true;
+  return { geles, echus: removeActiveEffects(c, (e) => echu(e) && !e.awaitingExtension, recueil, cat) };
+}
+
+/** Un effet à Durée d'horloge échu à la minute `a` : seule comparaison d'échéance d'horloge. */
+export const echuAHorloge = (a: number) => (e: ActiveEffect): boolean => e.duration.scale === 'clock' && e.duration.until <= a;
+
 /** Pose sur `c` les effets actifs `effets` d'un état sauvegardé, avec l'état qu'ils accordent et que seul l'effet
  *  reconstruit : Traits (`grantedTrait`, uid gardé), Traits psy accordés et suspendus, armes naturelles, Blessures
  *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
@@ -1071,7 +1087,7 @@ export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalo
   const spellId = e.spell?.spellId ?? e.sourceSpellId;
   if (!spellId) return false;
   const d = entreeDe('spells', spellId, cat)?.duration;
-  return d?.kind === 'rounds' && d.plus === true;
+  return (d?.kind === 'rounds' || d?.kind === 'clock') && d.plus === true;
 }
 
 /** Offre de prolongation d'UN Sort (LDB 47 l.311) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
@@ -1087,6 +1103,12 @@ export interface ProlongationEnAttente {
 /** L'effet `e` appartient-il au Sort de l'offre `o` ? */
 function duSortDe(e: ActiveEffect, o: ProlongationEnAttente): boolean {
   return o.casterId !== undefined ? isFromSpell(e, o.sourceSpellId, o.casterId) : !e.spell && e.sourceSpellId === o.sourceSpellId;
+}
+
+/** L'offre `o` est-elle due à la minute `a` : un effet gelé en Rounds l'est dès son gel, un effet d'horloge à son
+ *  échéance (`echuAHorloge`). LDB 47 l.311 ; LRCC 23 l.107 */
+export function prolongationDue(o: ProlongationEnAttente, a: number): boolean {
+  return o.effets.some((e) => e.duration.scale !== 'clock' || echuAHorloge(a)(e));
 }
 
 /** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.311) — requête PURE
@@ -1151,15 +1173,9 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const e of c.activeEffects) if (!e.awaitingExtension) e.duration = tickRound(e.duration);
     // AA 08 l.236
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
-    // Durée « + » (LDB 47 l.311) : un effet dont le SORT source porte le marqueur est GELÉ à l'expiration
-    // au lieu d'être retiré — l'offre de prolongation (Test de Force Mentale) est résolue par l'appelant
-    // (hors moteur pur : cadence-aware, cf. `resolvePlusExtension`). Répétable : une prolongation réussie
-    // ramène l'effet à 1 Round → la PROCHAINE expiration re-propose naturellement (aucun compteur dédié).
-    for (const e of c.activeEffects) {
-      if (e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension && spellDurationPlusSource(e, cat)) e.awaitingExtension = true;
-    }
+    // LDB 47 l.311 ; LRCC 23 l.107
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
-    echus = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte, cat);
+    echus = echoirLesEffets(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0, porte, cat).echus;
     for (const e of echus) log.push(ligneDeFinDEffet(c, e.label));
     log.push(...porte);
   }
@@ -1210,7 +1226,7 @@ export function nightmareCheck(
   return [t('cond.nightmare', { name: nomDe(c) })];
 }
 
-/** LDB 16 l.105 ; AA 07 l.7. */
+/** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31. */
 export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
   const n = pionsPortes(c, COND.hemorragique);
   const eligible = !c.dead && !c.outOfRencontre && n > 0 && porteEtat(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
@@ -1218,7 +1234,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
   const r = d100(rng);
   const double = isDoubleRoll(r);
   const threshold = 10 * n;
-  if (r <= threshold && (!double || regle('combat-aa-blessures', cat) === 'aa')) {
+  if (r <= threshold && (!double || regle('combat-aa-blessures', cat) === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
     return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold }))] };
   }
   if (double) {
@@ -1297,7 +1313,7 @@ export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProc
 
 /** Condition de mort lente : LDB 18 l.34, l.346 */
 export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead || c.outOfRencontre) return false;
+  if (c.dead || c.outOfRencontre || hasActiveFlag(c, 'mortSuspendue')) return false; // ISS 14 l.31
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
   return aaDeathByCriticalCount(porteEtat(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, limiteDeCritiques(c, cat));
 }

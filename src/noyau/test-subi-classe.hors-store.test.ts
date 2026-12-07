@@ -114,7 +114,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
 /** PORTE d'un nœud, dérivée de ce que le nœud EST — jamais d'une liste d'ids :
  *  - il EST le jet de cycle d'une maladie (`onTick.test` d'un symptôme, `dailyTest.test` d'une maladie,
  *    `porteDeMaladie`) → la porte de l'ENTRETIEN (étape `maladie-test-quotidien` de la nuit) ;
- *  - ses ops exigent une COQUE (une chute dont la hauteur se lit sur la taille du navire) → la porte
+ *  - ses ops exigent une COQUE (une chute dont la hauteur se lit sur la table de la taille du navire) → la porte
  *    des bandes d'équipage (`bandeTriggeredTest`) ;
  *  - il vit dans le `flow` d'une op `atExpiry` (`sousUneFinDeDuree`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
@@ -126,7 +126,7 @@ type Porte = 'maladie' | 'bande' | 'expiration' | 'consommable' | 'generale';
 function porteDe(n: Noeud): Porte {
   if (porteDeMaladie(n)) return 'maladie';
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
-  if (ops.some((o) => o.op === 'fall')) return 'bande';
+  if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
   if (sousUneFinDeDuree(n)) return 'expiration';
   if (/^\.consumable/.test(n.chemin) && !n.chemin.includes('onHitEffects')) return 'consommable';
   return 'generale';
@@ -157,8 +157,9 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
  *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent. */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
-  // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat.
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: -10, ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}) };
+  // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
+  // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
+  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: -10, ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));

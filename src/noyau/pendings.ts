@@ -126,15 +126,28 @@ export interface PendingVictory {
   gear?: LootGear[];
   /** Les vaincus par fiche et par vue du groupe (`porteurEnVue`) : un groupe hors de vue porte le nom neutre (#4017). */
   defeated: { nom: PlayerText; count: number; creatureId?: string; enVue: boolean }[];
+  /** Le destinataire de chaque ligne de `gear`, par `uid` de ligne (`destinerLaLigne`), que la sortie de la victoire
+   *  livre ; une ligne sans destinataire va au premier héros (`livrerLeButin`). */
+  destinataires: Readonly<Record<string, string>>;
   /** Créatures déjà récoltées (« Précieuses Entrailles », ZI) sur cet écran — grise le bouton (par id). */
   harvested?: string[];
-  /** Messages de journal de la victoire (Effets `journal` de onVictory) — affichés DANS l'écran (#9). */
-  messages?: string[];
-  /** Effets DIFFÉRÉS au clic « Continuer » (téléport/dialogue/combat) — sinon ils masquent l'écran (#9). */
+  /** Effets DIFFÉRÉS à la sortie de la victoire (téléport/dialogue/combat) — sinon ils masquent l'écran (#9). */
   onContinue?: Effect[];
   /** COOP (spec §4bis) : ✓ de chaque siège — l'écran est synchronisé, l'hôte ferme à l'unanimité. */
   readyBySeat?: Record<number, boolean>;
+  /** Les pertes du combat, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
+  pertes: PertesDuMembre[];
 }
+/** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
+ *  critique subi (`critEntriesSuffered`), une séquelle (`traumas`). #5742 */
+export type Perte =
+  | { genre: 'mort' }
+  | { genre: 'sortie'; raison: NonNullable<Combatant['exitReason']> }
+  | { genre: 'horsDeCombat' }
+  | { genre: 'critique'; critId: string }
+  | { genre: 'sequelle'; traumaUid: string };
+/** Les pertes d'un membre, dans l'ordre : mort, sortie, hors de combat, critiques, séquelles. #5742 */
+export interface PertesDuMembre { heroId: string; pertes: Perte[] }
 /** CONVERSATION EN COURS : le dialogue ouvert, le nœud courant, l'interlocuteur de session, et la
  *  `session` — id MONOTONE posé à l'ouverture par l'unique fabrique `ouvrirDialogue`
  *  (`noyau/dialogue.ts`). La session REGROUPE les tours d'une même conversation à la relecture : deux
@@ -250,7 +263,7 @@ export interface PendingTest {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null };
+  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -1465,11 +1478,10 @@ export interface PendingCast {
    *  (bandeau TargetPrompt + clic carte → réglage cast.ciblesSupplementaires), « Valider » la restaure. */
   pickingTargets?: boolean;
   /** Sort à Zone d'Effet (LDB 47 l.28) — flux « jet PUIS pose » : la modale s'ouvre SANS cible
-   *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone via `r0m`,
-   *  rayon initial en mètres) précèdent la pose ; `placing` = choix de la case en cours sur la
-   *  carte (la modale s'efface). À la pose : tous les combattants dans `radius` (cases,
-   *  Chebyshev) sont visés par le MÊME jet. */
-  zone?: { center: { x: number; y: number } | null; radius: number; r0m?: number; placing?: boolean;
+   *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone, +Portée d'une ligne) précèdent
+   *  la pose ; `placing` = choix de la case en cours sur la carte (la modale s'efface). La forme se dérive du lancement
+   *  (`formeDuLancer`) ; à la pose, tous les combattants de ses cases sont visés par le MÊME jet. */
+  zone?: { center: { x: number; y: number } | null; placing?: boolean;
     /** ZdE d'un lanceur IA : CENTRE auto-choisi par l'IA pure (sur un paquet de héros, `ai.ts`
      *  `castArea.center`), MÉMORISÉ tant que `center` reste null. C'est l'ÉQUIVALENT du curseur souris
      *  d'un héros : `jetValider('incantation')` (chemin PARTAGÉ) le lit pour poser la zone tout seul quand le lanceur
@@ -1753,7 +1765,7 @@ export type Cloture =
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Dénouement d'une séquence allée au bout sous un geste hors cascade ouvert (`dispatchCascadeDone`), joué à sa
    *  fermeture. #5640 */
   | { verbe: 'denouerLaSequence'; done: PendingCascade }
@@ -1779,7 +1791,7 @@ export type Cloture =
   | { verbe: 'apresCoup'; queue: QueueDuCoup };
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreAvecLeTuteur' }> & { label: string };
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`
@@ -1983,8 +1995,9 @@ export const WORLD_STEP_OWNER = '__world-step__';
  *  `'none'` (#351) : jets INDÉPENDANTS — aucun `CascadeRoll` scalaire n'est calculé/posé sur `step.result`,
  *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`/`resistanceALaMeteo`, arbitrage
  *  user 2026-07-11 : « jets INDÉPENDANTS, un par héros posté »). Sans cette valeur, `summed-dr` (le défaut)
- *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`). */
-export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'none';
+ *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`).
+ *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227). */
+export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'none';
 
 /**
  * SECONDE LECTURE d'un jet — Test COMBINÉ (`LDB 12 l.202-208`, verbatim l.206 : « Faire un seul Test,

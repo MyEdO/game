@@ -1,0 +1,6 @@
+/**
+ * Un nombre signé tel qu'il se lit (« +10 », « −20 », « +0 ») : le signe moins typographique (#2940). SOURCE UNIQUE de
+ * l'écriture du signe, en TypeScript comme en `.mjs` (importée par son chemin, extension comprise) ; `ecrire` met en
+ * mots la valeur absolue quand elle n'est pas un nombre nu (une somme, un tirage).
+ */
+export const avecSigne = (n: number, ecrire: (absolu: number) => string = String): string => `${n >= 0 ? '+' : '−'}${ecrire(Math.abs(n))}`;

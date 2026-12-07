@@ -1625,7 +1625,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
     expect((st.party[0].items ?? []).map((i) => i.label)).toEqual(['Fiole']);
     expect(st.pendingLoot?.gear.map((g) => g.label)).toEqual(['Lettre']);
 
-    banc.getState().fenetreFermer('butin'); // « Continuer » : le non-attribué va au 1er héros (contrat victoire)
+    banc.getState().fenetreFermer('butin'); // la sortie du butin : le non-attribué va au 1er héros, comme à la victoire
     st = banc.getState();
     expect((st.party[0].items ?? []).map((i) => i.label)).toEqual(expect.arrayContaining(['Fiole', 'Lettre']));
     expect(st.pendingLoot).toBeNull();

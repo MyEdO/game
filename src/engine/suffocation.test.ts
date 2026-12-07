@@ -2,18 +2,39 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import type { Combatant } from './types';
-import { objetDeTest } from './objetsDeTest.testkit';
+import { itemFromTrappingById } from './items';
 import { suffocationTick, prepareBreathHold, breathHoldSeconds, hasWaterContainer, isWaterSprayTarget, waterSprayCandidates } from './suffocation';
 import { inDeathCondition, hasCondition } from './conditions';
 import { applyOps } from './ops';
-import { findSpellById } from '../data';
-import { spellOps } from './flowCore';
-import { setRule, resetRule } from './policy';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-/** Ops `on:'target'` d'un sort par label (les EFFETS vivent sur `SpellData.effects`, plus sur la spec). */
-const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
+const source = { book: 'livre-de-base', page: 1 } as const;
+const contenant = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({
+  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source,
+  capabilities: { waterContainer: true },
+});
+/** Les entrées que la suffocation lit : l'Inconscient et l'À Terre qu'elle pose, un Trait qui suffoque hors de l'eau et un qui ne le
+ *  fait pas, deux contenants d'eau, la durée d'un Round. */
+const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => catalogueDeTest({
+  'etats.json': [
+    { id: 'inconscient', type: 'etats', label: 'Inconscient', nonCumulable: true, marqueCouleur: '#6a6a90', source },
+    { id: 'a-terre', type: 'etats', label: 'À Terre', nonCumulable: true, marqueCouleur: '#b08a5a', source },
+  ],
+  'traits.json': [
+    { id: 'trait-amphibie-de-test', type: 'traits', label: 'Amphibie', source, passive: [{ op: 'offTerrainMod', terrain: { id: 'eau' }, suffocates: true }] },
+    { id: 'trait-terrestre-de-test', type: 'traits', label: 'Terrestre', source },
+  ],
+  'trappings.json': [contenant('outre-de-test'), contenant('seau-de-test')],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
+    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée d’un Round (secondes)', ref: 'LDB 13 l.13',
+    group: 'Combat', kind: 'param', default: 10, min: 1, max: 60,
+  }],
+  regles,
+});
+const cat = sous();
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -30,91 +51,90 @@ function mk(over: Partial<Combatant> = {}): Combatant {
 describe('suffocationTick — Noyade et Suffocation (LDB 18 l.346)', () => {
   it('perd 1 PB par Round de suffocation', () => {
     const c = mk();
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(1);
   });
   it('à 0 PB : Inconscient immédiat + compte à rebours de BE Rounds', () => {
     const c = mk({ wounds: blessuresDeBase(12, 1) });
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(0);
-    expect(hasCondition(c, 'inconscient')).toBe(true);
+    expect(hasCondition(c, 'inconscient', cat)).toBe(true);
     expect(c.suffocationCountdown).toBe(3); // BE(30) = 3
   });
   it('après BE Rounds à 0 PB : condition de mort (canal mort-lente — Destin inclus)', () => {
     const c = mk({ wounds: blessuresDeBase(12, 1) });
-    suffocationTick(c); // → 0 PB, Inconscient, compteur 3
-    suffocationTick(c); // 2
-    suffocationTick(c); // 1
-    expect(inDeathCondition(c)).toBe(false);
-    suffocationTick(c); // 0 → mort
-    expect(inDeathCondition(c)).toBe(true);
+    suffocationTick(c, cat); // → 0 PB, Inconscient, compteur 3
+    suffocationTick(c, cat); // 2
+    suffocationTick(c, cat); // 1
+    expect(inDeathCondition(c, cat)).toBe(false);
+    suffocationTick(c, cat); // 0 → mort
+    expect(inDeathCondition(c, cat)).toBe(true);
   });
   it('BE 0 : la mort suit l’Inconscient sans Round de grâce (LDB 18 l.346, #1817)', () => {
     const c = mk(blessuresSurLeProfil({ wounds: blessuresDeBase(12, 1), characteristics: { ...mk().characteristics, endurance: 9 } }));
-    suffocationTick(c);
-    expect(hasCondition(c, 'inconscient')).toBe(true);
+    suffocationTick(c, cat);
+    expect(hasCondition(c, 'inconscient', cat)).toBe(true);
     expect(c.suffocationCountdown).toBe(0);
-    expect(inDeathCondition(c)).toBe(true);
+    expect(inDeathCondition(c, cat)).toBe(true);
   });
   it('Bénédiction de Souffle : « ignore les règles de suffocation » — aucun effet', () => {
     const c = mk();
     c.activeEffects!.push({ label: 'Bénédiction de Souffle', bonus: 0, duration: { scale: 'rounds', left: 6 }, noBreath: true });
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(2);
   });
   it('la suffocation cesse (effet expiré) : le compte à rebours est annulé', () => {
     const c = mk({ wounds: blessuresDeBase(12, 1) });
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.suffocationCountdown).toBe(3);
     c.activeEffects = []; // le sort expire — l'air revient
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.suffocationCountdown).toBeUndefined();
-    expect(inDeathCondition(c)).toBe(false);
+    expect(inDeathCondition(c, cat)).toBe(false);
   });
 });
 
 describe('Rétention de souffle (LDB 18 l.346) : BE×10 s avant suffocation si préparé', () => {
   it('BE×10 secondes de souffle (BE 3 → 30 s)', () => {
-    expect(breathHoldSeconds(mk())).toBe(30);
+    expect(breathHoldSeconds(mk(), cat)).toBe(30);
   });
   it('privé d’air BRUTALEMENT (non préparé) : suffocation immédiate (perte de PB dès le 1ᵉʳ Round)', () => {
     const c = mk(); // pas de prepareBreathHold → suffoque tout de suite
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(1);
   });
   it('préparé : aucune Blessure perdue tant que le souffle dure (30 s = 3 Rounds de 10 s)', () => {
     const c = mk();
-    prepareBreathHold(c); // 30 s
-    suffocationTick(c); // 20 s
-    suffocationTick(c); // 10 s
-    suffocationTick(c); // 0 s
+    prepareBreathHold(c, cat); // 30 s
+    suffocationTick(c, cat); // 20 s
+    suffocationTick(c, cat); // 10 s
+    suffocationTick(c, cat); // 0 s
     expect(c.wounds.current).toBe(2); // aucune Blessure perdue pendant l'apnée
     expect(c.breathHoldSeconds).toBe(0);
-    suffocationTick(c); // plus d'air → suffocation
+    suffocationTick(c, cat); // plus d'air → suffocation
     expect(c.wounds.current).toBe(1);
   });
   it('l’air revient avant épuisement du souffle : le crédit d’apnée est purgé', () => {
     const c = mk();
-    prepareBreathHold(c);
-    suffocationTick(c);
+    prepareBreathHold(c, cat);
+    suffocationTick(c, cat);
     c.activeEffects = []; // remonte à la surface
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.breathHoldSeconds).toBeUndefined();
   });
-  it('règle `combat-round-secondes` surchargée (LDB 13 l.13 — MJ décide) : décompte selon la surcharge', () => {
-    setRule('combat-round-secondes', 5);
+  it('règle `combat-round-secondes` réglée (LDB 13 l.13 — MJ décide) : décompte selon le réglage', () => {
+    const rounds5 = sous({ 'combat-round-secondes': 5 });
     const c = mk();
-    prepareBreathHold(c); // 30 s
-    suffocationTick(c); // 25 s (5 s/Round au lieu de 10)
+    prepareBreathHold(c, rounds5); // 30 s
+    suffocationTick(c, rounds5); // 25 s (5 s/Round au lieu de 10)
     expect(c.breathHoldSeconds).toBe(25);
-    resetRule('combat-round-secondes');
   });
 });
 
 describe('Créature marine hors de l’eau — pont offTerrain→suffocation (MDG 16 l.19, #477)', () => {
   const marine = (over: Partial<Combatant> = {}): Combatant => mk(blessuresSurLeProfil({
     kind: 'ennemi',
-    traits: [{ id: 'creature-marine' }],
+    traits: [{ id: 'trait-amphibie-de-test' }],
     activeEffects: [],
     offTerrain: true,
     wounds: blessuresDeBase(12, 2),
@@ -123,76 +143,59 @@ describe('Créature marine hors de l’eau — pont offTerrain→suffocation (MD
 
   it('hors de l’eau, sans contre-mesure : entre dans le cycle de suffocation (−1 PB)', () => {
     const c = marine();
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(1);
   });
 
   it('replacée dans l’eau (offTerrain retombe) : aucune suffocation', () => {
     const c = marine({ offTerrain: false });
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(2);
   });
 
   it('contre-mesure « aspergée d’eau » active (wateredThisRound) : le Round est immunisé puis se consomme', () => {
     const c = marine({ wateredThisRound: true } as unknown as Partial<Combatant>);
-    suffocationTick(c);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(2); // aspergée ce Round : pas de suffocation
     expect(c.wateredThisRound).toBeUndefined(); // consommée — « régulièrement » = à reposer
-    suffocationTick(c); // pas reposée au Round suivant → suffoque
+    suffocationTick(c, cat); // pas reposée au Round suivant → suffoque
     expect(c.wounds.current).toBe(1);
   });
 
   it('créature NON marine hors de l’eau (`c.offTerrain`) : aucune suffocation', () => {
-    const c = marine({ traits: [{ id: 'coriace' }] } as unknown as Partial<Combatant>);
-    suffocationTick(c);
+    const c = marine({ traits: [{ id: 'trait-terrestre-de-test' }] } as unknown as Partial<Combatant>);
+    suffocationTick(c, cat);
     expect(c.wounds.current).toBe(2);
   });
 
   describe('« Asperger d’eau » (#497) — hasWaterContainer / isWaterSprayTarget / waterSprayCandidates', () => {
     it('hasWaterContainer : vrai avec une Outre à eau/un Seau dans le sac, faux sans', () => {
-      const item = (trappingId: string) => objetDeTest(trappingId, { uid: 'i1' });
-      expect(hasWaterContainer(mk({ items: [item('outre-a-eau')] }))).toBe(true);
+      const item = (trappingId: string) => itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, cat)!;
+      expect(hasWaterContainer(mk({ items: [item('outre-de-test')] }))).toBe(true);
       expect(hasWaterContainer(mk({ items: [] }))).toBe(false);
-      expect(hasWaterContainer(mk({ items: [item('seau')] }))).toBe(true);
+      expect(hasWaterContainer(mk({ items: [item('seau-de-test')] }))).toBe(true);
     });
 
     it('isWaterSprayTarget : MÊME prédicat que la suffocation (offTerrainSuffocates)', () => {
-      expect(isWaterSprayTarget(marine())).toBe(true);
-      expect(isWaterSprayTarget(marine({ offTerrain: false }))).toBe(false);
-      expect(isWaterSprayTarget(marine({ traits: [{ id: 'coriace' }] } as unknown as Partial<Combatant>))).toBe(false);
+      expect(isWaterSprayTarget(marine(), cat)).toBe(true);
+      expect(isWaterSprayTarget(marine({ offTerrain: false }), cat)).toBe(false);
+      expect(isWaterSprayTarget(marine({ traits: [{ id: 'trait-terrestre-de-test' }] } as unknown as Partial<Combatant>), cat)).toBe(false);
     });
 
     it('waterSprayCandidates : créature marine hors de l’eau, jamais soi-même', () => {
       const aspergeur = mk({ id: 'a' } as unknown as Partial<Combatant>);
       const horsDeLEau = marine({ id: 'm1' } as unknown as Partial<Combatant>);
       const dansLeau = marine({ id: 'm3', offTerrain: false } as unknown as Partial<Combatant>);
-      const candidats = waterSprayCandidates(aspergeur, [aspergeur, horsDeLEau, dansLeau]);
+      const candidats = waterSprayCandidates(aspergeur, [aspergeur, horsDeLEau, dansLeau], cat);
       expect(candidats.map((c) => c.id)).toEqual(['m1']);
     });
   });
 });
 
-describe('Effets curés — suffocation (lus de SpellData.effects)', () => {
-  it('Bénédiction de Souffle porte l’op noBreath', () => {
-    expect(opsOf('benediction-de-souffle').some((o) => o.op === 'noBreath')).toBe(true);
-  });
-  it('Ombres étrangleuses : Exténué + suffocation + incantation coupée (« ne peuvent pas parler »)', () => {
-    const ops = opsOf('ombres-etrangleuses');
-    expect(ops.some((o) => o.op === 'suffocate')).toBe(true);
-    expect(ops.some((o) => o.op === 'condition' && o.id.id === 'extenue')).toBe(true);
-    expect(ops.some((o) => o.op === 'castPenalty' && o.blocked)).toBe(true);
-  });
-  it('Transmutation de Chamon : États persistants + 1 PA + suffocation', () => {
-    const ops = opsOf('transmutation-de-chamon');
-    expect(ops.some((o) => o.op === 'suffocate')).toBe(true);
-    expect(ops.some((o) => o.op === 'ap')).toBe(true);
-    for (const name of ['aveugle', 'assourdi', 'sonne']) {
-      expect(ops.some((o) => o.op === 'condition' && o.id.id === name)).toBe(true);
-    }
-  });
-  it('op suffocate : pose l’effet porteur à la durée du sort', () => {
+describe('op suffocate', () => {
+  it('pose l’effet porteur à la durée du sort', () => {
     const c = mk({ activeEffects: [] });
-    applyOps(c, [{ op: 'suffocate' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Ombres étrangleuses', defaultDurationRounds: 4 });
+    applyOps(c, [{ op: 'suffocate' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Ombres étrangleuses', defaultDurationRounds: 4, catalogue: cat });
     expect(c.activeEffects?.find((e) => e.suffocates)?.duration).toEqual({ scale: "rounds", left: 4 });
   });
 });

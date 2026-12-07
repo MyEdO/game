@@ -21,7 +21,6 @@ import {
 import { hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction } from './disease';
 import { isAstoundingFailure } from './tests';
-import { rule } from './policy';
 import { t, type MsgKey } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
@@ -33,7 +32,7 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
 export const HEAL_SKILL = 'guerison';
@@ -43,8 +42,8 @@ export const SOIN_AUX_ANIMAUX = 'soin-aux-animaux';
 
 /** `patient` est-il un animal, que soigne Soin aux animaux ? Le Groupe `animaux-a-soigner` (`groups.json`, maison #6147).
  *  LDB 09 l.535 */
-export function estUnAnimal(patient: Combatant): boolean {
-  return groupMatch('animaux-a-soigner', groupesDe(patient));
+export function estUnAnimal(patient: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return groupMatch('animaux-a-soigner', groupesDe(patient, cat), cat);
 }
 
 /** Les actes que Soin aux animaux traite. LDB 09 l.527-528 */
@@ -87,12 +86,14 @@ export const actePanse = (mode: HealMode): boolean => mode === 'blessures' || mo
  *  un PNJ soigneur, sans fiche, qui ne jette que sa Guérison imprimée. Soin aux animaux : LDB 09 l.527-528, l.535. Dextérité : LDB 74 l.41 ; Hémorragie seule ;
  *  décision de l'orchestrateur (2026-11-03, #3059) : ouverte à tout soigneur, Bandages exigés. VERDICT UNIQUE de
  *  l'ouverture (`soinDOuverture`), du choix du Test (réglage `soins.test`), du choix d'acte (réglage `soins.mode`) et de la fenêtre. */
-export function refusDuTestDeSoin(soigneur: Combatant | null, mode: HealMode, p: ParametresDeSoin, patient: Combatant): string | null {
-  if (p.test === 'guerison') return soigneur && !possesses(soigneur, { id: HEAL_SKILL }) ? t('heal.raisonSansGuerison') : null;
+export function refusDuTestDeSoin(
+  soigneur: Combatant | null, mode: HealMode, p: ParametresDeSoin, patient: Combatant, cat: Catalogue = catalogueDuProcessus(),
+): string | null {
+  if (p.test === 'guerison') return soigneur && !possesses(soigneur, { id: HEAL_SKILL }, cat) ? t('heal.raisonSansGuerison') : null;
   if (p.test === 'soin-aux-animaux') {
-    if (!estUnAnimal(patient)) return t('heal.raisonPasUnAnimal');
+    if (!estUnAnimal(patient, cat)) return t('heal.raisonPasUnAnimal');
     if (!ACTES_DU_SOIN_AUX_ANIMAUX.includes(mode)) return t('heal.raisonSoinAuxAnimauxHorsActe');
-    return soigneur && possesses(soigneur, { id: SOIN_AUX_ANIMAUX }) ? null : t('heal.raisonSansSoinAuxAnimaux');
+    return soigneur && possesses(soigneur, { id: SOIN_AUX_ANIMAUX }, cat) ? null : t('heal.raisonSansSoinAuxAnimaux');
   }
   if (!soigneur) return t('heal.raisonDexteriteSansFiche');
   if (mode !== 'hemorragie') return t('heal.raisonDexteriteHorsHemorragie');
@@ -101,34 +102,34 @@ export function refusDuTestDeSoin(soigneur: Combatant | null, mode: HealMode, p:
 
 /** Le soin qu'un soigneur combattant ouvre pour l'acte `mode` sur `patient` : la Guérison s'il la possède, sinon Soin aux
  *  animaux (LDB 09 l.527-528), sinon la Dextérité sous SES Bandages ; `null` : aucun. */
-export function soinDOuverture(soigneur: Combatant, mode: HealMode, patient: Combatant): ParametresDeSoin | null {
+export function soinDOuverture(soigneur: Combatant, mode: HealMode, patient: Combatant, cat: Catalogue = catalogueDuProcessus()): ParametresDeSoin | null {
   const options: ParametresDeSoin[] = [{ test: 'guerison', bandages: false }, { test: 'soin-aux-animaux', bandages: false }, { test: 'dexterite', bandages: porteDesBandages(soigneur) }];
-  return options.find((p) => refusDuTestDeSoin(soigneur, mode, p, patient) === null) ?? null;
+  return options.find((p) => refusDuTestDeSoin(soigneur, mode, p, patient, cat) === null) ?? null;
 }
 
 /** MyEdO/game#4804 ; MyEdO/game#3059 */
-export function difficulteDuSoin(test: TestDeSoin, mode: HealMode): Difficulty {
-  return test === 'dexterite' ? 'intermediaire' : healDifficulty(mode);
+export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): Difficulty {
+  return test === 'dexterite' ? 'intermediaire' : healDifficulty(mode, cat);
 }
 
 /** Le personnage possède-t-il le Talent Chirurgie (LDB 10) ? Prérequis pour opérer une blessure
  *  chirurgicale (amputation, fracture majeure). */
-export function hasSurgerySkill(c: Combatant): boolean {
-  return hasSurgery(c);
+export function hasSurgerySkill(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return hasSurgery(c, cat);
 }
 
 /** Cible soignable par la Guérison : un des actes de soin (`HEAL_MODES`) y trouve ce qu'il traite (`besoinDuMode`) ;
  *  ni morte ni éjectée, ni Structure (AA 10 l.134). Les cibles Inconscientes/À Terre sont valides (1 PB lève
  *  l'inconscience, LDB 18 l.15). */
-export function isHealable(c: Combatant): boolean {
+export function isHealable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre || isStructure(c)) return false;
-  return HEAL_MODES.some((mode) => besoinDuMode(c, mode));
+  return HEAL_MODES.some((mode) => besoinDuMode(c, mode, cat));
 }
 
 /** Un soin MAGIQUE (Sort, Miracle) rend-il des Blessures à `c` ? Toujours, hors Structure : règle maison
  *  `structure-soin-magique` (AA 10 l.134). */
-export function soinMagiqueOperant(c: Combatant): boolean {
-  return !isStructure(c) || rule('structure-soin-magique') === true;
+export function soinMagiqueOperant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !isStructure(c) || regle('structure-soin-magique', cat) === true;
 }
 
 /** `reeducation` = Test ÉTENDU de Guérison qui rend l'usage d'un membre désactivé (« Épaule luxée »/« Genou
@@ -139,14 +140,14 @@ export type HealMode = 'blessures' | 'hemorragie' | 'traumatisme' | 'chirurgie' 
 export const HEAL_MODES: readonly HealMode[] = ['blessures', 'hemorragie', 'munition', 'traumatisme', 'chirurgie', 'reeducation'];
 
 /** `target` porte-t-il ce que l'acte de soin `mode` traite ? */
-export function besoinDuMode(target: Combatant, mode: HealMode): boolean {
+export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (mode) {
     case 'blessures': return target.wounds.current < target.wounds.max;
-    case 'hemorragie': return pionsRetirables(target, 'hemorragique') > 0; // LDB 18
-    case 'traumatisme': return hasTreatableTrauma(target);
+    case 'hemorragie': return pionsRetirables(target, 'hemorragique', false, cat) > 0; // LDB 18
+    case 'traumatisme': return hasTreatableTrauma(target, cat);
     case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.184, LDB 18
     case 'reeducation': return hasRecoverableTrauma(target) || hasLimbAwaitingAid(target); // LDB 18 l.120/179
-    case 'munition': return lodgedAmmoCount(target) > 0; // LDB 62 l.250
+    case 'munition': return lodgedAmmoCount(target, cat) > 0; // LDB 62 l.250
   }
 }
 
@@ -158,15 +159,15 @@ const SANS_BESOIN = {
 
 /** Pourquoi `target` n'offre pas le mode de soin `mode` : la raison affichée, ou `null` (le mode s'offre).
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
-export function raisonDeModeDeSoin(target: Combatant, mode: HealMode): string | null {
-  if (!besoinDuMode(target, mode)) return (mode === 'hemorragie' ? raisonVerrouDe(target, 'hemorragique') : undefined) ?? t(SANS_BESOIN[mode]);
+export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (!besoinDuMode(target, mode, cat)) return (mode === 'hemorragie' ? raisonVerrouDe(target, 'hemorragique', cat) : undefined) ?? t(SANS_BESOIN[mode]);
   return mode === 'blessures' && target.soinRencontreUtilise ? t('heal.raisonSoinDejaRecu') : null; // LDB 09 l.260
 }
 
 /** Modes disponibles pour soigner `target` : ceux dont `raisonDeModeDeSoin` est `null`. Le mode `traumatisme`
  *  (LDB 18 l.222) est hors-combat — les consommateurs en combat le filtrent (`raisonDeModeDeSoinEnCombat`). */
-export function availableHealModes(target: Combatant): HealMode[] {
-  return HEAL_MODES.filter((m) => raisonDeModeDeSoin(target, m) === null);
+export function availableHealModes(target: Combatant, cat: Catalogue = catalogueDuProcessus()): HealMode[] {
+  return HEAL_MODES.filter((m) => raisonDeModeDeSoin(target, m, cat) === null);
 }
 
 /** Difficulté du Test de Guérison selon le mode de soin. Blessures : Intermédiaire (+0, LDB 09 l.269)
@@ -175,8 +176,8 @@ export function availableHealModes(target: Combatant): HealMode[] {
  *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours
  *  (LDB 62 l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
  *  Infirmerie (`medicFlow`). */
-export function healDifficulty(mode: HealMode): Difficulty {
-  return mode === 'hemorragie' && rule('combat-aa-blessures') === 'aa' ? 'accessible' : 'intermediaire';
+export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus()): Difficulty {
+  return mode === 'hemorragie' && regle('combat-aa-blessures', cat) === 'aa' ? 'accessible' : 'intermediaire';
 }
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
@@ -186,19 +187,19 @@ export const estActeImmediat = (mode: HealMode): boolean => ACTES_IMMEDIATS.incl
 
 /** `raisonDeModeDeSoin` en combat : un mode hors-combat y est fermé. Verdict UNIQUE des gestes de soin en
  *  combat (`ouvrirLaGuerison`, réglage `soins.mode` et fenêtre du soin, `refusDuModeDuSoin`). */
-export function raisonDeModeDeSoinEnCombat(target: Combatant, mode: HealMode): string | null {
-  return estActeImmediat(mode) ? raisonDeModeDeSoin(target, mode) : t('heal.raisonHorsCombat');
+export function raisonDeModeDeSoinEnCombat(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return estActeImmediat(mode) ? raisonDeModeDeSoin(target, mode, cat) : t('heal.raisonHorsCombat');
 }
 
 /** Modes de soin qu'un soigneur combattant OUVRE sur `target` en combat (`soinDOuverture`) : lus par le ciblage-carte
  *  (mode par défaut) et par l'offre de la barre d'actions. */
-export function modesDOuverture(target: Combatant, soigneur: Combatant): HealMode[] {
-  return HEAL_MODES.filter((m) => raisonDeModeDeSoinEnCombat(target, m) === null && soinDOuverture(soigneur, m, target) !== null);
+export function modesDOuverture(target: Combatant, soigneur: Combatant, cat: Catalogue = catalogueDuProcessus()): HealMode[] {
+  return HEAL_MODES.filter((m) => raisonDeModeDeSoinEnCombat(target, m, cat) === null && soinDOuverture(soigneur, m, target, cat) !== null);
 }
 
 /** Les cibles soignables de `pool` (`isHealable`) ; l'appelant borne `pool` à ce que `healer` atteint. */
-export function healableTargets(pool: Combatant[]): Combatant[] {
-  return pool.filter(isHealable);
+export function healableTargets(pool: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return pool.filter((c) => isHealable(c, cat));
 }
 
 /** Soin de Blessures du Test `test` (LDB 09 l.260, l.527) : succès ⇒ BI+DR (plancher 0) ; échec de Guérison (l.262) ⇒ si
@@ -218,8 +219,8 @@ export function stopBleedOutcome(dr: number, stacks: number, success: boolean, p
 
 /** Munitions Empaleuses logées (LDB 62 l.250) : nombre de flèches/carreaux/balles non retirés — pions de
  *  l'État `munition-logee` (`etats.json`), posé par l'Atout Empaleuse à distance sur Critique. */
-export function lodgedAmmoCount(target: Combatant): number {
-  return stacks(target, 'munition-logee');
+export function lodgedAmmoCount(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return stacks(target, 'munition-logee', cat);
 }
 
 /** Options d'`applyHealWounds`. */
@@ -236,10 +237,10 @@ export interface HealWoundsOptions {
 
 /** Montant de PB effectivement rendus par un `delta` positif, plafonné par les munitions logées (LDB 62 l.250) — calcul
  *  PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
-export function cappedHealAmount(target: Combatant, delta: number): number {
+export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (delta <= 0) return delta;
   const before = target.wounds.current;
-  const cap = Math.max(before, target.wounds.max - lodgedAmmoCount(target));
+  const cap = Math.max(before, target.wounds.max - lodgedAmmoCount(target, cat));
   return Math.min(cap, before + delta) - before;
 }
 
@@ -254,7 +255,7 @@ export function applyHealWounds(
 ): number {
   const { wake = true, vol, magique, source } = opts;
   if (delta < 0) return -loseWounds(target, -delta, null, a, 'sans', cat);
-  const healed = cappedHealAmount(target, delta);
+  const healed = cappedHealAmount(target, delta, cat);
   target.wounds.current += healed;
   if (healed > 0 || !vol) a.push(entreeDeFait(target, { genre: 'blessures', cible: target.id, camp: campOf(target), valeur: healed, ...(vol ? { vol } : {}) }, source));
   if (delta === 0) return 0;
@@ -274,9 +275,9 @@ export function applyHealWounds(
 }
 
 /** Applique l'arrêt d'Hémorragie (mutation). `dr` = DR du Test réussi. */
-export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoin): EntreeDuJournal[] {
+export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const sortie: Applique = [];
-  const [fait] = faitsDesPoses(target, ['hemorragique'], () => removeCondition(target, 'hemorragique', stopBleedOutcome(dr, stacks(target, 'hemorragique'), true, p), sortie));
+  const [fait] = faitsDesPoses(target, ['hemorragique'], () => removeCondition(target, 'hemorragique', stopBleedOutcome(dr, stacks(target, 'hemorragique', cat), true, p), sortie, cat));
   const retires = -(fait?.valeur ?? 0);
   if (retires <= 0) return [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
   return [ligneDeTexte(t('heal.bleedStopped', { name: nomDe(target), n: retires })), ...sortie];
@@ -291,33 +292,35 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Guérison (LDB 09 l.260-262) : l'échec peut blesser, Infection Mineure sur Échec Stupéfiant, réussi sous Bandages la
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal + le nombre de PB rendus. */
-export function resolveWoundsHeal(target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin): { log: EntreeDuJournal[]; healed: number } {
+export function resolveWoundsHeal(
+  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(),
+): { log: EntreeDuJournal[]; healed: number } {
   // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
   // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
   target.soinRencontreUtilise = true;
   const guerison = p.test === 'guerison';
   const healed = healWoundsDelta(intBonus, sl, success, p.test);
   const log: Applique = [];
-  applyHealWounds(target, healed, log);
+  applyHealWounds(target, healed, log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (guerison && isAstoundingFailure(success, sl)) log.push(...applyContraction(target, 'infection-mineure', false, rng));
+  if (guerison && isAstoundingFailure(success, sl)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
   return { log, healed };
 }
 
 /** SOURCE UNIQUE de l'arrêt d'Hémorragie (Guérison, Soin aux animaux LDB 09 l.528, Dextérité) : applique si réussi, message d'échec sinon. */
-export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin): EntreeDuJournal[] {
-  return success ? applyStopBleed(target, sl, p) : [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
+export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+  return success ? applyStopBleed(target, sl, p, cat) : [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
 }
 
 /** Retrait d'une munition Empaleuse logée (LDB 62 l.250 : « Les flèches et les carreaux nécessitent
  *  un Test de Guérison Intermédiaire pour être retirés »). Un succès retire 1 munition (`munition-logee`,
  *  la plus ancienne pion) ; un échec ne retire rien. */
-export function resolveExtractLodgedAmmo(target: Combatant, success: boolean): EntreeDuJournal[] {
-  const before = lodgedAmmoCount(target);
+export function resolveExtractLodgedAmmo(target: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+  const before = lodgedAmmoCount(target, cat);
   if (before <= 0) return [ligneDeTexte(t('heal.noLodged', { name: nomDe(target) }))];
   if (!success) return [ligneDeTexte(t('heal.lodgedResists', { name: nomDe(target) }))];
   const sortie: Applique = [ligneDeTexte(t('heal.lodgedRemoved', { name: nomDe(target), left: before - 1 }))];
-  removeCondition(target, 'munition-logee', 1, sortie);
+  removeCondition(target, 'munition-logee', 1, sortie, cat);
   return sortie;
 }

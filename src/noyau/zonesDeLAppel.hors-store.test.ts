@@ -13,7 +13,8 @@ import { caseEnVue } from './visionDuGroupe';
 import { resolveManeuver } from './combatManeuvers';
 import { applyCast, castCommitZone } from './combatFlow';
 import { seedBattleRng } from './battleRng';
-import { findDomainById, findManeuverById, findSpellById } from '../data';
+import { findDomainById, findManeuverById, findSpellById, type SpellData } from '../data';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { souffleDuType } from '../engine/creatureAttacks';
 import { discTiles } from './monde/zones';
 import { createHero } from '../engine/character';
@@ -22,6 +23,13 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+
+/** Un Projectile magique à ZdE d'un Domaine : (Bonus d'Initiative) mètres de diamètre, (Initiative) mètres de portée. */
+const COMETE = sortDeTest('comete-de-fixture', {
+  domainId: { id: 'cieux' } as SpellData['domainId'], missile: true, damage: 12,
+  range: { kind: 'distance', value: { charOf: 'initiative' }, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'initiative' } },
+});
+poserLesSorts(COMETE);
 
 let banc: Banc;
 let zones: ChargeDeZone[];
@@ -83,13 +91,14 @@ describe('les zones d’effet de l’appel (#3783)', () => {
 
   it('un sort de zone posé : son Domaine teint la zone, son trait vole jusqu’au centre, même posé dans le vide', () => {
     const c = mk('lanceur', 'heros', 5, 5);
+    c.characteristics.initiative = 40; // ZdE de (Bonus d'Initiative) mètres de diamètre : une case autour du centre
     monterLeCombat([c, mk('loin', 'ennemi', 30, 30)]);
     const lance: CastResult = { cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false };
-    banc.setState({ pendingCast: { casterId: 'lanceur', targetId: 'lanceur', spellId: 'comete-de-cassandora', missile: true, result: lance, zone: { center: null, radius: 1, r0m: 1, placing: true } } as never });
+    banc.setState({ pendingCast: { casterId: 'lanceur', targetId: 'lanceur', spellId: COMETE.id, missile: true, result: lance, zone: { center: null, placing: true } } as never });
     castCommitZone(banc.getState, banc.setState, { x: 9, y: 5 });
-    expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: 'comete-de-cassandora' });
+    expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: COMETE.id });
     expect(zones[0].tiles).toHaveLength(9);
-    const domaine = findDomainById(findSpellById('comete-de-cassandora')!.domainId?.id)!;
+    const domaine = findDomainById(COMETE.domainId?.id)!;
     expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
   });
 

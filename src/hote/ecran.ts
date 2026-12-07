@@ -21,7 +21,6 @@ import {
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
-  avecSigne,
   emplacementsRapides,
   etatDeLaBarre,
   batailleEnVue,
@@ -112,6 +111,7 @@ import {
   opRow,
   type Renvoyable,
 } from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
@@ -129,6 +129,7 @@ import {
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
 import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
+import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
@@ -149,6 +150,7 @@ import {
   type Formulaire,
   type Icone,
   type Jet,
+  boutonDeGeste,
   type Jeu as JeuDeLHote,
   type Ligne,
   type PanneauDeLHote,
@@ -462,7 +464,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
-    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), t('ecran.incantation.cote', { cote: f.zone.cote }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
+    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), f.zone.forme.kind === 'disque' ? t('ecran.incantation.cote', { cote: f.zone.forme.cote }) : t('ecran.incantation.ligne', { largeur: f.zone.forme.largeur, longueur: f.zone.forme.longueur }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
@@ -563,7 +565,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
     ...destinEnJeu(etat, cle),
-    ...victoire(etat, cle),
+    ...victoire(etat),
     ...texteDuDocument(etat),
   ];
 }
@@ -1121,18 +1123,11 @@ function texteDuDocument(etat: Jeu): Element[] {
   return doc ? [ligne('lecture', redigerLeDocument(doc).texte)] : [];
 }
 
-/** La victoire en attente : l'Expérience gagnée par chaque héros et l'argent pris en puces, puis chaque adversaire vaincu et chaque
- *  message de la rencontre ; l'équipement s'attribue par les réglages de la fenêtre (`fenetreDuButin`). */
-function victoire(etat: Jeu, cle: string): Element[] {
-  const v = etat.pendingVictory;
-  if (!v) return [];
-  const argent = formatMoney(v.gold);
-  return [
-    ...Object.entries(v.xp).map(([id, px]) => puce(`${cle}/xp/${id}`, t('ecran.victoire.xp', { nom: garanti(nomEnVue(etat, id), id, 'héros de la victoire') }), avecSigne(px), null, 'reussite')),
-    ...(v.gold.gold || v.gold.silver || v.gold.brass ? [puce(`${cle}/argent`, t('ecran.victoire.argent'), argent, null, 'reussite')] : []),
-    ...v.defeated.map((d, i) => ligne(`${cle}/vaincu/${i}`, d.count > 1 ? t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count }) : d.nom)),
-    ...(v.messages ?? []).map((m, i) => ligne(`${cle}/message/${i}`, m)),
-  ];
+/** La victoire en attente, telle que son récit la dit (`recitDeLaFenetre`) : la suite de son titre, une ligne par
+ *  morceau, ses pertes, puis ses vaincus ; le butin, le dépeçage et la sortie restent les gestes de la fenêtre. */
+function victoire(etat: Jeu): Element[] {
+  const r = etat.pendingVictory ? recitDeLaFenetre(etat) : null;
+  return r ? [...r['recit.titre'].flatMap((e) => e.elements), ...r['recit.pertes'], ...r['recit.vaincus'].filter((e) => e.type === 'ligne')] : [];
 }
 
 /** Le Sauvetage par le Destin en attente : ce qui emporte le héros, sa mort sans sacrifice au détail, et ses Points de
@@ -1164,12 +1159,13 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), avecSigne(penaliteDIvresse(f.total)), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
-    case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
+    case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), avecSigne(f.valeur, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'gages': return puce(`${cle}/gages/${i}`, t('ecran.gages'), f.depart ? t('ecran.gages.depart') : formatMoney(fromBrass(f.valeur)), null, ton);
     case 'logement': return puce(`${cle}/logement/${i}`, t('ecran.logement'), f.depart ? t('ecran.logement.depart') : `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'mort': return puce(`${cle}/mort/${i}`, t('ecran.mort'), null, null, ton);
+    case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
     case 'retrait': return puce(`${cle}/retrait/${f.raison}/${i}`, t(`ecran.retrait.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(LIBELLE_DE_RESERVE[f.champ]), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
@@ -1631,11 +1627,6 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
     )) : []),
   ];
 }
-
-/** Un geste du noyau (`GesteDuNoyau`) en bouton, pressé quand il dit l'état courant, refusé avec sa raison. */
-const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton => ({
-  type: 'bouton', id, libelle, jeu: { type: g.verbe, args: g.args }, presse, focus: false, detail: null, touche: null, refus,
-});
 
 /** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
 const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);

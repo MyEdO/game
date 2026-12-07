@@ -9,7 +9,8 @@
 //  - `chaines` : le texte de chaque chaîne et sa ligne.
 //  - `commentaires` : la forme `Comment` de `commentPoison.mjs` (`text`, délimiteurs compris, `line`, `start`, `end`),
 //    les commentaires de lignes adjacentes fusionnés en un, leurs marqueurs `#` de continuation blanchis : la garde du
-//    poison de commentaire les lit comme ceux du TypeScript.
+//    poison de commentaire les lit comme ceux du TypeScript. Le commentaire de fin d'une ligne de code ne rejoint
+//    jamais le bloc qui le précède : `start..end` ne couvre jamais de code.
 
 /**
  * La lecture lexicale d'un script GDScript.
@@ -29,7 +30,8 @@ export function lexemesGdscript(src) {
     if (c === '#') {
       const fin = src.indexOf('\n', i)
       const a = fin < 0 ? src.length : fin
-      bruts.push({ text: src.slice(i, a), line: ligne, start: i, end: a })
+      const seul = /^[ \t]*$/.test(src.slice(src.lastIndexOf('\n', i - 1) + 1, i))
+      bruts.push({ text: src.slice(i, a), line: ligne, start: i, end: a, seul })
       blanchir(i, a)
       i = a
       continue
@@ -46,9 +48,9 @@ export function lexemesGdscript(src) {
     i = j + delim.length
   }
   const commentaires = []
-  for (const b of bruts) {
+  for (const { seul, ...b } of bruts) {
     const dernier = commentaires.at(-1)
-    if (dernier && dernier.line + dernier.text.split('\n').length === b.line) {
+    if (seul && dernier && dernier.line + dernier.text.split('\n').length === b.line) {
       dernier.text += `\n${b.text.replace(/^#+/, (m) => ' '.repeat(m.length))}`
       dernier.end = b.end
     } else commentaires.push({ ...b })

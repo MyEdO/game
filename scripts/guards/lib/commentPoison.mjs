@@ -14,14 +14,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { allAbbrAlternation } from '../../raw/_lib.mjs';
-import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
+import { EXTENSION_GDSCRIPT, EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estRetenu, readCorpus, sAppliqueA } from './sourceCorpus.mjs';
 import { RACINES_PRESENTES } from './racinesPresentes.mjs';
 import { porteDeTousLesProjets } from './porteDesProjets.mjs';
 import { lexemesGdscript } from './gdscript.mjs';
 import { positionsDesAncres } from './stock.mjs';
 
-const EXTENSION_GDSCRIPT = '.gd';
 const estGdscript = (rel) => String(rel).endsWith(EXTENSION_GDSCRIPT);
 
 /** PÉRIMÈTRE DES GARDES — SOURCE UNIQUE des trois portes anti-poison (suite Vitest, pre-commit, hook
@@ -40,10 +39,6 @@ export const PERIMETRE_DES_GARDES = Object.freeze({
  *  projets, #5037). */
 export const corpusDesGardes = () =>
   readCorpus(PERIMETRE_DES_GARDES.racines, { exts: PERIMETRE_DES_GARDES.extensions, tests: PERIMETRE_DES_GARDES.tests, porte: porteDeTousLesProjets });
-
-/** Le corpus des gardes en dialecte TypeScript ou JavaScript, celui que lisent les gardes qui l'analysent
- *  (`analyserCorpus`). */
-export const corpusTypeScriptDesGardes = () => corpusDesGardes().filter((f) => !estGdscript(f.rel));
 
 /** Les commentaires du fichier `rel`, de contenu `contenu`, via `lexemesGdscript` pour le GDScript
  *  et `extractComments` pour les autres chemins.
@@ -162,7 +157,8 @@ export function extractComments(src) {
       const startLine = line;
       let j = i + 2;
       while (j < n && src[j] !== '\n') j++;
-      raw.push({ kind: 'line', text: src.slice(i, j), line: startLine, start: i, end: j });
+      const seul = /^[ \t]*$/.test(src.slice(src.lastIndexOf('\n', i - 1) + 1, i));
+      raw.push({ kind: 'line', text: src.slice(i, j), line: startLine, start: i, end: j, seul });
       i = j;
       continue;
     }
@@ -207,7 +203,7 @@ export function extractComments(src) {
     i++;
   }
 
-  // Fusion des `//` consécutifs (lignes sources adjacentes, sans code entre eux) : un seul
+  // Fusion des `//` consécutifs (lignes sources adjacentes, seuls sur leur ligne) : un seul
   // commentaire logique — sinon un tag `[entériné …]` posé sur la ligne suivante ne « couvrirait »
   // jamais l'excuse énoncée sur la ligne précédente.
   const merged = [];
@@ -219,7 +215,7 @@ export function extractComments(src) {
       let endLine = cur.line;
       let end = cur.end;
       let m = k + 1;
-      while (m < raw.length && raw[m].kind === 'line' && raw[m].line === endLine + 1) {
+      while (m < raw.length && raw[m].kind === 'line' && raw[m].seul && raw[m].line === endLine + 1) {
         text += '\n' + raw[m].text;
         endLine = raw[m].line;
         end = raw[m].end;

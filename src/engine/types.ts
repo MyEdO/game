@@ -3,6 +3,7 @@ import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as structuresDef from '../data/schemas/defs/structures';
 import type * as vehiclesDef from '../data/schemas/defs/vehicles';
@@ -688,10 +689,9 @@ export interface ActiveEffect {
    *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (anti-spam
    *  de buff côté IA : « cet allié porte déjà CE buff »). */
   sourceSpellId?: string;
-  /** GELÉ en attente de l'offre de prolongation (LDB 47 l.311, Durée « + ») : posé par `tickDurations`
-   *  quand la Durée atteint 0 pour un effet dont le SORT source porte `plus:true` — au lieu d'expirer,
-   *  l'effet est figé (aucun décompte supplémentaire) jusqu'à `resolvePlusExtension` (Test de Force
-   *  Mentale réussi → +1 Round ; refusé/raté → expiration normale). Absent = pas d'offre en cours. */
+  /** GELÉ en attente de l'offre de prolongation : posé à l'échéance par `echoirLesEffets` (décompte en Rounds ou
+   *  purge d'horloge) pour un effet dont le SORT source porte `plus:true`, levé par `resolvePlusExtension`. Absent =
+   *  pas d'offre en cours. LDB 47 l.311 ; LRCC 23 l.107 */
   awaitingExtension?: true;
   /** CRANS d'atténuation d'Influence corruptrice conférés par cet effet (op `corruptionExposure`
    *  `easeSteps` — VDM 05 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
@@ -883,6 +883,8 @@ export interface ActiveEffect {
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
    *  Protection contre la pluie) : `exposureNight` est sauté tant que l'effet dure. */
   weatherImmune?: boolean;
+  /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
+  mortSuspendue?: true;
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
    *  javelots) entrant dans la zone de `radiusMeters` autour du porteur sont détruits. */
   arrowWard?: { radiusMeters: number };
@@ -1946,9 +1948,6 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   presqueImpossible: t('difficulty.presqueImpossible'),
   impossible: t('difficulty.impossible'),
 };
-
-/** Un nombre signé tel qu'il se lit (« +10 », « −20 », « +0 ») : le signe moins typographique. */
-export const avecSigne = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
 
 /** Chaque Difficulté telle qu'elle s'affiche : son nom et son modificateur (« Difficile (−20) »). */
 const cran = (d: Difficulty): string => t('difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(DIFFICULTY_MODIFIERS[d]) });

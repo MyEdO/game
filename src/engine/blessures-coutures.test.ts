@@ -27,6 +27,7 @@ const cat = catalogueDeTest({
     ...porteurs['etats.json'],
     { id: 'a-terre', type: 'etats', label: 'À Terre', source, marqueCouleur: '#808080', nonCumulable: true },
     { id: 'inconscient', type: 'etats', label: 'Inconscient', source, marqueCouleur: '#808080', nonCumulable: true },
+    { id: 'munition-logee', type: 'etats', label: 'Munition logée', source, marqueCouleur: '#808080' },
   ],
   'talents.json': [
     ...porteurs['talents.json'],
