@@ -763,6 +763,26 @@
     "rendu": null
   },
   {
+    "id": "transmettre-le-momentum",
+    "type": "actions",
+    "label": "Transmettre le Momentum",
+    "icon": "action/commander",
+    "surface": "grille",
+    "gate": [
+      "regle-de-leadership",
+      "momentum-transmissible"
+    ],
+    "run": "transmettreLeMomentum",
+    "candidates": "allies-a-portee-de-voix",
+    "coutAction": "gratuit",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.29"
+    },
+    "rendu": null
+  },
+  {
     "id": "ramassage",
     "type": "actions",
     "label": "Ramasser",

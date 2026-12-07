@@ -35,7 +35,8 @@ export const elanDe = (c: Pick<Combatant, 'advantage'>): number => valeur(c.adva
 /** L'élan relu d'une sauvegarde ou d'un JSON chargé : un entier naturel, sinon nul. */
 export const elanLu = (v: unknown): Elan => (Number.isInteger(v) && (v as number) >= 0 ? enElan(v as number) : ELAN_NUL);
 
-/** Les règles qui font gagner, perdre ou valoir l'élan, et les cœurs sous lesquels chacune joue. */
+/** Les règles de combat réglées par le cœur qui touchent l'élan : celles qui le font gagner, perdre ou valoir, celles qui
+ *  le dépensent ou s'en ouvrent, et les cœurs sous lesquels chacune joue. */
 const REGLES_DE_L_ELAN = {
   opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
   opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
@@ -59,9 +60,16 @@ const REGLES_DE_L_ELAN = {
   surnombre: ['4e'], // LDB 14 l.110
   pauseDuCombat: ['5e'], // CRB 037 l.17 ; CRB 035 l.31
   momentumAuCorpsACorps: ['5e'], // CRB 037 l.13
+  uneAttaqueAcheteeParTour: ['5e'], // CRB 037 l.21
+  desengagementParMomentum: ['5e'], // CRB 035 l.47
+  desengagementParAvantageSuperieur: ['4e'], // LDB 15 l.47
+  desengagementParAcrobaties: ['5e'], // CRB 035 l.49
+  fuiteDuLDB: ['4e'], // LDB 15 l.59-68
+  fuiteDuCRB: ['5e'], // CRB 035 l.57
+  leadership: ['5e'], // CRB 037 l.29
 } as const satisfies Record<string, readonly Coeur[]>;
 
-/** Une règle qui fait gagner, perdre ou valoir l'élan (`REGLES_DE_L_ELAN`). */
+/** Une règle de combat réglée par le cœur qui touche l'élan (`REGLES_DE_L_ELAN`). */
 export type RegleDElan = keyof typeof REGLES_DE_L_ELAN;
 
 /** La règle `r` joue-t-elle sous le cœur de la partie de `cat`. */

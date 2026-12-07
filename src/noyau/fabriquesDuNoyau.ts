@@ -193,7 +193,7 @@ export type VerrouDesMots<S extends string> = Verrou<Exclude<Mots<S>, `${number}
  *  `partieLue`, scripts/docs/lib/verbesDeLaPartie.mjs) : les actions du lexique, et les mots que ses domaines nomment
  *  (#3614), et ceux des littéraux du noyau, du moteur, des ids de raccourci et des clés `codex.op.*` (#3924, #3928, #3938). */
 type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | ActionDeJet | Mots<Availability>
-  | '4e' | '5e' | 'a' | 'abandon' | 'abandonner' | 'abregee' | 'abri' | 'absence' | 'absent' | 'accepter' | 'achat' | 'acheteur' | 'acquise'
+  | '4e' | '5e' | 'a' | 'abandon' | 'abandonner' | 'abregee' | 'abri' | 'absence' | 'absent' | 'accepter' | 'achat' | 'acheteur' | 'acquise' | 'acrobaties'
   | 'acteur' | 'action' | 'active' | 'activite' | 'activites' | 'adapte' | 'adversaire' | 'adversaires' | 'adverse' | 'affaler' | 'aggrave' | 'agir'
   | 'aide' | 'alea' | 'aleatoire' | 'aliments' | 'allie' | 'allies' | 'alors' | 'ambition' | 'amis' | 'amputer' | 'aneantissement' | 'animal' | 'animaux' | 'animosite'
   | 'anneau' | 'annulation' | 'apercu' | 'approche' | 'apres' | 'architecture' | 'arete' | 'argent' | 'arme' | 'armee' | 'armes' | 'armure' | 'arriere' | 'article'
@@ -234,7 +234,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'lumiere' | 'm' | 'magie' | 'magique' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'mal' | 'maladie'
   | 'maladresse' | 'malus' | 'manann' | 'manche' | 'manches' | 'manoeuvre' | 'marchand' | 'marchandage' | 'marche' | 'marin' | 'martyr'
   | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'medicale' | 'melee' | 'membre' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'mineure' | 'mise' | 'mod'
-  | 'mode' | 'modificateur' | 'moitie' | 'monde' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
+  | 'mode' | 'modificateur' | 'moitie' | 'momentum' | 'monde' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
   | 'motivation' | 'mouvement' | 'munition' | 'mur' | 'mutation' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
   | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'nocturne' | 'nombre' | 'non' | 'normal' | 'objet' | 'obstacle'
   | 'octroi' | 'offerte' | 'offre' | 'op' | 'operations' | 'oppose' | 'opposition' | 'option' | 'optionnel' | 'options' | 'or' | 'orientation' | 'oter' | 'oui' | 'ouverture'

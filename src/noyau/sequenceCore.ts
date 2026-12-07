@@ -37,11 +37,8 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
 import { applyOps, type GameOp } from '../engine/ops';
-import { campAdvantageHooks } from './combat/advantagePool';
+import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
-import { elanDe, perdreLElan } from '../engine/elan';
-import { entreeDeFait, sourceDuLot } from '../engine/faits';
-import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep, PendingCascade } from './pendings';
 import type {
@@ -304,19 +301,12 @@ export function sequenceRoundOps<P>(
   };
   appliquer(decl.winner, targets.vainqueurs);
   if (seq.parametres.avantage && !groupAdvantage()) {
-    const cat = get().catalogue;
-    for (const id of new Set([...(targets.perdants ?? []), ...(targets.corpsACorpsRates ?? [])])) {
+    const pertes = [...new Set([...(targets.perdants ?? []), ...(targets.corpsACorpsRates ?? [])])].flatMap((id) => {
       const c = porteur(id);
-      if (!c) continue;
-      const avant = elanDe(c);
-      if (targets.perdants?.includes(id)) perdreLElan(c, 'tout', 'opposeDeMeleePerdu', cat);
-      if (targets.corpsACorpsRates?.includes(id)) perdreLElan(c, 'tout', 'meleeRate', cat);
-      if (elanDe(c) < avant) lines.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, sourceDuLot({ source: seq.parametres.source })));
-    }
-    for (const id of targets.tous ?? []) {
-      const c = !targets.vainqueurs?.includes(id) && !targets.perdants?.includes(id) ? porteur(id) : undefined;
-      if (c) perdreLElan(c, 1, 'finDeRound', cat);
-    }
+      return c ? [{ c, regles: [...(targets.perdants?.includes(id) ? ['opposeDeMeleePerdu' as const] : []), ...(targets.corpsACorpsRates?.includes(id) ? ['meleeRate' as const] : [])] }] : [];
+    });
+    const autres = (targets.tous ?? []).filter((id) => !targets.vainqueurs?.includes(id) && !targets.perdants?.includes(id)).flatMap((id) => porteur(id) ?? []);
+    lines.push(...perdreLElanDeLaManche(get, pertes, autres, seq.parametres.source));
   }
   // L'attrition frappe aussi le PNJ de scène (`acteurOuPnjDeScene`), dont la fiche se garde ; l'Avantage d'un camp sans
   // fiche reste à la charge utile du domaine (`TavernPayload.advantage`). #2333

@@ -1352,6 +1352,10 @@ export interface PendingDisengage {
   refusEsquive?: string;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
+  /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
+  acrobaties?: true;
+  /** Le Test se fait en Représentation (Acrobaties), réglé `jetRegler('desengagement', 'acrobaties', …)`. CRB 035 l.49 */
+  parAcrobaties?: true;
   phase: 'choix' | 'esquive' | 'fuir'; // 'choix' = menu ; 'esquive' = Test d'Esquive ; 'fuir' = coup dans le dos SUBI + Test `fuite` influençable
   atk: TestResult | null; // Esquive : jet de Corps à corps du foe, figé (jamais relancé)
   def: TestResult | null; // Esquive : jet d'Esquive du mover
@@ -1380,6 +1384,11 @@ export interface FleeToucheSlot extends RollParticipant {
   jet: { success: boolean; roll: number; target?: number; clamped?: number; sl: number } | null;
 }
 export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
+
+/** Une Fuite du CRB en cours : le fuyard, l'adversaire de référence de sa course (`PendingDisengage.foeId`), les
+ *  frappeurs dont le créneau reste à jouer, dans l'ordre, et le nombre d'États Brisés à poser. JSON-sérialisable : elle
+ *  voyage dans sa clôture. CRB 035 l.57 */
+export interface FuiteDuCRB { moverId: string; foeId: string; frappeurs: string[]; brises: number }
 
 /** Slot du coup dans le dos de la phase 'fuir' (undefined hors de cette phase). */
 export function fleeBackstab(pd: PendingDisengage): FleeBackstabSlot | undefined {
@@ -1767,6 +1776,8 @@ export type Cloture =
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
+  /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
+  | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
   | {
     verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;

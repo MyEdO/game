@@ -88,7 +88,7 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
       'faireUnBattement', 'franchirLArete', 'gagnerLAvantage', 'lancerLAttaqueDeZone', 'manoeuvrerLeNavire', 'manoeuvrerSurSoi', 'mettrePiedATerre',
       'monterEnSelle', 'pousserLEngin', 'prendreLaDefensive', 'prendreLaVisee', 'quitterLePoste',
       'ramasserLObjet', 'rechargerLArme', 'rompreLEngagement', 'seRelever', 'seRemettreDeLEtat', 'servirLePoste',
-      'tenterDeDistraire', 'terminerLeTour',
+      'tenterDeDistraire', 'terminerLeTour', 'transmettreLeMomentum',
     ]);
     expect(ROUTES.has('armerLeMode'), 'un geste de tour ordinaire ne se route pas').toBe(false);
   });

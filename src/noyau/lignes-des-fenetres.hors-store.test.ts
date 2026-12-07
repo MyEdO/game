@@ -6,7 +6,6 @@ import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { bilanDuRound, degatsDEnfoncement } from './enfoncerUnePorte';
 import { dureeDeChanson } from './shipCrew';
 import { ligneDAttaquantDeManoeuvre, ligneDeCorpsACorpsBrut, ligneDeDistraire, ligneDuCalmeDistrait, distraireAttackValue } from './combatManeuvers';
-import { ligneDEsquiveDeDesengagement } from './combat/desengagement';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -74,7 +73,7 @@ describe('Lignes des jets de manœuvre', () => {
   });
 });
 
-describe('Distraire (LDB 10 l.364) et Esquive du désengagement', () => {
+describe('Distraire (LDB 10 l.364)', () => {
   it('Test opposé ordinaire : Athlétisme Agilité 40 +10, Sonné 1 → cible 40 ; Calme FM 30 +5 → 35', () => {
     const h = heros({ characteristics: { agilite: 40, 'force-mentale': 30 } as Combatant['characteristics'],
       skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 10 } as SkillInstance, { id: 'calme', characteristic: 'force-mentale', advances: 5 } as SkillInstance],
@@ -82,10 +81,5 @@ describe('Distraire (LDB 10 l.364) et Esquive du désengagement', () => {
     expect(ligneDeDistraire(h).target).toBe(40);
     expect(distraireAttackValue(h)).toBe(40);
     expect(ligneDuCalmeDistrait({ ...h, conditions: [] }).target).toBe(35);
-  });
-
-  it('l’Esquive du désengagement porte les lignes d’Esquive du contexte : monté → −20 (LDB 14 l.184)', () => {
-    const h = heros({ characteristics: { agilite: 40 } as Combatant['characteristics'], mountId: 'cheval' });
-    expect(ligneDEsquiveDeDesengagement(h).target).toBe(20);
   });
 });

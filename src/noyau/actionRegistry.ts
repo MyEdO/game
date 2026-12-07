@@ -14,7 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { elanDe } from '../engine/elan';
+import { elanDe, regleDElanJoue } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
@@ -50,7 +50,8 @@ import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
-import { canAidTeam } from './monde/commandTeam';
+import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
+import { spendableAdvantage } from './combat/advantagePool';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
@@ -175,11 +176,11 @@ function prierePourLAction(ctx: ActionCtx): string | null {
   return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(active);
 }
 
-/** Désengagement (LDB 15 l.43-49) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
+/** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
  *  l'Esquive, l'Avantage ou le départ libre. Sa pertinence (être Engagé) est le gate `engage`. */
 function desengagementGate(ctx: ActionCtx): ActionGate {
   const refus = refusDEsquiveDeDesengagement(ctx);
-  return !refus || desengagementSansAction(ctx) ? ok : no(refus);
+  return !refus || desengagementSansAction(ctx, catalogueDu(ctx)) ? ok : no(refus);
 }
 
 /** Le Mouvement du Tour est-il ENCORE INTACT ? Prédicat PARTAGÉ (gestes qui exigent l'élan complet). */
@@ -367,13 +368,17 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
+  /** Le Momentum se transmet sous la règle `leadership`. CRB 037 l.29 */
+  'regle-de-leadership': (ctx) => (regleDElanJoue('leadership', catalogueDu(ctx)) ? ok : no(t('agate.noLeadership'))),
+  /** L'actif a le Momentum. CRB 037 l.29 */
+  'momentum-transmissible': ({ active, battle }) => (spendableAdvantage(battle, active) > 0 ? ok : no(t('agate.noMomentum'))),
 };
 
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu',
-  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
+  'frenesie-possible', 'equipe-a-aider', 'regle-de-leadership', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -455,6 +460,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     healableTargets(campAuContact(scene, battle, active)).filter((c) => modesDOuverture(c, active).length > 0),
   'cibles-aspersion': ({ active, battle, scene }) =>
     hasWaterContainer(active) ? waterSprayCandidates(active, campAuContact(scene, battle, active)) : [],
+  'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : sans elle, rien n'est dissipable par ce porteur. Le
    *  mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
   'sorts-dissipables': sortsDissipables,
@@ -597,6 +603,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'cibles-aspersion': declarerPorteur(['targetId'], (c) => {
     const cible = c as Combatant;
     return { porteurId: cible.id, args: { targetId: cible.id } };
+  }),
+  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
+  'allies-a-portee-de-voix': declarerPorteur(['targetId'], (c) => {
+    const allie = c as Combatant;
+    return { porteurId: allie.id, args: { targetId: allie.id } };
   }),
   /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
   'competences-avantage': declarerPorteur(['skillId'], (c, cat) => {
@@ -763,6 +774,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   quitterLePoste: {},
   pousserLEngin: {},
   aiderLEquipe: {},
+  transmettreLeMomentum: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   // La barre : le barreur la tient, ou la coque elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre).
   manoeuvrerLeNavire: { args: [{ cle: 'crewId', defaut: lActif }] },
   chanterLaChanson: { args: [{ cle: 'shipId', defaut: lActif }] },

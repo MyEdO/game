@@ -156,13 +156,6 @@ describe('Momentum au cœur 5e, au combat', () => {
     expect(lu(H)).toBe(1);
   });
 
-  it('la Fuite donne le Momentum à chaque adversaire Engagé (CRB 035 l.57)', () => {
-    const { H, E } = combat(2);
-    desengager(H, E);
-    banc.getState().jetRegler('desengagement', 'fuir', true);
-    expect(E.map(lu)).toEqual([1, 1]);
-  });
-
   it('le Désengagement raté donne le Momentum à chaque adversaire (CRB 035 l.51)', () => {
     const { H, E } = combat(2);
     desengager(H, E);

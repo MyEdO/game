@@ -3,13 +3,13 @@
  * mode groupe (`BattleState.advantagePools`), projetée sur chaque combattant (`mirrorPools`). LDB 14 l.193-219 ;
  * AA 11.
  */
-import type { Combatant, Weapon } from '../../engine/types';
+import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops';
 import type { AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { PendingAttack } from '../pendings';
-import type { FaitDAvantage } from '../../engine/faits';
+import { entreeDeFait, sourceDuLot, type FaitDAvantage } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import type { Get } from '../flowTypes';
 import type { Jeu } from '../etat';
@@ -225,10 +225,72 @@ export function campSpend(get: Get, c: Combatant, n: number): void {
   mirrorPools(pools, battle.combatants);
 }
 
+/** La clé de `freeAttacksThisTurn` de l'attaque achetée du Turn. CRB 037 l.21 */
+const ATTAQUE_ACHETEE = 'momentum';
+
+/** `c` peut-il encore acheter une attaque ce Turn : `ATTAQUE_ACHETEE` non posée, sous `uneAttaqueAcheteeParTour`.
+ *  Prédicat unique des offres et d'`acheterUneAttaque`. CRB 037 l.21 */
+export const peutAcheterUneAttaque = (c: Pick<Combatant, 'freeAttacksThisTurn'>, cat: Catalogue): boolean =>
+  !regleDElanJoue('uneAttaqueAcheteeParTour', cat) || !c.freeAttacksThisTurn?.[ATTAQUE_ACHETEE];
+
+/** `c` n'a plus d'attaque achetée ce Turn. */
+function oublierLAchat(c: Combatant): void {
+  if (!c.freeAttacksThisTurn?.[ATTAQUE_ACHETEE]) return;
+  const { [ATTAQUE_ACHETEE]: _achetee, ...reste } = c.freeAttacksThisTurn;
+  c.freeAttacksThisTurn = reste;
+}
+
+/** `c` achète une attaque au prix de `cout` d'Avantage : `false` sans rien changer quand il ne le peut plus ce Turn
+ *  (`peutAcheterUneAttaque`) ou que son Avantage ne le paie pas ; sinon la dépense (`campSpend`), et l'achat du Turn
+ *  compté sous `uneAttaqueAcheteeParTour`. Un prix nul n'achète rien. Seul point de dépense d'une attaque achetée.
+ *  CRB 037 l.21 ; CRB 116 l.15 */
+export function acheterUneAttaque(get: Get, c: Combatant, cout: number): boolean {
+  if (cout <= 0) return true;
+  const cat = catalogueDu(get());
+  if (!peutAcheterUneAttaque(c, cat) || spendableAdvantage(get().battle, c) < cout) return false;
+  campSpend(get, c, cout);
+  if (regleDElanJoue('uneAttaqueAcheteeParTour', cat)) c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [ATTAQUE_ACHETEE]: 1 };
+  return true;
+}
+
+/** L'achat d'une attaque `acheterUneAttaque(get, c, cout)` défait avant d'être joué : l'Avantage rendu (`campRestitue`)
+ *  et l'attaque du Turn de nouveau achetable. CRB 037 l.21 */
+export function rendreLAttaqueAchetee(get: Get, c: Combatant, cout: number): void {
+  if (cout <= 0) return;
+  campRestitue(get, c, cout);
+  oublierLAchat(c);
+}
+
+/** Le Turn change : l'attaque achetée se rachète, pour tous les combattants. CRB 037 l.21 ; #6163 (arbitrage
+ *  2026-12-07 : « Le Turn en cours, quel qu'il soit ») */
+export function remettreLesAttaquesAchetees(combatants: readonly Combatant[], cat: Catalogue): void {
+  if (!regleDElanJoue('uneAttaqueAcheteeParTour', cat)) return;
+  for (const c of combatants) oublierLAchat(c);
+}
+
 /** Fournisseur des hooks d'Avantage d'`OpsCtx` (`engine/ops.ts`) : l'op `gainAdvantage` gagne par
  *  `campGain`. */
 export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage'>> {
   return { onGainAdvantage: (c, n) => campGain(get, c, n, 'contenu') };
+}
+
+/** Les pertes d'élan d'une manche de séquence (`sequenceRoundOps`) : tout, par chaque règle de `pertes`, et le fait
+ *  d'Avantage de la perte réelle ; 1 par `finDeRound` à chacun des `autres`. LDB 14 l.219 ; CRB 037 l.17 ; AA 11 l.42-44 */
+export function perdreLElanDeLaManche(
+  get: Get<Jeu & Partial<CatalogueDeLaPartie>>,
+  pertes: readonly { c: Combatant; regles: readonly RegleDElan[] }[],
+  autres: readonly Combatant[],
+  source: EffectSource | undefined,
+): EntreeDuJournal[] {
+  const cat = catalogueDu(get());
+  const faits: EntreeDuJournal[] = [];
+  for (const { c, regles } of pertes) {
+    const avant = elanDe(c);
+    for (const regle of regles) perdreLElan(c, 'tout', regle, cat);
+    if (elanDe(c) < avant) faits.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, sourceDuLot({ source })));
+  }
+  for (const c of autres) perdreLElan(c, 1, 'finDeRound', cat);
+  return faits;
 }
 
 /** Avantage que `c` lira APRÈS `campSpend(get, c, n)` — le solde que le débit pose, SOURCE UNIQUE du
@@ -242,7 +304,7 @@ export function avantageApresDepense(get: Get<Jeu & Partial<CatalogueDeLaPartie>
  * `campSpend` (même réserve, même projection). Ce n'est pas un GAIN : ni Distraire ni le plafond de
  * gain ne s'y appliquent, l'Avantage rendu sortait déjà de cette réserve.
  */
-export function campRestitue(get: Get, c: Combatant, n: number): void {
+function campRestitue(get: Get, c: Combatant, n: number): void {
   if (n <= 0) return;
   const battle = get().battle;
   if (!groupAdvantage() || !battle) {

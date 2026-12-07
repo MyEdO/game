@@ -109,6 +109,8 @@ export interface VerbesDeLaBarre {
   /** « Diriger l'équipe » (Commandant d'équipe, AA) : Test de Commandement (+0) pour aider une équipe d'Arme
    *  d'équipe à portée de voix — sur réussite, elle tire au score de Projectiles du commandant. Coûte l'Action. */
   aiderLEquipe: () => void;
+  /** « Transmettre le Momentum » à l'allié `allieId` (`alliesAPorteeDeVoix`). CRB 037 l.29 */
+  transmettreLeMomentum: (allieId: IdDeCombattant) => void;
   /** Manœuvre navale (MDG 13) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
   manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */

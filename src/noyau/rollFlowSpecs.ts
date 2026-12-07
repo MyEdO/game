@@ -125,9 +125,10 @@ import {
   refusDuPrixDeLEmpoignade,
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
-import { campRestitue, campSpend } from './combat/advantagePool';
+import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { chargeDmgProxy, mountedDodgeMods } from './mount';
+import { ACROBATIES, testeDuDesengagement } from './combat/desengagement';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { metresRetenus, phaseDeChute, rangeesDuesDeChute } from './fallMove';
@@ -1164,7 +1165,7 @@ export const FLOWS = paresseux({
       // Prix de la déclaration payé et non joué (`coutPaye`) : rendu AVANT tout jet, quel que soit le geste.
       if (pa && !pa.result && pa.coutPaye) {
         const attacker = inBattleId(get().battle, pa.attackerId);
-        if (attacker) campRestitue(get, attacker, pa.coutPaye.advantage);
+        if (attacker) rendreLAttaqueAchetee(get, attacker, pa.coutPaye.advantage);
         const b = get().battle;
         if (b) set({ battle: { ...b, movementUsed: Math.max(0, (b.movementUsed ?? 0) - pa.coutPaye.movement) } });
       }
@@ -1844,7 +1845,7 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * Désengagement — Test opposé d'Esquive (LDB 15 l.43-68). Le JET INITIAL ouvre la phase (`ouvrirLeJet` :
+   * Désengagement — Test opposé d'Esquive, ou de Représentation (Acrobaties) (LDB 15 l.43-68 ; CRB 035 l.49). Le JET INITIAL ouvre la phase (`ouvrirLeJet` :
    * choice → esquive) ; le jet du foe (`p.atk`) reste figé.
    * Issue BINAIRE (success/tie/fail) → pas de choix du dé.
    */
@@ -1852,9 +1853,14 @@ export const FLOWS = paresseux({
     key: 'pendingDisengage',
     rolled: (p) => !!p.result,
     actorId: (p) => p.moverId,
-    rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) =>
-      rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor), undefined, undefined, undefined, catalogueDu(s)),
-    teste: (actor, s) => designeGaranti(defenseTestOf(actor, 'esquive', undefined, undefined, catalogueDu(s)), actor.id),
+    // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties). LDB 15 l.49 ; CRB 035 l.49
+    rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) => {
+      const cat = catalogueDu(s);
+      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor), undefined, undefined, undefined, cat);
+      const sujet = { skill: ACROBATIES };
+      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat), base: skillBaseValue(actor, sujet, cat) };
+    },
+    teste: (actor, s) => designeGaranti(testeDuDesengagement(actor, !!s.pendingDisengage?.parAcrobaties, catalogueDu(s)), actor.id),
     actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
     foeTR: (p) => p.atk, // jet du foe FIGÉ (LDB 15 l.43-68)
     // « Esquiver » : au menu seulement, option fermée par `refusDEsquiveDeDesengagement`.

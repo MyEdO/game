@@ -111,6 +111,8 @@ export interface ReglagesDuJet {
     sacrifier: true;
     /** LDB 15 l.59-61 */
     fuir: true;
+    /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
+    acrobaties: boolean;
   };
   auContact: {
     /** LDB 62 l.176 */
@@ -236,6 +238,7 @@ export const REGLAGES_DU_JET = {
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
+    acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
   auContact: { issue: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingAuContact?.phase === 'choix' && s.pendingAuContact.result === 'reussite' ? null : 'nonOffert') } },
   empoignade: {

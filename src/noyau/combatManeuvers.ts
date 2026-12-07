@@ -91,7 +91,7 @@ import {
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling, dominePartenaireDEmpoignade, membreDeLaPrise } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
-import { campSpend, spendableAdvantage } from './combat/advantagePool';
+import { acheterUneAttaque, campSpend, peutAcheterUneAttaque, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
 import { spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
@@ -223,7 +223,9 @@ export const gratuitesRestantes = (c: Combatant, kind: AttackKind, a?: Pick<Crea
 export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
   if (membreDeLaPrise(c, foe) !== 'tentacules') return undefined;
   const a = attaquesNaturelles(c.traits ?? [], cat).find((x) => x.kind === 'tentacules');
-  return a && gratuitesRestantes(c, a.kind, a) > 0 && spendableAdvantage(battle, c) >= freeAttackCost(battle, c, a.def, cat).advantage ? a : undefined;
+  if (!a || gratuitesRestantes(c, a.kind, a) === 0) return undefined;
+  const prix = freeAttackCost(battle, c, a.def, cat).advantage;
+  return spendableAdvantage(battle, c) >= prix && (!prix || peutAcheterUneAttaque(c, cat)) ? a : undefined; // CRB 037 l.21
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : l'Action (`refusActionIndisponible`,
@@ -242,9 +244,10 @@ export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combata
   return dominePartenaireDEmpoignade(c, foe) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
 }
 
-/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage, son compteur du tour. */
+/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage (`acheterUneAttaque`), son
+ *  compteur du tour. CRB 037 l.21 */
 export function payerLaGratuiteDeLaPrise(get: Get, c: Combatant, a: CreatureAttack): void {
-  campSpend(get, c, freeAttackCost(get().battle!, c, a.def, get().catalogue).advantage);
+  acheterUneAttaque(get, c, freeAttackCost(get().battle!, c, a.def, get().catalogue).advantage);
   c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [a.kind]: (c.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
 }
 
@@ -354,6 +357,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const prix = cout.advantage;
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;
     if (spendableAdvantage(battle, active) < minAdv) continue;
+    if (a.trigger === 'free' && minAdv > 0 && !peutAcheterUneAttaque(active, cat)) continue; // CRB 037 l.21
     if (a.trigger === 'action' && !actionDispo) continue;
     if (a.trigger !== 'action' && gratuitesRestantes(active, a.kind, a) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
     const melee = MELEE_MANEUVER_KINDS.includes(a.kind);
@@ -559,7 +563,10 @@ export function resolveManeuver(
 ): boolean {
   const { battle, catalogue: cat } = get();
   if (!battle || battle.over || !attacker.pos) return false;
-  campSpend(get, attacker, spent); // dépense l'Avantage : réserve du camp (mode groupe AA 11 l.30-38) / le combattant (LDB)
+  // L'Avantage dépensé : réserve du camp en mode groupe, le combattant sinon ; une Attaque gratuite l'achète. AA 11 l.30-38 ;
+  // CRB 037 l.21
+  if (def.activation === 'free' && def.ciblage !== 'soi') { if (!acheterUneAttaque(get, attacker, spent)) return false; }
+  else campSpend(get, attacker, spent);
   const rng = battleRng();
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
   set({ battle: { ...get().battle!, log: [...get().battle!.log, evDeManoeuvre(ligneDeTexte(t('manv.trigger', { name: nomDe(attacker), label: def.label })), attacker, def)] } });

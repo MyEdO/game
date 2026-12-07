@@ -177,6 +177,9 @@ import {
   campSpend,
   etatDAvantage,
   spendableAdvantage,
+  peutAcheterUneAttaque,
+  acheterUneAttaque,
+  remettreLesAttaquesAchetees,
   roundEndAdvantageTransfer,
 } from './combat/advantagePool';
 import { sizeGap } from '../engine/size';
@@ -190,7 +193,15 @@ import {
   refusPriereImposee,
   refusRampe,
 } from './refusDuTour';
-import { adversairesEngages, departLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './combat/desengagement';
+import {
+  acrobatiesMeilleures,
+  acrobatiesOffertes,
+  adversairesEngages,
+  departLibre,
+  peutFuir,
+  peutSacrifierLAvantage,
+  refusDEsquiveDeDesengagement,
+} from './combat/desengagement';
 import { bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
 import { isUnbreakable, hasQuality, dangerousNine, hasBladeTrap, strikesLast, reloadDRTarget } from '../engine/qualities/dispatch';
@@ -828,7 +839,7 @@ import type {
   QueueDuCoup,
   Suite,
 } from './pendings';
-import { APRES_COUP, type IssueOpposee, type PendingApproach } from './pendings';
+import { APRES_COUP, type FuiteDuCRB, type IssueOpposee, type PendingApproach } from './pendings';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
@@ -1884,12 +1895,12 @@ export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
   return winner === 'attaquant' ? 'reussite' : winner === 'egalite' ? 'egalite' : 'echec';
 }
 
-/** Lève l'Engagement de `mover` par le sacrifice de l'Avantage : la réserve du camp en mode « Avantage de groupe »
- *  (AA 11 l.37 ; AA 13 l.74), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.591). LDB 15 l.47 */
+/** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
+ *  « Avantage de groupe » (AA 11 l.37 ; AA 13 l.74), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.591).
+ *  LDB 15 l.47 ; CRB 035 l.47 */
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): void {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
-  if (groupAdvantage(get().catalogue)) campSpend(get, mover, retreatAdvantageCost(mover, get().catalogue));
-  else perdreLElan(mover, Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)), 'contenu', get().catalogue);
+  campSpend(get, mover, groupAdvantage(get().catalogue) ? retreatAdvantageCost(mover, get().catalogue) : Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
   for (const f of foes) disengageFrom(mover, f);
 }
 
@@ -1913,7 +1924,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
   }
   // Les options du MENU (`noyau/combat/desengagement.ts`) : l'Avantage (LDB 15 l.47 ; AA 11 l.37), l'Esquive
   // (LDB 15 l.49) et la Fuite (LDB 15 l.61). Aucune ouverte → rien à offrir (pas de menu vide).
-  const canSacrifice = peutSacrifierLAvantage(ctx);
+  const canSacrifice = peutSacrifierLAvantage(ctx, get().catalogue);
   const refusEsquive = refusDEsquiveDeDesengagement(ctx);
   const canFuir = peutFuir(ctx);
   if (!canSacrifice && refusEsquive && !canFuir) return void refuserGesteDuSiege(get, set, refusEsquive);
@@ -1928,6 +1939,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
       canSacrifice,
       ...(refusEsquive ? { refusEsquive } : {}), // LDB 15 l.49
       canFuir, // LDB 15 l.61
+      ...(acrobatiesOffertes(mover, get().catalogue) ? { acrobaties: true } : {}), // CRB 035 l.49
       phase: 'choix',
       atk,
       def: null,
@@ -1968,6 +1980,37 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return brise;
+}
+
+/** Le créneau d'un adversaire Engagé du fuyard : un choix, dont le oui accorde `grantFreeAttack` au prix de
+ *  `coutEnAvantage: 1` (`acheterUneAttaque`). CRB 035 l.57 ; CRB 037 l.21 */
+const creneauDeFuite = (): Flow => ({
+  kind: 'choix', invite: tr('cs.fuiteCreneau'), icon: 'action/attaque-gratuite',
+  oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } },
+});
+
+/**
+ * LA FUITE DU CRB (CRB 035 l.57) : chaque adversaire Engagé qui a le Momentum joue son créneau (`creneauDeFuite`), une
+ * attaque par le chemin canonique (`accorderLAttaqueGratuite`), le joueur choisit pour le sien, l'IA frappe ; puis le
+ * fuyard gagne ses États Brisés et part (`completeFlee`). Un créneau qui tient la main (choix du joueur, fenêtre de
+ * défense, Critique) confie la suite (`poursuivreLaFuite`), reprise à sa fermeture.
+ */
+export function poursuivreLaFuite(get: Get, set: SetFn, f: FuiteDuCRB): void {
+  for (let i = 0; i < f.frappeurs.length; i++) {
+    const battle = get().battle;
+    const mover = inBattleId(battle, f.moverId);
+    if (!battle || battle.over || !mover || isOutOfAction(mover, get().catalogue)) return;
+    const foe = inBattleId(battle, f.frappeurs[i]);
+    if (!foe || isOutOfAction(foe, get().catalogue) || spendableAdvantage(battle, foe) <= 0 || !peutAcheterUneAttaque(foe, get().catalogue)) continue;
+    const avant = comptePorteursDeSuite(get());
+    const fa = { targetId: mover.id, cap: (foe.freeAttacksThisTurn?.['fuite'] ?? 0) + 1, key: 'fuite' };
+    runCombatFlow({ get, set, target: foe, caster: foe, label: tr('cs.fuiteCreneau'), freeAttack: fa }, creneauDeFuite());
+    if (defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) {
+      confierLaSuite(set, [{ verbe: 'poursuivreLaFuite', fuite: { ...f, frappeurs: f.frappeurs.slice(i + 1) } }]);
+      return;
+    }
+  }
+  completeFlee(get, set, f.moverId, f.foeId, f.brises);
 }
 
 /** La Fuite de `moverId` devant `foeId` sur l'état `s`, que `completeFlee` complète : sa bataille, sa scène, le fuyard et
@@ -5226,12 +5269,9 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if ((uses[fa.key] ?? 0) >= fa.cap) return undefined; // plafond /Round atteint (= niveau du talent)
   const ck = `${fa.key}:${target.id}`;
   if (op.perChargerOncePerRound && (uses[ck] ?? 0) >= 1) return undefined; // 1 riposte par chargeur (Frappe réactive)
-  const solde = spendableAdvantage(get().battle, actor); // ce que `campSpend` débite (AA 11 l.30-38)
-  if (op.coutEnAvantage != null && solde < op.coutEnAvantage) return undefined; // Avantage insuffisant
-  if (op.avantageOuMouvement && solde <= 0) return undefined; // LDB 10 l.78 : seule la dépense d'Avantage est jouée
-  if (op.coutEnAvantage != null) campSpend(get, actor, op.coutEnAvantage); // réserve du camp en mode groupe (AA 11 l.30-38) / le combattant (LDB)
-  else if (op.avantageOuMouvement) campSpend(get, actor, 1);
-  actor.freeAttacksThisTurn = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [ck]: 1 } : {}) };
+  if (op.avantageOuMouvement && spendableAdvantage(get().battle, actor) <= 0) return undefined; // LDB 10 l.78 : seule la dépense d'Avantage est jouée
+  if (!acheterUneAttaque(get, actor, op.coutEnAvantage ?? (op.avantageOuMouvement ? 1 : 0))) return undefined; // AA 11 l.30-38 ; CRB 037 l.21
+  actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [ck]: 1 } : {}) };
   if (source) direLeGeste(get, set, actor, source);
   const prevActed = get().battle?.acted ?? false; // gratuite : Action préservée
   // L'Action entre AVEC le coup : la MÊME suite va à la fenêtre du défenseur SURFACÉ et à l'application
@@ -6566,7 +6606,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   // fuir (LDB 16 l.52) tant que l'Esquive ou la Fuite lui reste ouverte. Le départ se joue au geste de déplacement,
   // par l'étape de Désengagement (`reglagesDuDesengagement`).
   const ctxDuContact = { active: enemy, battle, scene };
-  const cloue = auContact && !departLibre(ctxDuContact) && !peutSacrifierLAvantage(ctxDuContact)
+  const cloue = auContact && !departLibre(ctxDuContact) && !peutSacrifierLAvantage(ctxDuContact, get().catalogue)
     && !(isActionLocked(enemy, get().catalogue) && (!refusDEsquiveDeDesengagement(ctxDuContact) || peutFuir(ctxDuContact)));
   // Le budget et la géométrie du geste du joueur (`mountMovement`, `moveEnv`) : Marche ou Vol sous les États, monture.
   const movement = cloue || !canMove(battle, enemy, sceneMetresPerTile(scene)) ? 0 : movementRemaining(battle, enemy, sceneMetresPerTile(scene));
@@ -8598,6 +8638,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // Attaques gratuites de manœuvre : 1/tour (compteur remis à zéro)
+  remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
 
@@ -9155,12 +9196,14 @@ function rienNaBouge(get: Get, acteur: Combatant, avant: ReturnType<typeof etatD
 }
 
 /** La voie du Désengagement que la décision de l'IA prend au geste qui quitte le contact (LDB 15 l.43-61), en réglage
- *  de l'étape `desengagement` : l'Avantage s'il est ouvert, sinon l'Esquive (la paire de l'étape), sinon la Fuite. */
+ *  de l'étape `desengagement` : l'Avantage s'il est ouvert, sinon l'Esquive (la paire de l'étape) ou Représentation
+ *  (Acrobaties) quand elle vaut mieux, sinon la Fuite. CRB 035 l.47-49 */
 function reglagesDuDesengagement(get: Get, acteur: Combatant): ArgumentsDuReglage[] {
   const ctx = { active: acteur, battle: get().battle!, scene: get().scene };
   if (!adversairesEngages(ctx).length || departLibre(ctx)) return [];
-  if (peutSacrifierLAvantage(ctx)) return [['desengagement', 'sacrifier', true]];
-  return refusDEsquiveDeDesengagement(ctx) && peutFuir(ctx) ? [['desengagement', 'fuir', true]] : [];
+  if (peutSacrifierLAvantage(ctx, get().catalogue)) return [['desengagement', 'sacrifier', true]];
+  if (!refusDEsquiveDeDesengagement(ctx)) return acrobatiesMeilleures(acteur, get().catalogue) ? [['desengagement', 'acrobaties', true]] : []; // CRB 035 l.49
+  return peutFuir(ctx) ? [['desengagement', 'fuir', true]] : [];
 }
 
 /** Le déplacement d'un tour d'IA, puis sa suite. La Marche et la Course se jouent par le GESTE du joueur
@@ -10514,6 +10557,7 @@ export const TABLES = {
   ],
   clotures: {
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
+    poursuivreLaFuite: (get, set, c) => poursuivreLaFuite(get, set, c.fuite),
     // Clôture `reprendreFlowDeCombat` (#2689) : `combatEffects` ne peut pas importer `combat/triggeredTest`
     // (cycle) ; elle s'enregistre donc ICI, où `combatEffects` est entièrement initialisé.
     reprendreFlowDeCombat: (get, set, c) => {
