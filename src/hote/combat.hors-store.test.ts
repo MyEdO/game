@@ -116,7 +116,7 @@ describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
       expect(terrain.zoneJouable).toEqual(zone);
       const semes = terrain.decors.filter((d) => !dedans(d.pos) && !d.id.startsWith('lisiere-repere'));
       expect(semes.length, 'aucun décor de la lisière en vue').toBeGreaterThan(0);
-      expect(new Set(semes.map((d) => d.svg)), 'un décor de la lisière ne porte pas le dessin de son type').toEqual(new Set([SOUCHE.svg]));
+      expect(new Set(semes.map((d) => d.dessin?.svg)), 'un décor de la lisière ne porte pas le dessin de son type').toEqual(new Set([SOUCHE.svg]));
       const feu = [zone.x - 1, zone.y + 1];
       expect(terrain.lueurs.map(({ x, y }) => [Math.round(x), Math.round(y)]), 'le feu de la lisière ne luit pas à sa case').toEqual([feu]);
       const issue = jouerLeCombat(o, [o.lancement]);

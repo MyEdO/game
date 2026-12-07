@@ -8,6 +8,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { DIR4_ORDER } from '../geometry/dir8';
 import { hash32, seedStream } from '../lib/hash';
 import { terrainDuPourtour } from './lumiereDeLaScene';
 import { tileAt, type Scene, type SceneEntity } from './monde/scene';
@@ -51,7 +52,7 @@ const profondeurDe = (x: number, y: number, l: number, w: number, h: number) => 
 /** `scene` entourée de sa `lisiere` : sa grille agrandie de `largeur` cases de chaque côté (`resizeGrid`), couverte au
  *  dehors du terrain de son pourtour (`terrainDuPourtour`), son rectangle jouable borné à l'ancienne grille, et les
  *  décors de la lisière posés dehors : ses repères à leur case, puis, à graine tirée de la scène, sur les cases de ses
- *  bords, ceux de la bande qui couvre leur profondeur. */
+ *  bords, ceux de la bande qui couvre leur profondeur, chacun tourné vers un point cardinal tiré. */
 export function avecLaLisiere(scene: Scene, lisiere: Lisiere, cat: Catalogue = catalogueDuProcessus()): Scene {
   const { largeur: l } = lisiere;
   const { w, h } = scene.dimensions;
@@ -75,7 +76,7 @@ export function avecLaLisiere(scene: Scene, lisiere: Lisiere, cat: Catalogue = c
     if (tirage() >= bande.densite) continue;
     let reste = tirage() * bande.decors.reduce((s, d) => s + d.poids, 0);
     const choisi = bande.decors.find((d) => (reste -= d.poids) < 0) ?? bande.decors[bande.decors.length - 1];
-    semes.push(decor(`lisiere-${x}-${y}`, choisi.decor, x, y));
+    semes.push({ ...decor(`lisiere-${x}-${y}`, choisi.decor, x, y), facing: DIR4_ORDER[Math.floor(tirage() * DIR4_ORDER.length)] });
   }
   return { ...bornee, entities: [...bornee.entities, ...reperes, ...semes] };
 }

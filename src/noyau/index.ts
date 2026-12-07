@@ -565,6 +565,7 @@ export {
 } from './sceneEditLecture';
 export { horsCarteVuDeHaut, lumiereDeLaScene, sourcesPoseesDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { avecLaLisiere, type BandeDeLaLisiere, type Lisiere } from './lisiere';
+export { ambientScalar } from './monde/vision';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export {
   cleDeLaVision,
