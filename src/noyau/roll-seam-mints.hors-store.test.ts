@@ -209,8 +209,8 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
   });
 
   /**
-   * MURAGE AU TYPE (#1262 V2 L6) — l'ENJEU d'un tirage est REQUIS : `TableSpec.stake` n'est plus
-   * optionnel, donc les deux directives ci-dessous sont TUEUSES (sous `stake?`, elles deviendraient
+   * MURAGE AU TYPE (#1262 V2 L6) — l'ENJEU d'un tirage est REQUIS : `TableSpec.stake` est
+   * requis, donc les deux directives ci-dessous sont TUEUSES (sous `stake?`, elles deviendraient
    * INUTILISÉES et `tsc` rougirait en TS2578 — c'est ce que rejoue la sonde de `built-brand-lint`).
    * Le cliquet textuel a perdu son volet `table:` dans le même geste : le compilateur le remplace.
    */
@@ -381,8 +381,8 @@ describe('#1262 — les portes d’APPEND', () => {
     expect(etapes()[0].actorId).toBe('H1');
   });
 
-  /** La possession de BANDE est ce que la voie d'APPEND doit encore refuser : la garde jumelle du CHOIX
-   *  DE GROUPE est morte au profit du type (`ChoiceSpec.groupOwner?: never`, #1262 V4 M2). */
+  /** La possession de BANDE est ce que la voie d'APPEND refuse ; le CHOIX DE GROUPE est fermé au type
+   *  (`ChoiceSpec.groupOwner?: never`, #1262 V4 M2). */
   it('la GARDE de possession mord sur la voie d’APPEND, comme à l’ouverture (#1262 B8)', () => {
     const rangee = (id: string) => ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id, interactive: true, label: fixtureText('Résistance'), base: 40, target: 40, result: null });
     const sansPossession: CascadeStep = { id: 'e', kind: cleDeFixture('sonde-bande'), label: fixtureText('Bande'), aggregate: 'none', participants: [rangee('H1'), rangee('H2')] };
@@ -463,9 +463,9 @@ describe('#1262 — pushBand : la bande APPENDUE porte sa possession (assertion 
  * minté). C'est ce qui permet à la fin de combat d'ouvrir sa séquence par la PORTE (`openSequence`)
  * au lieu d'un `startCascade` nu.
  *
- * Les `@ts-expect-error` ci-dessous sont TUEURS : sous l'ancienne signature (`CascadeStep[]`) le
- * littéral passe, la directive devient INUTILISÉE et `tsc` rougit (TS2578) — cf. la sonde rejouable
- * de `built-brand-lint.test.ts`.
+ * Les `@ts-expect-error` ci-dessous sont TUEURS : une signature qui accepterait un `CascadeStep[]` nu
+ * laisserait passer le littéral, la directive deviendrait INUTILISÉE et `tsc` rougirait (TS2578) — cf.
+ * la sonde rejouable de `built-brand-lint.test.ts`.
  */
 describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’acceptent que du MINTÉ', () => {
   const LITTERAL = {

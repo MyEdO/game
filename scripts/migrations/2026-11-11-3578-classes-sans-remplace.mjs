@@ -1,7 +1,7 @@
 /**
  * Migration #3578 L2a — `classes.json › remplace` sort : le remplacement d'une Classe au tirage (MDG 09 l.9)
  * est porté par la PORTION de `carrieres-aleatoires.json` (sa `colonne` et l'étendue qu'elle couvre), écrite
- * par `2026-11-10-3578-carrieres-aleatoires.mjs`, et le champ n'a plus de lecteur.
+ * par `2026-11-10-3578-carrieres-aleatoires.mjs`, et aucun code ne lit le champ.
  *
  * Entrées : src/data/classes.json (lue et écrite).
  *

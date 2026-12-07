@@ -31,11 +31,6 @@
  * COUVERTURE DU DÉTECTEUR (dite, pas devinée) : littéraux à valeurs de chaîne écrits en clair dans
  * `src/engine`, `src/noyau` et `src/data` (hors tests). Un Record bâti par calcul, ou dont
  * toutes les valeurs sont des mots FR minuscules sans accent, lui échappe.
- *
- * CE QUE CETTE GARDE NE VOIT PAS, mesuré : la même seconde vérité écrite en JSX plutôt qu'en littéral
- * d'objet — des `<option value="vue">Vue</option>` énumérés à la main (cas vivant :
- * `src/ui/editor/GameOpEditor.tsx:782-784`, vocabulaire `senseSchema`). Le détecteur ne lit que des
- * paires `clé : 'texte'` ; aucune balise n'entre dans `RX_LITTERAL` ni dans `RX_TABLE`.
  */
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';

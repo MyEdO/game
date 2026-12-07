@@ -59,7 +59,7 @@ const mod = (dr: number, when: string[], page: number, desc: string) => ({
 });
 
 /** `source` d'ancrage du Domaine, LUE dans `domains.json` — jamais un folio inventé : la fabrique
- *  exige désormais une provenance par entrée, et ces 7 fixtures rejouent des Domaines RÉELS. */
+ *  exige une provenance par entrée, et ces 7 fixtures rejouent des Domaines RÉELS. */
 const sourceReelle = (id: string) => findDomainById(id)?.source;
 
 /** Les 7 Vents restants, tels qu'ils devront être curés par leurs lots. */

@@ -1,3 +1,16 @@
+/**
+ * ÉCURIES DE LA DILIGENCE — banc de recette de l'OPACITÉ DÉCLARÉE PAR STRUCTURE (#1680) : une arête
+ * `cloture-en-clayonnage` (`structures.json`, `occulte: false`) barre le pas SANS couper la Ligne de
+ * Vue, là où un `mur-a-ossature-en-bois` coupe les deux.
+ *
+ * Tout se joue dans les stalles du rez-de-chaussée (zone `zone-e-z0`, « Écuries & remise ») : les 6
+ * séparations de box sont 6 des 25 arêtes de clayonnage AUTHORÉES de la scène (les 19 autres ferment les
+ * enclos et le jardin) — (29,35)E, (29,36)E,
+ * (31,35)E, (31,36)E, (27,37)E, (27,38)E — jamais des arêtes posées pour le test.
+ *
+ * Le groupe arrive dans l'allée de la stalle EST : `lancerLeCombat` pose les héros en (32,37) et (32,38)
+ * (`partyPos.x - 1`, `partyPos.y + i`).
+ */
 import {
   avecRencontres,
   contexteDeNaissanceDObjet,
@@ -13,20 +26,6 @@ import {
 import { herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { diligenceCampaign } from '../campagnes';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
-
-/**
- * ÉCURIES DE LA DILIGENCE — banc de recette de l'OPACITÉ DÉCLARÉE PAR STRUCTURE (#1680) : une arête
- * `cloture-en-clayonnage` (`structures.json`, `occulte: false`) barre le pas SANS couper la Ligne de
- * Vue, là où un `mur-a-ossature-en-bois` coupe les deux.
- *
- * Tout se joue dans les stalles du rez-de-chaussée (zone `zone-e-z0`, « Écuries & remise ») : les 6
- * séparations de box sont 6 des 25 arêtes de clayonnage AUTHORÉES de la scène (les 19 autres ferment les
- * enclos et le jardin) — (29,35)E, (29,36)E,
- * (31,35)E, (31,36)E, (27,37)E, (27,38)E — jamais des arêtes posées pour le test.
- *
- * Le groupe arrive dans l'allée de la stalle EST : `lancerLeCombat` pose les héros en (32,37) et (32,38)
- * (`partyPos.x - 1`, `partyPos.y + i`).
- */
 
 /** Départ du groupe : allée EST des écuries — cale les héros en (32,37)/(32,38) au démarrage du combat. */
 const DEPART = { x: 33, y: 37 };

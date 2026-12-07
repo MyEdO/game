@@ -359,7 +359,7 @@ export function patchBuildingMass(scene: Scene, bodyId: string, massId: string, 
 
 /** Crée un corps BORNÉ dès sa naissance : son étage `z0` porte d'emblée un volume (`part`) à `foot`,
  *  l'emprise que le geste de création connaît (case visée à l'éditeur). Un corps sans aucun `part` est
- *  NON BORNÉ — sa dérivation (`deriveArchitectureMasses`) n'a plus d'autre arbitre que l'ordre du
+ *  NON BORNÉ — sa dérivation (`deriveArchitectureMasses`) n'a d'autre arbitre que l'ordre du
  *  tableau, et deux tels corps se disputent silencieusement le même plancher : au plus UN par scène,
  *  vérifié par `validateArchitectureResiduals` (`noyau/mapSpec.ts`). L'auteur redimensionne ensuite ce
  *  volume (`resizeSel`) au lieu de partir d'un corps qui revendique toute la scène.
@@ -534,7 +534,7 @@ export function removeLayer(scene: Scene, z: number): Scene {
 
 /** Pose / change / retire l'arête à l'état `want`. Source unique de l'écriture d'une cloison cardinale.
  *  `structure` (id de `structures.json`) pose le MATÉRIAU en même temps que l'arête — l'outil de dessin
- *  porte son matériau, l'auteur n'a plus à repasser par l'inspecteur segment par segment (#830). */
+ *  porte son matériau, l'auteur n'a pas à repasser par l'inspecteur segment par segment (#830). */
 export function setEdgeWall(scene: Scene, x: number, y: number, side: CellSide, z: number, want: 'none' | 'wall' | 'door', structure?: string): Scene {
   const e = canonEdge(x, y, side);
   const others = (scene.walls ?? []).filter((w) => !(w.x === e.x && w.y === e.y && w.side === e.side && (w.z ?? 0) === z));
@@ -2230,9 +2230,9 @@ export function editEntityCombat(scene: Scene, id: string, patch: Partial<NonNul
 
 /** Pose d'AUTHORING d'une entité NEUVE (palette, collage, builder d'emplacement) — la seule porte
  *  d'AJOUT ouverte à `src/ui/**`. L'ajout ne casse aucune assise, mais il n'est pas moins une
- *  écriture d'`entities` : il passe par la même porte, et l'interface n'a plus aucun motif d'en
+ *  écriture d'`entities` : il passe par la même porte, et l'interface n'a aucun motif d'en
  *  fabriquer la liste. L'ÉTAGE se pose ICI, une fois (`z` = couche demandée ; sol (0) = champ
- *  absent, convention du modèle) — l'appelant ne le recolle plus sur l'entité. */
+ *  absent, convention du modèle) — l'appelant ne le recolle pas sur l'entité. */
 export function addEntity(scene: Scene, ent: SceneEntity, z = 0, cat: Catalogue = catalogueDuProcessus()): Scene {
   return normaliserLaPose({ ...scene, entities: [...scene.entities, champ(ent, 'z', coucheEcrite(z))] }, cat);
 }
@@ -2835,7 +2835,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
  *  l'intention (`roofDefaults`/`roofExclusions`, masses authorées) et le PLAN (zones intérieures au
  *  rez, plancher réel aux étages) sont les ENTRÉES ; les masses `derived` en sont le CALCUL, jamais un
  *  état à re-synchroniser après chaque mutation. Tout consommateur de `ArchitectureBody.masses` passe
- *  ICI (`gameIso/builders/` roofs/walls/props) : déplacer une pièce, peindre une case ou
+ *  ICI : déplacer une pièce, peindre une case ou
  *  ajouter un étage fait suivre la toiture sans qu'aucune mutation n'ait à le savoir. Les masses
  *  AUTHORÉES (sans `derived`) traversent telles quelles — elles sont l'intention de l'auteur.
  *

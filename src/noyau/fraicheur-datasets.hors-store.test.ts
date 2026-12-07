@@ -18,7 +18,7 @@ import {
 } from '../data/index';
 import { parseTraitInstance } from '../data/refFormatLivre';
 import { travelVehicles, travelModeLabels } from '../engine/travel';
-import { consolidateAmputations, traumaById, avecSequelles } from '../engine/trauma';
+import { traumaById, consolidateAmputations, avecSequelles } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { mutationTableIds, mutationTablePlayerLabel, mutationTableRows, type MutationTable } from '../data/mutations';
 import { miscastRowAt } from '../engine/miscast';
@@ -229,14 +229,14 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     expect(doigt.cumul!.escalade!.atLeast).toBe(4);
     const porteur = (): Combatant => ({
       ...({ id: 'h1', label: 'Grim' } as Combatant),
-      traumas: avecSequelles([], [traumaById('doigt-ampute', undefined, 'brasG'), traumaById('doigt-ampute', undefined, 'brasG')]),
+      traumas: avecSequelles([], [traumaById('doigt-ampute', 'brasG'), traumaById('doigt-ampute', 'brasG')]),
     });
 
     const avant = porteur();
     consolidateAmputations(avant);
     expect(avant.traumas!.map((t) => t.traumaId)).not.toContain('main-bras-ampute');
 
-    setDataset('traumas', fiches.map((f) => (f.id === 'doigt-ampute'
+    setDataset('traumas', fiches.map((f) => (f.id === 'doigt-ampute' && f.kind === undefined
       ? { ...f, cumul: { ...f.cumul!, escalade: { ...f.cumul!.escalade!, atLeast: 2 } } }
       : f)));
     banc.recomposerSurLaBase();

@@ -20,7 +20,7 @@
 //
 // VOIE C (#1200) : quand la desc ne localise rien, le TITRE de section prend le relais. Chacune de ses
 // réfutations est une régression (aucun stock, #1225), et ce qu'elle ne résout pas non plus est listé
-// nommément (`--muets`) : plus aucune entrée n'échappe en silence.
+// nommément (`--muets`) : aucune entrée n'échappe en silence.
 //
 // Usage : node scripts/data/audit-folios.mjs [--json] [--out <fichier>] [--stock] [--muets]
 import { writeFileSync, readFileSync } from 'node:fs';

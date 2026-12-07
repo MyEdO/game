@@ -32,8 +32,8 @@ const RACINES = ['scripts', 'src']
 const LISTING = /\b(?:listerDossier|listerArbre|readdirSync|readdir|globSync)\s*\(/
 /** La racine de l'Atlas ÉCRITE en toutes lettres. */
 const ATLAS_LITTERAL = /['"`]docs\/raw\/?['"`]|['"`]docs['"`]\s*,\s*['"`]raw['"`]/
-/** La racine de l'Atlas NOMMÉE : le lot a créé l'idiome `const RAWDIR = 'docs/raw'`, et
- *  `listerDossier(RAWDIR)` ne porte alors plus aucun littéral. Un nom que le MÊME fichier lie à la
+/** La racine de l'Atlas NOMMÉE : sous l'idiome `const RAWDIR = 'docs/raw'`, `listerDossier(RAWDIR)`
+ *  ne porte aucun littéral. Un nom que le MÊME fichier lie à la
  *  racine (la liaison peut passer par `join(…)`, `resolve(…)`) compte donc pour le littéral. */
 const LIAISON = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^\n;]*(?:['"`]docs\/raw\/?['"`]|['"`]docs['"`]\s*,\s*['"`]raw['"`])/g
 /** Un nom qui DIT l'Atlas, d'où qu'il vienne : importé d'un autre lecteur (`reanchor-split.mjs`

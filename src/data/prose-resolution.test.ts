@@ -168,7 +168,7 @@ describe('résolution de la prose ADRESSÉE — toute `descRef` rend son texte, 
       .map((r) => `${r.fichier}:${r.id} → ${r.violation}`)
       .sort();
     // EFFET RÉEL À LA LIVRAISON (#1384 B2) : ZÉRO rouge — et la porte par laquelle un `<br>` pouvait
-    // entrer est désormais FERMÉE PAR LA LIB : une cellule résolue rend le saut de ligne IMPRIMÉ
+    // entrer est FERMÉE PAR LA LIB : une cellule résolue rend le saut de ligne IMPRIMÉ
     // (`brEnSaut`), un fragment de blocs recolle le `<br>` de ses lignes de table en espace
     // (`decoupe.ts`, `mdAffichable`). Le cliquet reste PRÉVENTIF pour les 40 autres balises que
     // `HTML_TAG` couvre, que l'extraction Marker peut semer ailleurs qu'en cellule.

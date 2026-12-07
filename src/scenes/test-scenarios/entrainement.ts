@@ -1,3 +1,15 @@
+/**
+ * SANDBOX combat « un terrain bien agencé, des mannequins bien placés » : un seul lieu qui exerce une
+ * famille entière de systèmes liés, plutôt qu'un micro-test par mécanique. Cour d'entraînement de NUIT
+ * (brouillard de guerre : ~5 cases de vue) — on entre en exploration (brouillard, forme d'arme via la
+ * fiche), puis on franchit la lice (à l'EST) pour déclencher l'exercice au contact (`startCombat`).
+ *
+ * Systèmes couverts par le seul placement : tir & rechargement, ciblage & ligne de vue (muret de
+ * couvert), brouillard/vision (lanterne portée + vision nocturne du Nain + sort Lumière), Engagé/charge/
+ * désengagement et maniement de deux armes (sparring-partners), forme d'arme (fiche du Bretteur), combat
+ * monté (monture libre à enfourcher), Explosion en zone (Sorcière). L'explosion-MINUTERIE (delayedEffect)
+ * vit, elle, dans le scénario Opéra.
+ */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { createHero } from '../../engine/character';
 import { acquerirTalent } from '../../engine/careerSlots';
@@ -12,19 +24,6 @@ import type { TestScenario } from './_shared';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-
-/**
- * SANDBOX combat « un terrain bien agencé, des mannequins bien placés » : un seul lieu qui exerce une
- * famille entière de systèmes liés, plutôt qu'un micro-test par mécanique. Cour d'entraînement de NUIT
- * (brouillard de guerre : ~5 cases de vue) — on entre en exploration (brouillard, forme d'arme via la
- * fiche), puis on franchit la lice (à l'EST) pour déclencher l'exercice au contact (`startCombat`).
- *
- * Systèmes couverts par le seul placement : tir & rechargement, ciblage & ligne de vue (muret de
- * couvert), brouillard/vision (lanterne portée + vision nocturne du Nain + sort Lumière), Engagé/charge/
- * désengagement et maniement de deux armes (sparring-partners), forme d'arme (fiche du Bretteur), combat
- * monté (monture libre à enfourcher), Explosion en zone (Sorcière). L'explosion-MINUTERIE (delayedEffect)
- * vit, elle, dans le scénario Opéra.
- */
 
 /** Cible inerte : M 0 (ne bouge pas), beaucoup de Blessures (encaisse) → on observe le tir/ciblage.
  *  Son `appearance.species` (posé sur chaque exemplaire de la rencontre) est une donnée D'ATTENTE : aucun

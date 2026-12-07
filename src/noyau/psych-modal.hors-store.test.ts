@@ -17,13 +17,11 @@ import { actorIn } from './monde/combatants';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
-/**
- * Psychologie de COMBAT — passes de Round (LDB 21 l.9, l.25) : `openRoundStartPsych`,
- * `openRoundEndCascade`. Depuis la VAGUE MULTI (#1117 L2) : chaque collecte ouvre UNE cascade
- * `purpose:'combat'` de BANDES — une étape `kind:'psychologieDeCombat'` PAR ENTRÉE DE RÈGLE (type psy +
- * source + cible + Indice), une RANGÉE (`participants`) par héros appelé, ce qui diverge par héros
- * (DR déjà cumulé, Sans Peur) vivant sur la rangée (`meta`). On vérifie ce contrat.
- */
+// Psychologie de COMBAT — passes de Round (LDB 21 l.9, l.25) : `openRoundStartPsych`,
+// `openRoundEndCascade` (#1117 L2) : chaque collecte ouvre UNE cascade
+// `purpose:'combat'` de BANDES — une étape `kind:'psychologieDeCombat'` PAR ENTRÉE DE RÈGLE (type psy +
+// source + cible + Indice), une RANGÉE (`participants`) par héros appelé, ce qui diverge par héros
+// (DR déjà cumulé, Sans Peur) vivant sur la rangée (`meta`). On vérifie ce contrat.
 
 /** Bande COURANTE de la cascade. */
 const band = (): CascadeStep => banc.getState().pendingCascade!.participants[0];

@@ -1,5 +1,5 @@
 // API RETIRÉE de zod (#1473 R1, décision 8) — les noms que `zod` étiquette comme retirés (balise JSDoc
-// de retrait, `node_modules/zod/v4/classic/compat.d.ts:10`) dans sa couche de compatibilité se LISENT
+// de retrait, `node_modules/zod/v4/classic/compat.d.ts`) dans sa couche de compatibilité se LISENT
 // dans cette déclaration, jamais dans une liste tenue ici. Consommateur : `src/zod-retire-guard.test.ts`.
 // Module ESM pur.
 

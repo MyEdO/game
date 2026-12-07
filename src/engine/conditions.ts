@@ -401,9 +401,10 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * se retire pas à la main (`LDB 20 l.188` ; le fait le reposerait de toute façon à la réconciliation).
  * Le VERROU (LDB 18) ne protège que des retraits NATIFS : un pion part avec sa source, verrouillé ou
  * non (#1695) — sinon il survivrait au fait qui le porte.
+ *
+ * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
+ * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`).
  */
-/** Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
- *  hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`). */
 export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus()): number {
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);

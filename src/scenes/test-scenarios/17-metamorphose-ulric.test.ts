@@ -38,7 +38,7 @@ describe('Scénario 17 — Métamorphose Enfant d’Ulric (records réels)', () 
 
   it("la forme HYBRIDE (enfant-d-ulric, bête prête) ne se re-transforme pas — pas de trait Métamorphose", () => {
     const cr = entreeDe('creatures', 'enfant-d-ulric', CAT)!;
-    expect(cr.traits.some((t) => t.id === 'metamorphose')).toBe(false); // conception : la bête n'a plus le trait
+    expect(cr.traits.some((t) => t.id === 'metamorphose')).toBe(false); // conception : la bête ne porte pas le trait
     const e = creatureToCombatant(cr, 'e', { x: 5, y: 5 });
     expect(chooseEnemyAction(inputFor(e, [])).kind).not.toBe('manoeuvreSurSoi');
   });

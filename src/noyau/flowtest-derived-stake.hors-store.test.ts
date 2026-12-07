@@ -8,7 +8,7 @@
  * Ce que ce fichier mesure, sur la DONNÉE RÉELLE (jamais une liste recopiée) : CHAQUE nœud Flow
  * `kind:'test'` de `src/data/*.json` produit un enjeu RÉSOLU non vide, au bout du chemin de
  * production — `withDerivedStake` (les deux étages) → `simpleTriggeredTestStep` (le mint, qui exige
- * désormais l'enjeu au TYPE) → `resolveStake` (la porte unique de la surface).
+ * l'enjeu au TYPE) → `resolveStake` (la porte unique de la surface).
  *
  * CE QU'ELLE VOIT (fail-closed sur l'avenir) : un fichier de données NEUF portant un `kind:'test'`
  * sans nature de source déclarée ici rougit — la table `KIND_PAR_FICHIER` est le seul endroit où une

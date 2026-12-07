@@ -60,7 +60,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
  * Documents dont la provenance est CITÉE EN PROFONDEUR (#1467 L1b V-Src) — régime DISTINCT de
  * `SANS_LIVRE_DEFINITIF` : ceux-ci ONT un livre, plusieurs même, mais pas à la RACINE. Chaque sous-entrée
  * porte son `source: {book,page}` ; la racine, elle, ne doit JAMAIS en porter — `auditDataset`
- * (`scripts/guards/lib/citationCoverage.mjs:83`) rend `{total:1, cited:1}` dès qu'une racine cite,
+ * (`scripts/guards/lib/citationCoverage.mjs`) rend `{total:1, cited:1}` dès qu'une racine cite,
  * ce qui ferait sortir ses sous-entrées du dénominateur de la garde de couverture. Verrouillé par
  * `src/data/source-racine-aveugle.test.ts`.
  *

@@ -20,29 +20,27 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from './journal.testkit';
 
-/**
- * #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.678-688).
- *
- * « Plusieurs Critiques peuvent faire tomber un Personnage du gréement. Consultez le tableau qui suit
- * pour déterminer de quelle hauteur il tombe. Dans cette situation, les Personnages dans le nid-de-pie
- * doivent aussi effectuer un Test pour savoir s'ils tombent, et vont tomber d'encore plus haut que ceux
- * qui sont sur le gréement. » (l.680)
- *
- * Contrats POSITIFS, mesurés sur les rangées RÉELLES de `ship-criticals.json` (aucune fixture de
- * `crewHit` écrite ici — une rangée qui change de cible ou de Difficulté doit rougir) :
- *  1. les CINQ rangées « sous peine de tomber » (l.711/l.714/l.715/l.717/l.718) portent leur épreuve
- *     d'Athlétisme à la Difficulté IMPRIMÉE, une seule pour les DEUX présences (l.680) ;
- *  2. « Mât brisé » sur une coque MOYENNE : le gréement ET le nid-de-pie sont dans les victimes de la
- *     MÊME épreuve ; l'échec fait tomber de 2d10 m et de 25 m (l.686-688), Dégâts 3/m + 1d10 réduits
- *     par le seul BE et État À Terre si la perte dépasse le BE (LDB 15 l.80, l.84) ;
- *  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (l.680), sur les trois bandes ;
- *  4. la table couvre les SEPT Tailles du tableau standard (MDG 12 l.122-129) — aucune coque n'a de
- *     hauteur muette ;
- *  5. hors contexte de coque, l'op NOMME son anomalie : jamais une chute de 0 m en silence ;
- *  6. la formule de chute (LDB 15 l.80) n'a qu'UN foyer dans tout `src/**`.
- *
- * Le RNG est SEEDÉ (`makeRNG`) : ces contrats ne dépendent d'aucune horloge.
- */
+// #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.678-688).
+//
+// « Plusieurs Critiques peuvent faire tomber un Personnage du gréement. Consultez le tableau qui suit
+// pour déterminer de quelle hauteur il tombe. Dans cette situation, les Personnages dans le nid-de-pie
+// doivent aussi effectuer un Test pour savoir s'ils tombent, et vont tomber d'encore plus haut que ceux
+// qui sont sur le gréement. » (l.680)
+//
+// Contrats POSITIFS, mesurés sur les rangées RÉELLES de `ship-criticals.json` (aucune fixture de
+// `crewHit` écrite ici — une rangée qui change de cible ou de Difficulté doit rougir) :
+//  1. les CINQ rangées « sous peine de tomber » (l.711/l.714/l.715/l.717/l.718) portent leur épreuve
+//     d'Athlétisme à la Difficulté IMPRIMÉE, une seule pour les DEUX présences (l.680) ;
+//  2. « Mât brisé » sur une coque MOYENNE : le gréement ET le nid-de-pie sont dans les victimes de la
+//     MÊME épreuve ; l'échec fait tomber de 2d10 m et de 25 m (l.686-688), Dégâts 3/m + 1d10 réduits
+//     par le seul BE et État À Terre si la perte dépasse le BE (LDB 15 l.80, l.84) ;
+//  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (l.680), sur les trois bandes ;
+//  4. la table couvre les SEPT Tailles du tableau standard (MDG 12 l.122-129) — aucune coque n'a de
+//     hauteur muette ;
+//  5. hors contexte de coque, l'op NOMME son anomalie : jamais une chute de 0 m en silence ;
+//  6. la formule de chute (LDB 15 l.80) n'a qu'UN foyer dans tout `src/**`.
+//
+// Le RNG est SEEDÉ (`makeRNG`) : ces contrats ne dépendent d'aucune horloge.
 
 /** Marin minimal — `applyOps` (BE 3, PA 0) et `exposedCrew` (vivant, PB > 0) ont ce qu'il leur faut. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>

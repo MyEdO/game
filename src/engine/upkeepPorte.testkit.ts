@@ -1,5 +1,5 @@
 /**
- * LA PORTE d'entretien, côté test (#1657 B3-3). Le moteur ne roule plus aucun Test du cycle de maladie
+ * LA PORTE d'entretien, côté test (#1657 B3-3). Le moteur ne roule aucun Test du cycle de maladie
  * ni de convalescence : il DIFFÈRE (`UpkeepDeferTest`). Un test qui veut juger une CONSÉQUENCE doit donc
  * (1) collecter la spec — c'est ce que la porte reçoit — puis (2) INJECTER l'issue qu'il veut juger.
  *

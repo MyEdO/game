@@ -97,9 +97,7 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
     // Un PNJ n'a ni Chance ni Résilience à dépenser : personne n'influence son jet, et l'AFFICHAGE
     // comme l'INTENT répondent pareil (même prédicat `seatInfluences`). Le pending porte l'id du PNJ
     // (`soinDeLActe` : `healerId: soigneur.id ?? 'pnj-soigneur'`), absent du groupe ET du combat — le Test
-    // roule sur une valeur BAKÉE (`p.skillValue`, drapeau `actorless`, rollFlowSpecs.ts:349-350 :
-    // « L'INFLUENCE (Chance/Résilience) reste gérée à part par la fabrique via `spec.actor` (no-op si
-    // l'acteur est un PNJ). »).
+    // roule sur une valeur BAKÉE (`p.skillValue`, `jetDuSoin` de `rollFlowSpecs.ts`).
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Blessé', seed: 1 });
     hero.id = 'b';
     hero.wounds = { ...hero.wounds, current: hero.wounds.max - 5 };

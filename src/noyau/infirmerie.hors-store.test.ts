@@ -76,7 +76,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
     // La validation d'ATELIER voit ce que voit le runtime : elle résout la FICHE (même `sceneNpc`).
     const ctx = { sceneIds: new Set<string>(), entityIds: new Set(INFIRMERIE.entities.map((e) => e.id)), npcSheet: (id: string) => sceneNpc(INFIRMERIE, id, presetPnjById), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'medecin' } }, ctx)).toEqual([]);
-    // Entité EXISTANTE mais sans Guérison : l'atelier la nomme, elle aussi — la porte n'est plus aveugle.
+    // Entité EXISTANTE mais sans Guérison : l'atelier la nomme, elle aussi — la porte n'est pas aveugle.
     const sansSoin = EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'fidele' } }, ctx);
     expect(sansSoin.map((i) => i.level)).toEqual(['error']);
     expect(sansSoin[0].message).toContain('fidele');

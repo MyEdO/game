@@ -28,7 +28,8 @@ const MAX_POINTEURS = 3;
 async function voletPoison(rel, reel) {
   // Clôture statique chargeable sous un Node refusé : scripts/node-requis.mjs (#1801).
   const {
-    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocabHorsStock, EXCUSE_GUARD_ACTIVE,
+    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+    EXCUSE_GUARD_ACTIVE,
     estFichierScanne, loadDecisionsBaseline, partitionBaseline, formatBaselineReport,
   } = await import('../guards/lib/commentPoison.mjs');
   // MÊME périmètre que la suite Vitest et le pre-commit : `estFichierScanne` (source unique,
@@ -42,10 +43,14 @@ async function voletPoison(rel, reel) {
     lines.push(`POISON pierre tombale (règle 6, tolérance zéro) — ${rel}:${f.line} ${f.detail}`);
   for (const f of scanExcuses(rel, text))
     lines.push(`${EXCUSE_GUARD_ACTIVE ? 'POISON' : 'ALERTE'} commentaire-excuse sans tag [entériné AAAA-MM-JJ] (règle 6) — ${rel}:${f.line} ${f.detail}`);
-  // Famille (e) — #1486 : un mot qui nomme l'état d'avant se solde par la mort du site (stock
-  // nominatif décroissant `legacyVocabStock.mjs`), ou par un tag `[entériné]` de l'utilisateur.
-  for (const f of scanLegacyVocabHorsStock(rel, text))
+  // Famille (e) — #1486 : un mot qui nomme l'état d'avant se solde par la mort du site, ou par un tag
+  // `[entériné]` de l'utilisateur.
+  for (const f of scanLegacyVocab(rel, text))
     lines.push(`POISON vocabulaire de l'ancien état (credo règle 1, #1486) — ${rel}:${f.line} ${f.detail}`);
+  for (const f of scanJsdocOrphelines(rel, text))
+    lines.push(`POISON JSDoc orpheline (#5177) — ${rel}:${f.line} ${f.detail}`);
+  for (const f of scanRenvoisDeLigne(rel, text))
+    lines.push(`POISON renvoi de ligne vers du code, à porter au SYMBOLE (#2962) — ${rel}:${f.line} ${f.detail}`);
   // Familles 3 et 4 : le canal ALERTE passe par la baseline nominative — un site déjà tranché
   // (decisions-baseline.json) sort en une ligne compacte, la trouvaille NOUVELLE garde sa consigne.
   const signaux = [

@@ -12,7 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  * DISPATCHER UNIQUE des effets déclenchés (principe : « peu importe le KIND — Trait, Talent, Atout, État,
  * Mutation/Maladie par composition — un Trigger fonctionne sans code spécifique »). `fireTriggers` réunit
  * TOUTES les sources : ici un TRAIT (Bestial) et un ÉTAT (Empoisonné) réagissent au MÊME `onRoundEnd`,
- * via le MÊME appel — preuve qu'on n'a plus deux chemins (traits vs États).
+ * via le MÊME appel — preuve d'un chemin unique (traits comme États).
  */
 // Caractéristiques COMPLÈTES (un vrai Combatant en a 10) : sans FM, le Test de Calme de récupération du
 // Brisé — joué au même `onRoundEnd` — calculait sur une carac absente (NaN) et corrompait l'État.

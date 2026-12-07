@@ -4,13 +4,15 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { idDe, ref } from '../grammaire/ref';
+import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
+import { estObjet } from '../../../lib/objet.mjs';
 
 /** LDB 18 l.247/251/273/277/281 */
 const cumulSchema = nommerChamps(z.strictObject({
   portee: z.enum(['localisation', 'porteur']),
   parPalier: nommerChamps(z.strictObject({ taille: z.number(), ops: passifsDe() }), { taille: { label: 'Taille' }, ops: { label: 'Opérations' } }).optional(),
   escalade: nommerChamps(z
-    .strictObject({ atLeast: z.number(), versTraumaId: idDe('trauma'), mode: z.enum(['remplace', 'ajoute']) }), {
+    .strictObject({ atLeast: z.number(), versTraumaId: idDe('trauma', SANS_CONVALESCENCE), mode: z.enum(['remplace', 'ajoute']) }), {
     atLeast: { label: 'Minimum' },
     versTraumaId: { label: 'Traumatisme associé' },
     mode: { label: 'Mode' },
@@ -24,6 +26,10 @@ const cumulSchema = nommerChamps(z.strictObject({
 
 /** Prothèse annulatrice d'une séquelle (`LDB 73`, `Trauma.prosthesis`) : `id` de l'objet porté. */
 export const protheseSchema = ref('trapping', { cancels: nommerNoeud(z.enum(['all', 'movement']), { nom: 'Annulations' }) });
+
+/** Une fiche à convalescence (`kind`) ne porte aucun `cumul` : l'agrégat d'un cumul l'instancie sans convalescence
+ *  (`aggregateCumul` → `traumaById`). LDB 18 l.202, l.247 */
+type CumulOuConvalescence = { kind?: undefined } | { kind: string; cumul?: undefined };
 
 export const file = 'traumas.json';
 export const famille = 'entite';
@@ -62,7 +68,16 @@ const doc = document(
     codex: { keys: ['traumas'] },
     edit: { dataset: 'traumas' },
   },
-  { exiges: ['desc'] },
+  {
+    exiges: ['desc'],
+    espace: { marqueurs: ['kind'] },
+    affinerEntree: (entree) =>
+      entree.refine((e): e is CumulOuConvalescence => e.kind === undefined || e.cumul === undefined, {
+        path: ['cumul'],
+        error: (iss: { input?: unknown }) =>
+          `traumas : « ${String(estObjet(iss.input) ? iss.input.id : iss.input)} » a une convalescence (\`kind\`) : « cumul » refusé.`,
+      }),
+  },
 );
 
 export const schema = doc.schema;

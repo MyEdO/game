@@ -8,8 +8,8 @@
  *
  * DEUX MONTAGES DE MANCHE, un seul réducteur :
  *  - HÉROS contre HÉROS → BANDE, une RANGÉE PAR CAMP (patron `pursuitFlow`) : chaque siège joue SON
- *    jet, avec ses influences (#1279 S1). Le camp adverse n'est plus roulé côté monde puis figé —
- *    ce montage-là volait le jet du second héros.
+ *    jet, avec ses influences (#1279 S1). Le camp adverse n'est pas roulé côté monde puis figé —
+ *    ce montage volerait le jet du second héros.
  *  - HÉROS contre un PNJ (de scène, ou habitué au profil standard) → MONO à jet adverse
  *    FIGÉ (`meta.opposed.aT`, #579) : chaque influence du joueur RÉ-OPPOSE contre ce jet, jamais un
  *    second tirage caché.
@@ -213,8 +213,6 @@ export function tavernNpcOffers(
     });
 }
 
-/** Déclaration du Test (Compétence ou Caractéristique) d'un jeu — MÊME repli que `tavernGameValue` (Pari si rien
- *  d'indiqué), réutilisée par les mints (`req.test`, qui calculent eux-mêmes la valeur par acteur). */
 /** Sujet d'un Test → `TavernOption` (Test de la DONNÉE). PURE. */
 function enOption(t: SujetDuJet): TavernOption {
   return {
@@ -230,6 +228,8 @@ function testDeSequence(test: Pick<FlowTest, 'skill' | 'characteristic'>): TestD
   return designeGaranti(test, 'séquence de taverne');
 }
 
+/** Déclaration du Test (Compétence ou Caractéristique) d'un jeu — MÊME repli que `tavernGameValue` (Pari si rien
+ *  d'indiqué), réutilisée par les mints (`req.test`, qui calculent eux-mêmes la valeur par acteur). */
 function tavernTestSpec(game: TavernGame): TestDesigne {
   if (game.skill) return { skill: structuredClone(game.skill) }; // #2097
   if (game.characteristic) return { characteristic: game.characteristic };
@@ -563,7 +563,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
   return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
 }
 
-/** NADJ 16 l.117-119 ; #1279 */
+// Jeux d'équipe (Middenball) — NADJ 16 l.117-119 ; #1279
 
 /** UNE OPTION de Test d'une manche (celle que l'entrée déclare, ou le repli du jeu). */
 type TavernOption = { test: Pick<FlowTest, 'skill' | 'characteristic' | 'difficulty'>; combatTest?: boolean };

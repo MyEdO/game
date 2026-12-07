@@ -18,8 +18,8 @@
  *    pas de risque de boucle infinie.
  *  - Les Conditions sont PURES (lisent l'état, ne le mutent pas) ; les effets sont les feuilles `effet`.
  *
- * Ce module porte le MODÈLE, l'évaluation PURE des Conditions (remplace `condMet` +
- * `temporalConditionMet`) et la MARCHE d'exécution (`executerFlow` : `sequence` et `si`). Ce que la marche
+ * Ce module porte le MODÈLE, l'évaluation PURE des Conditions et la MARCHE d'exécution (`executerFlow` :
+ * `sequence` et `si`). Ce que la marche
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
@@ -114,9 +114,6 @@ export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string
   };
 }
 
-/** Algèbre CLOSE de Conditions (sérialisation-stable). `flag`/`time` reprennent la sémantique des
- *  anciens `condMet`/`temporalConditionMet` ; `all`/`any` composent ; `not` nie. Aucune condition
- *  qui MUTE l'état — purement interrogative. */
 /** Bourse (sous-ensemble de `Money`) — comparée en sous de cuivre (1 CO = 240 sc, 1 pistole = 12 sc). */
 export interface Purse { gold?: number; silver?: number; brass?: number }
 

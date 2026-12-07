@@ -804,16 +804,6 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
 }
 
 /**
- * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
- * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : (Étape EDOC) Météo tirée ici
- * (ambiance, 1 tirage), puis les postes d'Activité (l.131) + l'agrégation qui INSÈRE l'Exposition de
- * fin d'Étape (l.73) ; enfin les PÉRIPÉTIES (LDB 51 l.208) — un pas `perilATerre` qui, à sa validation, tire les
- * péripéties d'auteur (d100) puis la table d10 et INSÈRE le jet influençable (Survie/Perception) quand
- * la péripétie en demande un. Zéro RNG consommé au build hormis la Météo (les jets vivent dans les
- * étapes / appliers) : le build ne consomme pas d'aléa. Renvoie `[]` s'il n'y a AUCUN jet
- * (règle Étapes éteinte ET pas de péripétie testable) : l'appelant finalise alors directement.
- */
-/**
  * MÉTÉO D'ÉTAPE (#1426) — UNE table par SAISON, DÉRIVÉE de la donnée (`weather.json` : des
  * fourchettes PLATES `{min, max, weather}`, les DEUX bornes authorées), jamais réécrite à la main.
  * Les deux bornes viennent de la rangée : reconstruire la basse par POSITION donnerait deux vérités
@@ -846,6 +836,16 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
   }]),
 ));
 
+/**
+ * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
+ * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : (Étape EDOC) Météo tirée ici
+ * (ambiance, 1 tirage), puis les postes d'Activité (l.131) + l'agrégation qui INSÈRE l'Exposition de
+ * fin d'Étape (l.73) ; enfin les PÉRIPÉTIES (LDB 51 l.208) — un pas `perilATerre` qui, à sa validation, tire les
+ * péripéties d'auteur (d100) puis la table d10 et INSÈRE le jet influençable (Survie/Perception) quand
+ * la péripétie en demande un. Zéro RNG consommé au build hormis la Météo (les jets vivent dans les
+ * étapes / appliers) : le build ne consomme pas d'aléa. Renvoie `[]` s'il n'y a AUCUN jet
+ * (règle Étapes éteinte ET pas de péripétie testable) : l'appelant finalise alors directement.
+ */
 function buildTravelDayCascade(
   get: Get, set: Set, route: MapRoute, marchHeroes: string[],
   dest: { toLabel: string; destLabel: string }, contagion: readonly BuiltCascadeStep[] = [],
@@ -1269,11 +1269,6 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
   return { vehicleOut: r.entry.id === 'accident' || vehicle.wounds.current <= 0, vehicleLame: false };
 }
 
-/** Le CONDUCTEUR d'un attelage forcé et son Soutien (`LDB 12 l.189` : « le Personnage qui possède la
- *  plus forte chance de réussite lance les dés. Chaque Personnage qui apporte son soutien octroie un
- *  bonus de +10 au Test ») — les passagers d'un même véhicule sont adjacents (l.196) et la Conduite
- *  d'attelage n'est pas un Test de résistance (l.197). SOURCE UNIQUE : le km courant, le km SUIVANT et
- *  la reprise de contrôle désignent le conducteur par CETTE fonction, jamais par une valeur figée. */
 /** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
 const CONDUITE_D_ATTELAGE: TestDesigne = { skill: { id: 'conduite-d-attelage' } };
 /** La Difficulté de la reprise de contrôle d'un attelage incontrôlable. EDOC 07 l.284 */
@@ -1287,6 +1282,11 @@ function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): Entr
   };
 }
 
+/** Le CONDUCTEUR d'un attelage forcé et son Soutien (`LDB 12 l.189` : « le Personnage qui possède la
+ *  plus forte chance de réussite lance les dés. Chaque Personnage qui apporte son soutien octroie un
+ *  bonus de +10 au Test ») — les passagers d'un même véhicule sont adjacents (l.196) et la Conduite
+ *  d'attelage n'est pas un Test de résistance (l.197). SOURCE UNIQUE : le km courant, le km SUIVANT et
+ *  la reprise de contrôle désignent le conducteur par CETTE fonction, jamais par une valeur figée. */
 function forcedPaceDriver(get: Get) {
   return partyAssisted(get().party, CONDUITE_D_ATTELAGE, undefined, undefined, get().catalogue);
 }

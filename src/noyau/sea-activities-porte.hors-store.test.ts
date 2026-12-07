@@ -19,10 +19,10 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * LA PORTE des Activités en mer (#1262 V2 L5) — `seaActivities.ts` ne monte plus ses étapes : elles
- * naissent de `monoStep`, la séquence s'ouvre par `openSequence`. Ce fichier mesure l'ÉQUIVALENCE
- * champ à champ avec les littéraux d'avant migration (recopiés ici tels qu'ils s'écrivaient) et la
- * POSSESSION posée par le mint, sur des données RÉELLES (catalogue `activities.json`, pré-tirés).
+ * LA PORTE des Activités en mer (#1262 V2 L5) — les étapes de `seaActivities.ts` naissent de
+ * `monoStep`, la séquence s'ouvre par `openSequence`. Ce fichier mesure chaque champ de l'étape
+ * mintée et la POSSESSION posée par le mint, sur des données RÉELLES (catalogue `activities.json`,
+ * pré-tirés).
  */
 
 const get = () => banc.getState();
@@ -50,7 +50,7 @@ function freshState() {
 describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
   beforeEach(freshState);
 
-  it('Cartographie — l’étape MINTÉE est équivalente CHAMP À CHAMP à son ancien littéral, et le porteur est le cartographe', () => {
+  it('Cartographie — l’étape MINTÉE porte CHAQUE CHAMP attendu, et le porteur est le cartographe', () => {
     const [cartographe, autre] = get().party;
     (cartographe as Combatant).skills = [{ id: 'metier', spec: 'cartographe', advances: 20 } as never];
     (cartographe as Combatant).characteristics = { ...cartographe.characteristics, dexterite: 40 };
@@ -65,12 +65,12 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const step = casc!.participants.find((s) => s.kind === 'merActiviteCarte')!;
     expect(step, 'l’étape de Cartographie doit être dans la séquence').toBeTruthy();
 
-    // LITTÉRAL D'AVANT MIGRATION, recopié tel quel (seaActivities.ts:120-125 à `b29cbe51`).
+    // L'étape attendue, champ à champ.
     const hero = get().party.find((h) => h.id === cartographe.id)!;
     const test: RollRequest['test'] = { skill: { id: 'metier', spec: 'cartographe' } };
     const def = activityById('cartographie')!;
     const difficulty = def.difficulty ?? 'complexe';
-    const ancien = {
+    const attendu = {
       id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actorId: hero.id,
       label: composeRollLabel(hero, 'Cartographie', test), difficulty, rollLabel: 'Métier (Cartographe)',
       base: testValue(hero, { skill: { id: 'metier', spec: 'cartographe' } }), target: effectiveTarget(hero, test, difficulty),
@@ -81,25 +81,22 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     expect(step.actorId, 'possession de l’étape (`monoStep` la pose depuis `actor`)').toBe(cartographe.id);
     expect(step.actorId, 'possession détournée vers un autre héros du groupe').not.toBe(autre.id);
 
-    expect(step.id).toBe(ancien.id);
-    expect(step.kind).toBe(ancien.kind);
-    expect(step.label).toBe(ancien.label);
-    expect(step.rollLabel).toBe(ancien.rollLabel);
-    expect(step.difficulty).toBe(ancien.difficulty);
-    expect(step.result).toBe(ancien.result);
-    expect(step.meta).toEqual(ancien.meta);
-    expect(step.target).toBe(ancien.target);
-    // La base NUE + ses modificateurs NOMMÉS valent l'ancienne base FONDUE — rien n'a bougé du jet,
-    // seule la répartition base/chips change (invariant de `rollLine`).
-    expect(step.base! + sommeMods(step.mods)).toBe(ancien.base);
+    expect(step.id).toBe(attendu.id);
+    expect(step.kind).toBe(attendu.kind);
+    expect(step.label).toBe(attendu.label);
+    expect(step.rollLabel).toBe(attendu.rollLabel);
+    expect(step.difficulty).toBe(attendu.difficulty);
+    expect(step.result).toBe(attendu.result);
+    expect(step.meta).toEqual(attendu.meta);
+    expect(step.target).toBe(attendu.target);
+    // La base NUE + ses modificateurs NOMMÉS valent la valeur de Test (invariant de `rollLine`).
+    expect(step.base! + sommeMods(step.mods)).toBe(attendu.base);
     expect(step.base! + sommeMods(step.mods) + DIFFICULTY_MODIFIERS[difficulty]).toBe(step.target);
   });
 
   /**
-   * #1479 — LA SEMAINE EST **UNE** SÉQUENCE. L'émetteur ne trie plus ses étapes par surface au
-   * call-site (une `RollRequest` forgée passée à `resolveSurface`, puis deux lots : un
-   * `runCascadeImmediate` SILENCIEUX et une fenêtre) : il POUSSE, et `openSequence` dérive la surface
-   * des porteurs (`surfaceDesEtapes`). Comportement mesuré ici : une étape résolue d'office tombe
+   * #1479 — LA SEMAINE EST **UNE** SÉQUENCE. L'émetteur POUSSE ses étapes, et `openSequence` dérive la
+   * surface des porteurs (`surfaceDesEtapes`). Comportement mesuré ici : une étape résolue d'office tombe
    * DANS la fenêtre, où son bilan se lit — jamais dans un lot séparé qui ne s'affiche nulle part.
    */
   function deuxCartographes(): [Combatant, Combatant] {

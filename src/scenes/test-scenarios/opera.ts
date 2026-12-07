@@ -158,7 +158,7 @@ function construireScene(cat: Catalogue): Scene {
     terrain: 'mur',
     legend: LEGEND,
     // Deux COUCHES d'empilement : parterre (z0, scène +1 m) + galerie/loges (z1, 2 m). Les rampes d'angle
-    // relient les deux par leur dénivelé (surfaceLink) — plus aucun escalier explicite.
+    // relient les deux par leur dénivelé (surfaceLink) — aucun escalier explicite.
     levels: { z0: Z0, z1: Z1 },
     // HAUTEURS MÉTRIQUES. Couche 0 : la SCÈNE est surélevée de 1 m (Δ1 ⇒ rampe douce depuis le parterre/les
     // coulisses) ; les deux RAMPES d'angle (cases 'E') montent 0→1→2 m pour rejoindre la galerie. Couche 1 :

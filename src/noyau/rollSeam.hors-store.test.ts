@@ -24,13 +24,12 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 /**
  * SEAM DE JET UNIQUE — Ronde 0 (#275 substrat). Couvre les 3 surfaces (M/V/I) que `openRoll` DÉRIVE
- * des PORTEURS de la requête (#1479 — il n'existe plus de classe de jet : héros, ennemi, monde, Test
+ * des PORTEURS de la requête (#1479 — il n'existe aucune classe de jet : héros, ennemi, monde, Test
  * subi passent par le même calcul). Le bloc pose des appliers DÉDIÉS (kinds uniques, namespacés) et observe : (a) si une
  * modale/cascade s'est ouverte (`pendingCascade`) — surface M/V ; (b) si l'applier a tourné d'office —
- * surface I (`runCascadeImmediate`, `cascade.ts:181`).
+ * surface I (`runCascadeImmediate`, `cascade.ts`).
  */
 describe('rollSeam — openRoll (#275 Ronde 0)', () => {
-  /** Le rôle MJ au siège `seat` (`null` : IA), par la pose du noyau. */
   /** Pose le rôle MJ à `seat`, assis à la table (`siegesDeLaTable`) ; `null` : l'IA. */
   const poserLeMJ = (seat: number | null) => {
     const net = banc.getState().net;

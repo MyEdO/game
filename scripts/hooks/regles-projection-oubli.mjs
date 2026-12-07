@@ -1,6 +1,6 @@
 // Hook SessionStart de l'OUBLI des règles projetées (#2683), surfaces Claude et Codex : la projection
 // (`scripts/hooks/regles-projection-guard.mjs`) injecte une règle une fois par contexte ; une compaction, qui garde
-// le `session_id` (`scripts/hooks/inject-suivi.mjs:5-6`), sort ces règles du contexte, et l'état de la session
+// le `session_id` (en-tête de `scripts/hooks/inject-suivi.mjs`), sort ces règles du contexte, et l'état de la session
 // s'efface ici. La garde reste pure (#2125) : ce point d'entrée porte l'effet.
 import '../node-requis.mjs'
 import { rmSync } from 'node:fs'

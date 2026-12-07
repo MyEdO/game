@@ -649,6 +649,36 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(banc.getState().serieSubie).toBeNull();
   });
 
+  /** Le héros sous Bénédiction de Protection (op `attackWardFM`, 6 Rounds), la série ouverte au dé `nombre` posé, les
+   *  d100 `des` imposés. */
+  function serieSurLeBeni(des: number[], nombre: number) {
+    const { banc, H } = horsBataille(testScene());
+    const beni = structuredClone(garanti(banc.getState().party.find((h) => h.id === H.id), H.id, 'héros du banc'));
+    applyOps(beni, [{ op: 'attackWardFM' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === H.id ? beni : h)) });
+    applyEffects(banc.getState, banc.setState, [attaques('heros', H.id)]);
+    const etape = banc.getState().pendingCascade!.participants[0];
+    imposerLesD100(...des);
+    banc.getState().jetImposerLeResultat('cascadeTirage', nombre, etape.id);
+    banc.getState().jetValider('cascade');
+    return { banc, H };
+  }
+
+  it('Bénédiction de Protection, chaque Test de Force Mentale raté : chaque coup refusé est décompté, la série se ferme sans coup porté : LDB 41 l.142', () => {
+    const { banc, H } = serieSurLeBeni([99, 99], 2);
+    const s = banc.getState();
+    expect(s.serieSubie).toBeNull();
+    expect(s.pendingDefense).toBeNull();
+    expect(s.party.find((h) => h.id === H.id)!.wounds.current).toBe(H.wounds.current);
+  });
+
+  it('Bénédiction de Protection, le premier coup refusé puis le second osé : la Défense s’ouvre sur le second, le refusé décompté une fois : LDB 41 l.142', () => {
+    const { banc } = serieSurLeBeni([99, 5, 20], 3);
+    const s = banc.getState();
+    expect(s.serieSubie).toMatchObject({ restantes: 2 });
+    expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
+  });
+
   /** La ligne d'Oups ! de `nom` pour l'entrée `effet` du Tableau des Oups !. */
   const ligneDOups = (nom: string, effet: string) => (l: string) => l.startsWith(t('cf.oups', { name: nom, effet: '' })) && l.includes(effet.slice(0, 20));
 

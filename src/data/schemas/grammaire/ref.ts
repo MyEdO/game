@@ -6,7 +6,7 @@ import { nommerChamps, nommerNoeud, metasExtra, valeursDe, type MetaChamp, type 
  * FENÊTRE du jugement (`parserSousCatalogue`, `jugerSousCatalogue`, `schemas/catalogue/references.ts`), si bien
  * qu'une référence morte casse au chargement, en test et à la sauvegarde du Compendium — sans qu'aucune garde
  * nominative n'ait à l'énumérer ; hors fenêtre, le jugement LÈVE. La fabrique n'expose aucun nœud extensible :
- * zod 4.4.3 perd le registre et la `.meta()` au `.extend`, la composition se fait donc ICI via `extra`.
+ * zod perd le registre et la `.meta()` au `.extend`, la composition se fait donc ICI via `extra`.
  *
  * PORTÉE LOCALE (#2968 P-local) : `ref(portee)` désigne une entrée d'une collection du MÊME document, même
  * graphie `{ id }`, et `refs(portee)` une liste de ses ids. L'objet qui porte cette collection OUVRE la

@@ -116,10 +116,7 @@ import { FACTEURS_NEUTRES } from './facteursDuGabarit.ts';
  *   correspondance `noeud` vers les sommets d'origine et le `resultat` avant cette expansion. Le rejeu transmet cette
  *   entrée au même pont de cuisson. Les clés `gabarit_*` sont posées sur les peaux par `exporter_gabarit` après
  *   convergence.
- */
-
-/**
- * @contrat Gabarit d'une base
+ *
  * La porte de construction relit le GLB exporté et compare ses positions à H5 direct sur chaque état de la liste
  * commune `etatsDuGabarit`, coins compris. Un écart de position supérieur à `1e-5 m` refuse la construction dans
  * chacun de ces états. Le pont émet par état le drapeau `pointCuisson`, les `poidsSilhouettes` et les `poidsGabarit`
@@ -135,10 +132,7 @@ import { FACTEURS_NEUTRES } from './facteursDuGabarit.ts';
  * Les coins que l'exporteur fusionne sont mesurés chacun contre le sommet livré ; la porte prend le maximum par
  * sommet sur ses coins avant de calculer le p99 sur les sommets, et imprime les écarts entre références fusionnées
  * sans seuil distinct.
- */
-
-/**
- * @contrat Gabarit d'une base
+ *
  * Les noms de silhouettes ont pour source `asset/silhouettes.ts`, publiés par `NOMS_DES_SILHOUETTES` et par
  * `gabarit.mjs` (`operation: silhouettes`) pour Python. La table `SILHOUETTES` de la construction lit cette réponse,
  * dans l’ordre `NOMS_DES_SILHOUETTES` : féminin, corpulence, carrure moins, carrure plus. Les `silhouettes` du
@@ -148,10 +142,7 @@ import { FACTEURS_NEUTRES } from './facteursDuGabarit.ts';
  * silhouette dont le nom commence par `PREFIXE_DES_CLES_DU_GABARIT` (`asset/manifesteDeBase.ts`), en nommant la
  * silhouette : les silhouettes et les clés de gabarit sont disjointes. `nomDeCleDuGabarit` emploie ce même préfixe,
  * dont le schéma est la source unique.
- */
-
-/**
- * @contrat Gabarit d'une base
+ *
  * L'évaluateur résout une seule liste de silhouettes (`asset/evaluateur/evaluer.ts`, `nomsDesSilhouettes`) : celles
  * du manifeste valide, ou les formes du GLB de base dont le nom ne commence pas par `PREFIXE_DES_CLES_DU_GABARIT`
  * sans manifeste valide. Sans manifeste valide, chaque silhouette est mesurée seule à 1, y compris les formes nommées
@@ -208,6 +199,18 @@ export type ManifesteDuGabarit = Required<Pick<ManifesteDeBase, 'gabarit'>> & Pa
 export const clipsPlantes = ({ clips, clipsDeuxMains }: Partial<Pick<ManifesteDeBase, 'clips' | 'clipsDeuxMains'>>): string[] =>
   [...new Set([clips?.marche, ...Object.values(clipsDeuxMains ?? {}).map((table) => table.marche)].filter((clip): clip is string => clip !== undefined))];
 
+/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
+export function deplacementsDesOs({ osDesSilhouettes }: Pick<TableDeGabarit, 'osDesSilhouettes'>, silhouettes: Readonly<Record<string, number>>): Record<string, readonly [number, number, number]> {
+  const somme: Record<string, [number, number, number]> = {};
+  for (const [silhouette, poids] of Object.entries(silhouettes)) {
+    for (const [os, t] of Object.entries(osDesSilhouettes[silhouette] ?? {})) {
+      const s = (somme[os] ??= [0, 0, 0]);
+      for (let k = 0; k < 3; k++) s[k] += poids * t[k];
+    }
+  }
+  return Object.fromEntries(Object.entries(somme).filter(([, t]) => t.some((v) => v !== 0)));
+}
+
 /**
  * @contrat Gabarit d'une base
  * Godot ne calcule aucun facteur : il reçoit des nombres par nom d'os et par nom de shape key, calculés une fois en TS
@@ -261,18 +264,6 @@ export const clipsPlantes = ({ clips, clipsDeuxMains }: Partial<Pick<ManifesteDe
  * S_b = `(1, f, 1)` sous `legs` et `arms`, `(f, f, f)` sous `head`. Les hôtes disposent ainsi des multiplicateurs du
  * décalage local d'un emplacement ou d'une prise sur cet os ; ce champ ne modifie pas l'échelle du squelette.
  */
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
-export function deplacementsDesOs({ osDesSilhouettes }: Pick<TableDeGabarit, 'osDesSilhouettes'>, silhouettes: Readonly<Record<string, number>>): Record<string, readonly [number, number, number]> {
-  const somme: Record<string, [number, number, number]> = {};
-  for (const [silhouette, poids] of Object.entries(silhouettes)) {
-    for (const [os, t] of Object.entries(osDesSilhouettes[silhouette] ?? {})) {
-      const s = (somme[os] ??= [0, 0, 0]);
-      for (let k = 0; k < 3; k++) s[k] += poids * t[k];
-    }
-  }
-  return Object.fromEntries(Object.entries(somme).filter(([, t]) => t.some((v) => v !== 0)));
-}
-
 export function poseDuGabarit({ gabarit, appuis, ...clips }: ManifesteDuGabarit, facteurs: GabaritResolu, silhouettes: Readonly<Record<string, number>>): PoseDuGabarit {
   const enfantsDe: Record<string, number> = {};
   const echellesDesOs: Record<string, readonly [number, number, number]> = {};

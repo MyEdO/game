@@ -1,18 +1,3 @@
-import { afterAll, describe, it, expect } from 'vitest';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import {
-  scanRegistryIdBranch,
-  scanRawIdEqualities,
-  isRegistryIdBranchExcluded,
-  SCAN_DIRS,
-  OP_VOCABULARY,
-} from '../scripts/guards/lib/registryIdBranch.mjs';
-import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
-
 /**
  * Garde-fou « branchement par IDENTITÉ dans du code GÉNÉRIQUE » (#842).
  *
@@ -33,6 +18,21 @@ import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs
  * zéro, lot de correction après lot de correction — ce n'est pas une liste d'exceptions permanentes.
  * Le test échoue dans les DEUX sens : un site de plus, ou un site de moins sans abaisser le plafond.
  */
+import { afterAll, describe, it, expect } from 'vitest';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import {
+  scanRegistryIdBranch,
+  scanRawIdEqualities,
+  isRegistryIdBranchExcluded,
+  SCAN_DIRS,
+  OP_VOCABULARY,
+} from '../scripts/guards/lib/registryIdBranch.mjs';
+import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
+
 /**
  * Compte de sites par fichier sur `SCAN_DIRS` (`src/data`, `scripts`, le commun des hôtes, les hôtes TypeScript
  * et chaque projet compris — `ZONES_HOTES_ET_PROJETS`, #6056 —, identité

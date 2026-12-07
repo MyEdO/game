@@ -1,7 +1,8 @@
 /**
  * L'événement de route (#4411) : la péripétie « Voyage éreintant ! » sur la route d'Altdorf, son Test au bandeau du
  * jet, son échec, puis la route qui reprend (`../../voyage.md`, sections `evenement-de-route*`). Péripétie :
- * LDB 51 l.208-221, l.215 ; `src/noyau/travelFlow.ts:1418` ; relance : LDB 17 l.23 ; cadence : `src/noyau/voyageEnVue.ts:56`.
+ * LDB 51 l.208-221, l.215 ; `perilATerreTable` (`src/noyau/travelFlow.ts`) ; relance : LDB 17 l.23 ;
+ * cadence : `voyageEnVue` (`src/noyau/voyageEnVue.ts`).
  */
 import { avantLeDe, apresLeDe, reserves } from './dome.ts';
 import { combattants, groupe, RESERVES } from './compagnie.ts';

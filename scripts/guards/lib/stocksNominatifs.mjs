@@ -30,7 +30,7 @@
 // clés neuves ; les baselines de compte de `scripts/raw` sont, elles, passées à la forme nominative
 // (#1711 T2-T4, puis les ancres sans contenu #1727 T2 : leurs entrées nomment le chapitre
 // par son CHEMIN `Source/…md`, donc 51 entrées vues sur 51 là où le nom NU à espaces
-// (`"05 - Amibe.md"`) n'en donnait AUCUNE à voir). Plus aucun porteur suivi n'est sous ce filet.
+// (`"05 - Amibe.md"`) n'en donnait AUCUNE à voir). Aucun porteur suivi n'est sous ce filet.
 // UNE CLASSE RESTE, et c'est la FORME qui la tient : deux RUBRIQUES d'un même fichier entre
 // lesquelles une entrée se DÉPLACE sont net 0 (`-1` et `+1` sous le même toit). C'est pourquoi les
 // deux classes d'ancres sans contenu vivent en DEUX FICHIERS
@@ -201,7 +201,7 @@ const NOMME_FICHIER = new RegExp(String.raw`^(?:${CHEMIN_FICHIER}|${NOM_NU}|${CH
  * Une ENTRÉE littérale de stock, DEUX formes — la ligne entière fait foi dans les deux cas :
  *   · le jeton OUVRE la ligne : élément de liste/Set (`'src/x.test.ts',`), propriété d'objet
  *     (`'criticals.json': 'raison',`), ou tuple dont il est la clé (`['src/x.ts', { n: 32, … }],`) ;
- *   · le jeton FERME un tuple crocheté (`['CritEscalation', 'onRepeat', 'src/x.ts:325'],`) —
+ *   · le jeton FERME un tuple crocheté (`['CritEscalation', 'onRepeat', 'src/x.ts:ligne'],`) —
  *     forme réelle des stocks de sites de ce dépôt, que la première ne voit pas.
  */
 const ENTREE_EN_TETE = new RegExp(String.raw`^\s*\[?\s*${JETON}\s*(?:[,:][^\n]*)?$`);

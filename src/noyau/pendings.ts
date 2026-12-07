@@ -1633,10 +1633,6 @@ export interface PendingExtendedTest extends PendingBase {
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
 }
 
-/** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
- *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
- *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
- *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 /** Jet ATTAQUANT FIGÉ d'une étape `testDeclenche` OPPOSÉE (Assommante : Force du porteur vs Résistance
  *  de la victime). Pré-jeté par `resolveFlowTest`, il voyage dans le `meta` (TestResult = pur-donnée,
  *  sérialisable/coop) et reste FIGÉ pendant que le défenseur (héros) influence SON jet ; chaque
@@ -1813,6 +1809,10 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
+/** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
+ *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
+ *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
+ *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
@@ -1971,13 +1971,6 @@ export interface CascadeRoll {
    *  Posé par `opposedCascadeRoll` seul ; absent partout ailleurs. */
   statuQuo?: true;
 }
-/**
- * Une ÉTAPE influençable d'une CASCADE séquentielle (bilan de nuit, journée de voyage…). Le `kind`
- * détermine la CONSÉQUENCE (appliée à la validation par `applierDe(kind)`, cf. noyau/cascade.ts) ;
- * le jet lui-même est kind-agnostique (Test de `base`+difficulté sur `target`). `meta` porte les
- * paramètres sérialisables de la conséquence (ex. `days`, `count`) — PAS de closure (coop : le pending
- * est snapshoté/transmis). Une étape SANS `target` est un simple passage (rare).
- */
 /** Sentinel d'owner d'une étape `worldOwner` (seam de jet #275 Décision 3 — désertion, Moral) : aucun
  *  `actorId` à router — `sieges.seatOwns` le reconnaît pour router au siège du monde
  *  (`worldSeat`). Vit ICI (neutre) pour que `modalArbiter.ts` et `sieges.ts` le lisent sans cycle. */
@@ -2183,23 +2176,6 @@ export interface CascadeTableResult {
  *  un tirage à faire, ouvert par une porte qui n'en est pas une, et sans enjeu (#1262 V2 L6). */
 export type CascadeTableDone = CascadeTableDecl & { result: CascadeTableResult };
 
-/**
- * ÉTAPE de séquence. Étend `RollParticipant` : une étape MONO est le jet d'un porteur, avec les mêmes
- * drapeaux d'influence qu'une rangée.
- *
- * SAUF `interactive`, RETIRÉ du niveau ÉTAPE (#1262 V2 L4). Il avait UN lecteur — `rollFlowFactory`
- * `passive`, atteint par `FLOWS.cascade` dont les slots SONT les étapes, qui gardait cinq verbes
- * (Résilience, Résistance (Menace), les trois du renversement) — et UN producteur qui le posait à
- * `false` (`shipwreck`, jet pré-roulé d'un nageur non piloté). Ce couple est remplacé par une
- * définition DÉRIVÉE, non déclarable : un slot est passif quand son jet est POSÉ et que son porteur
- * n'est pas SURFACÉ (`rollSeam.surfaceOf`) — plus de booléen qu'un producteur pourrait oublier, ni
- * contredire. Le reste des lectures visait déjà des RANGÉES (`stepReady` batch, `interactiveOf` des
- * fenêtres, « Tout lancer »), la surface d'une étape se décidant par sa POSSESSION
- * (`modalArbiter`) et son INTERACTION (`stepInteraction`). Plus personne ne le lit ni ne l'écrit :
- * une sauvegarde de la version courante n'en porte plus.
- * Les RANGÉES gardent le leur (`BatchParticipant`, homonyme mais autre champ : il dit qui JOUE, et
- * c'est `surfaceRow` qui le pose).
- */
 /** Les deux LECTURES d'un dé d'étape (#1426) — cf. `LectureDuDe`. */
 export type StepEvaluation = 'test' | 'seuil';
 
@@ -2216,22 +2192,33 @@ export type LectureDuDe =
   | { evaluation?: 'test'; verdict?: undefined }
   | { evaluation: 'seuil'; verdict: SeuilVerdict; difficulty?: undefined };
 
+/**
+ * Une ÉTAPE influençable d'une CASCADE séquentielle (bilan de nuit, journée de voyage…). Le `kind`
+ * détermine la CONSÉQUENCE (appliée à la validation par `applierDe(kind)`, cf. noyau/cascade.ts) ;
+ * le jet lui-même est kind-agnostique (Test de `base`+difficulté sur `target`). `meta` porte les
+ * paramètres sérialisables de la conséquence (ex. `days`, `count`) — PAS de closure (coop : le pending
+ * est snapshoté/transmis). Une étape SANS `target` est un simple passage (rare).
+ *
+ * Étend `RollParticipant` : une étape MONO est le jet d'un porteur, avec les mêmes drapeaux d'influence
+ * qu'une rangée, SAUF `interactive` (#1262 V2 L4) : un slot d'étape est passif quand son jet est POSÉ et que
+ * son porteur n'est pas SURFACÉ (`rollSeam.surfaceOf`), définition DÉRIVÉE que nul producteur ne déclare. La
+ * surface d'une étape se décide par sa POSSESSION (`modalArbiter`) et son INTERACTION (`stepInteraction`).
+ * Les RANGÉES gardent le leur (`BatchParticipant`, homonyme mais autre champ : il dit qui JOUE, et
+ * c'est `surfaceRow` qui le pose).
+ */
 interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Sous-titre de l'étape — CHAMP PILOTE du murage du texte joueur (#1318 V8a₀). RESSERRÉ ici et non
    *  sur `RollParticipant` : la marque entre par l'ÉTAPE de cascade, pas par toutes les rangées de tous
    *  les flux multi d'un coup.
    *
-   *  LE MURAGE EST AUX PORTES, pas seulement ici : marquer CE champ ne mordait que sur la déclaration
-   *  DIRECTE d'une étape — la voie canonique passe par les 7 constructeurs du seam (`rollSeam` :
+   *  LE MURAGE EST AUX PORTES : la voie canonique passe par les 7 constructeurs du seam (`rollSeam` :
    *  `monoStep`/`tableStep`/`choiceStep`/`quantityStep`/`displayStep`/`bandStep`/`hostStep`), dont le
-   *  cast interne `as BuiltCascadeStep` BLANCHISSAIT le libellé (mesuré : ~45 sites de production
-   *  posaient un littéral, `tsc` vert). Le `label` de leurs SPECS est donc marqué lui aussi : la marque
-   *  est exigée EN AMONT, au paramètre, et le cast de sortie n'a plus rien à blanchir. Restent murés par
-   *  le lint les deux voies de CONTENEUR (`Object.assign` sur une étape, `x as CascadeStep`).
+   *  `label` des SPECS est marqué lui aussi : la marque est exigée EN AMONT, au paramètre, et le cast
+   *  interne `as BuiltCascadeStep` ne blanchit aucun libellé. Restent murés par le lint les deux voies de
+   *  CONTENEUR (`Object.assign` sur une étape, `x as CascadeStep`).
    *
    *  `PlayerText` ne sort que de ses minteurs (leur liste : en-tête de `i18n/playerText.ts`) — un
-   *  littéral ne s'y pose plus, et le stock d'avant est ÉTEINT : le
-   *  fossile qui le gelait est mort, son cliquet reste en tripwire (`player-text-ratchet.test.ts`). */
+   *  littéral ne s'y pose pas ; le cliquet `player-text-ratchet.test.ts` reste en tripwire. */
   label?: PlayerText;
   /** Genre de l'étape : clé de la table `appliers` (`GenreDEtape`), ou genre que l'hôte ou le jet traite
    *  (`GenreHote`). */
@@ -2558,7 +2545,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
 
 /** Soin de Guérison en attente (LDB 09-Compétences) : flux modale — « Lancer » (jetLancer('soins')) → Chance
  *  (relance / +1 DR) → Résilience → « Appliquer » (jetValider('soins')). Soigneur/cible résolus par `actorIn`
- *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est PLUS un
+ *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
 export interface PendingHeal {
   healerId: string;
