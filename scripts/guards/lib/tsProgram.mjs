@@ -95,7 +95,7 @@ const membres = new WeakMap();
 export const membresDe = (type) => membres.get(type) ?? membres.set(type, type.getTypes()).get(type);
 
 /** Les `tsc --api` des sessions ouvertes, arrêtés par SIGKILL à la sortie du processus avant le SIGTERM de
- *  `liveChildren` (`typescript/dist/api/syncChannel.js:35-45`), #2753. */
+ *  `liveChildren` (son relais `exit` dans `typescript/dist/api/syncChannel.js`), #2753. */
 const COMPILATEURS_OUVERTS = new Set();
 process.prependListener('exit', () => { for (const enfant of COMPILATEURS_OUVERTS) enfant.kill('SIGKILL'); });
 

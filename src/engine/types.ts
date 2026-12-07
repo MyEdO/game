@@ -166,19 +166,8 @@ export type EtapeDInvention = (typeof ETAPES_D_INVENTION)[keyof typeof ETAPES_D_
 export type TestedAvailability = Extract<Availability, 'limitee' | 'rare'>;
 /** Les Disponibilités dont l'Évaluation ne rend qu'une FOURCHETTE (LDB 59 l.41) — 2ᵉ et dernier
  *  sous-ensemble MÉTIER du canon, nommé ICI comme le premier : `satisfies` le tuple, donc un palier
- *  renommé ou retiré ne compile plus. Consommé par `engine/appraisal`. */
+ *  renommé ou retiré ne compile pas. Consommé par `engine/appraisal`. */
 export const APPRAISED_AVAILABILITIES = ['rare', 'exotique'] as const satisfies readonly Availability[];
-
-/**
- * Véhicule / embarcation à coque — FOYER UNIQUE de la donnée (`src/data/vehicles.json`), data-driven.
- * Le même enregistrement porte TROIS facettes indépendantes (fin des doublons transports/trappings) :
- *  - `purchase` : achat (prix + disponibilité), lu par le marché ;
- *  - `travel` : passage payant (Déplacement km/h + classes), lu par `engine/travel` ;
- *  - `hull` : profil type-créature (Endurance + Blessures + forme + propulsion), permettant au véhicule
- *    de devenir un `Combatant` qui encaisse des dégâts (incidents EDOC, Critiques MoR/MDG).
- * Une monture, elle, reste une CRÉATURE (`creatures.json` → `Combatant`) ; ce type ne couvre que les
- * coques inertes (chariots, barges, navires).
- */
 
 /** Référence à un Trait/Amélioration naval du catalogue (`naval-traits.json`) par id STABLE (slug) — JAMAIS
  *  le libellé (principe : référencer par id, pas par nom). `value` = Indice d'un Trait `ranked` (« Renforcé 2 »
@@ -186,6 +175,16 @@ export const APPRAISED_AVAILABILITIES = ['rare', 'exotique'] as const satisfies 
  *  (résolu pour l'affichage via `findNavalTrait(id)?.label`). Même esprit que `TraitInstance`, registre distinct. */
 export type NavalTraitRef = import('zod').z.input<typeof import('../data/schemas/grammaire/reference').navalTraitRefSchema>;
 
+/**
+ * Véhicule / embarcation à coque — FOYER UNIQUE de la donnée (`src/data/vehicles.json`), data-driven.
+ * Le même enregistrement porte TROIS facettes indépendantes :
+ *  - `purchase` : achat (prix + disponibilité), lu par le marché ;
+ *  - `travel` : passage payant (Déplacement km/h + classes), lu par `engine/travel` ;
+ *  - `hull` : profil type-créature (Endurance + Blessures + forme + propulsion), permettant au véhicule
+ *    de devenir un `Combatant` qui encaisse des dégâts (incidents EDOC, Critiques MoR/MDG).
+ * Une monture, elle, reste une CRÉATURE (`creatures.json` → `Combatant`) ; ce type ne couvre que les
+ * coques inertes (chariots, barges, navires).
+ */
 export type VehicleData = EntreeDe<typeof vehiclesDef>;
 
 /**
@@ -434,14 +433,14 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   chambered?: number;
 }
 
-/** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
- *  arme invoquée — Épée ardente de Rhuin). PORTÉ PAR L'OBJET (`ItemInstance.enchants`, source de
- *  vérité) et replié dans l'arme dérivée par `recomputeLoadout` (`applyEnchants`). `id` : identité
- *  pour le retrait ciblé à l'expiration (un `ActiveEffect.enchantRef` le temporise). */
 /** Qualités perdues par une arme tirée sans équipe, au vocabulaire des retraits de `WeaponEnchant` : par id
  *  STABLE, ou tous les Atouts (polarité lue au registre). AA 10 l.148 ; ZI 13 l.193 */
 export type PerteSansEquipe = Pick<WeaponEnchant, 'removeQualities'> & { removeType?: 'atout' };
 
+/** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
+ *  arme invoquée — Épée ardente de Rhuin). PORTÉ PAR L'OBJET (`ItemInstance.enchants`, source de
+ *  vérité) et replié dans l'arme dérivée par `recomputeLoadout` (`applyEnchants`). `id` : identité
+ *  pour le retrait ciblé à l'expiration (un `ActiveEffect.enchantRef` le temporise). */
 export interface WeaponEnchant {
   id: string;
   /** Atouts ajoutés en ids STABLES de qualité (`QualityRef.id` — « magique » → touche l'Éthéré ;
@@ -546,13 +545,13 @@ export interface ConditionLocks {
  *  `magic` = soin magique (qui compte AUSSI comme Aide Médicale, LDB 18 l.311 → lève aussi `medicalAid`). */
 export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic';
 
-/** Pénalité/blocage d'incantation temporisé (contrecoups des tables d'Imparfaites /
- *  Colère des dieux — LDB 46 l.34-80, LDB 40 l.52-89). Une seule des deux durées :
- *  `roundsLeft` (échelle tactique) ou `untilTime` (minutes d'horloge `gameTime`). */
 /** SENTINELLE de portée d'une `CastPenalty` RUNTIME : toute magie (Prière + Langue + Focalisation).
  *  C'est la projection de l'op `castPenalty` SANS référence de Compétence (`src/engine/ops.ts`). */
 export const ALL_MAGIC = 'all';
 
+/** Pénalité/blocage d'incantation temporisé (contrecoups des tables d'Imparfaites /
+ *  Colère des dieux — LDB 46 l.34-80, LDB 40 l.52-89). Une seule des deux durées :
+ *  `roundsLeft` (échelle tactique) ou `untilTime` (minutes d'horloge `gameTime`). */
 export interface CastPenalty {
   label: string;
   /** Entité SOURCE de la pénalité (`OpsCtx.source`) : sa fiche Codex (`effectRef`). */
@@ -1872,11 +1871,6 @@ export function isNightTestKind(k: string): k is NightTestKind {
   return (NIGHT_TEST_KINDS as readonly string[]).includes(k);
 }
 
-/** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;
- *  `descripteur` = assemblage mécanique assumé, qui doit alors nommer son foyer de règle. Tuple
- *  RUNTIME posé ICI (module FEUILLE que `src/data` importe déjà) : les 6 schémas zod d'enjeu le
- *  consomment tel quel (`stakeFormSchema`, `src/data/schemas/grammaire/valeurs.ts`) et les déclarations TS
- *  référencent `StakeForm` — un palier de plus ne peut plus atterrir d'un seul côté. */
 /** Contrepartie d'un Test de Sociabilité qu'une fiche de PNJ déclare (ACE 12 l.60-62). */
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
@@ -1906,6 +1900,11 @@ export interface JetonDInversion extends SujetDuJet {
   entreDeuxAventures?: true;
 }
 
+/** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;
+ *  `descripteur` = assemblage mécanique assumé, qui doit alors nommer son foyer de règle. Tuple
+ *  RUNTIME posé ICI (module FEUILLE que `src/data` importe déjà) : les 6 schémas zod d'enjeu le
+ *  consomment tel quel (`stakeFormSchema`, `src/data/schemas/grammaire/valeurs.ts`) et les déclarations TS
+ *  référencent `StakeForm` — un palier de plus ne peut pas atterrir d'un seul côté. */
 export const STAKE_FORMS = ['verbatim', 'descripteur'] as const;
 /** Forme déclarée d'un enjeu — union FERMÉE dérivée de `STAKE_FORMS`. */
 export type StakeForm = (typeof STAKE_FORMS)[number];

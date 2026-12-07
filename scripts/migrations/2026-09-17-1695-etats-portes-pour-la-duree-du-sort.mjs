@@ -3,7 +3,7 @@
  *
  * L'op `condition` de ces Sorts copiait la durée sur le PION (`durationRounds` → `ConditionInstance.
  * roundsLeft`) : le pion vivait alors sa vie propre, hors de portée de la Dissipation et de la
- * Surincantation de Durée. Elle porte désormais `carried: true` (`src/engine/ops.ts`) : l'État est posé
+ * Surincantation de Durée. Elle porte `carried: true` (`src/engine/ops.ts`) : l'État est posé
  * en op PASSIVE sur l'`ActiveEffect` du Sort, à `durationFromCtx`, et réconcilié en pion DÉRIVÉ.
  *
  * MOTIF AU SOURCE — la PROSE de chaque Sort, mot pour mot :

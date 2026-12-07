@@ -2,7 +2,7 @@
  * FABRIQUE DE DOCUMENT (#1466 L1a) — la seule façon de déclarer un document de l'application.
  *
  * Elle rend un HANDLE FERMÉ : le schéma sort SCELLÉ, si bien que `.extend` et `.shape` n'existent
- * plus NI au type NI au runtime (zod 4.4.3 perd le registre et la `.meta()` d'un nœud à l'extension —
+ * plus NI au type NI au runtime (zod perd le registre et la `.meta()` d'un nœud à l'extension —
  * la composition se fait ICI, une fois, ou pas du tout). Une clé d'ENVELOPPE redéclarée dans `champs`
  * est une erreur de TYPE (mapped type → `never`) ET une erreur d'exécution nommant la clé ; chaque
  * clé de `champs` exige sa `MetaChamp` ; chaque document déclare son EXPOSITION (Codex, éditeur).
@@ -152,7 +152,7 @@ type ExigeesAuType<O extends OptionsDocument> = O extends { readonly exiges: rea
 type ChargeDuDocument<F extends FamilleDocument, O extends OptionsDocument> = O extends { readonly rangee: z.ZodType<infer R> }
   ? { entries: (F extends 'config' ? ChargeDiscriminee<R, EspaceDe<O>> : R)[] } & (O extends { readonly deDeTirage: true } ? { die: z.output<typeof deDeTirageSchema> } : unknown)
   : O extends { readonly valeurRecord: z.ZodType<infer V> }
-    ? { entries: Record<O extends { readonly cleRecord: z.ZodType<infer K extends string> } ? K : string, V> }
+    ? { entries: Record<string, V> }
     : unknown;
 
 /** Les champs du def au type ; aucun champ n'en ajoute aucun (`z.output` d'un objet vide est une signature d'index à
@@ -333,18 +333,11 @@ export interface OptionsDocument {
    */
   readonly deDeTirage?: boolean;
   /**
-   * Schéma d'une CLÉ du record — défaut `z.string().min(1)`. Un def dont l'univers de clés est FERMÉ
-   * le déclare ici (`src/data/schemas/defs/teintesJeu.ts` : `z.record(z.enum(TEINTE_KEYS), couleurHexSchema)`)
-   * et garde son verrou par construction, qu'une clé libre perdrait. Mesuré (zod 4.4.3) : une clé
-   * énumérée rend le record TOTAL — toute clé déclarée doit être présente.
-   */
-  readonly cleRecord?: z.ZodType<string>;
-  /**
-   * Schéma de l'ID du document — défaut `z.string().min(1)`. Même mécanique que `cleRecord` : un def
-   * dont le catalogue d'ids est FERMÉ le déclare ici et garde son verrou par construction, qu'un id
-   * libre perdrait. Consommateur cible : `src/data/schemas/defs/characteristics.ts:13-19`
-   * (`z.union([charKeySchema, z.enum([...])])` ; à la ligne 15 : « Catalogue FERMÉ (19 entrées) — union
-   * énumérée, pas `z.string()` ») — sans cette option, l'adoption de la fabrique remplacerait ce verrou
+   * Schéma de l'ID du document — défaut `z.string().min(1)`. Un def dont le catalogue d'ids est
+   * FERMÉ le déclare ici et garde son verrou par construction, qu'un id
+   * libre perdrait. Consommateur : `characteristicIdSchema` (`src/data/schemas/defs/characteristics.ts`,
+   * `z.union([charKeySchema, z.enum([...])])` : « Catalogue FERMÉ (19 entrées) — union énumérée, pas
+   * `z.string()` ») — sans cette option, l'adoption de la fabrique remplacerait ce verrou
    * par `z.string().min(1)` EN SILENCE.
    * Un schéma qui admettrait la chaîne vide ré-ouvrirait le contrat que l'enveloppe ferme (`.min(1)`) :
    * `document()` le REFUSE nommément (garde ci-dessous).
@@ -383,7 +376,7 @@ export interface OptionsDocument {
   readonly porteursDeProse?: readonly PorteurDeProse[];
   /**
    * Raffinement de l'ENTRÉE, appliqué AVANT le sceau.
-   * Mesuré (zod 4.4.3) : `superRefine`/`refine` rendent un `ZodObject` ENCORE extensible — l'ordre
+   * Sous zod, `superRefine`/`refine` rendent un `ZodObject` ENCORE extensible — l'ordre
    * entrée → affiner → `.pipe` est donc le seul qui scelle. Consommateurs cibles : `projet.ts`
    * (`superRefine` de document).
    * En famille `record`, l'ENTRÉE est le DOCUMENT ENTIER (enveloppe + `entries`) : le raffinement
@@ -608,8 +601,8 @@ export function refuserSansProvenance(v: Provenance, ctx: z.RefinementCtx, sujet
  *
  * Elle rend AUSSI l'emballage du FICHIER (`schema`, par famille). Sur un document à CHARGE (`record`,
  * ou `options.rangee`), `champs`/`meta` décrivent les champs additionnels éventuels — le contenu,
- * lui, vit sous `entries`, que la fabrique pose seule (`options.valeurRecord`/`options.cleRecord` en
- * `record`, `options.rangee` ailleurs) et qu'un def ne redéclare pas.
+ * lui, vit sous `entries`, que la fabrique pose seule (`options.valeurRecord` en `record`,
+ * `options.rangee` ailleurs) et qu'un def ne redéclare pas.
  */
 export function document<T extends string, F extends FamilleDocument, C extends Record<string, z.ZodType>, const O extends OptionsDocument = Record<never, never>>(
   type: T,
@@ -620,7 +613,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   options?: OptionsDocument & O,
 ): DocumentHandle<T, DatasetDuDocument<T, F, C, O>, EntreeDuDocument<T, F, C, O>> {
   const opts: OptionsDocument = options ?? {};
-  const { variantes, valeurRecord, cleRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
+  const { variantes, valeurRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
   if (idDocument && idDocument.safeParse('').success) {
     throw new Error(
       `document('${type}') : \`idDocument\` admet la CHAÎNE VIDE — l'enveloppe ferme l'id à \`.min(1)\`, un schéma d'id ne le ré-ouvre pas.`,
@@ -646,9 +639,6 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   }
   if (famille !== 'record' && valeurRecord) {
     throw new Error(`document('${type}') : \`valeurRecord\` n'a de sens que pour la famille « record » (ici « ${famille} »).`);
-  }
-  if (famille !== 'record' && cleRecord) {
-    throw new Error(`document('${type}') : \`cleRecord\` n'a de sens que pour la famille « record » (ici « ${famille} »).`);
   }
   if (famille === 'record' && rangee) {
     throw new Error(
@@ -713,7 +703,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(entree, declarees)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
-  // refus `strict` intacts (mesuré sur zod 4.4.3 : `.superRefine`/`.check`/`.refine`/`.brand` rendent,
+  // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,
   // eux, un `ZodObject` encore extensible).
   // La CHARGE (`entries`, et le `die?` d'un document à rangées) est posée ICI : `affinerEntree`,
   // `entreePartielle` et `cles` la voient comme n'importe quel champ. Les deux formes de charge
@@ -722,7 +712,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     famille === 'record'
       ? marquerProduit(z.strictObject({
           ...complet.shape,
-          entries: z.record(cleRecord ?? z.string().min(1), valeurRecord!),
+          entries: z.record(z.string().min(1), valeurRecord!),
         }) as z.ZodObject<z.ZodRawShape>, 'document', 'corps.record', champsDuDef)
       : rangee
         ? marquerProduit(z.strictObject({

@@ -983,7 +983,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #4006 — sous `jouerLaJournee` (`travelFlow.ts:726`), ce que l'applier d'un péril d'auteur ouvre arrête le jour.
+// #4006 — sous `jouerLaJournee` (appelé par `runTravelDays`, `travelFlow.ts`), ce que l'applier d'un péril d'auteur ouvre arrête le jour.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la journée pilotée (#4006)', () => {
   /** Cadence déférée : aucun siège ne tient les dés du jour, le pilote joue l'applier du péril lui-même. */

@@ -505,10 +505,8 @@ test('#1825 : le résumé de tête rend UNE ligne par groupe de livres, jamais u
   assert.equal(md.split('\n').some((l) => l.startsWith('**Couverture (profondeur) :')), false, 'plus de total confondu')
 })
 
-// #1825 lot E : la ligne de résumé ne NOMME plus aucun livre à la main. Ses deux listes de sigles
-// PARTITIONNENT le registre par la TENEUR lue en donnée — avant, la seconde (« compagnons mixtes
-// ACE/NADJ/ADE/MCLB/EDOC/MSRC/MDG ») n'était produite par AUCUNE table, et citait `ADE`, un sigle
-// qu'aucune entrée ne porte. Elle ne cite pas davantage un identifiant de CODE au lecteur.
+// #1825 lot E : la ligne de résumé ne NOMME aucun livre à la main. Ses deux listes de sigles
+// PARTITIONNENT le registre par la TENEUR lue en donnée, et ne citent aucun identifiant de CODE au lecteur.
 test('#1825 : les deux listes de la ventilation sont DÉRIVÉES du registre et le partitionnent', () => {
   const md = coverageRendu()
   const summary = md.split('\n').find((l) => l.startsWith('Section-granulaire'))

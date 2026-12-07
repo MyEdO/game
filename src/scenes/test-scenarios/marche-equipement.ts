@@ -1,3 +1,10 @@
+/**
+ * « Marché & équipement » : tout le cycle objets en une échoppe. Réunit le Marchand (Acheter/Vendre/
+ * Marchander/Évaluer/Réparer), les Trois marchands (armurier en direct + herboriste ouverte DEPUIS un
+ * dialogue + maquignon en direct, trois archétypes) et l'Équipement (écran d'EMPLACEMENTS : couches d'armure, sets d'armes, cape).
+ * Le groupe = un Négociant (épée magique non identifiée + maille endommagée + dague à vendre) et un
+ * Maître d'armes (sac garni à équiper).
+ */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { createHero } from '../../engine/character';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, itemFromGive, recomputeLoadout } from '../../engine/items';
@@ -9,14 +16,6 @@ import type { TestScenario } from './_shared';
 import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-
-/**
- * « Marché & équipement » : tout le cycle objets en une échoppe. Réunit le Marchand (Acheter/Vendre/
- * Marchander/Évaluer/Réparer), les Trois marchands (armurier en direct + herboriste ouverte DEPUIS un
- * dialogue + maquignon en direct, trois archétypes) et l'Équipement (écran d'EMPLACEMENTS : couches d'armure, sets d'armes, cape).
- * Le groupe = un Négociant (épée magique non identifiée + maille endommagée + dague à vendre) et un
- * Maître d'armes (sac garni à équiper).
- */
 
 /** Négociant : épée magique NON identifiée (qualité cachée + teinte), maille endommagée, dague à vendre,
  *  selle et harnais (charger une monture/déplacer vers la mule, DoD Possessions testable). */

@@ -1,8 +1,8 @@
 /**
  * #458 : le DR (SL) d'un Test de consommable HORS COMBAT doit atteindre les ops de succès du Flow —
  * chaîne utiliserLObjet→runSceneConsumableFlow→openSkillTest→jetValider('test')→runFlow→applyEffectsLoot→
- * applyEffects→handler 'ops' (`combatEffects.ts`), symétrique au chemin combat (`testDeclenche.ts:159`,
- * `runPureFlowLines(..., { sl: t.sl })`). Donnée réelle : Gesundheit (`trappings.json`, MSRC 4 l.186) —
+ * applyEffects→handler 'ops' (`combatEffects.ts`), symétrique au chemin combat (`applyTriggeredTestBranch`
+ * de `combat/triggeredTest.ts` → `runPureFlowLines`, contexte `{ sl: t.sl }`). Donnée réelle : Gesundheit (`trappings.json`, MSRC 4 l.186) —
  * `reduceDiseaseDays.daysPerSL` sur `blessure-purulente`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';

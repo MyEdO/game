@@ -21,7 +21,7 @@
  *
  * ABORDS : les deux places s'abordaient en DIAGONALE (±1,−1), seule façon de leur donner deux cases
  * d'abord distinctes quand leurs deux sièges tombaient dans la MÊME case. Chaque siège ayant
- * désormais la sienne, l'abord redevient droit — (0,−1), depuis la salle, en face de son siège
+ * la sienne après l'étirement, l'abord est droit — (0,−1), depuis la salle, en face de son siège
  * (l'abord se compte depuis la CASE DU SIÈGE, `placesLocalesDuProp`).
  *
  * ENTRÉES : `src/data/props.json` (seule donnée lue et écrite). Cardinal : 1 recette, 1 volume,

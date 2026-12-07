@@ -1,7 +1,7 @@
 // Reporter Vitest des DURÉES par fichier (#2400) : environnement, préparation, collecte, setup et exécution de
 // chaque module (`TestModule.diagnostic()`), et les workers SERVIS du lancement (#2497) : le `maxWorkers` résolu de
-// la config (node_modules/vitest/dist/chunks/index.DpLw24bj.js:14431, lu par `resolveMaxWorkers` l.11849-11851),
-// `null` sans lui, et les modules en ÉCHEC (`TestModule.state()`, index.DpLw24bj.js:19026). En JSON
+// la config (`resolveTestConfig` de Vitest, lu par `resolveMaxWorkers`), `null` sans lui, et les modules en
+// ÉCHEC (`TestModule.state()`). En JSON
 // `{ workers, durees: { [chemin absolu]: ms }, echecs: [chemin absolu] }` sous `--outputFile.durees`. Lu par
 // `scripts/test/perimetre.mjs`. Il imprime aussi `[bord] vitest {json}`, les tests dont la durée atteint la moitié de
 // leur délai (#5416).

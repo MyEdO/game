@@ -33,7 +33,7 @@ import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
 import { combatOuvert, fermerLeCombat, mettreALEchelle } from '../../../hotes/pions/ecranDeCombat';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
-type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
+type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
 let panneau: Panneau | null = null;
 type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
@@ -155,13 +155,13 @@ function demarrer(): void {
     if (!el || (el as HTMLButtonElement).disabled || (ouvert && !el.closest('.carton'))) return;
     const { a, id = '', i, k } = el.dataset;
     switch (a) {
-      case 'batiment': if (el.dataset.client) client = el.dataset.client; panneau = { type: 'batiment', id: id as J.IdBatiment }; congediement = null; return voir(id as J.IdBatiment);
+      case 'batiment': if (el.dataset.client) client = el.dataset.client; panneau = { type: 'batiment', id: id as J.IdEtablissement }; congediement = null; return voir(id as J.IdEtablissement);
       case 'heros': return basculer({ type: 'heros', id, onglet: (k as Onglet | undefined) ?? null });
       case 'onglet': if (panneau?.type === 'heros') panneau = { ...panneau, onglet: k as Onglet }; return rendre();
       case 'chronique': panneau = { type: 'chronique' }; return rendre();
       case 'ouvrir-depart': panneau = { type: 'batiment', id: 'cartographe' }; return voir('cartographe');
       case 'fermer-panneau': panneau = null; congediement = null; return rendre();
-      case 'ameliorer': return agir(() => J.ameliorer(etat, id as J.IdBatiment));
+      case 'ameliorer': return agir(() => J.ameliorer(etat, id as J.IdEtablissement));
       case 'recruter': return agir(() => J.recruter(etat, Number(i)));
       case 'larmes': client = id; return agir(() => J.prierLesLarmes(etat, id));
       case 'hospice': client = id; return agir(() => J.confierALHospice(etat, id, k as J.ActeDeLHospice));

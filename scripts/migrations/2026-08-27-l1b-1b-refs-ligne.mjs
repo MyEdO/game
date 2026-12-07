@@ -3,7 +3,7 @@
  * LIGNE que son PROPRE `hint` porte déjà.
  *
  * MOTIF MESURÉ : la forme citable du dépôt est `<ABRÉV> <chapitre> l.<ligne>` — c'est elle que
- * `parseLineCitation` (`scripts/guards/lib/folioLineAlign.mjs:20`) sait lire, et donc la seule qui
+ * `parseLineCitation` (`scripts/guards/lib/folioLineAlign.mjs`) sait lire, et donc la seule qui
  * puisse un jour être confrontée à l'ancre `data-folio`. Un `ref: "LDB 18"` ne désigne rien de
  * vérifiable, alors que le `hint` de la MÊME entrée écrit « LDB 18 l.328 » : l'information est déjà
  * là, mal rangée.

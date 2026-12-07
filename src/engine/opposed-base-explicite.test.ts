@@ -1,12 +1,12 @@
 /**
- * #1153 L6 — CLÔTURE : `rollTest` ne pose plus de valeur nue implicite.
+ * #1153 L6 — `rollTest` ne pose aucune valeur nue implicite.
  *
  * `LDB 12 l.160` départage un Test opposé sur la Compétence/Caractéristique — le Niveau de Compétence
- * NU (`LDB 09 l.17`), pas la valeur cible modifiée. Tant que `rollTest` posait `base = value`, tout
- * jet arrivait à `resolveOpposed` avec une grandeur FONDUE déguisée en nue : le départage pouvait
- * comparer la nue d'un camp à la fondue de l'autre sans que rien ne le signale.
+ * NU (`LDB 09 l.17`), pas la valeur cible modifiée. Un `base = value` posé par défaut ferait arriver
+ * à `resolveOpposed` une grandeur FONDUE déguisée en nue : le départage comparerait la nue d'un camp
+ * à la fondue de l'autre sans que rien ne le signale.
  *
- * Contrat désormais tenu par construction :
+ * Contrat tenu par construction :
  *  1. un `TestResult` ne porte de nue que si son producteur la POSE ;
  *  2. une opposition dont un camp n'en pose pas retombe sur les CIBLES des DEUX camps (`openValues`,
  *     tout-ou-rien) — un manque VISIBLE, jamais un départage mixte ;

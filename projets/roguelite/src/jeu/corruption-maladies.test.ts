@@ -15,6 +15,7 @@ import {
   type Heros,
 } from './index';
 import { poserLaBourse } from './bourse.testkit';
+import { poserLeNiveau } from './hameau.testkit';
 import { relireLaPartie } from './partie.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -54,7 +55,7 @@ describe('l’horloge des maladies entre les expéditions', () => {
     const id = base.roster[0].c.id;
     contracter(base.heros(id)!.c, 'fievre-du-rongeur', 0, 20);
     for (const h of base.roster) h.c.skills = h.c.skills.filter((s) => s.id !== HEAL_SKILL);
-    base.batiments.temple = 2;
+    poserLeNiveau(base, 'hospice', 2);
     poserLaBourse(base, 1000);
     epuisee(base);
     const temoin = relireLaPartie(base);
@@ -62,7 +63,7 @@ describe('l’horloge des maladies entre les expéditions', () => {
     const sansSoins = () => temoin.heros(id)!;
     soigne().c.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
     expect(confierALHospice(base, id, 'chirurgie')).toBeNull();
-    expect(soigne().sejour?.ou).toBe('temple');
+    expect(soigne().sejour?.ou).toBe('hospice');
     const arrivee = base.etat.gameTime;
     const sortie = aubeApresNuits(arrivee, SEMAINE_DE_REPOS);
     const joursComplets = dayIndex(sortie) - Math.ceil(arrivee / MINUTES_PER_DAY);

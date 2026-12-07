@@ -470,12 +470,10 @@ describe('effet `rest` (éditeur)', () => {
   });
 });
 
-/**
- * Le RENVOI de règle d'une étape de MALADIE descend au SYMPTÔME joué (#1117, escalade user
- * 2026-08-06 : « Blessé (Blessure Purulente) » ouvrait l'INTRO du chapitre des maladies, du propos
- * d'auteur MJ, au lieu de la fiche du symptôme). Le symptôme voyage dans le `meta` du Test différé,
- * de son émission (`engine/disease`) jusqu'à la clé d'enjeu de l'étape (`{dataset, kind, entryId}`).
- */
+// Le RENVOI de règle d'une étape de MALADIE descend au SYMPTÔME joué (#1117, escalade user
+// 2026-08-06 : « Blessé (Blessure Purulente) » ouvrait l'INTRO du chapitre des maladies, du propos
+// d'auteur MJ, au lieu de la fiche du symptôme). Le symptôme voyage dans le `meta` du Test différé,
+// de son émission (`engine/disease`) jusqu'à la clé d'enjeu de l'étape (`{dataset, kind, entryId}`).
 
 /**
  * CHEMIN RÉEL du joueur (recette 2026-08-06) : héros MALADE → auberge → « Dormir » → la cascade de
@@ -483,8 +481,8 @@ describe('effet `rest` (éditeur)', () => {
  * SYMPTÔME (Codex « Symptômes »), pas l'intro du chapitre des maladies.
  *
  * Ce test passe par `ouvrirLeRepos` + `fenetreValider('repos')` — les DEUX bâtisseurs de la nuit s'exécutent, dans le
- * MÊME ordre qu'en jeu. Une version qui n'appelait que `deferredUpkeepSteps` était VERTE alors que le
- * navigateur était ROUGE : le second bâtisseur écrasait la clé. Le test suit le chemin du joueur.
+ * MÊME ordre qu'en jeu : le second bâtisseur réécrit la clé, ce qu'un test qui n'appellerait que
+ * `deferredUpkeepSteps` ne verrait pas. Le test suit le chemin du joueur.
  */
 describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMPTÔME (#1117)', () => {
   function malade(): Combatant {

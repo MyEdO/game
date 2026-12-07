@@ -156,7 +156,10 @@ const champs = {
   damage: z.number().optional(),
   ignorePA: z.boolean().optional(),
   ignoreBE: z.boolean().optional(),
+  /** LDB 47 l.509 */
   breathAttack: z.literal(true).optional(),
+  /** LDB 51 l.17 */
+  breathType: ref('breathType').optional(),
   opposed: nommerChamps(z.strictObject({
     kind: z.enum(['resist', 'contact']),
     ...sujetDuJetSchema.shape,
@@ -229,7 +232,8 @@ const doc = document(
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
     ignorePA: { label: 'Ignore les PA', hint: 'Le projectile magique ignore les Points d’armure de la cible' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
-    breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle' },
+    breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
+    breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
     opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance ou de contact de la cible' },
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
@@ -247,6 +251,9 @@ const doc = document(
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const e = v as { target?: z.output<typeof spellTargetSchema> | null; duration?: { kind?: string } | null; effects?: unknown };
+        if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
+          ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
+        }
         // MyEdO/game#5868
         const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {

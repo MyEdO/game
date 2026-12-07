@@ -22,8 +22,8 @@ export function chebyshev(a: GridPt, b: GridPt): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }
 
-/** Trois conversions MÈTRES → cases, à l'échelle de la scène (`metresPerTile`, `sceneMetresPerTile`), une par sens
- *  d'arrondi. LDB 15 l.12. Les sites qui divisent encore par l'échelle sont nommés par `src/noyau/monde/echelle-de-scene.test.ts`. */
+// Trois conversions MÈTRES → cases, à l'échelle de la scène (`metresPerTile`, `sceneMetresPerTile`), une par sens
+//  d'arrondi. LDB 15 l.12. Les sites qui divisent par l'échelle sont nommés par `src/noyau/monde/echelle-de-scene.test.ts`.
 
 /** Portée → cases entières qu'elle couvre sans la dépasser, plancher d'UNE case dès qu'elle est positive, 0 sinon. */
 export const casesDansLaPortee = (metres: number, metresPerTile: number): number => (metres <= 0 ? 0 : Math.max(1, Math.floor(metres / metresPerTile)));

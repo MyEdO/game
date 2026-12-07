@@ -76,14 +76,6 @@ const CIBLE = path.join(ROOT, 'src/data/props.json');
 /** Le cap d'identité posé par ce lot — la valeur du marqueur, et la seule que le schéma admette. */
 const CAP_IDENTITE = 'S';
 
-/**
- * Nombre de recettes ATTENDUES — mesuré sur l'arbre au moment de l'écriture (2026-09-02, 22 recettes).
- * Porte d'IDENTITÉ du périmètre : une recette ajoutée ou retirée depuis fait sortir 1 plutôt que
- * tourner un catalogue qui n'est plus celui qu'on a mesuré. Le cardinal des ENTRÉES de `props.json`
- * n'est pas la bonne mesure ici (ce script ne touche que les porteuses de `volume`) : il est gardé par
- * `2026-08-28-l1b-12a-entite-type.mjs`.
- */
-
 /** Les 8 caps en ordre horaire — copie LOCALE de `DIR8_ORDER` (`src/geometry/dir8.ts`) : un script `.mjs`
  *  ne peut pas importer le module TS, et la liste est vérifiée contre lui par le typecheck du projet. */
 const DIR8_ORDER = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];

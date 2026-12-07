@@ -9,15 +9,14 @@
  * FAIL-FAST — sortie 1 avant toute écriture : valeur ni chaîne ni `{ id }` seul, id hors du catalogue de sa règle,
  * règle locale hors de tout objet qui ouvre sa portée, conflit de clés, document hors de sa forme canonique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { estObjet } from '../../../src/lib/objet.mjs';
-
 /**
  * @typedef {({ ids: Set<string> } | { collection: string }) & { catalogue: string, vers?: string }} Regle
  *   Les ids admis ou la collection de l’ouvreur, le nom du catalogue et la clé de destination.
  * @typedef {{ rel: string, canonique: (doc: unknown) => string }} Document  un document du dépôt et son formatage.
  */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { estObjet } from '../../../src/lib/objet.mjs';
 
 /**
  * Emboîte, dans chaque document de `documents` (relatif à `racine`), les clés de `regles[d]` de tout objet de

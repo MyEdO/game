@@ -2,7 +2,7 @@
  * Garde structurel ANTI-RÉGRESSION « z-aveugle » (#807) — verrouille que la SÉPARATION D'ÉTAGE tient
  * PARTOUT où deux entités/zones peuvent partager le même (x,y) sur des couches différentes. Racine
  * commune : `tileKey(x,y,z)` (path.ts, z=0 omis / z>0 suffixé) pour les grilles de blocage, et
- * `distanceDeCombat` (footprint.ts:99-104, `verticalTiles` sur la hauteur RÉELLE `pos.h`) pour le
+ * `distanceDeCombat` (footprint.ts, `verticalTiles` sur la hauteur RÉELLE `pos.h`) pour le
  * mono-cible/aura. Chaque site est verrouillé en DEUX sens : POSITIF (même étage → actif, inchangé)
  * et NÉGATIF (autre étage, même (x,y) → inerte).
  */

@@ -1089,7 +1089,7 @@ test('restesItems / restesRoutants : « RAS » global ne compte aucun item', () 
 })
 
 // ── « corrigé dans ce commit » : la correction se prouve à son SITE ───────────────────────────────
-// Cas fondateur : le solde #584 déclarait « corrigé » un site (src/data/schemas/defs/teintesJeu.ts:88)
+// Cas fondateur : le solde #584 déclarait « corrigé » un site `fichier:ligne` de `src/data/schemas/defs/teintesJeu.ts`
 // réparé par un AUTRE commit (4d6e1ff78) que celui qui portait le solde (8a2807134) — le fichier
 // n'était pas dans son diff.
 test('validateSolde : « corrigé dans ce commit » sans fichier:ligne → refus', () => {

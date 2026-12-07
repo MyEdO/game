@@ -97,6 +97,8 @@ import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -1036,6 +1038,22 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect([offert(['poi', 0, 'label'], 'Chapelle'), offert(['poi', 1, 'label'], 'Forge'), offert(['poi', 0, 'pos'], { x: 2, y: 2 }), offert(['poi', 0, 'id'], 'x'), offert(['poi', 0, 'sceneId'], { id: 'salle' }), offert(['poi'], [])]).toEqual([true, false, false, false, false, false]);
     expect([offert(['services', 0, 'label'], 'Le Cerf'), offert(['services', 0, 'rest'], {}), offert(['services', 0, 'id'], 'x'), offert(['services', 0, 'kind'], { id: 'temple' }), offert(['services'], [])]).toEqual([true, true, false, false, false]);
     expect([offert(['services', 0, 'scene'], { id: SALLE.id }), offert(['services', 0, 'scene'], { id: 'hors-projet' })], 'la scène d’un établissement, parmi les scènes du projet').toEqual([true, false]);
+  });
+
+  it('le niveau d’un établissement s’offre quand sa sorte se développe, borné par les niveaux qu’elle déclare', () => {
+    const SORTE = 'relais-a-niveaux-de-test';
+    const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+    const SANS_NIVEAUX = 'echoppe-de-test';
+    const catalogue = catalogueAvec({ 'lieux-services.json': [
+      { id: SORTE, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] },
+      { id: SANS_NIVEAUX, type: 'lieux-services', label: 'Échoppe de test' },
+    ] } as never);
+    const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, catalogue) });
+    const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: etablissementDeTest('relais'), kind: sorte(SORTE) }, { id: etablissementDeTest('echoppe'), kind: sorte(SANS_NIVEAUX) }] };
+    const cadreDuLivre = { ...cadre, catalogue };
+    const ecrit = (i: number, v: unknown) => avecLaValeurDuPorteur('lieu', lieu, ['services', i, 'niveau'], v, cadreDuLivre);
+    expect([ecrit(0, 2).ok, ecrit(0, 3).ok, ecrit(0, 0).ok, ecrit(1, 1).ok]).toEqual([true, false, false, false]);
+    expect(ecrit(0, 2)).toMatchObject({ ok: true, valeur: { services: [{ niveau: 2 }, { kind: { id: SANS_NIVEAUX } }] } });
   });
 
   it('un amarrage simple ou retiré exclut les options de la cale sèche ; la cale sèche les garde', () => {

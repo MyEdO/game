@@ -6,8 +6,8 @@
  * repli mort avec #1882. Sites lus : `spawnEnemy({ ref: 'x' }`, `creatureId: 'x'`, le corps `creature: { id: 'x' }`
  * d'un littéral `kind: 'personnage'`, la `ref` d'un outil de pose de personnage. Résolution : le bestiaire pour
  * la réf d'une créature ; le bestiaire, les fiches de coque et d'engin (`findFicheDeVehicule`, `data/index.ts`)
- * et les STRUCTURES pour le `creatureId` d'un combattant (`engine/inanimate.ts:53` `creatureId: s.refId`, posé par
- * `engine/structures.ts:164` `refId: struct.id` et par le spawn des coques et engins) ; le bestiaire SEUL pour la
+ * et les STRUCTURES pour le `creatureId` d'un combattant (`inanimateCombatant`, `engine/inanimate.ts`, `creatureId: s.refId`, posé par
+ * `structureCombatant`, `engine/structures.ts`, `refId: struct.id` et par le spawn des coques et engins) ; le bestiaire SEUL pour la
  * référence d'un vivant (`livingRefSchema`, `defs-scenes/effets.ts`) :
  * `ref: { id, type: 'creature' }` (`givePossession`), le `ref: { id }` d'une possession, qui n'ouvre
  * jamais son objet (un `{ ref: … }` est un tirage ou une offre de Compétence), et l'adversaire de poursuite,

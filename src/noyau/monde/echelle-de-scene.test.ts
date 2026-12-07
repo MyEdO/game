@@ -5,16 +5,14 @@
  * en mètres — une recette de décor, l'ancre d'une place, le foyer d'une lampe, le rayon d'une source,
  * la portée d'une aura, le gabarit d'un sort, une pente de toit — devient des cases PAR ELLE, et
  * nulle part ailleurs. Ce contrat tient la LISTE de ces sites : un site de plus se déclare ici, avec
- * son rôle, ou il sort ROUGE et NOMMÉ. C'est ce qui a manqué avant ce lot : quatre lecteurs
- * divisaient par le littéral `2` et figeaient l'échelle terrestre, invisibles de tout inventaire.
+ * son rôle, ou il sort ROUGE et NOMMÉ.
  *
  * CE QUE CE DÉTECTEUR VOIT, ET LUI SEUL : une DIVISION dont le diviseur est écrit `mpt` / `MPT` /
  * `metresPerTile` / `sceneMetresPerTile(…)`, ou une RECOPIE du défaut (`metresPerTile ?? 2`), dans le
  * code de PRODUCTION de `src` (les tests, les snapshots et les commentaires sont hors mesure).
  * Il ne voit PAS : une division par une variable intermédiaire (`const e = mpt; x / e`), une
  * multiplication (le sens cases→mètres, qui n'a qu'un site canonique, `gpToWorld`), ni un littéral
- * `2` écrit à la main — ce dernier est précisément ce qui a échappé à l'inventaire jusqu'ici, et
- * aucun grep ne peut le distinguer d'un autre 2. La liste ci-dessous est donc une CLÔTURE des sites
+ * `2` écrit à la main, qu'aucun grep ne distingue d'un autre 2. La liste ci-dessous est donc une CLÔTURE des sites
  * NOMMÉS, pas une preuve d'absence ailleurs.
  */
 import { describe, it, expect } from 'vitest';

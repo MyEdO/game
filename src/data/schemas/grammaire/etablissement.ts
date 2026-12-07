@@ -1,0 +1,34 @@
+/**
+ * LES NIVEAUX D'UNE SORTE D'ÉTABLISSEMENT (MyEdO/game#5479, `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : ce que
+ * déclare une sorte de `lieux-services.json` qui se développe, le niveau k au rang k − 1. L'établissement de la carte
+ * porte le niveau atteint (`PlaceService.niveau`) ; `placeServices` (`src/noyau/worldMap.ts`) en compose les apports.
+ */
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { prixSchema } from './mecanique';
+import { conditionCondCtxSchema } from './campagne';
+import { maisonSchema, qualiteDeReposSchema, sourceRefSchema } from './valeurs';
+import { refuserSansProvenance } from './document';
+import { structureDuDomaine } from './interne/domaine';
+
+/** L'admission des nœuds des niveaux : `lieux-services.json` seul les compose. */
+const ADMISSION = { raison: 'les niveaux d’une sorte d’établissement : seul le catalogue des sortes (`lieux-services.json`) les déclare', ticket: 5479 };
+
+/** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos. */
+const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION),
+}), { rest: { label: 'repos' } }), ADMISSION);
+
+/** Un niveau d'une sorte d'établissement : son coût, payé par l'offre qui développe, le prérequis qui l'ouvre, ce qu'il
+ *  fixe sur l'établissement (`placeServices`) et sa provenance, `source` ou `maison`. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
+const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cout: prixSchema,
+  prerequis: conditionCondCtxSchema.optional(),
+  apporte: apportDuNiveauSchema.optional(),
+  source: sourceRefSchema.optional(),
+  maison: maisonSchema.optional(),
+}).superRefine((niveau, ctx) => refuserSansProvenance(niveau, ctx, 'du niveau')), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
+export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
+
+/** Les niveaux d'une sorte d'établissement, du premier au dernier. */
+export const niveauxDEtablissementSchema = z.array(niveauDEtablissementSchema).min(1);

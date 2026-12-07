@@ -3,14 +3,11 @@
  * soulignées quittent la donnée.
  *
  * `__genere` et `__lecture` sont de la PROSE d'outillage (ce que le générateur est, comment il lit) :
- * elles décrivent le def, pas le document — elles vivent désormais au JSDoc de
- * `src/data/schemas/defs/progression-schemas-derived.ts`. `__livres` est un vrai CHAMP (la provenance
- * du dérivé) : il perd son soulignement et devient `livres`, libellé comme tout champ de document.
+ * elles décrivent le def, pas le document. `__livres` est un vrai CHAMP (la provenance du dérivé) : il
+ * perd son soulignement et devient `livres`, libellé comme tout champ de document.
  *
- * L'artefact étant GÉNÉRÉ, `scripts/data/gen-progression-schemas.py` écrit désormais exactement cette
- * forme — la migration et le générateur convergent, ce que `--check` mesure à l'OCTET.
- *
- * ENTRÉES : `src/data/progression-schemas.derived.json` (la seule donnée lue et écrite).
+ * ENTRÉES : `src/data/progression-schemas.derived.json` (la seule donnée lue et écrite) ; absent, la
+ * migration n'écrit rien et sort 0.
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un document sans `__genere`/`__lecture` et portant déjà
  * `livres` est reconnu migré ; rejouée sur l'état final, la migration n'écrit rien et sort 0.

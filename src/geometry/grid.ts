@@ -5,11 +5,9 @@
  * la surcouche TACTIQUE de la vue du dessus) et qu'aucun des deux n'a à
  * dépendre de l'autre.
  *
- * POURQUOI ELLE EXISTE : sur la voie AFFINE, chaque losange de sol était tracé avec son contour,
- * et cette couture DONNAIT la grille. Le monde VOLUMIQUE fusionne
- * les faces coplanaires de même matériau : deux cases voisines de même terrain n'ont plus aucune
- * limite visible. La grille cesse donc d'être un effet de bord du dessin et devient ce qu'elle aurait
- * toujours dû être : une surcouche explicite.
+ * POURQUOI ELLE EXISTE : le monde VOLUMIQUE fusionne les faces coplanaires de même matériau : deux
+ * cases voisines de même terrain n'ont aucune limite visible. La grille n'est donc pas un effet de bord
+ * du dessin mais une surcouche explicite.
  *
  * COÛT : un segment par RANGÉE et par COLONNE (`w + h + 2` chemins), jamais un par case — une carte
  * 32×38 en pose 72, contre 1 216 losanges.

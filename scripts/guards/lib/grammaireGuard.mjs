@@ -8,7 +8,7 @@
 //  - `alias` : un littéral qui porte une GRAPHIE HISTORIQUE de référence (`skillId`, `trappingId`,
 //    `wildcard`…) — la référence re-tapée sous son ancien nom ;
 //  - `extend` : un `.extend(` dont le RECEVEUR est un schéma de la grammaire (importé, ou déclaré
-//    dans le module de grammaire lui-même). zod 4.4.3 PERD le registre et la `.meta()` au `.extend`
+//    dans le module de grammaire lui-même). zod PERD le registre et la `.meta()` au `.extend`
 //    (cf. `grammaire/ref.ts` en tête) : une porte étendue n'est plus la porte.
 // La lecture du corpus n'est PAS ici : elle vit dans `sourceCorpus.mjs` (`readCorpus`). Ce module
 // reçoit UN fichier (`rel`, `contenu`) et les RÈGLES (signatures + alias, dérivées par l'appelant

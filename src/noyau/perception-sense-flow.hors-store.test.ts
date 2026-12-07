@@ -24,7 +24,7 @@ describe('Surdité — restriction fire par le sens authoré du Test de scène (
     wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
     skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
-    traumas: [traumaById('surdite', undefined, 'tete')],
+    traumas: [traumaById('surdite', 'tete')],
   }) as unknown as Combatant);
 
   it('Test de Perception AUDITIF (sense:ouie) → −20 appliqué', () => {

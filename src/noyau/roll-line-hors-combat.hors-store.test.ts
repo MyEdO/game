@@ -73,7 +73,7 @@ describe('Naufrage — Natation montée par `rollStep` (#1153 L3)', () => {
     const step = get().pendingCascade!.participants.find((s) => s.kind === 'naufrageNatation')!;
     expect(step.base, 'Niveau de Compétence NU (LDB 09 l.17)').toBe(nue);
     expect(step.difficulty, 'la ligne DIT sa Difficulté (#1072)').toBe(diff);
-    // CIBLE INVARIANTE : exactement ce que roulait l'ancien monteur à la main.
+    // CIBLE : la valeur de Test jetée, États compris, plus la Difficulté.
     expect(step.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte(diff, '4e'))).target);
     expect(inexplique(step), 'aucune chip « autres » : l’État est nommé').toBe(0);
   });
@@ -98,7 +98,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
 
     const contagion = jetDe(steps.find((s) => s.kind === 'contagion')!);
     // Contraction = « Test de Résistance » (LDB 20 l.25) : la valeur est celle de la PORTE — base NUE
-    // (LDB 09 l.17), État NOMMÉ en chip (LDB 16 l.125), plus aucune formule maison (#1685).
+    // (LDB 09 l.17), État NOMMÉ en chip (LDB 16 l.125), sans formule maison (#1685).
     const nueRes = skillBaseValue(dormeur, { skill: { id: 'resistance' } });
     const jeteeRes = testValue(dormeur, { skill: { id: 'resistance' } });
     expect(jeteeRes, 'l’État sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nueRes);
@@ -145,10 +145,10 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     const cumul = lignesDe(mods, RULE_REF['faim-et-soif']).reduce((s, m) => s + m.value, 0);
     expect(cumul, 'la pénalité cumulative (LDB 18 l.338) reste une ligne NOMMÉE').toBe(-20);
     const etat = mods.filter((m) => !renvoieA(RULE_REF['faim-et-soif'])(m)).reduce((s, m) => s + m.value, 0);
-    expect(etat, 'l’État Empoisonné a désormais SA chip, il n’est plus fondu dans la base').toBe(jetee - nue);
+    expect(etat, 'l’État Empoisonné a SA chip, distincte de la base').toBe(jetee - nue);
     expect(etat).toBeLessThan(0);
 
-    // CIBLE INVARIANTE : exactement ce que roulait le wrapper avant la décomposition.
+    // CIBLE : la valeur de Test jetée, plus la Difficulté et la pénalité cumulative.
     expect(faim!.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e') - 20)).target);
     const st = deferredUpkeepSteps(get(), [faim!])[0];
     expect(inexplique(st), 'aucune chip « autres » sur un Test d’entretien').toBe(0);
@@ -157,8 +157,8 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
   it('TOUTES les étapes d’entretien d’une journée réelle : `inexplique === 0`, héros sous État', () => {
     // Harnais RÉEL (`runDailyUpkeep`) sur un héros cumulant Faim, Soif, ivresse et convalescence de
     // fracture — les 4 producteurs joignables en une journée. Ceux qui NOMMENT leur Test se
-    // décomposent — et depuis #1685 ils le font TOUS, convalescence comprise : l'écart base→cible est
-    // INTÉGRALEMENT nommé, plus aucune valeur étrangère sur ces quatre familles.
+    // décomposent — TOUS, convalescence comprise (#1685) : l'écart base→cible est INTÉGRALEMENT nommé,
+    // sans valeur étrangère sur ces quatre familles.
     const eprouve = hero({
       id: 'epr', label: 'Éprouvé',
       conditions: [{ id: 'empoisonne', value: 1 }] as never,
@@ -281,9 +281,9 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
 
     const assiste = partyAssisted(get().party, { skill: { id: 'survie-en-exterieur' } })!;
     expect(assiste.support.bonus, 'l’aide doit réellement soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
-    // CIBLE INVARIANTE : c'est exactement `best.value` que l'ancien montage posait.
+    // CIBLE : la valeur de l'aidé (`partyAssisted`), Soutien compris, plus la Difficulté.
     expect(st.target).toBe(clampTarget(cibleDuTest(assiste.value + modificateurDeDifficulte('intermediaire', '4e'))).target);
-    expect(soutienDe(st), 'le Soutien a SA ligne, il n’est plus fondu dans la base').toBe(assiste.support.bonus);
+    expect(soutienDe(st), 'le Soutien a SA ligne, distincte de la base').toBe(assiste.support.bonus);
     expect(st.base, 'Niveau de Compétence NU du meneur').toBe(skillBaseValue(assiste.actor, { skill: { id: 'survie-en-exterieur' } }));
     expect(inexplique(st)).toBe(0);
   });
@@ -302,7 +302,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const pen = Number(rule('exposition-sans-manteau'));
     expect(pen, 'sans pénalité de manteau, ce test ne mesure rien').toBeGreaterThan(0);
     // Exposition = « Test de Résistance » (LDB 18 l.328) : base NUE, États en chips, pénalité de manteau
-    // SUR LA CIBLE — les trois séparément, plus aucune valeur maison (#1685).
+    // SUR LA CIBLE — les trois séparément, sans valeur maison (#1685).
     const nue = skillBaseValue(transi, { skill: { id: 'resistance' } });
     const jetee = testValue(transi, { skill: { id: 'resistance' } });
     expect(st.base).toBe(nue);

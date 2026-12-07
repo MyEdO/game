@@ -12,7 +12,7 @@ import type { SpellData } from '../data';
 /** Shape minimale des métadonnées de résolution lues par `spellSupport` — sous-ensemble de
  *  `SpellData`. Pas d'import circulaire : les types sont inline (chaînes littérales / primitives). */
 export interface SpellResolutionMeta {
-  breathAttack?: boolean | true;
+  breathAttack?: true;
 }
 
 /**

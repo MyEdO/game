@@ -1615,7 +1615,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
 
     banc.getState().interagirAvecLEntite('coffre');
     let st = banc.getState();
-    // Le butin N'EST PLUS donné en silence au 1er héros : il s'ouvre en fenêtre d'attribution.
+    // Le butin N'EST PAS donné en silence au 1er héros : il s'ouvre en fenêtre d'attribution.
     expect(st.party[0].items ?? []).toEqual([]);
     expect(st.pendingLoot?.title).toBe('Coffre');
     expect(st.pendingLoot?.gear.map((g) => g.label)).toEqual(['Fiole', 'Lettre']);

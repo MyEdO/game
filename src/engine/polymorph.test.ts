@@ -10,10 +10,7 @@ import type { Combatant } from './types';
 import { combattantDeTest, type SurchargeDeCombattant, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { desDuTest } from './dice.testkit';
 
-/**
- * Forme bestiale (LDB 48) : métamorphose en une Bête du Reikland — F/E/Ag/Dex remplacées + Traits
- * de la créature (sauf Bestial), le tout auto-restitué à l'expiration (charMod + grantTrait).
- */
+// Forme bestiale (LDB 48) : `polymorphOps` (charMod + grantTrait, auto-restitués à l'expiration).
 /** Mage F30 E30 FM40 (formule Moyenne 3 + 6 + 4 = 13), né à B 14 imprimé : écart 1 (`blessuresPosees`). */
 const dummy = (p: SurchargeDeCombattant = {}): Combatant => {
   const mage = combattantDeTest({

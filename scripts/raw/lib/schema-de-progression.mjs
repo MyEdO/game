@@ -5,7 +5,7 @@
 // `scripts/raw/check-source-tables.mjs` la juge, le cycle des titres de niveau
 // (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`) s'y remet au niveau 1 ; `tablesDeSchema` est
 // le SEUL parcours des schémas d'un texte. Module PUR, chargé tel quel par Node nu. Code du
-// détecteur : `scripts/guards/lib/corpusDesComptes.mts:124`.
+// détecteur : `DU_DETECTEUR` (`scripts/guards/lib/corpusDesComptes.mts`).
 //
 // FORME CANONIQUE : la rangée des dix en-têtes, son séparateur, puis la rangée des marqueurs ; une
 // bannière imprimée dans la table (titre en bandeau, VDM `03` l.158, AA `04` l.181) la précède avec son

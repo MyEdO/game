@@ -18,6 +18,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { faitsDuJournal } from './combatLog.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -30,9 +31,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
  * l'initiative, que je le subit, face a un adversaire ou face a ... une maladie ».
  *
  * Le Test que la rangée exige (LDB 18 l.72 « Réussissez un Test de Résistance Intermédiaire (+0), ou
- * gagnez l'État Sonné ») était joué DANS le moteur, avec le RNG du combat, à l'intérieur de la fenêtre
- * du d100 de sévérité — donc sans Chance, sans Pacte, sans Résilience, et sans les États du jeteur.
- * Il naît désormais comme une ÉTAPE, et c'est le socle (`resolveFlowTest`) qui décide de sa surface.
+ * gagnez l'État Sonné ») naît comme une ÉTAPE, hors de la fenêtre du d100 de sévérité : c'est le socle
+ * (`resolveFlowTest`) qui décide de sa surface, avec Chance, Pacte, Résilience et les États du jeteur.
  */
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -270,7 +270,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     ]);
   });
 
-  it('Main mutilée d’un ennemi sans siège, par le coup : touche, Critique, ses conséquences en `detail`, puis « hors de combat » (#4911)', () => {
+  it('Main mutilée d’un ennemi sans siège, par le coup : touche, Critique, ses conséquences en `detail`, la mise hors de combat dite par l’Inconscient au ton grave (#4911)', () => {
     seedBattleRng(1);
     const hero = mk('h', 'heros');
     const enemy = mk('e', 'ennemi');
@@ -286,14 +286,14 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     expect(journal[0]).toEqual({ kind: 'attaque', text: expect.objectContaining({ sorte: 'coup' }) });
     expect(journal[critique]?.kind).toBe('critique');
     expect(test, 'le Test du Critique suit sa ligne').toBeGreaterThan(critique);
-    expect(journal.slice(test, test + 6)).toEqual([
+    expect(journal.slice(test, test + 5)).toEqual([
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false } },
       { kind: 'detail', text: faitDEtat('e', 'sonne') },
       { kind: 'detail', text: faitDEtat('e', 'a-terre') },
       { kind: 'detail', text: faitDeSequelle('e', ['amputation-plaie', 'main-bras-ampute'], 'brasG') },
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: { libelle: 'Plaie d’amputation' } }, roll: 1, cible: 5, dr: 1 }, reussi: true } },
-      { kind: 'mort', text: 'e est mis hors de combat !' },
     ]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.id === 'inconscient')).toEqual([{ kind: 'critique', fait: faitDEtat('e', 'inconscient') }]);
   });
 
   it('Coupure à l’orteil : le report survit à la save et une réussite écarte le Test de plaie', () => {

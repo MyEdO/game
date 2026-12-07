@@ -98,7 +98,7 @@ let flagsVus: Record<string, boolean>[] = [];
 const COMBAT = { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as never;
 /** Une révélation par l'émetteur unique (`pushReveal`) : elle rejoint la séquence en vol, ou ouvre la sienne (`own`). */
 const reveler = (s: SetFn, own: boolean): void => pushReveal(s, { kind: 'effet', title: fixtureText('Révélation'), lines: [] }, { own });
-/** Les gestes de pile de `quitterLaScene` (`entreeEnScene.ts:99`) : le slot parqué, puis les cartes d'entrée purgées de la pile. */
+/** Les gestes de pile de `quitterLaScene` (`entreeEnScene.ts`) : le slot parqué, puis les cartes d'entrée purgées de la pile. */
 const quitterLaPile = (g: Parameters<typeof suspendActiveCascade>[0], s: SetFn): void => { suspendActiveCascade(g, s); dropSceneEntrySteps(g, s); };
 
 let apples = 0;
@@ -108,7 +108,7 @@ let joues: string[] = [];
 let slotsSousRevelation: (string | undefined)[] = [];
 beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND_INERTE]: (_g, _s, st) => { apples++; joues.push(st.id); return {}; }, [KIND_OUVRE_COMBAT]: (_get, setter) => {
   apples++;
-  // Ce que fait `lancerLeCombat` du point de vue de la garde : le slot appartient désormais à un AUTRE
+  // Ce que fait `lancerLeCombat` du point de vue de la garde : le slot appartient à un AUTRE
   // contexte. La garde lit `get().battle` — inutile de monter un combat complet pour la mesurer.
   setter({ battle: COMBAT });
   return {};
@@ -505,7 +505,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect(get().pendingCascade?.purpose, 'la révélation tient le slot').toBe('affichage');
   });
 
-  /** Une carte d'entrée en scène (`entreeEnScene.ts:65`), suivie d'une révélation si `mixte`, parquée avant la journée. */
+  /** Une carte d'entrée en scène (`lancerLaScene`, `entreeEnScene.ts`), suivie d'une révélation si `mixte`, parquée avant la journée. */
   function entreeParquee(mixte: boolean): string {
     pushReveal(set, { kind: 'entreeEnScene', title: fixtureText('Entrée'), lines: [], sceneId: 'sonde-4006' }, { own: true });
     if (mixte) reveler(set, false);
@@ -564,7 +564,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       displayStep({ id: 'm1', kind: KIND_REVELE_A_PART, actorId: automate.id, label: fixtureText('Maladie 1') })!,
       displayStep({ id: 'm2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Maladie 2') })!,
     ] });
-    if (resolues) continuations++; // le patron d'appel réel (`seaVoyageFlow.ts:1526`)
+    if (resolues) continuations++; // le patron d'appel réel (`continueSeaDayAfterCascade`, `seaVoyageFlow.ts`)
     expect(get().pendingCascade?.purpose, 'prémisse : la révélation ouverte par l’applier tient le slot').toBe('affichage');
     expect(resolues, 'rien n’est rendu').toBeUndefined();
     expect(pile(), 'la séquence est parquée sous la révélation').toEqual(['Scorbut']);

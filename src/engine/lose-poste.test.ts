@@ -17,7 +17,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
 
 /**
  * « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord. Mécanisé par l'op GÉNÉRIQUE
- * `removeShipPoste` (authoré en DONNÉE — `ops` du Critique dans `ship-criticals.json`), plus aucun flag/branche
+ * `removeShipPoste` (authoré en DONNÉE — `ops` du Critique dans `ship-criticals.json`), aucun flag/branche
  * en dur. Le `target` est la coque ; l'équipage vient de `ctx.crew` (pour démanciper le chef).
  */
 describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
@@ -78,15 +78,15 @@ const echardes: ShipCrewHit = { crewTarget: { stations: ['avirons'] }, ops: [{ o
 
 /**
  * « Canon détaché » (MDG 13 l.763-764) : `applyCrewHit` DÉSIGNE l'équipage du poste et REND le nœud
- * `test` de la rangée — il ne le ROULE plus (#1657 B3-2, la porte canonique décide de la surface).
- * Le canon RESTE à bord (≠ « Canon perdu »). Plus aucune valeur (12 / Athlétisme) en dur.
+ * `test` de la rangée — il ne le ROULE pas (#1657 B3-2, la porte canonique décide de la surface).
+ * Le canon RESTE à bord (≠ « Canon perdu »). Aucune valeur (12 / Athlétisme) en dur.
  */
 describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () => {
   const hullWith = (crewIds: string[]) => {
     const poste: ShipPoste = { item: { uid: 'p1', name: 'Canon' } as never, side: 'tribord', crewIds };
     return { hull: { id: 'hull', postes: [poste] } as unknown as Combatant, poste };
   };
-  // Le SEUL tirage restant est celui du poste (`int(0, n)`) : plus aucun d100 n'est consommé ici.
+  // Le SEUL tirage est celui du poste (`int(0, n)`) : aucun d100 n'est consommé ici.
   const rngPoste = deFixe(0);
 
   it('l’équipage du poste est DÉSIGNÉ et le nœud RENDU — rien n’est appliqué, rien n’est jeté', () => {

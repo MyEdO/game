@@ -6,8 +6,16 @@
 // Source qu'un invariant reçoit est BORNÉ à son jugement (`jugerAuLecteur`) : lu après son retour, il lève.
 // LIMITE DE PORTÉE : la porte refuse toute lecture du Source hors d'elle, mais rend tel quel ce qu'un invariant rend ;
 // une fermeture qui renvoie du texte du Source n'est donc pas refusée par la structure. Canal non fermable :
-// `materialiserLeDocument` (`scripts/source/prose-source-plugin.mjs:216`, `scripts/map/registry.ts:86`,
-// `scripts/source/projetLivre.mjs:22`).
+// `materialiserLeDocument` (le `transform` de `proseSource`, `scripts/source/prose-source-plugin.mjs` ;
+// `loadProjectMaps`, `scripts/map/registry.ts` ; `lireProjetLivre`, `scripts/source/projetLivre.mjs`).
+/**
+ * @typedef {{ texte: string, parse: import('../../src/data/schemas/source/decoupe.ts').ChapitreParse }} ChapitreJuge
+ * Un chapitre tel que le reçoit un invariant du corpus : son texte (fins de ligne au LF) et son parse.
+ * @typedef {ChapitreJuge & { fichier: string }} ChapitreDuLivre
+ * Un chapitre d'un livre tel que le reçoit un invariant de livre : le même, et le nom de base de son fichier.
+ * @typedef {{ lire: (book: string, ch: string) => unknown, chemin: (book: string, ch: string) => string | null }} CorpusForge
+ * Un corpus forgé (`lire`, `chemin`), que seuls les tests injectent.
+ */
 import { readFileSync } from 'node:fs'
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from '../../src/data/schemas/source/decoupe.ts'
@@ -81,11 +89,6 @@ function documentsDuLivre(livre) {
   })
   return { chapitres, textes }
 }
-
-/** Un chapitre tel que le reçoit un invariant du corpus : son texte (fins de ligne au LF) et son parse. */
-/** @typedef {{ texte: string, parse: import('../../src/data/schemas/source/decoupe.ts').ChapitreParse }} ChapitreJuge */
-/** Un chapitre d'un livre tel que le reçoit un invariant de livre : le même, et le nom de base de son fichier. */
-/** @typedef {ChapitreJuge & { fichier: string }} ChapitreDuLivre */
 
 /**
  * Chaque dossier FR du corpus (`dossiersFR` : livres de `books.json` et balayage de `PREFIXES_FR`) que `retenir`
@@ -267,9 +270,6 @@ function estDocumentLivre(abs) {
     return reste.endsWith(suffixe) && (recursif || !reste.includes('/'))
   })
 }
-
-/** Un corpus forgé (`lire`, `chemin`), que seuls les tests injectent. */
-/** @typedef {{ lire: (book: string, ch: string) => unknown, chemin: (book: string, ch: string) => string | null }} CorpusForge */
 
 /**
  * Le lecteur du Source du document `chemin` (`materialiser`) : sous la passe s'il est LIVRÉ (`estDocumentLivre`), et un

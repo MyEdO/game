@@ -10,7 +10,6 @@ export type { InitialisationDuRecrute } from './creation/engagement';
 export * from './vocabulaireDesModeles';
 export {
   creerPartie,
-  refusDePoserLeReposDeLEtablissement,
   type Partie,
   type Intention,
   type EntreesDeLaPartie,
@@ -789,6 +788,7 @@ export {
   documentDeProjet,
   lieuDuGroupe,
   nomDuPoi,
+  OFFRE_QUI_DEVELOPPE,
   placeById,
   placeServices,
   type ProjectDoc,
@@ -796,6 +796,8 @@ export {
   type WorldMap,
 } from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
+export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';

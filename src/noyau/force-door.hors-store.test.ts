@@ -167,6 +167,6 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect(maxDR).toBeGreaterThan(1);   // cible élevée → DR max clairement > 1
     expect(r.sl).toBe(maxDR);           // DR forcé = MAXIMAL (dizaines de la cible)...
     expect(r.sl).not.toBe(1);           // ...et PAS le DR minimal (bug du dé 01 codé en dur en Fast DR)
-    expect(r.roll).not.toBe(1);         // le dé forcé n'est plus 01 : c'est le plus haut valide
+    expect(r.roll).not.toBe(1);         // le dé forcé n'est pas 01 : c'est le plus haut valide
   });
 });

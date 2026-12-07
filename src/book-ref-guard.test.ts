@@ -1,15 +1,3 @@
-import { analyserCorpus, avecAnalyse } from '../scripts/guards/lib/dialecte.mjs';
-import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
-import * as ts from 'typescript/unstable/ast';
-import type { Checker } from 'typescript/unstable/sync';
-import { contexteImports, liaisonImportee, type ContexteImports } from '../scripts/guards/lib/canonUnique.mjs';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
-import { alternationDuRegistre, REGISTRE_LIVRES } from '../scripts/guards/lib/rawRefIntegrity.mjs';
-import { garanti } from './lib/garanti';
-import { HOTES_DU_NOYAU, dossierDe, estProjet, porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
-
 /**
  * Garde-fou « réf de livre hors surface Codex » (#601, même classe que #596).
  *
@@ -27,8 +15,18 @@ import { HOTES_DU_NOYAU, dossierDe, estProjet, porteeDeGarde } from '../scripts/
  * Le texte joueur (catalogue `t()`, journal du noyau) est balayé au même détecteur,
  * par périmètre (`PERIMETRES_DE_JEU`, #3059). `src/data` n'en est pas : ses textes à réf sont des
  * descriptions de schéma (`hint`, `describe`, `refine`), lues par les seuls écrans d'AUTORING.
- *
  */
+import { analyserCorpus, avecAnalyse } from '../scripts/guards/lib/dialecte.mjs';
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import * as ts from 'typescript/unstable/ast';
+import type { Checker } from 'typescript/unstable/sync';
+import { contexteImports, liaisonImportee, type ContexteImports } from '../scripts/guards/lib/canonUnique.mjs';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
+import { alternationDuRegistre, REGISTRE_LIVRES } from '../scripts/guards/lib/rawRefIntegrity.mjs';
+import { garanti } from './lib/garanti';
+import { HOTES_DU_NOYAU, dossierDe, estProjet, porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
 
 /**
  * `abbr` d'un livre du registre (`src/data/books.json`) suivi d'un numéro de chapitre/fiche.
@@ -70,9 +68,9 @@ const CHAMP_DE_PROVENANCE = 'provenances';
 /**
  * PUITS DE DIAGNOSTIC — `throw`, `new …Error(…)`, `console.*(…)` et `garanti` (`src/lib/garanti.ts` : « un
  * défaut interne […] — jamais un affichage »). Leur texte n'est pas muet : un `throw` du noyau remonte
- * au CANAL DE DÉFAUT des hôtes — `envoyerLIntention` (`src/hote/geste.ts:150`) le relaie en
- * `ErreurDeGeste` « `<verbe>` a levé : … », que le serveur texte (`hotes/texte/serveur.ts:84`) et le
- * pont Godot (`hotes/godot/pont/pont.ts:2362`) rendent. Ce canal porte une VIOLATION D'INVARIANT (un
+ * au CANAL DE DÉFAUT des hôtes — `envoyerLIntention` (`src/hote/geste.ts`) le relaie en
+ * `ErreurDeGeste` « `<verbe>` a levé : … », que le serveur texte (`reponseDErreur`, `hotes/texte/serveur.ts`) et le
+ * pont Godot (`repondre`, `hotes/godot/pont/pont.ts`) rendent. Ce canal porte une VIOLATION D'INVARIANT (un
  * producteur qui manque à sa garantie, une forme impossible), pas une phrase de jeu : le refus qu'un
  * joueur doit lire passe par le catalogue (`t()`, balayé sans dispense) ou par l'`ErreurDeGeste` que
  * l'hôte compose lui-même (périmètre `hôtes`, balayé sans dispense). La dispense est donc juste pour

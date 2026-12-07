@@ -27,7 +27,7 @@ const champs = {
   abr: z.string(),
   /** NATURE de la ligne de registre, mesurée sur les 19 entrées : 'roll' (10 caracs à jet), 'wounds' (B),
    *  'extra' (Destin/Résilience), 'mv' (Mouvement), 'points' (Extra Points), 'compteur' (Chance,
-   *  Détermination, Corruption, Péché). La chaîne VIDE, qui ne discriminait rien, est MORTE du schéma. */
+   *  Détermination, Corruption, Péché). */
   nature: z.enum(['roll', 'wounds', 'extra', 'mv', 'points', 'compteur']),
   /** DÉPENSES offertes par une ressource (Résilience : « Je ne faillirai pas ! » / « Je te renie ! » ;
    *  demain le Destin et ses deux sauvetages) — amendement A de #1117 : la règle vit sur l'ENTITÉ qui

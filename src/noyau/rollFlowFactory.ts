@@ -77,18 +77,17 @@ import { nomDe } from '../engine/nom';
 import { perdreUnPointDeResilience, resilienceDe, varierLaReserve } from '../engine/talentEffects';
 import { entreeDeFait, type FaitDeReserve } from '../engine/faits';
 
-/**
- * FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
- * (`opReroll`, `opBonusSL`, `opDarkPact`, `opForceSuccess`) et qui les appellent pour se garder. Ils rendent
- * ce qui FERME le verbe (`FermetureDuJet`), `null` quand il est ouvert. La coquille d'affichage les consomme
- * (rangée, influence, Chance), et la fabrique les compose en `fermetures` pour le
- * lecteur des verbes ouverts (`verbesOuverts.ts`) : une modale ne déclare que les FAITS de son jet, jamais une
- * éligibilité.
- *
- * Ce qu'ils NE disent PAS : si le flux OFFRE le verbe. Cela se lit à la PRÉSENCE du handler
- * (`onReroll`/`onDarkPact`/`onForce`) — un flux qui n'offre pas la Résilience ne passe pas `onForce`,
- * et aucun booléen ne peut le rallumer.
- */
+// FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
+// (`opReroll`, `opBonusSL`, `opDarkPact`, `opForceSuccess`) et qui les appellent pour se garder. Ils rendent
+// ce qui FERME le verbe (`FermetureDuJet`), `null` quand il est ouvert. La coquille d'affichage les consomme
+// (rangée, influence, Chance), et la fabrique les compose en `fermetures` pour le
+// lecteur des verbes ouverts (`verbesOuverts.ts`) : une modale ne déclare que les FAITS de son jet, jamais une
+// éligibilité.
+//
+// Ce qu'ils NE disent PAS : si le flux OFFRE le verbe. Cela se lit à la PRÉSENCE du handler
+// (`onReroll`/`onDarkPact`/`onForce`) — un flux qui n'offre pas la Résilience ne passe pas `onForce`,
+// et aucun booléen ne peut le rallumer.
+
 
 /** Ce qui ferme un verbe du cycle de jet, ou la sortie d'une fenêtre (`sortieFermee`, `modalArbiter.ts`), maintenant ;
  *  `libelleDeLaFermeture` donne son libellé. */
@@ -386,7 +385,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * résolue DANS `resolve(…, forced)` — un seul résolveur porte les trois cas (jet normal,
    * `forcerLaReussite` = dé par défaut, `imposerLeResultat` = dé choisi). Un flux qui NE pose PAS `forcer`
    * n'offre simplement pas la Résilience (`forcerLaReussite`/`imposerLeResultat` y sont des no-op : reload,
-   * marchandage, évaluation…). Plus aucune dérive `force`/`forceRoll` séparée — cf. `ForcedResolve`.
+   * marchandage, évaluation…). Aucune dérive `force`/`forceRoll` séparée — cf. `ForcedResolve`.
    * OÙ vit le dé du flux se déclare par l'ACCESSEUR (`die`) ou la lentille (`lens`), jamais ici.
    */
   caps?: {
@@ -506,13 +505,12 @@ export interface RollFlowHandlers {
   fermetures: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => FermeturesDuJet;
 }
 
-/**
- * Plomberie d'influence PARTAGÉE (mono ET multi). Chaque opération agit sur un « slot » de jet
- * (`PendingBase` : le pending entier en mono, un participant en multi) et écrit son patch via un
- * `commit` qui sait OÙ ranger le résultat. Les résolveurs métier sont passés PRÉ-LIÉS (closures sur
- * s/p/actor/get) → le même corps sert les deux fabriques sans rien recopier. Comportement IDENTIQUE
- * à l'ancien `makeRollFlow` (garde-fou : suite + `roll-modal-invariant.hors-store.test.ts`).
- */
+// Plomberie d'influence PARTAGÉE (mono ET multi). Chaque opération agit sur un « slot » de jet
+// (`PendingBase` : le pending entier en mono, un participant en multi) et écrit son patch via un
+// `commit` qui sait OÙ ranger le résultat. Les résolveurs métier sont passés PRÉ-LIÉS (closures sur
+// s/p/actor/get) → le même corps sert les deux fabriques sans rien recopier (garde-fou :
+// `roll-modal-invariant.hors-store.test.ts`).
+
 /** L'écriture d'un patch sur le slot — SEUL point d'écriture des ops. Rend `false` quand le premier jet du slot est
  *  arrêté par le crochet du flux (`RollFlowSpec.premierJet`) : rien ne s'écrit, et la dépense `depense` (la ressource
  *  que le geste brûle) n'est jouée qu'une fois l'écriture admise. */

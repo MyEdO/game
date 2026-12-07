@@ -6,18 +6,18 @@
  *
  * Les étapes sont les objectifs du noyau (`setObjective`, #5213) : posées en pile à la partie neuve, l'étape en cours au
  * sommet. Une étape à `quand` se solde par le noyau quand ses drapeaux de fait sont posés ; une étape à paliers se solde
- * par le paiement de l'amélioration qui les atteint (`ameliorer`).
+ * par le paiement de l'offre qui développe l'établissement jusqu'à eux (`ameliorer`).
  */
-import { drapeauDuBoss, type ConditionCondCtx, type FlowDeScene, type Prix } from '../noyau';
+import { drapeauDuBoss, type ConditionCondCtx, type FlowDeScene, type IdEtablissement, type Prix } from '../noyau';
 import type { PartieDuRoguelite } from './etat';
-import { DESTINATIONS, type IdBatiment } from './valeurs';
+import { DESTINATIONS } from './valeurs';
 import { auComptoir, noter } from './outils';
 
-/** L'écran qu'une étape mène : un bâtiment, ou le départ préparé au Cartographe. */
-export type EcranDeQuete = IdBatiment | 'depart';
+/** L'écran qu'une étape mène : un établissement, ou le départ préparé au Cartographe. */
+export type EcranDeQuete = IdEtablissement | 'depart';
 
-/** Le palier `palier` du bâtiment `batiment`, atteint par une amélioration. */
-export interface Palier { batiment: IdBatiment; palier: number }
+/** Le niveau `niveau` de l'établissement `etablissement`, atteint par l'offre qui le développe. */
+export interface Palier { etablissement: IdEtablissement; niveau: number }
 
 /** `quete` : le nom de la quête dont l'étape fait partie ; `mene` : l'écran que le geste de l'étape ouvre, sans lui
  *  l'étape se joue sur l'écran où l'on est ; `quand` : les drapeaux de fait qui la soldent ; `seSoldeAuPalier` : les
@@ -67,9 +67,9 @@ export const TUTORIEL: readonly Etape[] = ([
   { id: 'rentrer', titre: 'Rentrer à temps',
     consigne: 'Rentrez avant que le groupe ne tombe : l’or, les trophées et les PX reviennent avec lui.',
     quand: fait(FAIT.expeditionRentree) },
-  { id: 'batir', titre: 'Relever une ruine', mene: 'temple',
+  { id: 'batir', titre: 'Relever une ruine', mene: 'hospice',
     consigne: 'L’or rapporté relève les ruines : l’Hospice soigne, la Salle d’armes fait progresser.',
-    seSoldeAuPalier: [{ batiment: 'temple', palier: 1 }, { batiment: 'salle', palier: 1 }] },
+    seSoldeAuPalier: [{ etablissement: 'hospice', niveau: 1 }, { etablissement: 'salle', niveau: 1 }] },
 ] satisfies Omit<Etape, 'quete'>[]).map((q) => ({ ...q, quete: RELEVER_GRISEFOSSE }));
 
 /** Les quêtes des routes, une par route jusqu'à l'Autel, qui porte la dernière : la route fermée s'ouvre au
@@ -77,7 +77,7 @@ export const TUTORIEL: readonly Etape[] = ([
 export const ROUTES: readonly Etape[] = DESTINATIONS.flatMap((d, i): Etape[] => [
   ...(d.palier ? [{ id: `ouvrir-${d.id}`, quete: quete(d, i), titre: 'Ouvrir la route', mene: 'cartographe' as const,
     consigne: 'Le Cartographe ouvre la route suivante contre de l’or et des trophées rapportés.',
-    seSoldeAuPalier: [{ batiment: 'cartographe' as const, palier: d.palier }] }] : []),
+    seSoldeAuPalier: [{ etablissement: 'cartographe' as const, niveau: d.palier }] }] : []),
   { id: `maitre-${d.id}`, quete: quete(d, i), titre: 'Vaincre son maître', mene: 'depart',
     consigne: d.recit,
     quand: fait(drapeauDuBoss(d.id)) },
@@ -104,9 +104,9 @@ export function poserLesQuetes(e: PartieDuRoguelite): void {
   if (refus) throw new Error(refus);
 }
 
-/** Les étapes encore dans la pile que le palier `palier` du bâtiment `batiment` solde. */
-export function etapesQueSoldeLePalier(e: PartieDuRoguelite, batiment: IdBatiment, palier: number): Etape[] {
-  return ETAPES.filter((q) => q.seSoldeAuPalier?.some((p) => p.batiment === batiment && p.palier <= palier)
+/** Les étapes encore dans la pile que le niveau `niveau` de l'établissement `etablissement` solde. */
+export function etapesQueSoldeLePalier(e: PartieDuRoguelite, etablissement: IdEtablissement, niveau: number): Etape[] {
+  return ETAPES.filter((q) => q.seSoldeAuPalier?.some((p) => p.etablissement === etablissement && p.niveau <= niveau)
     && e.etat.objectives.some((o) => o.id === q.id));
 }
 
