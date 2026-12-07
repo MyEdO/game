@@ -226,7 +226,8 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 
 /** Ce que porte `composition` : sa tête, sa coiffure, les pièces de l'ensemble de sa tenue puis ses `pieces` (D6(b)), puis
  *  chaque objet, tenu puis porté (`porteesDesObjets`), son apparence choisie (`apparencesObjets`), à défaut sa forme, à son
- *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; les pièces sous leurs variantes (`variantesPieces`) ; les
+ *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
+ *  composition, à défaut celle de sa tenue (#6434) ; les
  *  facteurs de son gabarit et les formes de sa tête (#4413). Sa coiffure vient de la composition ou de sa tenue, sa
  *  palette superpose la race de rendu, la tenue et la composition (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
@@ -236,7 +237,7 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
   const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
   const coiffure = porteeDeLaCoiffure(composition.coiffure ?? tenue?.coiffure, cat);
   if (coiffure) liste.push(coiffure);
-  const { variantesPieces } = composition;
+  const variantesPieces = { ...tenue?.variantesPieces, ...composition.variantesPieces };
   if (tenue) liste.push(...porteesDeLaTenue(tenue.id, variantesPieces, cat));
   liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));
   const objet = (id: Id<'trapping'>, prise?: string): ObjetPorte => {

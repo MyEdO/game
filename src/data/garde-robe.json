@@ -523,6 +523,69 @@
     }
   },
   {
+    "id": "chapel-de-fer",
+    "type": "garde-robe",
+    "label": "Chapel de fer",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    }
+  },
+  {
+    "id": "morion",
+    "type": "garde-robe",
+    "label": "Morion",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    }
+  },
+  {
+    "id": "heaume-ferme",
+    "type": "garde-robe",
+    "label": "Heaume fermé",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    }
+  },
+  {
+    "id": "casque-a-pointe",
+    "type": "garde-robe",
+    "label": "Casque à pointe",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    }
+  },
+  {
+    "id": "pourpoint-a-creves",
+    "type": "garde-robe",
+    "label": "Pourpoint à crevés",
+    "kind": "variante",
+    "piece": {
+      "id": "pourpoint"
+    }
+  },
+  {
+    "id": "haut-de-chausses-mi-parti",
+    "type": "garde-robe",
+    "label": "Haut-de-chausses mi-parti",
+    "kind": "variante",
+    "piece": {
+      "id": "haut-de-chausses"
+    }
+  },
+  {
+    "id": "peau-de-loup",
+    "type": "garde-robe",
+    "label": "Peau de loup",
+    "kind": "variante",
+    "piece": {
+      "id": "cape"
+    }
+  },
+  {
     "id": "trapping-bottes",
     "type": "garde-robe",
     "label": "Bottes",
@@ -584,6 +647,7 @@
       "type": "tenue"
     },
     "pieces": [
+      "plumet",
       "chemise",
       "pourpoint",
       "haut-de-chausses",
@@ -805,6 +869,20 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      },
+      "bottes": {
+        "id": "bottines"
       }
     }
   },
@@ -936,6 +1014,109 @@
     "categorie": "vetement"
   },
   {
+    "id": "tricorne",
+    "type": "garde-robe",
+    "label": "Tricorne",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "manteau-long",
+    "type": "garde-robe",
+    "label": "Manteau long",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "gilet",
+    "type": "garde-robe",
+    "label": "Gilet",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "greves",
+    "type": "garde-robe",
+    "label": "Grèves",
+    "kind": "piece",
+    "categorie": "armure",
+    "localisations": [
+      "jambeG",
+      "jambeD"
+    ]
+  },
+  {
+    "id": "fraise",
+    "type": "garde-robe",
+    "label": "Fraise",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "mantelet",
+    "type": "garde-robe",
+    "label": "Mantelet",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "etole",
+    "type": "garde-robe",
+    "label": "Étole",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "tabard",
+    "type": "garde-robe",
+    "label": "Tabard",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "cache-oeil",
+    "type": "garde-robe",
+    "label": "Cache-œil",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "visage"
+    }
+  },
+  {
+    "id": "fichu",
+    "type": "garde-robe",
+    "label": "Fichu",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "toque",
+    "type": "garde-robe",
+    "label": "Toque",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "coiffe-a-cornes",
+    "type": "garde-robe",
+    "label": "Coiffe à cornes",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
     "id": "crete",
     "type": "garde-robe",
     "label": "Crête",
@@ -945,6 +1126,18 @@
     "id": "tonsure",
     "type": "garde-robe",
     "label": "Tonsure",
+    "kind": "coiffure"
+  },
+  {
+    "id": "barbe-longue",
+    "type": "garde-robe",
+    "label": "Barbe longue",
+    "kind": "coiffure"
+  },
+  {
+    "id": "moustache",
+    "type": "garde-robe",
+    "label": "Moustache",
     "kind": "coiffure"
   },
   {
@@ -971,6 +1164,9 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "cuir-fauve"
       }
     }
   },
@@ -985,7 +1181,7 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "cuir-fauve"
+        "id": "tissu-vert-sauge"
       }
     }
   },
@@ -1000,7 +1196,18 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ecru"
+        "id": "tissu-brun"
+      }
+    },
+    "coiffure": {
+      "id": "tonsure"
+    },
+    "variantesPieces": {
+      "robe": {
+        "id": "bure"
+      },
+      "ceinture": {
+        "id": "cordeliere"
       }
     }
   },
@@ -1011,12 +1218,25 @@
     "kind": "tenue",
     "carrieres": [
       "sorcier",
-      "sorcier-5e",
-      "pyromancien"
+      "sorcier-5e"
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-rouge"
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "cape": {
+        "id": "cape-en-lambeaux"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottines"
       }
     }
   },
@@ -1031,11 +1251,19 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "cuir-fauve"
+        "id": "tissu-vert-sombre"
       }
     },
     "coiffure": {
       "id": "crete"
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
     }
   },
   {
@@ -1049,7 +1277,21 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-anthracite"
+        "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "baudrier": {
+        "id": "baudrier-sur-armure"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
       }
     }
   },
@@ -1064,7 +1306,18 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-bleu"
+        "id": "cuir-brun"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
       }
     }
   },
@@ -1079,6 +1332,23 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-noir"
+      }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
       }
     }
   },
@@ -1094,6 +1364,17 @@
     "couleurs": {
       "vet1": {
         "id": "cuir-brun"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
       }
     }
   },
@@ -1108,7 +1389,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-brun"
+        "id": "tissu-vert-sombre"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
       }
     }
   },
@@ -1123,7 +1407,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ecru"
+        "id": "tissu-brun"
+      },
+      "vet2": {
+        "id": "tissu-bleu-pale"
       }
     }
   },
@@ -1139,6 +1426,9 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-anthracite"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
       }
     }
   },
@@ -1154,6 +1444,9 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "cuir-fauve"
       }
     }
   },
@@ -1169,6 +1462,9 @@
     "couleurs": {
       "vet1": {
         "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
       }
     }
   },
@@ -1183,6 +1479,14 @@
     "couleurs": {
       "vet1": {
         "id": "ivoire"
+      },
+      "vet2": {
+        "id": "tissu-bleu"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "bandouliere-a-parchemins"
       }
     }
   },
@@ -1197,6 +1501,9 @@
     "couleurs": {
       "vet1": {
         "id": "vert-fiole"
+      },
+      "vet2": {
+        "id": "tissu-vert-sauge"
       }
     }
   },
@@ -1211,6 +1518,14 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "cape": {
+        "id": "peau-de-loup"
       }
     }
   },
@@ -1225,6 +1540,14 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-large"
       }
     }
   },
@@ -1239,6 +1562,14 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-pourpre"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "baudrier-sur-robe"
       }
     }
   },
@@ -1253,11 +1584,16 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ecru"
+        "id": "tissu-vieux-rose"
       }
     },
     "coiffure": {
-      "id": "tonsure"
+      "id": "crane-rase"
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
     }
   },
   {
@@ -1274,11 +1610,16 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ecru"
+        "id": "tissu-vieux-rose"
       }
     },
     "coiffure": {
-      "id": "tonsure"
+      "id": "crane-rase"
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
     }
   },
   {
@@ -1297,6 +1638,11 @@
       "vet1": {
         "id": "fourrure-grise"
       }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
     }
   },
   {
@@ -1313,7 +1659,2636 @@
     ],
     "couleurs": {
       "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-azur"
+      }
+    }
+  },
+  {
+    "id": "habit-d-agitateur",
+    "type": "garde-robe",
+    "label": "Habit d’agitateur",
+    "kind": "tenue",
+    "carrieres": [
+      "agitateur",
+      "agitateur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "habit-d-artisan",
+    "type": "garde-robe",
+    "label": "Habit d’artisan",
+    "kind": "tenue",
+    "carrieres": [
+      "artisan",
+      "artisan-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-bourgeois",
+    "type": "garde-robe",
+    "label": "Habit de bourgeois",
+    "kind": "tenue",
+    "carrieres": [
+      "bourgeois",
+      "bourgeois-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-vert-sauge"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-d-enqueteur",
+    "type": "garde-robe",
+    "label": "Habit d’enquêteur",
+    "kind": "tenue",
+    "carrieres": [
+      "enqueteur",
+      "enqueteur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-pourpre"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-marchand",
+    "type": "garde-robe",
+    "label": "Habit de marchand",
+    "kind": "tenue",
+    "carrieres": [
+      "marchand",
+      "marchand-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-pale"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-mendiant",
+    "type": "garde-robe",
+    "label": "Habit de mendiant",
+    "kind": "tenue",
+    "carrieres": [
+      "mendiant",
+      "mendiant-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-sable"
+      },
+      "vet2": {
+        "id": "tissu-vert-sauge"
+      }
+    }
+  },
+  {
+    "id": "habit-de-milicien",
+    "type": "garde-robe",
+    "label": "Habit de milicien",
+    "kind": "tenue",
+    "carrieres": [
+      "milicien",
+      "milicien-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "chapel-de-fer"
+      }
+    }
+  },
+  {
+    "id": "habit-d-artiste",
+    "type": "garde-robe",
+    "label": "Habit d’artiste",
+    "kind": "tenue",
+    "carrieres": [
+      "artiste",
+      "artiste-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-conseiller",
+    "type": "garde-robe",
+    "label": "Habit de conseiller",
+    "kind": "tenue",
+    "carrieres": [
+      "conseiller",
+      "conseiller-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-noir"
+      },
+      "fourrure": {
+        "id": "fourrure-blanche"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "baudrier": {
+        "id": "bandouliere-a-parchemins"
+      }
+    }
+  },
+  {
+    "id": "robe-d-emissaire",
+    "type": "garde-robe",
+    "label": "Robe d’émissaire",
+    "kind": "tenue",
+    "carrieres": [
+      "emissaire",
+      "emissaire-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-azur"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "baudrier": {
+        "id": "baudrier-sur-robe"
+      }
+    }
+  },
+  {
+    "id": "habit-d-espion",
+    "type": "garde-robe",
+    "label": "Habit d’espion",
+    "kind": "tenue",
+    "carrieres": [
+      "espion",
+      "espion-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "tissu-bleu-gris"
+      }
+    }
+  },
+  {
+    "id": "habit-d-intendant",
+    "type": "garde-robe",
+    "label": "Habit d’intendant",
+    "kind": "tenue",
+    "carrieres": [
+      "intendant",
+      "intendant-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-noble",
+    "type": "garde-robe",
+    "label": "Habit de noble",
+    "kind": "tenue",
+    "carrieres": [
+      "noble",
+      "noble-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecarlate"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "habit-de-serviteur",
+    "type": "garde-robe",
+    "label": "Habit de serviteur",
+    "kind": "tenue",
+    "carrieres": [
+      "serviteur",
+      "serviteur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-sable"
+      },
+      "vet2": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-d-apothicaire",
+    "type": "garde-robe",
+    "label": "Habit d’apothicaire",
+    "kind": "tenue",
+    "carrieres": [
+      "apothicaire",
+      "apothicaire-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vieux-rose"
+      },
+      "vet2": {
+        "id": "tissu-brun"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-boucher-ogre",
+    "type": "garde-robe",
+    "label": "Habit de boucher ogre",
+    "kind": "tenue",
+    "carrieres": [
+      "boucher-ogre"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-noir"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "robe-d-erudit",
+    "type": "garde-robe",
+    "label": "Robe d’érudit",
+    "kind": "tenue",
+    "carrieres": [
+      "erudit",
+      "erudit-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "bandouliere-a-parchemins"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-juriste",
+    "type": "garde-robe",
+    "label": "Habit de juriste",
+    "kind": "tenue",
+    "carrieres": [
+      "juriste",
+      "juriste-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    }
+  },
+  {
+    "id": "robe-de-cartographe",
+    "type": "garde-robe",
+    "label": "Robe de cartographe",
+    "kind": "tenue",
+    "carrieres": [
+      "cartographe"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "baudrier-sur-robe"
+      }
+    }
+  },
+  {
+    "id": "habit-d-artilleur",
+    "type": "garde-robe",
+    "label": "Habit d’artilleur",
+    "kind": "tenue",
+    "carrieres": [
+      "artilleur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-brun"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "robe-d-alchimiste-ordinaire",
+    "type": "garde-robe",
+    "label": "Robe d’alchimiste ordinaire",
+    "kind": "tenue",
+    "carrieres": [
+      "alchimiste-ordinaire"
+    ],
+    "couleurs": {
+      "vet1": {
         "id": "tissu-bleu"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "baudrier-sur-robe"
+      }
+    }
+  },
+  {
+    "id": "robe-d-astromancien",
+    "type": "garde-robe",
+    "label": "Robe d’astromancien",
+    "kind": "tenue",
+    "carrieres": [
+      "astromancien"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-azur"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    }
+  },
+  {
+    "id": "robe-de-pyromancien",
+    "type": "garde-robe",
+    "label": "Robe de pyromancien",
+    "kind": "tenue",
+    "carrieres": [
+      "pyromancien"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecarlate"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "robe-de-magister-vigilant",
+    "type": "garde-robe",
+    "label": "Robe de magister vigilant",
+    "kind": "tenue",
+    "carrieres": [
+      "magister-vigilant"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-gris"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      }
+    },
+    "variantesPieces": {
+      "cape": {
+        "id": "cape-en-lambeaux"
+      },
+      "ceinture": {
+        "id": "cordeliere"
+      },
+      "baudrier": {
+        "id": "baudrier-sur-robe"
+      }
+    }
+  },
+  {
+    "id": "habit-d-umbramancien",
+    "type": "garde-robe",
+    "label": "Habit d’umbramancien",
+    "kind": "tenue",
+    "carrieres": [
+      "umbramancien"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-gris"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-voleur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-voleur",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-voleur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-brun"
+      },
+      "vet2": {
+        "id": "tissu-bleu-gris"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-joueur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-joueur",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-joueur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "cuir-fauve"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottes-a-revers"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-farceur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-farceur",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-farceur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-liberateur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-libérateur",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-liberateur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-rodeur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-rôdeur",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-rodeur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-de-handrich",
+    "type": "garde-robe",
+    "label": "Habit de prêtre de Handrich",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-de-handrich"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "tissu-pourpre"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "robe-de-pretre-de-solkan",
+    "type": "garde-robe",
+    "label": "Robe de prêtre de Solkan",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-de-solkan"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "cordeliere"
+      }
+    }
+  },
+  {
+    "id": "robe-de-pretre-de-rhya",
+    "type": "garde-robe",
+    "label": "Robe de prêtre de Rhya",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-de-rhya"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-ocre"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-d-interprete",
+    "type": "garde-robe",
+    "label": "Habit d’interprète",
+    "kind": "tenue",
+    "carrieres": [
+      "interprete"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "morion"
+      },
+      "baudrier": {
+        "id": "bandouliere-a-parchemins"
+      }
+    }
+  },
+  {
+    "id": "habit-de-magus-du-culte-de-tzeentch",
+    "type": "garde-robe",
+    "label": "Habit de magus du culte de Tzeentch",
+    "kind": "tenue",
+    "carrieres": [
+      "magus-du-culte-de-tzeentch"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "tissu-indigo"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-bailli",
+    "type": "garde-robe",
+    "label": "Habit de bailli",
+    "kind": "tenue",
+    "carrieres": [
+      "bailli",
+      "bailli-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-indigo"
+      }
+    }
+  },
+  {
+    "id": "habit-d-eclaireur",
+    "type": "garde-robe",
+    "label": "Habit d’éclaireur",
+    "kind": "tenue",
+    "carrieres": [
+      "eclaireur",
+      "eclaireur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sauge"
+      },
+      "vet2": {
+        "id": "tissu-brun"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    }
+  },
+  {
+    "id": "habit-de-gardien-de-troupeaux-de-rhinox",
+    "type": "garde-robe",
+    "label": "Habit de gardien de troupeaux de rhinox",
+    "kind": "tenue",
+    "carrieres": [
+      "gardien-de-troupeaux-de-rhinox"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sombre"
+      },
+      "vet2": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "robe-d-herboriste",
+    "type": "garde-robe",
+    "label": "Robe d’herboriste",
+    "kind": "tenue",
+    "carrieres": [
+      "herboriste",
+      "herboriste-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-vert-sombre"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-mineur",
+    "type": "garde-robe",
+    "label": "Habit de mineur",
+    "kind": "tenue",
+    "carrieres": [
+      "mineur",
+      "mineur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sauge"
+      },
+      "vet2": {
+        "id": "tissu-brun"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "chapel-de-fer"
+      }
+    }
+  },
+  {
+    "id": "robe-de-mystique",
+    "type": "garde-robe",
+    "label": "Robe de mystique",
+    "kind": "tenue",
+    "carrieres": [
+      "mystique",
+      "mystique-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sombre"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    }
+  },
+  {
+    "id": "robe-de-sorcier-de-village",
+    "type": "garde-robe",
+    "label": "Robe de sorcier de village",
+    "kind": "tenue",
+    "carrieres": [
+      "sorcier-de-village",
+      "sorcier-de-village-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-vert-sauge"
+      }
+    }
+  },
+  {
+    "id": "habit-de-villageois",
+    "type": "garde-robe",
+    "label": "Habit de villageois",
+    "kind": "tenue",
+    "carrieres": [
+      "villageois",
+      "villageois-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-sable"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "cordeliere"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-devin",
+    "type": "garde-robe",
+    "label": "Habit de devin",
+    "kind": "tenue",
+    "carrieres": [
+      "devin"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-garde-chasse",
+    "type": "garde-robe",
+    "label": "Habit de garde-chasse",
+    "kind": "tenue",
+    "carrieres": [
+      "garde-chasse"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sauge"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-braconnier",
+    "type": "garde-robe",
+    "label": "Habit de braconnier",
+    "kind": "tenue",
+    "carrieres": [
+      "braconnier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sombre"
+      },
+      "vet2": {
+        "id": "tissu-brun"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    }
+  },
+  {
+    "id": "robe-d-oracle",
+    "type": "garde-robe",
+    "label": "Robe d’oracle",
+    "kind": "tenue",
+    "carrieres": [
+      "oracle"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "robe": {
+        "id": "bure"
+      },
+      "ceinture": {
+        "id": "cordeliere"
+      }
+    }
+  },
+  {
+    "id": "habit-de-cavalier",
+    "type": "garde-robe",
+    "label": "Habit de cavalier",
+    "kind": "tenue",
+    "carrieres": [
+      "cavalier",
+      "cavalier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "morion"
+      },
+      "baudrier": {
+        "id": "baudrier-sur-armure"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chevalier",
+    "type": "garde-robe",
+    "label": "Habit de chevalier",
+    "kind": "tenue",
+    "carrieres": [
+      "chevalier",
+      "chevalier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      }
+    }
+  },
+  {
+    "id": "habit-de-garde",
+    "type": "garde-robe",
+    "label": "Habit de garde",
+    "kind": "tenue",
+    "carrieres": [
+      "garde",
+      "garde-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "chapel-de-fer"
+      },
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-mi-parti"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-gladiateur",
+    "type": "garde-robe",
+    "label": "Habit de gladiateur",
+    "kind": "tenue",
+    "carrieres": [
+      "gladiateur",
+      "gladiateur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "masque-de-cuir"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "baudrier": {
+        "id": "baudrier-sur-torse-nu"
+      },
+      "brassards": {
+        "id": "brassards-cloutes"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-mangeur-d-hommes",
+    "type": "garde-robe",
+    "label": "Habit de mangeur d'hommes",
+    "kind": "tenue",
+    "carrieres": [
+      "mangeur-d-hommes"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "baudrier-sur-torse-nu"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chevaucheur-de-blaireau",
+    "type": "garde-robe",
+    "label": "Habit de chevaucheur de blaireau",
+    "kind": "tenue",
+    "carrieres": [
+      "chevaucheur-de-blaireau"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-spadassin",
+    "type": "garde-robe",
+    "label": "Habit de spadassin",
+    "kind": "tenue",
+    "carrieres": [
+      "spadassin",
+      "spadassin-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-brun"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "robe-de-cavalier-leger",
+    "type": "garde-robe",
+    "label": "Robe de cavalier léger",
+    "kind": "tenue",
+    "carrieres": [
+      "cavalier-leger"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-azur"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "casque-a-pointe"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chevalier-errant",
+    "type": "garde-robe",
+    "label": "Habit de chevalier errant",
+    "kind": "tenue",
+    "carrieres": [
+      "chevalier-errant"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chevalier-du-soleil-flamboyant",
+    "type": "garde-robe",
+    "label": "Habit de chevalier du Soleil flamboyant",
+    "kind": "tenue",
+    "carrieres": [
+      "chevalier-du-soleil-flamboyant"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-noir"
+      },
+      "metal": {
+        "id": "laiton"
+      }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chevalier-du-loup-blanc",
+    "type": "garde-robe",
+    "label": "Habit de chevalier du Loup Blanc",
+    "kind": "tenue",
+    "carrieres": [
+      "chevalier-du-loup-blanc"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      },
+      "metal": {
+        "id": "fer-sombre"
+      },
+      "fourrure": {
+        "id": "fourrure-blanche"
+      }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-d-acier"
+      },
+      "cape": {
+        "id": "peau-de-loup"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chevalier-panthere",
+    "type": "garde-robe",
+    "label": "Habit de chevalier panthère",
+    "kind": "tenue",
+    "carrieres": [
+      "chevalier-panthere"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-bleu"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "heaume-ferme"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-de-myrmidia",
+    "type": "garde-robe",
+    "label": "Habit de prêtre de Myrmidia",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-de-myrmidia"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-azur"
+      }
+    }
+  },
+  {
+    "id": "habit-d-archer",
+    "type": "garde-robe",
+    "label": "Habit d’archer",
+    "kind": "tenue",
+    "carrieres": [
+      "archer"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-hallebardier",
+    "type": "garde-robe",
+    "label": "Habit de hallebardier",
+    "kind": "tenue",
+    "carrieres": [
+      "hallebardier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-noir"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-d-arquebusier",
+    "type": "garde-robe",
+    "label": "Habit d’arquebusier",
+    "kind": "tenue",
+    "carrieres": [
+      "arquebusier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-azur"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "baudrier": {
+        "id": "baudrier-sur-armure"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      }
+    }
+  },
+  {
+    "id": "habit-de-piquier",
+    "type": "garde-robe",
+    "label": "Habit de piquier",
+    "kind": "tenue",
+    "carrieres": [
+      "piquier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      },
+      "metal": {
+        "id": "bronze-terni"
+      }
+    }
+  },
+  {
+    "id": "habit-de-specialiste-de-siege",
+    "type": "garde-robe",
+    "label": "Habit de spécialiste de siège",
+    "kind": "tenue",
+    "carrieres": [
+      "specialiste-de-siege"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      },
+      "metal": {
+        "id": "laiton"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "chapel-de-fer"
+      },
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
+    }
+  },
+  {
+    "id": "habit-de-bedeau",
+    "type": "garde-robe",
+    "label": "Habit de bedeau",
+    "kind": "tenue",
+    "carrieres": [
+      "bedeau"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-brise-fer",
+    "type": "garde-robe",
+    "label": "Habit de brise-fer",
+    "kind": "tenue",
+    "carrieres": [
+      "brise-fer"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "heaume-ferme"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      }
+    }
+  },
+  {
+    "id": "habit-de-guerrier-de-tzeentch",
+    "type": "garde-robe",
+    "label": "Habit de guerrier de Tzeentch",
+    "kind": "tenue",
+    "carrieres": [
+      "guerrier-de-tzeentch"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      }
+    },
+    "variantesPieces": {
+      "baudrier": {
+        "id": "baudrier-sur-torse-nu"
+      },
+      "brassards": {
+        "id": "brassards-cloutes"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-rodeur-fantome",
+    "type": "garde-robe",
+    "label": "Habit de rôdeur fantôme",
+    "kind": "tenue",
+    "carrieres": [
+      "rodeur-fantome"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "cuir-brun"
+      }
+    }
+  },
+  {
+    "id": "habit-de-cocher",
+    "type": "garde-robe",
+    "label": "Habit de cocher",
+    "kind": "tenue",
+    "carrieres": [
+      "cocher",
+      "cocher-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-brun"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-colporteur",
+    "type": "garde-robe",
+    "label": "Habit de colporteur",
+    "kind": "tenue",
+    "carrieres": [
+      "colporteur",
+      "colporteur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sauge"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-flagellant",
+    "type": "garde-robe",
+    "label": "Habit de flagellant",
+    "kind": "tenue",
+    "carrieres": [
+      "flagellant",
+      "flagellant-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-gris"
+      }
+    }
+  },
+  {
+    "id": "habit-de-frere-loup",
+    "type": "garde-robe",
+    "label": "Habit de frère Loup",
+    "kind": "tenue",
+    "carrieres": [
+      "frere-loup"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      },
+      "fourrure": {
+        "id": "fourrure-grise"
+      }
+    },
+    "variantesPieces": {
+      "cape": {
+        "id": "peau-de-loup"
+      },
+      "brassards": {
+        "id": "brassards-cloutes"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-messager",
+    "type": "garde-robe",
+    "label": "Habit de messager",
+    "kind": "tenue",
+    "carrieres": [
+      "messager",
+      "messager-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-patrouilleur-des-karak",
+    "type": "garde-robe",
+    "label": "Habit de patrouilleur des Karak",
+    "kind": "tenue",
+    "carrieres": [
+      "patrouilleur-des-karak"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-azur"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-patrouilleur-routier",
+    "type": "garde-robe",
+    "label": "Habit de patrouilleur routier",
+    "kind": "tenue",
+    "carrieres": [
+      "patrouilleur-routier",
+      "patrouilleur-routier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert-sombre"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "habit-de-gardechamps",
+    "type": "garde-robe",
+    "label": "Habit de gardechamps",
+    "kind": "tenue",
+    "carrieres": [
+      "gardechamps"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "cuir-noir"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      }
+    }
+  },
+  {
+    "id": "habit-de-saltimbanque",
+    "type": "garde-robe",
+    "label": "Habit de saltimbanque",
+    "kind": "tenue",
+    "carrieres": [
+      "saltimbanque",
+      "saltimbanque-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      },
+      "vet2": {
+        "id": "tissu-ecarlate"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-suiveur-de-camp",
+    "type": "garde-robe",
+    "label": "Habit de suiveur de camp",
+    "kind": "tenue",
+    "carrieres": [
+      "suiveur-de-camp"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-pourpre"
+      },
+      "vet2": {
+        "id": "tissu-brun"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-muletier",
+    "type": "garde-robe",
+    "label": "Habit de muletier",
+    "kind": "tenue",
+    "carrieres": [
+      "muletier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      }
+    }
+  },
+  {
+    "id": "habit-de-survivaliste",
+    "type": "garde-robe",
+    "label": "Habit de survivaliste",
+    "kind": "tenue",
+    "carrieres": [
+      "survivaliste"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      }
+    }
+  },
+  {
+    "id": "habit-de-defricheur",
+    "type": "garde-robe",
+    "label": "Habit de défricheur",
+    "kind": "tenue",
+    "carrieres": [
+      "defricheur"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-pourpre"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      },
+      "metal": {
+        "id": "laiton"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "habit-de-batelier",
+    "type": "garde-robe",
+    "label": "Habit de batelier",
+    "kind": "tenue",
+    "carrieres": [
+      "batelier",
+      "batelier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-brun"
+      },
+      "vet2": {
+        "id": "tissu-ocre"
+      }
+    },
+    "variantesPieces": {
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    }
+  },
+  {
+    "id": "habit-de-contrebandier",
+    "type": "garde-robe",
+    "label": "Habit de contrebandier",
+    "kind": "tenue",
+    "carrieres": [
+      "contrebandier",
+      "contrebandier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vieux-rose"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-debardeur",
+    "type": "garde-robe",
+    "label": "Habit de débardeur",
+    "kind": "tenue",
+    "carrieres": [
+      "debardeur",
+      "debardeur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      },
+      "vet2": {
+        "id": "tissu-jaune"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-femme-du-fleuve",
+    "type": "garde-robe",
+    "label": "Habit de femme du fleuve",
+    "kind": "tenue",
+    "carrieres": [
+      "femme-du-fleuve",
+      "femme-du-fleuve-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-indigo"
+      },
+      "vet2": {
+        "id": "tissu-bleu"
+      }
+    }
+  },
+  {
+    "id": "habit-de-marin",
+    "type": "garde-robe",
+    "label": "Habit de marin",
+    "kind": "tenue",
+    "carrieres": [
+      "marin",
+      "marin-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu"
+      },
+      "vet2": {
+        "id": "tissu-vert-sombre"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-naufrageur",
+    "type": "garde-robe",
+    "label": "Habit de naufrageur",
+    "kind": "tenue",
+    "carrieres": [
+      "naufrageur",
+      "naufrageur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      },
+      "vet2": {
+        "id": "tissu-ocre"
+      }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-cloutes"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-nautonier",
+    "type": "garde-robe",
+    "label": "Habit de nautonier",
+    "kind": "tenue",
+    "carrieres": [
+      "nautonier",
+      "nautonier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-patrouilleur-fluvial",
+    "type": "garde-robe",
+    "label": "Habit de patrouilleur fluvial",
+    "kind": "tenue",
+    "carrieres": [
+      "patrouilleur-fluvial",
+      "patrouilleur-fluvial-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "chapel-de-fer"
+      },
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      }
+    }
+  },
+  {
+    "id": "habit-de-charlatan",
+    "type": "garde-robe",
+    "label": "Habit de charlatan",
+    "kind": "tenue",
+    "carrieres": [
+      "charlatan",
+      "charlatan-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-d-entremetteur",
+    "type": "garde-robe",
+    "label": "Habit d’entremetteur",
+    "kind": "tenue",
+    "carrieres": [
+      "entremetteur",
+      "entremetteur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ocre"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pilleur-de-tombes",
+    "type": "garde-robe",
+    "label": "Habit de pilleur de tombes",
+    "kind": "tenue",
+    "carrieres": [
+      "pilleur-de-tombes",
+      "pilleur-de-tombes-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-vert-sombre"
+      }
+    }
+  },
+  {
+    "id": "habit-de-ranconneur",
+    "type": "garde-robe",
+    "label": "Habit de rançonneur",
+    "kind": "tenue",
+    "carrieres": [
+      "ranconneur",
+      "ranconneur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "tissu-bleu-gris"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "habit-de-receleur",
+    "type": "garde-robe",
+    "label": "Habit de receleur",
+    "kind": "tenue",
+    "carrieres": [
+      "receleur",
+      "receleur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-sorcier-dissident",
+    "type": "garde-robe",
+    "label": "Habit de sorcier dissident",
+    "kind": "tenue",
+    "carrieres": [
+      "sorcier-dissident",
+      "sorcier-dissident-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "cordeliere"
+      }
+    }
+  },
+  {
+    "id": "habit-de-faussaire",
+    "type": "garde-robe",
+    "label": "Habit de faussaire",
+    "kind": "tenue",
+    "carrieres": [
+      "faussaire"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      }
+    }
+  },
+  {
+    "id": "habit-d-artilleur-de-navire",
+    "type": "garde-robe",
+    "label": "Habit d’artilleur de navire",
+    "kind": "tenue",
+    "carrieres": [
+      "artilleur-de-navire"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chansonnier",
+    "type": "garde-robe",
+    "label": "Habit de chansonnier",
+    "kind": "tenue",
+    "carrieres": [
+      "chansonnier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-azur"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-a-boucle"
+      }
+    }
+  },
+  {
+    "id": "habit-de-marin-cotier",
+    "type": "garde-robe",
+    "label": "Habit de marin côtier",
+    "kind": "tenue",
+    "carrieres": [
+      "marin-cotier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu"
+      },
+      "vet2": {
+        "id": "tissu-vert-sombre"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-de-naufrageur-cotier",
+    "type": "garde-robe",
+    "label": "Habit de naufrageur côtier",
+    "kind": "tenue",
+    "carrieres": [
+      "naufrageur-cotier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      },
+      "vet2": {
+        "id": "tissu-ocre"
+      }
+    },
+    "variantesPieces": {
+      "brassards": {
+        "id": "brassards-cloutes"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-nautonier-cotier",
+    "type": "garde-robe",
+    "label": "Habit de nautonier côtier",
+    "kind": "tenue",
+    "carrieres": [
+      "nautonier-cotier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      },
+      "vet2": {
+        "id": "tissu-vert"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "pourpoint-matelasse"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    }
+  },
+  {
+    "id": "habit-d-officier",
+    "type": "garde-robe",
+    "label": "Habit d’officier",
+    "kind": "tenue",
+    "carrieres": [
+      "officier"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
+    }
+  },
+  {
+    "id": "robe-de-pretre-marin-de-manann",
+    "type": "garde-robe",
+    "label": "Robe de prêtre marin de Manann",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-marin-de-manann"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      },
+      "vet2": {
+        "id": "tissu-cramoisi"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "cordeliere"
+      }
+    }
+  },
+  {
+    "id": "habit-de-ratisseur-de-plages",
+    "type": "garde-robe",
+    "label": "Habit de ratisseur de plages",
+    "kind": "tenue",
+    "carrieres": [
+      "ratisseur-de-plages"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "plumet": {
+        "id": "plumet-simple"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottines"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-de-stromfels",
+    "type": "garde-robe",
+    "label": "Habit de prêtre de Stromfels",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-de-stromfels"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vieux-rose"
+      },
+      "vet2": {
+        "id": "tissu-gris"
+      }
+    },
+    "coiffure": {
+      "id": "crane-rase"
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-ample"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
       }
     }
   },
@@ -1330,9 +4305,10 @@
       "chemise",
       "haut-de-chausses",
       "bottes",
-      "feutre",
-      "plumet",
-      "cape"
+      "cape",
+      "foulard",
+      "ramure",
+      "baudrier"
     ]
   },
   {
@@ -1345,12 +4321,12 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
-      "haut-de-chausses",
-      "bottes",
       "capuche",
       "cape",
-      "foulard"
+      "col-de-fourrure",
+      "chemise",
+      "haut-de-chausses",
+      "bottes"
     ]
   },
   {
@@ -1364,8 +4340,10 @@
     },
     "pieces": [
       "robe",
-      "capuche",
-      "insigne"
+      "ceinture",
+      "insigne",
+      "sceau-de-cire",
+      "mantelet"
     ]
   },
   {
@@ -1379,7 +4357,10 @@
     },
     "pieces": [
       "robe",
-      "chapeau-pointu"
+      "capuche",
+      "cape",
+      "ceinture",
+      "bottes"
     ]
   },
   {
@@ -1393,7 +4374,7 @@
     },
     "pieces": [
       "haut-de-chausses",
-      "bottes"
+      "ceinture"
     ]
   },
   {
@@ -1406,11 +4387,14 @@
       "type": "tenue"
     },
     "pieces": [
+      "capotain",
+      "plumet",
+      "baudrier",
       "chemise",
       "haut-de-chausses",
       "bottes",
-      "capotain",
-      "cape"
+      "gants",
+      "manteau-long"
     ]
   },
   {
@@ -1424,12 +4408,10 @@
     },
     "pieces": [
       "chemise",
+      "pourpoint",
       "haut-de-chausses",
       "bottes",
-      "chapeau",
-      "plumet",
-      "pourpoint",
-      "cape"
+      "ceinture"
     ]
   },
   {
@@ -1442,12 +4424,14 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
-      "haut-de-chausses",
-      "bottes",
-      "beret",
+      "chapeau",
       "plumet",
-      "pourpoint"
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "gants"
     ]
   },
   {
@@ -1460,11 +4444,15 @@
       "type": "tenue"
     },
     "pieces": [
+      "chapeau",
+      "plumet",
       "chemise",
+      "pourpoint",
+      "baudrier",
       "haut-de-chausses",
       "bottes",
-      "chapeau",
-      "foulard"
+      "gants",
+      "manteau-long"
     ]
   },
   {
@@ -1480,7 +4468,9 @@
       "chemise",
       "haut-de-chausses",
       "bottes",
-      "bonnet"
+      "bonnet",
+      "foulard",
+      "bandages"
     ]
   },
   {
@@ -1495,7 +4485,9 @@
     "pieces": [
       "robe",
       "voile",
-      "insigne"
+      "insigne",
+      "ceinture",
+      "coiffe-a-cornes"
     ]
   },
   {
@@ -1511,7 +4503,11 @@
       "chemise",
       "haut-de-chausses",
       "bottes",
-      "tablier"
+      "tablier",
+      "chapeau",
+      "ceinture",
+      "fraise",
+      "manteau-long"
     ]
   },
   {
@@ -1524,11 +4520,13 @@
       "type": "tenue"
     },
     "pieces": [
+      "calotte",
+      "foulard",
       "chemise",
+      "pourpoint",
+      "baudrier",
       "haut-de-chausses",
-      "bottes",
-      "capuche",
-      "foulard"
+      "bottes"
     ]
   },
   {
@@ -1546,7 +4544,8 @@
       "bottes",
       "calotte",
       "lunettes",
-      "baudrier"
+      "baudrier",
+      "tablier"
     ]
   },
   {
@@ -1560,7 +4559,10 @@
     },
     "pieces": [
       "robe",
-      "tiare"
+      "tiare",
+      "baudrier",
+      "ceinture",
+      "etole"
     ]
   },
   {
@@ -1574,7 +4576,9 @@
     },
     "pieces": [
       "robe",
-      "couronne-de-feuilles"
+      "couronne-de-feuilles",
+      "ceinture",
+      "bottes"
     ]
   },
   {
@@ -1588,7 +4592,10 @@
     },
     "pieces": [
       "robe",
-      "ramure"
+      "ramure",
+      "col-de-fourrure",
+      "cape",
+      "bandages"
     ]
   },
   {
@@ -1602,7 +4609,9 @@
     },
     "pieces": [
       "robe",
-      "calotte"
+      "capuche",
+      "tablier",
+      "ceinture"
     ]
   },
   {
@@ -1616,7 +4625,8 @@
     },
     "pieces": [
       "robe",
-      "capuche"
+      "baudrier",
+      "ceinture"
     ]
   },
   {
@@ -1629,10 +4639,10 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
-      "haut-de-chausses",
-      "bottes",
-      "cape"
+      "robe",
+      "ceinture",
+      "sceau-de-cire",
+      "insigne"
     ]
   },
   {
@@ -1645,10 +4655,9 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
-      "haut-de-chausses",
-      "bottes",
-      "cape",
+      "robe",
+      "ceinture",
+      "sceau-de-cire",
       "insigne"
     ]
   },
@@ -1662,9 +4671,10 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
-      "haut-de-chausses",
-      "bottes",
+      "robe",
+      "ceinture",
+      "sceau-de-cire",
+      "insigne",
       "col-de-fourrure",
       "tete-de-loup"
     ]
@@ -1679,11 +4689,1978 @@
       "type": "tenue"
     },
     "pieces": [
+      "capuche",
+      "tabard",
+      "ceinture",
+      "insigne",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-agitateur",
+    "type": "garde-robe",
+    "label": "Habit d’agitateur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-agitateur",
+      "type": "tenue"
+    },
+    "pieces": [
       "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "chapeau",
+      "baudrier",
+      "sceau-de-cire"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-artisan",
+    "type": "garde-robe",
+    "label": "Habit d’artisan",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-artisan",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "gilet",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-bourgeois",
+    "type": "garde-robe",
+    "label": "Habit de bourgeois",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-bourgeois",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "jupe",
+      "tablier",
+      "bottes",
+      "beret",
+      "plumet",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-enqueteur",
+    "type": "garde-robe",
+    "label": "Habit d’enquêteur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-enqueteur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
       "haut-de-chausses",
       "bottes",
       "cape",
+      "calotte",
+      "plumet",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-marchand",
+    "type": "garde-robe",
+    "label": "Habit de marchand",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-marchand",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "ceinture",
+      "bottes",
+      "beret",
+      "plumet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-mendiant",
+    "type": "garde-robe",
+    "label": "Habit de mendiant",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-mendiant",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bandages"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-milicien",
+    "type": "garde-robe",
+    "label": "Habit de milicien",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-milicien",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "cape",
+      "sceau-de-cire"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-artiste",
+    "type": "garde-robe",
+    "label": "Habit d’artiste",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-artiste",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "chapeau",
+      "baudrier",
+      "ceinture",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-conseiller",
+    "type": "garde-robe",
+    "label": "Habit de conseiller",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-conseiller",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "manteau-long",
+      "col-de-fourrure",
+      "calotte",
+      "plumet",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-emissaire",
+    "type": "garde-robe",
+    "label": "Robe d’émissaire",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-emissaire",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "cape",
+      "ceinture",
+      "bottes",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-espion",
+    "type": "garde-robe",
+    "label": "Habit d’espion",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-espion",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "capuche",
+      "manteau-long",
+      "col-de-fourrure",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-intendant",
+    "type": "garde-robe",
+    "label": "Habit d’intendant",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-intendant",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "gants",
+      "ceinture",
       "insigne"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-noble",
+    "type": "garde-robe",
+    "label": "Habit de noble",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-noble",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "cape",
+      "beret",
+      "plumet",
+      "insigne",
+      "ceinture",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-serviteur",
+    "type": "garde-robe",
+    "label": "Habit de serviteur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-serviteur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bonnet",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-apothicaire",
+    "type": "garde-robe",
+    "label": "Habit d’apothicaire",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-apothicaire",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "jupe",
+      "tablier",
+      "bottes",
+      "calotte",
+      "foulard",
+      "hotte",
+      "bandages"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-boucher-ogre",
+    "type": "garde-robe",
+    "label": "Habit de boucher ogre",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-boucher-ogre",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tablier",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-erudit",
+    "type": "garde-robe",
+    "label": "Robe d’érudit",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-erudit",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "baudrier",
+      "ceinture",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-juriste",
+    "type": "garde-robe",
+    "label": "Habit de juriste",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-juriste",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "cape",
+      "tricorne",
+      "plumet",
+      "sceau-de-cire",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-cartographe",
+    "type": "garde-robe",
+    "label": "Robe de cartographe",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-cartographe",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "lunettes",
+      "baudrier",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-artilleur",
+    "type": "garde-robe",
+    "label": "Habit d’artilleur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-artilleur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "chapeau",
+      "plumet",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-alchimiste-ordinaire",
+    "type": "garde-robe",
+    "label": "Robe d’alchimiste ordinaire",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-alchimiste-ordinaire",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "baudrier",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-astromancien",
+    "type": "garde-robe",
+    "label": "Robe d’astromancien",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-astromancien",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "calotte",
+      "lunettes",
+      "insigne",
+      "ceinture",
+      "etole"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-pyromancien",
+    "type": "garde-robe",
+    "label": "Robe de pyromancien",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-pyromancien",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "ceinture",
+      "gants"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-magister-vigilant",
+    "type": "garde-robe",
+    "label": "Robe de magister vigilant",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-magister-vigilant",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "chapeau-pointu",
+      "cape",
+      "ceinture",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-umbramancien",
+    "type": "garde-robe",
+    "label": "Habit d’umbramancien",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-umbramancien",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "cape",
+      "chapeau",
+      "plumet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-voleur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-voleur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-voleur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "chapeau",
+      "plumet",
+      "foulard",
+      "cape"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-joueur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-joueur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-joueur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "chapeau",
+      "plumet",
+      "baudrier",
+      "ceinture",
+      "manteau-long"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-farceur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-farceur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-farceur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "pourpoint",
+      "jupe",
+      "ceinture",
+      "beret",
+      "plumet",
+      "insigne",
+      "etole",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-liberateur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-libérateur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-liberateur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "jupe",
+      "tablier",
+      "bonnet",
+      "plumet",
+      "ceinture",
+      "bottes",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-rodeur",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-rôdeur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-rodeur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "capuche",
+      "cape",
+      "ramure",
+      "plumet",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-de-handrich",
+    "type": "garde-robe",
+    "label": "Habit de prêtre de Handrich",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-de-handrich",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "cape",
+      "beret",
+      "plumet",
+      "ceinture",
+      "insigne",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-pretre-de-solkan",
+    "type": "garde-robe",
+    "label": "Robe de prêtre de Solkan",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-pretre-de-solkan",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "capuche",
+      "insigne",
+      "ceinture",
+      "tabard"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-pretre-de-rhya",
+    "type": "garde-robe",
+    "label": "Robe de prêtre de Rhya",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-pretre-de-rhya",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "couronne-de-feuilles",
+      "ceinture",
+      "bandages",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-interprete",
+    "type": "garde-robe",
+    "label": "Habit d’interprète",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-interprete",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "lunettes",
+      "chemise",
+      "pourpoint",
+      "jupe",
+      "bottes",
+      "hotte",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-magus-du-culte-de-tzeentch",
+    "type": "garde-robe",
+    "label": "Habit de magus du culte de Tzeentch",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-magus-du-culte-de-tzeentch",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "capuche",
+      "cape",
+      "col-de-fourrure",
+      "ceinture",
+      "manteau-long"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-bailli",
+    "type": "garde-robe",
+    "label": "Habit de bailli",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-bailli",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "cape",
+      "chapeau",
+      "insigne",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-eclaireur",
+    "type": "garde-robe",
+    "label": "Habit d’éclaireur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-eclaireur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "cape",
+      "baudrier",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-gardien-de-troupeaux-de-rhinox",
+    "type": "garde-robe",
+    "label": "Habit de gardien de troupeaux de rhinox",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-gardien-de-troupeaux-de-rhinox",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "col-de-fourrure",
+      "chemise",
+      "haut-de-chausses",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-herboriste",
+    "type": "garde-robe",
+    "label": "Robe d’herboriste",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-herboriste",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "tablier",
+      "cape",
+      "couronne-de-feuilles",
+      "ceinture",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-mineur",
+    "type": "garde-robe",
+    "label": "Habit de mineur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-mineur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "baudrier",
+      "hotte",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-mystique",
+    "type": "garde-robe",
+    "label": "Robe de mystique",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-mystique",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "capuche",
+      "cape",
+      "ceinture",
+      "ruban",
+      "mantelet"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-sorcier-de-village",
+    "type": "garde-robe",
+    "label": "Robe de sorcier de village",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-sorcier-de-village",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "mantelet",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-villageois",
+    "type": "garde-robe",
+    "label": "Habit de villageois",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-villageois",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "jupe",
+      "tablier",
+      "capuche",
+      "ceinture",
+      "bottes",
+      "mantelet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-devin",
+    "type": "garde-robe",
+    "label": "Habit de devin",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-devin",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "capuche",
+      "cape",
+      "plumet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-garde-chasse",
+    "type": "garde-robe",
+    "label": "Habit de garde-chasse",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-garde-chasse",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "cape",
+      "feutre",
+      "plumet",
+      "insigne",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-braconnier",
+    "type": "garde-robe",
+    "label": "Habit de braconnier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-braconnier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "chapeau",
+      "foulard",
+      "cape",
+      "bandages",
+      "mantelet"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-oracle",
+    "type": "garde-robe",
+    "label": "Robe d’oracle",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-oracle",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "voile",
+      "ceinture",
+      "bandages",
+      "ruban",
+      "coiffe-a-cornes",
+      "tabard"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-cavalier",
+    "type": "garde-robe",
+    "label": "Habit de cavalier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-cavalier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "baudrier",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chevalier",
+    "type": "garde-robe",
+    "label": "Habit de chevalier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chevalier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "col-de-fourrure",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture",
+      "cache-oeil"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-garde",
+    "type": "garde-robe",
+    "label": "Habit de garde",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-garde",
+      "type": "tenue"
+    },
+    "pieces": [
+      "cape",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "baudrier",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-gladiateur",
+    "type": "garde-robe",
+    "label": "Habit de gladiateur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-gladiateur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "baudrier",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-mangeur-d-hommes",
+    "type": "garde-robe",
+    "label": "Habit de mangeur d'hommes",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-mangeur-d-hommes",
+      "type": "tenue"
+    },
+    "pieces": [
+      "baudrier",
+      "jupe",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chevaucheur-de-blaireau",
+    "type": "garde-robe",
+    "label": "Habit de chevaucheur de blaireau",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chevaucheur-de-blaireau",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "foulard",
+      "haut-de-chausses",
+      "chapeau",
+      "plumet",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-spadassin",
+    "type": "garde-robe",
+    "label": "Habit de spadassin",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-spadassin",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-cavalier-leger",
+    "type": "garde-robe",
+    "label": "Robe de cavalier léger",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-cavalier-leger",
+      "type": "tenue"
+    },
+    "pieces": [
+      "foulard",
+      "robe",
+      "ceinture",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chevalier-errant",
+    "type": "garde-robe",
+    "label": "Habit de chevalier errant",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chevalier-errant",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "gants",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chevalier-du-soleil-flamboyant",
+    "type": "garde-robe",
+    "label": "Habit de chevalier du Soleil flamboyant",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chevalier-du-soleil-flamboyant",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "gants",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chevalier-du-loup-blanc",
+    "type": "garde-robe",
+    "label": "Habit de chevalier du Loup Blanc",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chevalier-du-loup-blanc",
+      "type": "tenue"
+    },
+    "pieces": [
+      "gants",
+      "bottes",
+      "cape",
+      "col-de-fourrure"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chevalier-panthere",
+    "type": "garde-robe",
+    "label": "Habit de chevalier panthère",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chevalier-panthere",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "gants",
+      "bottes",
+      "cape",
+      "tabard"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-de-myrmidia",
+    "type": "garde-robe",
+    "label": "Habit de prêtre de Myrmidia",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-de-myrmidia",
+      "type": "tenue"
+    },
+    "pieces": [
+      "capuche",
+      "tabard",
+      "ceinture",
+      "insigne",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-archer",
+    "type": "garde-robe",
+    "label": "Habit d’archer",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-archer",
+      "type": "tenue"
+    },
+    "pieces": [
+      "toque",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "bas",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-hallebardier",
+    "type": "garde-robe",
+    "label": "Habit de hallebardier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-hallebardier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "gants"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-arquebusier",
+    "type": "garde-robe",
+    "label": "Habit d’arquebusier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-arquebusier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chapeau",
+      "plumet",
+      "baudrier",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-piquier",
+    "type": "garde-robe",
+    "label": "Habit de piquier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-piquier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "haut-de-chausses",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-specialiste-de-siege",
+    "type": "garde-robe",
+    "label": "Habit de spécialiste de siège",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-specialiste-de-siege",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-bedeau",
+    "type": "garde-robe",
+    "label": "Habit de bedeau",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-bedeau",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chapeau",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture",
+      "insigne",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-brise-fer",
+    "type": "garde-robe",
+    "label": "Habit de brise-fer",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-brise-fer",
+      "type": "tenue"
+    },
+    "pieces": [
+      "gants",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-guerrier-de-tzeentch",
+    "type": "garde-robe",
+    "label": "Habit de guerrier de Tzeentch",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-guerrier-de-tzeentch",
+      "type": "tenue"
+    },
+    "pieces": [
+      "col-de-fourrure",
+      "baudrier",
+      "jupe",
+      "ceinture",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-rodeur-fantome",
+    "type": "garde-robe",
+    "label": "Habit de rôdeur fantôme",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-rodeur-fantome",
+      "type": "tenue"
+    },
+    "pieces": [
+      "capuche",
+      "cape",
+      "foulard",
+      "chemise",
+      "haut-de-chausses",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-cocher",
+    "type": "garde-robe",
+    "label": "Habit de cocher",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-cocher",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chapeau",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "manteau-long",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-colporteur",
+    "type": "garde-robe",
+    "label": "Habit de colporteur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-colporteur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "bonnet",
+      "chemise",
+      "jupe",
+      "tablier",
+      "hotte",
+      "bas",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-flagellant",
+    "type": "garde-robe",
+    "label": "Habit de flagellant",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-flagellant",
+      "type": "tenue"
+    },
+    "pieces": [
+      "bandages",
+      "jupe"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-frere-loup",
+    "type": "garde-robe",
+    "label": "Habit de frère Loup",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-frere-loup",
+      "type": "tenue"
+    },
+    "pieces": [
+      "cape",
+      "col-de-fourrure",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-messager",
+    "type": "garde-robe",
+    "label": "Habit de messager",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-messager",
+      "type": "tenue"
+    },
+    "pieces": [
+      "beret",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture",
+      "sceau-de-cire"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-patrouilleur-des-karak",
+    "type": "garde-robe",
+    "label": "Habit de patrouilleur des Karak",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-patrouilleur-des-karak",
+      "type": "tenue"
+    },
+    "pieces": [
+      "mantelet",
+      "chemise",
+      "haut-de-chausses",
+      "gants",
+      "bottes",
+      "ceinture",
+      "hotte"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-patrouilleur-routier",
+    "type": "garde-robe",
+    "label": "Habit de patrouilleur routier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-patrouilleur-routier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "plumet",
+      "cape",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-gardechamps",
+    "type": "garde-robe",
+    "label": "Habit de gardechamps",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-gardechamps",
+      "type": "tenue"
+    },
+    "pieces": [
+      "bonnet",
+      "plumet",
+      "col-de-fourrure",
+      "chemise",
+      "haut-de-chausses",
+      "hotte",
+      "ceinture",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-saltimbanque",
+    "type": "garde-robe",
+    "label": "Habit de saltimbanque",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-saltimbanque",
+      "type": "tenue"
+    },
+    "pieces": [
+      "bonnet",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ruban",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-suiveur-de-camp",
+    "type": "garde-robe",
+    "label": "Habit de suiveur de camp",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-suiveur-de-camp",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "jupe",
+      "baudrier",
+      "ceinture",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-muletier",
+    "type": "garde-robe",
+    "label": "Habit de muletier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-muletier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chapeau",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "manteau-long"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-survivaliste",
+    "type": "garde-robe",
+    "label": "Habit de survivaliste",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-survivaliste",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "baudrier",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-defricheur",
+    "type": "garde-robe",
+    "label": "Habit de défricheur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-defricheur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "toque",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "cape"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-batelier",
+    "type": "garde-robe",
+    "label": "Habit de batelier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-batelier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "capuche",
+      "cape",
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-contrebandier",
+    "type": "garde-robe",
+    "label": "Habit de contrebandier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-contrebandier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture",
+      "manteau-long"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-debardeur",
+    "type": "garde-robe",
+    "label": "Habit de débardeur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-debardeur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "hotte",
+      "chemise",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-femme-du-fleuve",
+    "type": "garde-robe",
+    "label": "Habit de femme du fleuve",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-femme-du-fleuve",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "plumet",
+      "foulard",
+      "chemise",
+      "pourpoint",
+      "jupe",
+      "gants",
+      "bottes",
+      "manteau-long"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-marin",
+    "type": "garde-robe",
+    "label": "Habit de marin",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-marin",
+      "type": "tenue"
+    },
+    "pieces": [
+      "cape",
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture",
+      "cache-oeil"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-naufrageur",
+    "type": "garde-robe",
+    "label": "Habit de naufrageur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-naufrageur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "col-de-fourrure",
+      "chemise",
+      "haut-de-chausses",
+      "hotte",
+      "ceinture",
+      "bottes",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-nautonier",
+    "type": "garde-robe",
+    "label": "Habit de nautonier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-nautonier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture",
+      "insigne"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-patrouilleur-fluvial",
+    "type": "garde-robe",
+    "label": "Habit de patrouilleur fluvial",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-patrouilleur-fluvial",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-charlatan",
+    "type": "garde-robe",
+    "label": "Habit de charlatan",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-charlatan",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "plumet",
+      "mantelet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-entremetteur",
+    "type": "garde-robe",
+    "label": "Habit d’entremetteur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-entremetteur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "cape",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pilleur-de-tombes",
+    "type": "garde-robe",
+    "label": "Habit de pilleur de tombes",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pilleur-de-tombes",
+      "type": "tenue"
+    },
+    "pieces": [
+      "fichu",
+      "manteau-long",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-ranconneur",
+    "type": "garde-robe",
+    "label": "Habit de rançonneur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-ranconneur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "gilet",
+      "ceinture",
+      "haut-de-chausses",
+      "bottes",
+      "cache-oeil"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-receleur",
+    "type": "garde-robe",
+    "label": "Habit de receleur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-receleur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "cape",
+      "ceinture",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-sorcier-dissident",
+    "type": "garde-robe",
+    "label": "Habit de sorcier dissident",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-sorcier-dissident",
+      "type": "tenue"
+    },
+    "pieces": [
+      "fichu",
+      "chemise",
+      "jupe",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-faussaire",
+    "type": "garde-robe",
+    "label": "Habit de faussaire",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-faussaire",
+      "type": "tenue"
+    },
+    "pieces": [
+      "fichu",
+      "lunettes",
+      "chemise",
+      "baudrier",
+      "tablier",
+      "jupe",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-artilleur-de-navire",
+    "type": "garde-robe",
+    "label": "Habit d’artilleur de navire",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-artilleur-de-navire",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plumet",
+      "pourpoint",
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chansonnier",
+    "type": "garde-robe",
+    "label": "Habit de chansonnier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chansonnier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "bonnet",
+      "chemise",
+      "baudrier",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-marin-cotier",
+    "type": "garde-robe",
+    "label": "Habit de marin côtier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-marin-cotier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "cape",
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture",
+      "cache-oeil"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-naufrageur-cotier",
+    "type": "garde-robe",
+    "label": "Habit de naufrageur côtier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-naufrageur-cotier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "col-de-fourrure",
+      "chemise",
+      "haut-de-chausses",
+      "hotte",
+      "ceinture",
+      "bottes",
+      "gilet"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-nautonier-cotier",
+    "type": "garde-robe",
+    "label": "Habit de nautonier côtier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-nautonier-cotier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tricorne",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bas",
+      "bottes",
+      "ceinture",
+      "insigne"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-officier",
+    "type": "garde-robe",
+    "label": "Habit d’officier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-officier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "beret",
+      "plumet",
+      "chemise",
+      "pourpoint",
+      "baudrier",
+      "cape",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "fraise"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-pretre-marin-de-manann",
+    "type": "garde-robe",
+    "label": "Robe de prêtre marin de Manann",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-pretre-marin-de-manann",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "tabard",
+      "ceinture",
+      "insigne"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-ratisseur-de-plages",
+    "type": "garde-robe",
+    "label": "Habit de ratisseur de plages",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-ratisseur-de-plages",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chapeau",
+      "plumet",
+      "chemise",
+      "jupe",
+      "tablier",
+      "ceinture",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-de-stromfels",
+    "type": "garde-robe",
+    "label": "Habit de prêtre de Stromfels",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-de-stromfels",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "baudrier",
+      "haut-de-chausses",
+      "ceinture",
+      "bottes",
+      "gilet"
     ]
   },
   {

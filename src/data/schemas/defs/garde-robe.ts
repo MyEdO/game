@@ -7,7 +7,8 @@
  *   aucune autre ligne ne porte un id de race.
  * - `coiffure` : une coiffure, non sexuée (#3113).
  * - `tenue` : une tenue portée sur le corps, que revêt l'ensemble qui l'habille (#3116), et les `carrieres` dont elle est
- *   la tenue de base ou de leur culte (#3456, #5408), avec ses couleurs et sa coiffure.
+ *   la tenue de base ou de leur culte (#3456, #5408), avec ses couleurs, sa coiffure et ses `variantesPieces` : par pièce
+ *   portée, celle de son ensemble comme celle d'une armure, la variante qu'en porte la carrière (#6434, `varierSesPieces`).
  * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
@@ -24,7 +25,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { affinerAvecCatalogues, ref, refMorte, refs, refTypee } from '../grammaire/ref';
+import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../grammaire/ref';
 import { couleursSchema, enumNomme, hitLocationSchema } from '../grammaire/valeurs';
 import type { IdsParEspace } from '../_ids.generated';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -62,7 +63,7 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 const chargeParDiscriminant = {
   tete: [],
   coiffure: [],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces'],
   emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations'],
   variante: ['piece'],
@@ -122,6 +123,25 @@ function refusDeSvg(svg: string): string | null {
   return null;
 }
 
+/** Par pièce portée, l'apparence qu'elle prend : une de ses variantes de la garde-robe (#3446) ; absente, la pièce
+ *  elle-même. Champ d'une tenue et d'un preset de personnage (`defs/presets-de-personnage.ts`). */
+export const variantesPiecesSchema = recordDIds('gardeRobe', ref('gardeRobe', undefined, 'variante'), 'piece');
+
+/** La valeur de chaque clé de `variantes` est une variante de cette pièce (`pieceDeLaVariante`) ; l'issue va sous `chemin`,
+ *  à la clé fautive. */
+export function varierSesPieces(
+  variantes: Readonly<Partial<Record<string, { id: string }>>> | undefined,
+  pieceDeLaVariante: (variante: string) => string | undefined,
+  ctx: z.RefinementCtx,
+  chemin: readonly (string | number)[] = [],
+): void {
+  for (const [piece, variante] of Object.entries(variantes ?? {})) {
+    const de = variante && pieceDeLaVariante(variante.id);
+    if (de !== undefined && de !== piece)
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'variantesPieces', piece], message: `« ${variante!.id} » est une variante de « ${de} », pas de « ${piece} ».` });
+  }
+}
+
 /** Ce qu'un ensemble habille : un objet, ou une tenue de la sous-liste `tenue` de cette garde-robe (#3116, #3456). */
 const habilleSchema = refTypee(enumNomme({ trapping: 'Objet', tenue: 'Tenue' }), { tenue: { type: 'gardeRobe', sousListe: 'tenue' } });
 
@@ -146,6 +166,7 @@ const doc = document(
     coiffure: ref('gardeRobe', undefined, 'coiffure').optional(),
     habille: habilleSchema.optional(),
     pieces: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
+    variantesPieces: variantesPiecesSchema.optional(),
     svg: z.string().optional(),
   },
   {
@@ -161,6 +182,7 @@ const doc = document(
     coiffure: { label: 'Coiffure', hint: 'Coiffure portée avec la tenue' },
     habille: { label: 'Habille', hint: 'L’objet ou la tenue que l’ensemble revêt' },
     pieces: { label: 'Pièces', hint: 'Pièces de l’ensemble, dans l’ordre' },
+    variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée, de l’ensemble de la tenue ou d’une armure ; absente, la pièce elle-même' },
     svg: { label: 'Dessin', hint: 'Document SVG de l’emblème, à viewBox carré, fond transparent' },
   },
   {
@@ -233,7 +255,10 @@ const doc = document(
         carrieres?: readonly string[];
         dieux?: readonly string[];
         habille?: HabilleDEnsemble;
+        piece?: { id: string };
+        variantesPieces?: Readonly<Partial<Record<string, { id: string }>>>;
       }[];
+      const pieceDeLaVariante = new Map<string, string>();
       const ensembles = new Map<string, string>();
       const tenues = new Map<string, string>();
       for (const [i, e] of lignes.entries()) {
@@ -243,6 +268,7 @@ const doc = document(
           if (premier === undefined) ensembles.set(cle, e.id);
           else ctx.addIssue({ code: 'custom', path: [i, 'habille'], message: `garde-robe : les ensembles « ${premier} » et « ${e.id} » habillent tous deux { id: « ${e.habille.id} », type: « ${e.habille.type} » }.` });
         }
+        if (e.kind === 'variante' && e.piece !== undefined) pieceDeLaVariante.set(e.id, e.piece.id);
         if (e.kind !== 'tenue') continue;
         for (const [j, carriere] of (e.carrieres ?? []).entries()) {
           for (const dieu of e.dieux ?? [null]) {
@@ -259,6 +285,7 @@ const doc = document(
       for (const [i, e] of lignes.entries()) {
         if (e.kind === 'tenue' && !ensembles.has(cleDHabille({ type: 'tenue', id: e.id as TenueId })))
           ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `garde-robe : aucun ensemble n’habille la tenue « ${e.id} ».` });
+        if (e.kind === 'tenue') varierSesPieces(e.variantesPieces, (id) => pieceDeLaVariante.get(id), ctx, [i]);
       }
     }),
   },

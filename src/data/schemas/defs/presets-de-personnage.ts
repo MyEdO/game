@@ -17,7 +17,7 @@
  * - `formesDeTete` : par forme de la tête (`NOMS_DES_FORMES_DE_TETE`, #4413), son poids, que l'hôte pose sur la shape key
  *   de ce nom de chaque élément monté qui la porte.
  * - `variantesPieces` : l'apparence d'une pièce portée, une de ses variantes de la garde-robe (#3446) ; absente, la pièce
- *   elle-même (`varierSesPieces`).
+ *   elle-même ; une des pièces portées, variante de cette pièce (`varierSesPieces`, `defs/garde-robe.ts`), par-dessus celle de la tenue.
  * - Rien n'est porté deux fois, ni une pièce ni un objet tenu ; un objet porté peut l'être en plusieurs exemplaires, rangés
  *   chacun à son rang du point (`refuserLesPortesDeuxFois`, #3844).
  *
@@ -35,7 +35,7 @@ import { INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { apparencesDObjetsSchema, couleursSchema, emblemeSchema, formesDeTeteSchema, mainSchema, sexeSchema } from '../grammaire/valeurs';
 import { ensembleDe, piecesDeLObjet, varianteDePiece } from '../catalogue/garde-robe';
 import type { Catalogue } from '../catalogue/catalogue';
-import type { HabilleDEnsemble } from './garde-robe';
+import { variantesPiecesSchema, varierSesPieces, type HabilleDEnsemble } from './garde-robe';
 
 export const file = 'presets-de-personnage.json';
 export const famille = 'entite';
@@ -51,7 +51,7 @@ const champs = {
   pieces: refs('gardeRobe', { sousListe: 'piece' }).optional(),
   objets: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
   rangementsObjets: recordDIds('trapping', ref('gardeRobe', undefined, 'emplacement'), INSTANCIABLE_PAR_ID).optional(),
-  variantesPieces: recordDIds('gardeRobe', ref('gardeRobe', undefined, 'variante'), 'piece').optional(),
+  variantesPieces: variantesPiecesSchema.optional(),
   prises: z.partialRecord(mainSchema, ref('trapping', undefined, INSTANCIABLE_PAR_ID)).optional(),
   apparencesObjets: apparencesDObjetsSchema.optional(),
   embleme: emblemeSchema.optional(),
@@ -126,22 +126,15 @@ function rangerSesObjets(v: unknown, ctx: z.RefinementCtx): void {
     if (!portes.has(id)) ctx.addIssue({ code: 'custom', path: ['rangementsObjets', id], message: `« ${id} » se range sans être un des objets portés.` });
 }
 
-/** Chaque clé de `variantesPieces` est une des pièces `portees`, et sa valeur une variante de cette pièce sous `cat`. */
-function varierSesPieces(v: unknown, portees: ReadonlySet<string>, ctx: z.RefinementCtx, cat: Catalogue): void {
-  const e = v as Pick<ChampsDuPreset, 'variantesPieces'>;
-  for (const [piece, variante] of Object.entries(e.variantesPieces ?? {})) {
-    const path = ['variantesPieces', piece];
-    if (!portees.has(piece)) ctx.addIssue({ code: 'custom', path, message: `« ${piece} » prend une variante sans être une des pièces portées.` });
-    const de = varianteDePiece(variante.id, cat)?.piece.id;
-    if (de !== undefined && de !== piece) ctx.addIssue({ code: 'custom', path, message: `« ${variante.id} » est une variante de « ${de} », pas de « ${piece} ».` });
-  }
-}
-
 /** Les règles d'un preset, sous le catalogue de la fenêtre de parse (`catalogueLu`). */
 const affiner = (lire: LecturesDuRaffinement) => {
   const cat = lire.catalogueLu('gardeRobe', 'trapping');
   return (v: unknown, ctx: z.RefinementCtx): void => {
-    varierSesPieces(v, refuserLesPortesDeuxFois(v, ctx, cat()), ctx, cat());
+    const portees = refuserLesPortesDeuxFois(v, ctx, cat());
+    const { variantesPieces } = v as Pick<ChampsDuPreset, 'variantesPieces'>;
+    for (const piece of Object.keys(variantesPieces ?? {}))
+      if (!portees.has(piece)) ctx.addIssue({ code: 'custom', path: ['variantesPieces', piece], message: `« ${piece} » prend une variante sans être une des pièces portées.` });
+    varierSesPieces(variantesPieces, (id) => varianteDePiece(id, cat())?.piece.id, ctx);
     rangerSesObjets(v, ctx);
   };
 };

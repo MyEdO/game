@@ -168,7 +168,7 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
- *  sa carrière et de son culte. Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant un objet de tête ou une armure portée à la tête. Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
@@ -185,10 +185,10 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const { portees, rapport } = porteesDesObjets(objets, undefined, cat);
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const { portees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
-  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
+  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
   const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
   const embleme = emblemeDe(c, cat);
   return {
