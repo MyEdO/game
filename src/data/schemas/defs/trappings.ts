@@ -26,6 +26,7 @@ import {
   reachSchema,
   saisonSchema,
   sizeCategorySchema,
+  specsSourceDObjetSchema,
   weaponDamageSpecSchema,
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
@@ -310,6 +311,8 @@ const doc = document(
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
+    /** VDM 12 l.364 */
+    specsSource: specsSourceDObjetSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -409,6 +412,7 @@ const doc = document(
     milieux: { label: 'Emplacement', hint: 'Les milieux où pousse l’herbe, ou où se récoltent les ingrédients de la potion' },
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
+    specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
@@ -419,7 +423,7 @@ const doc = document(
     edit: { dataset: 'trappings' },
   },
   // `categorie` : univers des sources `weaponsMelee`/`weaponsRanged` (`grammaire/sourcesDeSpecs.ts`).
-  // `service` : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`).
+  // `service` : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`) ; `difficulteDesIngredients` : univers de la source `potions`.
   {
     exiges: ['source'],
     variantes: VARIANT_RESOLVED_FIELDS,
@@ -428,7 +432,7 @@ const doc = document(
       champDeCharge: 'categorie',
       chargeParDiscriminant,
       requisesParDiscriminant: { melee: [], distance: [] },
-      marqueurs: ['service', 'licenceDeGuilde'],
+      marqueurs: ['service', 'licenceDeGuilde', 'difficulteDesIngredients'],
     },
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
