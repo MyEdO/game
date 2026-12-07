@@ -128,7 +128,7 @@ function journalDepuis(lire: ReturnType<typeof table>['lire'], depuis: number): 
 }
 
 const ORDRE = t('tour.journal.but.conquerir', { numero: 1, compagnie: 'Conquérants', cible: 'Lieu B' });
-const DEPART = 'Conquérants se met en route ; arrivée attendue';
+const DEPART = 'Conquérants se met en route (à pied) ; arrivée attendue';
 
 describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#5695)', () => {
   it('`resoudreLeTour` : la suite dit l’ordre de l’IA et son départ, le journal son arrivée, la prise de B et la clôture ; la partie rouverte par son fichier rejoue le même tour', () => {
