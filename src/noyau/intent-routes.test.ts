@@ -121,7 +121,7 @@ describe('#1051 — les Activités d’interlude sont routées par une clé expl
 });
 
 /**
- * DoD FALSIFIABLE — `intentAllowedFor` ne porte plus AUCUNE branche par nom d'intent : sa décision
+ * DoD FALSIFIABLE — `intentAllowedFor` ne porte AUCUNE branche par nom d'intent : sa décision
  * est la table, plus le repli.
  * LIMITE DÉCLARÉE : la garde est TEXTUELLE (elle lit le corps de la fonction dans le fichier), elle
  * prouve l'absence de branchement par nom, pas l'absence de toute logique.

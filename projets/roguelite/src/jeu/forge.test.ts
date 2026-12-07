@@ -29,11 +29,11 @@ const OUVERTES = [1, 2, 3, 4].map((n) => DISPONIBILITES.slice(0, n));
 const DISPONIBILITE = new Map(objetsEnRayon().map((o) => [o.id, o.disponibilite]));
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie riche, la forge et l'hospice bâtis par le jeu (`ameliorer`) jusqu'aux paliers donnés. */
-function auHameau(graine: number, forge: number, temple = 0): PartieDuRoguelite {
+function auHameau(graine: number, forge: number, hospice = 0): PartieDuRoguelite {
   const e = nouvellePartie(graine);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   for (let i = 0; i < forge; i++) expect(ameliorer(e, 'forge')).toBeNull();
-  for (let i = 0; i < temple; i++) expect(ameliorer(e, 'temple')).toBeNull();
+  for (let i = 0; i < hospice; i++) expect(ameliorer(e, 'hospice')).toBeNull();
   return e;
 }
 
@@ -265,7 +265,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
     for (let i = 0; i < 2; i++) expect(ameliorer(e, 'relais')).toBeNull();
     const h = recrue(e, profilDe('soldat'));
     expect(acheterUneProvision(e, h.c.id, 'potion-de-guerison')).toBe('L’hospice n’en vend pas encore.');
-    expect(ameliorer(e, 'temple')).toBeNull();
+    expect(ameliorer(e, 'hospice')).toBeNull();
     expect(provisionsEnVente(e).map((a) => a.id)).toContain('potion-de-guerison');
     expect(acheterUneProvision(e, h.c.id, 'potion-de-guerison')).toBeNull();
     expect(provisionsPortees(e, e.heros(h.c.id)!).map((p) => p.id)).toEqual(['potion-de-guerison']);

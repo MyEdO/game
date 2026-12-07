@@ -10,7 +10,6 @@ export type { InitialisationDuRecrute } from './creation/engagement';
 export * from './vocabulaireDesModeles';
 export {
   creerPartie,
-  refusDePoserLeReposDeLEtablissement,
   type Partie,
   type Intention,
   type EntreesDeLaPartie,
@@ -85,7 +84,7 @@ export {
   type SujetDuCamp,
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
-export type { CritiqueDuCombattant } from '../engine/critical';
+export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/critical';
 export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
@@ -321,7 +320,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { stepInteraction } from './cascade';
-export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine } from '../engine/types';
+export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
   combatBaseValue,
@@ -548,7 +547,16 @@ export {
 } from './sceneEditLecture';
 export { lumiereDeLaScene, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
-export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, porteurEnVue, visionDuMonde, type VisionDuMonde } from './visionDuGroupe';
+export {
+  cleDeLaVision,
+  combattantEnVue,
+  coquesEnVue,
+  entiteConnue,
+  nomEnVue,
+  porteurEnVue,
+  visionDuMonde,
+  type VisionDuMonde,
+} from './visionDuGroupe';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
@@ -793,6 +801,7 @@ export {
   documentDeProjet,
   lieuDuGroupe,
   nomDuPoi,
+  OFFRE_QUI_DEVELOPPE,
   placeById,
   placeServices,
   type ProjectDoc,
@@ -800,6 +809,8 @@ export {
   type WorldMap,
 } from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
+export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';

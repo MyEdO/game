@@ -86,8 +86,8 @@ type Mesure = {
   paires: Record<string, number>;
   /** Objets `{range: {min, max}}` — la cible EMBOÎTÉE. */
   emboites: string[];
-  /** Objet portant `min` ET `max` numériques — la candidature structurelle du lexique, qui n'est plus
-   *  POSITIONNELLE depuis #1659 (`candidatureHorsTableau`) : élément de tableau comme porté par un champ. */
+  /** Objet portant `min` ET `max` numériques — la candidature structurelle du lexique, jamais
+   *  POSITIONNELLE (`candidatureHorsTableau`, #1659) : élément de tableau comme porté par un champ. */
   deuxBornes: Site[];
   /** Élément de TABLEAU portant `max` (nombre ou `null`) SANS `min` : la borne haute SEULE. Borné au
    *  tableau à dessein (cf. l'en-tête, bord (2) : hors tableau, `{max}` seul est un CARDINAL). */
@@ -186,7 +186,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
   it('A — la marche couvre les DEUX racines de donnée (sinon l’affirmation « dans la donnée » ment)', () => {
     // `src/scenes` ne porte AUCUNE borne aujourd'hui (mesuré 2026-08-31) : les assertions ci-dessous
     // y verrouillent donc le vide. Sans ce compte, ramener la marche à la seule racine `src/data` ne
-    // ferait rougir aucun test — la sonde revendiquerait une couverture qu'elle n'a plus.
+    // ferait rougir aucun test — la sonde revendiquerait une couverture qu'elle n'aurait pas.
     const lues = Object.entries(M.documentsParRacine).filter(([, n]) => n > 0).map(([r]) => r).sort();
     expect(
       lues,

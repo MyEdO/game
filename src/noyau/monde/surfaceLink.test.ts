@@ -3,13 +3,11 @@ import { emptyScene, surfaceLink, heightAt, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { gradeBetween, isWalkableGrade, verticalTiles, metricToLift, STEP_MAX_M, METRES_PER_LEVEL } from './relief';
 
-/**
- * RELIEF — auto-connexion des surfaces par la HAUTEUR MÉTRIQUE (modèle unifié : plus d'escaliers ni
- * d'élévation cosmétique). `surfaceLink(scene, a, b)` classe le lien vertical entre deux cases
- * 4-voisines selon |Δhauteur| vs `STEP_MAX_M` : `flat` (Δ0), `ramp` (0 < Δ ≤ STEP_MAX, marchable),
- * `cliff` (Δ > STEP_MAX, infranchissable à pied). La couche `z` N'INTERVIENT PAS dans le classement —
- * seule compte la hauteur RÉELLE des deux surfaces (`heightAt`), fût-ce à cheval sur deux couches.
- */
+// RELIEF — auto-connexion des surfaces par la HAUTEUR MÉTRIQUE (modèle unifié : aucun escalier ni
+// élévation cosmétique). `surfaceLink(scene, a, b)` classe le lien vertical entre deux cases
+// 4-voisines selon |Δhauteur| vs `STEP_MAX_M` : `flat` (Δ0), `ramp` (0 < Δ ≤ STEP_MAX, marchable),
+// `cliff` (Δ > STEP_MAX, infranchissable à pied). La couche `z` N'INTERVIENT PAS dans le classement —
+// seule compte la hauteur RÉELLE des deux surfaces (`heightAt`), fût-ce à cheval sur deux couches.
 
 /** Scène 1 rangée (largeur w) avec un tableau `height` explicite sur la couche de base. */
 function ridge(heights: number[]): Scene {

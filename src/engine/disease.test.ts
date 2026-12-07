@@ -127,7 +127,7 @@ function seq(values: number[]): RNG {
 
 /** La PORTE, quand le Test différé n'est PAS le sujet du test (avance d'incubation/durée) : elle reçoit
  *  et on n'en juge rien. Les tests qui jugent une CONSÉQUENCE collectent (`porteEntretien`) puis
- *  INJECTENT l'issue (`applique`) — le moteur ne roule plus aucun de ces jets (#1657 B3-3). */
+ *  INJECTENT l'issue (`applique`) — le moteur ne roule aucun de ces jets (#1657 B3-3). */
 const ignore: UpkeepDeferTest = () => {};
 
 /** Porteur de sonde — un combattant valide : la guérison réconcilie les États PORTÉS par les passifs
@@ -277,7 +277,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const c = sick({ diseases: [dz] });
 
     // La donnée du symptôme (passive grantPsychTrait) est CÂBLÉE : Haine dont la Cible est l'id de Groupe
-    // `vivant` (Middenheim 131 « toutes les choses vivantes » ; groupMatch, engine/groups.ts:171) + Frénésie.
+    // `vivant` (Middenheim 131 « toutes les choses vivantes » ; `groupMatch`, `engine/groups.ts`) + Frénésie.
     // (diseasePsychTraits = le collecteur ; effectivePsychTraits = stockés ∪ dérivés.)
     expect(diseasePsychTraits(c, stock)).toEqual([
       { type: 'haine', cible: ciblePsy.groupe('vivant') },

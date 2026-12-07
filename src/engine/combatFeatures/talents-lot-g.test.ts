@@ -12,8 +12,6 @@ import {
 } from './dispatch';
 import { talentTestSLBonus, talentSpellDRMod } from '../magic';
 import { attackModifiers, woundsFromHit } from '../combat';
-import { endOfRound } from '../conditions';
-import { makeRNG } from '../dice';
 import { slugId } from '../../data/schemas/slug';
 import type { Combatant, Weapon } from '../types';
 import { modDeRegle, refDeRegle } from '../reglesChiffrees';
@@ -116,11 +114,9 @@ describe('défense / récupération (LDB 10)', () => {
   });
   it('Endurci : niveau d’ignorance du saignement (la réduction des dégâts est data-driven)', () => {
     const c = mk([{ name: 'Endurci', times: 1 }], { conditions: [{ id: 'hemorragique', value: 2 }] });
-    endOfRound(c, makeRNG(3), idsDeTest);
-    expect(c.wounds.current).toBe(12); // endOfRound ne saigne plus (dégâts d'Hémorragique migrés en données)
     expect(bleedIgnoreLevel(c)).toBe(1); // 1 pion ignoré — lu par fireConditionEffects (stacksReducedBy)
   });
-  // (Mâchoires d'acier n'est plus une CombatFeature `stunSave` : c'est un effet `onGainCondition`
+  // (Mâchoires d'acier est un effet `onGainCondition`
   //  data-driven — couvert par les tests de la brique `noyau/combat/triggeredTest`.)
   it('Cœur vaillant / Résistance à la Magie (talent) / Effrayant', () => {
     expect(hasBraveheart(mk([{ name: 'Cœur vaillant', times: 1 }]))).toBe(true);

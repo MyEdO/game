@@ -3,14 +3,13 @@
  * (Soldat, Chasseur, Ratier) que les tests de combat, d'épreuve et de hameau mènent.
  */
 import { estUtile, PROFILS } from './index';
-import { carteDuHameau, nouvelleRecrue, ouvrirLaPartieDuRoguelite } from '../noyau';
-import { CHAMBRE_DU_RELAIS } from './valeurs';
+import { nouvelleRecrue, ouvrirLaPartieDuRoguelite } from '../noyau';
 import { SCENES_DE_SEJOUR } from './sejours';
 
 /** Une recrue Reiklander de la carrière `carriere`, tirée à la graine `graine` dans une partie neuve de cette graine,
  *  nommée `nom`. */
 export const recrueDu = (graine: number, carriere: string, nom = carriere) => {
-  const { partie } = ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR, carte: carteDuHameau(CHAMBRE_DU_RELAIS[0]) });
+  const { partie } = ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR });
   try {
     return { ...nouvelleRecrue(partie, graine, carriere, 'humains-reiklander', PROFILS.find((p) => p.id === carriere)!.identite, estUtile), label: nom };
   } finally {

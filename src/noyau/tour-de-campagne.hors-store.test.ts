@@ -20,6 +20,7 @@ import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '.
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -31,7 +32,9 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
 import { compagnieParId, effectifDeLaCompagnie, herosPlaces, reserveDuHeros } from './compagnies';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { devisDeTrajet } from './travelFlow';
+import { redigerLEntree } from '../hote/journal';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { dawnMinute, dayIndex, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
@@ -50,7 +53,8 @@ import { initialNet } from './etat';
 import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
 import type { GameOp } from '../engine/ops';
-import type { Combatant } from '../engine/types';
+import type { Combatant, SkillInstance } from '../engine/types';
+import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
@@ -59,6 +63,7 @@ import {
   ordresDuSiege,
   partieDeLaRencontre,
   rapportDeLaRencontre,
+  refusDuReglageDuTour,
   rencontresDuMonde,
   siegesEnAttente,
   type OrdreDeCampagne,
@@ -68,6 +73,7 @@ import {
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 
+const VIDE = catalogueDeTest({});
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 const LIEUX = [A, B, C, D, E];
 const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
@@ -125,10 +131,41 @@ const FACTIONS = [
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
 ] as const;
 
+/** Les véhicules à passage de la fixture (MyEdO/game#5894) : le bateau fluvial, à voile (Spécialisation chaland) et à
+ *  avirons, deux classes et une coque ; le coche et le carrosse, routiers au même Déplacement, le carrosse plus cher. */
+const BATEAU = idDeFixtureSousCatalogue('vehicle', 'bateau-de-fixture', undefined, VIDE);
+const COCHE = idDeFixtureSousCatalogue('vehicle', 'coche-de-fixture', undefined, VIDE);
+const CARROSSE = idDeFixtureSousCatalogue('vehicle', 'carrosse-de-fixture', undefined, VIDE);
+/** La bête de selle de la fixture et son profil de monture (EDOC 07 l.17-96), M 7. */
+const DESTRIER = idDeFixtureSousCatalogue('creature', 'destrier-de-fixture', undefined, VIDE);
+const SOURCE_DE_FIXTURE = { book: 'livre-de-base', page: 306 } as const;
+const routier = (id: string, label: string, brassPerKm: number) =>
+  ({ id, type: 'vehicles', label, source: SOURCE_DE_FIXTURE, travel: { movement: 6, classes: [{ id: `place-de-${id}`, label: 'Place', brassPerKm }] } });
+const VEHICULES = [
+  {
+    id: BATEAU, type: 'vehicles', label: 'Bateau de fixture', source: SOURCE_DE_FIXTURE,
+    travel: { movement: 8, medium: 'fluvial', classes: [{ id: 'cabine-de-fixture', label: 'Cabine', brassPerKm: 5 }, { id: 'pont-de-fixture', label: 'Pont', brassPerKm: 2 }] },
+    hull: { char: { endurance: 45, B: 60 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 2 },
+    ship: { crew: 4, manoeuvre: 0, lengthM: 20, fluvialMovement: 8, sail: { m: 3, crew: 3, spec: 'chaland' }, oars: { m: 3, crew: 4 } },
+  },
+  routier(COCHE, 'Coche de fixture', 1),
+  routier(CARROSSE, 'Carrosse de fixture', 3),
+];
+const CREATURES = [{
+  id: DESTRIER, type: 'creatures', label: 'Destrier de fixture', source: SOURCE_DE_FIXTURE,
+  char: { M: 7, 'capacite-de-combat': 25, 'capacite-de-tir': null, force: 30, endurance: 45, initiative: 20, agilite: 30, dexterite: null, intelligence: 10, 'force-mentale': 10, sociabilite: 20, B: 24 },
+  traits: [{ id: 'dresse-monture' }, { id: 'taille', arg: 'grande' }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
+}];
+const MONTURES = [{ id: 'destrier-de-fixture', type: 'montures', label: 'Destrier de fixture', creatureIds: [DESTRIER], m: 7, e: 45, trot: true, encPortee: 20, source: SOURCE_DE_FIXTURE }];
+
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS });
+  const plus = (fichier: 'vehicles.json' | 'creatures.json' | 'montures.json', ajouts: readonly unknown[]) => [...BIBLIOTHEQUE[fichier] as readonly unknown[], ...ajouts];
+  remplacerLaBibliotheque({
+    ...BIBLIOTHEQUE, 'factions.json': FACTIONS, 'vehicles.json': plus('vehicles.json', VEHICULES), 'creatures.json': plus('creatures.json', CREATURES),
+    'montures.json': plus('montures.json', MONTURES),
+  } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -165,7 +202,7 @@ function partieDuTour(graine: number = ENTREES.graine, party: Combatant[] = []) 
 
 const ou = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id)?.position?.lieu ?? null;
 const faitsDuTour = (o: PartieAuGroupe): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
-const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never } });
+const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never }, mode: 'pied' });
 /** Le siège de l'hôte (`net.mySeat`) joue le verbe `type` par la porte des gestes : son verbe contrôlé (`gesteDuVerbe`),
  *  son intention, son envoi (`envoyerLIntention`). */
 function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
@@ -306,14 +343,17 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('`resoudreLeTour` est refusé quand la marche ordonnée par un siège n’a plus de plan, en nommant la compagnie', () => {
+  it('`resoudreLeTour` est refusé quand le trajet ordonné par un siège est refusé, en nommant la compagnie et le refus du trajet : sans membre debout, ce motif (MyEdO/game#6081)', () => {
     const { o, h } = partieDuTour();
+    expect(ordonnerAuSiege(o, h, marche(2, C)).issue).toBe('appliquee');
+    const r = inconscients(o, ['h1']);
     try {
-      expect(ordonnerAuSiege(o, h, marche(2, C)).issue).toBe('appliquee');
-      o.partie.etat().renvoyerLeHeros('h1');
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.ordreSansPlan', { compagnie: 'Errants' }));
+      const sansMembreDebout = t('tour.refus.ordreRefuse', { compagnie: 'Errants', refus: t('tour.refus.sansMembreDebout') });
+      expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre inconscient').toBe(sansMembreDebout);
+      r.partie.etat().renvoyerLeHeros('h1');
+      expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre renvoyé').toBe(sansMembreDebout);
     } finally {
-      o.partie.fermer();
+      r.partie.fermer();
     }
   });
 
@@ -458,10 +498,10 @@ const carteDuChemin = (km: number): WorldMap => ({
   routes: [{ id: XY, a: { id: X }, b: { id: Y }, km, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
 });
 
-/** La partie lancée sur la carte `carte`, le groupe vide. */
-const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU) => {
+/** La partie lancée sur la carte `carte`, le groupe vide, sous les règles maison `regles`. */
+const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<string, unknown> = {}) => {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
@@ -488,9 +528,13 @@ function rouvertAvec(o: Pick<PartieAuGroupe, 'partie'>, changer: (h: Combatant) 
   return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
 }
 
-/** L'ordre de marcher par `XY` vers `vers`, à l'allure `heuresParJour` si elle est donnée. */
-const parXY = (vers: string, heuresParJour?: number): OrdreDeCampagne =>
-  ({ verbe: 'deplacer', route: XY, vers: { lieu: vers as never }, ...(heuresParJour === undefined ? {} : { heuresParJour }) });
+/** L'ordre de voyager par `XY` vers `vers` au mode `mode`, à l'allure `heuresParJour` si elle est donnée. */
+const parXY = (vers: string, heuresParJour?: number, mode = 'pied'): OrdreDeCampagne =>
+  ({ verbe: 'deplacer', route: XY, vers: { lieu: vers as never }, mode, ...(heuresParJour === undefined ? {} : { heuresParJour }) });
+
+/** Le membre `h`, la Compétence `competence` (Spécialisation `spec`) augmentée de `avances`. */
+const sachant = (competence: string, spec?: string, avances = 5) => (h: Combatant): Combatant =>
+  ({ ...h, skills: [...h.skills.filter((x) => x.id !== competence), { id: competence, spec, characteristic: skillCharacteristicById(competence), advances: avances } as SkillInstance] });
 
 describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', () => {
   it('deux compagnies hostiles en sens inverse se rencontrent sur la route à la minute où elles se croisent en marche réelle : 40 km à 4 et 2 km/h, 8 h par jour, tour de 480 min, croisement à la 400e minute du tour 1 (la lecture linéaire le mettrait au tour 3) ; le pas s’y arrête, la rencontre et son fait portent cette minute', () => {
@@ -505,8 +549,8 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       auSiege(r, 'resoudreLeTour');
       const tour = r.partie.etat().tourDeCampagne!;
       expect(tour.trajets, 'la marche lue au devis du départ, sa tranche de 8 h pas encore finie').toEqual({
-        [a]: { route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 10, H: 8, arrivee: debut + 1440 + 120, aConfronterDepuis: debut, tranchesJugees: 0 },
-        [b]: { route: XY, depuis: { lieu: Y }, vers: { lieu: X }, depart: debut, heures: 20, H: 8, arrivee: debut + 2 * 1440 + 240, aConfronterDepuis: debut, tranchesJugees: 0 },
+        [a]: { route: XY, mode: 'pied', depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 10, H: 8, arrivee: debut + 1440 + 120, aConfronterDepuis: debut, tranchesJugees: 0 },
+        [b]: { route: XY, mode: 'pied', depuis: { lieu: Y }, vers: { lieu: X }, depart: debut, heures: 20, H: 8, arrivee: debut + 2 * 1440 + 240, aConfronterDepuis: debut, tranchesJugees: 0 },
       });
       expect(tour).toMatchObject({ numero: 1, rencontres: [{ route: XY, minute: debut + 400, camps: [[a], [b]] }] });
       expect(r.partie.etat().gameTime, 'le temps arrêté au croisement').toBe(debut + 400);
@@ -555,8 +599,8 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       const tour = r.partie.etat().tourDeCampagne!;
       // Croisement à la 80e minute (2 h et 4 h de marche) : la Ligue a marché 4/3 h, elle arrive quand elle en a marché 8/3.
-      expect(tour.trajets[b], 'le vaincu rebrousse chemin, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 4, H: 8, arrivee: debut + 160, aConfronterDepuis: debut + 80, tranchesJugees: 0 });
-      expect(tour.trajets[a], 'le vainqueur poursuit sa marche, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 2, H: 8, arrivee: debut + 120, aConfronterDepuis: debut + 80, tranchesJugees: 0 });
+      expect(tour.trajets[b], 'le vaincu rebrousse chemin, à confronter depuis la rencontre').toEqual({ route: XY, mode: 'pied', depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 4, H: 8, arrivee: debut + 160, aConfronterDepuis: debut + 80, tranchesJugees: 0 });
+      expect(tour.trajets[a], 'le vainqueur poursuit sa marche, à confronter depuis la rencontre').toEqual({ route: XY, mode: 'pied', depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 2, H: 8, arrivee: debut + 120, aConfronterDepuis: debut + 80, tranchesJugees: 0 });
       expect(tour.numero, 'le pas repris, le tour de 100 min est clos').toBe(2);
       expect([tenantDe(r.partie.etat(), { lieu: X }), tenantDe(r.partie.etat(), { lieu: Y })], 'aucune prise sur une route').toEqual(tenants);
       expect(faitsDuTour(r).filter((f) => f.genre === 'prise')).toEqual([]);
@@ -602,7 +646,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, minute: debut + 120, camps: [[a], [b]] }]);
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       expect(r.partie.etat().tourDeCampagne!.trajets[b], 'B rebrousse, à confronter depuis la 120e minute')
-        .toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 6, H: 8, arrivee: debut + 240, aConfronterDepuis: debut + 120, tranchesJugees: 0 });
+        .toEqual({ route: XY, mode: 'pied', depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 6, H: 8, arrivee: debut + 240, aConfronterDepuis: debut + 120, tranchesJugees: 0 });
       expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ route: XY, minute: debut + 160, camps: [[b], [c]] }] });
       expect(r.partie.etat().gameTime, 'le pas repris jusqu’au croisement').toBe(debut + 160);
       expect(ou(r, b), 'B se bat en chemin avant d’arriver').toBeNull();
@@ -768,23 +812,24 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
     }
   });
 
-  it('une compagnie de l’IA d’un lieu sans route à pied reçoit son ordre par la route de la barge et arrive', () => {
+  it('une compagnie de l’IA d’un lieu sans route à pied, dont le membre a augmenté Ramer, reçoit son ordre par la route du bateau, y passe contre travail et arrive (LDB 51 l.172)', () => {
     const carte: WorldMap = {
       id: 'carte-du-fleuve', label: 'Carte du fleuve',
       places: [
         { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
         { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
       ],
-      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: ['barge-fluviale'], river: true, ambush: COMBAT_DE_ROUTE }],
+      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: [BATEAU], river: true, ambush: COMBAT_DE_ROUTE }],
     };
     const o = lancerSur(carte);
+    const c = poser(o, 'Guilde', 'ga', P, GUILDE);
+    const r = rouvertAvec(o, sachant('ramer'));
     try {
-      const c = poser(o, 'Guilde', 'ga', P, GUILDE);
-      for (let i = 0; i < 10 && ou(o, c) !== Q; i++) auSiege(o, 'resoudreLeTour');
-      expect(faitsDuTour(o).find((f) => f.genre === 'ordre'), 'l’ordre de l’IA par la barge').toMatchObject({ numero: 1, compagnie: { id: c }, vers: { id: Q } });
-      expect(ou(o, c), 'arrivée').toBe(Q);
+      for (let i = 0; i < 10 && ou(r, c) !== Q; i++) auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'le départ de l’IA par le bateau').toMatchObject({ numero: 1, compagnie: { id: c }, vers: { id: Q }, mode: { id: BATEAU } });
+      expect(ou(r, c), 'arrivée').toBe(Q);
     } finally {
-      o.partie.fermer();
+      r.partie.fermer();
     }
   });
 });
@@ -1157,25 +1202,18 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     }
   });
 
-  it('en barge, aucune fatigue de marche : l’allure de l’ordre est ignorée, le trajet va à la cadence du véhicule', () => {
-    const carte: WorldMap = {
-      id: 'carte-du-fleuve', label: 'Carte du fleuve',
-      places: [
-        { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
-        { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
-      ],
-      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 120, modes: ['barge-fluviale'], river: true, ambush: COMBAT_DE_ROUTE }],
-    };
+  it('en véhicule sur une route qui offre aussi la marche, aucune fatigue de marche : l’allure de l’ordre est ignorée, le trajet va à la cadence du véhicule (plan § 3.18, I2)', () => {
+    const carte: WorldMap = { ...carteDuChemin(120), params: {}, routes: carteDuChemin(120).routes.map((r) => ({ ...r, modes: ['pied', COCHE] })) };
     const o = lancerSur(carte);
-    const c = poser(o, 'Guilde', 'ga', P, GUILDE, false);
-    const r = avecLesMouvements(o, {}, { ga: 10 });
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const r = rouvertAvec(avecLesMouvements(o, {}, { ga: 10 }), aSous(1000));
     try {
       const avant = avantLaMarche(membre(r, 'ga'));
       expect(avant.fatigue).toBeGreaterThan(0);
-      expect(ordonnerAuSiege(r, c, { verbe: 'deplacer', route: 'route-pq', vers: { lieu: Q as never }, heuresParJour: 8 }).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(r, c, parXY(Y, 8, COCHE)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
-      expect(r.partie.etat().tourDeCampagne!.trajets[c]?.H).toBe(6);
-      expect(marcheDe(r, membre(r, 'ga'))).toEqual([]);
+      expect(r.partie.etat().tourDeCampagne!.trajets[c], 'la cadence du véhicule, la base de la carte').toMatchObject({ mode: COCHE, H: 6 });
+      expect(marcheDe(r, membre(r, 'ga')), 'ni Fatigue d’Encombrement ni Test de marche forcée').toEqual([]);
       expect(stacks(membre(r, 'ga'), 'extenue')).toBe(avant.extenue + extenueDuCamp(r, membre(r, 'ga')));
     } finally {
       r.partie.fermer();
@@ -1195,8 +1233,8 @@ const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
   const compagnies: CompagnieDeDepart[] = [{ label: 'Guilde', profil: 'conquerants', faction: { id: GUILDE as never } }];
   return { ...carteDuChemin(12), places: carteDuChemin(12).places.map((p) => ({ ...p, ...(p.id === ou ? { services: [auberge] } : {}), ...(depart && p.id === X ? { compagnies } : {}) })) };
 };
-/** La carte `carte`, chacune de ses routes au fil d'un fleuve, en barge. */
-const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: ['barge-fluviale'], river: true })) });
+/** La carte `carte`, chacune de ses routes au fil d'un fleuve, en bateau de fixture seulement. */
+const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], river: true })) });
 /** Chaque membre au Mouvement 4, à `brass` sous de cuivre en bourse. */
 const aSous = (brass: number) => (h: Combatant): Combatant => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass }, idsDeTest);
 /** Le logement du membre `id` de la partie `o`, et sa bourse en sous de cuivre. */
@@ -1225,17 +1263,18 @@ describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 
     }
   });
 
-  it.each([['à pied', (carte: WorldMap) => carte], ['en barge', enBarge]] as const)('arrivée %s à un lieu à auberge, elle y loge dès la minute de son arrivée : la nuit qui suit y est payée et dormie, et tenant, elle y reste (MyEdO/game#6083)', (_, route) => {
+  // LDB 51 l.178 : en bateau, le passage de 12 km au pont, 2 sous de cuivre par km.
+  it.each([['à pied', (carte: WorldMap) => carte, 0], ['en bateau', enBarge, 12 * 2]] as const)('arrivée %s à un lieu à auberge, elle y loge dès la minute de son arrivée : la nuit qui suit y est payée et dormie, et tenant, elle y reste (MyEdO/game#6083)', (_, route, passage) => {
     const o = lancerSur(route(carteAAuberge(Y, false)), JEU_D_UN_JOUR);
     const c = poser(o, 'Guilde', 'ga', X, GUILDE);
     const r = rouvertAvec(o, aSous(100), JEU_D_UN_JOUR);
     try {
       auSiege(r, 'resoudreLeTour');
       expect(ou(r, c), 'arrivée en Y').toBe(Y);
-      expect(logementDe(r, 'ga'), 'logé à l’arrivée, la salle commune et le repas de sa première nuit payés').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - 8 - 3 });
+      expect(logementDe(r, 'ga'), 'logé à l’arrivée, la salle commune et le repas de sa première nuit payés').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - passage - 8 - 3 });
       auSiege(r, 'resoudreLeTour');
       expect(faitsDuTour(r).filter((f) => f.genre === 'ordre' && f.numero === 2), 'elle tient').toMatchObject([{ vers: null }]);
-      expect(logementDe(r, 'ga'), 'la nuit suivante payée, toujours logée').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - 2 * (8 + 3) });
+      expect(logementDe(r, 'ga'), 'la nuit suivante payée, toujours logée').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - passage - 2 * (8 + 3) });
     } finally {
       r.partie.fermer();
     }
@@ -1585,7 +1624,7 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     try {
       const proche = poserSous(o, 'Proche', ['gp'], P, GUILDE, 'proche');
       const loin = poserSous(o, 'Loin', ['gl'], P, GUILDE, 'loin');
-      const parQ = { ordre: { verbe: 'deplacer', route: `${P}-${Q}`, vers: { lieu: Q } }, motif: vise('conquerir', S) };
+      const parQ = { ordre: { verbe: 'deplacer', route: `${P}-${Q}`, vers: { lieu: Q }, mode: 'pied' }, motif: vise('conquerir', S) };
       expect([choixDeLIA(o, proche), choixDeLIA(o, loin)]).toEqual([parQ, parQ]);
     } finally {
       o.partie.fermer();
@@ -1647,7 +1686,7 @@ function ligueAuxVivres(lieu: string, changer: (h: Combatant) => Combatant, bras
   const ligue = poserSous(o, 'Ligue', ['debout', 'tombe'], lieu, LIGUE, 'conquerants');
   return { r: rouvertAvec(o, (h) => aSous(brass)(h.id === 'tombe' ? changer(h) : h)), ligue };
 }
-const versParRoute = (route: string, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route, vers: { lieu: vers as never } });
+const versParRoute = (route: string, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route, vers: { lieu: vers as never }, mode: 'pied' });
 
 describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEdO/game#5959)', () => {
   it('sous son seuil, la compagnie se replie vers le plus proche lieu de sa faction, au même calcul d’utilité ; sans refuge, elle garde ses buts', () => {
@@ -2135,3 +2174,223 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     }
   });
 });
+
+/** La chaîne X-Y de `carteDuChemin` (`km` km), sa route aux modes `modes`, au fil d'un fleuve si `fleuve`. */
+const carteAuxModes = (km: number, modes: readonly string[], fleuve = false): WorldMap =>
+  ({ ...carteDuChemin(km), routes: carteDuChemin(km).routes.map((r) => ({ ...r, modes: [...modes], ...(fleuve ? { river: true } : {}) })) });
+/** Chaque membre de compagnie changé par la fonction que `parId` nomme pour son id, les autres tels quels. */
+const parMembre = (parId: Record<string, (h: Combatant) => Combatant>) => (h: Combatant): Combatant => (parId[h.id] ?? ((x: Combatant) => x))(h);
+/** Le membre `h` sans aucune avance de Voile ni de Ramer. */
+const sansMarine = (h: Combatant): Combatant => ({ ...h, skills: h.skills.filter((x) => x.id !== 'voile' && x.id !== 'ramer') });
+/** Les ordres de marche de l'offre du siège de l'hôte à la compagnie `c` : leur mode. */
+const modesOfferts = (o: PartieAuGroupe, c: string): string[] => {
+  const etat = o.partie.etat();
+  return (ordresDuSiege(etat, etat.net.mySeat).find((x) => x.compagnie === c)?.offre ?? []).flatMap((x) => (x.verbe === 'deplacer' ? [x.mode] : []));
+};
+/** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, une bête de selle de la fixture (`DESTRIER`) avec chaque
+ *  membre de `cavaliers` ; `o` fermée. */
+function rouvertAvecLesBetes(o: PartieOuverte, cavaliers: readonly string[], jeuOuvert: JeuOuvert): PartieAuGroupe {
+  let lue: ReturnType<typeof lireSave>;
+  try {
+    const save = snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z');
+    const betes = cavaliers.map((id) => ({ uid: `bete-${id}`, ownerId: id, nature: 'bete', ref: { id: DESTRIER }, location: { kind: 'avec-son-proprietaire' }, items: [] }));
+    lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, possessions: [...save.data.possessions ?? [], ...betes] } }), null);
+  } finally {
+    o.partie.fermer();
+  }
+  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+  return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
+}
+/** Le prix en sous de cuivre du passage de la compagnie `c` en bateau par `XY` depuis X (`devisDeTrajet`). */
+const passageDe = (o: PartieAuGroupe, c: string): number | null => {
+  const etat = o.partie.etat();
+  const cost = devisDeTrajet(etat, { compagnie: c as never }, etat.worldMap!.routes[0], X, BATEAU).passage?.cost;
+  return cost ? toBrass(cost) : null;
+};
+
+describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; LDB 51 l.172, l.178)', () => {
+  it('T1 : une compagnie solvable sur une route à pied et en coche a deux ordres de marche ; sans le sou, la marche seule, et `ordonner` le coche est refusé par le montant', () => {
+    const o = lancerSur(carteAuxModes(12, ['pied', COCHE]));
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const r = rouvertAvec(o, aSous(1000));
+    expect(modesOfferts(r, c), 'solvable').toEqual(['pied', COCHE]);
+    const p = rouvertAvec(r, aSous(0));
+    try {
+      expect(modesOfferts(p, c), 'sans le sou').toEqual(['pied']);
+      expect(refusAuSiege(p, 'ordonner', [c, parXY(Y, undefined, COCHE)]), '12 km à 1 sou de cuivre')
+        .toBe(t('bourse.montantRefuse', { cost: formatMoney(fromBrass(12)) }));
+    } finally {
+      p.partie.fermer();
+    }
+  });
+
+  it('T2 : sans personne qui sait, la compagnie paie la classe la moins chère × km × vivants, l’Inconscient porté compris, sans jamais lire la coque du groupe ; au départ ses bourses baissent d’autant, un fait d’argent au journal, et le départ nomme son mode (T9)', () => {
+    const o = lancerSur(carteAuxModes(12, [BATEAU], true));
+    const c = poserSous(o, 'Passeurs', ['p1', 'p2'], X, GUILDE, undefined);
+    const r = rouvertAvec(o, parMembre({ p1: (h) => aSous(100)(sansMarine(h)), p2: (h) => aTerre(aSous(0)(sansMarine(h))) }));
+    try {
+      const etat = r.partie.etat();
+      const route = etat.worldMap!.routes[0];
+      const avecUnBatelier = { ...etat, party: [sachant('voile', 'chaland')(membre(r, 'p1'))] };
+      expect(devisDeTrajet(avecUnBatelier, 'groupe', route, X, BATEAU).coqueFluviale, 'le groupe et son batelier ont leur coque').toMatchObject({ creatureId: BATEAU });
+      expect(devisDeTrajet(avecUnBatelier, { compagnie: c as never }, route, X, BATEAU), 'la compagnie, passagère, au pont').toMatchObject({ coqueFluviale: null, passage: { cost: fromBrass(12 * 2 * 2) } });
+      expect(ordonnerAuSiege(r, c, parXY(Y, undefined, BATEAU)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect([logementDe(r, 'p1').bourse, logementDe(r, 'p2').bourse], 'le passage payé par la cotisation').toEqual([100 - 48, 0]);
+      const argent = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' ? [{ cible: e.fait.cible, valeur: e.fait.valeur, source: e.source }] : []));
+      expect(argent, 'un fait d’argent par porteur débité').toEqual([{ cible: 'p1', valeur: -48, source: { libelle: t('tour.journal.passage') } }]);
+      const depart = r.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'depart');
+      expect(depart?.sorte === 'tour' && depart.fait, 'le départ nomme son mode').toMatchObject({ compagnie: { id: c }, mode: { id: BATEAU, nom: 'Bateau de fixture' } });
+      expect(redigerLEntree(depart!)).toContain('(bateau de fixture)');
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et aucun Test à 8 h ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 07 l.140-142)', () => {
+    const enSelle = { 'voyage-allures': true };
+    const carte = { ...carteAuxModes(168, ['pied']), params: {} };
+    const o = lancerSur(carte, JEU_D_UN_JOUR, enSelle);
+    const c = poserSous(o, 'Cavaliers', ['ca', 'cb'], X, GUILDE, undefined);
+    const r = rouvertAvecLesBetes(o, ['ca', 'cb'], JEU_D_UN_JOUR);
+    try {
+      expect(modesOfferts(r, c), 'tous montés').toEqual(['pied', 'monture']);
+      expect(ordonnerAuSiege(r, c, parXY(Y, 8, 'monture')).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      const trajet = r.partie.etat().tourDeCampagne!.trajets[c];
+      expect(trajet ? { mode: trajet.mode, H: trajet.H, heures: trajet.heures } : ou(r, c), '168 km à 7 × 1,5 km/h').toEqual({ mode: 'monture', H: 8, heures: 16 });
+      expect([marcheDe(r, membre(r, 'ca')), marcheDe(r, membre(r, 'cb'))], 'aucune fatigue de marche').toEqual([[], []]);
+    } finally {
+      r.partie.fermer();
+    }
+    const e = rouvertAvecLesBetes(lancerAvec(carte, {}, ['ca', 'cb']), ['ca', 'cb'], JEU_D_UN_JOUR);
+    try {
+      expect(modesOfferts(e, e.partie.etat().compagnies.find((x) => x.label === 'Cavaliers')!.id), 'règle éteinte').toEqual(['pied']);
+    } finally {
+      e.partie.fermer();
+    }
+    const u = rouvertAvecLesBetes(lancerAvec(carte, enSelle, ['ca', 'cb']), ['ca'], JEU_D_UN_JOUR);
+    try {
+      expect(modesOfferts(u, u.partie.etat().compagnies.find((x) => x.label === 'Cavaliers')!.id), 'un membre debout sans bête').toEqual(['pied']);
+    } finally {
+      u.partie.fermer();
+    }
+  });
+
+  it('T5 : l’IA prend le mode qui arrive le plus tôt, puis le moins cher ; sans le sou, la marche ; rejouable', () => {
+    const o = lancerSur(carteAuxModes(12, ['pied', CARROSSE, COCHE]));
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE);
+    const r = rouvertAvec(o, aSous(1000));
+    const choix = choixDeLIA(r, c);
+    expect(choix.ordre, 'le coche, aussi rapide que le carrosse et moins cher').toEqual({ verbe: 'deplacer', route: XY, vers: { lieu: Y }, mode: COCHE });
+    expect(choixDeLIA(r, c), 'rejouable').toEqual(choix);
+    const p = rouvertAvec(r, aSous(0));
+    try {
+      expect(choixDeLIA(p, c).ordre, 'sans le sou').toMatchObject({ mode: 'pied' });
+    } finally {
+      p.partie.fermer();
+    }
+  });
+
+  it('T6 : la save refuse un ordre ou un trajet sans mode, ou à un mode que sa route ne dessert pas ; l’aller-retour rend l’identique', () => {
+    const o = lancerSur(carteAuxModes(120, ['pied', COCHE]));
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const r = rouvertAvec(o, aSous(1000));
+    let rouverte: PartieAuGroupe | undefined;
+    try {
+      expect(ordonnerAuSiege(r, c, parXY(Y, undefined, COCHE)).issue).toBe('appliquee');
+      const avecLOrdre = snapshotSave(r.partie.etat(), '2026-12-06T00:00:00.000Z');
+      const lireLOrdre = (ordre: unknown) => {
+        const tour = avecLOrdre.data.tourDeCampagne!;
+        return lireSave(JSON.stringify({ ...avecLOrdre, data: { ...avecLOrdre.data, tourDeCampagne: { ...tour, ordres: { ...tour.ordres, [c]: ordre } } } }), null);
+      };
+      const { mode: _sansMode, ...sansMode } = avecLOrdre.data.tourDeCampagne!.ordres[c] as Extract<OrdreDeCampagne, { verbe: 'deplacer' }>;
+      expect(lireLOrdre(sansMode), 'ordre sans mode').toBe('sceneInvalide');
+      expect(lireLOrdre({ ...sansMode, mode: BATEAU }), 'ordre à un mode que la route ne dessert pas').toBe('sceneInvalide');
+      expect(typeof lireLOrdre({ ...sansMode, mode: 'monture' }), 'la selle sur une route à pied').toBe('object');
+      auSiege(r, 'resoudreLeTour');
+      const save = snapshotSave(r.partie.etat(), '2026-12-06T00:00:00.000Z');
+      const tour = save.data.tourDeCampagne!;
+      const lire = (trajet: unknown) => lireSave(JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [c]: trajet } } } }), null);
+      const { mode: _m, ...sansModeDuTrajet } = tour.trajets[c]!;
+      expect(lire(sansModeDuTrajet), 'trajet sans mode').toBe('sceneInvalide');
+      expect(lire({ ...sansModeDuTrajet, mode: BATEAU }), 'trajet à un mode que la route ne dessert pas').toBe('sceneInvalide');
+      const lue = lire(tour.trajets[c]);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU, () => {});
+      expect(rouverte.partie.etat().tourDeCampagne, 'aller-retour').toEqual(r.partie.etat().tourDeCampagne);
+    } finally {
+      r.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('T7 : le réglage du tour refuse une route à billet d’auteur à suite, en la nommant, et admet un billet sans suite', () => {
+    const scenes = [...carteDuChemin(12).places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
+    const sceneDe = (id: string) => scenes.find((x) => x.id === id);
+    const avecLeBillet = (suite: readonly string[]): WorldMap => {
+      const carte = carteAuxModes(12, ['pied', COCHE]);
+      const billet = { prix: { [`place-de-${COCHE}`]: 10 }, ...(suite.length ? { suite } : {}), maison: 'fixture' };
+      return { ...carte, routes: carte.routes.map((r) => ({ ...r, billets: { [COCHE]: billet } as never })) };
+    };
+    expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet(['route-suivante']), profilsDeCompagnie: {} }, sceneDe), 'billet à suite')
+      .toBe(t('tour.reglage.billetASuite', { route: XY }));
+    expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet([]), profilsDeCompagnie: {} }, sceneDe), 'billet sans suite').toBeNull();
+  });
+
+  it('T10 : passage contre travail, passager par passager : quatre qui savent la Voile, gratuit ; un seul à Ramer, sa part (0, ou 50 % réglée), les trois autres le plein tarif ; personne, le plein tarif ; règle éteinte, le plein tarif ; le groupe sans coque suit la même loi (LDB 51 l.172 ; LDB 09 l.442, l.569-571)', () => {
+    const quatre = ['b1', 'b2', 'b3', 'b4'];
+    const plein = 10 * 2;
+    const prix = (regles: Record<string, unknown>, sait: (id: string) => ((h: Combatant) => Combatant) | undefined): number | null => {
+      const o = lancerSur(carteAuxModes(10, [BATEAU], true), JEU, regles);
+      const c = poserSous(o, 'Bateliers', quatre, X, GUILDE, undefined);
+      const r = rouvertAvec(o, (h) => (sait(h.id) ?? ((x: Combatant) => x))(sansMarine(h)));
+      try {
+        return passageDe(r, c);
+      } finally {
+        r.partie.fermer();
+      }
+    };
+    const voile = sachant('voile', 'chaland');
+    const ramer = sachant('ramer');
+    expect(prix({}, () => voile), 'quatre à la Voile').toBe(0);
+    expect(prix({}, (id) => (id === 'b1' ? ramer : undefined)), 'un seul à Ramer, sa part par défaut').toBe(3 * plein);
+    expect(prix({ 'passage-contre-travail-part': 50 }, (id) => (id === 'b1' ? ramer : undefined)), 'un seul à Ramer, la moitié').toBe(plein / 2 + 3 * plein);
+    expect(prix({}, () => undefined), 'personne ne sait').toBe(4 * plein);
+    expect(prix({ 'passage-contre-travail': false }, () => voile), 'règle éteinte').toBe(4 * plein);
+    const o = lancerSur(carteAuxModes(10, [BATEAU], true));
+    const c = poserSous(o, 'Bateliers', ['g1', 'g2'], X, GUILDE, undefined);
+    const r = rouvertAvec(o, sansMarine);
+    try {
+      const etat = r.partie.etat();
+      const groupe = { ...etat, party: [ramer(membre(r, 'g1')), membre(r, 'g2')] };
+      expect(devisDeTrajet(groupe, 'groupe', etat.worldMap!.routes[0], X, BATEAU), 'Ramer ne pilote pas un bateau à voile : passager, sa part')
+        .toMatchObject({ coqueFluviale: null, passage: { cost: fromBrass(plein) } });
+      expect(passageDe(r, c), 'la compagnie des mêmes sans savoir').toBe(2 * plein);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('T11 : un siège ordonne un passage payable, puis une recrue rejoint la compagnie sans le sou : `resoudreLeTour` est refusé en nommant la compagnie et le nouveau montant, l’état inchangé (G2)', () => {
+    const o = lancerSur(carteAuxModes(12, [BATEAU], true));
+    const c = poserSous(o, 'Bateliers', ['m1', 'm2'], X, GUILDE, undefined);
+    const r = rouvertAvec(o, (h) => aSous(h.id === 'm1' ? 50 : 0)(sansMarine(h)));
+    try {
+      expect(ordonnerAuSiege(r, c, parXY(Y, undefined, BATEAU)).issue, 'deux passagers, 48 sous de cuivre').toBe('appliquee');
+      r.partie.etat().recruterLeHeros(engage('m3'), c);
+      expect(refusAuSiege(r, 'resoudreLeTour'), 'trois passagers')
+        .toBe(t('tour.refus.ordreRefuse', { compagnie: 'Bateliers', refus: t('bourse.montantRefuse', { cost: formatMoney(fromBrass(3 * 12 * 2)) }) }));
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
+
+/** La partie d'un jour lancée sur la carte `carte` sous les règles maison `regles`, la compagnie « Cavaliers » de la
+ *  guilde, non pilotée, aux membres `membres`, posée en X. */
+function lancerAvec(carte: WorldMap, regles: Record<string, unknown>, membres: readonly string[]): PartieOuverte {
+  const o = lancerSur(carte, JEU_D_UN_JOUR, regles);
+  poserSous(o, 'Cavaliers', membres, X, GUILDE, undefined);
+  return o;
+}

@@ -1,3 +1,9 @@
+/**
+ * « Voyage & temps long » : tout le temps long en un trajet. Réunit le Voyage & Nourriture (carte du
+ * monde, haltes de nuit, récupération des blessés, faim/maladie/cauchemars/Exposition, péripéties +
+ * embuscade), le Voyage par ÉTAPES EDOC (postes d'Activité PERSISTANTS par héros + règle `voyage-etapes`
+ * activable au panneau Règles maison) et l'Entre-deux-aventures (interlude d'Activités à l'arrivée).
+ */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import { createHero } from '../../engine/character';
@@ -12,12 +18,6 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-/**
- * « Voyage & temps long » : tout le temps long en un trajet. Réunit le Voyage & Nourriture (carte du
- * monde, haltes de nuit, récupération des blessés, faim/maladie/cauchemars/Exposition, péripéties +
- * embuscade), le Voyage par ÉTAPES EDOC (postes d'Activité PERSISTANTS par héros + règle `voyage-etapes`
- * activable au panneau Règles maison) et l'Entre-deux-aventures (interlude d'Activités à l'arrivée).
- */
 /** Quatre héros, chacun à son POSTE de voyage (Étapes EDOC) ; Greta cumule le « mauvais état » qui fait
  *  parler le bilan de nuit (blessée, sans rations, Vérole contagieuse, cauchemars). */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {

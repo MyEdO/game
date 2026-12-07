@@ -3,7 +3,9 @@
  * Test d'équipage, la Chanson de marin, le tour d'un héros qui sert une pièce du bord (`../../voyage.md`, sections
  * `combat-naval*`, `meuble-piece-de-bord`). Manœuvre : MDG 13 l.119, en Test d'équipage MDG 14 l.74-76, Mousse
  * MDG 14 l.15, Peu maniable MDG 12 ; Tir de batterie : MDG 14 l.126-130 ; pièce servie et munition : LDB 13 l.106, MDG 12 ;
- * Chanson de marin : MDG 09 l.32-40 ; `src/noyau/combatSlice.ts:1131-1250`, `src/noyau/modalArbiter.ts:178-179`.
+ * Chanson de marin : MDG 09 l.32-40 ; `ouvrirLaBordee`, `tirerLaBordee`,
+ * `chanterLaChanson`, `servirLePoste`, `quitterLePoste` (`src/noyau/combatSlice.ts`), les fenêtres `manoeuvreDuNavire` et
+ * `tirDeBatterie` (`src/noyau/modalArbiter.ts`).
  */
 import { avantLeDe, reserves } from './dome.ts';
 import { combattants, RESERVES } from './compagnie.ts';

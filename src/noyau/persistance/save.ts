@@ -24,11 +24,17 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { FORMAT_SAVE } from './formats.generated';
-import { exigerUnRefus, parseSceneDeProjet, type Region } from '../worldMap';
+import {
+  exigerUnRefus,
+  modeDesservi,
+  parseSceneDeProjet,
+  type Region,
+} from '../worldMap';
 import { allureRefusee } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
+import { fauteDuNiveau, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
@@ -276,11 +282,11 @@ const tourDeCampagneSchema = z.strictObject({
   graine: z.int().nonnegative(),
   ordres: z.record(z.string(), z.union([
     z.strictObject({ verbe: z.literal('tenir') }),
-    z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, heuresParJour: z.int().positive().optional() }),
+    z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
   ])),
   motifs: z.record(z.string(), z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema })),
   trajets: z.record(z.string(), z.strictObject({
-    route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
+    route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
@@ -293,8 +299,9 @@ const tourDeCampagneSchema = z.strictObject({
  *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, motif, trajet, camp d'une rencontre) absente de la save, un
  *  lieu qu'il nomme (ordre, motif, trajet, rencontre) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
  *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
- *  dont les lieux ne sont pas les deux bouts de sa route, ou un ordre de marche à une allure que cette carte refuse
- *  (`allureRefusee`) ? MyEdO/game#5753, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956 */
+ *  dont les lieux ne sont pas les deux bouts de sa route, un ordre ou un trajet à un mode que sa route ne dessert pas
+ *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
+ *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
   if (!lu.success) return true;
@@ -314,20 +321,24 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
     const deBoutEnBout = (de: string, a: string) => t?.depuis.lieu === de && t.vers.lieu === a;
     return t && (t.depart > debut || (route && !deBoutEnBout(route.a.id, route.b.id) && !deBoutEnBout(route.b.id, route.a.id)));
   });
-  const routesNommees = [
-    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.route] : [])),
-    ...Object.values(trajets).flatMap((t) => (t ? [t.route] : [])),
-    ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route])),
+  const voyages = [
+    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o] : [])),
+    ...Object.values(trajets).flatMap((t) => (t ? [t] : [])),
   ];
+  const routesNommees = [...voyages.map((v) => v.route), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
+  const modeNonDesservi = voyages.some((v) => {
+    const route = routes.get(v.route);
+    return route !== undefined && !modeDesservi(route, v.mode);
+  });
   const allureRefuseeParLaCarte = Object.values(ordres)
     .some((o) => o?.verbe === 'deplacer' && o.heuresParJour !== undefined && allureRefusee(o.heuresParJour, data.worldMap ?? null));
   return !nommees.every((id) => compagnies.has(id)) || !lieux.every(resolu) || !routesNommees.every((id) => routes.has(id)) || trajetIncoherent
-    || allureRefuseeParLaCarte;
+    || modeNonDesservi || allureRefuseeParLaCarte;
 }
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
- *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
+ *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), sa
  *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
@@ -342,6 +353,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const services = lieux.flatMap((p) => p.services ?? []);
   const repos = services.flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest]));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
+  if (services.some((sv) => sv.niveau !== undefined && (!niveauAtteintSchema.safeParse(sv.niveau).success || fauteDuNiveau(sv, cat) !== null))) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [
     ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),

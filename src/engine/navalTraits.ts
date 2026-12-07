@@ -3,7 +3,7 @@
  * les **Traits** sont intégrés à la construction (fixes, `ship.traits` du type), les **Améliorations**
  * s'ajoutent/retirent plus tard (par INSTANCE, `Combatant.upgrades`). L'appelant (state) concatène les deux ;
  * ce module ne lit que des **réfs par id** (`NavalTraitRef` = `{ id, value? }`, JAMAIS un libellé) — l'Indice
- * d'un Trait `ranked` vit dans `value` (plus aucun parsing de chaîne au runtime).
+ * d'un Trait `ranked` vit dans `value`, jamais parsé d'une chaîne au runtime.
  *
  * EFFET = `GameOp[]`, langue UNIQUE (pas de champ ad hoc) : l'effet mécanisé vit dans le `passive` des
  * entrées de `src/data/naval-traits.json` (éditable au Codex via le `GameOpEditor` EXISTANT) — `ap` pour
@@ -93,7 +93,7 @@ export function navalMoveMod(traits: NavalTraitRef[] | undefined, cat: Catalogue
 /** Facteur MULTIPLICATIF du Mouvement — op `moveScale` (MÊME op que la séquelle/sort ; MSRC 12 l.27 :
  *  **Coque de course** « une rapidité équivalente à deux fois sa vitesse de Mouvement normale » → 2/1). Produit
  *  de tous les `moveScale` collectés (défaut neutre 1/1). Appliqué APRÈS les `moveMod` (ordre canonique
- *  d'`effectiveMovement`, ops.ts l.745) là où le M de manœuvre se calcule (`shipManeuverParams`). PUR. */
+ *  d'`effectiveMovement`, `src/engine/encumbrance.ts`) là où le M de manœuvre se calcule (`shipManeuverParams`). PUR. */
 export function navalMoveMult(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): { num: number; den: number } {
   let num = 1, den = 1;
   for (const op of navalPassiveOps(traits, cat)) if (op.op === 'moveScale') { num *= op.num; den *= op.den; }

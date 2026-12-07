@@ -398,7 +398,7 @@ export function lancementDInterpreteur(textes, bruts = textes) {
   }
   const rendu = { scripts: [], prechargements: [], configs: [], filtres: [], dossiers: [], ecritures: [], enLigne: undefined }
   if (nom === 'vitest') {
-    // `config.dir || config.root` (vitest 5.0.3, `dist/chunks/index.DpLw24bj.js:12204`) : un `--dir` remplace la racine.
+    // `config.dir || config.root` (vitest 5.0.3, `TestProject.globTestFiles`) : un `--dir` remplace la racine.
     const balayes = { racines: [], dirs: [] }
     for (let premier = true; k < textes.length; k++) {
       const texte = textes[k]

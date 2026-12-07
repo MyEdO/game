@@ -46,10 +46,10 @@
  *
  * TROIS ANGLES MORTS NOMMÉS de la réécriture par chemin complet, corrigés À LA MAIN dans le même lot :
  *  - un chemin COMPOSÉ au call-site (dossier du livre + BASENAME en constante) est invisible d'elle
- *    — `scripts/raw/anchor-fill.test.mjs:124` ;
+ *    — `scripts/raw/anchor-fill.test.mjs` ;
  *  - un chemin COMPOSÉ PAR SEGMENTS, où le nom du livre n'est JAMAIS une chaîne de chemin
- *    (`ROOT / "Source" / "<Livre>.pdf"` en Python) — `scripts/art-ref/ldb_extract.py:40` et
- *    `scripts/art-ref/ldb_map.py:29`, qui nomment le PDF que le pas 3 renomme ;
+ *    (`ROOT / "Source" / "<Livre>.pdf"` en Python) — `scripts/art-ref/ldb_extract.py` et
+ *    `scripts/art-ref/ldb_map.py`, qui nomment le PDF que le pas 3 renomme ;
  *  - un chemin DANS L'HISTOIRE (`git show <sha>^:<path>`) ne doit surtout PAS être translittéré : il
  *    nomme un fichier tel qu'il était à ce commit — `scripts/raw/reanchor-split.mjs` (la réécriture
  *    l'avait cassé par son PRÉFIXE de dossier ; mesuré par `npm run raw:reanchor-split`). Depuis, ce
@@ -270,7 +270,7 @@ export function couplesDeBasenames(suivis, mappe) {
  *
  * La normalisation n'est pas un luxe : le disque rend « Boîte » en DÉCOMPOSÉ (i + U+0302) — donc
  * `git ls-files` aussi, donc le plan — là où les littéraux du code sont en COMPOSÉ
- * (`src/data/refs-migrated.test.ts:770`). Sans les deux formes, ce site ne serait jamais réécrit
+ * (`src/data/refs-migrated.test.ts`). Sans les deux formes, ce site ne serait jamais réécrit
  * (mesuré : la passe sèche le manquait). La cible, elle, est ASCII : elle n'a qu'une forme.
  */
 export function reecrireChemins(texte, couples) {

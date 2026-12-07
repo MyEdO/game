@@ -6,10 +6,10 @@ import { auditDataset } from '../../scripts/guards/lib/citationCoverage.mjs';
 /**
  * Garde-fou « une source RACINE rend le dataset AVEUGLE » (#1467 L1b V-Src).
  *
- * `auditDataset` (`scripts/guards/lib/citationCoverage.mjs:83`) donne la PRIORITÉ à la racine : dès
+ * `auditDataset` (`scripts/guards/lib/citationCoverage.mjs`) donne la PRIORITÉ à la racine : dès
  * qu'un objet racine porte `source`/`_source`/`maison`, le verdict est `{ total: 1, cited: 1 }` et le
  * fichier ENTIER est réputé couvert — sous-tables comprises. C'est la convention documentée pour un
- * objet de config unique (`src/data/schemas/grammaire/valeurs.ts:350-355`), et c'est exactement ce qui
+ * objet de config unique (`SourceRef`, `src/data/schemas/grammaire/valeurs.ts`), et c'est exactement ce qui
  * la rend dangereuse pour un dataset dont les VRAIES citations vivent PAR ENTRÉE : poser une source
  * racine sur l'un d'eux ferait sortir toutes ses sous-entrées du dénominateur de la garde de
  * couverture, sans qu'aucun test ne rougisse.
@@ -48,8 +48,8 @@ const RACINE_NUE = [
 /** Sous-entrées RÉELLEMENT mesurées par la garde de couverture — PLANCHER (il ne peut que monter).
  *  490 au 2026-08-27 ; 570 au 2026-08-28, les 80 entrées d'`aa-criticals.json` entrant dans la classe
  *  avec leur `source` par entrée (#1467 L1b V-FLIP-CONFIG) ; 454 le même jour, `miscast.json` SORTANT
- *  de la classe (#1467 L1b V-FLIP-TABLE) : sa racine n'est plus un objet nu mais une LISTE de 5
- *  documents, chacun portant SA `source` — il n'y a plus de racine à rendre aveugle.
+ *  de la classe (#1467 L1b V-FLIP-TABLE) : sa racine est une LISTE de 5
+ *  documents, chacun portant SA `source` — aucune racine à rendre aveugle.
  *
  *  Ses 116 entrées (5 documents + 111 rangées) restent SOUS garde de couverture, mesuré : le bras
  *  `array-of-documents` d'`auditDataset` (`scripts/guards/lib/citationCoverage.mjs`) descend dans la

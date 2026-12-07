@@ -1,10 +1,3 @@
-import { describe, it, expect } from 'vitest';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
-import { skills } from './data';
-import { CHAR_LABELS } from './engine/types';
-import { fr } from './i18n/messages/fr';
-
 /**
  * CLIQUET LEXICAL du LIBELLÉ D'ACTION d'un jet (#1078 LOT C1) — « un signe, un sens »
  * (`docs/ajouter-un-flux-de-jet.md`, section « Contrat d'affichage d'un jet ») : dans le libellé d'étape composé
@@ -23,6 +16,12 @@ import { fr } from './i18n/messages/fr';
  * libellés à tiret d'`activities.json` (`semer-dissension-*`) sont de contexte `interlude`, qui
  * n'atteint pas ce slot.
  */
+import { describe, it, expect } from 'vitest';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
+import { skills } from './data';
+import { CHAR_LABELS } from './engine/types';
+import { fr } from './i18n/messages/fr';
 
 /** Les deux signes RÉSERVÉS du libellé composé : parenthèse (compétence dérivée) et tiret long
  *  (séparateur acteur/action). La ponctuation restante n'est PAS traquée ici — un nom de règle cité

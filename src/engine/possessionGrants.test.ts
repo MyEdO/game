@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { possessionGrantsFromRefs } from './possessionGrants';
-import type { TrappingRef } from '../data';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { makeRNG } from './dice';
 
 describe('possessionGrantsFromRefs (#617/#618 SOCLE POSSESSIONS Lot 1)', () => {

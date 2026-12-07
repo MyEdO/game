@@ -6,12 +6,11 @@
  * fenêtre au siège du monde (`modalArbiter` → `undefined`), et le siège du porteur ne verrait jamais sa
  * rangée. Elle lit l'ÉTAPE, jamais un call-site (leçon #1271 : pas de regex de site).
  *
- * CE QUI A DISPARU AVEC #1262 V4 M2 : la garde jumelle « `options` ET `groupOwner` » et son registre
- * de producteurs. Les DEUX seuls poseurs de `groupOwner` sont des mints qui n'exposent AUCUN champ
- * `options` (`rollSeam.bandStep`, qui le dérive du nombre de porteurs, et `rollSeam.hostStep`, qui le
- * déclare) ; l'unique producteur d'étape à `options` est `rollSeam.choiceStep`, dont la déclaration
- * refuse `groupOwner` AU TYPE. La combinaison n'est plus exprimable : la garde runtime ne mesurait
- * plus rien. Le murage au type est mesuré par `built-brand-lint.test.ts` (`SONDE_CHOIX`).
+ * Aucune garde jumelle « `options` ET `groupOwner` » (#1262 V4 M2) : les DEUX seuls poseurs de
+ * `groupOwner` sont des mints qui n'exposent AUCUN champ `options` (`rollSeam.bandStep`, qui le dérive
+ * du nombre de porteurs, et `rollSeam.hostStep`, qui le déclare) ; l'unique producteur d'étape à
+ * `options` est `rollSeam.choiceStep`, dont la déclaration refuse `groupOwner` AU TYPE. La combinaison
+ * est inexprimable. Le murage au type est mesuré par `built-brand-lint.test.ts` (`SONDE_CHOIX`).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

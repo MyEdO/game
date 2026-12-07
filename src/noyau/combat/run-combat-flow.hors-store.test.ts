@@ -16,15 +16,14 @@ import { faitsDe } from '../../engine/faits';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
-/**
- * runCombatFlow — exécuteur à PILE d'un Flow EN COMBAT, cadence-aware, qui porte la CONTINUATION `after`.
- * Sur un nœud `test` ENFOUI dans un `sequence` :
- *  - HÉROS manuel → pousse une étape de cascade `testDeclenche` (influençable) dont le `meta.after` est
- *    le reste du `sequence` (le `effet` qui suivait) ; `jetLancer('cascade', id)`+`jetValider('cascade')` joue la BRANCHE puis le `effet`
- *    de continuation (preuve que `after` est repris) ;
- *  - ENNEMI → jet INLINE + branche + `after`, SANS étape de cascade.
- * Jumeau de `run-flow.hors-store.test` (scène) et de `round-upkeep-cascade.hors-store.test` (cascade).
- */
+// runCombatFlow — exécuteur à PILE d'un Flow EN COMBAT, cadence-aware, qui porte la CONTINUATION `after`.
+// Sur un nœud `test` ENFOUI dans un `sequence` :
+//  - HÉROS manuel → pousse une étape de cascade `testDeclenche` (influençable) dont le `meta.after` est
+//    le reste du `sequence` (le `effet` qui suivait) ; `jetLancer('cascade', id)`+`jetValider('cascade')` joue la BRANCHE puis le `effet`
+//    de continuation (preuve que `after` est repris) ;
+//  - ENNEMI → jet INLINE + branche + `after`, SANS étape de cascade.
+// Jumeau de `run-flow.hors-store.test` (scène) et de `round-upkeep-cascade.hors-store.test` (cascade).
+
 /** ENTITÉ PORTEUSE du Flow joué, comme en production : c'est d'elle que le Test muet DÉRIVE son enjeu
  *  (#1262 V2 L6d) — un Flow de combat n'est jamais orphelin, il est l'œuvre de quelque chose. */
 const PORTEUR = { kind: 'sort', id: 'chute' } as const;
@@ -103,7 +102,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     expect(live(H.id).wounds.current).toBe(before - (3 + 5 + 7));
   });
 
-  // combatEffects.ts:123 (`drainPendingLog`) · cascade.ts:1339 (`consequences`)
+  // `drainPendingLog` (`combatEffects.ts`) · l'`applique` de l'étape journalisé par `commitStep` (`cascade.ts`)
   it('HÉROS manuel : les lignes de la continuation rejoignent les conséquences de l’étape, la file différée est vide', () => {
     seedBattleRng(5);
     const { H } = setup();

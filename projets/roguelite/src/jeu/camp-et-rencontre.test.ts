@@ -16,6 +16,7 @@ import {
 } from './index';
 import { devant, enRoute, recit } from './salles.testkit';
 import { couronnes, gagnerEnRoute, gainEnCouronnes } from './bourse.testkit';
+import { poserLeNiveau } from './hameau.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -121,7 +122,7 @@ describe('la rencontre, salle à choix', () => {
   it('le tirage des salles : un combat d’abord, un camp avant le maître, une rencontre (`RENCONTRES`) au plus par expédition, chacune tirée', () => {
     const vues = new Set<string>();
     const e = nouvellePartie(1);
-    e.batiments.cartographe = 3;
+    poserLeNiveau(e, 'cartographe', 3);
     for (let g = 1; g <= 60; g++) {
       for (const d of DESTINATIONS) {
         expect(partir(e, d.id, [e.roster[0].c.id])).toBeNull();

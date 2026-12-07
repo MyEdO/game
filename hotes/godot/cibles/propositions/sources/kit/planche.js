@@ -81,7 +81,7 @@ const FEUILLES = {
     Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     Kit.signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat', compte: 22, marque: true }, { id: 'destin', nom: 'Destin & Résistance', compte: 1 }, { id: 'voyage', nom: 'Voyage', compte: 32, marque: true }], 'combat', { attrs: 'data-piece="signets"' }),
     repere(1096, 262, "signets(sections, 'combat')"),
-    issueAuxPlaces('Victoire', { geste: Kit.plaque('Continuer', '', { armee: true, taille: 'appel' }) }), repere(364, 430, "issueAuxPlaces('Victoire', { geste })"),
+    Kit.issueAuxPlaces('Victoire', { geste: Kit.plaque('Continuer', '', { armee: true, taille: 'appel' }) }), repere(364, 350, "issueAuxPlaces('Victoire', { geste })"),
     `<div style="position:absolute;left:364px;top:500px">${Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen')}</div>`,
     apercuSurvole({ nom: 'Orc', nature: 'Cible', vers: 'gauche', style: 'left:420px;top:480px;--pointe:30px', corps: `<p style="margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px">300 de large, la pointe vers ce qu’on survole, à 12 de lui.</p>${appel("apercuSurvole({ nom, nature, corps, vers: 'gauche' })")}` }),
     Kit.actionDeCoin(Kit.plaque('Continuer', '', { armee: true }) + Kit.plaque('Plus tard', ''), 'data-piece="action de coin"'), repere(1120, 576, 'action de coin ↓'),

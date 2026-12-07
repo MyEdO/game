@@ -553,10 +553,10 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
   const camp = { id: 'c', nom: 'Couronne rouge de Grünburg' };
   const tour = (fait: Extract<EntreeDuJournal, { sorte: 'tour' }>['fait']): EntreeDuJournal => ({ sorte: 'tour', fait });
 
-  it('le départ dit le jour d’arrivée attendu par le formateur de date de l’en-tête, sans redire l’ordre', () => {
+  it('le départ nomme son mode et dit le jour d’arrivée attendu par le formateur de date de l’en-tête, sans redire l’ordre (MyEdO/game#5894)', () => {
     const arrivee = 4 * 1440 + 480;
-    const phrase = redigerLEntree(tour({ numero: 10, genre: 'depart', compagnie: camp, vers: { id: 'k', nom: 'Kemperbad' }, arrivee }));
-    expect(phrase).toBe(`Couronne rouge de Grünburg se met en route ; arrivée attendue le ${jourImperial(toDate(arrivee))}.`);
+    const phrase = redigerLEntree(tour({ numero: 10, genre: 'depart', compagnie: camp, vers: { id: 'k', nom: 'Kemperbad' }, mode: { id: 'barge-fluviale', nom: 'Barge fluviale' }, arrivee }));
+    expect(phrase).toBe(`Couronne rouge de Grünburg se met en route (barge fluviale) ; arrivée attendue le ${jourImperial(toDate(arrivee))}.`);
     expect(phrase).toMatch(/attendue le \d+ \S+ \d+ CI\.$/);
   });
 

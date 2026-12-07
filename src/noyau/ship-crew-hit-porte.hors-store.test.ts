@@ -38,9 +38,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * l'initiative, que je le subit, face a un adversaire ou face a ... une maladie ».
  *
  * Le Test que la rangée exige (MSRC 07 l.78 « Toute personne présente sur le pont doit faire un Test
- * d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré* » ; MDG 13 l.763) était joué DANS
- * `applyCrewHit`, avec le RNG du combat, marin par marin. Il naît désormais comme UNE BANDE — une
- * fenêtre, une rangée par siège — et c'est le socle qui décide de la surface.
+ * d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré* » ; MDG 13 l.763) naît comme UNE
+ * BANDE — une fenêtre, une rangée par siège — et c'est le socle qui décide de la surface, jamais
+ * `applyCrewHit` avec le RNG du combat.
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);

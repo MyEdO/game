@@ -45,9 +45,8 @@ import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue 
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-import { installerLeReserviste, preparerLeReposDeLEtablissement, refusDInstallerLeReserviste } from './lieuDeLaReserve';
+import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { ReposDAuberge } from './worldMap';
 import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
@@ -56,17 +55,6 @@ function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
   if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
   return refusComposition(s) ?? refusDEntretienDu(s);
-}
-
-function preparerLaPoseDuRepos(s: Jeu, ref: Required<RefDeLieu>, rest: ReposDAuberge) {
-  const refus = refusDeGererUnLieuDeReserve(s);
-  return refus ? { refus } : preparerLeReposDeLEtablissement(s, ref, rest);
-}
-
-/** Le verdict de la pose du repos `rest` à l'établissement `ref`, lu avant l'action qui la finance. */
-export function refusDePoserLeReposDeLEtablissement(s: Jeu, ref: Required<RefDeLieu>, rest: ReposDAuberge): string | null {
-  const pose = preparerLaPoseDuRepos(s, ref, rest);
-  return 'refus' in pose ? pose.refus : null;
 }
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
@@ -158,9 +146,6 @@ export interface Partie {
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
    *  bourses ne le couvrent pas (`refusDuMontant`). */
   jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
-  /** Pose le repos `rest` à l'établissement d'hébergement `ref` de la carte de l'état ; refusé par
-   *  `refusDePoserLeReposDeLEtablissement`. */
-  poserLeReposDeLEtablissement: (ref: Required<RefDeLieu>, rest: ReposDAuberge) => ResultatDeLAppel;
   installerLeReserviste: (id: string, logement: RefDeLieu) => ResultatDeLAppel;
   /** Passe le réserviste `id` à la réserve de la compagnie `compagnie` au même lieu (`transfererLeReserviste`). */
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
@@ -421,19 +406,6 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         return 'appliquee';
       });
       return refus === null ? resultat : { ...resultat, refus };
-    },
-    poserLeReposDeLEtablissement: (ref, rest) => {
-      let refus: string | undefined;
-      const resultat = appeler('poserLeReposDeLEtablissement', () => {
-        const pose = preparerLaPoseDuRepos(get(), ref, rest);
-        if ('refus' in pose) {
-          refus = pose.refus;
-          return 'refusee';
-        }
-        set({ worldMap: pose.carte });
-        return 'appliquee';
-      });
-      return refus === undefined ? resultat : { ...resultat, refus };
     },
     installerLeReserviste: (id, logement) => agirSurUnLieuDeReserve('installerLeReserviste',
       (s) => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
+import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, PLAQUE_DE_LA_FENETRE, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
   candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
@@ -100,7 +100,7 @@ function page(stockage: Stockage) {
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
     for (let n = 0; n < 10 && !combat.hidden; n++) {
       cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
-      if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>('.main [data-zone^="fenetre."] .plaque.armee[data-jeu]'));
+      if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>(PLAQUE_DE_LA_FENETRE));
     }
     expect(combat.hidden, 'l’écran de combat fermé').toBe(true);
     return adverses;

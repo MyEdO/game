@@ -29,7 +29,7 @@
 //
 // Cas 1 (`carriere-borne-partagee`) — doublon avec `src/data/index-moteur-ratchet.test.ts` (« contrat
 // positif carriereAuJet ») ? DISTINGUÉ, pas absorbé : le test existant verrouille la STRUCTURE exacte de
-// la ligne générée (ancre `creation.ts:73` incluse) — il casse si `build-index-moteur.mjs` dérive.
+// la ligne générée (ancre `creation.ts:<ligne>` incluse) — il casse si `build-index-moteur.mjs` dérive.
 // Ce cas-ci verrouille la DÉCOUVRABILITÉ par mots-clefs, robuste à un déplacement de ligne/reformatage
 // (fenêtre de lignes, pas une ligne exacte) — la propriété que #903bis a réellement fait manquer aux
 // deux agents. Les deux gardes se complètent ; en retirer une romprait une garantie que l'autre ne

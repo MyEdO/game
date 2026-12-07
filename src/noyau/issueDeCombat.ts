@@ -1,6 +1,15 @@
 /** Issue d'un combat : victoire, défaite, butin, vol de cargaison (#327). */
 import { ligneDeTexte } from '../engine/journal';
-import { applyEffects, confierLaSuite, cloturer, jouerFlowEntier, attribuerLaLigne, livrerLeButin, harvestVictoryCreature } from './combatEffects';
+import {
+  applyEffects,
+  confierLaSuite,
+  cloturer,
+  jouerFlowEntier,
+  attribuerLaLigne,
+  destinerLaLigne,
+  livrerLeButin,
+  harvestVictoryCreature,
+} from './combatEffects';
 import * as massBattleFlow from './massBattleFlow';
 import { resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid } from './carriers';
@@ -31,12 +40,13 @@ export function creerActionsDIssueDeCombat(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** Les choix des fenêtres de butin (`CorpsDesChoix`) : la ligne que prend le héros de la rangée (`attribuerLaLigne`), la
- *  créature que le groupe dépèce (`harvestVictoryCreature`). */
+/** Les choix des fenêtres de butin (`CorpsDesChoix`) : hors combat, la ligne que prend le héros de la rangée
+ *  (`attribuerLaLigne`) ; à la victoire, son destinataire (`destinerLaLigne`) et la créature que le groupe dépèce
+ *  (`harvestVictoryCreature`). */
 export function choixDuButin(get: Get, set: Set) {
   return {
-    butin: { ligne: (uid, heroId) => attribuerLaLigne(get, set, 'pendingLoot', uid, heroId) },
-    victoire: { ligne: (uid, heroId) => attribuerLaLigne(get, set, 'pendingVictory', uid, heroId), depecer: (creatureId) => harvestVictoryCreature(get, set, creatureId) },
+    butin: { ligne: (uid, heroId) => attribuerLaLigne(get, set, uid, heroId) },
+    victoire: { ligne: (uid, heroId) => destinerLaLigne(get, set, uid, heroId), depecer: (creatureId) => harvestVictoryCreature(get, set, creatureId) },
   } satisfies Partial<CorpsDesChoix>;
 }
 
@@ -47,7 +57,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     victoire: () => {
       get().denouerLeVol('victoire'); // combat gagné = le convoi est sauf (0 %), le flag s'éteint (#327)
       const pv = get().pendingVictory;
-      const leftoverGear = pv?.gear ?? []; // équipement non attribué → 1er héros par défaut (`livrerLeButin`)
+      const gear = pv?.gear ?? []; // chaque ligne à son destinataire, sinon au 1er héros (`livrerLeButin`)
       const cont = pv?.onContinue;
       // Scène de COMBAT d'une bataille de masse (ADE II 08) : la victoire tactique nourrit la réduction
       // de Puissance ennemie (l.139 : ennemis neutralisés), puis on reprend la vue de bataille.
@@ -57,9 +67,9 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       // DEUX lots à la suite : si le premier ouvre un dé à la porte (#1508), le second est SA suite et
       // ne doit pas passer devant — il part alors dans la continuation de l'étape ouverte, et le teardown
       // de combat (couture UNIVERSELLE, noyau/cascade.ts) est la CLÔTURE qui les suit tous les deux.
-      let issue = leftoverGear.length ? livrerLeButin(get, set, leftoverGear) : undefined;
+      let issue = gear.length ? livrerLeButin(get, set, gear, pv?.destinataires) : undefined;
       if (cont?.length) {
-        // #9 : téléport/dialogue de onVictory APRÈS « Continuer ». Si le butin a différé, ce lot-ci est SA
+        // #9 : téléport/dialogue de onVictory APRÈS la sortie de la victoire. Si le butin a différé, ce lot-ci est SA
         // suite — confié en APPEND derrière le reste du butin (`confierLaSuite`).
         if (issue) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(cont) }]);
         else issue = applyEffects(get, set, cont);

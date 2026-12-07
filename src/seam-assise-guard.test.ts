@@ -178,7 +178,7 @@ describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entit
 
     // NEG — ce qui ne POSE aucune propriété : lire pour afficher, citer en commentaire, citer dans
     // une chaîne, recevoir en paramètre. L'ajout pur (`entities: [...scene.entities, ent]`) n'est
-    // PLUS un témoin vert : depuis ce round, l'interface ne fabrique pas la liste, même pour ajouter.
+    // PAS un témoin vert : l'interface ne fabrique pas la liste, même pour ajouter.
     expect(analyse('const pnjs = scene.entities.filter((e) => e.kind === 1);'), 'NEG-A lecture').toEqual([]);
     expect(analyse('// jamais entities: scene.entities.map((e) => e) ici'), 'NEG-C commentaire').toEqual([]);
     expect(analyse('const aide = "entities: s.entities.map(e => e)";'), 'NEG-D chaîne').toEqual([]);

@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue, et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal et les héros (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -48,6 +48,13 @@
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran .pion[data-jeu] { cursor: pointer; }
 .combat-ecran > .main { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; contain: size; scrollbar-width: thin; }
+/* le récit de la fin posé (vivant comme figé) : seuls restent le plateau en fond, sous le récit, et les réglages à leur place ;
+   la main, qui le porte, sort de la grille */
+.combat-ecran:has(.ecran-plein) > :not(.combat-tete, .options-du-son, .champ-de-bataille, .main, .ecran-plein),
+.combat-ecran:has(.ecran-plein) > .combat-tete > :not(.son-du-combat),
+.combat-ecran:has(.ecran-plein) .son-du-combat > .coupure { visibility: hidden; }
+.combat-ecran:has(.ecran-plein) { grid-template-columns: minmax(0, 1fr); }
+.combat-ecran:has(.ecran-plein) > .main { position: absolute; }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }
@@ -72,14 +79,6 @@
 .journal li.fort { color: var(--encre); font-family: "Grenze Gotisch", serif; font-size: 18px; }
 .rang-heros.vivant { display: flex; gap: 8px; overflow-x: auto; padding: 4px; }
 .rang-heros.vivant > .rang { flex: 1 0 200px; max-width: 260px; }
-.issue-place { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 18px; z-index: 200; width: min(560px, calc(100vw - 32px)); }
-.issue-place:empty { display: none; }
-.banniere-issue { width: 100%; padding: 22px 0; display: grid; place-items: center; background: linear-gradient(180deg, var(--lie), var(--lie-sombre)); box-shadow: inset 0 0 0 1px var(--filet-or), 0 10px 30px rgba(0,0,0,.7); clip-path: polygon(0 0,100% 0,calc(100% - 26px) 50%,100% 100%,0 100%,26px 50%); animation: apparait .5s ease-out; }
-.banniere-issue span { font-size: clamp(36px, 8vw, 60px); color: var(--ivoire); text-shadow: 0 3px 4px rgba(0,0,0,.8); }
-.banniere-issue.defaite { background: linear-gradient(180deg, #2a1a1a, #120a0a); }
-@keyframes apparait { from { opacity: 0; transform: scale(.9); } }
-#combat-fin { width: min(360px, 100%); }
-.suite-issue { margin: 0; font-size: 18px; color: var(--ivoire); text-shadow: 0 2px 4px #000; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
 @media (max-width: 900px) {
   .combat-pied { grid-template-columns: 1fr; }

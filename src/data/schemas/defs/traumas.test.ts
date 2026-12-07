@@ -1,0 +1,43 @@
+/** LDB 18 l.202, l.233-286 */
+import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
+import { schema } from './traumas';
+import { critEscalationSchema } from './criticals';
+import { executeesDe } from '../grammaire/mecanique';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+
+const LIVRE = { id: 'livre-des-sequelles', type: 'books', label: 'Livre des séquelles', abbr: 'LDS', language: null, folder: null } as const;
+const SOURCE = { book: LIVRE.id, page: 1 };
+const SANS_KIND = { id: 'sequelle-sans-kind', type: 'traumas', label: 'Séquelle sans convalescence', desc: 'Témoin.', source: SOURCE } as const;
+const A_KIND = { id: 'sequelle-a-kind', type: 'traumas', label: 'Séquelle à convalescence', kind: 'fracture', severity: 'mineur', desc: 'Témoin.', source: SOURCE } as const;
+const cat = catalogueDeTest({ 'books.json': [LIVRE], 'traumas.json': [SANS_KIND, A_KIND] });
+
+const accepte = (s: z.ZodType, valeur: unknown): boolean => parserSousCatalogue(s, valeur, cat).success;
+const escalade = (versTraumaId: string) => ({ ...SANS_KIND, id: 'sequelle-cumulative', cumul: { portee: 'porteur', escalade: { atLeast: 2, versTraumaId, mode: 'remplace' } } });
+
+/** Les références qui instancient une séquelle SANS convalescence (`traumaById`) refusent une fiche à `kind`. */
+const REFERENCES: [string, z.ZodType, (id: string) => unknown][] = [
+  ['op `amputer` › sequels', executeesDe(), (id) => [{ op: 'amputer', sequels: [id] }]],
+  ['escalade › perRound', critEscalationSchema, (id) => ({ perRound: { versTraumaId: id } })],
+  ['escalade › apresDelai', critEscalationSchema, (id) => ({ apresDelai: { jours: 3, versTraumaId: id } })],
+  ['escalade › onHealGrant.scar', critEscalationSchema, (id) => ({ onHealGrant: { scar: id, whenClear: [] } })],
+  ['traumas › cumul.escalade', schema, (id) => [SANS_KIND, A_KIND, escalade(id)]],
+];
+
+describe('traumas.json — une séquelle à convalescence ne s’instancie jamais sans elle', () => {
+  it('le livre témoin passe', () => {
+    expect(accepte(schema, [SANS_KIND, A_KIND])).toBe(true);
+  });
+
+  for (const [site, s, poser] of REFERENCES)
+    it(`${site} : la fiche sans \`kind\` passe, la fiche à \`kind\` est refusée`, () => {
+      expect([accepte(s, poser(SANS_KIND.id)), accepte(s, poser(A_KIND.id))]).toEqual([true, false]);
+    });
+
+  it('une fiche à `kind` qui porte un `cumul` est refusée, en la nommant', () => {
+    const r = parserSousCatalogue(schema, [SANS_KIND, { ...A_KIND, cumul: { portee: 'porteur' } }], cat);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('« sequelle-a-kind » a une convalescence')]);
+  });
+});

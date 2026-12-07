@@ -18,7 +18,7 @@
  * `2026-08-27-l1b-3h-desc-null.mjs` a purgé partout où le schéma admettait l'absence, en renvoyant
  * NOMMÉMENT ce porteur-ci « au lot qui posera `min(1)` sur ce def » — c'est ce lot. La clé est donc
  * RETIRÉE (jamais remplie : aucune prose ne s'invente, règle 1 ; `talent-aleatoire` est une entrée
- * MÉTA du vocabulaire de tirage, `scripts/guards/lib/entityConsumers.mjs:144`). Le second porteur
+ * MÉTA du vocabulaire de tirage, `codexOnly`). Le second porteur
  * cité par 3h, `species.json`, n'appartient PAS à cette vague et reste intact.
  *
  * ENTRÉES : les 19 fichiers de `src/data/` listés dans `TYPES` (seules données lues et écrites).

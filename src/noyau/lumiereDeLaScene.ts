@@ -120,6 +120,7 @@ function melange(a: string, b: string, t: number): string {
 }
 
 /**
+ * @contrat Lumière
  * `vue.lumiere` (`LumiereDeLaScene`, `src/noyau/lumiereDeLaScene.ts`) est la lumière de la scène à l'heure de la
  * partie, que le noyau calcule entière : Godot n'en pose que les valeurs. Le soleil (`soleil` : la direction unitaire
  * vers lui dans le repère du monde, sa couleur `#rrggbb`, son énergie ; `null` en intérieur et la nuit) suit l'heure et
@@ -138,7 +139,6 @@ function melange(a: string, b: string, t: number): string {
  * (`horsCarte`, #4392). Ce que le groupe ne voit pas ne se montre pas (#3950) : une source portée par un porteur hors
  * de vue (`porteurEnVue`) n'est pas servie ; une source posée sur une case que le groupe ne voit pas garde sa lampe,
  * sans `visuel` ni `son`.
- * @contrat Lumière
  */
 
 /** Le sol du pourtour de `scene`, que le hors-carte prolonge : le terrain le plus fréquent parmi les cases de sol du

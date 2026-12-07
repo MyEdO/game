@@ -289,7 +289,7 @@ describe('progression : plan de carrière', () => {
    *  objets achetés. */
   function suiviAuMaximum(pid: string) {
     const e = nouvellePartie(7000); poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
-    for (const b of ['relais', 'salle', 'forge', 'temple'] as const) while (!ameliorer(e, b));
+    for (const b of ['relais', 'salle', 'forge', 'hospice'] as const) while (!ameliorer(e, b));
     const { id } = recrue(e, PROFILS.find((p) => p.id === pid)!).c;
     e.heros(id)!.c.xp = 1e6;
     const objets = () => suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!)).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
