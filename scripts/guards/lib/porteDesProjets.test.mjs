@@ -37,7 +37,7 @@ const DEPOT = join(ICI, '..', '..', '..')
 const PROJETS = join(DEPOT, 'projets')
 const SOURCES_DU_ROGUELITE = 'projets/roguelite/src'
 const REFUS = /couvre projets\/ sans passe qui l'admette/
-const MODULE_DU_ROGUELITE = 'projets/roguelite/src/ui/habillage.ts'
+const MODULE_DU_ROGUELITE = 'projets/roguelite/src/ui/lieux.ts'
 /** Le chemin local `p` par le partage d'administration de son lecteur (`\\localhost\C$\…`). */
 const parLePartage = (p) => `\\\\localhost\\${p[0]}$${p.slice(2)}`
 /** Le partage d'administration de ce poste est-il joignable ? Sondé hors de toute zone gardée. */
@@ -186,7 +186,7 @@ test('clotureDImports refuse, avant son mémo, une racine sous projets/ et un mo
   const cible = join(DEPOT, MODULE_DU_ROGUELITE).split('\\').join('/')
   const arbre = {
     existe: (abs) => abs === importeur || abs === cible,
-    lire: (abss) => new Map(abss.map((abs) => [abs, { [importeur]: "import '../projets/roguelite/src/ui/habillage.ts'\n", [cible]: 'export const f = 1\n' }[abs] ?? null])),
+    lire: (abss) => new Map(abss.map((abs) => [abs, { [importeur]: "import '../projets/roguelite/src/ui/lieux.ts'\n", [cible]: 'export const f = 1\n' }[abs] ?? null])),
   }
   assert.throws(() => clotureDImports(['scripts/importeur-du-roguelite.mjs'], { racine: DEPOT, arbre }), REFUS)
   assert.ok(clotureDImports(['scripts/importeur-du-roguelite.mjs'], { racine: DEPOT, arbre, porte: porteDeTousLesProjets }).has(MODULE_DU_ROGUELITE))
@@ -195,7 +195,7 @@ test('clotureDImports refuse, avant son mémo, une racine sous projets/ et un mo
 test('repoProgram refuse une racine sous projets/ et un module du programme qui y mène', () => {
   const racine = (rel) => () => [join(DEPOT, rel)]
   assert.throws(() => repoProgram(DEPOT, racine(MODULE_DU_ROGUELITE)), REFUS)
-  const sonde = { 'scripts/sonde-de-la-porte.ts': "import '../projets/roguelite/src/ui/habillage';\n" }
+  const sonde = { 'scripts/sonde-de-la-porte.ts': "import '../projets/roguelite/src/ui/lieux';\n" }
   assert.throws(() => repoProgram(DEPOT, racine('scripts/sonde-de-la-porte.ts'), sonde), REFUS)
   const session = repoProgram(DEPOT, racine('scripts/sonde-de-la-porte.ts'), sonde, {}, { porte: porteDuProjet('roguelite') })
   try {
