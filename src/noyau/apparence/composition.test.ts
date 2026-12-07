@@ -67,7 +67,7 @@ const cat = catalogueDeTest({
   'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.2, st: 1.1, legs: 0.9 }],
   'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de test', gabarit: { id: GABARIT } }],
   'garde-robe.json': [
-    { ...gardeRobe, id: TETE, kind: 'tete', label: 'Tête de test', svg: '<svg viewBox="-20 -30 40 40"></svg>' },
+    { ...gardeRobe, id: TETE, kind: 'tete', label: 'Tête de test', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
     { ...gardeRobe, id: COIFFURE, kind: 'coiffure', label: 'Coiffure de test' },
     { ...gardeRobe, id: COIFFURE_DE_TENUE, kind: 'coiffure', label: 'Coiffure de tenue' },
     { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', coiffure: { id: COIFFURE_DE_TENUE } },

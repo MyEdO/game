@@ -156,7 +156,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('une tête à l’id d’une race de rendu, dessinée, et une coiffure sans dessin parsent', () => {
     const doc = [
-      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>' },
+      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
       { id: 'coiffure-test', type: 'garde-robe', label: 'Coiffure de test', kind: 'coiffure' },
     ];
     const cat = catalogueDeTest({ 'raceAppearance.json': [
@@ -296,15 +296,28 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   describe('les têtes et coiffures dessinées (#6432)', () => {
-    it('une tête exige son dessin', () => {
-      expect(refus(avec('humain', { svg: undefined }))).toContain('« humain » (kind « tete ») exige « svg »');
+    it('une tête exige son dessin et son sommet', () => {
+      for (const cle of ['svg', 'sommet']) expect(refus(avec('humain', { [cle]: undefined }))).toContain(`« humain » (kind « tete ») exige « ${cle} »`);
+    });
+
+    it('une coiffure porte son sommet avec son dessin, et l’un sans l’autre jamais', () => {
+      for (const champs of [{ sommet: undefined }, { svg: undefined }]) expect(refus(avec('crete', champs))).toContain('la coiffure « crete » porte son sommet avec son dessin, et l’un sans l’autre jamais');
+    });
+
+    it('le sommet d’une tête ou d’une coiffure tient entre le haut de son repère et le centre du visage, bornes comprises', () => {
+      expect(refus(avec('humain', { sommet: -31 }))).toContain('la tête « humain » porte le sommet -31, entre -30 et le centre du visage (0) attendu');
+      expect(refus(avec('crete', { sommet: 1 }))).toContain('la coiffure « crete » porte le sommet 1, entre -30 et le centre du visage (0) attendu');
+      for (const [id, sommet] of [['humain', -30], ['crete', 0]] as const) {
+        const r = parserSousCatalogue(schema, avec(id, { sommet }), catalogueDuProcessus());
+        expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+      }
     });
 
     it('un dessin de tête ou de coiffure hors de son repère est refusé, une coiffure peut ne rien dessiner', () => {
       expect(refus(avec('nain', { svg: '<svg viewBox="-20 -30 40 60"></svg>' }))).toContain('la tête « nain » porte le viewBox « -20 -30 40 60 », « -20 -30 40 40 » attendu');
       expect(refus(avec('crete', { svg: '<svg viewBox="-20 -30 40 40"></svg>' }))).toContain('la coiffure « crete » porte le viewBox « -20 -30 40 40 », « -20 -30 40 60 » attendu');
       expect(refus(avec('moustache', { svg: '<svg viewBox="-20 -30 40 60"><metadata/></svg>' }))).toContain('la coiffure « moustache » porte un bloc <metadata>, document nu attendu');
-      const r = parserSousCatalogue(schema, avec('moustache', { svg: undefined, rase: true }), catalogueDuProcessus());
+      const r = parserSousCatalogue(schema, avec('moustache', { svg: undefined, sommet: undefined, rase: true }), catalogueDuProcessus());
       expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
     });
 

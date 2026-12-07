@@ -4,12 +4,13 @@
  * `user-direction-fusion-json-par-type`), patron `defs/materials.ts`.
  *
  * - `tete` : la tête d'une race de rendu, dont l'`id` est celui de cette race (`raceAppearance.json`, #3113) ;
- *   aucune autre ligne ne porte un id de race ; son dessin `svg`, au repère de la tête (#6432).
+ *   aucune autre ligne ne porte un id de race ; son dessin `svg`, au repère de la tête, et le `sommet`, ordonnée du haut
+ *   de son dessin, entre le haut du repère et le centre du visage (#6432).
  * - `corps` (#6433) : le corps d'une espèce sans base humanoïde, que nomme `planDeBestiaire.corps` ; son dessin `svg`,
  *   au repère `-50 -130 100 150` de la figurine qu'il ne déborde pas, le `pointDeTete` où se tient sa tête dans ce
  *   repère, et le `sommet`, ordonnée du haut de son dessin, entre le haut du repère et le point de tête.
- * - `coiffure` : une coiffure, non sexuée (#3113) ; son dessin `svg` éventuel, au repère de la coiffure, et `rase`,
- *   qu'elle rase les cheveux de la tête (#6432).
+ * - `coiffure` : une coiffure, non sexuée (#3113) ; son dessin `svg` éventuel, au repère de la coiffure, avec son
+ *   `sommet`, comme celui d'une tête, et `rase`, qu'elle rase les cheveux de la tête (#6432).
  * - `tenue` : une tenue portée sur le corps, que revêt l'ensemble qui l'habille (#3116), et les `carrieres` dont elle est
  *   la tenue de base ou de leur culte (#3456, #5408), avec ses couleurs, sa coiffure et ses `variantesPieces` : par pièce
  *   portée, celle de son ensemble comme celle d'une armure, la variante qu'en porte la carrière (#6434, `varierSesPieces`).
@@ -70,8 +71,8 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
  * `document()` le type de chaque `kind`.
  */
 const chargeParDiscriminant = {
-  tete: ['svg'],
-  coiffure: ['svg', 'rase'],
+  tete: ['svg', 'sommet'],
+  coiffure: ['svg', 'rase', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces'],
   emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations'],
@@ -95,6 +96,9 @@ type Kind = keyof typeof LIBELLES_DE_KIND;
 
 /** Une ligne d'une autre nature qu'une pièce. */
 type HorsPiece = { kind: Exclude<Kind, 'piece'> };
+
+/** Une ligne d'une autre nature qu'une coiffure. */
+type HorsCoiffure = { kind: Exclude<Kind, 'coiffure'> };
 
 /** L'id d'une ligne lue, pour un message. */
 const idLu = (ligne: unknown): string => String(estObjet(ligne) ? ligne.id : ligne);
@@ -171,11 +175,14 @@ const doc = document(
     variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée, de l’ensemble de la tenue ou d’une armure ; absente, la pièce elle-même' },
     svg: {
       label: 'Dessin',
-      hint: 'Le dessin vectoriel, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent. Un emblème est carré. Un corps tient dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite ; ses couleurs suivent la palette de la créature. Une tête tient dans un cadre de 40 sur 40, le centre du visage 20 sous le haut du cadre ; elle porte les traits de sa race, ses cheveux à la couleur de cheveux du porteur, sans couleur par défaut. Une coiffure prolonge ce cadre de 20 vers le bas, pour la barbe.',
+      hint: 'Le dessin vectoriel, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent. Un emblème est carré. Un corps tient dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite ; ses couleurs suivent la palette de la créature. Une tête tient dans un cadre de 40 sur 40, le centre du visage 30 sous le haut du cadre, au milieu de sa largeur ; elle porte les traits de sa race, ses cheveux à la couleur de cheveux du porteur, sans couleur par défaut. Une coiffure prolonge ce cadre de 20 vers le bas, pour la barbe.',
     },
     rase: { label: 'Rasée', hint: 'La coiffure rase les cheveux de la tête : ils ne prennent pas la couleur de cheveux du porteur' },
     pointDeTete: { label: 'Point de tête', hint: 'Où se tient la tête du corps dans le cadre de son dessin : à droite du centre en positif, au-dessus de la ligne du sol en négatif' },
-    sommet: { label: 'Sommet', hint: 'Le haut du dessin du corps, au-dessus de la ligne du sol en négatif : entre le haut du cadre, à −130, et le point de tête. La barre de vie se pose au-dessus.' },
+    sommet: {
+      label: 'Sommet',
+      hint: 'Le haut du dessin. Celui d’un corps, au-dessus de la ligne du sol en négatif : entre le haut du cadre, à −130, et le point de tête. Celui d’une tête ou d’une coiffure dessinée, au-dessus du centre du visage en négatif : entre le haut du cadre, à −30, et le centre du visage. La barre de vie se pose au-dessus.',
+    },
   },
   {
     codex: {
@@ -195,6 +202,10 @@ const doc = document(
           .refine((e): e is HorsPiece | { localisations?: undefined } | { categorie: 'armure' } => e.kind !== 'piece' || !Array.isArray(e.localisations) || !e.localisations.length || e.categorie === 'armure', {
             path: ['localisations'],
             error: (iss) => `garde-robe : la pièce « ${idLu(iss.input)} » n’est pas une armure — elle ne couvre aucune localisation.`,
+          })
+          .refine((e): e is HorsCoiffure | { svg: string; sommet: number } | { svg?: undefined; sommet?: undefined } => e.kind !== 'coiffure' || (e.svg === undefined) === (e.sommet === undefined), {
+            path: ['sommet'],
+            error: (iss) => `garde-robe : la coiffure « ${idLu(iss.input)} » porte son sommet avec son dessin, et l’un sans l’autre jamais.`,
           })
           .refine(
             (e): e is HorsPiece | { categorie: 'accessoire'; emplacement: object } | { categorie: 'vetement' } | { categorie: 'armure'; emplacement?: undefined } =>
@@ -230,6 +241,8 @@ const doc = document(
               const refus = refusDeSvg(e.svg, nature);
               if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
             }
+            if ((e.kind === 'tete' || e.kind === 'coiffure') && typeof e.sommet === 'number' && (e.sommet < REPERES[e.kind].y || e.sommet > 0))
+              ctx.addIssue({ code: 'custom', path: ['sommet'], message: `garde-robe : ${NOM_DE_LA_NATURE[e.kind]} « ${e.id} » porte le sommet ${e.sommet}, entre ${REPERES[e.kind].y} et le centre du visage (0) attendu.` });
             if (e.kind === 'corps' && typeof e.sommet === 'number' && estObjet(e.pointDeTete) && typeof e.pointDeTete.y === 'number') {
               const [haut, tete] = [REPERES.corps.y, e.pointDeTete.y];
               if (e.sommet < haut || e.sommet > tete)

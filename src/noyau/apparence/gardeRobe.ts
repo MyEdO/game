@@ -67,22 +67,23 @@ export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogu
   return { svg, pointDeTete, sommet };
 }
 
-/** Le dessin d'une tête : son document SVG, au repère de la tête. */
-export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg'>;
+/** Le dessin d'une tête : son document SVG, au repère de la tête, et le haut de son dessin. */
+export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'sommet'>;
 
 /** Le dessin de la tête `tete` de la garde-robe. MyEdO/game#6432 */
 export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaTete {
-  return { svg: garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe').svg };
+  const { svg, sommet } = garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe');
+  return { svg, sommet };
 }
 
-/** Le dessin d'une coiffure : son document SVG au repère de la coiffure, absent pour une coiffure qui ne trace rien, et
- *  qu'elle rase les cheveux de la tête. */
-export type DessinDeLaCoiffure = Pick<LigneDeGardeRobe<'coiffure'>, 'svg'> & { rase: boolean };
+/** Le dessin d'une coiffure : son document SVG au repère de la coiffure et le haut de son dessin, absents pour une
+ *  coiffure qui ne trace rien, et qu'elle rase les cheveux de la tête. */
+export type DessinDeLaCoiffure = Pick<LigneDeGardeRobe<'coiffure'>, 'svg' | 'sommet'> & { rase: boolean };
 
 /** Le dessin de la coiffure `coiffure` de la garde-robe. MyEdO/game#6432 */
 export function dessinDeLaCoiffure({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaCoiffure {
-  const { svg, rase } = garanti(ligneDeGardeRobe('coiffure', id, cat), id, 'coiffure de la garde-robe');
-  return { ...(svg === undefined ? {} : { svg }), rase: rase ?? false };
+  const { svg, sommet, rase } = garanti(ligneDeGardeRobe('coiffure', id, cat), id, 'coiffure de la garde-robe');
+  return { ...(svg === undefined ? {} : { svg, sommet }), rase: rase ?? false };
 }
 
 /** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), si elle va nue, et la coiffure que
