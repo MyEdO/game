@@ -44,7 +44,7 @@ const doc = document(
     rendu: ref('rendu').nullable(),
   },
   {
-    kind: { label: 'Type d’attaque (rendu)', hint: 'Anime et illustre la manœuvre — n’entre pas dans la résolution' },
+    kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, fixe la Difficulté du jet d’attaquant et la file des attaques gratuites de l’IA' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },

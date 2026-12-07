@@ -93,6 +93,10 @@ export interface SpellLike {
   damage?: number;
   ignorePA?: boolean;
   ignoreBE?: boolean;
+  /** Sort Souffle — cf. SpellData. LDB 47 l.509 ; LDB 51 l.17 */
+  breathAttack?: true;
+  /** LDB 51 l.17 */
+  breathType?: { id: string };
 }
 
 /** Le personnage possède-t-il ce Talent, par id (structurel OU octroyé par un Trait, `effectiveTalents`) ?
@@ -458,6 +462,12 @@ export function missileDamage(
 /** Vrai si le sort est un Projectile magique (Dégâts résolus comme une attaque) — DONNÉE `missile`. */
 export function isMagicMissile(spell: SpellLike): boolean {
   return spell.missile === true;
+}
+
+/** Le Projectile magique touche-t-il la cible du Sort par l'Incantation ? Celui d'un Sort Souffle touche par son attaque
+ *  de Souffle. LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 */
+export function toucheParLIncantation(spell: SpellLike): boolean {
+  return isMagicMissile(spell) && spell.breathAttack === undefined;
 }
 
 /** Un `TestMatch` (donnée `talent.test.matches`) s'applique-t-il au Test interrogé ? PUR : le matching
@@ -974,11 +984,36 @@ export function spellSLFor(sl: number, target: Combatant, zoneTalentMod: number 
  *  passages : `LDB 46 l.24` (« Si votre DR est égal ou supérieur au NI du Sort, il est lancé ») et
  *  `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »). Une cible
  *  SANS réduction n'est jamais regatée (le `cast` du jet fait foi, « Puissance totale » comprise). PUR. */
-export function spellLandsOn(cr: CastResult, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function spellLandsOn(cr: Pick<CastResult, 'cast' | 'sl' | 'niRequired'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!cr.cast) return false;
   const mod = spellDRModFor(target, zoneTalentMod, cat);
   if (mod === 0 || cr.niRequired == null) return true;
   return Math.max(0, cr.sl + mod) >= cr.niRequired;
+}
+
+/** Un Sort lancé sur ses `cibles` : son DR, son NI, et le modificateur de Résistance à la Magie du Talent dans leur zone
+ *  (`zoneTalentSpellDRMod`). LDB 46 l.24 ; LDB 85 l.302 ; LDB 10 l.1026 */
+export interface PorteeDuSort {
+  sl: number;
+  niRequired?: number;
+  zoneTalentMod: number;
+  cibles: readonly string[];
+}
+
+/** Le modificateur de Résistance à la Magie du Talent que `target` oppose au Sort `p` : celui de la zone pour une cible du
+ *  lancement, le sien sinon. LDB 10 l.1026 */
+export function modDeZoneContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return p.cibles.includes(target.id) ? p.zoneTalentMod : talentSpellDRMod(target, cat);
+}
+
+/** DR du Sort `p` tel que le subit `target` (`spellSLFor`). LDB 85 l.302 ; LDB 10 l.1026 */
+export function drDuSortContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return spellSLFor(p.sl, target, modDeZoneContre(p, target, cat), cat);
+}
+
+/** Le Sort `p` atteint-il encore son NI contre `target` (`spellLandsOn`) ? LDB 46 l.24 ; LDB 85 l.302 */
+export function sortAtteint(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return spellLandsOn({ cast: true, sl: p.sl, niRequired: p.niRequired }, target, modDeZoneContre(p, target, cat), cat);
 }
 
 /** Issue d'un Contre-sort (Dissipation, LDB 46 l.156). */
@@ -1146,6 +1181,30 @@ export function missileDamageSL(sl: number, overcastDamageSteps = 0, source: Ove
     : Math.max(0, sl);
 }
 
+/** Dégâts d'un Projectile magique contre une cible qui en subit `sl` DR (`spellSLFor`) : les Dégâts du Sort, la part
+ *  du DR (`missileDamageSL`) et le Bonus de Force Mentale du lanceur. LDB 46 l.101 ; VDM 02 l.68 */
+export function degatsDuProjectile(
+  caster: Combatant, degatsDuSort: number, sl: number, overcastDamageSteps: number, source: OvercastSource, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return degatsDuSort + missileDamageSL(sl, overcastDamageSteps, source, cat) + bonus(effectiveChar(caster, 'force-mentale', cat));
+}
+
+/** L'Incantation d'un Projectile magique que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17), sérialisable :
+ *  le Sort et sa portée, les pas de Surincantation alloués aux Dégâts et sa source de Surincantation. */
+export interface IncantationDuProjectile extends PorteeDuSort {
+  sort: { id: string };
+  overcastDamageSteps: number;
+  source: OvercastSource;
+}
+
+/** Dégâts du Projectile magique `inc` contre `target`, sur le DR tel que `target` le subit. LDB 46 l.101 ; LDB 85 l.302 ;
+ *  LDB 10 l.1026 */
+export function degatsDuProjectileContre(
+  caster: Combatant, degatsDuSort: number, inc: IncantationDuProjectile, target: Combatant, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return degatsDuProjectile(caster, degatsDuSort, drDuSortContre(inc, target, cat), inc.overcastDamageSteps, inc.source, cat);
+}
+
 /** « Puissance totale » d'une Incantation Critique (LDB 46 l.31) — sous `VDM 02 l.55` : « le Sort
  *  est lancé. Le lanceur peut ajouter le chiffre des dizaines de son lancer d'Incantation à son DR
  *  pour obtenir une Surincantation ». Point de lecture UNIQUE du delta (option
@@ -1217,12 +1276,11 @@ export function evaluateMissile(
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
   const loc = locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
   const spellDmg = missileDamage(spell);
-  const bfm = bonus(effectiveChar(caster, 'force-mentale', cat));
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   const dom = domainMissileMods(target, auDomaineDuLancement(caster, spell, cat), loc, totalAP, cat); // LRCC 23 l.105
-  const damage = (spellDmg?.damage ?? 0) + missileDamageSL(sl, overcastDamageSteps, overcastSourceOf(spell), cat) + bfm + dom.bonusDamage;
+  const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + dom.bonusDamage;
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
   const ap = spellDmg?.ignorePA ? 0 : Math.max(0, totalAP - dom.apIgnored);
