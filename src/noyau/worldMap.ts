@@ -391,7 +391,7 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
 }
 
 /** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
-type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon, pour le
  *  groupe en route, la route de son trajet (`travelPlan`). MyEdO/game#5490 */
@@ -706,6 +706,34 @@ export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: Conditi
 /** L'autre extrémité d'une route. */
 export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
   return route.a.id === placeId ? route.b.id : route.a.id;
+}
+
+/** Les distances depuis le lieu `depart` (Dijkstra sur les routes `routesDe(lieu)`, chacune au coût `cout(route)`,
+ *  lieux égaux à distance pris par id) et la route du premier pas vers chaque lieu atteint, sans jamais entrer dans un
+ *  lieu de `evites`. PUR. */
+export function distancesDepuis(
+  depart: IdDeLieu, routesDe: (lieu: IdDeLieu) => readonly MapRoute[], cout: (route: MapRoute) => number,
+  evites: ReadonlySet<IdDeLieu> = new Set(),
+): { distance: Map<IdDeLieu, number>; premierPas: Map<IdDeLieu, MapRoute> } {
+  const distance = new Map<IdDeLieu, number>([[depart, 0]]);
+  const premierPas = new Map<IdDeLieu, MapRoute>();
+  const atteints = new Set<IdDeLieu>();
+  for (;;) {
+    let ici: IdDeLieu | undefined;
+    for (const [lieu, d] of distance) {
+      if (atteints.has(lieu)) continue;
+      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && lieu < ici)) ici = lieu;
+    }
+    if (ici === undefined) return { distance, premierPas };
+    atteints.add(ici);
+    for (const r of routesDe(ici)) {
+      const la = otherEnd(r, ici);
+      const d = distance.get(ici)! + cout(r);
+      if (evites.has(la) || atteints.has(la) || (distance.has(la) && distance.get(la)! <= d)) continue;
+      distance.set(la, d);
+      premierPas.set(la, premierPas.get(ici) ?? r);
+    }
+  }
 }
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
