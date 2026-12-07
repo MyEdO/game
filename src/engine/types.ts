@@ -1878,11 +1878,10 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62. */
 export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
 
-/** Le Test qu'une inversion vise : Compétence (`skill` absent = Test de Caractéristique `characteristic`, ou
- *  jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux aventures, où aucun
- *  jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
-/** Le Test que lisent l'inversion et l'Avantage d'un jet ; `aide` : le Test est aidé, une source d'Avantage
- *  (CRB 024 l.144). */
+/** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
+ *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
+ *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `aide` : le Test est aidé,
+ *  une source d'Avantage (CRB 024 l.144). */
 export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; aide?: true }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
