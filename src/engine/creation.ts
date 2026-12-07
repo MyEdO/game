@@ -56,12 +56,10 @@ export function randomSpeciesTable(
 type TirageDEspece = { roll: number; ids: string[] };
 
 /** LDB 04 l.91 ; CRB 006 l.7-17 */
-export function rollSpecies(rng: RNG, ouvertes?: readonly EntreeDuDataset<'species'>[], admissibles?: undefined, cat?: Catalogue): TirageDEspece;
-export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat?: Catalogue): TirageDEspece | null;
+export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: undefined, cat: Catalogue): TirageDEspece;
+export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat: Catalogue): TirageDEspece | null;
 export function rollSpecies(
-  rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
-  admissibles: ReadonlySet<string> | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
+  rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat: Catalogue,
 ): TirageDEspece | null {
   const table = randomSpeciesTable(ouvertes, cat);
   if (!admissibles) {

@@ -95,7 +95,7 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>, cat: Catalogue): s
  *  toutes les carrières qu'il a eues (`Combatant.careerHistory`, absent : la courante). LDB 23 l.197 ; AA 12 l.5 */
 export function classesDeCarriere(
   h: { career?: string; careerHistory?: Readonly<Record<string, number>> },
-  depuis?: 'toujours',
+  depuis: 'toujours' | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
   const carrieres = depuis === 'toujours' && h.careerHistory ? Object.keys(h.careerHistory) : h.career ? [h.career] : [];

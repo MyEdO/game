@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { applyExposureFailure, expireOnRespite } from './exposure';
+import { catalogueDExposition } from './expositionDeTest.testkit';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+
+const cat = catalogueDExposition();
 
 function hero(): Combatant {
   return blessuresSurLeProfil({
@@ -18,8 +21,8 @@ describe('dissipation au répit — politique de durée DÉCLARÉE sur l’effet
   it('PARITÉ : les pénalités d’Exposition (froid ET chaleur) sont les SEULES à déclarer `expiresOnRespite`', () => {
     for (const kind of ['froid', 'chaleur'] as const) {
       const c = hero();
-      applyExposureFailure(c, 1, makeRNG(1), kind);
-      applyExposureFailure(c, 2, makeRNG(1), kind);
+      applyExposureFailure(c, 1, makeRNG(1), kind, cat);
+      applyExposureFailure(c, 2, makeRNG(1), kind, cat);
       const posed = c.activeEffects ?? [];
       expect(posed.length, kind).toBeGreaterThan(0);
       expect(posed.every((e) => e.expiresOnRespite === true), kind).toBe(true);
@@ -28,7 +31,7 @@ describe('dissipation au répit — politique de durée DÉCLARÉE sur l’effet
 
   it('un répit pose l’échéance d’horloge sur les effets qui la DÉCLARENT', () => {
     const c = hero();
-    applyExposureFailure(c, 1, makeRNG(1), 'froid');
+    applyExposureFailure(c, 1, makeRNG(1), 'froid', cat);
     expect(c.activeEffects!.every((e) => e.duration.scale === 'permanent')).toBe(true);
     expireOnRespite(c, 5000);
     expect(c.activeEffects!.map((e) => e.duration)).toEqual(c.activeEffects!.map(() => ({ scale: 'clock', until: 5000 })));
