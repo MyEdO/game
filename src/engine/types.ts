@@ -689,10 +689,9 @@ export interface ActiveEffect {
    *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (anti-spam
    *  de buff côté IA : « cet allié porte déjà CE buff »). */
   sourceSpellId?: string;
-  /** GELÉ en attente de l'offre de prolongation (LDB 47 l.311, Durée « + ») : posé par `tickDurations`
-   *  quand la Durée atteint 0 pour un effet dont le SORT source porte `plus:true` — au lieu d'expirer,
-   *  l'effet est figé (aucun décompte supplémentaire) jusqu'à `resolvePlusExtension` (Test de Force
-   *  Mentale réussi → +1 Round ; refusé/raté → expiration normale). Absent = pas d'offre en cours. */
+  /** GELÉ en attente de l'offre de prolongation : posé à l'échéance par `echoirLesEffets` (décompte en Rounds ou
+   *  purge d'horloge) pour un effet dont le SORT source porte `plus:true`, levé par `resolvePlusExtension`. Absent =
+   *  pas d'offre en cours. LDB 47 l.311 ; LRCC 23 l.107 */
   awaitingExtension?: true;
   /** CRANS d'atténuation d'Influence corruptrice conférés par cet effet (op `corruptionExposure`
    *  `easeSteps` — VDM 05 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
@@ -884,6 +883,8 @@ export interface ActiveEffect {
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
    *  Protection contre la pluie) : `exposureNight` est sauté tant que l'effet dure. */
   weatherImmune?: boolean;
+  /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
+  mortSuspendue?: true;
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
    *  javelots) entrant dans la zone de `radiusMeters` autour du porteur sont détruits. */
   arrowWard?: { radiusMeters: number };

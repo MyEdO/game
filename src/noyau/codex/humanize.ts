@@ -35,7 +35,7 @@ import {
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
 import { INDICE_TEMPLATE, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM, type GameOp, type Formula, type FormuleSansTirage, type ResolveWindow } from '../../engine/ops';
+import { DIFFICULTE_DE_LA_GARDE_PAR_FM, type GameOp, type Formula, type PerSL, type FormuleSansTirage, type ResolveWindow } from '../../engine/ops';
 import type { OpAppliquee, OpLevable } from '../../engine/faits';
 import type { Camp, Relation } from '../../engine/relations';
 import { CHAR_LABELS, DIFFICULTY_LABELS, HIT_LOCATION_LABELS, type CharKey, type ArmourBypass } from '../../engine/types';
@@ -171,6 +171,9 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('engagedAdvantageGap' in f) return t('codex.f.engagedAdvantageGap');
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
+  if ('corruption' in f) return t('codex.f.corruption');
+  if ('paPortes' in f) return t('codex.f.paPortes');
+  if ('surLaCible' in f) return t('codex.f.surLaCible', { valeur: formuleEnMots(f.surLaCible, regles, cat) });
   if ('misHorsDeCombat' in f) return f.victime === undefined ? t('codex.f.misHorsDeCombat') : t('codex.f.misHorsDeCombat.victime', { victime: f.victime });
   if ('tailleDuNavire' in f) return t('codex.f.tailleDuNavire');
   if ('valeurCargaison' in f) return t('codex.f.valeurCargaison');
@@ -178,7 +181,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
     const poste = libelleDeValeur(posteDeRecompenseSchema, f.bareme);
     return f.valeur === undefined ? t('codex.f.bareme', { poste }) : t('codex.f.bareme.valeur', { poste, valeur: f.valeur });
   }
-  if ('sl' in f) return t('codex.f.sl');
+  if ('sl' in f) return t(f.sl === 'incantation' ? 'codex.f.slIncantation' : 'codex.f.sl');
   if ('tire' in f) return f.de === undefined ? t('codex.f.tire', { nom: f.tire }) : t('codex.f.tire.de', { de: formuleEnMots(f.de, regles, cat), nom: f.tire });
   // Un brouillon peut porter un id inconnu. Seule une règle numérique a une valeur à afficher.
   if ('rule' in f) {
@@ -258,7 +261,7 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
       return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.condition, cat) });
     }
   }
-  const rhs = typeof c.value === 'number' ? String(c.value) : subjectNoun(c.value, cat);
+  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? t('codex.f.tire', { nom: c.value.tire }) : subjectNoun(c.value, cat);
   return `${subjectNoun(c.subject, cat)} ${opWord(c.op, neg)} ${rhs}`;
 }
 
@@ -415,9 +418,9 @@ const armourBypassCatLabel = (b: ArmourBypass | undefined): string | undefined =
   typeof b === 'string' ? libelleDeValeur(armourBypassCategorieSchema, b) : undefined;
 
 /** Libellé joueur de l'échelle `PerSL` avant la résolution du jet. LDB 21 l.54 */
-export function humanizePerSL(p: { every: number; amount: number; onFailure?: boolean }): string {
+export function humanizePerSL(p: PerSL): string {
   const pas = p.every > 1 ? `${p.every} DR` : 'DR';
-  return t(p.onFailure ? 'codex.parDR.echec' : 'codex.parDR', { n: avecSigne(p.amount), pas });
+  return t(p.onFailure ? 'codex.parDR.echec' : p.de === 'incantation' ? 'codex.parDR.incantation' : 'codex.parDR', { n: avecSigne(p.amount), pas });
 }
 
 /** Les mètres qu'une poussée ou une téléportation gagne par DR (`perSL`), ou rien. */
@@ -522,7 +525,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const pa = o.loc ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.loc] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
       return o.attackType ? `${pa}${t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) })}` : pa;
     }
-    case 'corruption': return t('codex.op.corruption', { n: avecSigne(o.amount) });
+    case 'corruption': return t('codex.op.corruption', { n: formuleSignee(o.amount, cat) });
     case 'sinMod': return t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount) });
     case 'corruptionExposure': return o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) }) : t('codex.op.expositionALaCorruption');
     case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
@@ -615,6 +618,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod: avecSigne(o.amount), main });
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
+    case 'deathWard': return t('codex.op.mortSuspendue');
     case 'payerEnObjets': return t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) });
     case 'giveTrapping': return t('codex.op.remiseDObjet', { fois: o.count === undefined || o.count === 1 ? '' : `${humanizeFormula(o.count, cat)}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)) });
     case 'grantWeapon': return t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });
@@ -685,7 +689,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return t(perte ? 'codex.op.bonusDeDRDeCaracteristique.perd' : 'codex.op.bonusDeDRDeCaracteristique', { n, car: deElide(CHAR_LABELS[o.characteristic]) });
     }
     case 'crewTestMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: avecSigne(o.mod) });
-    case 'fall': return humanizeFall(o.hauteur.table.id, cat);
+    case 'fall': return 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) });
     case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: avecSigne(o.amount) });
     case 'incomingAdvantage': return t('codex.op.avantageSubi', { n: o.amount });
     // LDB 10 l.1026 ; LDB 85 l.302

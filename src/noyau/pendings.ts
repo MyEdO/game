@@ -263,7 +263,7 @@ export interface PendingTest {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null };
+  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -1478,11 +1478,10 @@ export interface PendingCast {
    *  (bandeau TargetPrompt + clic carte → réglage cast.ciblesSupplementaires), « Valider » la restaure. */
   pickingTargets?: boolean;
   /** Sort à Zone d'Effet (LDB 47 l.28) — flux « jet PUIS pose » : la modale s'ouvre SANS cible
-   *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone via `r0m`,
-   *  rayon initial en mètres) précèdent la pose ; `placing` = choix de la case en cours sur la
-   *  carte (la modale s'efface). À la pose : tous les combattants dans `radius` (cases,
-   *  Chebyshev) sont visés par le MÊME jet. */
-  zone?: { center: { x: number; y: number } | null; radius: number; r0m?: number; placing?: boolean;
+   *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone, +Portée d'une ligne) précèdent
+   *  la pose ; `placing` = choix de la case en cours sur la carte (la modale s'efface). La forme se dérive du lancement
+   *  (`formeDuLancer`) ; à la pose, tous les combattants de ses cases sont visés par le MÊME jet. */
+  zone?: { center: { x: number; y: number } | null; placing?: boolean;
     /** ZdE d'un lanceur IA : CENTRE auto-choisi par l'IA pure (sur un paquet de héros, `ai.ts`
      *  `castArea.center`), MÉMORISÉ tant que `center` reste null. C'est l'ÉQUIVALENT du curseur souris
      *  d'un héros : `jetValider('incantation')` (chemin PARTAGÉ) le lit pour poser la zone tout seul quand le lanceur
@@ -1792,7 +1791,7 @@ export type Cloture =
   | { verbe: 'apresCoup'; queue: QueueDuCoup };
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreAvecLeTuteur' }> & { label: string };
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`

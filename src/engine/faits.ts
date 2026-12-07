@@ -148,6 +148,13 @@ export interface FaitDeMort extends FaitSurUneCible {
   valeur: -1;
 }
 
+/** Une mort annoncée que suspend un effet porté (`mortSuspendue`) : rien ne change. ISS 14 l.31 */
+export interface FaitDeMortSuspendue extends FaitSurUneCible {
+  genre: 'mortSuspendue';
+  cause: CauseDuDeces['genre'];
+  valeur: 0;
+}
+
 /** Le champ qu'écrit une réserve de Points : Chance et Destin tels quels, la Détermination et la perte de Résilience par
  *  le modèle de l'édition (`ChampsDesReserves`). CRB 116 l.35 */
 export type ChampDeReserve = 'fate' | 'fortune' | ChampsDesReserves['determination' | 'perteDeResilience'];
@@ -344,7 +351,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;

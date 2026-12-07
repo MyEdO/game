@@ -1,5 +1,5 @@
 /**
- * LE GABARIT DE ZONE SOUS LE CURSEUR au noyau (#3059) : `zoneSousLeCurseur` rend le rayon et la validité de la pose —
+ * LE GABARIT DE ZONE SOUS LE CURSEUR au noyau (#3059) : `zoneSousLeCurseur` rend les cases et la validité de la pose —
  * zone EN POSE (`placingZoneOf`) ou aperçu du sort de ZdE sélectionné — que le gabarit du plateau peint.
  * Portée et Ligne de Vue : LDB 46 l.121.
  */
@@ -10,6 +10,10 @@ import { zoneSousLeCurseur } from './combatFlow';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
+import { discTiles } from './monde/zones';
+import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+
+poserLesSorts(PROJECTILE_DE_ZONE);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -22,7 +26,7 @@ function wallScene() {
   return { id: 's', dimensions: { w, h }, layers: [{ z: 0, tiles }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
 }
 
-/** Lanceuse en (2,0), Force Mentale `fm`, au tour de jeu ; `explosion` sélectionnée, sans modale. */
+/** Lanceuse en (2,0), Force Mentale `fm`, au tour de jeu ; `PROJECTILE_DE_ZONE` sélectionné, sans modale. */
 function poser(fm: number, battle: Record<string, unknown> = {}): Combatant {
   const w = herosDeScenario(idsDeTest, 'sorcier');
   w.pos = { x: 2, y: 0 };
@@ -32,7 +36,7 @@ function poser(fm: number, battle: Record<string, unknown> = {}): Combatant {
     mode: 'battle', scene: wallScene(), party: [], pendingCast: null, pendingSiegeAim: null,
     battle: {
       combatants: [w, e], order: [w.id, 'e-1'], baseOrder: [w.id, 'e-1'], turn: 0, round: 1,
-      action: 'incantation', selectedSpellId: 'explosion', reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+      action: 'incantation', selectedSpellId: PROJECTILE_DE_ZONE.id, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
       ...battle,
     } as never,
   });
@@ -45,29 +49,29 @@ describe('zoneSousLeCurseur — zone en pose (pilonnage)', () => {
   it('portée chiffrée depuis le servant : en deçà valide, au-delà invalide', () => {
     const w = poser(40, { action: null, selectedSpellId: null });
     banc.setState({ pendingSiegeAim: { gunnerId: w.id, weaponUid: 'canon', radius: 2, rangeTiles: 5 } });
-    expect(sous(7, 0)).toEqual({ radius: 2, valide: true });
-    expect(sous(8, 0)).toEqual({ radius: 2, valide: false });
+    expect(sous(7, 0)).toEqual({ cases: discTiles({ x: 7, y: 0 }, 2), valide: true });
+    expect(sous(8, 0)).toEqual({ cases: discTiles({ x: 8, y: 0 }, 2), valide: false });
   });
 
   it('sans cap de portée, seule la Ligne de Vue compte', () => {
     const w = poser(40, { action: null, selectedSpellId: null });
     banc.setState({ pendingSiegeAim: { gunnerId: w.id, weaponUid: 'canon', radius: 1, rangeTiles: null } });
-    expect(sous(16, 0)).toEqual({ radius: 1, valide: true });
-    expect(sous(16, 4)).toEqual({ radius: 1, valide: false });
+    expect(sous(16, 0)).toEqual({ cases: discTiles({ x: 16, y: 0 }, 1), valide: true });
+    expect(sous(16, 4)).toEqual({ cases: discTiles({ x: 16, y: 4 }, 1), valide: false });
   });
 });
 
 describe('zoneSousLeCurseur — aperçu du sort de ZdE sélectionné', () => {
   it('à portée et en vue : valide ; derrière le mur : invalide', () => {
     poser(40);
-    expect(sous(16, 0)).toEqual({ radius: 1, valide: true });
-    expect(sous(16, 4)).toEqual({ radius: 1, valide: false });
+    expect(sous(16, 0)).toEqual({ cases: discTiles({ x: 16, y: 0 }, 1), valide: true });
+    expect(sous(16, 4)).toEqual({ cases: discTiles({ x: 16, y: 4 }, 1), valide: false });
   });
 
   it('hors de portée (Force Mentale 20) : invalide', () => {
     poser(20);
-    expect(sous(12, 0)).toEqual({ radius: 0, valide: true });
-    expect(sous(13, 0)).toEqual({ radius: 0, valide: false });
+    expect(sous(12, 0)).toEqual({ cases: discTiles({ x: 12, y: 0 }, 0), valide: true });
+    expect(sous(13, 0)).toEqual({ cases: discTiles({ x: 13, y: 0 }, 0), valide: false });
   });
 
   it('aucun gabarit : modale ouverte, hors combat, autre action, ou tour d’un non-héros', () => {

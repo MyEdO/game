@@ -41,7 +41,7 @@ import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
-import { valeurAuxDes } from '../engine/formule';
+import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { entreeDeFait, faitDAcquisition, objetRecu } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -853,15 +853,25 @@ export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMon
   }, groupe);
 }
 
+/** Le référent des valeurs liées d'une suite, lu de sa reprise : le lanceur et la cible de la pile pour un Flow de combat
+ *  (`surLaCible`), le meneur du groupe sinon. */
+function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Referent {
+  if (reprise.verbe !== 'reprendreFlowDeCombat') return garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe');
+  const cible = garanti(actorIn(get(), reprise.cibleId), 'valeur liée', 'cible de la pile');
+  const lanceur = reprise.ctx.casterId ? actorIn(get(), reprise.ctx.casterId) : undefined;
+  return referentDuLancer(lanceur ?? cible, cible, get().catalogue);
+}
+
 /**
  * LIE les valeurs d'une suite différée (`lierLesTirages` sur la clôture entière) sur les dés que la porte a posés (#5488) :
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
- * évaluée sur ces dés (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : la clôture liée. Sinon le premier manquant
- * s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
+ * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
+ * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et
+ * `MAIN_RENDUE`. MDG 15 l.245-247
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
+  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, referentDeLaReprise(get, reprise), (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;

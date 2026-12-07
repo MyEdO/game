@@ -238,7 +238,7 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 
 /** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional(), de: enumNomme({ incantation: "du Test d'Incantation" }).optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" } });
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
@@ -566,6 +566,7 @@ const DECLARATIONS_D_OPS = {
   removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste') }), { op: { label: "opération" } }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
   weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard') }), { op: { label: "opération" } }),
+  deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
 
   attackKeyword: nommerChamps(z.strictObject({
     op: z.literal('attackKeyword'),
@@ -670,7 +671,7 @@ const DECLARATIONS_D_OPS = {
   banish: nommerChamps(z.strictObject({ op: z.literal('banish'), narration: banishNarrationSchema.optional(), onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { op: { label: "opération"  }, narration: { label: "narration"  }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} } }),
   corruption: nommerChamps(z.strictObject({
     op: z.literal('corruption'),
-    amount: z.number(),
+    amount: formulaSchema,
     perSL: perSLSchema.optional(),
     align: chaosAlignSchema.optional(),
   }), { op: { label: "opération"  }, amount: { label: "quantité" }, perSL: { label: "par DR" }, align: { label: "Puissance du Chaos"  } }),
@@ -706,10 +707,13 @@ const DECLARATIONS_D_OPS = {
     unites: formulaSchema.optional(),
     unitesPerSL: perSLSchema.optional(),
   }), { op: { label: "opération"  }, sequels: { label: "séquelles" , texte: { regime: "technique"} }, loc: { label: "localisation"  }, unites: { label: "unités" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, unitesPerSL: { label: "unités par DR" } }),
-  /** MDG 13 l.684 */
+  /** MDG 13 l.684 ; LRCC 23 l.197 */
   fall: nommerChamps(z.strictObject({
     op: z.literal('fall'),
-    hauteur: nommerChamps(z.strictObject({ table: ref(idDe('fallHeightTable', undefined, { nue: true })) }), { table: { label: "table" } }),
+    hauteur: z.union([
+      nommerChamps(z.strictObject({ table: ref(idDe('fallHeightTable', undefined, { nue: true })) }), { table: { label: "table" } }),
+      nommerChamps(z.strictObject({ metres: formulaSchema }), { metres: { label: "mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+    ]),
   }), { op: { label: "opération" }, hauteur: { label: "hauteur" } }),
   heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, perSL: perSLSchema.optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" } }),
   wounds: nommerChamps(z.strictObject({
@@ -1838,6 +1842,7 @@ const compareValueSchema = z.union([
   }), { who: { label: "acteur"  }, field: { label: "champ"  }, factor: { label: "facteur" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, condition: idDe('etat'), factor: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , texte: { regime: "technique"} }, factor: { label: "facteur" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), factor: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, factor: { label: "facteur" } }),
+  variante('Valeur liée', nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } })),
 ]);
 
 /** Condition `skill` : sa Compétence et sa spécialisation résolvent au catalogue (`refOuSpec`). */
@@ -2668,6 +2673,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   noHunger: 'Plus besoin de manger',
   ignoreAnimosity: 'Ignore Préjugés/Animosités',
   weatherWard: 'Immunité aux intempéries',
+  deathWard: 'Suspendre la mort',
   damageArmour: 'Pourrir le cuir (−1 PA)',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',
   reduceToZero: 'Réduire les Blessures à 0',

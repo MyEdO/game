@@ -8243,7 +8243,7 @@
                     "id": {
                       "id": "empetre"
                     },
-                    "value": 0,
+                    "value": 2,
                     "valuePerSL": {
                       "every": 1,
                       "amount": 1
@@ -11686,7 +11686,16 @@
                   },
                   {
                     "op": "wounds",
-                    "amount": 6,
+                    "amount": {
+                      "sum": [
+                        6,
+                        {
+                          "surLaCible": {
+                            "bonusOf": "force"
+                          }
+                        }
+                      ]
+                    },
                     "ignoreTB": false,
                     "ignoreAP": true
                   }
@@ -11732,7 +11741,16 @@
                               },
                               {
                                 "op": "wounds",
-                                "amount": 6,
+                                "amount": {
+                                  "sum": [
+                                    6,
+                                    {
+                                      "surLaCible": {
+                                        "bonusOf": "force"
+                                      }
+                                    }
+                                  ]
+                                },
                                 "ignoreTB": false,
                                 "ignoreAP": true
                               }
@@ -11742,19 +11760,6 @@
                       }
                     }
                   ]
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Destin de Bjuna : Lors de chaque Round, elles doivent réussir un Tests de **Calme Intermédiaire (+0)** ou recevoir un État *Sonné* et des Dégâts égaux à 6 + leur Bonus de Force, qui ignorent les Points d'Armure."
                 }
               ]
             }
@@ -14416,14 +14421,25 @@
                   "on": "target",
                   "ops": [
                     {
+                      "op": "fall",
+                      "hauteur": {
+                        "metres": {
+                          "sum": [
+                            {
+                              "bonusOf": "force-mentale"
+                            },
+                            {
+                              "sl": "incantation"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
                       "op": "condition",
                       "id": {
                         "id": "a-terre"
                       }
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Ceux qui échouent tombent d'un nombre de mètres égal à votre Bonus de Force Mentale plus le DR de votre Test d'Incantation."
                     }
                   ]
                 }
@@ -14477,11 +14493,16 @@
                     "id": {
                       "id": "aveugle"
                     },
-                    "value": 0,
-                    "valuePerSL": {
-                      "every": 1,
-                      "amount": 1,
-                      "onFailure": true
+                    "value": {
+                      "minimum": 1,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": -1
+                        }
+                      }
                     }
                   },
                   {
@@ -14489,11 +14510,16 @@
                     "id": {
                       "id": "sonne"
                     },
-                    "value": 0,
-                    "valuePerSL": {
-                      "every": 1,
-                      "amount": 1,
-                      "onFailure": true
+                    "value": {
+                      "minimum": 1,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": -1
+                        }
+                      }
                     }
                   },
                   {
@@ -15180,12 +15206,37 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts."
+                  "op": "deathWard"
                 },
                 {
                   "op": "narrative",
-                  "text": "Une fois ce Sort terminé, si la cible n'a pas reçu de traitement médical suffisant ou n'a pas été guérie par la Magie, le flux et le reflux de *Shyish* l'emportent dans l'étreinte de Morr et elle meurt immédiatement."
+                  "text": "tant qu'elle ne subit pas d'autres dégâts."
+                },
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "woundsCurrent"
+                      },
+                      "op": "==",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "kill"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -15605,12 +15656,17 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "The target suffers 1 Damage to the body for every 2 Armour Points worn."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Toughness Bonus is subtracted as normal, but Armour Points are ignored."
+                  "op": "wounds",
+                  "amount": {
+                    "parTranche": 2,
+                    "of": {
+                      "surLaCible": {
+                        "paPortes": true
+                      }
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": true
                 },
                 {
                   "op": "narrative",

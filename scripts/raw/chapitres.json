@@ -2600,6 +2600,22 @@
       "catalogue": "creatures"
     },
     {
+      "book": "aventures-a-ubersreik-2",
+      "ch": 5,
+      "catalogue": "sorts",
+      "from": "INVITATION DE VANHEL À LA DANSE MACABRE",
+      "to": "Pagaille dans la ville",
+      "title": "Invitation de Vanhel à la danse macabre"
+    },
+    {
+      "book": "aventures-a-ubersreik-2",
+      "ch": 24,
+      "catalogue": "sorts",
+      "from": "NOUVEAU SORT : EXCRÉTIONS INCONTRÔLABLES",
+      "to": "Ingwer",
+      "title": "Excrétions incontrôlables, Torpeur soporifique"
+    },
+    {
       "book": "ennemi-dans-l-ombre",
       "ch": 11,
       "catalogue": "creatures"

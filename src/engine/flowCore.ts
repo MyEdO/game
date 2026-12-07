@@ -42,6 +42,7 @@ import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
+import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
@@ -348,6 +349,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         return a[sel.field];
       };
       const lhs = read(cond.subject);
+      if (typeof cond.value === 'object' && 'tire' in cond.value) return valeurNonLiee(cond.value);
       const rhsRaw = typeof cond.value === 'number' ? cond.value : read(cond.value);
       const rhs = typeof cond.value === 'number' || rhsRaw == null ? rhsRaw : rhsRaw * (cond.value.factor ?? 1);
       if (lhs == null || rhs == null) return false; // acteur absent → false

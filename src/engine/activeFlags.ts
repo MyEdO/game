@@ -7,12 +7,14 @@
  *  - `critRollTwice` : « effectuez deux lancers et choisissez le meilleur résultat »
  *    quand le porteur INFLIGE une Blessure Critique (Bénédiction de Sauvagerie, LDB 41) ;
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
- *    (Endurance de l'anachorète, LDB 42).
+ *    (Endurance de l'anachorète, LDB 42) ;
+ *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
+ *    `bleedDeathRoll`, `fateSaveOrDie`). ISS 14 l.31
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { ActiveEffect, Combatant } from './types';
 
-export type ActiveFlag = 'freeReroll' | 'critRollTwice' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree';
+export type ActiveFlag = 'freeReroll' | 'critRollTwice' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
 export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {

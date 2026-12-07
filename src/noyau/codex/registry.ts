@@ -97,6 +97,7 @@ import * as surincantation from '../../data/schemas/defs/surincantation';
 import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-events';
 import { isEchangeable } from '../../engine/cargo';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
+import type { Formula } from '../../engine/ops';
 import { oupsDie } from '../../data/schemas/catalogue/oups';
 import * as peripetiesDeVoyage from '../../data/schemas/defs/peripeties';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
@@ -1035,7 +1036,7 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
       return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}` };
     }
     case 'corruption':
-      return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: o.amount as number }) };
+      return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat) }) };
     case 'reduceToZero':
       return { t: 'text', text: tr('codex.fiche.pointsDeBlessureReduitsA0') };
     case 'castPenalty': {

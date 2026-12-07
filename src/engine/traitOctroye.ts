@@ -5,7 +5,7 @@
  */
 import type { Combatant, EffectSource } from './types';
 import type { GameOp } from './ops';
-import { indiceSurLeProfil, slBonus } from './formule';
+import { indiceSurLeProfil, slBonus, type DrsDuCtx } from './formule';
 import { traitsDuPorteur, type TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -57,7 +57,7 @@ export function resoudreLeChoixDuTrait(o: OctroiDeTrait, arg: string): OctroiDeT
  */
 export function traitsOctroyes(
   o: Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix'>,
-  { lanceur, porteur, cibles, sl, src }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; sl?: number; src?: EffectSource },
+  { lanceur, porteur, cibles, src, ...drs }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; src?: EffectSource } & DrsDuCtx,
   cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
   const { value, ...pose } = o.trait;
@@ -66,7 +66,7 @@ export function traitsOctroyes(
     if (!premier) throw new Error(`Aucun choix pour le Trait « ${o.trait.id} ».`);
     pose.arg = premier.key;
   }
-  const parDR = slBonus(sl, o.indicePerSL);
+  const parDR = slBonus(drs, o.indicePerSL);
   const indice = value === undefined ? {} : { value: parDR ? { sum: [value, parDR] } : value };
   const poses = o.cible ? cibles.map((arg) => ({ ...pose, ...indice, arg })) : [{ ...pose, ...indice }];
   return traitsDuPorteur(poses, { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, porteur.traits, { src });
