@@ -107,7 +107,7 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`), puis son édition hors du cœur de la partie (`refusDeLEdition`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
   const verdict = verdictDeLaForme(s, h, cat);
   if ('refus' in verdict) return verdict;
@@ -116,7 +116,7 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
-function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: string } {
+function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };

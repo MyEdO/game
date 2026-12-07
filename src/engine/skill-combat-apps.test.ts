@@ -1,20 +1,35 @@
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
-import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee } from './combat';
+import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee, type ModLine } from './combat';
 import { skillBaseValue } from './skills';
 import { makeRNG } from './dice';
 import { ligneDe } from './modLine.testkit';
-import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-
-const documents = livreDe(catalogueDuBanc());
-const cat = catalogueDeTest(documents);
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
+
+const cat = catalogueDeTest({
+  ...LIVRE_DES_COMPETENCES,
+  'localisation.json': {
+    id: 'localisation', type: 'localisation', label: 'Localisation de test', source: { book: 'livre-de-base', page: 159 },
+    personnage: { shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },
+    navire: { source: { book: 'livre-de-base', page: 159 }, entries: [] },
+    'navire-fluvial': { source: { book: 'livre-de-base', page: 159 }, entries: [] },
+  },
+  'reglesOptionnelles.json': [
+    ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'], ...REGLES_DES_FLUX,
+    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme',
+      ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
+      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
+      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+  ],
+});
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -81,17 +96,17 @@ describe('Applications de combat — substitution sociale (LDB 09 l.207/287)', (
 });
 
 describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)', () => {
-  const fist: Weapon = { name: 'Mains nues', type: 'melee', damage: 0, group: 'brawling', qualities: [] } as unknown as Weapon;
+  const fist: Weapon = { label: 'Mains nues', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] };
   const defender = () => mk({ id: 'def', weapons: [fist], skills: [{ id: 'intimidation', advances: 4 } as never], dualStrikeDefensePenalty: -10 });
   const attacker = () => mk({ id: 'atk', weapons: [fist], psychState: [{ type: 'peur', sourceId: 'def', indice: 2, calmeDR: 0 } as never] });
 
   it('defenseValue(social) renvoie la base sociale fournie, pas Corps à corps ni Agilité', () => {
-    expect(defenseValue(defender(), 'social', undefined, 44)).toBe(44);
-    expect(defenseValue(defender(), 'social', undefined, undefined)).toBe(0);
+    expect(defenseValue(defender(), 'social', undefined, 44, cat)).toBe(44);
+    expect(defenseValue(defender(), 'social', undefined, undefined, cat)).toBe(0);
   });
   it('defenseModifiers(social) : ni « Main secondaire », ni « Neige », ni « Maniement deux armes »', () => {
-    const neige = ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile');
-    const mods = defenseModifiers(defender(), 'social', [neige], defender().weapons[0]);
+    const neige: ModLine = { label: 'Neige', value: -10, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
+    const mods = defenseModifiers(defender(), 'social', [neige], defender().weapons[0], cat);
     expect(ligneDe(mods, RULE_REF['combat-deux-armes'])).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
     expect(ligneDe(mods, neige.ref!)).toBeUndefined();
@@ -99,9 +114,9 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
   it('finishMelee(social) : le breakdown défenseur porte le libellé + la base de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
-    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' });
+    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
-    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' });
+    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');
     expect(res.defenderDetail?.label).toBe('Intimidation');
     expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation
@@ -109,9 +124,8 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
 });
 
 it('recalcule le plafond de la même compétence sous deux catalogues privés', () => {
-  const intuition = entreeDe('skills', 'intuition', cat)!;
   const selon = (cap: 'intelligence' | 'sociabilite') => catalogueDeTest({
-    'skills.json': [{ ...intuition, combatAdvantage: { ...intuition.combatAdvantage!, cap } }],
+    'skills.json': [{ id: 'intuition', type: 'skills', label: 'Intuition', characteristic: 'initiative', acces: 'base', source: { book: 'livre-de-base', page: 1 }, combatAdvantage: { cap } }],
   });
   const a = selon('intelligence');
   const b = selon('sociabilite');

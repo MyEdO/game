@@ -57,7 +57,7 @@ const porteOuverte = (c: Combatant) => ACTION_GATES['pietinement-gratuit']({ sce
 function fileIA(H: Combatant, E: Combatant): { compteur: number; blessures: number; avantagePaye: number } {
   const avant = H.wounds.current;
   const avantageAvant = E.advantage;
-  aiCreatureFreeAttacks(g, banc.setState, E);
+  aiCreatureFreeAttacks(g, E);
   const [h, e] = [H, E].map((c) => g().battle!.combatants.find((x) => x.id === c.id)!);
   return { compteur: e.freeAttacksThisTurn?.pietinement ?? 0, blessures: avant - h.wounds.current, avantagePaye: avantageAvant - e.advantage };
 }

@@ -206,8 +206,8 @@ const V8C1: Site[] = [
   },
   {
     site: 'interludeFlow.ts — ligne d’Événement du héros',
-    avant: `${HEROS3} — Événement (${47}) : Un vieil ami.`,
-    apres: t('if.eventLine', { name: HEROS3, roll: 47, label: 'Un vieil ami' }),
+    avant: `${HEROS3} — Événement : Un vieil ami.`,
+    apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
   },
   {
     site: 'interludeFlow.ts — ouvrage achevé (fragments Atouts/Défauts optionnels)',
@@ -221,8 +221,8 @@ const V8C1: Site[] = [
   },
   {
     site: 'interludeFlow.ts — dépôt perdu (issue composée d’une 2ᵉ clé)',
-    avant: `${HEROS3} — ${3} ≤ ${4} : ${'la banque a fait faillite'} — ${ARGENT} perdus !`,
-    apres: t('if.bankLost', { name: HEROS3, roll: 3, threshold: 4, what: t('if.bankFailBank'), money: ARGENT }),
+    avant: `${HEROS3} — ${'la banque a fait faillite'} : ${ARGENT} perdus !`,
+    apres: t('if.bankLost', { name: HEROS3, what: t('if.bankFailBank'), money: ARGENT }),
   },
   {
     site: 'massBattleFlow.ts — libellé d’issue chiffrée (camp composé, signe porté par l’appelant)',
@@ -677,7 +677,7 @@ const V8C5: Site[] = [
   },
   {
     // La Compétence (Natation) vient de `skills.json`, la difficulté de la policy : le gabarit ne bake ni l'une ni l'autre.
-    site: 'shipwreck.ts — issue de Natation d’un naufragé (applier de cascade)',
+    site: 'hote/document.ts — issue de Natation d’un naufragé (document de naufrage)',
     avant: `${HEROS5} — Natation (${'Complexe (−10)'}) : ${'emporté par les flots (noyé)'}.`,
     apres: t('wreck.applierLine', {
       name: HEROS5,

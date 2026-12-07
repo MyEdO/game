@@ -437,7 +437,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
       get().jetLancer('cascadeTirage', rencontre.id);
       expect(des.mock.calls).toEqual(faces.map(() => [1, sides]));
       expect(rencontreCourante().table?.result).toEqual({
-        roll: 5, die: 5, id: entree.id, lines: [t('out.travelEncounter', { label: entree.label, text: entree.desc })],
+        roll: 5, die: 5, id: entree.id, lines: [entree.label],
       });
     } finally {
       des.mockRestore();

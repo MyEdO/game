@@ -51,7 +51,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
 
   it('ouvre une cascade de Test de Résistance INFLUENÇABLE, SUSPEND le tour, Brisé DIFFÉRÉ', () => {
     const { E } = setup();
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
 
     // (2) le tour SUSPEND (une cascade est ouverte → l'appelant ne doit pas avancer).
     expect(suspended, 'le Hurlement ouvre un Test de Résistance influençable → le tour DOIT suspendre').toBe(true);

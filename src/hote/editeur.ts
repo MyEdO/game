@@ -12,6 +12,7 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
+import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -72,7 +73,6 @@ import {
   versLaFautive,
   AMBIANCES,
   ENVIRONNEMENTS,
-  METEOS,
   QUALITES_DE_REPOS,
   PARTS_RELIEF,
   lightLevels,
@@ -423,8 +423,9 @@ export interface ZonesDeLEditeur {
    * entrées de fiche qu'elle couvre comme celles d'une zone, de même ses groupes de lieu parmi ceux du schéma
    * (`groupesDuLieu`), son ambiance (`AMBIANCES`), son échelle en mètres par case à la réglette (au moins 1), sa
    * lumière ambiante en liste, automatique ou l'une de `lightLevels`, son nord à la réglette au pas de 15° ou vers le
-   * haut du plan, son environnement (`ENVIRONNEMENTS`) et sa météo en liste (`METEOS`), chacun non spécifié ou l'un des
-   * siens, sa musique d'ambiance et de combat en liste, chacune automatique, silence ou l'une du catalogue
+   * haut du plan, son environnement (`ENVIRONNEMENTS`), son temps (`weather.json › conditions`) et sa visibilité
+   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, sa musique d'ambiance et de
+   * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
    * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, la matière de
    * chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
@@ -2020,7 +2021,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
- *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement et sa météo ; sa
+ *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ ; la matière de chaque partie de son relief ; sa toiture par
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
@@ -2057,7 +2058,11 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
       boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? t(`ecran.editeur.scene.environnement.${e}`) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
     choix('scene/meteo', t('ecran.editeur.scene.meteo'), [
       boutonDEdition('scene/meteo/aucune', nonDit, scalaire({ weather: null }), scene.weather === undefined),
-      ...METEOS.map(([m, libelle]) => boutonDEdition(`scene/meteo/${m}`, libelle, scalaire({ weather: m }), scene.weather === m)),
+      ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id } }), scene.weather?.id === m.id)),
+    ], 'liste'),
+    choix('scene/visibilite', t('ecran.editeur.scene.visibilite'), [
+      boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
+      ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
     ], 'liste'),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene),

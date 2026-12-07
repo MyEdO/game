@@ -28,11 +28,7 @@ export const icons: IconFamily = [
   {
     id: 'fichier/enregistrer',
     label: 'Enregistrer',
-    // Disquette : coin replié, étiquette, fente.
-    svg:
-      `<path ${K} d="M4.6 3.6 H16.6 L19.4 6.4 V20.4 H4.6 Z"/>` +
-      `<path ${F} d="M7.1 3.6 H14.6 V8.4 H7.1 Z"/>` +
-      `<path ${KF} d="M8 14.9 H16 M8 17.4 H16"/>`,
+    trace: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
   },
   {
     id: 'fichier/exporter',
@@ -53,11 +49,7 @@ export const icons: IconFamily = [
   {
     id: 'fichier/document',
     label: 'Document',
-    // Feuillet plein de texte (scène active).
-    svg:
-      `<path ${K} d="M6.6 3.6 H14 L17.4 7 V20.4 H6.6 Z"/>` +
-      `<path ${K} d="M14 3.6 V7 H17.4"/>` +
-      `<path ${KF} d="M9 10.6 H15 M9 13.3 H15 M9 16 H15 M9 18.7 H12.6"/>`,
+    trace: '<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 0 2-2zM6 20a2 2 0 0 1-2-2v-1h4M10.500 8.500h4.500M10.500 12h4.500"/>',
   },
   {
     id: 'fichier/dossier',
@@ -68,26 +60,26 @@ export const icons: IconFamily = [
   {
     id: 'fichier/note',
     label: 'Note',
-    svg: `<g ${K}><path d="M12 3v12.500M12 3l6 2v4l-6-2"/><ellipse cx="9" cy="16.500" rx="3.200" ry="2.500"/></g>`,
+    trace: '<path d="M12 3v12.500M12 3l6 2v4l-6-2"/><ellipse cx="9" cy="16.500" rx="3.200" ry="2.500"/>',
   },
   {
     id: 'fichier/lettre',
     label: 'Lettre',
-    svg: `<g ${K}><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></g>`,
+    trace: '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>',
   },
   {
     id: 'fichier/copier',
     label: 'Copier',
-    svg: `<g ${K}><rect x="8" y="8" width="12" height="12" rx="1.500"/><path d="M16 8V4H4v12h4"/></g>`,
+    trace: '<rect x="8" y="8" width="12" height="12" rx="1.500"/><path d="M16 8V4H4v12h4"/>',
   },
   {
     id: 'fichier/coller',
     label: 'Coller',
-    svg: `<g ${K}><rect x="5" y="5" width="14" height="16" rx="1.500"/><path d="M9 5V3h6v2M8.500 11h7M8.500 15h5"/></g>`,
+    trace: '<rect x="5" y="5" width="14" height="16" rx="1.500"/><path d="M9 5V3h6v2M8.500 11h7M8.500 15h5"/>',
   },
   {
     id: 'fichier/dupliquer',
     label: 'Dupliquer',
-    svg: `<g ${K}><rect x="4" y="4" width="12" height="12" rx="1.500"/><path d="M20 8v12H8M10 7v6M7 10h6"/></g>`,
+    trace: '<rect x="4" y="4" width="12" height="12" rx="1.500"/><path d="M20 8v12H8M10 7v6M7 10h6"/>',
   },
 ];

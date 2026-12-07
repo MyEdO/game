@@ -29,7 +29,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, startleCause: ctx.startleCause,
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi,
     alliesAuContact: ctx.alliesAuContact,
-    cibleEnVue: ctx.cibleEnVue,
+    cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: buildActorView(c, cat), caster: buildActorView(ctx.caster, cat),
   };
 }

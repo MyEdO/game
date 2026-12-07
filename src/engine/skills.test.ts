@@ -15,10 +15,10 @@ import {
 } from './skills';
 import { Combatant, SkillInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const cat = catalogueDeTest(LIVRE_DES_COMPETENCES);
 
 const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advances: number; spec?: string }[] = []): Combatant =>
   (blessuresSurLeProfil({

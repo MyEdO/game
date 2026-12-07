@@ -8,11 +8,11 @@ import { ouvrirLeBanc, catalogueDuJeu5e } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import {
   cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, extendedTestStep, opposedReasons, poserLeModulateurDesJets, resolveOpposed,
-  reverseRoll, slTier, jetPose, ISSUE_AVANT_LE_JET, type TestResult,
+  reverseRoll, slTier, jetPose, ISSUE_AVANT_LE_JET, jeterLeDe, type TestResult,
 } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { rollLine } from './ligneDeJet';
-import { applierDe } from './cascade';
+import { applierDe, opposedCascadeRoll, oppositionDeLEtape } from './cascade';
 import { sequenceCumulsDeLaManche } from './sequenceCore';
 import { getTestPolicy } from '../engine/testPolicy';
 import { resetRule, rule, setRule } from '../engine/policy';
@@ -23,7 +23,7 @@ import { unarmedWeapon } from '../engine/items';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { t } from '../i18n';
-import type { PendingExtendedTest } from './pendings';
+import type { CascadeStep, PendingExtendedTest } from './pendings';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
@@ -285,6 +285,26 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
       expect(issue(pose(get))).toEqual({ success: true, sl: 0 });
     } finally {
       setDesFixes(false);
+    }
+  });
+});
+
+describe('le jet rangé d’une étape opposée garde son Avantage (CRB 024 l.50-54)', () => {
+  it('l’opposition relue depuis l’étape rangée égale celle du jet neuf, DR d’Avantage compris', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const policy = getTestPolicy(CAT_5E);
+    const aT = evaluateTest(40, cibleDuTest(50, DIFFICULTE_PAR_DEFAUT, 0, policy), 50, policy);
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll, dr: 1 }));
+    try {
+      const ecarts = Array.from({ length: 100 }, (_, i) => i + 1).filter((roll) => {
+        const t = jeterLeDe(JET_DE_TEST, roll, cibleDuTest(35, DIFFICULTE_PAR_DEFAUT, 0, policy), 35, policy);
+        const range = opposedCascadeRoll(t, { aT }, t.target, 35);
+        const step = { id: 's', kind: 'defenseDeManoeuvre', base: 35, target: t.target, meta: { opposed: { aT } } } as unknown as CascadeStep;
+        return oppositionDeLEtape(step, range)!.netSL !== resolveOpposed(aT, { ...t, base: 35 }).netSL;
+      });
+      expect(ecarts).toEqual([]);
+    } finally {
+      poserLeModulateurDesJets(avant);
     }
   });
 });

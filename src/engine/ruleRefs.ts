@@ -117,6 +117,7 @@ export const RANGEES_DE_REGLE = {
   'cible-en-contrebas': ['en-contrebas'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'esquive-a-cheval'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
+  'cible-dissimulee': ['obscurite'],
   'climat-extreme': ['climat-extreme'],
   'neige-eau-terrain-difficile': ['neige-eau-terrain-difficile'],
   empoignade: ['avantage-le-plus-faible', 'avantage-le-plus-fort'],
@@ -133,6 +134,10 @@ export const RANGEES_DE_REGLE = {
 
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
 export type RangeeDe<R extends RegleChiffree> = (typeof RANGEES_DE_REGLE)[R][number];
+
+/** Une règle chiffrée à une seule rangée : celle qu'une donnée nomme par `ref('regle')` pour en émettre la ligne. */
+export const estRegleAUneRangee = (id: string): id is RegleChiffree =>
+  id in RANGEES_DE_REGLE && RANGEES_DE_REGLE[id as RegleChiffree].length === 1;
 
 /**
  * Les règles qui NOMMENT un Test et ses clés, que le moteur lit de leur fiche (`regles.json`, champ
@@ -170,7 +175,6 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   amputation: { category: 'regles', id: 'amputation' },
   'maladresse-tableau-des-oups': { category: 'regles', id: 'maladresse-tableau-des-oups' },
   'taille-cible-au-tir': { category: 'regles', id: 'taille-cible-au-tir' },
-  'cible-dissimulee': { category: 'regles', id: 'cible-dissimulee' },
   'cible-sous-couverture': { category: 'regles', id: 'cible-sous-couverture' },
   'tests-opposes': { category: 'regles', id: 'tests-opposes' },
   rapide: { category: 'qualities', id: 'rapide' },

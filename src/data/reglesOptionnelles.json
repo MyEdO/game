@@ -1474,6 +1474,31 @@
     "hint": "Règles de voyage du Compagnon T1 (ch.4) : voyage en selle sur les bêtes possédées (vitesse = Mouvement × 1,5/2,5/3 km/h au pas/trot/galop), endurance des allures (12 h au pas, Bonus d’Endurance en heures au trot, moitié au galop) avec Incidents de monte au-delà, et allure forcée d’un attelage (Test de Conduite d’attelage par km ; Échec Stupéfiant → Problème de véhicule). Indépendant du « Voyage par Étapes »."
   },
   {
+    "id": "passage-contre-travail",
+    "type": "reglesOptionnelles",
+    "label": "Passage contre travail (barges)",
+    "ref": "LDB 51 l.172",
+    "maison": "LDB 51 l.172 laisse le prix du passage contre travail à la négociation avec le capitaine : valeur maison. Sait ce qu’il fait le passager qui a augmenté Voile ou Ramer selon la propulsion du bateau (LDB 09 l.442, l.569-571) ; il est disposé à travailler dès que la règle est active.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "« Souvent, un tel passage peut être effectué à un prix franchement réduit, voire même gratuitement, si le passager est disposé à travailler et qu’il sait ce qu’il fait. » Sur un bateau fluvial, chaque passager qui a augmenté Voile ou Ramer selon la propulsion du bateau paie la part réglée de son passage ; les autres paient le plein tarif."
+  },
+  {
+    "id": "passage-contre-travail-part",
+    "type": "reglesOptionnelles",
+    "label": "Part du passage contre travail (%)",
+    "ref": "LDB 51 l.172",
+    "maison": "LDB 51 l.172 dit « un prix franchement réduit, voire même gratuitement » sans chiffre : valeur maison, gratuit par défaut.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Pour cent du tarif que paie un passager qui travaille à bord. Sans effet si « Passage contre travail (barges) » est éteint."
+  },
+  {
     "id": "voyage-heure-de-depart",
     "type": "reglesOptionnelles",
     "label": "Porte d’heure de départ (terre & fleuve)",

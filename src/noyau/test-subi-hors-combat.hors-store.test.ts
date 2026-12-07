@@ -37,7 +37,7 @@ import type { Combatant, EffectSource } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { t } from '../i18n';
 import { CRITIQUE_DOCS } from '../data/criticals';
-import { findConditionById, findTalentById, spells } from '../data';
+import { findTalentById, spells } from '../data';
 import { SHIP_CRITICAL_TABLES } from '../data/shipCriticals';
 import { desDuTest } from '../engine/dice.testkit';
 import { texteDe } from '../engine/journal.testkit';
@@ -92,11 +92,12 @@ function rangeeSonneSurLaCible() {
   throw new Error('aucune rangée de Critique à branche `on:target` posant un Sonné — le scan a glissé');
 }
 
-/** Le Test de fin de Round d'un État (`etats.json`) — celui de Sonné porte un `si` de branche. */
-const noeudDEtat = (id: string): NoeudTest => {
-  const noeud = findConditionById(id)?.effects?.find((x) => x.flow.kind === 'test')?.flow;
-  if (noeud?.kind !== 'test') throw new Error(`aucun nœud \`test\` aux effets de l'État « ${id} »`);
-  return noeud;
+/** Un Test de récupération d'État, déclaré ici : la réussite retire 1 Sonné, et 1 de plus par DR. */
+const RECUPERATION_DU_SONNE: NoeudTest = {
+  kind: 'test',
+  test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', label: 'Récupération de fixture' },
+  reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'sonne' }, value: 1, valuePerSL: { every: 1, amount: 1 } }] } },
+  echec: { kind: 'sequence', etapes: [] },
 };
 
 /** Le nœud `test` d'un talent (Mâchoires d'acier : branche `on:'caster'`, auto-portée). */
@@ -192,11 +193,10 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     expect(lesAutres(sujet.id)).toBe(avant);
   });
 
-  it('T3 — le `if` de branche lit le SUJET (Sonné → Exténué), et `sl` alimente l’échelle', () => {
-    // `etats.json` Sonné : la réussite retire 1 Sonné + 1 par DR, puis `if compare target` pose
-    // Exténué quand il ne reste ni Sonné ni Exténué (LDB 16).
-    const node = noeudDEtat('sonne');
-    // DR 0 : un seul Sonné retiré sur trois — la Condition de le `si` reste fausse.
+  it('T3 — la conséquence tombe sur le SUJET (Sonné → Exténué), et `sl` alimente l’échelle', () => {
+    // La sortie du dernier Sonné pose Exténué (`aLaSortie`, LDB 16 l.129).
+    const node = RECUPERATION_DU_SONNE;
+    // DR 0 : un seul Sonné retiré sur trois.
     decor();
     set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, conditions: [{ id: 'sonne', value: 3 }] } : c)) as never });
     const sujet = heros('h3');

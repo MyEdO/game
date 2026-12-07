@@ -106,7 +106,9 @@ export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 's
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et couchages d'auberge d'un établissement
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
- *  `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
+ *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
+ *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
+ *  MyEdO/game#5484 */
 export const placeServiceSchema = nommerChamps(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
@@ -114,10 +116,14 @@ export const placeServiceSchema = nommerChamps(z.strictObject({
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
+  bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
   ...champsDAcces,
-}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}).superRefine((service, ctx) => {
+  refuserLAccesMuet(service, ctx, 'un établissement');
+  if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 const libelleDuPoiSchema = z.string();
 

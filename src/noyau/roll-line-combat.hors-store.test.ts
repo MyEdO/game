@@ -95,7 +95,7 @@ describe('Rechargement (combatSlice) — canal COMBAT du monteur', () => {
     setBattle([tireur], 'tir');
 
     // ORACLE recalculé à la main depuis les jumelles du moteur (jamais relu du site).
-    const nue = combatBaseValue(tireur, 'distance', tireur.weapons[0]);
+    const nue = combatBaseValue(tireur, 'distance', tireur.weapons[0], { cat: get().catalogue });
     const jetee = combatValue(tireur, 'distance', tireur.weapons[0]);
     expect(jetee, 'l’effet char-qualifié sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nue);
     expect(jetee, 'la valeur de COMBAT n’est pas la valeur hors combat : le canal a un sens')
@@ -354,7 +354,7 @@ describe('ORACLE du canal combat — balayage EXHAUSTIF (#1153 L1b, sonde promue
               if (valeur !== attendu) ko.push(`${nom} : ${valeur} ≠ formule moteur ${attendu}`);
               const nue = c.combat.kind === 'test'
                 ? skillBaseValue(a, c.test ?? {})
-                : combatBaseValue(a, c.combat.kind, c.combat.weapon);
+                : combatBaseValue(a, c.combat.kind, c.combat.weapon, { cat: get().catalogue });
               if (derive.base !== nue) ko.push(`${nom} : base ${derive.base} ≠ valeur NUE ${nue}`);
               if (inexplique({ ...derive, difficulty: 'intermediaire' }) !== 0) ko.push(`${nom} : écart muet`);
             } catch (e) {
@@ -395,7 +395,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
       .toThrow(/ne se reconstruit pas/);
     // MÊME valeur par son canal : la ligne se monte et s'explique intégralement.
     const ligne = rollLine({ actor: tireur, difficulty: 'intermediaire', valeur, combat: { kind: 'distance', weapon: tireur.weapons[0] } });
-    expect(ligne.base).toBe(combatBaseValue(tireur, 'distance', tireur.weapons[0]));
+    expect(ligne.base).toBe(combatBaseValue(tireur, 'distance', tireur.weapons[0], { cat: get().catalogue }));
     expect(inexplique({ ...ligne, difficulty: 'intermediaire' })).toBe(0);
   });
 

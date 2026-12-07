@@ -311,11 +311,7 @@ function applyOnFailInline(
       if (aggravateDiseaseSymptom(c, op, source, log) === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
     } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op, source));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
-    else if (op.op === 'kill') {
-      const sortie: Applique = [];
-      const message = fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie) ? 'op.mort.sauveParLeDestin' : 'op.mort';
-      log.push(ligneDeTexte(t(message, { name: nomDe(c) })), ...sortie);
-    }
+    else if (op.op === 'kill') fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie, cat);
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
       loseWounds(c, n, null, sortie, 'sans', cat); // MSRC 16 l.142

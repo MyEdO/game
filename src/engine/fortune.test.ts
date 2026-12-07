@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { canReroll, fateSaveOptions } from './fortune';
+import { canReroll, fateSaveOptions, survivreParLeDestin } from './fortune';
 import { evaluateTest, cibleDuTest } from './tests';
 import { rederivePassiveAttack } from './combat';
 import { rederiveCastSL, type SortNomme } from './magic';
 import type { Combatant, Weapon } from './types';
 import { makeRNG } from './dice';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { drFixe } from './tests.testkit';
+import { COND } from './conditions';
+import { faitsDe, type Applique } from './faits';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -100,5 +102,45 @@ describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
     const refus = { cast: false, roll: 0, target: 0, sl: drFixe(0), isCritical: false, isFumble: false };
     expect(rederiveCastSL(mage(30), mage(30), dart, refus, false, 1, CAT)).toBe(refus);
     expect(rederiveCastSL(mage(30), mage(30), dart, refus, true, 5, CAT)).toBe(refus);
+  });
+});
+
+describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutation en fait (LDB 17 l.31 ; LDB 16 l.105 ; #4574)', () => {
+  const heros = (restantes: number, conditions: Combatant['conditions']) =>
+    combattantDeTest({ id: 'h', kind: 'heros', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
+  const survivre = (c: Combatant, enRencontre: boolean) => {
+    const a: Applique = [];
+    expect(survivreParLeDestin(c, null, enRencontre, a)).toBe(true);
+    return faitsDe(a);
+  };
+  const sacrifice = { genre: 'reserve', cible: 'h', camp: 'groupe', champ: 'fate', valeur: -1, total: 1 };
+  const sortieDHemorragie = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.hemorragique, valeur: -1 };
+  const extenue = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 1 };
+  const blessureRendue = { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: 1 };
+  const inconscient = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.inconscient, valeur: 1 };
+  const retrait = { genre: 'retrait', cible: 'h', camp: 'groupe', raison: 'destin', valeur: -1 };
+
+  it('0 PB, 1 Hémorragique, en rencontre : Destin, Hémorragique et sa sortie (LDB 16 l.109), Blessure, Inconscient, retrait, dans cet ordre', () => {
+    const c = heros(0, [{ id: COND.hemorragique, value: 1 }]);
+    expect(survivre(c, true)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, inconscient, retrait]);
+    expect(c.wounds.current).toBe(1);
+    expect(c.outOfRencontre).toBe(true);
+  });
+
+  it('hors rencontre : aucun retrait', () => {
+    const c = heros(0, [{ id: COND.hemorragique, value: 1 }]);
+    expect(survivre(c, false)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, inconscient]);
+    expect(c.outOfRencontre).toBeFalsy();
+  });
+
+  it('PB ≥ 1 : aucune Blessure rendue', () => {
+    const c = heros(3, []);
+    expect(survivre(c, true)).toEqual([sacrifice, inconscient, retrait]);
+    expect(c.wounds.current).toBe(3);
+  });
+
+  it('Inconscient déjà porté : aucun Inconscient de plus', () => {
+    const c = heros(0, [{ id: COND.hemorragique, value: 1 }, { id: COND.inconscient, value: 1 }]);
+    expect(survivre(c, true)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, retrait]);
   });
 });

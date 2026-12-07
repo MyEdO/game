@@ -1096,7 +1096,9 @@
    "encounters": [],
    "flags": {},
    "desc": "L'automne rend la Mer des Griffes mauvaise et le fret précieux. Le baron Ludolf Köhler attend sur le quai, à côté du Grimm amarré. Frère Aldo bénit les départs ; Dame Kramer surveille le chargement de son fret ; Griet accorde son luth.",
-   "weather": "brouillard",
+   "visibilite": {
+    "id": "brouillard"
+   },
    "entryPoints": {
     "retour": {
      "x": 2,
@@ -1932,7 +1934,9 @@
    ],
    "flags": {},
    "desc": "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
-   "weather": "brouillard",
+   "visibilite": {
+    "id": "brouillard"
+   },
    "entryPoints": {
     "arrivee": {
      "x": 3,
@@ -2441,7 +2445,9 @@
    "encounters": [],
    "flags": {},
    "desc": "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où le chat du bord tombe malade.",
-   "weather": "neige",
+   "weather": {
+    "id": "neige"
+   },
    "entryPoints": {
     "arrivee": {
      "x": 2,
@@ -3281,7 +3287,6 @@
    ],
    "flags": {},
    "desc": "Au petit matin, le langskip d'Olg Blóðsalt fond sur le Grimm chargé de laine. Poursuite, feu de chasse, collision, abordage — le morceau de bravoure de la traversée.",
-   "weather": "tempete",
    "entryPoints": {
     "arrivee": {
      "x": 3,
