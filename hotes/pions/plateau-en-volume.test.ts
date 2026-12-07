@@ -28,7 +28,7 @@ const faces: FaceEnVue[] = buildPropVolumes(CAISSE, { ancre: { x: 0, y: 0 }, fac
 /** Trois cases en rangée, à 0, 2 et 4 m, la caisse en volume sur la première, un décor sans volume sur la dernière. */
 const TERRAIN: TerrainEnVue = {
   w: 3, h: 1, metresParCase: 2, aretes: [],
-  cases: [0, 2, 4].map((hauteurM) => ({ terrain: 'sol', couleur: '#808080', hauteurM, vue: 2 as const })),
+  cases: [0, 2, 4].map((hauteurM) => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM, vue: 2 as const })),
   decors: [
     { id: 'caisse', genre: 'prop', pos: [0, 0, 0], faces } as TerrainEnVue['decors'][number],
     { id: 'sans-volume', genre: 'prop', pos: [2, 0, 0], faces: null } as TerrainEnVue['decors'][number],
@@ -51,14 +51,17 @@ describe('le plateau des pions en volume (MyEdO/game#6082)', () => {
     expect(levee('1,0')).toBeGreaterThan(0);
   });
 
-  it('dessine la caisse par ses trois faces tournées vers le regard, le dessus et les deux flancs avant ; le décor sans volume en caisse générique', () => {
+  it('dessine la caisse par ses trois faces tournées vers le regard, le dessus à sa couleur et les deux flancs avant à l’ombre, sur son ombre portée ; le décor sans volume en caisse générique', () => {
     expect(faces).toHaveLength(6);
-    expect(racine.querySelectorAll('.decor[data-cle="caisse"] path')).toHaveLength(3);
+    const vues = [...racine.querySelectorAll<SVGElement>('.decor[data-cle="caisse"] .face')];
+    expect(vues.map((f) => f.dataset.ton).sort()).toEqual(['clair', 'dessus', 'ombre']);
+    expect(racine.querySelectorAll('.decor[data-cle="caisse"] ellipse'), 'son ombre portée').toHaveLength(1);
     const sol = ys(racine.querySelector('.case[data-cle="0,0"]'));
     const centre = (Math.min(...sol) + Math.max(...sol)) / 2;
-    const plates = [...racine.querySelectorAll('.decor[data-cle="caisse"] path')].filter((f) => f.getAttribute('fill') === 'rgb(128,96,64)');
-    expect(plates, 'une seule face plate, non ombrée : le dessus, au-dessus du sol').toHaveLength(1);
-    expect(Math.max(...ys(plates[0]))).toBeLessThan(centre);
+    const dessus = vues.filter((f) => f.dataset.ton === 'dessus');
+    expect(dessus.map((f) => f.getAttribute('fill')), 'le dessus, non ombré, au-dessus du sol').toEqual(['#806040']);
+    expect(Math.max(...ys(dessus[0]))).toBeLessThan(centre);
+    expect(vues.filter((f) => f.dataset.ton !== 'dessus').every((f) => f.getAttribute('fill') !== '#806040')).toBe(true);
     expect(racine.querySelectorAll('.decor[data-cle="sans-volume"] path').length).toBeGreaterThan(0);
   });
 });

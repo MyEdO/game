@@ -3,6 +3,7 @@
  * Pied en (0, 0), regard vers la droite.
  */
 import type { CombattantProjete } from '../../src/hote/projection';
+import { melange } from '../kit/peinture';
 
 type ApparenceDePion = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<ApparenceDePion['portee']>['portees'][number];
@@ -17,6 +18,8 @@ type Bouclier = 'rond' | 'grand';
 interface Gabarit {
   taille: number;
   carrure: number;
+  /** La couleur de l'étoffe principale, et son dégradé (`degradeDe`), dont elle se peint. */
+  teinte: string;
   tenue: string;
   ombre: string;
   peau: string;
@@ -120,7 +123,7 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
 
   return {
     taille: forme?.echelle ?? 1, carrure: portee?.facteurs.st ?? 1, chef: portee?.facteurs.head ?? 1,
-    tenue, ombre: palette?.vet2 ?? assombrir(tenue), peau: palette?.peau ?? '#d6b596',
+    teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau: palette?.peau ?? '#d6b596',
     yeux: palette?.yeux, cheveux: coiffure === 'crane-rase' || coiffure === 'calvitie-et-barbe-rase' ? undefined : palette?.cheveux, accent: palette?.accent,
     barbe: portee?.sex === 'M' && (tete === 'nain' || coiffure === 'barbe-courte'),
     coiffe: chaos ? 'casque-a-cornes' : chapeau ? COIFFES[chapeau.cle.id]
@@ -142,7 +145,14 @@ const C = `stroke="${ENCRE}" stroke-width=".8" stroke-linejoin="round"`;
 const p = (d: string, fill: string, extra = C) => `<path d="${d}" fill="${fill}"${extra ? ` ${extra}` : ''}/>`;
 const trait = (d: string, couleur: string, epaisseur: number, extra = '') => `<path d="${d}" stroke="${couleur}" stroke-width="${epaisseur}" stroke-linecap="round" stroke-linejoin="round" fill="none"${extra ? ` ${extra}` : ''}/>`;
 const rond = (x: number, y: number, r: number, fill: string, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${extra ? ` ${extra}` : ''}/>`;
-const assombrir = (h: string, k = 0.65) => `#${[1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+const assombrir = (h: string, k = 0.65) => melange(h, '#000000', 1 - k);
+/** L'id du dégradé de l'étoffe de couleur `teinte`. */
+const idDuDegrade = (teinte: string) => `f-${teinte.slice(1)}`;
+/** Le dégradé d'une étoffe, la lumière en haut à gauche : sa couleur, son ombre puis son creux. */
+const degradeDe = (teinte: string) => {
+  const ombre = assombrir(teinte, 0.55);
+  return `<defs><linearGradient id="${idDuDegrade(teinte)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${teinte}"/><stop offset=".55" stop-color="${ombre}"/><stop offset="1" stop-color="${assombrir(ombre)}"/></linearGradient></defs>`;
+};
 /** Un trait cerné : d'encre dessous, de `couleur` dessus (os, hampes, cordes). */
 const cerne = (d: string, couleur: string, e: number) => trait(d, ENCRE, e + 1.5) + trait(d, couleur, e);
 
@@ -289,7 +299,8 @@ const CUIR = '#8a5a34', MAILLE = '#9a9fa8';
 const EPAULES = 'M-10,-56C-17.6,-57.6 -19.6,-50 -16,-45.6L-8.6,-49ZM10,-56C17.6,-57.6 19.6,-50 16,-45.6L8.6,-49Z';
 const COL = 'M-7,-57Q0,-52.4 7,-57L8.6,-53.2Q0,-47.6 -8.6,-53.2Z';
 
-/** La protection portée sur le torse, du cuir à la plate. */
+/** La protection portée sur le torse, du cuir à la plate ; le cuir se porte en justaucorps, sur des manches et une jupe
+ *  qui gardent l'étoffe de la tenue (`enArmes`, `tassettes`). */
 function cuirasse(g: Gabarit): string {
   const mailles = (d: string) => trait(d, '#4a4e56', 1, 'stroke-dasharray="1.1 .9"');
   switch (g.armure.torse) {
@@ -302,9 +313,10 @@ function cuirasse(g: Gabarit): string {
   }
 }
 
+/** Les tassettes de mailles ou de plates sur la jupe. */
 function tassettes(g: Gabarit): string {
   const poids = g.armure.jambes;
-  if (!poids) return '';
+  if (!poids || poids === 'armure-legere') return '';
   if (poids === 'armure-lourde') return p(JUPE, '#8a8e96') + trait('M-4.4,-33.4L-5,-20.4M4.4,-33.4L5,-20.4M-12.2,-27Q0,-24.6 12.2,-27', '#3a3e46', 0.8);
   return p(JUPE, poids === 'armure-moyenne' ? MAILLE : CUIR);
 }
@@ -346,7 +358,7 @@ const HASTES: ReadonlySet<Arme> = new Set(['lance', 'hallebarde', 'baton']);
  *  la lame vers le haut ; l'arme à deux mains tenue des deux, la main gauche en travers du corps. */
 function enArmes(g: Gabarit): [string, string] {
   const dx = 10.5 * (g.carrure - 1), bras = g.armure.bras;
-  const manche = bras ? { 'armure-legere': CUIR, 'armure-moyenne': MAILLE, 'armure-lourde': '#b4b8c0' }[bras] : g.corps === 'torse-nu' ? g.peau : g.tenue;
+  const manche = bras && bras !== 'armure-legere' ? { 'armure-moyenne': MAILLE, 'armure-lourde': '#b4b8c0' }[bras] : g.corps === 'torse-nu' ? g.peau : g.tenue;
   const membre = (cote: 1 | -1, coude: [number, number], poing: [number, number]) => {
     const d = `M${cote * (10.5 + dx)},-52.5L${coude}L${poing}`;
     return trait(d, ENCRE, 6) + trait(d, manche, 4.4) + rond(poing[0], poing[1], 2.5, g.peau, C);
@@ -465,7 +477,7 @@ const dessin = (g: Gabarit) => (g.bete ? bete(g) : humanoide(g));
 export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
   const g = gabaritDe(apparence);
   const anneau = camp === 'ennemi' ? '#d2553a' : '#e9dcc0';
-  return `<svg class="figurine" viewBox="-50 -130 100 150" aria-hidden="true">
+  return `<svg class="figurine" viewBox="-50 -130 100 150" aria-hidden="true">${degradeDe(g.teinte)}
     <ellipse class="halo" cx="0" cy="0" rx="42" ry="20"/>
     <ellipse cx="7" cy="7" rx="29" ry="12" fill="#000" opacity=".5"/>
     <path d="M-24,0v5a24,11 0 0 0 48,0v-5z" fill="#0b0807"/>
@@ -491,7 +503,7 @@ export function buste(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): str
   const t = g.taille, sens = camp === 'ennemi' ? -1 : 1, k = g.chef ?? 1, haute = HAUTES.has(g.coiffe);
   const [hx, hy] = tete(g);
   const [cx, haut, r] = g.bete === 'rat' ? [19, -31, 14] : g.bete === 'loup' ? [31, -62, 17] : g.bete === 'autre' ? [0, -45, 22] : [hx, hy - (haute ? 27 : 15) * k, (haute ? 22 : 19) * k];
-  return `<svg class="buste-fig" viewBox="${(cx * sens - r) * t} ${haut * t} ${2 * r * t} ${2.3 * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${t})">${dessin(g)}</g></svg>`;
+  return `<svg class="buste-fig" viewBox="${(cx * sens - r) * t} ${haut * t} ${2 * r * t} ${2.3 * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}<g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${t})">${dessin(g)}</g></svg>`;
 }
 
 export const DEGRADES_DES_FIGURINES = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'

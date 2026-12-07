@@ -68,6 +68,7 @@ import {
   dayPhase,
   aretesDeLaScene,
   couleurDeMatiere,
+  solDuTerrain,
   displayHeightAt,
   facesDuDecor,
   memoByRef,
@@ -273,10 +274,10 @@ export interface TerrainEnVue {
   h: number;
   /** Le côté d'une case, en mètres (`sceneMetresPerTile`). */
   metresParCase: number;
-  /** Chaque case, rangée par rangée, à la couche du groupe : `null` inconnue ; sinon son terrain, sa couleur
-   *  (`couleurDeMatiere`, le `swatch` du terrain), sa hauteur d'affichage en mètres (`displayHeightAt`, le bloc plein
-   *  d'un mur compris), et 1 explorée ou 2 vue (`visionDuMonde`). */
-  cases: ({ terrain: string; couleur: string; hauteurM: number; vue: 1 | 2 } | null)[];
+  /** Chaque case, rangée par rangée, à la couche du groupe : `null` inconnue ; sinon son terrain, son sol
+   *  (`solDuTerrain` : ses deux tons et s'il est bâti), sa hauteur d'affichage en mètres (`displayHeightAt`, le bloc
+   *  plein d'un mur compris), et 1 explorée ou 2 vue (`visionDuMonde`). */
+  cases: ({ terrain: string; teintes: [clair: string, sombre: string]; bati: boolean; hauteurM: number; vue: 1 | 2 } | null)[];
   /** Les arêtes dessinées de la couche (`aretesDeLaScene`) dont une case est connue. */
   aretes: Pick<AreteDessinee, 'cle' | 'cases' | 'milieu' | 'sens' | 'piece' | 'famille' | 'palette'>[];
   /** Les décors connus de la couche (`entitesConnues`, genre `prop`), chacun avec les faces de son volume
@@ -521,15 +522,15 @@ export function entitesConnues(etat: Jeu): EntiteProjetee[] {
   return scene.entities.filter((e) => !seMontreParLeMonde(scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
 }
 
-/** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, sa couleur
- *  (`couleurDeMatiere`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
+/** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, son sol
+ *  (`solDuTerrain`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
  *  décor posé (`posesDesDecors`, `facesDuDecor`). Mémoïsé par scène (`memoByRef`). */
 const formesDeLaScene = memoByRef((scene: Scene) => {
   const { w, h } = scene.dimensions;
   const couches = new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => {
     const [x, y] = [i % w, Math.floor(i / w)];
     const terrain = tileAt(scene, x, y, z);
-    return { terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: terrain }), hauteurM: displayHeightAt(scene, x, y, z) };
+    return { terrain, ...solDuTerrain(terrain), hauteurM: displayHeightAt(scene, x, y, z) };
   })]));
   const metresParCase = sceneMetresPerTile(scene);
   const faces = new Map(posesDesDecors(scene).flatMap((pose) => {
