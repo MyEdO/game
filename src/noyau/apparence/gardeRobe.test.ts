@@ -18,8 +18,8 @@ const habilleTenue = { id: TENUE, type: 'tenue' } as const satisfies HabilleDEns
 const lignes: NonNullable<LivreDeTest['garde-robe.json']> = [
   { type: 'garde-robe', id: TENUE, kind: 'tenue', label: 'Tenue témoin' },
   { type: 'garde-robe', id: EMPLACEMENT, kind: 'emplacement', label: 'Emplacement témoin' },
-  { type: 'garde-robe', id: PIECE, kind: 'piece', label: 'Pièce témoin', categorie: 'accessoire', emplacement: { id: EMPLACEMENT } },
-  { type: 'garde-robe', id: AUTRE_PIECE, kind: 'piece', label: 'Autre pièce', categorie: 'vetement' },
+  { type: 'garde-robe', id: PIECE, kind: 'piece', label: 'Pièce témoin', categorie: 'accessoire', rang: 10, emplacement: { id: EMPLACEMENT } },
+  { type: 'garde-robe', id: AUTRE_PIECE, kind: 'piece', label: 'Autre pièce', categorie: 'vetement', rang: 10 },
   { type: 'garde-robe', id: VARIANTE, kind: 'variante', label: 'Variante témoin', piece: { id: PIECE } },
   { type: 'garde-robe', id: 'garde-robe-ensemble-objet', kind: 'ensemble', label: 'Ensemble de l’objet', habille: habilleObjet, pieces: [PIECE] },
   { type: 'garde-robe', id: 'garde-robe-ensemble-tenue', kind: 'ensemble', label: 'Ensemble de la tenue', habille: habilleTenue, pieces: [AUTRE_PIECE, PIECE] },

@@ -11,10 +11,11 @@ interface CadreDeRepere {
   readonly hauteur: number;
 }
 
-/** Les repères à `viewBox` exact : celui de la figurine (`corps`, sol en y = 0), celui de la tête (`tete`, origine au
- *  centre du visage) et celui de la coiffure, le repère de la tête prolongé vers le bas pour la barbe. */
+/** Les repères à `viewBox` exact : celui de la figurine (sol en y = 0), celui de la tête (`tete`, origine au centre du
+ *  visage) et celui de la coiffure, le repère de la tête prolongé vers le bas pour la barbe. Chaque nature dessinée et
+ *  chaque partie du corps d'une pièce se dessine à l'un d'eux (`defs/garde-robe.ts`). */
 export const REPERES = {
-  corps: { x: -50, y: -130, largeur: 100, hauteur: 150 },
+  figurine: { x: -50, y: -130, largeur: 100, hauteur: 150 },
   tete: { x: -20, y: -30, largeur: 40, hauteur: 40 },
   coiffure: { x: -20, y: -30, largeur: 40, hauteur: 60 },
 } as const satisfies Record<string, CadreDeRepere>;

@@ -33,7 +33,7 @@ import type { TrappingData } from '../../data/schemas/trappings.types';
 import { noeudDuChamp, validateDocument } from '../../data/schemas/validate';
 import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { ensembleDe, piecesDeLObjet } from '../../data/schemas/catalogue/garde-robe';
+import { ensembleDe, piecesDeLObjet, tenueParDefaut } from '../../data/schemas/catalogue/garde-robe';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { BUILD_NEUTRE } from '../../lib/corpulence';
@@ -169,6 +169,12 @@ const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport
 export function porteesDeLaTenue(tenue: TenueId, variantes: VariantesDePieces = undefined, cat: Catalogue = catalogueDuProcessus()): Portee[] {
   const habille = { id: tenue, type: 'tenue' } as const;
   return portees(piecesDEnsemble(habille, cat), variantes, par(habille, cat), undefined, cat);
+}
+
+/** Les pièces de la tenue `parDefaut` de la garde-robe (`tenueParDefaut`), aucune sans elle. MyEdO/game#6455 */
+export function porteesDeLaTenueParDefaut(cat: Catalogue = catalogueDuProcessus()): Portee[] {
+  const tenue = tenueParDefaut(cat);
+  return tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
 }
 
 /** La coiffure portée sous le catalogue reçu. */
