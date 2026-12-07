@@ -16,6 +16,7 @@ import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { piecesDeLObjet, tenueDeLaCarriere } from '../../data/schemas/catalogue/garde-robe';
+import type { CorpsId } from '../../data/schemas/defs/garde-robe';
 import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
@@ -42,14 +43,11 @@ import { hullNavalTraits } from '../../engine/navalTraits';
  *  humanoïde. */
 const raceDeRendu = (species: string | undefined, cat: Catalogue) => entreeDe('raceAppearance', planDeLEspece(species, cat)?.race?.id, cat);
 
-/** La famille de générateur d'un corps (`familleDeCorpsSchema`). */
-export type FamilleDeCorps = NonNullable<EntreeDuDataset<'planDeBestiaire'>['famille']>;
-
-/** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps qu'un
- *  générateur construit, s'il n'a pas la base humanoïde. */
+/** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
+ *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433). */
 export interface FormeDuCombattant {
   readonly echelle: number;
-  readonly corps?: { readonly id: string; readonly famille: FamilleDeCorps } & Pick<PorteeDeComposition, 'palette'>;
+  readonly corps?: { readonly id: CorpsId } & Pick<PorteeDeComposition, 'palette'>;
 }
 
 /** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise. */
@@ -57,8 +55,8 @@ export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProc
   const plan = planDeLEspece(c.species, cat);
   if (plan?.echelle === undefined) return null;
   const echelle = plan.echelle;
-  if (plan.corps === undefined || plan.famille === undefined) return { echelle };
-  return { echelle, corps: { id: plan.corps, famille: plan.famille, ...paletteDuCombattant(c, undefined, undefined, cat) } };
+  if (plan.corps === undefined) return { echelle };
+  return { echelle, corps: { id: plan.corps.id, ...paletteDuCombattant(c, undefined, undefined, cat) } };
 }
 
 type GroupeDArmure = Extract<EntreeDuDataset<'weaponGroups'>, { kind: 'armour' }>;
@@ -119,12 +117,12 @@ function armuresDuCombattant(c: Combatant, armes: ReadonlySet<string>, cat: Cata
   return (equipees.length ? equipees : armureDeStatbloc(c, cat)).sort((a, b) => b.couche - a.couche).map((a) => a.objet);
 }
 
-/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `pieceRacine`). */
-function uneFoisParPiece(portees: readonly Portee[], cat: Catalogue): Portee[] {
+/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `cle.racine`). */
+function uneFoisParPiece(portees: readonly Portee[]): Portee[] {
   const vues = new Set<string>();
   return portees.filter(({ cle }) => {
     if (cle.champ !== 'piece') return true;
-    const racine = pieceRacine(cle.id, cat)?.id ?? cle.id;
+    const racine = cle.racine ?? cle.id;
     if (vues.has(racine)) return false;
     vues.add(racine);
     return true;
@@ -168,7 +166,7 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
- *  sa carrière et de son culte. Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant un objet de tête ou une armure portée à la tête. Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
@@ -185,10 +183,10 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const { portees, rapport } = porteesDesObjets(objets, undefined, cat);
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const { portees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
-  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
+  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
   const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
   const embleme = emblemeDe(c, cat);
   return {
@@ -197,7 +195,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       ...(coiffure ? [coiffure] : []),
       ...portees,
       ...piecesDeTenue.filter((p) => !occupeLaTete || couvreChefDeLaPiece(p, cat) === undefined),
-    ], cat),
+    ]),
     rapport,
     ...(embleme ? { embleme } : {}),
     ...paletteDuCombattant(c, race, tenue, cat),

@@ -3,8 +3,9 @@
     "id": "amibe",
     "type": "planDeBestiaire",
     "label": "Amibe",
-    "corps": "amibe",
-    "famille": "amorphe",
+    "corps": {
+      "id": "amibe"
+    },
     "echelle": 1.15,
     "localisations": "humanoide",
     "source": {
@@ -17,8 +18,9 @@
     "id": "araignee-geante",
     "type": "planDeBestiaire",
     "label": "Araignée géante",
-    "corps": "araignee",
-    "famille": "arachnide",
+    "corps": {
+      "id": "araignee"
+    },
     "echelle": 1,
     "localisations": "araignee",
     "source": {
@@ -43,8 +45,9 @@
     "id": "banshee",
     "type": "planDeBestiaire",
     "label": "Banshee",
-    "corps": "banshee",
-    "famille": "sans-jambes",
+    "corps": {
+      "id": "banshee"
+    },
     "echelle": 0.96,
     "localisations": "humanoide",
     "source": {
@@ -57,8 +60,9 @@
     "id": "basilic",
     "type": "planDeBestiaire",
     "label": "Basilic",
-    "corps": "basilic",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "basilic"
+    },
     "echelle": 1.25,
     "localisations": "quadrupede",
     "source": {
@@ -71,8 +75,9 @@
     "id": "bete-des-marais",
     "type": "planDeBestiaire",
     "label": "Bête des marais",
-    "corps": "bete-des-marais",
-    "famille": "sans-jambes",
+    "corps": {
+      "id": "bete-des-marais"
+    },
     "echelle": 1.15,
     "localisations": "humanoide",
     "source": {
@@ -85,8 +90,9 @@
     "id": "blaireau",
     "type": "planDeBestiaire",
     "label": "Blaireau",
-    "corps": "blaireau",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "blaireau"
+    },
     "echelle": 0.84,
     "localisations": "quadrupede",
     "source": {
@@ -99,8 +105,9 @@
     "id": "boeuf",
     "type": "planDeBestiaire",
     "label": "Bœuf",
-    "corps": "boeuf",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "boeuf"
+    },
     "echelle": 1.06,
     "localisations": "quadrupede",
     "source": {
@@ -113,8 +120,9 @@
     "id": "brochet-du-stir",
     "type": "planDeBestiaire",
     "label": "Brochet du Stir",
-    "corps": "brochet",
-    "famille": "poisson",
+    "corps": {
+      "id": "brochet"
+    },
     "echelle": 1.05,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
@@ -123,8 +131,9 @@
     "id": "carnosaure",
     "type": "planDeBestiaire",
     "label": "Carnosaure",
-    "corps": "carnosaure",
-    "famille": "theropode",
+    "corps": {
+      "id": "carnosaure"
+    },
     "echelle": 1.35,
     "localisations": "quadrupede",
     "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
@@ -148,8 +157,9 @@
     "id": "chat-sauvage",
     "type": "planDeBestiaire",
     "label": "Chat Sauvage",
-    "corps": "chat",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "chat"
+    },
     "echelle": 0.7,
     "localisations": "quadrupede",
     "source": {
@@ -162,8 +172,9 @@
     "id": "chauve-souris-vampire-varghulf",
     "type": "planDeBestiaire",
     "label": "Chauve-souris vampire (Varghulf)",
-    "corps": "varghulf",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "varghulf"
+    },
     "echelle": 1.12,
     "localisations": "oiseau",
     "source": {
@@ -176,8 +187,9 @@
     "id": "cheval",
     "type": "planDeBestiaire",
     "label": "Cheval",
-    "corps": "cheval",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "cheval"
+    },
     "echelle": 0.9,
     "localisations": "quadrupede",
     "source": {
@@ -190,8 +202,9 @@
     "id": "chien",
     "type": "planDeBestiaire",
     "label": "Chien",
-    "corps": "chien",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "chien"
+    },
     "echelle": 0.8,
     "localisations": "quadrupede",
     "source": {
@@ -204,8 +217,9 @@
     "id": "chimere",
     "type": "planDeBestiaire",
     "label": "Chimère",
-    "corps": "chimere",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "chimere"
+    },
     "echelle": 1.25,
     "localisations": "oiseau",
     "source": {
@@ -233,8 +247,9 @@
     "id": "cochon",
     "type": "planDeBestiaire",
     "label": "Cochon",
-    "corps": "cochon",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "cochon"
+    },
     "echelle": 1,
     "localisations": "quadrupede",
     "source": {
@@ -247,8 +262,9 @@
     "id": "cockatrice",
     "type": "planDeBestiaire",
     "label": "Cockatrice",
-    "corps": "cockatrice",
-    "famille": "theropode",
+    "corps": {
+      "id": "cockatrice"
+    },
     "echelle": 1.05,
     "localisations": "oiseau",
     "source": {
@@ -261,8 +277,9 @@
     "id": "cornu",
     "type": "planDeBestiaire",
     "label": "Cornu",
-    "corps": "cornu",
-    "famille": "theropode",
+    "corps": {
+      "id": "cornu"
+    },
     "echelle": 1.12,
     "localisations": "quadrupede",
     "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
@@ -301,8 +318,9 @@
     "id": "dragon",
     "type": "planDeBestiaire",
     "label": "Dragon",
-    "corps": "dragon",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "dragon"
+    },
     "echelle": 1.25,
     "localisations": "oiseau",
     "source": {
@@ -315,8 +333,9 @@
     "id": "elementaire-incarne-de-la-mort",
     "type": "planDeBestiaire",
     "label": "Élémentaire incarné de la Mort",
-    "corps": "elementaire-de-la-mort",
-    "famille": "sans-membres",
+    "corps": {
+      "id": "elementaire-de-la-mort"
+    },
     "echelle": 1,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
@@ -400,8 +419,9 @@
     "id": "fantome",
     "type": "planDeBestiaire",
     "label": "Fantôme",
-    "corps": "fantome",
-    "famille": "sans-jambes",
+    "corps": {
+      "id": "fantome"
+    },
     "echelle": 0.95,
     "localisations": "humanoide",
     "source": {
@@ -414,8 +434,9 @@
     "id": "faucon-des-montagnes-grises",
     "type": "planDeBestiaire",
     "label": "Faucon des Montagnes Grises",
-    "corps": "faucon",
-    "famille": "oiseau",
+    "corps": {
+      "id": "faucon"
+    },
     "echelle": 0.78,
     "localisations": "oiseau",
     "source": {
@@ -563,8 +584,9 @@
     "id": "grand-aigle",
     "type": "planDeBestiaire",
     "label": "Grand Aigle",
-    "corps": "aigle",
-    "famille": "oiseau",
+    "corps": {
+      "id": "aigle"
+    },
     "echelle": 1.05,
     "localisations": "oiseau",
     "source": {
@@ -577,8 +599,9 @@
     "id": "grand-cerf",
     "type": "planDeBestiaire",
     "label": "Grand Cerf",
-    "corps": "cerf",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "cerf"
+    },
     "echelle": 1.12,
     "localisations": "quadrupede",
     "source": {
@@ -591,8 +614,9 @@
     "id": "griffon",
     "type": "planDeBestiaire",
     "label": "Griffon",
-    "corps": "griffon",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "griffon"
+    },
     "echelle": 1.15,
     "localisations": "oiseau",
     "source": {
@@ -650,8 +674,9 @@
     "id": "heomreth-hibou-geant",
     "type": "planDeBestiaire",
     "label": "Heomreth (Hibou Géant)",
-    "corps": "hibou-geant",
-    "famille": "oiseau",
+    "corps": {
+      "id": "hibou-geant"
+    },
     "echelle": 1,
     "localisations": "oiseau",
     "source": {
@@ -724,8 +749,9 @@
     "id": "hydre",
     "type": "planDeBestiaire",
     "label": "Hydre",
-    "corps": "hydre",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "hydre"
+    },
     "echelle": 1.2,
     "localisations": "quadrupede",
     "source": {
@@ -738,8 +764,9 @@
     "id": "hyppogriffe",
     "type": "planDeBestiaire",
     "label": "Hyppogriffe",
-    "corps": "hippogriffe",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "hippogriffe"
+    },
     "echelle": 1,
     "localisations": "oiseau",
     "source": {
@@ -752,8 +779,9 @@
     "id": "il-potente-granchio",
     "type": "planDeBestiaire",
     "label": "Il Potente Granchio",
-    "corps": "crabe",
-    "famille": "arthropode-a-pinces",
+    "corps": {
+      "id": "crabe"
+    },
     "echelle": 1.1,
     "localisations": "araignee",
     "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
@@ -762,8 +790,9 @@
     "id": "jabberslythe",
     "type": "planDeBestiaire",
     "label": "Jabberslythe",
-    "corps": "jabberslythe",
-    "famille": "unique",
+    "corps": {
+      "id": "jabberslythe"
+    },
     "echelle": 1.15,
     "localisations": "humanoide",
     "source": {
@@ -776,8 +805,9 @@
     "id": "le-dechiqueteur-de-cadavres",
     "type": "planDeBestiaire",
     "label": "Le Déchiqueteur de Cadavres",
-    "corps": "dechiqueteur",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "dechiqueteur"
+    },
     "echelle": 1.15,
     "localisations": "quadrupede",
     "source": {
@@ -790,8 +820,9 @@
     "id": "leviathan",
     "type": "planDeBestiaire",
     "label": "Léviathan",
-    "corps": "leviathan",
-    "famille": "arthropode-a-pinces",
+    "corps": {
+      "id": "leviathan"
+    },
     "echelle": 1.15,
     "localisations": "araignee",
     "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
@@ -800,8 +831,9 @@
     "id": "lion-de-guerre-de-chrace",
     "type": "planDeBestiaire",
     "label": "Lion de Guerre de Chrace",
-    "corps": "lion",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "lion"
+    },
     "echelle": 1.12,
     "localisations": "quadrupede",
     "source": {
@@ -814,8 +846,9 @@
     "id": "loup",
     "type": "planDeBestiaire",
     "label": "Loup",
-    "corps": "loup",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "loup"
+    },
     "echelle": 0.82,
     "localisations": "quadrupede",
     "source": {
@@ -828,8 +861,9 @@
     "id": "macareux-a-bec-tranchant",
     "type": "planDeBestiaire",
     "label": "Macareux à Bec Tranchant",
-    "corps": "macareux",
-    "famille": "oiseau",
+    "corps": {
+      "id": "macareux"
+    },
     "echelle": 0.6,
     "localisations": "oiseau",
     "source": {
@@ -842,8 +876,9 @@
     "id": "manticore",
     "type": "planDeBestiaire",
     "label": "Manticore",
-    "corps": "manticore",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "manticore"
+    },
     "echelle": 1.15,
     "localisations": "oiseau",
     "source": {
@@ -871,8 +906,9 @@
     "id": "mouton",
     "type": "planDeBestiaire",
     "label": "Mouton",
-    "corps": "mouton",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "mouton"
+    },
     "echelle": 1,
     "localisations": "quadrupede",
     "source": {
@@ -930,8 +966,9 @@
     "id": "ours",
     "type": "planDeBestiaire",
     "label": "Ours",
-    "corps": "ours",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "ours"
+    },
     "echelle": 1.05,
     "localisations": "quadrupede",
     "source": {
@@ -959,8 +996,9 @@
     "id": "pegase",
     "type": "planDeBestiaire",
     "label": "Pégase",
-    "corps": "pegase",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "pegase"
+    },
     "echelle": 0.95,
     "localisations": "oiseau",
     "source": {
@@ -973,8 +1011,9 @@
     "id": "pieuvre-des-tourbieres",
     "type": "planDeBestiaire",
     "label": "Pieuvre des tourbières",
-    "corps": "pieuvre",
-    "famille": "cephalopode",
+    "corps": {
+      "id": "pieuvre"
+    },
     "echelle": 1.05,
     "localisations": "humanoide",
     "source": {
@@ -987,8 +1026,9 @@
     "id": "pigeon",
     "type": "planDeBestiaire",
     "label": "Pigeon",
-    "corps": "pigeon",
-    "famille": "oiseau",
+    "corps": {
+      "id": "pigeon"
+    },
     "echelle": 0.62,
     "localisations": "oiseau",
     "source": {
@@ -1001,8 +1041,9 @@
     "id": "poulet",
     "type": "planDeBestiaire",
     "label": "Poulet",
-    "corps": "poulet",
-    "famille": "oiseau",
+    "corps": {
+      "id": "poulet"
+    },
     "echelle": 0.7,
     "localisations": "oiseau",
     "source": {
@@ -1030,8 +1071,9 @@
     "id": "preyton",
     "type": "planDeBestiaire",
     "label": "Preyton",
-    "corps": "preyton",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "preyton"
+    },
     "echelle": 1.1,
     "localisations": "oiseau",
     "source": {
@@ -1044,8 +1086,9 @@
     "id": "rat-geant",
     "type": "planDeBestiaire",
     "label": "Rat géant",
-    "corps": "rat-geant",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "rat-geant"
+    },
     "echelle": 0.62,
     "localisations": "quadrupede",
     "source": {
@@ -1058,8 +1101,9 @@
     "id": "rat-loup",
     "type": "planDeBestiaire",
     "label": "Rat Loup",
-    "corps": "rat-loup",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "rat-loup"
+    },
     "echelle": 0.85,
     "localisations": "quadrupede",
     "source": {
@@ -1087,8 +1131,9 @@
     "id": "sanglier",
     "type": "planDeBestiaire",
     "label": "Sanglier",
-    "corps": "sanglier",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "sanglier"
+    },
     "echelle": 0.84,
     "localisations": "quadrupede",
     "source": {
@@ -1101,8 +1146,9 @@
     "id": "sangsue-geante",
     "type": "planDeBestiaire",
     "label": "Sangsue géante",
-    "corps": "sangsue",
-    "famille": "sans-membres",
+    "corps": {
+      "id": "sangsue"
+    },
     "echelle": 0.92,
     "localisations": "serpent",
     "source": {
@@ -1115,8 +1161,9 @@
     "id": "serpent",
     "type": "planDeBestiaire",
     "label": "Serpent",
-    "corps": "serpent",
-    "famille": "sans-membres",
+    "corps": {
+      "id": "serpent"
+    },
     "echelle": 1,
     "localisations": "serpent",
     "source": {
@@ -1204,8 +1251,9 @@
     "id": "spectre-de-cairn",
     "type": "planDeBestiaire",
     "label": "Spectre de cairn",
-    "corps": "spectre",
-    "famille": "sans-jambes",
+    "corps": {
+      "id": "spectre"
+    },
     "echelle": 0.98,
     "localisations": "humanoide",
     "source": {
@@ -1218,8 +1266,9 @@
     "id": "spectre-middenheim",
     "type": "planDeBestiaire",
     "label": "Spectre",
-    "corps": "spectre",
-    "famille": "sans-jambes",
+    "corps": {
+      "id": "spectre"
+    },
     "echelle": 0.98,
     "localisations": "humanoide",
     "source": {
@@ -1247,8 +1296,9 @@
     "id": "squig-des-cavernes",
     "type": "planDeBestiaire",
     "label": "Squig des cavernes",
-    "corps": "squig",
-    "famille": "squig",
+    "corps": {
+      "id": "squig"
+    },
     "echelle": 0.85,
     "localisations": "humanoide",
     "source": {
@@ -1261,8 +1311,9 @@
     "id": "stegadon",
     "type": "planDeBestiaire",
     "label": "Stégadon",
-    "corps": "stegadon",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "stegadon"
+    },
     "echelle": 1.3,
     "localisations": "quadrupede",
     "source": {
@@ -1275,8 +1326,9 @@
     "id": "tregara",
     "type": "planDeBestiaire",
     "label": "Trégara",
-    "corps": "tregara",
-    "famille": "arthropode-a-pinces",
+    "corps": {
+      "id": "tregara"
+    },
     "echelle": 0.95,
     "localisations": "araignee",
     "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
@@ -1345,8 +1397,9 @@
     "id": "vers",
     "type": "planDeBestiaire",
     "label": "Vers",
-    "corps": "vers",
-    "famille": "sans-membres",
+    "corps": {
+      "id": "vers"
+    },
     "echelle": 0.7,
     "localisations": "serpent",
     "source": {
@@ -1359,8 +1412,9 @@
     "id": "volee-de-noctecorbes",
     "type": "planDeBestiaire",
     "label": "Volée de Noctecorbes",
-    "corps": "noctecorbe",
-    "famille": "oiseau",
+    "corps": {
+      "id": "noctecorbe"
+    },
     "echelle": 1,
     "localisations": "oiseau",
     "source": {
@@ -1388,8 +1442,9 @@
     "id": "incendiaire-de-tzeentch",
     "type": "planDeBestiaire",
     "label": "Incendiaire de Tzeentch",
-    "corps": "incendiaire",
-    "famille": "sans-jambes",
+    "corps": {
+      "id": "incendiaire"
+    },
     "echelle": 1,
     "localisations": "humanoide",
     "source": {
@@ -1402,8 +1457,9 @@
     "id": "charognard",
     "type": "planDeBestiaire",
     "label": "Charognard",
-    "corps": "charognard",
-    "famille": "oiseau",
+    "corps": {
+      "id": "charognard"
+    },
     "echelle": 1,
     "localisations": "oiseau",
     "source": {
@@ -1428,8 +1484,9 @@
     "id": "troglodyte",
     "type": "planDeBestiaire",
     "label": "Troglodyte",
-    "corps": "troglodyte",
-    "famille": "theropode",
+    "corps": {
+      "id": "troglodyte"
+    },
     "echelle": 1.2,
     "localisations": "quadrupede",
     "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
@@ -1438,8 +1495,9 @@
     "id": "molosse-a-sang-froid",
     "type": "planDeBestiaire",
     "label": "Molosse à sang froid",
-    "corps": "molosse-a-sang-froid",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "molosse-a-sang-froid"
+    },
     "echelle": 0.9,
     "localisations": "quadrupede",
     "source": {
@@ -1464,8 +1522,9 @@
     "id": "grenouille",
     "type": "planDeBestiaire",
     "label": "Grenouille",
-    "corps": "grenouille",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "grenouille"
+    },
     "echelle": 0.5,
     "localisations": "quadrupede",
     "source": {
@@ -1535,8 +1594,9 @@
     "id": "salamandre",
     "type": "planDeBestiaire",
     "label": "Salamandre",
-    "corps": "salamandre",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "salamandre"
+    },
     "echelle": 1,
     "localisations": "quadrupede",
     "source": {
@@ -1549,8 +1609,9 @@
     "id": "terradon",
     "type": "planDeBestiaire",
     "label": "Terradon",
-    "corps": "terradon",
-    "famille": "quadrupede-aile",
+    "corps": {
+      "id": "terradon"
+    },
     "echelle": 1.1,
     "localisations": "oiseau",
     "source": {
@@ -1599,8 +1660,9 @@
     "id": "chauve-souris",
     "type": "planDeBestiaire",
     "label": "Chauve-souris",
-    "corps": "chauve-souris",
-    "famille": "oiseau",
+    "corps": {
+      "id": "chauve-souris"
+    },
     "echelle": 0.5,
     "localisations": "oiseau",
     "source": {
@@ -1640,8 +1702,9 @@
     "id": "tortue-dragon",
     "type": "planDeBestiaire",
     "label": "Tortue dragon",
-    "corps": "tortue-dragon",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "tortue-dragon"
+    },
     "echelle": 1.2,
     "localisations": "quadrupede",
     "source": {
@@ -1666,8 +1729,9 @@
     "id": "scarabee-geant",
     "type": "planDeBestiaire",
     "label": "Scarabée géant",
-    "corps": "scarabee",
-    "famille": "arthropode-a-pinces",
+    "corps": {
+      "id": "scarabee"
+    },
     "echelle": 0.9,
     "localisations": "araignee",
     "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
@@ -1676,8 +1740,9 @@
     "id": "scorpion-geant",
     "type": "planDeBestiaire",
     "label": "Scorpion géant",
-    "corps": "scorpion",
-    "famille": "arthropode-a-pinces",
+    "corps": {
+      "id": "scorpion"
+    },
     "echelle": 1,
     "localisations": "araignee",
     "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
@@ -1709,8 +1774,9 @@
     "id": "renard",
     "type": "planDeBestiaire",
     "label": "Renard",
-    "corps": "renard",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "renard"
+    },
     "echelle": 0.6,
     "localisations": "quadrupede",
     "source": {
@@ -1723,8 +1789,9 @@
     "id": "loutre",
     "type": "planDeBestiaire",
     "label": "Loutre",
-    "corps": "loutre",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "loutre"
+    },
     "echelle": 0.5,
     "localisations": "quadrupede",
     "source": {
@@ -1737,8 +1804,9 @@
     "id": "lapin",
     "type": "planDeBestiaire",
     "label": "Lapin",
-    "corps": "lapin",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "lapin"
+    },
     "echelle": 0.45,
     "localisations": "quadrupede",
     "source": {
@@ -1751,8 +1819,9 @@
     "id": "ecureuil",
     "type": "planDeBestiaire",
     "label": "Écureuil",
-    "corps": "ecureuil",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "ecureuil"
+    },
     "echelle": 0.4,
     "localisations": "quadrupede",
     "source": {
@@ -1765,8 +1834,9 @@
     "id": "hermine",
     "type": "planDeBestiaire",
     "label": "Hermine",
-    "corps": "hermine",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "hermine"
+    },
     "echelle": 0.45,
     "localisations": "quadrupede",
     "source": {
@@ -1818,8 +1888,9 @@
     "id": "juggernaute",
     "type": "planDeBestiaire",
     "label": "Juggernaute",
-    "corps": "juggernaute",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "juggernaute"
+    },
     "echelle": 1.2,
     "localisations": "quadrupede",
     "source": {
@@ -1951,8 +2022,9 @@
     "id": "crocodile",
     "type": "planDeBestiaire",
     "label": "Crocodile",
-    "corps": "crocodile",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "crocodile"
+    },
     "echelle": 1,
     "localisations": "quadrupede",
     "source": {
@@ -1992,8 +2064,9 @@
     "id": "geckomandre",
     "type": "planDeBestiaire",
     "label": "Geckomandre",
-    "corps": "geckomandre",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "geckomandre"
+    },
     "echelle": 0.9,
     "localisations": "quadrupede",
     "source": {
@@ -2006,8 +2079,9 @@
     "id": "castor-geant",
     "type": "planDeBestiaire",
     "label": "Castor géant",
-    "corps": "castor",
-    "famille": "quadrupede",
+    "corps": {
+      "id": "castor"
+    },
     "echelle": 0.9,
     "localisations": "quadrupede",
     "source": {
@@ -2020,8 +2094,9 @@
     "id": "escargot-geant",
     "type": "planDeBestiaire",
     "label": "Escargot géant",
-    "corps": "escargot",
-    "famille": "sans-membres",
+    "corps": {
+      "id": "escargot"
+    },
     "echelle": 1,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
@@ -2081,8 +2156,9 @@
     "id": "serpent-de-mer",
     "type": "planDeBestiaire",
     "label": "Serpent de mer",
-    "corps": "serpent-de-mer",
-    "famille": "sans-membres",
+    "corps": {
+      "id": "serpent-de-mer"
+    },
     "echelle": 1.3,
     "localisations": "serpent",
     "source": {
@@ -2095,8 +2171,9 @@
     "id": "requin",
     "type": "planDeBestiaire",
     "label": "Requin",
-    "corps": "requin",
-    "famille": "poisson",
+    "corps": {
+      "id": "requin"
+    },
     "echelle": 1.2,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"

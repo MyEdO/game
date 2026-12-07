@@ -3,7 +3,8 @@
  * emplacement de montage, un ensemble habille UNE chose qu'aucun autre n'habille, toute référence
  * interne (emplacement, pièces) résout dans sa sous-liste, l'id d'une tête est celui d'une race de rendu et
  * aucune autre ligne ne porte un id de race, une tête ou une coiffure ne porte aucune clé de charge, les
- * espèces jouables ont chacune leur tête, un emblème porte un document SVG complet à `viewBox` carré, seule une pièce
+ * espèces jouables ont chacune leur tête, un emblème porte un document SVG complet à `viewBox` carré, un corps son dessin
+ * au repère de la figurine, son point de tête et son sommet (#6433), seule une pièce
  * d'armure couvre des localisations, une tenue habille une carrière et un culte de manière unique (#3456, #5408).
  */
 import { describe, expect, it } from 'vitest';
@@ -29,7 +30,7 @@ const refus = (doc: unknown, cat = catalogueDuProcessus()): string => {
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
-describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensembles, emblèmes (#3114, #3113, #3111)', () => {
+describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensembles, emblèmes, corps (#3114, #3113, #3111, #6433)', () => {
   it('le document réel parse', () => {
     const r = parserSousCatalogue(schema, gardeRobeJson, catalogueDuProcessus());
     expect(r.success, r.success ? '' : r.error.issues.map((i) => `${i.path.join('.')} : ${i.message}`).join('\n')).toBe(true);
@@ -120,6 +121,19 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(r.success, r.success ? '' : r.error.message).toBe(true);
     const duplique = [...avec(id, { dieux: ['sigmar'] }), ...ajouts];
     expect(refus(duplique, cat)).toMatch(/la carrière « soldat » au culte « sigmar » a deux tenues, « uniforme-de-soldat » et « uniforme-bis »/);
+  });
+
+  it('une tenue varie toute pièce, de son ensemble ou d’une armure, chacune par une de ses variantes (#6434)', () => {
+    const tenue = 'tenue-variee' as TenueId;
+    const lignes = (variantesPieces: Record<string, { id: string }>) => [
+      { id: tenue, type: 'garde-robe', label: 'Tenue variée', kind: 'tenue', variantesPieces },
+      { id: 'ensemble-de-la-tenue-variee', type: 'garde-robe', label: 'Tenue variée', kind: 'ensemble', habille: { type: 'tenue', id: tenue }, pieces: ['bottes'] },
+    ] satisfies NonNullable<LivreDeTest['garde-robe.json']>;
+    const cat = catalogueAvec({ 'garde-robe.json': lignes({}) });
+    const r = parserSousCatalogue(schema, [...gardeRobeJson, ...lignes({ bottes: { id: 'bottines' }, ceinture: { id: 'cordeliere' } })], cat);
+    expect(r.success, r.success ? '' : r.error.message).toBe(true);
+    expect(refus([...gardeRobeJson, ...lignes({ bottines: { id: 'bottes-a-revers' } })], cat)).toMatch(/« bottines » est hors de la sous-liste « piece »/);
+    expect(refus([...gardeRobeJson, ...lignes({ bottes: { id: 'cordeliere' } })], cat)).toMatch(/« cordeliere » est une variante de « ceinture », pas de « bottes »/);
   });
 
   it('une tenue de culte exige sa carrière, un dieu du catalogue et un ensemble', () => {
@@ -237,6 +251,48 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('un dessin d’emblème au viewBox qui n’a pas quatre nombres est refusé pour cette raison', () => {
     expect(refus(avec('taureau-rouge', { svg: "<svg viewBox='0 0 8'></svg>" }))).toMatch(/l’emblème « taureau-rouge » porte le viewBox « 0 0 8 », quatre nombres attendus/);
+  });
+
+  describe('les corps et emblèmes dessinés, sur des lignes témoins (#6433)', () => {
+    const CORPS = { id: 'corps-temoin', type: 'garde-robe', label: 'Corps témoin', kind: 'corps', svg: '<svg viewBox="-50 -130 100 150"></svg>', pointDeTete: { x: 10, y: -40 }, sommet: -60 };
+    const EMBLEME = { id: 'embleme-temoin', type: 'garde-robe', label: 'Emblème témoin', kind: 'embleme', svg: '<svg viewBox="0 0 8 8"></svg>' };
+    const avecTemoin = (ligne: Entree, champs: Record<string, unknown>): Entree[] => [...structuredClone(gardeRobeJson), { ...ligne, ...champs }];
+    const parse = (ligne: Entree, champs: Record<string, unknown>) => {
+      const r = parserSousCatalogue(schema, avecTemoin(ligne, champs), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    };
+
+    it('un corps exige son dessin, son point de tête et son sommet', () => {
+      for (const cle of ['svg', 'pointDeTete', 'sommet']) expect(refus(avecTemoin(CORPS, { [cle]: undefined }))).toContain(`« corps-temoin » (kind « corps ») exige « ${cle} »`);
+    });
+
+    it('un corps place sa tête en abscisse et ordonnée nommées', () => {
+      expect(refus(avecTemoin(CORPS, { pointDeTete: [10, -40] }))).toBeTruthy();
+      parse(CORPS, { pointDeTete: { x: -3.5, y: -12 }, sommet: -12 });
+    });
+
+    it('le sommet d’un corps tient entre le haut de son repère et son point de tête, bornes comprises', () => {
+      expect(refus(avecTemoin(CORPS, { sommet: -131 }))).toContain('le corps « corps-temoin » porte le sommet -131, entre -130 et son point de tête (-40) attendu');
+      expect(refus(avecTemoin(CORPS, { sommet: -39 }))).toContain('le corps « corps-temoin » porte le sommet -39, entre -130 et son point de tête (-40) attendu');
+      for (const sommet of [-130, -40]) parse(CORPS, { sommet });
+    });
+
+    it('un dessin de corps hors de son repère est refusé, à son repère il est accepté', () => {
+      expect(refus(avecTemoin(CORPS, { svg: '<svg viewBox="0 0 100 150"></svg>' }))).toContain('le corps « corps-temoin » porte le viewBox « 0 0 100 150 », « -50 -130 100 150 » attendu');
+      expect(refus(avecTemoin(CORPS, { svg: '<svg width="100" height="150"></svg>' }))).toContain('le corps « corps-temoin » n’a pas de viewBox, « -50 -130 100 150 » attendu');
+      parse(CORPS, { svg: '<svg viewBox="-50,-130,100,150"></svg>' });
+    });
+
+    it.each([
+      ['l’emblème', EMBLEME, '0 0 8 8'],
+      ['le corps', CORPS, '-50 -130 100 150'],
+    ])('%s refuse un dessin qui n’est pas nu : métadonnées, attribut id, espace de noms préfixé', (nature, ligne, viewBox) => {
+      const dessin = (dedans: string, racine = '') => `<svg viewBox="${viewBox}"${racine}>${dedans}</svg>`;
+      expect(refus(avecTemoin(ligne, { svg: dessin('<metadata><x/></metadata>') }))).toContain(`${nature} « ${ligne.id} » porte un bloc <metadata>, document nu attendu`);
+      expect(refus(avecTemoin(ligne, { svg: dessin('<path id="p" d="M0 0"/>') }))).toContain(`${nature} « ${ligne.id} » porte un attribut id, document nu attendu`);
+      expect(refus(avecTemoin(ligne, { svg: dessin('', ' xmlns:c2pa="http://c2pa.org/manifest"') }))).toContain(`${nature} « ${ligne.id} » déclare l’espace de noms « c2pa », document nu attendu`);
+      parse(ligne, { svg: dessin('<path d="M0 0"/>') });
+    });
   });
 
   it('`findPieceById` résout toute pièce sur elle-même et aucune autre ligne', () => {

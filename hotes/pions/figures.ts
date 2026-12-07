@@ -2,11 +2,18 @@
  * Les pions et leurs bustes, d'après les apparences projetées par l'hôte.
  * Pied en (0, 0), regard vers la droite.
  */
-import { idsDeLaPiecePortee, svgDeLEmblemePorte, type CombattantProjete } from '../../src/hote/projection';
+import {
+  dessinDuCorpsPorte,
+  svgDeLEmblemePorte,
+  type CombattantProjete,
+} from '../../src/hote/projection';
+import { SLOTS } from '../../src/lib/palette';
 import { melange } from '../kit/peinture';
 
 type ApparenceDePion = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<ApparenceDePion['portee']>['portees'][number];
+type Palette = NonNullable<NonNullable<ApparenceDePion['portee']>['palette']>;
+type DessinDuCorps = NonNullable<ReturnType<typeof dessinDuCorpsPorte>>;
 type Signe = 'masque' | 'cape' | 'tablier' | 'pelisse' | 'insigne' | 'foulard' | 'baudrier' | 'pourpoint' | 'plumet' | 'tatouages';
 type Arme = 'epee' | 'hache' | 'baton' | 'arc' | 'arbalete' | 'fronde' | 'lance' | 'hallebarde' | 'fleau' | 'grande-epee' | 'massue' | 'marteau' | 'dague' | 'pistolet' | 'fusil' | 'fouet';
 type Coiffe = 'casque' | 'chapeau' | 'capuche' | 'crete' | 'cornes' | 'casque-a-cornes' | 'capotain' | 'pointu'
@@ -36,7 +43,10 @@ interface Gabarit {
   rangees: (ArmeDessinee & { point: string })[];
   armure: Partial<Record<'torse' | 'bras' | 'jambes', PoidsDArmure>>;
   corps?: 'tunique' | 'robe' | 'voute' | 'os' | 'torse-nu' | 'brute';
-  bete?: 'loup' | 'rat' | 'autre';
+  /** Le dessin du corps de la garde-robe d'une créature sans base humanoïde (`dessinDuCorpsPorte`). */
+  creature?: DessinDuCorps;
+  /** Les couleurs de la palette, posées en variables CSS sur la figure (`variablesDeLaPalette`). */
+  palette?: Palette;
   museau?: Museau;
   chef: number;
   signes: ReadonlySet<Signe>;
@@ -58,6 +68,9 @@ const COIFFES: Readonly<Partial<Record<string, Coiffe>>> = {
   beret: 'beret', feutre: 'feutre', bonnet: 'bonnet', voile: 'voile', calotte: 'calotte', lunettes: 'lunettes',
   tiare: 'tiare', 'couronne-de-feuilles': 'feuilles', ramure: 'ramure', 'tete-de-loup': 'tete-de-loup',
 };
+
+/** Les ids que montre la pièce portée : le sien, puis celui de sa pièce `racine` s'il est une variante (#3446). */
+const idsDeLaPiece = ({ cle }: Portee): string[] => (cle.champ !== 'piece' ? [] : cle.racine === undefined ? [cle.id] : [cle.id, cle.racine]);
 
 const MUSEAU_DE_LA_TETE: Readonly<Partial<Record<string, Museau>>> = {
   gobelin: 'vert', orc: 'vert', snotling: 'vert', 'homme-bete': 'bouc', minotaure: 'bouc',
@@ -96,9 +109,9 @@ const COUVRENT_LE_TORSE = new Set(['chemise', 'pourpoint', 'tablier']);
 
 function armureDuPion(portees: Portee[]): Gabarit['armure'] {
   const armure: Gabarit['armure'] = {};
-  for (const { cle, groupeDArmure } of portees) {
-    if (cle.champ !== 'piece' || !groupeDArmure) continue;
-    const poids = POIDS_D_ARMURE[groupeDArmure], ids = idsDeLaPiecePortee(cle.id);
+  for (const p of portees) {
+    if (p.cle.champ !== 'piece' || !p.groupeDArmure) continue;
+    const poids = POIDS_D_ARMURE[p.groupeDArmure], ids = idsDeLaPiece(p);
     if (ids.includes('plastron')) armure.torse ??= poids;
     if (ids.some((id) => ARMURE_DU_BRAS.has(id))) armure.bras ??= poids;
     if (ids.includes('tassettes')) armure.jambes ??= poids;
@@ -110,8 +123,11 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
   const portees = portee?.portees ?? [];
   const tete = portees.find(({ cle }) => cle.champ === 'tete')?.cle.id;
   const coiffure = portees.find(({ cle }) => cle.champ === 'coiffure')?.cle.id;
-  const pieces = new Set(portees.flatMap(({ cle }) => (cle.champ === 'piece' ? idsDeLaPiecePortee(cle.id) : [])));
-  const chapeau = portees.find(({ cle }) => cle.champ === 'piece' && COIFFES[cle.id]);
+  const pieces = new Set(portees.flatMap(idsDeLaPiece));
+  const chapeau = portees.map((p) => {
+    const [id, racine] = idsDeLaPiece(p);
+    return id === undefined ? undefined : COIFFES[id] ?? (racine !== undefined && !SIGNES_DES_PIECES[id] ? COIFFES[racine] : undefined);
+  }).find((coiffe) => coiffe !== undefined);
   const armes = portees.filter(({ cle }) => cle.champ === 'apparence');
   const main = armes.find(({ point }) => point === 'main');
   const secondaire = armes.find(({ point }) => point === 'secondaire');
@@ -119,12 +135,9 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
   const arme = dessinDeLArme(main);
   const armeSecondaire = dessinDeLArme(secondaire);
   const bouclier = rondache === 'grand' || rondache === 'rond' ? rondache : undefined;
-  const anatomie = forme?.corps;
-  const bete = anatomie?.famille === 'quadrupede' && anatomie.id === 'rat-geant' ? 'rat'
-    : anatomie?.famille === 'quadrupede' && (anatomie.id === 'loup' || anatomie.id === 'chien') ? 'loup'
-    : anatomie ? 'autre' : undefined;
-  const palette = anatomie?.palette ?? portee?.palette;
-  const tenue = bete ? palette?.fourrure ?? palette?.corps ?? (bete === 'rat' ? '#7a6a5a' : '#8a7660') : palette?.vet1 ?? '#8a684d';
+  const creature = dessinDuCorpsPorte(forme);
+  const palette = forme?.corps?.palette ?? portee?.palette;
+  const tenue = palette?.vet1 ?? '#8a684d';
   const museau = tete ? MUSEAU_DE_LA_TETE[tete] : undefined;
   const chaos = tete === 'guerrier-du-chaos';
   const armure = armureDuPion(portees);
@@ -137,12 +150,12 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau: palette?.peau ?? '#d6b596',
     yeux: palette?.yeux, cheveux: coiffure === 'crane-rase' || coiffure === 'calvitie-et-barbe-rase' ? undefined : palette?.cheveux, accent: palette?.accent,
     barbe: portee?.sex === 'M' && (tete === 'nain' || coiffure === 'barbe-courte'),
-    coiffe: chaos ? 'casque-a-cornes' : chapeau ? COIFFES[chapeau.cle.id]
+    coiffe: chaos ? 'casque-a-cornes' : chapeau ? chapeau
       : coiffure === 'crete' || coiffure === 'tonsure' ? coiffure : museau === 'bouc' ? 'cornes' : undefined,
     corps: museau === 'crane' ? 'os' : museau === 'mort' ? 'voute' : museau === 'troll' || tete === 'minotaure' ? 'brute'
       : pieces.has('robe') ? 'robe' : torseNu ? 'torse-nu' : 'tunique',
     arme: arme?.arme, forme: arme?.forme, prise: (arme || armeSecondaire) && (main?.mains === 2 ? 'deux-mains' : 'une-main'),
-    secondaire: armeSecondaire, bouclier, armure, bete, museau, signes, ...(embleme ? { embleme } : {}),
+    secondaire: armeSecondaire, bouclier, armure, museau, signes, ...(embleme ? { embleme } : {}), ...(creature ? { creature } : {}), ...(palette ? { palette } : {}),
     rangees: armes.flatMap((p) => {
       if (!p.point || (!AU_DOS.has(p.point) && !A_LA_CEINTURE.has(p.point))) return [];
       const dessinee = dessinDeLArme(p);
@@ -169,9 +182,12 @@ const cerne = (d: string, couleur: string, e: number) => trait(d, ENCRE, e + 1.5
 
 const ACIER = 'url(#f-acier)', BRONZE = '#c9a14a', LAME = '#d9dce2', HAMPE = '#6b4a2a';
 
+/** Le document `svg` imbriqué dans la boîte de coin (`x`, `y`), de `largeur` × `hauteur`, rogné à cette boîte. */
+const imbrique = (svg: string, x: number, y: number, largeur: number, hauteur: number) =>
+  svg.replace(/^<svg\b/, `<svg x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${largeur}" height="${hauteur}"`);
+
 /** L'emblème `svg` peint dans le carré de côté `cote` centré en (`x`, `y`). */
-const emblemeEn = (svg: string, x: number, y: number, cote: number) =>
-  svg.replace(/^<svg\b/, `<svg x="${+(x - cote / 2).toFixed(2)}" y="${+(y - cote / 2).toFixed(2)}" width="${cote}" height="${cote}"`);
+const emblemeEn = (svg: string, x: number, y: number, cote: number) => imbrique(svg, x - cote / 2, y - cote / 2, cote, cote);
 
 const FRONDE = cerne('M13.5,-35C10.6,-28 11.6,-22 15.4,-17.6M13.5,-35C17.4,-28 19.4,-23 18.4,-17.6', '#d8c39a', 0.9)
   + p('M13.4,-18.6Q17,-15.4 20.4,-18.6Q19.6,-12.6 16.8,-12.4Q14,-12.6 13.4,-18.6Z', '#6b4a2a') + rond(16.9, -17.6, 2.5, '#a8a294', C);
@@ -307,8 +323,8 @@ function coiffe(g: Gabarit): string {
   }
 }
 
-/** Où se tient la tête d'un corps : l'œil d'une bête, le centre du visage d'un humanoïde. */
-const tete = (g: Gabarit): [number, number] => (g.bete === 'rat' ? [22.6, -14] : g.bete === 'loup' ? [35, -44.4] : g.bete === 'autre' ? [0, -24]
+/** Où se tient la tête d'un corps : le `pointDeTete` d'une créature, le centre du visage d'un humanoïde. */
+const tete = (g: Gabarit): readonly [number, number] => (g.creature ? [g.creature.pointDeTete.x, g.creature.pointDeTete.y]
   : g.corps === 'voute' ? [5, -56] : g.corps === 'brute' ? [0, -58] : [0, -62]);
 
 const JAMBES = 'M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.6,-3.4L8.4,-36Z';
@@ -493,25 +509,19 @@ function humanoide(g: Gabarit): string {
   return large(dos) + large(tenue) + figure + (g.bouclier ? bouclier(g) : '') + large(main) + large(epaulieres(g));
 }
 
-function bete(g: Gabarit): string {
-  const t = g.tenue, sombre = assombrir(g.ombre, 0.8);
-  if (g.bete === 'autre') return p('M0,-42L16,-25L12,-8L0,0L-12,-8L-16,-25Z', g.tenue) + rond(...tete(g), 4, g.accent ?? BRONZE, C);
-  if (g.bete === 'rat') {
-    return trait('M-22,-8C-34,-6 -41,-14 -37,-22C-35,-26 -30,-25 -31.6,-21.6', '#b07a6a', 2.2)
-      + p('M-24,-6C-27,-17 -17,-25.6 -3,-25.6C8,-25.6 15,-21 19,-17C24,-16 29.6,-13.6 32.6,-10L30,-7.2L24,-6C20,-2 14,0 6,0H-14C-20,0 -23,-2 -24,-6Z', t)
-      + trait('M-12,0h7M7,0h8', '#b07a6a', 1.8) + p('M9.6,-21C8.6,-28.6 16.4,-29.6 17.4,-23Z', '#b07a6a') + trait('M-14,-24l2.6,-3.4 2,3 3,-3.6 1.6,3.4', sombre, 1.1)
-      + rond(...tete(g), 1.5, g.yeux ?? '#ff5a3a', 'stroke="#15100c" stroke-width=".4"') + p('M29,-7.6l.7,3 1.5,-2.8Z', '#efe6c8', 'stroke="#15100c" stroke-width=".4"') + trait('M28,-11l6,-2M28.6,-10l6.4,1', '#15100c', 0.4);
-  }
-  return p('M-28,-18C-39,-17 -47,-22 -45,-32C-40,-27 -35,-26 -29,-25Z', t)
-    + p('M-20,-17L-17,-8L-18.4,0H-12L-11.4,-8L-9,-16ZM2,-17L3.4,-7L2,0H8.4L8,-8L9,-16Z', sombre)
-    + p('M-31,-22C-30,-31 -16,-35.4 -2,-34.4C8,-34 14,-36.4 19,-41C21,-47 25,-50 28.6,-49.6L30.4,-56.6L34.4,-49C38,-48 42,-44.6 45,-40.4L43.6,-37.6L36.4,-36.4L41.6,-33L40,-30.6C34,-30.6 29,-31 25.6,-33C23,-26 19,-20 12,-17C2,-14 -18,-14 -26,-16C-29,-17 -31,-19 -31,-22Z', t)
-    + p('M-27,-19C-30.6,-12 -27.6,-7 -25,-3L-27.4,0H-20L-19.4,-4C-19,-9 -16,-13 -15,-18ZM8,-19L9.8,-7L8.4,0H15.4L15,-7L17,-19Z', t)
-    + trait('M-6,-34.4l3,-4 2,3.6 3,-4.6 2,4 3.6,-4.6 1.4,4.8', sombre, 1.3)
-    + p('M36.6,-36.2l1.2,2.6 1.2,-2.2 1.4,2.2 .8,-2.4Z', '#efe6c8', 'stroke="#15100c" stroke-width=".3"') + rond(44.4, -40, 1.1, '#15100c')
-    + rond(...tete(g), 1.4, g.yeux ?? '#ffcf5a', 'stroke="#15100c" stroke-width=".4"');
-}
+/** Le corps d'une créature, dans le repère de la figurine. */
+const corpsDeCreature = ({ svg }: DessinDuCorps) => imbrique(svg, -50, -130, 100, 150);
 
-const dessin = (g: Gabarit) => (g.bete ? bete(g) : humanoide(g));
+/** Chaque emplacement de palette (`SLOTS`) et son ombre en variables CSS : sa couleur, `initial` sans elle, pour que le
+ *  repli de chaque `var()` d'un dessin joue au lieu d'une variable de la page. */
+const variablesDeLaPalette = (palette: Palette | undefined) => SLOTS.map((slot) => {
+  const couleur = palette?.[slot];
+  return `--${slot}:${couleur ?? 'initial'};--${slot}-ombre:${couleur ? assombrir(couleur, 0.7) : 'initial'}`;
+}).join(';');
+
+/** La figure de `g`, tournée vers la droite (héros) ou la gauche, à l'échelle `taille`, ses couleurs posées. */
+const figure = (g: Gabarit, camp: 'heros' | 'ennemi') =>
+  `<g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${g.taille})" style="${variablesDeLaPalette(g.palette)}">${g.creature ? corpsDeCreature(g.creature) : humanoide(g)}</g>`;
 
 /** La figurine sur son socle : un `<svg>` dont le pied est au bas, tournée vers la droite (héros) ou la gauche. */
 export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
@@ -523,7 +533,7 @@ export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): 
     <path d="M-24,0v5a24,11 0 0 0 48,0v-5z" fill="#0b0807"/>
     <ellipse class="socle" cx="0" cy="0" rx="24" ry="11" fill="#2a211b" stroke="${anneau}" stroke-width="2"/>
     <ellipse cx="0" cy="0" rx="17.5" ry="7.8" fill="none" stroke="#000" stroke-opacity=".3"/>
-    <g class="corps"><g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${g.taille})">${dessin(g)}</g></g>
+    <g class="corps">${figure(g, camp)}</g>
   </svg>`;
 }
 
@@ -535,6 +545,13 @@ export function teteDeLaFigurine(apparence: ApparenceDePion, camp: 'heros' | 'en
   return [(camp === 'ennemi' ? -hx : hx) * g.taille, hy * g.taille];
 }
 
+/** La hauteur de la figurine de `apparence` au-dessus de son pied, à l'échelle de sa figure : jusqu'au `sommet` du dessin
+ *  d'une créature, jusqu'au haut de la tête (`tete`) d'un humanoïde. */
+export function hauteurDeLaFigurine(apparence: ApparenceDePion): number {
+  const g = gabaritDe(apparence);
+  return (g.creature ? -g.creature.sommet : 12 - tete(g)[1]) * g.taille;
+}
+
 const HAUTES: ReadonlySet<Gabarit['coiffe']> = new Set(['pointu', 'capotain', 'crete', 'beret', 'cornes', 'casque-a-cornes', 'feutre', 'tiare', 'ramure', 'tete-de-loup', 'bonnet']);
 
 /** Le buste d'une figurine : la même figure, cadrée sur sa tête et sa coiffe, pour les portraits. */
@@ -542,8 +559,8 @@ export function buste(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): str
   const g = gabaritDe(apparence);
   const t = g.taille, sens = camp === 'ennemi' ? -1 : 1, k = g.chef ?? 1, haute = HAUTES.has(g.coiffe);
   const [hx, hy] = tete(g);
-  const [cx, haut, r] = g.bete === 'rat' ? [19, -31, 14] : g.bete === 'loup' ? [31, -62, 17] : g.bete === 'autre' ? [0, -45, 22] : [hx, hy - (haute ? 27 : 15) * k, (haute ? 22 : 19) * k];
-  return `<svg class="buste-fig" viewBox="${(cx * sens - r) * t} ${haut * t} ${2 * r * t} ${2.3 * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}<g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${t})">${dessin(g)}</g></svg>`;
+  const [haut, r] = [hy - (haute ? 27 : 15) * k, (haute ? 22 : 19) * k];
+  return `<svg class="buste-fig" viewBox="${(hx * sens - r) * t} ${haut * t} ${2 * r * t} ${2.3 * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}${figure(g, camp)}</svg>`;
 }
 
 export const DEGRADES_DES_FIGURINES = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'

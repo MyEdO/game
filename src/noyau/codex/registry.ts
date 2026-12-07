@@ -1918,6 +1918,11 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  milieux: {
+    label: 'codex.fiche.milieux', group: 'monde',
+    // Les milieux fils, les herbes, les potions et les régions qui nomment le milieu, en références inverses. MyEdO/game#5491
+    build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
+  },
   factions: {
     label: 'codex.fiche.factions', group: 'monde',
     // Ce que la faction pense d'autres factions, puis les factions qui la nomment (références inverses). #5473

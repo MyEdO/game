@@ -116,7 +116,8 @@ import {
   type Pt,
   type VehiculeDuCombattant,
   dessinDeLEmbleme,
-  pieceRacine,
+  dessinDuCorps,
+  type DessinDuCorps,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -477,16 +478,13 @@ export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencon
  *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris. MyEdO/game#5236 */
 export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros;
 
-/** Les ids par lesquels un hôte reconnaît la pièce portée `id` : le sien, puis celui de la pièce dont elle est une
- *  variante (`pieceRacine`). MyEdO/game#6427 */
-export function idsDeLaPiecePortee(id: string): string[] {
-  const racine = pieceRacine(id)?.id;
-  return racine && racine !== id ? [id, racine] : [id];
-}
-
 /** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */
 export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefined): string | undefined =>
   portee?.embleme && dessinDeLEmbleme(portee.embleme);
+
+/** Le dessin du corps de la forme `forme` (`dessinDuCorps`), à peindre par l'hôte. MyEdO/game#6433 */
+export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined): DessinDuCorps | undefined =>
+  forme?.corps && dessinDuCorps(forme.corps);
 
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {

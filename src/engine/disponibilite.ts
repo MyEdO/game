@@ -6,6 +6,7 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import type { Season } from './travelStages';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
 export interface CatalogItem { id: string; label: string; availability: Availability | null; }
@@ -22,6 +23,13 @@ const pourcentagesParCatalogue = memoParIdentite((cat: Catalogue) => Object.from
 
 /** LDB 59 l.25-30 */
 export const dispoPct = (cat: Catalogue = catalogueDuProcessus()) => pourcentagesParCatalogue(cat);
+
+/** La Disponibilité `av` d'un objet qui se récolte aux saisons `saisons`, à la saison `saison` : un cran plus rare hors
+ *  saison, introuvable (`null`) pour une Exotique ; sans `saisons`, inchangée. MSRC 04 l.21 */
+export function disponibiliteEnSaison(av: Availability, saisons: readonly Season[] | undefined, saison: Season): Availability | null {
+  if (!saisons || saisons.includes(saison)) return av;
+  return AVAILABILITIES[AVAILABILITIES.indexOf(av) + 1] ?? null;
+}
 
 /** LDB 59 l.25-34 ; MSRC 13 l.44-50 */
 export function colonneDeLaTaille(taille: number, cat: Catalogue = catalogueDuProcessus()): Settlement {
