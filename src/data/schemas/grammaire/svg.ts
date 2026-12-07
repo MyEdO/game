@@ -1,0 +1,68 @@
+/**
+ * LE DESSIN `svg` D'UNE DONNÉE (#3111, #6433, #6432) : un document SVG nu, dans le repère que sa nature impose. Le refus
+ * (`refusDeSvg`) que tout schéma qui porte un dessin compose, paramétré par le repère.
+ */
+
+/** Le cadre d'un repère : le `viewBox` exact de coin (`x`, `y`), `largeur` × `hauteur`. */
+interface CadreDeRepere {
+  readonly x: number;
+  readonly y: number;
+  readonly largeur: number;
+  readonly hauteur: number;
+}
+
+/** Les repères à `viewBox` exact : celui de la figurine (`corps`, sol en y = 0), celui de la tête (`tete`, origine au
+ *  centre du visage) et celui de la coiffure, le repère de la tête prolongé vers le bas pour la barbe. */
+export const REPERES = {
+  corps: { x: -50, y: -130, largeur: 100, hauteur: 150 },
+  tete: { x: -20, y: -30, largeur: 40, hauteur: 40 },
+  coiffure: { x: -20, y: -30, largeur: 40, hauteur: 60 },
+} as const satisfies Record<string, CadreDeRepere>;
+
+/** Le repère d'un dessin : un `viewBox` exact (`REPERES`), ou `embleme`, un carré à taille intrinsèque carrée. */
+export type Repere = keyof typeof REPERES | 'embleme';
+
+/** Ce qui peut précéder la racine d'un document SVG : prologue XML, commentaire, doctype (sous-ensemble interne compris). */
+const PROLOGUE_SVG = /^(?:\s+|<\?xml\b[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE\b[^>[]*(?:\[[\s\S]*?\])?\s*>)*/;
+
+/** La valeur de l'attribut `nom` de la balise ouvrante `ouverture`, entre guillemets ou apostrophes, `null` s'il manque. */
+const attribut = (ouverture: string, nom: string): string | null => {
+  const trouve = new RegExp(`\\s${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(ouverture);
+  return trouve ? (trouve[1] ?? trouve[2]) : null;
+};
+
+/** Une longueur SVG lue en nombre et unité, `px` valant l'absence d'unité ; `null` si elle n'en est pas une. */
+const longueur = (valeur: string): string | null => {
+  const lue = /^\s*([+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|em|ex|%)?\s*$/i.exec(valeur);
+  return lue && Number(lue[1]) > 0 ? `${Number(lue[1])}${(lue[2] ?? 'px').toLowerCase()}` : null;
+};
+
+/** Le refus d'un `svg` qui n'est pas un document `<svg …>…</svg>` nu (sans `<metadata>`, sans attribut `id`, sans espace
+ *  de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` est un `viewBox` exact ; celui d'un
+ *  emblème, un `viewBox` carré à taille intrinsèque carrée : `width` et `height`, chacun remplacé à défaut par le côté du
+ *  `viewBox`, la taille que l'hôte Godot rastérise (`hotes/godot/pont/CONTRAT.md`, « Atelier 3D »). */
+export function refusDeSvg(svg: string, repere: Repere): string | null {
+  const corps = svg.replace(PROLOGUE_SVG, '').trimEnd();
+  const ouverture = /^<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(corps);
+  if (!ouverture || !corps.endsWith('</svg>')) return 'n’est pas un document « <svg …>…</svg> »';
+  if (/<metadata\b/.test(corps)) return 'porte un bloc <metadata>, document nu attendu';
+  if (/\sid\s*=/.test(corps)) return 'porte un attribut id, document nu attendu';
+  const prefixe = /\sxmlns:([\w.-]+)\s*=/.exec(corps);
+  if (prefixe) return `déclare l’espace de noms « ${prefixe[1]} », document nu attendu`;
+  const valeur = attribut(ouverture[0], 'viewBox');
+  if (repere !== 'embleme') {
+    const attendu = Object.values(REPERES[repere]).join(' ');
+    if (valeur === null) return `n’a pas de viewBox, « ${attendu} » attendu`;
+    return valeur.trim().split(/[\s,]+/).map(Number).join(' ') === attendu ? null : `porte le viewBox « ${valeur} », « ${attendu} » attendu`;
+  }
+  if (valeur === null) return 'n’a pas de viewBox, carré attendu';
+  const nombres = valeur.trim().split(/[\s,]+/).map(Number);
+  if (nombres.length !== 4 || !nombres.every(Number.isFinite)) return `porte le viewBox « ${valeur} », quatre nombres attendus`;
+  const [, , largeur, hauteur] = nombres;
+  if (!(largeur > 0) || largeur !== hauteur) return `porte le viewBox « ${valeur} », carré attendu`;
+  const cote = String(largeur);
+  const [w, h] = [attribut(ouverture[0], 'width') ?? cote, attribut(ouverture[0], 'height') ?? cote];
+  const [lw, lh] = [longueur(w), longueur(h)];
+  if (lw === null || lw !== lh) return `a pour taille intrinsèque « ${w} × ${h} » (width et height, côté du viewBox à défaut), carrée attendue`;
+  return null;
+}

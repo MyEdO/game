@@ -1,7 +1,7 @@
 /**
  * #2972 — ce que les SCHÉMAS tiennent au parse : une carrure de `gabarits.json` porte des facteurs
  * strictement positifs, et une race de `raceAppearance.json` nomme un gabarit EXISTANT et ne surcharge
- * que ses facteurs.
+ * que ses facteurs ; son allure est nommée et ses coiffures de race sont des coiffures de la garde-robe (#6432).
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
@@ -57,5 +57,16 @@ describe('raceAppearance.json — gabarit par référence, surcharge fermée (#2
   it('une clé de surcharge inconnue ou un facteur non positif est refusé', () => {
     refus(schemaRaces, avecRace({ gabaritOverride: { jambes: 0.9 } }));
     refus(schemaRaces, avecRace({ gabaritOverride: { sl: 0 } }));
+  });});
+
+describe('raceAppearance.json — allure, nudité et coiffures de race (#6432)', () => {
+  it('une race prend une allure nommée et coiffe un sexe d’une coiffure de la garde-robe', () => {
+    expect(parserSousCatalogue(schemaRaces, avecRace({ allure: 'voute', nu: true, coiffures: { F: { id: 'cheveux-nattes' } } }), catalogueDuProcessus()).success).toBe(true);
+    refus(schemaRaces, avecRace({ allure: 'rampante' }));
+  });
+
+  it('une coiffure de race hors de la sous-liste des coiffures, ou pour un sexe inconnu, est refusée', () => {
+    expect(refus(schemaRaces, avecRace({ coiffures: { M: { id: 'casque' } } }))).toMatch(/casque/);
+    refus(schemaRaces, avecRace({ coiffures: { X: { id: 'barbe-courte' } } }));
   });
 });

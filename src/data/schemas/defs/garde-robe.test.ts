@@ -154,9 +154,9 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(refus(avec('casque', { categorie: undefined }))).toMatch(/« casque » \(kind « piece »\) exige « categorie »/);
   });
 
-  it('une tête à l’id d’une race de rendu et une coiffure, toutes deux sans charge, parsent', () => {
+  it('une tête à l’id d’une race de rendu, dessinée, et une coiffure sans dessin parsent', () => {
     const doc = [
-      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete' },
+      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
       { id: 'coiffure-test', type: 'garde-robe', label: 'Coiffure de test', kind: 'coiffure' },
     ];
     const cat = catalogueDeTest({ 'raceAppearance.json': [
@@ -172,7 +172,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   it('une tête dont l’id n’est aucune race de `raceAppearance.json` est refusée', () => {
-    expect(refus(avec('nain', { id: 'homme-lezard' }))).toMatch(/la tête « homme-lezard » porte l’id de sa race de rendu — « homme-lezard » est absent du catalogue des races de rendu \(raceAppearance\.json\)/);
+    expect(refus(avec('nain', { id: 'triton' }))).toMatch(/la tête « triton » porte l’id de sa race de rendu — « triton » est absent du catalogue des races de rendu \(raceAppearance\.json\)/);
   });
 
   it('une ligne autre qu’une tête à l’id d’une race de `raceAppearance.json` est refusée', () => {
@@ -292,6 +292,37 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       expect(refus(avecTemoin(ligne, { svg: dessin('<path id="p" d="M0 0"/>') }))).toContain(`${nature} « ${ligne.id} » porte un attribut id, document nu attendu`);
       expect(refus(avecTemoin(ligne, { svg: dessin('', ' xmlns:c2pa="http://c2pa.org/manifest"') }))).toContain(`${nature} « ${ligne.id} » déclare l’espace de noms « c2pa », document nu attendu`);
       parse(ligne, { svg: dessin('<path d="M0 0"/>') });
+    });
+  });
+
+  describe('les têtes et coiffures dessinées (#6432)', () => {
+    it('une tête exige son dessin et son sommet', () => {
+      for (const cle of ['svg', 'sommet']) expect(refus(avec('humain', { [cle]: undefined }))).toContain(`« humain » (kind « tete ») exige « ${cle} »`);
+    });
+
+    it('une coiffure porte son sommet avec son dessin, et l’un sans l’autre jamais', () => {
+      for (const champs of [{ sommet: undefined }, { svg: undefined }]) expect(refus(avec('crete', champs))).toContain('la coiffure « crete » porte son sommet avec son dessin, et l’un sans l’autre jamais');
+    });
+
+    it('le sommet d’une tête ou d’une coiffure tient entre le haut de son repère et le centre du visage, bornes comprises', () => {
+      expect(refus(avec('humain', { sommet: -31 }))).toContain('la tête « humain » porte le sommet -31, entre -30 et le centre du visage (0) attendu');
+      expect(refus(avec('crete', { sommet: 1 }))).toContain('la coiffure « crete » porte le sommet 1, entre -30 et le centre du visage (0) attendu');
+      for (const [id, sommet] of [['humain', -30], ['crete', 0]] as const) {
+        const r = parserSousCatalogue(schema, avec(id, { sommet }), catalogueDuProcessus());
+        expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+      }
+    });
+
+    it('un dessin de tête ou de coiffure hors de son repère est refusé, une coiffure peut ne rien dessiner', () => {
+      expect(refus(avec('nain', { svg: '<svg viewBox="-20 -30 40 60"></svg>' }))).toContain('la tête « nain » porte le viewBox « -20 -30 40 60 », « -20 -30 40 40 » attendu');
+      expect(refus(avec('crete', { svg: '<svg viewBox="-20 -30 40 40"></svg>' }))).toContain('la coiffure « crete » porte le viewBox « -20 -30 40 40 », « -20 -30 40 60 » attendu');
+      expect(refus(avec('moustache', { svg: '<svg viewBox="-20 -30 40 60"><metadata/></svg>' }))).toContain('la coiffure « moustache » porte un bloc <metadata>, document nu attendu');
+      const r = parserSousCatalogue(schema, avec('moustache', { svg: undefined, sommet: undefined, rase: true }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    });
+
+    it('seule une coiffure rase la tête', () => {
+      expect(refus(avec('humain', { rase: true }))).toMatch(/« rase » n’appartient qu’au\(x\) cas kind « coiffure » — refusée sur « humain » \(kind « tete »\)/);
     });
   });
 

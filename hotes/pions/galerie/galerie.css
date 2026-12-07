@@ -1,13 +1,13 @@
 /* La galerie des pions (`../galerie.ts`) : les sections l'une sous l'autre, les pions en grille sur un aplat sombre du kit (`--lit`),
-   chaque figurine dans la boîte d'un pion (`.pion`, `../pions.css`) à son échelle (`--s`). */
+   chaque figurine dans son cadre (`viewBox`, 100 × 150) à son échelle (`--s`), au pied de la case de son emprise (`--l` × `--h`). */
 body { margin: 0; background: var(--chene-nuit); color: var(--ivoire); }
 #galerie { max-width: 1840px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
 .pions-de-galerie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 8px 0 18px; }
 .pion-de-galerie { margin: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; background: var(--lit); }
 .pion-de-galerie[hidden] { display: none; }
 .pion-de-galerie .poses { display: flex; align-items: flex-end; gap: 6px; }
-.pion-de-galerie .pose { width: calc(100px * var(--s)); height: calc(150px * var(--s)); }
-.pion-de-galerie .figurine { width: 100%; height: 100%; overflow: visible; }
+.pion-de-galerie .pose { width: calc(var(--l) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); display: flex; justify-content: center; align-items: flex-end; }
+.pion-de-galerie .figurine { flex: none; width: calc(100px * var(--s)); height: calc(150px * var(--s)); overflow: visible; }
 .pion-de-galerie .buste { width: 60px; height: 69px; }
 .pion-de-galerie .buste-fig { width: 100%; height: 100%; }
 .pion-de-galerie figcaption { max-width: 300px; margin-top: 4px; font-size: 12px; text-align: center; }
