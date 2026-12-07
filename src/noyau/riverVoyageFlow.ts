@@ -75,7 +75,7 @@ import {
   chavirageDe, navigationFluviale, riverForceLabel, type RiverPerilDef,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { type Combatant, type Difficulty, type VehicleData } from '../engine/types';
+import { type Combatant, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, worldStep, type LigneNommee } from './rollSeam';
@@ -204,7 +204,7 @@ export function hasBatelier(party: Combatant[], competence: RefDesignee, cat: Ca
 }
 
 /** `c` a-t-il augmenté `competence` (LDB 09 l.30, l.571) ? PUR. */
-function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
+export function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
   return possesses(c, competence, cat) && (c.skills ?? []).some((s) => refCouvre({ id: competence.id }, s) && s.advances > 0);
 }
 
@@ -327,10 +327,17 @@ function riverPilotSkillLabel(get: Get): string {
   return refLabel('skills', riverNavSkill(travelPlan?.vehicle, catalogue), undefined, catalogue);
 }
 
-/** Compétence de Navigation de la coque `hull` (MSRC 7 l.11-13), par sa propulsion FLUVIALE que le schéma de
- *  véhicule garantit (`propulsionDuNavire`, MDG 12 l.131). PUR. */
+/** Compétence de Navigation de la coque `hull` : la première de ses `competencesDuPilote`, celle de sa propulsion
+ *  principale, que le schéma de véhicule garantit (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
 function riverNavSkill(hull: Combatant | undefined, cat: Catalogue): RefDesignee {
-  return riverPropulsion(hull, cat).competence;
+  return garanti(competencesDuPilote(hull?.creatureId, hull?.upgrades, cat)[0], hull?.creatureId, 'propulsion de l’embarcation');
+}
+
+/** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion FLUVIALE
+ *  de sa fiche (`propulsionDuNavire`, voile puis avirons), sans doublon. LDB 09 l.442, l.569-571 ; MSRC 07 l.11-17 ; PUR. */
+export function competencesDuPilote(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue): RefDesignee[] {
+  const competences = (['voile', 'avirons'] as const).flatMap((mode) => propulsionDuNavire(vehicleId, upgrades, 'fluvial', mode, cat)?.competence ?? []);
+  return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id) === i);
 }
 
 /** Propulsion FLUVIALE de la coque `hull` (MSRC 12 l.255). PUR. */

@@ -35,6 +35,7 @@ import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablisseme
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
+import type { TravelMode } from '../engine/travel';
 import type { regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -185,6 +186,11 @@ export type MapRoute = MapRouteTrace & Acces;
 export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): string | null {
   return acces.when !== undefined && !evalCondition(acces.when, ctx) ? garanti(acces.refus, 'refus', 'accès réservé').texte : null;
 }
+
+/** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
+ *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
+export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
+  route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
 
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */

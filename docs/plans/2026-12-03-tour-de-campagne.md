@@ -115,7 +115,8 @@ Chroniques, n'a pas de groupe.
 - Verbe `ordonner(compagnie, ordre)`, classe `invité`, au siège qui tient la compagnie (§ 3.4). Ordres possibles
   (`ordresPossibles`) : `tenir`, et `deplacer` par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé :
   aucun tour déclaré, compagnie en route (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre
-  se change jusqu'à la révélation.
+  se change jusqu'à la révélation. Amendé le 2026-12-06 par le § 3.18 : l'ordre porte son mode, et l'offre compte un
+  ordre par route et par mode que le verdict du trajet admet.
 - **Le voyage du groupe** (`partirEnVoyage`) est refusé dans une partie à tour : se déplacer est un ordre du tour
   (D1 de #5325). Un seul trajet de compagnie survit, celui du tour.
 - **La marche à pied** est une valeur maison du tour (aucun livre ne décrit ce tour) : une compagnie marche ; les
@@ -355,7 +356,8 @@ laisse la moitié de la carte hors d'atteinte.
   (vitesse du véhicule, `vitesseSurLaRoute`) : la coque du groupe (`coqueDeDescente`, qui lit `vessel` et le batelier
   du groupe) ne lui sert jamais.
 - **Le passage**, valeur d'adaptation maison révisable : aucun tarif n'est prélevé sur une compagnie ; l'achat d'un
-  billet et ses classes restent au voyage du groupe.
+  billet et ses classes restent au voyage du groupe. Amendé le 2026-12-06 par le § 3.18 : la gratuité tombe (LDB 51
+  l.177-190), et le mode d'une route n'est plus un prédicat de la route seule.
 - **La marche du § 3.13** vaut pour la barge : `H` est les heures de route du devis (`DevisDeTrajet.hours`, la cadence
   standard pour un véhicule), portées par le trajet avec ses `heures` ; une rencontre en chemin sur une route fluviale
   se joue sur la même scène de route.
@@ -427,7 +429,8 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   la laisse absente ; l'égalité d'ordres (`memeOrdre`, lue par `refusDOrdonner`) ne la compare pas ; le refus de l'ordre
   juge un entier dans les bornes du devis (`maxHoursPerDay`). L'IA la lit au profil (`ProfilDeCompagnie.ordres.heuresParJour`, absent : `base`) ; Chroniques la donne à ses
   profils en valeur d'adaptation tracée au ticket. Montures, diligences et allures en selle restent hors de l'offre
-  (`modeDeLaCompagnie`), comme l'a dit Clem.
+  (`modeDeLaCompagnie`), comme l'a dit Clem. Amendé le 2026-12-06 par le § 3.18 : la selle et la diligence entrent
+  dans l'offre, et la fatigue de marche se lit au mode du trajet.
 - **La fatigue de marche**, à pied seulement (`modeDeLaCompagnie` vaut `'pied'`, comme `plan.mode === 'pied'` du groupe,
   `src/noyau/travelFlow.ts:737`), se juge par tranche de 24 heures du trajet, la loi de `travelPlanCalc` que suivent
   `heuresMarchees` et `minuteDeMarche`, aux deux seuils du groupe (`travelFlow.ts:741-742`) : une tranche dont les heures
@@ -501,6 +504,30 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   (`src/noyau/restFlow.ts:533-553`) et n'en tire aucune nourriture, alors que LDB 09 l.554 le fait à chaque camp ; ce
   défaut du groupe va à #5859. Le groupe roule encore sa marche forcée hors de la porte (`rollMarchEager`,
   `travelFlow.ts:941`) : même ticket.
+
+### 3.18 Les modes de voyage des compagnies (#5894)
+
+Arbitrage de Clem du 2026-12-03, au ticket #5803 : « Vivement qu ils puissent utiliser aussi des cheveux, des navires
+fluviaux et autres. Chaque chose en son temps j imagine ». Design jugé en deux rondes (2026-12-06). Amende les § 3.5,
+§ 3.14 et § 3.17.
+
+- **Un seul verdict, celui du groupe** : `refusDuTrajet` (`src/noyau/travelFlow.ts`) juge la selle (`voyage-allures`,
+  chaque marcheur monté), le mode que la route dessert (`modeDesservi`, `src/noyau/worldMap.ts`), la mer, la vitesse, le
+  tarif et le montant. `refusDeDepart` du groupe le lit, comme l'offre (`modesDeLaCompagnie`), l'ordre (`refusDOrdonner`)
+  et la résolution du tour (`refusDeResoudreLeTour`, clé `tour.refus.ordreRefuse`), qui refuse un ordre devenu impayable
+  entre l'ordre et le tour.
+- **L'ordre et le trajet portent leur mode** (`OrdreDeCampagne.mode`, `TrajetDuTour.mode`) ; la save refuse un mode que
+  la route ne dessert pas. Le fait `depart` du journal nomme le mode.
+- **Le passage se paie** par `devisDeTrajet` au départ (`revelerEtPartir`) : la classe la moins chère, une place par
+  vivant de l'effectif, porté compris (valeur maison du tour) ; la cotisation de la compagnie paie (`payFromGroup`), un
+  fait d'argent par porteur débité. Ni billet en main ni marchandage pour une compagnie ; une route à billet d'auteur à
+  suite est refusée au réglage du tour (`refusDuReglageDuTour`).
+- **Passage contre travail** (LDB 51 l.172), règle optionnelle maison `passage-contre-travail`, pour le groupe comme pour
+  la compagnie : sur un bateau fluvial, le passager qui a augmenté Voile ou Ramer selon la propulsion du bateau
+  (`competencesDuPilote`, `aAugmente`) paie la part `passage-contre-travail-part` (défaut 0), les autres le plein tarif.
+- **La fatigue de marche** se lit au mode du trajet (`tranchesAJuger`) : à pied seulement, comme le groupe.
+- **L'IA** (`modeDeLIA`, ingénierie révisable) prend le mode qui arrive le plus tôt, puis le passage le moins cher, puis
+  l'ordre des modes de la route.
 
 ## 4. Lots (un chantier, `chantier/5753`)
 

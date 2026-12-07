@@ -31,21 +31,22 @@ import { porteursABord, porteursDesBetes } from './shipCrew';
 const LAND_PERIL_INTERRUPT = 'travel-land';
 import { ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
-import type { IdDeClasseDePassage } from './designations';
+import type { IdDeClasseDePassage, IdDeCompagnie } from './designations';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
-  decalageMeteoDeLaRoute,
   estBateauFluvial,
   lieuDuGroupe,
+  modeDesservi,
   placeById,
   otherEnd,
   refusDAcces,
   type MapPlace,
   type MapRoute,
   type WorldMap,
+  decalageMeteoDeLaRoute,
 } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
@@ -75,7 +76,7 @@ import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } fro
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { formatMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, bourseCouvre } from './bourseFlow';
+import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type PorteurDeDe } from '../engine/tables';
@@ -87,7 +88,7 @@ import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
 import { rollSansPilote, monoStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
 import { t } from '../i18n';
-import { positionDuGroupe } from './compagnies';
+import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
@@ -100,7 +101,7 @@ import {
   synchroniserAvariesDuNavire,
   coqueDuNavireDeCampagne,
 } from './seaVoyageFlow';
-import { buildRiverPlan, coqueDeDescente, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
+import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Combatant, Difficulty } from '../engine/types';
 
@@ -390,15 +391,35 @@ export interface DevisDeTrajet {
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
 }
 
-/** Devis d'un départ des `voyageurs` sur `route` depuis `fromId` en `mode` : le groupe (`'groupe'`), son effectif
- *  `party`, la marche déjà faite du jour (`hoursTravelledToday`) et sa coque de descente (`coqueDeDescente`) ; ou
- *  l'effectif d'une compagnie du tour de campagne, partie au début de son jour, passagère : la coque du groupe ne lui sert
- *  jamais, aucun passage ne lui est payant (`passage` à `null`) (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.14). SOURCE UNIQUE de `partirEnVoyage`, de
- *  `refusDeDepart`, de l'estimation de la carte du monde (#3059) et du départ d'une compagnie au tour de campagne
- *  (`tourDeCampagne.ts`, MyEdO/game#5753, #5585). PUR. */
-export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 'groupe' | Combatant[], route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
+/** Les voyageurs d'un trajet : le groupe, ou une compagnie du tour de campagne. */
+export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
+
+/** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout d'une compagnie
+ *  (`membresDebout`), qui portent ceux qui sont hors de combat (MyEdO/game#6081). */
+const marcheursDe = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
+  voyageurs === 'groupe' ? s.party : membresDebout(s, voyageurs.compagnie);
+
+/** La part de place, en pour cent, que paie chaque passager de `passagers` d'un passage en `mode` : sur un bateau
+ *  fluvial (fiche à `ship`, passage au milieu `fluvial`), sous la règle `passage-contre-travail`, la part
+ *  `passage-contre-travail-part` pour qui a augmenté une Compétence de pilote du bateau (`competencesDuPilote`,
+ *  `aAugmente`) ; 100 pour les autres. LDB 51 l.172 ; PUR. */
+function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: Catalogue): number[] {
+  const fiche = entreeDe('vehicles', mode, cat);
+  const pilotes = fiche?.ship && fiche.travel?.medium === 'fluvial' && regle('passage-contre-travail', cat) ? competencesDuPilote(mode, undefined, cat) : [];
+  const part = regle('passage-contre-travail-part', cat);
+  return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
+}
+
+/** Devis d'un départ des `voyageurs` sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
+ *  déjà faite du jour (`hoursTravelledToday`), sa coque de descente (`coqueDeDescente`), son billet en main et ses
+ *  marchandages, ses bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
+ *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
+ *  cotisation (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.18). Le passage se paie par passager, à sa part
+ *  (`partsDuPassage`). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
+ *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
+export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
   const groupe = voyageurs === 'groupe';
-  const marcheurs = groupe ? s.party : voyageurs;
+  const marcheurs = marcheursDe(s, voyageurs);
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
   const base = baseHoursPerDay(map);
@@ -416,16 +437,36 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
     : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
-  const enRoute = marcheurs.filter((h) => !h.dead && !h.outOfRencontre);
-  const passagePayant = groupe && mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
-  const offre = passagePayant ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : undefined;
+  const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
+  const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
+  const offre = !passagePayant ? undefined
+    : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
-  const cost = achat ? transportCost(achat.tarif, classeId, enRoute.length, achat.issue) : null;
+  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
+  const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
-    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: enRoute.length,
-    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || bourseCouvre(marcheurs, cost) },
+    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length,
+    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
   };
+}
+
+/** Verdict UNIQUE d'un trajet des `voyageurs` sur `route` depuis `fromId` en `mode` : la selle sans la règle des allures
+ *  (EDOC 07 l.140) ou avec un marcheur sans monture (`partyFullyMounted`), un mode que la route ne dessert pas
+ *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
+ *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
+ *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
+export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
+  const cat = catalogueDu(s);
+  if (mode === 'monture' && !regle('voyage-allures', cat)) return t('tf.refusMode');
+  if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return t('tf.refusMonture');
+  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return t('tf.refusMode');
+  if (mode === 'mer') return null;
+  const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts);
+  if (!devis.coqueFluviale && devis.kmh <= 0) return t(marcheursDe(s, voyageurs).length ? 'wm.refusSurcharge' : 'tour.refus.sansMembreDebout');
+  if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
+  if (devis.passage?.cost && !devis.passage.abordable) return t('bourse.montantRefuse', { cost: formatMoney(devis.passage.cost) });
+  return null;
 }
 
 /** Le trajet `routeId` au départ du lieu courant, ou la raison de son absence. */
@@ -452,24 +493,11 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   // #684
   const ferme = refusDAcces(route, condCtx(() => s));
   if (ferme !== null) return ferme;
-  // EDOC 07 l.140
-  const cat = catalogueDu(s);
-  if (mode === 'monture' && !regle('voyage-allures', cat)) return t('tf.refusMode');
-  if (mode === 'monture' && !partyFullyMounted(s.party, s.possessions, cat)) return t('tf.refusMonture');
-  const modeDesservi = route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
-  if (!modeDesservi || (mode === 'mer') !== !!route.sea) return t('tf.refusMode');
-  if (mode === 'mer') {
-    const { vessel } = s;
-    if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, cat)) return t('port.pasAQuai');
-    return refusDuDepartEnMer(() => s);
-  }
-  const devis = devisDeTrajet(s, 'groupe', route, from.id, mode, opts);
-  if (!devis.coqueFluviale && devis.kmh <= 0) return t('wm.refusSurcharge');
-  if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
-  if (devis.passage?.cost && !devis.passage.abordable) {
-    return t('bourse.montantRefuse', { cost: formatMoney(devis.passage.cost) });
-  }
-  return null;
+  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
+  if (refus !== null || mode !== 'mer') return refus;
+  const { vessel } = s;
+  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return t('port.pasAQuai');
+  return refusDuDepartEnMer(() => s);
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
