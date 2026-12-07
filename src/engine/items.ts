@@ -321,7 +321,7 @@ function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: string 
 
 /** L'entrée de catalogue `id` est-elle DÉCLARÉE « Bouclier » (`TrappingData.shield`) ? LDB 62 l.33-35 ;
  *  AA 08 l.156 ; ZI 13 l.911. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
-export const isShieldTrapping = (id: string | undefined, resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean =>
+export const isShieldTrapping = (id: string | undefined, resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!(id && (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.shield);
 
 /** LDB 62 l.33-35 */
@@ -453,8 +453,8 @@ function fichePourLeGabarit(id: string, resolveTrapping: TrappingResolver | unde
  *  lève (`dansLaSousListe`). */
 export function gabaritDObjet(
   id: string,
-  resolveTrapping?: TrappingResolver,
-  contexte?: ContexteDeNaissanceDObjet,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): GabaritDObjet | null {
   const resolu = fichePourLeGabarit(id, resolveTrapping, cat);
@@ -510,8 +510,8 @@ const instanceDuGabarit = (g: GabaritDObjet, uid: string): ItemInstance => ({ ui
 export function itemFromTrappingById(
   id: string,
   idNeuf: FabriqueDId,
-  resolveTrapping?: TrappingResolver,
-  contexte?: ContexteDeNaissanceDObjet,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance | null {
   const g = gabaritDObjet(id, resolveTrapping, contexte, cat);
@@ -538,8 +538,8 @@ export function objetsDeLInventaire(
   inventaire: InventaireDAuteur,
   uid: (trappingId: string) => string,
   apparences: EntityAppearance['apparencesObjets'] = {},
-  resolveTrapping?: TrappingResolver,
-  contexte?: ContexteDeNaissanceDObjet,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
   const resoudre = resolveTrapping ?? trappingBrutDuCatalogue(cat);
@@ -572,8 +572,8 @@ export function objetsDeLInventaire(
 export function itemFromTrappingRef(
   ref: Extract<TrappingRef, { id: string; type?: never }>,
   idNeuf: FabriqueDId,
-  resolveTrapping?: TrappingResolver,
-  contexte?: ContexteDeNaissanceDObjet,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance | null {
   const g = gabaritDeLaRef(ref, resolveTrapping, contexte, cat);
@@ -680,9 +680,9 @@ const gabaritCustom = (name: string): GabaritDObjet => ({ label: name, kind: 'mi
 export function itemFromGive(
   give: DonDObjet,
   idNeuf: FabriqueDId,
-  source?: EffectSource,
-  resolveTrapping?: TrappingResolver,
-  contexte?: ContexteDeNaissanceDObjet,
+  source: EffectSource | undefined = undefined,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance {
   return instanceDuGabarit(gabaritDuDon(give, source, resolveTrapping, contexte, cat), idNeuf('it'));
@@ -718,7 +718,7 @@ export function withGiveQualities(base: QualityInstance[], give: { qualities?: s
  *  butin, qu'elles vivent dans la def (objet catalogué) ou sur l'Effet (magique). */
 export function giveTrappingQualities(
   give: { objet?: { id: string }; custom?: string; qualities?: string[] },
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): QualityInstance[] {
   const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
@@ -728,7 +728,7 @@ export function giveTrappingQualities(
 /** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label, sinon nom custom). */
 export function giveTrappingLabel(
   give: { objet?: { id: string }; custom?: string },
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const id = give.objet?.id;
@@ -747,9 +747,9 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
 }
 
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
-export function maxEncumbrance(c: Combatant): number {
-  const factor = traitEncumbranceFactor(c);
-  return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c);
+export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const factor = traitEncumbranceFactor(c, cat);
+  return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c, cat);
 }
 
 /** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · #616 */
@@ -878,7 +878,7 @@ export type IntentionDObjet = { porter: string } | { retirer: string } | { ajout
 export function inventaireApres(
   inventaire: InventaireDAuteur,
   objet: IntentionDObjet,
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): InventaireDAuteur {
   if ('ajouter' in objet) return { ...inventaire, [objet.ajouter]: false };
@@ -951,7 +951,7 @@ export function estUnGanteletVerrouille(it: GabaritDObjet): boolean {
  *  sets (`peutEtreTenu` rend porté et tenu exclusifs). Chacun couvre une main, quel que soit le set pris. AA 08 l.234 */
 export function ganteletsAuxMains(
   c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>,
-  sauf?: { uid?: string },
+  sauf: { uid?: string } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { tenus: number; portes: ItemInstance[] } {
   const gantelets = (c.items ?? []).filter((g) => g.uid !== sauf?.uid && estUnGanteletVerrouille(g));
@@ -1040,7 +1040,7 @@ function construireMainsNues(resolveTrapping: TrappingResolver | undefined, cat:
 const mainsNuesDuCatalogue = memoParIdentite((cat: Catalogue) => construireMainsNues(undefined, cat));
 
 /** LDB 62 l.28 */
-export function unarmedWeapon(resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function unarmedWeapon(resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const arme = resolveTrapping ? construireMainsNues(resolveTrapping, cat) : mainsNuesDuCatalogue(cat);
   return { ...arme, hand: 'main' };
 }
@@ -1147,7 +1147,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   if (apparence !== undefined) choisirApparenceDObjet(catalogue, apparence, trappingDuCatalogue(cat), cat);
   Object.assign(catalogue, trait.etatDArme);
   const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait), undefined, cat);
-  if (!efface.length) removeGrantedTrait(c, trait);
+  if (!efface.length) removeGrantedTrait(c, trait, cat);
   return catalogue;
 }
 
@@ -1229,7 +1229,7 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
 };
 
 /** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
-export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   if (!profil) return arme;
   const { damage, range, traitsConferes, ajustements } = profil;
   const w: Weapon = {
@@ -1272,9 +1272,9 @@ export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte, 
  */
 export function weaponFromItem(
   objet: ItemInstance,
-  hand?: Main,
-  ctx?: ContexteDeManiement,
-  profil?: ProfilDArmePorte,
+  hand: Main | undefined = undefined,
+  ctx: ContexteDeManiement | undefined = undefined,
+  profil: ProfilDArmePorte | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Weapon {
   return projeterLArmeDeLObjet(objet, objet.uid, hand, ctx, profil, cat);
@@ -1308,7 +1308,7 @@ function projeterLArmeDeLObjet(
  *  non DÉTRUIT (LDB 14/62), hors contenant (`inside`), arme de mêlée ou à distance, sans Équipe
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
-export function objetDeSlot(c: Combatant, uid?: string, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat));
 }
 
@@ -1397,8 +1397,8 @@ export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = cat
   const armesDeFiche = armesDeFicheDe(c);
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
-    const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c), cat);
-    if (weaponHands(it, ctx) === 2 && cannotWieldTwoHanded(c)) return null; // LDB 18 l.263
+    const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
+    if (weaponHands(it, ctx) === 2 && cannotWieldTwoHanded(c, cat)) return null; // LDB 18 l.263
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
@@ -1521,7 +1521,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
 export function mannedPosteWeapon(c: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const it: ItemInstance = { ...poste.item, mountSide: poste.side };
   if (it.destroyed) return undefined;
-  if (weaponHands(it) === 2 && cannotWieldTwoHanded(c)) return undefined;
+  if (weaponHands(it) === 2 && cannotWieldTwoHanded(c, cat)) return undefined;
   return weaponFromItem(it, 'main', undefined, undefined, cat);
 }
 
@@ -1733,7 +1733,7 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
 /** LDB 63 l.60, l.74 ; #4820 */
 export function wornArmourPoints<I extends GabaritDObjet>(
   items: readonly I[],
-  exclude?: (it: I) => boolean,
+  exclude: ((it: I) => boolean) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ArmourPoints {
   const couches: Record<ArmourLayer, ArmourPoints> = { souple: emptyArmour(), flexible: emptyArmour(), rigide: emptyArmour() };
@@ -1940,8 +1940,8 @@ export function buildInventory(
   refs: TrappingRef[],
   rng: RNG,
   idNeuf: FabriqueDId,
-  contexte?: ContexteDeNaissanceDObjet,
-  resolveTrapping?: TrappingResolver,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
+  resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
   return inventaireDesDotations(resoudreLesDotationsDObjet(refs, rng), idNeuf, contexte, resolveTrapping, cat);
@@ -1983,8 +1983,8 @@ export interface DotationResolue {
 export function inventaireDesDotations(
   dotations: readonly DotationResolue[],
   idNeuf: FabriqueDId,
-  contexte?: ContexteDeNaissanceDObjet,
-  resolveTrapping?: TrappingResolver,
+  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
+  resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
   const items: ItemInstance[] = [];
@@ -2101,7 +2101,7 @@ export function armuresRapides(items: ItemInstance[], cat: Catalogue = catalogue
 }
 
 /** Famille générique de munitions. LDB 14 l.142 ; LDB 62 l.74-76, l.99, l.101, l.106-131. */
-export function ammoFamily(subType?: string, cat: Catalogue = catalogueDuProcessus()): string {
+export function ammoFamily(subType: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
   const s = subType ?? ''; // `subType` = id de Groupe
   if (groupeLance(s, cat) || s === 'entraves') return '';
   if (groupeAPoudre(s, cat)) return 'poudre-ingenierie';
@@ -2117,8 +2117,8 @@ export function ammoFamily(subType?: string, cat: Catalogue = catalogueDuProcess
  *  besoin du `defaultAmmo` par arme. Affichage FR pur (aide de saisie), jamais un id de logique. */
 export function ammoFamilyLabel(
   resolveTrapping: TrappingResolver,
-  subType?: string,
-  defaultAmmo?: string,
+  subType: string | undefined = undefined,
+  defaultAmmo: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string {
   if (defaultAmmo) {
@@ -2234,8 +2234,8 @@ export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: 
 export function loadWeapon(
   resolveTrapping: TrappingResolver,
   c: Combatant,
-  weapon?: Weapon,
-  poste?: ShipPoste,
+  weapon: Weapon | undefined = undefined,
+  poste: ShipPoste | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   if (!weapon && !poste) return;
@@ -2295,7 +2295,7 @@ export function choisirLaMunition(
   c: Combatant | undefined,
   weapon: Weapon | undefined,
   uid: string | undefined,
-  poste?: ShipPoste,
+  poste: ShipPoste | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const arme = c && weapon ? { c, weapon } : undefined;

@@ -1,9 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { faitsDe } from '../engine/faits';
 import { createHero } from '../engine/character';
-import { setRule } from '../engine/policy';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { flowStakeRef } from '../data';
 
@@ -129,13 +128,13 @@ describe('Test Étendu — règle « DR 0 = ±1 minimum » (LDB 12 l.185)', () =
   });
   it('règle ON : un Round réussi à DR 0 ajoute +1', () => {
     setRound(4, 0, true);
-    setRule('test-etendu-dr-minimum', true);
+    banc.recomposer(catalogueDuBanc({ 'test-etendu-dr-minimum': true }));
     banc.getState().jetValider('testEtendu');
     expect(banc.getState().pendingExtendedTest!.total).toBe(5);
   });
   it('règle ON : un Round raté à DR 0 retire 1 (puis clamp ≥ 0)', () => {
     setRound(4, 0, false);
-    setRule('test-etendu-dr-minimum', true);
+    banc.recomposer(catalogueDuBanc({ 'test-etendu-dr-minimum': true }));
     banc.getState().jetValider('testEtendu');
     expect(banc.getState().pendingExtendedTest!.total).toBe(3);
   });

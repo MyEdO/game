@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { crewRoles, spells, type CrewRoleData, type SpellData } from '../data';
 import { setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -500,8 +500,8 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         ? { roll: 36, sl: 3, sl2: 3, combinedLevel: 'full' }
         : { roll: 36, sl: 2, sl2: 1, combinedLevel: 'full' });
 
-      setRule('test-bandes-auto', 'inverted');
-      onTestFinished(() => resetRule('test-bandes-auto'));
+      const livre = livreDe(banc.getState().catalogue);
+      banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'test-bandes-auto': 'inverted' } }));
       choisir(3);
       expect(resultat()).toMatchObject({ roll: 3, sl: -1, sl2: -1 });
     });

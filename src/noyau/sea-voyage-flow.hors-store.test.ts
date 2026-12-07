@@ -1,6 +1,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+  onTestFinished,
+} from 'vitest';
 import { creatures, type CreatureData } from '../data';
 import { setDataset } from '../data/overrides';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -78,7 +85,7 @@ import { tonDuFait, type RecapEvent } from './recapLine';
 import { findSeaHazard } from '../engine/seaPerils';
 import { shipSizeOfLength } from '../engine/coque';
 import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
-import { setRule, resetRule } from '../engine/policy';
+import type { RegleOptionnelleId } from '../engine/policy';
 import { isOutOfAction, stacks } from '../engine/conditions';
 import { WORLD_STEP_OWNER } from './pendings';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
@@ -116,10 +123,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const get = () => banc.getState();
 
-function permettreLeSuccesDEquipageAZero(): void {
+function poserLaRegle(id: RegleOptionnelleId, valeur: string | number | boolean): void {
   const { catalogue } = get();
-  banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': true } }));
+  banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, [id]: valeur } }));
 }
+const permettreLeSuccesDEquipageAZero = (): void => poserLaRegle('equipage-zero-dr-succes', true);
 const set: Banc['setState'] = (e) => banc.setState(e);
 
 function enjeuDe(etape: CascadeStep['stake']) {
@@ -830,7 +838,6 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
 
 describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.161-164, l.176-178)', () => {
   beforeEach(freshState);
-  afterEach(() => resetRule('test-etendu-dr-minimum'));
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
    *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine `graine` posée au moment de ce jet (elle tire
@@ -905,14 +912,14 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('échec à DR 0, `test-etendu-dr-minimum` activée : l’étape compte −1 DR, les rats attaquent (LDB 12 l.185)', () => {
-    setRule('test-etendu-dr-minimum', true);
+    poserLaRegle('test-etendu-dr-minimum', true);
     const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1, 3);
     expect(s.pendingRest).toBeTruthy();
     expect(etapesDAttaques(s).map((e) => e.actorId)).toEqual(['soldat-de-test']);
   });
 
   it('réussite à DR 0, `test-etendu-dr-minimum` activée : l’étape compte +1 DR, aucune attaque (LDB 12 l.185 ; MDG 14 l.13)', () => {
-    setRule('test-etendu-dr-minimum', true);
+    poserLaRegle('test-etendu-dr-minimum', true);
     permettreLeSuccesDEquipageAZero();
     const s = journeeInfestee('infestation-de-rats', (cible) => cible, 3);
     expect(s.vessel!.infestation!.progres).toBe(1);

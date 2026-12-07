@@ -73,13 +73,13 @@ export function testDeRecuperation(): { kind: 'recuperation'; label: PlayerText;
 }
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
-function unstable(c: Combatant): boolean {
-  return hasCondition(c, 'hemorragique');
+function unstable(c: Combatant, cat: Catalogue): boolean {
+  return hasCondition(c, 'hemorragique', cat);
 }
 
 /** Empoisonné à 0 Blessure : aucune Blessure soignée. LDB 16 l.74 */
-function soinEmpoisonne(c: Combatant): boolean {
-  return hasCondition(c, 'empoisonne') && c.wounds.current === 0;
+function soinEmpoisonne(c: Combatant, cat: Catalogue): boolean {
+  return hasCondition(c, 'empoisonne', cat) && c.wounds.current === 0;
 }
 
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
@@ -88,18 +88,18 @@ export type MotifDeRefusDeRecuperation = 'instable' | 'empoisonne' | 'prive';
 /** Pourquoi le repos ne rend à `c` aucune Blessure : États à stabiliser (`unstable`), Empoisonné à 0
  *  Blessure (`soinEmpoisonne`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
  *  du soin d'`applyRecoveryDay` et des alertes du repos en vue. LDB 16 l.74, l.105 ; LDB 18 l.338 */
-export function refusDeRecuperation(c: Combatant): MotifDeRefusDeRecuperation | null {
-  if (unstable(c)) return 'instable';
-  if (soinEmpoisonne(c)) return 'empoisonne';
+export function refusDeRecuperation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): MotifDeRefusDeRecuperation | null {
+  if (unstable(c, cat)) return 'instable';
+  if (soinEmpoisonne(c, cat)) return 'empoisonne';
   return isDeprived(c) ? 'prive' : null;
 }
 
 /** Le constat qu'une nuit écrit pour un dormeur que le repos ne soigne pas (`refusDeRecuperation`), sans son nom :
  *  le message et ses paramètres ; `null` s'il récupère. Partagé par la nuit d'un bloc (`restRecovery`) et la
  *  nuit en cascade (`buildNightCascade`). */
-export function constatSansRecuperation(c: Combatant): { cle: MsgKey; params?: Record<string, string> } | null {
+export function constatSansRecuperation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { cle: MsgKey; params?: Record<string, string> } | null {
   if (c.dead || c.outOfRencontre) return null;
-  switch (refusDeRecuperation(c)) {
+  switch (refusDeRecuperation(c, cat)) {
     case 'instable': return { cle: 'rest.noRest' };
     case 'empoisonne': return { cle: 'rest.empoisonneSansRepos' };
     case 'prive': return { cle: 'rest.deprived', params: { etat: isStarving(c) && isThirsty(c) ? t('rest.deprivedBoth') : isThirsty(c) ? t('rest.deprivedThirst') : t('rest.deprivedHunger') } };
@@ -206,8 +206,8 @@ export interface RestRoll {
 
 /** Un héros doit-il LANCER le Test de récupération cette nuit ? (Non si mort/éjecté, refusé par
  *  `refusDeRecuperation`, ou PB plein.) Sépare la DÉCISION du jet (pour différer en cascade) de son application. */
-export function needsRecoveryRoll(c: Combatant): boolean {
-  return !c.dead && !c.outOfRencontre && refusDeRecuperation(c) === null && c.wounds.current < c.wounds.max;
+export function needsRecoveryRoll(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !c.dead && !c.outOfRencontre && refusDeRecuperation(c, cat) === null && c.wounds.current < c.wounds.max;
 }
 
 /**
@@ -220,25 +220,25 @@ export function needsRecoveryRoll(c: Combatant): boolean {
 export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): void {
-  if (c.dead || c.outOfRencontre || unstable(c)) return;
+  if (c.dead || c.outOfRencontre || unstable(c, cat)) return;
   const be = bonus(effectiveChar(c, 'endurance', cat));
   // Faim & Soif (LDB 18 l.338) : un héros PRIVÉ (affamé OU assoiffé) ne récupère ni PB ni Exténué naturellement.
   const starving = isDeprived(c);
   // LDB 20 l.145, l.188
-  const derives = derivedStacks(c, 'extenue');
+  const derives = derivedStacks(c, 'extenue', cat);
   const blesse = diseaseBlesseCount(c, cat);
-  const fat = stacks(c, 'extenue');
+  const fat = stacks(c, 'extenue', cat);
   const removable = starving ? 0 : Math.max(0, fat - derives);
   if (removable > 0) removeCondition(c, 'extenue', removable, a, cat);
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28
-  if (refusDeRecuperation(c) === null && c.wounds.current < c.wounds.max) {
-    const gain = cappedHealAmount(c, (recoveryRoll?.success ? Math.max(0, recoveryRoll.sl) + be : 0) + be) - blesse;
+  if (refusDeRecuperation(c, cat) === null && c.wounds.current < c.wounds.max) {
+    const gain = cappedHealAmount(c, (recoveryRoll?.success ? Math.max(0, recoveryRoll.sl) + be : 0) + be, cat) - blesse;
     if (gain > 0) applyHealWounds(c, gain, a, { wake: false }, cat);
   }
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     reprendreConnaissance(c, a, undefined, cat);
-    const aTerre = stacks(c, COND.aTerre);
+    const aTerre = stacks(c, COND.aTerre, cat);
     if (aTerre > 0) {
       for (const f of faitsDesPoses(c, [COND.aTerre], () => removeCondition(c, COND.aTerre, aTerre, a, cat))) a.push(entreeDeFait(c, f));
     }
@@ -254,10 +254,10 @@ export function applyRecoveryDay(
  *  Partagé par la nuit du groupe (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
-  if (needsRecoveryRoll(c)) {
+  if (needsRecoveryRoll(c, cat)) {
     jet(testDeRecuperation());
   } else {
-    const sans = constatSansRecuperation(c);
+    const sans = constatSansRecuperation(c, cat);
     applyRecoveryDay(c, null, lignes, cat);
     if (sans) lignes.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(c) })));
   }
@@ -279,24 +279,24 @@ export function restRecovery(
     bilan?.constats.push(ligneDeTexte(t(cle, { ...params, name: '' }).trimStart()));
   };
   // LDB 16 l.105 : un dormeur à stabiliser ne se repose pas du tout (ni Exténué, ni cauchemars).
-  if (unstable(c)) {
-    const sans = garanti(constatSansRecuperation(c), c.id, 'dormeur à stabiliser');
+  if (unstable(c, cat)) {
+    const sans = garanti(constatSansRecuperation(c, cat), c.id, 'dormeur à stabiliser');
     ajouter(sans.cle, sans.params);
     return journal;
   }
 
   const startPB = c.wounds.current;
-  const hadFatigue = stacks(c, 'extenue') > 0;
+  const hadFatigue = stacks(c, 'extenue', cat) > 0;
   let nightmareNights = 0;
   const reveils: EntreeDuJournal[] = [];
 
   for (let d = 0; d < Math.max(1, days); d++) {
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
     let roll: { sl: number; success: boolean } | null = null;
-    if (needsRecoveryRoll(c)) {
+    if (needsRecoveryRoll(c, cat)) {
       const recuperation = testDeRecuperation();
       const base = testValue(c, recuperation.test, undefined, cat);
-      const res = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng);
+      const res = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng, 0, undefined, cat);
       bilan?.jets.push({ kind: 'recuperation', base, target: res.target, roll: res.roll, sl: res.sl, success: res.success });
       roll = { sl: res.sl, success: res.success };
     }
@@ -306,20 +306,20 @@ export function restRecovery(
     journal.push(...sortie);
     // Cauchemars (LDB 21 l.95) : une nuit marquée peut regagner un Exténué.
     if (c.nightmares) {
-      const before = stacks(c, 'extenue');
+      const before = stacks(c, 'extenue', cat);
       const out: { base: number; result: import('./tests').TestResult }[] = [];
       nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS, undefined, cat), rng, out, cat); // LDB 21 l.95
       for (const o of out) bilan?.jets.push({ kind: 'cauchemar', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
-      if (stacks(c, 'extenue') > before) nightmareNights++;
+      if (stacks(c, 'extenue', cat) > before) nightmareNights++;
     }
   }
 
   const healed = c.wounds.current - startPB;
   if (healed > 0) bilan?.constats.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: healed }));
   bilan?.constats.push(...reveils);
-  const sans = constatSansRecuperation(c);
+  const sans = constatSansRecuperation(c, cat);
   if (sans) ajouter(sans.cle, sans.params);
-  if (hadFatigue && stacks(c, 'extenue') === 0) ajouter('rest.fatigueGone');
+  if (hadFatigue && stacks(c, 'extenue', cat) === 0) ajouter('rest.fatigueGone');
   if (nightmareNights > 0) ajouter('rest.nightmares', { n: nightmareNights, total: days, s: days > 1 ? 's' : '' });
   return journal;
 }

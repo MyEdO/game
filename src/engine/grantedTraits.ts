@@ -22,10 +22,11 @@ import type { FabriqueDId } from './fabriqueDId';
 import { armureDuTrait } from './armourBypass';
 import { armesDUnTrait, synchroniserArmesDuProfil } from './creatureEquip';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Re-dérive les scalaires psy depuis les traits courants (Peur/Terreur/Immunité). */
-function resyncPsychScalars(c: Combatant): void {
-  const p = parsePsychTraits(c.traits ?? []);
+function resyncPsychScalars(c: Combatant, cat: Catalogue): void {
+  const p = parsePsychTraits(c.traits ?? [], cat);
   c.causesPeur = p.causesPeur;
   c.causesTerreur = p.causesTerreur;
   c.psychImmune = p.psychImmune;
@@ -51,20 +52,22 @@ export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): nu
 }
 
 /** Traits psy que l'instance `t` contribue, chacun à la PROVENANCE de l'instance. */
-const contributionPsy = (t: TraitInstance): PsychTrait[] =>
-  (parsePsychTraits([t]).psychTraits ?? []).map((p) => (t.src ? { ...p, src: t.src } : p));
+const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
+  (parsePsychTraits([t], cat).psychTraits ?? []).map((p) => (t.src ? { ...p, src: t.src } : p));
 
 /** Accorde le `TraitInstance` (structuré — `{ id:'vol', value:35 }`, `{ id:'haine', arg:'mort-vivant' }`) :
  *  posé en COPIE, psychologie re-synchronisée. Mute `c`. */
-export function grantTrait(c: Combatant, accorde: TraitInstance, idNeuf?: FabriqueDId): TraitInstance {
+export function grantTrait(
+  c: Combatant, accorde: TraitInstance, idNeuf: FabriqueDId | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TraitInstance {
   const t = structuredClone(accorde); // #2097, #379
-  const arme = armesDUnTrait(t, undefined, catalogueDuProcessus()).length > 0;
-  if (idNeuf && (arme || armureDuTrait([t]))) t.uid = idNeuf('trait');
+  const arme = armesDUnTrait(t, undefined, cat).length > 0;
+  if (idNeuf && (arme || armureDuTrait([t], cat))) t.uid = idNeuf('trait');
   c.traits = [...(c.traits ?? []), t];
-  if (arme) synchroniserArmesDuProfil(c);
+  if (arme) synchroniserArmesDuProfil(c, undefined, cat);
   c.liveTraits = [...(c.liveTraits ?? []), t];
-  resyncPsychScalars(c);
-  const contrib = contributionPsy(t);
+  resyncPsychScalars(c, cat);
+  const contrib = contributionPsy(t, cat);
   if (contrib.length) c.psychTraits = [...(c.psychTraits ?? []), ...contrib];
   return t;
 }
@@ -119,16 +122,16 @@ export function desactiverLAfflictionSansTrait(c: Combatant, pt: Pick<PsychTrait
 
 /** Retire UNE instance du trait accordé (jamais un natif en double : la dernière occurrence — celle
  *  posée par le sort) et synchronise la psychologie dérivée. Mute `c`. */
-export function removeGrantedTrait(c: Combatant, t: TraitInstance): void {
+export function removeGrantedTrait(c: Combatant, t: TraitInstance, cat: Catalogue = catalogueDuProcessus()): void {
   const traitsAvant = c.traits ?? [];
   const i = dernierIndex(traitsAvant, (x) => sameInstance(x, t));
   if (i < 0) return;
   c.traits = [...traitsAvant.slice(0, i), ...traitsAvant.slice(i + 1)];
-  if (armesDUnTrait(traitsAvant[i], undefined, catalogueDuProcessus()).length) synchroniserArmesDuProfil(c, traitsAvant);
+  if (armesDUnTrait(traitsAvant[i], undefined, cat).length) synchroniserArmesDuProfil(c, traitsAvant, cat);
   const li = dernierIndex(c.liveTraits ?? [], (x) => sameInstance(x, t)); // retire l'occurrence accordée des modificateurs de profil en direct
   if (li >= 0) c.liveTraits = [...c.liveTraits!.slice(0, li), ...c.liveTraits!.slice(li + 1)];
-  resyncPsychScalars(c);
-  for (const pt of contributionPsy(t)) {
+  resyncPsychScalars(c, cat);
+  for (const pt of contributionPsy(t, cat)) {
     const identite = identiteDeCiblage(pt.type, pt.cible);
     const j = dernierIndex(c.psychTraits ?? [], (x) => identiteDeCiblage(x.type, x.cible) === identite && memeSource(x.src, pt.src));
     if (j >= 0) c.psychTraits = [...c.psychTraits!.slice(0, j), ...c.psychTraits!.slice(j + 1)];
@@ -143,6 +146,6 @@ export function traitsAccordesPar(c: Combatant, traitId: string, src?: EffectSou
 
 /** Retire les traits accordés par les effets actifs EXPIRÉS d'une liste (helper partagé
  *  fin-de-Round / purge d'horloge). Mute `c`. */
-export function dropExpiredGrantedTraits(c: Combatant, expired: { grantedTrait?: TraitInstance }[]): void {
-  for (const e of expired) if (e.grantedTrait) removeGrantedTrait(c, e.grantedTrait);
+export function dropExpiredGrantedTraits(c: Combatant, expired: { grantedTrait?: TraitInstance }[], cat: Catalogue = catalogueDuProcessus()): void {
+  for (const e of expired) if (e.grantedTrait) removeGrantedTrait(c, e.grantedTrait, cat);
 }

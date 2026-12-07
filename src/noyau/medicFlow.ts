@@ -73,7 +73,7 @@ export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: Medic
   if (enCombat) return enCombat;
   if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = patientsDeLInfirmerie(s).find(isHealable);
+  const blesse = patientsDeLInfirmerie(s).find((c) => isHealable(c));
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
