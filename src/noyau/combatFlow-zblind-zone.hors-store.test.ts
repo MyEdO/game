@@ -25,6 +25,9 @@ import { initialNet } from './etat';
 import { t } from '../i18n';
 import { testScene } from '../scenes/test-fixture';
 import { drFixe } from '../engine/tests.testkit';
+import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+
+poserLesSorts(PROJECTILE_DE_ZONE);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +41,7 @@ function caster(x: number, y: number, z: number, id = 'caster'): Combatant {
   const sk = h.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 40);
   else h.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never);
-  h.spells = ['explosion', 'sang-de-la-terre', ...(h.spells ?? [])];
+  h.spells = [PROJECTILE_DE_ZONE.id, 'sang-de-la-terre', ...(h.spells ?? [])];
   return h;
 }
 
@@ -56,15 +59,15 @@ describe('Placement de zone — z-blindness (#798)', () => {
     const ghost = foe('e-ghost', 8, 5, 0); // même (x,y), étage 0
     const battle = {
       combatants: [c, sameFloor, ghost], order: [c.id, 'e-same', 'e-ghost'], baseOrder: [c.id, 'e-same', 'e-ghost'],
-      turn: 0, round: 1, action: 'incantation', selectedSpellId: 'explosion', reachable: new Map(),
+      turn: 0, round: 1, action: 'incantation', selectedSpellId: PROJECTILE_DE_ZONE.id, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as never;
     banc.setState({ battle, scene: undefined, party: [] });
     banc.setState({
       pendingCast: {
-        casterId: c.id, targetId: c.id, spellId: 'explosion', missile: true,
+        casterId: c.id, targetId: c.id, spellId: PROJECTILE_DE_ZONE.id, missile: true,
         result: okCast() as never,
-        zone: { center: null, radius: 2, r0m: 2, placing: true },
+        zone: { center: null, placing: true },
       } as never,
     });
     castCommitZone(banc.getState, banc.setState, { x: 8, y: 5, z: 1 });
@@ -80,15 +83,15 @@ describe('Placement de zone — z-blindness (#798)', () => {
     const order = [c.id, e.id];
     banc.setState({
       mode: 'battle', scene: testScene(), party: [c], journal: [],
-      battle: { combatants: [c, e], order, baseOrder: order, turn: 0, round: 1, action: 'incantation', selectedSpellId: 'explosion',
+      battle: { combatants: [c, e], order, baseOrder: order, turn: 0, round: 1, action: 'incantation', selectedSpellId: PROJECTILE_DE_ZONE.id,
         reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
-      pendingCast: { casterId: c.id, targetId: c.id, spellId: 'explosion', missile: true, result: okCast(),
-        zone: { center: null, radius: 2, r0m: 2, placing: true } },
+      pendingCast: { casterId: c.id, targetId: c.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, result: okCast(),
+        zone: { center: null, placing: true } },
       net: { ...initialNet(), mode: 'hote', ownership: { [c.id]: 1 }, slots: [1, 0, 0, 0] },
     });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 21, y: 15 }], refus)).toBe('appliquee');
-    expect(refus.mock.calls).toEqual([[t('cf.zoneHorsDePortee', { spell: findSpellById('explosion')!.label, range: 5 })]]);
+    expect(refus.mock.calls).toEqual([[t('cf.zoneHorsDePortee', { spell: PROJECTILE_DE_ZONE.label, range: 5 })]]);
     expect(banc.getState().journal).toEqual([]);
     expect(banc.getState().pendingCast?.zone?.placing).toBe(true);
   });

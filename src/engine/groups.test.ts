@@ -1,265 +1,274 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
-import type { Combatant } from './types';
 import { removeCondition, poserEtatAAuteur } from './conditions';
-import { combattantDeTest } from './combattantDeTest.testkit';
+import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { schema as groupsSchema } from '../data/schemas/defs/groups';
 import { ciblePsy } from './psych/ciblage';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeSpecSource } from '../data/schemas/catalogue/libelles';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { TypeEntite } from '../data/schemas/grammaire/ref';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { brancherLeCatalogue } from './policy';
-import { bibliothequeAvecLaConfrerie, CONFRERIE, GROUPE_DE_LA_CONFRERIE, LIGUE } from './factionsDeTest.testkit';
 
-const livre = livreDe(catalogueDuBanc());
-const cat = catalogueDeTest(livre);
-const creatures = collectionDuCatalogue('creatures', cat);
-const domains = collectionDuCatalogue('domains', cat);
-const etats = collectionDuCatalogue('etats', cat);
-const groups = collectionDuCatalogue('groups', cat);
-const psychologies = collectionDuCatalogue('psychologies', cat);
-const talents = collectionDuCatalogue('talents', cat);
-const traits = collectionDuCatalogue('traits', cat);
-const groupsJson = versDisque(groups);
-type CreatureData = NonNullable<LivreDeTest['creatures.json']>[number];
 type GroupData = NonNullable<LivreDeTest['groups.json']>[number];
+type CreatureData = NonNullable<LivreDeTest['creatures.json']>[number];
 
-const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, cat);
-const findCreatureById = (id: string) => entreeDe('creatures', id, cat);
-const findGodById = (id: string) => entreeDe('gods', id, cat);
-const findGroupById = (id: string) => entreeDe('groups', id, cat);
-const findTalentById = (id: string) => entreeDe('talents', id, cat);
-const findTraitById = (id: string) => entreeDe('traits', id, cat);
+const source = { book: 'livre-de-base', page: 1 } as const;
+const VIDE = catalogueDeTest({});
+const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, VIDE);
+const CONFRERIE = idDeFixture('faction', 'confrerie-de-fixture');
+const LIGUE = idDeFixture('faction', 'ligue-de-fixture');
+const GROUPE_DE_LA_CONFRERIE = idDeFixture('groupe', 'confreres-de-fixture');
+
+const groupe = (id: string, o: Partial<GroupData> = {}): GroupData => ({ id, type: 'groups', label: `Groupe ${id}`, ...o });
+const groupes = (...ids: string[]) => ids.map((id) => idDeFixture('groupe', id));
+
+/** Les Groupes du livre : des Races, des Groupes ordinaires, les deux jokers et le composite des bêtes sauvages. */
+const GROUPES: GroupData[] = [
+  ...['race-a', 'race-b', 'race-c'].map((id) => groupe(id, { race: true })),
+  ...['sous-type', 'mort-vivant', 'demon', 'criminel', 'soldat', 'culte-du-test', 'bete', 'monstres', 'animaux-domestiques',
+    'groupe-du-talent', 'groupe-du-domaine', 'groupe-de-l-etat', 'groupe-du-trait', 'mutants', 'maladie', 'cavalerie',
+  ].map((id) => groupe(id)),
+  groupe('tout', { matchesAll: true }),
+  groupe('vivant', { matchesAll: true, exceptGroups: groupes('mort-vivant', 'demon') }),
+  groupe('animaux-sauvages', { inclut: groupes('bete'), exceptGroups: groupes('animaux-domestiques', 'monstres') }),
+];
+
+const espece = (id: string, grantGroups: string[]): NonNullable<LivreDeTest['species.json']>[number] => ({
+  id, type: 'species', label: id, refChar: 'humain', refCareer: 'humain', movement: 4,
+  fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: groupes(...grantGroups), source,
+});
+
+const creature = (id: string, champs: Partial<Pick<CreatureData, 'grantGroups' | 'genre'>> = {}): CreatureData => ({
+  id, type: 'creatures', label: id, source, title: null, folder: null, char: { B: 10 },
+  traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, ...champs,
+});
+
+const talent = (id: string, o: Partial<NonNullable<LivreDeTest['talents.json']>[number]> = {}): NonNullable<LivreDeTest['talents.json']>[number] =>
+  ({ id, type: 'talents', label: id, max: 1, test: null, source, ...o });
+
+const trait = (id: string, o: Partial<NonNullable<LivreDeTest['traits.json']>[number]> = {}): NonNullable<LivreDeTest['traits.json']>[number] =>
+  ({ id, type: 'traits', label: id, desc: 'Trait de test.', source, ...o });
+
+/** Le catalogue de la suite, `livre` en remplaçant les documents. */
+const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
+  'groups.json': GROUPES,
+  'species.json': [espece('espece-a', ['race-a']), espece('espece-sous-type', ['race-a', 'sous-type'])],
+  'creatures.json': [creature('creature-a', { grantGroups: groupes('race-b') })],
+  'classes.json': [
+    { id: 'classe-criminelle', type: 'classes', label: 'Classe criminelle', desc: 'Classe de test.', source, trappings: [], grantGroups: groupes('criminel') },
+    { id: 'classe-martiale', type: 'classes', label: 'Classe martiale', desc: 'Classe de test.', source, trappings: [] },
+  ],
+  'careers.json': [
+    { id: 'carriere-criminelle', type: 'careers', label: 'Carrière criminelle', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-criminelle') } },
+    { id: 'carriere-soldat', type: 'careers', label: 'Carrière soldat', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-martiale') }, grantGroups: groupes('soldat') },
+    { id: 'carriere-martiale', type: 'careers', label: 'Carrière martiale', desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', 'classe-martiale') } },
+  ],
+  'gods.json': [{ id: 'dieu-du-test', type: 'gods', label: 'Dieu du test', blessings: ['benediction-de-bataille'], miracles: [], grantGroups: groupes('culte-du-test') }],
+  'domains.json': [{ id: 'domaine-du-test', type: 'domains', label: 'Domaine du test', grantGroups: groupes('groupe-du-domaine') }],
+  'talents.json': [
+    talent('talent-beni', { specsSource: 'cultBlessings', grantSpecGroups: true }),
+    talent('talent-invocation', { specsSource: 'cultMiracles' }),
+    talent('talent-du-domaine', { specsSource: 'arcaneDomains', grantSpecGroups: true }),
+    talent('talent-a-groupes', { grantGroups: groupes('groupe-du-talent') }),
+    talent('talent-sans-groupe'),
+  ],
+  'traits.json': [
+    trait('trait-a-groupe', { capabilities: { grantGroups: groupes('mort-vivant') } }),
+    trait('trait-sans-groupe'),
+    trait('trait-dresse', { capabilities: { grantGroups: groupes('animaux-domestiques') } }),
+    trait('trait-du-domaine', { specsSource: 'arcaneDomains', grantSpecGroups: true }),
+  ],
+  'etats.json': [{ id: 'etat-a-groupe', type: 'etats', label: 'État à Groupe', marqueCouleur: '#6a6a90', source, grantGroups: groupes('groupe-de-l-etat') }],
+  'psychology.json': [
+    { id: 'phobie', type: 'psychology', label: 'Phobie', cibles: ['groupe', 'individu'], source, marqueCouleur: '#9070b0', rendu: null, targetCauses: { kind: 'peur', indice: 1 } },
+    { id: 'haine', type: 'psychology', label: 'Haine', cibles: ['groupe', 'individu'], source, marqueCouleur: '#a02020', rendu: null },
+  ],
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles', rangedMod: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+  ...livre,
+});
+const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
+const cat = sous();
+
+/** `f` joué sous le catalogue `c` branché : la psychologie lit le catalogue de la partie. */
+function sousLeCatalogue<T>(c: Catalogue, f: () => T): T {
+  brancherLeCatalogue(() => c);
+  try { return f(); } finally { brancherLeCatalogue(null); }
+}
 
 describe('Groupes — dérivation par id canonique & matching strict (LDB 21, P3)', () => {
-  it('la CATÉGORIE de la créature est DÉCLARÉE sur son entrée (`grantGroups`) — plus aucune dérivation par folder', () => {
-    expect(groupsFor({ creature: findCreatureById('gobelin') }, cat)).toContain('peau-verte');
-    expect(groupsFor({ creature: findCreatureById('zombie') }, cat)).toContain('mort-vivant');
-    expect(groupsFor({ creature: findCreatureById('ungor') }, cat)).toContain('homme-bete');
-    expect(groupsFor({ creature: findCreatureById('ungor') }, cat)).not.toContain('bete');
-    expect(groupsFor({ creature: findCreatureById('guerrier-des-clans') }, cat)).toContain('skaven');
-    expect(groupsFor({ creature: findCreatureById('cultiste') }, cat)).toContain('cultiste');
-    expect(groupsFor({ creature: findCreatureById('cheval') }, cat)).toContain('bete');
-    expect(groupsFor({ creature: findCreatureById('humain') }, cat)).toContain('humain'); // LDB 77 l.9
+  it('la CATÉGORIE de la créature est DÉCLARÉE sur son entrée (`grantGroups`)', () => {
+    expect(groupsFor({ creature: { grantGroups: groupes('race-b') } }, cat)).toEqual(['race-b']);
+    expect(groupsFor({ creature: { grantGroups: groupes('bete', 'monstres') } }, cat)).toEqual(['bete', 'monstres']);
   });
 
   it('espèce → ids DÉCLARÉS par l’entrée (`grantGroups`) + extras, puis carrière lue en direct (dédup, ids)', () => {
-    const g = groupesDe({ career: 'soldat', groups: groupsFor({ speciesId: 'humains-reiklander', extras: ['sigmarite'] }, cat) }, cat);
-    expect(g).toEqual(expect.arrayContaining(['humain', 'soldat', 'sigmarite']));
+    const g = groupesDe({ career: 'carriere-soldat', groups: groupsFor({ speciesId: 'espece-a', extras: ['culte-du-test'] }, cat) }, cat);
+    expect(g).toEqual(['race-a', 'culte-du-test', 'soldat']);
   });
 
   it('dédup : un même id n’apparaît qu’une fois', () => {
-    const g = groupsFor({ speciesId: 'humains-reiklander', extras: ['humain'] }, cat);
-    expect(g.filter((x) => x === 'humain').length).toBe(1);
+    expect(groupsFor({ speciesId: 'espece-a', extras: ['race-a'] }, cat)).toEqual(['race-a']);
   });
 
-  it('Trait (mort-vivant/demoniaque) → id de Groupe, même hors bestiaire (unifie avec domainAttributes)', () => {
-    expect(groupesDe({ traits: [{ id: 'mort-vivant' }] }, cat)).toEqual(['mort-vivant']);
-    expect(groupesDe({ traits: [{ id: 'demoniaque' }] }, cat)).toEqual(['demon']);
-    expect(groupesDe({ traits: [{ id: 'vol' }] }, cat)).toEqual([]); // trait sans Groupe déclaré → aucun
+  it('Trait → ses Groupes déclarés (`capabilities.grantGroups`), hors bestiaire ; un Trait sans Groupe, aucun', () => {
+    expect(groupesDe({ traits: [{ id: 'trait-a-groupe' }] }, cat)).toEqual(['mort-vivant']);
+    expect(groupesDe({ traits: [{ id: 'trait-sans-groupe' }] }, cat)).toEqual([]);
   });
 
   it('Trait DISSIMULÉ : le Groupe qu’il déclare n’est PAS exposé au ciblage psy tant que la dissimulation tient (#1357)', () => {
-    // Haine (mort-vivant) portée par un Répurgateur face à un porteur du Trait Mort-vivant caché.
-    const chasseur = {
-      id: 'repurgateur', name: 'Répurgateur', kind: 'heros', groups: [],
-      psychTraits: [{ type: 'haine' as const, cible: ciblePsy.groupe('mort-vivant') }],
-    } as unknown as Combatant;
-    const cache = [{ id: 'mort-vivant', hidden: true }];
-    const dissimule = { id: 'v-1', name: 'Vampire', kind: 'ennemi', groups: [], traits: cache } as unknown as Combatant;
-    expect(groupesDe(dissimule, cat)).toEqual(['mort-vivant']); // le Groupe EXISTE bien sur le porteur
-    expect(hiddenGroupsOf(dissimule, cat)).toEqual(['mort-vivant']); // …mais il est masqué
-    expect(targetedTrigger(chasseur, [sourceCombattant(dissimule)])).toBeNull();
-
-    // Marque levée : le même Groupe redevient visible et la Haine se déclenche.
-    const vu = [{ id: 'mort-vivant' }];
-    const revele = { ...dissimule, traits: vu } as unknown as Combatant;
+    const chasseur = combattantDeTest({ id: 'chasseur', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('mort-vivant') }] });
+    const dissimule = combattantDeTest({ id: 'v-1', kind: 'ennemi', traits: [{ id: 'trait-a-groupe', hidden: true }] });
+    expect(groupesDe(dissimule, cat)).toEqual(['mort-vivant']);
+    expect(hiddenGroupsOf(dissimule, cat)).toEqual(['mort-vivant']);
+    const revele = combattantDeTest({ id: 'v-1', kind: 'ennemi', traits: [{ id: 'trait-a-groupe' }] });
     expect(hiddenGroupsOf(revele, cat)).toEqual([]);
-    expect(targetedTrigger(chasseur, [sourceCombattant(revele)])).toEqual({ type: 'haine', cible: ciblePsy.groupe('mort-vivant'), sourceId: 'v-1', indice: undefined });
+    sousLeCatalogue(cat, () => {
+      expect(targetedTrigger(chasseur, [sourceCombattant(dissimule)])).toBeNull();
+      expect(targetedTrigger(chasseur, [sourceCombattant(revele)])).toEqual({ type: 'haine', cible: ciblePsy.groupe('mort-vivant'), sourceId: 'v-1', indice: undefined });
+    });
   });
 
-  it('classe « Roublards » → Groupe « criminel » auto-dérivé (Épée de justice / Traits psy ciblés)', () => {
-    for (const id of ['voleur', 'hors-la-loi', 'charlatan', 'receleur']) {
-      expect(groupesDe({ career: id }, cat)).toContain('criminel');
-    }
-    expect(groupesDe({ career: 'soldat' }, cat)).not.toContain('criminel'); // classe Guerriers
-    expect(groupMatch('criminel', groupesDe({ career: 'voleur' }, cat), cat)).toBe(true);
+  it('la classe de la carrière accorde ses Groupes ; une autre classe, non', () => {
+    expect(groupesDe({ career: 'carriere-criminelle' }, cat)).toEqual(['criminel']);
+    expect(groupesDe({ career: 'carriere-soldat' }, cat)).not.toContain('criminel');
+    expect(groupMatch('criminel', groupesDe({ career: 'carriere-criminelle' }, cat), cat)).toBe(true);
   });
 
-  it('carrières MILITAIRES précises (soldat/garde/chevalier) → leur propre id — pas toute la classe Guerriers', () => {
-    expect(groupesDe({ career: 'soldat' }, cat)).toContain('soldat');
-    expect(groupesDe({ career: 'garde' }, cat)).toContain('garde');
-    expect(groupesDe({ career: 'chevalier' }, cat)).toContain('chevalier');
-    // Cavalier est aussi classe Guerriers mais N'EST PAS une des 3 carrières militaires ciblées.
-    for (const g of ['soldat', 'garde', 'chevalier']) expect(groupesDe({ career: 'cavalier' }, cat)).not.toContain(g);
+  it('la carrière accorde ses propres Groupes, pas ceux des autres carrières de sa classe', () => {
+    expect(groupesDe({ career: 'carriere-soldat' }, cat)).toEqual(['soldat']);
+    expect(groupesDe({ career: 'carriere-martiale' }, cat)).toEqual([]);
   });
 
-  it('groupMatch : appartenance STRICTE par id (plus de tolérance pluriel/casse/sous-type)', () => {
-    expect(groupMatch('elfe', ['elfe'], cat)).toBe(true);
-    expect(groupMatch('mort-vivant', ['mort-vivant'], cat)).toBe(true);
-    expect(groupMatch('peau-verte', ['peau-verte'], cat)).toBe(true);
-    expect(groupMatch('nain', ['humain'], cat)).toBe(false);
-    expect(groupMatch('Elfe', ['elfe'], cat)).toBe(false); // casse différente → id DIFFÉRENT (pas de normalisation)
-    expect(groupMatch('elfe', ['Elfe'], cat)).toBe(false);
-    expect(groupMatch('elfe', ['elfe-noir'], cat)).toBe(false); // pas de raffinement de sous-type (YAGNI)
+  it('groupMatch : appartenance STRICTE par id (ni casse, ni sous-type)', () => {
+    expect(groupMatch('race-a', ['race-a'], cat)).toBe(true);
+    expect(groupMatch('race-a', ['race-b'], cat)).toBe(false);
+    expect(groupMatch('Race-a', ['race-a'], cat)).toBe(false);
+    expect(groupMatch('race-a', ['Race-a'], cat)).toBe(false);
+    expect(groupMatch('race-a', ['race-a-noire'], cat)).toBe(false);
   });
 
-  it('SOUS-ESPÈCE Tiléen : aplatit la hiérarchie — l’entrée déclare le racial ET le sous-type', () => {
-    expect(groupsFor({ speciesId: 'humains-tileens' }, cat)).toEqual(expect.arrayContaining(['humain', 'tileen']));
-    expect(groupsFor({ speciesId: 'humains-reiklander' }, cat)).not.toContain('tileen'); // pas de faux positif
+  it('SOUS-ESPÈCE : l’entrée déclare le racial ET le sous-type', () => {
+    expect(groupsFor({ speciesId: 'espece-sous-type' }, cat)).toEqual(['race-a', 'sous-type']);
+    expect(groupsFor({ speciesId: 'espece-a' }, cat)).not.toContain('sous-type');
   });
 
-  it('carrières Bailli/Juriste/Noble → leur propre id de Groupe (Traits psy ciblés, LDB 21)', () => {
-    expect(groupesDe({ career: 'bailli' }, cat)).toContain('bailli');
-    expect(groupesDe({ career: 'juriste' }, cat)).toContain('juriste');
-    expect(groupesDe({ career: 'noble' }, cat)).toContain('noble');
-  });
-
-  it('Talent Béni(Sigmar/Ulric) → Groupe religieux (comble le trou Phase 2 : sigmarite n’était dérivé de rien)', () => {
-    expect(groupesDe({ talents: [{ talentId: 'beni', spec: 'sigmar' }] }, cat)).toContain('sigmarite');
-    expect(groupesDe({ talents: [{ talentId: 'beni', spec: 'ulric' }] }, cat)).toContain('ulricain');
-    expect(groupesDe({ talents: [{ talentId: 'beni', spec: 'manann' }] }, cat)).toEqual(findGodById('manann')?.grantGroups ?? []); // le culte, rien d'autre
-    expect(groupesDe({ talents: [{ talentId: 'autre-talent' }] }, cat)).toEqual([]); // pas Béni → rien
+  it('Talent à `grantSpecGroups` → les Groupes du culte que nomme sa spécialisation ; sans elle, rien', () => {
+    expect(groupesDe({ talents: [{ talentId: 'talent-beni', spec: 'dieu-du-test' }] }, cat)).toEqual(['culte-du-test']);
+    expect(groupesDe({ talents: [{ talentId: 'talent-beni' }] }, cat)).toEqual([]);
   });
 
   it('le culte n’est lu QUE via un Talent porteur de `grantSpecGroups` (le `spec` seul ne suffit pas)', () => {
-    // Les deux faces du champ, sur la donnée RÉELLE : Béni le porte, Invocation non — même `spec`,
-    // même dieu, un seul des deux ouvre le Groupe.
-    expect(findTalentById('beni')?.grantSpecGroups).toBe(true);
-    expect(findTalentById('invocation')?.grantSpecGroups).toBeUndefined();
-    expect(findGodById('sigmar')?.grantGroups).toContain('sigmarite');
-    expect(groupesDe({ talents: [{ talentId: 'invocation', spec: 'sigmar' }] }, cat)).toEqual([]);
+    expect(groupesDe({ talents: [{ talentId: 'talent-invocation', spec: 'dieu-du-test' }] }, cat)).toEqual([]);
   });
 
-  it('cibles spéciales : « tout » matche toujours, « vivant » exclut mort-vivant/démon', () => {
+  it('cibles spéciales : un joker matche toujours, ses `exceptGroups` le retranchent', () => {
     expect(groupMatch('tout', [], cat)).toBe(true);
     expect(groupMatch('tout', ['demon'], cat)).toBe(true);
-    expect(groupMatch('vivant', ['humain'], cat)).toBe(true);
+    expect(groupMatch('vivant', ['race-a'], cat)).toBe(true);
     expect(groupMatch('vivant', ['mort-vivant'], cat)).toBe(false);
     expect(groupMatch('vivant', ['demon'], cat)).toBe(false);
+    expect(groupMatch('vivant', groupesDe({ traits: [{ id: 'trait-a-groupe' }] }, cat), cat)).toBe(false);
   });
 
-  it('vérité — une créature avec Animosité (tileen) réagit à un combattant Tiléen', () => {
-    expect(groupMatch('tileen', groupsFor({ speciesId: 'humains-tileens' }, cat), cat)).toBe(true);
-    expect(groupMatch('tileen', groupsFor({ speciesId: 'humains-reiklander' }, cat), cat)).toBe(false);
-  });
-
-  it('vérité — Préjugé (noble) cible un combattant de carrière Noble', () => {
-    expect(groupMatch('noble', groupesDe({ career: 'noble' }, cat), cat)).toBe(true);
-    expect(groupMatch('noble', groupesDe({ career: 'soldat' }, cat), cat)).toBe(false);
-  });
-
-  it('vérité — Haine (vivant) d’un mort-vivant frappe les vivants, pas les morts-vivants', () => {
-    const vivant = groupsFor({ speciesId: 'humains-reiklander' }, cat);
-    const mortVivant = groupesDe({ traits: [{ id: 'mort-vivant' }] }, cat);
-    expect(groupMatch('vivant', vivant, cat)).toBe(true);
-    expect(groupMatch('vivant', mortVivant, cat)).toBe(false);
-  });
-
-  it('Trait porté (Mort-vivant/Démoniaque) → Groupe DÉCLARÉ par `capabilities.grantGroups` (#1357)', () => {
-    expect(findTraitById('mort-vivant')?.capabilities?.grantGroups).toEqual(['mort-vivant']);
-    expect(findTraitById('demoniaque')?.capabilities?.grantGroups).toEqual(['demon']);
+  it('un Groupe-cible ordinaire n’est pas joker ; un id fantôme ne matche rien', () => {
+    expect(groupMatch('race-a', [], cat)).toBe(false);
+    expect(groupMatch('groupe-inexistant', ['race-a'], cat)).toBe(false);
   });
 
   it('ESPÈCE : les Groupes d’une espèce sont ses `grantGroups`, jamais un mot-clé de son libellé', () => {
-    for (const espece of collectionDuCatalogue('species', cat)) {
-      expect(groupsFor({ speciesId: espece.id }, cat), espece.id).toEqual(espece.grantGroups ?? []);
+    for (const e of collectionDuCatalogue('species', cat)) {
+      expect(groupsFor({ speciesId: e.id }, cat), e.id).toEqual(e.grantGroups ?? []);
     }
-  });
-
-  it('JOKER : `groupMatch` lit `matchesAll`/`exceptGroups` sur l’entrée de `groups.json`', () => {
-    expect(findGroupById('tout')?.matchesAll).toBe(true);
-    expect(findGroupById('vivant')?.exceptGroups).toEqual(['mort-vivant', 'demon']);
-    expect(findGroupById('humain')?.matchesAll).toBeUndefined(); // un Groupe ordinaire n'est pas joker
-    expect(groupMatch('groupe-inexistant', ['humain'], cat)).toBe(false); // id fantôme → aucun joker implicite
   });
 });
 
 describe('Groupes du Tableau des Obsessions portés par le moteur (EDOC 12 l.180-181)', () => {
   it('Mutants : le porteur d’au moins une mutation (EDOC 12 l.56, l.181), après ses Groupes déclarés', () => {
-    expect(groupesDe({ groups: ['cultiste'], mutations: [{ id: 'mutation-fixture' }] }, cat)).toEqual(['cultiste', 'mutants']);
-    expect(groupesDe({ groups: ['cultiste'], mutations: [] }, cat)).toEqual(['cultiste']);
-    expect(groupesDe({ groups: ['cultiste'], traits: [{ id: 'corruption-mentale' }] }, cat)).not.toContain('mutants');
+    expect(groupesDe({ groups: ['race-a'], mutations: [{ id: 'mutation-fixture' }] }, cat)).toEqual(['race-a', 'mutants']);
+    expect(groupesDe({ groups: ['race-a'], mutations: [] }, cat)).toEqual(['race-a']);
+  });
+
+  it('Cavalerie : le combattant monté (AA 04 l.204)', () => {
+    expect(groupesDe({ mountId: 'monture' }, cat)).toEqual(['cavalerie']);
   });
 
   it('genre : une créature reçoit les Groupes déclarés de son genre, de genre en genre (Monstres compris)', () => {
-    const fiche = (id: string, champs: Partial<Pick<CreatureData, 'grantGroups' | 'genre'>>): CreatureData => ({ ...creatures[0], id, grantGroups: undefined, genre: undefined, ...champs });
-    const cat = catalogueDeTest({ ...livre, 'creatures.json': [
-      ...creatures,
-      fiche('genre-fixture', { grantGroups: ['monstres'] }),
-      fiche('espece-fixture', { grantGroups: [idDeFixture('groupe', 'groupe-fixture')], genre: { id: idDeFixture('creature', 'genre-fixture') } }),
+    const genres = sous({ 'creatures.json': [
+      creature('genre-fixture', { grantGroups: groupes('monstres') }),
+      creature('espece-fixture', { grantGroups: groupes('race-b'), genre: { id: idDeFixture('creature', 'genre-fixture') } }),
     ] });
-    expect(groupsFor({ creature: { genre: { id: idDeFixture('creature', 'espece-fixture') } } }, cat)).toEqual(['groupe-fixture', 'monstres']);
-    expect(groupsFor({ creature: { grantGroups: [idDeFixture('groupe', 'groupe-fixture')] } }, cat)).toEqual(['groupe-fixture']);
+    expect(groupsFor({ creature: { genre: { id: idDeFixture('creature', 'espece-fixture') } } }, genres)).toEqual(['race-b', 'monstres']);
+    expect(groupsFor({ creature: { grantGroups: groupes('race-b') } }, genres)).toEqual(['race-b']);
   });
 });
 
 describe('`exceptGroups` retranche ses porteurs de tout Groupe-cible, joker ou composite (#3045)', () => {
-  const groupe = (id: string, o: Partial<GroupData> = {}): GroupData => ({ id, type: 'groups', label: id, ...o });
-  const avec = (...gs: GroupData[]) => catalogueDeTest({ ...livre, 'groups.json': [...groups, ...gs] });
+  const avec = (...gs: GroupData[]) => sous({ 'groups.json': [...GROUPES, ...gs] });
   const inclus = groupe('inclus-de-banc');
   const exclu = groupe('exclu-de-banc');
-  /** Un Trait Dressé, porteur d'Animaux domestiques (Q7 A). */
-  const dresse = traits.find((t) => t.id.startsWith('dresse-') && t.capabilities?.grantGroups?.some((g) => g === 'animaux-domestiques'));
 
   it('un composite vise le porteur d’un Groupe inclus, sauf s’il porte aussi un Groupe exclu', () => {
-    const cat = avec(inclus, exclu, groupe('composite-sauf', { inclut: [idDeFixture('groupe', inclus.id)], exceptGroups: [idDeFixture('groupe', exclu.id)] }));
-    expect(groupMatch('composite-sauf', [inclus.id], cat)).toBe(true);
-    expect(groupMatch('composite-sauf', [inclus.id, exclu.id], cat)).toBe(false);
-    expect(groupMatch('composite-sauf', [exclu.id], cat)).toBe(false);
+    const c = avec(inclus, exclu, groupe('composite-sauf', { inclut: groupes(inclus.id), exceptGroups: groupes(exclu.id) }));
+    expect(groupMatch('composite-sauf', [inclus.id], c)).toBe(true);
+    expect(groupMatch('composite-sauf', [inclus.id, exclu.id], c)).toBe(false);
+    expect(groupMatch('composite-sauf', [exclu.id], c)).toBe(false);
   });
 
   it('un joker vise tout porteur, sauf celui d’un Groupe exclu', () => {
-    const cat = avec(inclus, exclu, groupe('joker-sauf', { matchesAll: true, exceptGroups: [idDeFixture('groupe', exclu.id)] }));
-    expect(groupMatch('joker-sauf', [], cat)).toBe(true);
-    expect(groupMatch('joker-sauf', [inclus.id], cat)).toBe(true);
-    expect(groupMatch('joker-sauf', [exclu.id], cat)).toBe(false);
+    const c = avec(inclus, exclu, groupe('joker-sauf', { matchesAll: true, exceptGroups: groupes(exclu.id) }));
+    expect(groupMatch('joker-sauf', [], c)).toBe(true);
+    expect(groupMatch('joker-sauf', [inclus.id], c)).toBe(true);
+    expect(groupMatch('joker-sauf', [exclu.id], c)).toBe(false);
   });
 
   it('un cycle d’`exceptGroups` termine : le Groupe déjà traversé ne retranche rien', () => {
-    const cat = avec(inclus, groupe('se-retranche', { inclut: [idDeFixture('groupe', inclus.id)], exceptGroups: [idDeFixture('groupe', 'se-retranche')] }), groupe('sauf-a', { inclut: [idDeFixture('groupe', inclus.id)], exceptGroups: [idDeFixture('groupe', 'sauf-b')] }), groupe('sauf-b', { inclut: [idDeFixture('groupe', inclus.id)], exceptGroups: [idDeFixture('groupe', 'sauf-a')] }));
-    expect(groupMatch('se-retranche', [inclus.id], cat)).toBe(true);
-    expect(groupMatch('sauf-a', [inclus.id], cat)).toBe(false);
+    const c = avec(inclus,
+      groupe('se-retranche', { inclut: groupes(inclus.id), exceptGroups: groupes('se-retranche') }),
+      groupe('sauf-a', { inclut: groupes(inclus.id), exceptGroups: groupes('sauf-b') }),
+      groupe('sauf-b', { inclut: groupes(inclus.id), exceptGroups: groupes('sauf-a') }));
+    expect(groupMatch('se-retranche', [inclus.id], c)).toBe(true);
+    expect(groupMatch('sauf-a', [inclus.id], c)).toBe(false);
   });
 
   it('Animaux sauvages : une bête, ni une bête Dressée, ni une bête monstre (LDB 78 l.5, LDB 79 l.5)', () => {
-    expect(dresse).toBeDefined();
     expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['bete'] }, cat), cat)).toBe(true);
-    expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['bete'], traits: [{ id: dresse!.id }] }, cat), cat)).toBe(false);
+    expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['bete'], traits: [{ id: 'trait-dresse' }] }, cat), cat)).toBe(false);
     expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['bete', 'monstres'] }, cat), cat)).toBe(false);
-    expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['humain'] }, cat), cat)).toBe(false);
+    expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['race-a'] }, cat), cat)).toBe(false);
   });
 
-  it('cas canonique : Effrayé ou Haine (Animaux sauvages), EDOC 12 l.190, voit un loup ; ni un chien, ni un loup Dressé, ni un dragon', () => {
+  it('cas canonique : Effrayé ou Haine (Animaux sauvages), EDOC 12 l.190, voit une bête ; ni une bête domestique, ni une bête Dressée, ni un monstre', () => {
     const cible = ciblePsy.groupe('animaux-sauvages');
     const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: 'phobie', cible, indice: 0 }] });
     const haineux = combattantDeTest({ id: 'haineux', psychTraits: [{ type: 'haine', cible }] });
-    const bete = (creature: string, id = creature, porte: { id: string }[] = []) =>
-      sourceCombattant(combattantDeTest({ id, groups: groupsFor({ creature: findCreatureById(creature) }, cat), traits: porte }));
-    const loup = bete('loup');
-    expect(targetCausedTrigger(effraye, [loup])?.sourceId).toBe('loup');
-    expect(targetedTrigger(haineux, [loup])?.sourceId).toBe('loup');
-    for (const autre of [bete('chien'), bete('loup', 'loup-dresse', [{ id: dresse!.id }]), bete('dragon')]) {
-      expect(targetCausedTrigger(effraye, [autre]), idDeSource(autre)).toBeNull();
-      expect(targetedTrigger(haineux, [autre]), idDeSource(autre)).toBeNull();
-    }
+    const bete = (id: string, grantGroups: string[], porte: { id: string }[] = []) =>
+      sourceCombattant(combattantDeTest({ id, kind: 'ennemi', groups: groupsFor({ creature: { grantGroups: groupes(...grantGroups) } }, cat), traits: porte }));
+    const sauvage = bete('sauvage', ['bete']);
+    sousLeCatalogue(cat, () => {
+      expect(targetCausedTrigger(effraye, [sauvage])?.sourceId).toBe('sauvage');
+      expect(targetedTrigger(haineux, [sauvage])?.sourceId).toBe('sauvage');
+      for (const autre of [bete('domestique', ['bete', 'animaux-domestiques']), bete('dressee', ['bete'], [{ id: 'trait-dresse' }]), bete('monstre', ['bete', 'monstres'])]) {
+        expect(targetCausedTrigger(effraye, [autre]), idDeSource(autre)).toBeNull();
+        expect(targetedTrigger(haineux, [autre]), idDeSource(autre)).toBeNull();
+      }
+    });
   });
 });
 
 describe('schéma de groups.json : un id de Groupe suit le motif des Groupes (#1463)', () => {
-  it('le registre commité passe', () => {
+  const groupsJson = versDisque(collectionDuCatalogue('groups', cat));
+
+  it('un registre au motif passe', () => {
     expect(parserSousCatalogue(groupsSchema, groupsJson, cat).success).toBe(true);
   });
 
   it('un id hors du motif est refusé, dont un `@` en tête', () => {
-    for (const id of [`@${groupsJson[0].id}`, groupsJson[0].label]) {
+    for (const id of [`@${groupsJson[0].id}`, 'Groupe Majuscule']) {
       const refus = parserSousCatalogue(groupsSchema, groupsJson.map((g, i) => (i === 0 ? { ...g, id } : g)), cat);
       expect(refus.success, id).toBe(false);
       expect(JSON.stringify(refus.error?.issues), id).toMatch(/id de Groupe/);
@@ -268,12 +277,10 @@ describe('schéma de groups.json : un id de Groupe suit le motif des Groupes (#1
 });
 
 describe('racesDe : les Groupes marqués Race (ADE II 09 l.15 ; #3045)', () => {
-  const races = groups.filter((g) => g.race).map((g) => g.id);
-  const autres = groups.filter((g) => !g.race).map((g) => g.id);
+  const races = GROUPES.filter((g) => g.race).map((g) => g.id);
+  const autres = GROUPES.filter((g) => !g.race).map((g) => g.id);
 
   it('garde chaque Groupe marqué Race, dans l’ordre reçu, et lui seul', () => {
-    expect(races.length).toBeGreaterThan(1);
-    expect(autres.length).toBeGreaterThan(0);
     expect(racesDe([...autres, ...races].reverse(), cat)).toEqual([...races].reverse());
     expect(racesDe(autres, cat)).toEqual([]);
   });
@@ -281,67 +288,38 @@ describe('racesDe : les Groupes marqués Race (ADE II 09 l.15 ; #3045)', () => {
   it('un id hors registre n’est pas une Race', () => {
     expect(racesDe(['groupe-fantome-qu-aucun-registre-ne-porte'], cat)).toEqual([]);
   });
-
-  it('les Groupes que nomme race un livre sont marqués : LDB 84 l.63, LDB 83 l.11', () => {
-    expect(racesDe(['skaven', 'homme-bete'], cat)).toEqual(['skaven', 'homme-bete']);
-  });
 });
 
 describe('selonLOrdreDesGroupes — l’ordre de `groups.json`', () => {
   it('range les ids connus dans l’ordre de la donnée, retire les inconnus et les doublons', () => {
-    expect(selonLOrdreDesGroupes(['skaven', 'groupe-perime', 'humain', 'skaven'], cat)).toEqual(['humain', 'skaven']);
-    const ordre = groups.map((g) => g.id);
-    expect(ordre.indexOf('humain')).toBeLessThan(ordre.indexOf('skaven'));
+    expect(selonLOrdreDesGroupes(['race-c', 'groupe-perime', 'race-a', 'race-c'], cat)).toEqual(['race-a', 'race-c']);
   });
 });
 
 describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ; #3045)', () => {
-  /** Un Talent qui porte des Groupes, un Talent qui n'en porte pas. */
-  const talentAGroupes = talents.find((t) => t.grantGroups?.length);
-  const talentSansGroupe = talents.find((t) => !t.grantGroups && !t.grantSpecGroups);
-  /** Un Domaine qui porte des Groupes, et la définition (Talent, Trait) dont la spécialisation le nomme. */
-  const domaine = domains.find((d) => d.grantGroups?.length);
-  const nommeLeDomaine = (def: { specsSource?: SpecsSource; grantSpecGroups?: true }) =>
-    !!def.grantSpecGroups && !!def.specsSource && entreeDeSpecSource(def.specsSource, domaine!.id, cat) !== undefined;
-  const talentDuDomaine = talents.find(nommeLeDomaine);
-  const traitDuDomaine = traits.find(nommeLeDomaine);
-  /** Un État qui porte des Groupes. */
-  const etat = etats.find((e) => e.grantGroups?.length);
-
-  it('précondition : la donnée porte chaque forme', () => {
-    expect([talentAGroupes, talentSansGroupe, domaine, talentDuDomaine, traitDuDomaine, etat].every(Boolean)).toBe(true);
-  });
-
   it('un Talent porté accorde ses `grantGroups` ; un Talent sans Groupe, rien', () => {
-    expect(groupesDe({ talents: [{ talentId: talentAGroupes!.id }] }, cat)).toEqual(talentAGroupes!.grantGroups);
-    expect(groupesDe({ talents: [{ talentId: talentSansGroupe!.id }] }, cat)).toEqual([]);
+    expect(groupesDe({ talents: [{ talentId: 'talent-a-groupes' }] }, cat)).toEqual(['groupe-du-talent']);
+    expect(groupesDe({ talents: [{ talentId: 'talent-sans-groupe' }] }, cat)).toEqual([]);
   });
 
   it('un Trait octroie un Talent dont les Groupes sont lus dans le même catalogue', () => {
-    const vol = entreeDe('traits', 'vol', cat)!;
-    const octroi = entreeDe('traits', 'marque-de-khorne', cat)!.passive!.find((op) => op.op === 'grantTalent')!;
-    const talent = entreeDe('talents', octroi.talent.id, cat)!;
-    const grantGroups = talentAGroupes!.grantGroups;
-    const sous = catalogueDeTest({
-      'traits.json': [{ ...vol, passive: [octroi] }],
-      'talents.json': [{ ...talent, grantGroups }],
-    });
-    expect(groupesDe({ traits: [{ id: vol.id }] }, sous)).toEqual(grantGroups);
+    const octroi = sous({ 'traits.json': [trait('trait-octroyant', { passive: [{ op: 'grantTalent', talent: { id: 'talent-a-groupes' } }] })] });
+    expect(groupesDe({ traits: [{ id: 'trait-octroyant' }] }, octroi)).toEqual(['groupe-du-talent']);
   });
 
   it('la spécialisation d’un Talent qui nomme un Domaine porteur accorde ses Groupes ; sans spécialisation, aucun', () => {
-    expect(groupesDe({ talents: [{ talentId: talentDuDomaine!.id, spec: domaine!.id }] }, cat)).toEqual(expect.arrayContaining(domaine!.grantGroups!));
-    expect(groupesDe({ talents: [{ talentId: talentDuDomaine!.id }] }, cat)).not.toEqual(expect.arrayContaining(domaine!.grantGroups!));
+    expect(groupesDe({ talents: [{ talentId: 'talent-du-domaine', spec: 'domaine-du-test' }] }, cat)).toEqual(['groupe-du-domaine']);
+    expect(groupesDe({ talents: [{ talentId: 'talent-du-domaine' }] }, cat)).toEqual([]);
   });
 
   it('l’argument d’un Trait qui nomme un Domaine porteur accorde ses Groupes, retirés de la vue perçue si le Trait est dissimulé', () => {
-    const vu = { traits: [{ id: traitDuDomaine!.id, arg: domaine!.id }] };
-    expect(groupesDe(vu, cat)).toEqual(expect.arrayContaining(domaine!.grantGroups!));
-    expect(groupesPercus(vu, cat)).toEqual(expect.arrayContaining(domaine!.grantGroups!));
-    const cache = { traits: [{ id: traitDuDomaine!.id, arg: domaine!.id, hidden: true }] };
-    expect(groupesDe(cache, cat)).toEqual(expect.arrayContaining(domaine!.grantGroups!));
-    expect(hiddenGroupsOf(cache, cat)).toEqual(expect.arrayContaining(domaine!.grantGroups!));
-    for (const g of domaine!.grantGroups!) expect(groupesPercus(cache, cat)).not.toContain(g);
+    const vu = { traits: [{ id: 'trait-du-domaine', arg: 'domaine-du-test' }] };
+    expect(groupesDe(vu, cat)).toEqual(['groupe-du-domaine']);
+    expect(groupesPercus(vu, cat)).toEqual(['groupe-du-domaine']);
+    const cache = { traits: [{ id: 'trait-du-domaine', arg: 'domaine-du-test', hidden: true }] };
+    expect(groupesDe(cache, cat)).toEqual(['groupe-du-domaine']);
+    expect(hiddenGroupsOf(cache, cat)).toEqual(['groupe-du-domaine']);
+    expect(groupesPercus(cache, cat)).toEqual([]);
   });
 
   it('une maladie en incubation ne range dans aucun Groupe ; déclarée, dans `maladie`', () => {
@@ -351,27 +329,26 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
 
   it('un État porté accorde ses Groupes ; retiré, plus rien', () => {
     const c = combattantDeTest();
-    poserEtatAAuteur(c, etat!.id, 1, null, undefined, undefined, cat);
-    expect(groupesDe(c, cat)).toEqual(etat!.grantGroups);
-    removeCondition(c, etat!.id, 99, [], cat);
+    poserEtatAAuteur(c, 'etat-a-groupe', 1, null, undefined, undefined, cat);
+    expect(groupesDe(c, cat)).toEqual(['groupe-de-l-etat']);
+    removeCondition(c, 'etat-a-groupe', 99, [], cat);
     expect(groupesDe(c, cat)).toEqual([]);
   });
 
   it('cas canonique : un Effrayé dont la Cible est le Groupe de l’État voit un combattant qui le porte, comme une scène qui porte ce Groupe', () => {
-    const phobie = psychologies.find((p) => p.targetCauses);
-    const cible = psychologies.find((p) => !!p.cibles && !p.targetCauses && p.triggerOn !== 'threatened');
-    expect(phobie && cible).toBeTruthy();
-    const groupe = etat!.grantGroups![0];
-    const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: phobie!.id, cible: ciblePsy.groupe(groupe), indice: 0 }] });
-    const vise = combattantDeTest({ id: 'vise', psychTraits: [{ type: cible!.id, cible: ciblePsy.groupe(groupe) }] });
-    const source = combattantDeTest({ id: 'source' });
-    expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual([]);
-    expect(targetedTrigger(vise, [sourceCombattant(source)])).toBeNull();
-    poserEtatAAuteur(source, etat!.id, 1, null, undefined, undefined, cat);
-    const lieu = { genre: 'etiquette', id: 'scene', label: 'Scène', groups: [groupe] } as const;
-    expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual(targetCausedSourcesFor(effraye, lieu));
-    expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).not.toEqual([]);
-    expect(targetedTrigger(vise, [sourceCombattant(source)])?.sourceId).toBe('source');
+    const groupeDeLEtat = 'groupe-de-l-etat';
+    const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: 'phobie', cible: ciblePsy.groupe(groupeDeLEtat), indice: 0 }] });
+    const vise = combattantDeTest({ id: 'vise', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(groupeDeLEtat) }] });
+    const source = combattantDeTest({ id: 'source', kind: 'ennemi' });
+    sousLeCatalogue(cat, () => {
+      expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual([]);
+      expect(targetedTrigger(vise, [sourceCombattant(source)])).toBeNull();
+      poserEtatAAuteur(source, 'etat-a-groupe', 1, null, undefined, undefined, cat);
+      const lieu = { genre: 'etiquette', id: 'scene', label: 'Scène', groups: [groupeDeLEtat] } as const;
+      expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual(targetCausedSourcesFor(effraye, lieu));
+      expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).not.toEqual([]);
+      expect(targetedTrigger(vise, [sourceCombattant(source)])?.sourceId).toBe('source');
+    });
   });
 });
 
@@ -386,7 +363,13 @@ describe('entreeDeSpecSource : une entrée seulement sur un registre de racine (
 });
 
 describe('un membre porte les Groupes de sa faction, lus au catalogue de la partie (#5513)', () => {
-  const cat = catalogueDeTest(livreDe(bibliothequeAvecLaConfrerie()));
+  const cat = sous({
+    'factions.json': [
+      { type: 'factions', id: LIGUE, label: 'La ligue', source },
+      { type: 'factions', id: CONFRERIE, label: 'La confrérie', source, grantGroups: [GROUPE_DE_LA_CONFRERIE] },
+    ],
+    'groups.json': [...GROUPES, groupe(GROUPE_DE_LA_CONFRERIE)],
+  });
 
   it('le membre de la confrérie porte son Groupe, effectif et perçu ; le membre d’une faction sans Groupe et le sans-faction, non', () => {
     const membre = combattantDeTest({ id: 'frere', faction: CONFRERIE });
@@ -420,12 +403,9 @@ describe('un membre porte les Groupes de sa faction, lus au catalogue de la part
   it('la Haine du Groupe de la confrérie se déclenche face à un membre, pas face au passant', () => {
     const chasseur = combattantDeTest({ id: 'chasseur', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE) }] });
     const membre = combattantDeTest({ id: 'frere', kind: 'ennemi', faction: CONFRERIE });
-    brancherLeCatalogue(() => cat);
-    try {
+    sousLeCatalogue(cat, () => {
       expect(targetedTrigger(chasseur, [sourceCombattant(membre)])).toEqual({ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE), sourceId: 'frere', indice: undefined });
       expect(targetedTrigger(chasseur, [sourceCombattant(combattantDeTest({ id: 'passant', kind: 'ennemi' }))])).toBeNull();
-    } finally {
-      brancherLeCatalogue(null);
-    }
+    });
   });
 });

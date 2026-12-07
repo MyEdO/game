@@ -171,7 +171,7 @@ describe('table de Météo VERBATIM (EDOC 08 l.50-59)', () => {
     expect(avant).toBe('pluie');
     try {
       setDataset('weather', originale.map((s) =>
-        s.id === saison ? { ...s, entries: [{ min: 1, max: 100, weather: 'blizzard' }] } : s,
+        s.id === saison ? { ...s, entries: [{ min: 1, max: null, weather: 'blizzard' }] } : s,
       ));
       expect(weatherFromRoll(jet, saison)).toBe('blizzard');
     } finally {

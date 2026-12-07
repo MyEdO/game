@@ -92,6 +92,6 @@ describe('Sabotage des Tests d’équipage (MDG 14 l.45-47 : −1..−5 DR)', ()
     const base = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', 75, NAVIGATION, makeRNG(3));
     const sabote = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', 75, NAVIGATION, makeRNG(3), { extraDR: -2 });
     expect(sabote.total).toBe(base.total - 2);
-    expect(sabote.lines.some((l) => l.includes('-2 DR'))).toBe(true);
+    expect(sabote.lines.some((l) => l.includes('−2 DR'))).toBe(true);
   });
 });

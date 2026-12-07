@@ -76,7 +76,7 @@ const bande = () => etapes().find((s) => s.kind === 'testDeclencheEnBande');
 beforeEach(() => { seedBattleRng(4); });
 
 describe('#1262 lot 3 — une BANDE nomme son porteur (sinon sa fenêtre échoit à l’hôte seul)', () => {
-  it('Surprise d’embuscade (LDB 13 l.77) : bande à UN guetteur du siège MJ → l’étape porte SON `actorId`', () => {
+  it('Surprise d’embuscade (LDB 13 l.67) : bande à UN guetteur du siège MJ → l’étape porte SON `actorId`', () => {
     const { E } = setupCoop({ gmSeat: 1 });
     applySurprise(g, banc.setState, 'ennemis'); // les héros embusquent : les guetteurs sont les ennemis
 
@@ -123,7 +123,7 @@ describe('#1262 lot 3 — un Test déclenché HORS fin de Round ne se roule pas 
   /**
    * Le guetteur d'un autre siège est dans la BANDE : le producteur (`applySurprise`) compose sa bande
    * sur la SURFACE, pas sur l'affordance locale — jamais d'étape MONO `testDeclenche` par la voie
-   * inline, hors de l'entrée de règle partagée (LDB 13 l.77 : UN jet d'embusqueur contre TOUS les guetteurs).
+   * inline, hors de l'entrée de règle partagée (LDB 13 l.67 : UN jet d'embusqueur contre TOUS les guetteurs).
    */
   it('Surprise (LDB 13 l.67-77) : le héros de l’invité tient SA rangée dans la bande, au lieu d’un jet muet', () => {
     const { H } = setupCoop();

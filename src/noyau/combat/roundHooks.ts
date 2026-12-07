@@ -5,7 +5,8 @@
  * dans les closures `run()` (au RUNTIME, quand `runCombatHooks` se déclenche) → pas de souci de cycle à
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
-import { rollSansPilote, surfaceOf, monoStep, choiceStep, pushMono, pousseSi, type RollRequest } from '../rollSeam';
+import { rollSansPilote, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
+import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { rollTest } from '../../engine/tests';
@@ -34,7 +35,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
-import { collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
+import { ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -119,7 +120,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
   // ses Tests se résolvent silencieusement dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
-  if (!surfaceOf(get, c.id) || isOutOfAction(c, catalogue)) return [];
+  if (!aSonPilote(get, c)) return [];
   const steps: BuiltCascadeStep[] = [];
   // 0) Récupération d'États en DONNÉES (Empoisonné Résistance LDB 16 l.70-72 ; plus tard En Flammes/Sonné) —
   //    chaque État porté dont la donnée déclare un `effects: onRoundEnd` à nœud `test` devient une étape
@@ -141,21 +142,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
     }, catalogue);
     pousseSi(steps, step);
   }
-  // 4) Durée « + » (LDB 47 l.311) : effets GELÉS (spell source marqué) — « vous POUVEZ effectuer un Test
-  //    de Force Mentale pour prolonger » = décision OPT-IN, étape de CHOIX (Oui/Renoncer) ; sur Oui,
-  //    l'applier `sortProlongeChoix` pousse le Test dans la MÊME cascade (`sortProlongeTest`). En QUEUE (le
-  //    plus optionnel), comme le reste des effets `optional` ci-dessus. Une étape par SORT (sort, lanceur), qui vaut pour tous ses effets.
-  for (const offre of pendingPlusExtensions(c)) {
-    const { sourceSpellId, casterId, label } = offre;
-    const choix = choiceStep({
-      id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
-      icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
-      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
-      defaultChoice: 'non',
-      meta: { sourceSpellId, casterId },
-    });
-    pousseSi(steps, choix);
-  }
+  steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
   return steps;
 }
 
@@ -166,6 +153,52 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
 // (La récupération du Brisé passe par l'applier GÉNÉRIQUE : son étape est de kind `testDeclenche`,
 //  résolue par l'applier `testDeclenche` de la brique cadence-aware — la branche `success`/`fail` de la donnée
 //  (retire 1+DR, puis Exténué si vidé) y est rejouée.)
+
+/** Le porteur `c` tranche-t-il lui-même ses offres de fin de Round : un siège humain le tient (`surfaceOf`) et il est en
+ *  action. Sinon ses offres de prolongation se tranchent sans lui (`prolongerSansPilote`). LDB 16 l.113 */
+function aSonPilote(get: Get, c: Combatant): boolean {
+  return surfaceOf(get, c.id) && !isOutOfAction(c, get().catalogue);
+}
+
+/** Les étapes de CHOIX « Durée + », une par Sort (sort, lanceur) de `offres` ; « Oui » pousse le Test de Force Mentale
+ *  (`sortProlongeChoix`). LDB 47 l.311 */
+function etapesDeProlongation(get: Get, c: Combatant, offres: readonly ProlongationEnAttente[]): BuiltCascadeStep[] {
+  const { catalogue } = get();
+  const steps: BuiltCascadeStep[] = [];
+  for (const offre of offres) {
+    const { sourceSpellId, casterId, label } = offre;
+    pousseSi(steps, choiceStep({
+      id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
+      icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
+      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
+      defaultChoice: 'non',
+      meta: { sourceSpellId, casterId, differeLaSuite: true },
+    }));
+  }
+  return steps;
+}
+
+/** Les offres de `c` tranchées sans pilote : refusées s'il est hors d'action, sinon tentées (l'IA tente toujours le
+ *  Test). Rend le journal et les fins d'effet. LDB 47 l.311 ; LDB 16 l.113 */
+function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
+  const { catalogue } = get();
+  const lignes: EntreeDuJournal[] = [];
+  for (const offre of offres) {
+    const tente = !isOutOfAction(c, catalogue)
+      && rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), 0, getTestPolicy(catalogue)).success;
+    const { journal, echus } = resolvePlusExtension(c, offre, tente, catalogue);
+    lignes.push(...journal, ...jouerLesFinsDEffet(get, set, c, echus));
+  }
+  return lignes;
+}
+
+/** Les offres de prolongation dues de `c` hors combat : poussées en étapes à son siège s'il a son pilote (`aSonPilote`),
+ *  tranchées sans lui sinon ; rend le journal de ce qui s'est tranché. LDB 47 l.311 ; LRCC 23 l.107 */
+export function offrirLesProlongations(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
+  if (!aSonPilote(get, c)) return prolongerSansPilote(get, set, c, offres);
+  for (const etape of etapesDeProlongation(get, c, offres)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${i}` }), ancreDuDeclencheur);
+  return [];
+}
 
 /** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `dispellableSpellsOn` (`engine/dispel`). */
 function cleDuSort(o: ProlongationEnAttente): string {
@@ -209,12 +242,12 @@ export const TABLES = {
         // (hook `end-of-round`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat
         // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de Force Mentale de prolongation n'est
         // pas. Difficulté : aucune n'est indiquée (LDB 47 l.311) → Intermédiaire.
-        pushMono(set, {
-          id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}`, kind: 'sortProlongeTest',
+        pushStep(set, (index) => monoStep({
+          id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}-${index}`, kind: 'sortProlongeTest',
           actor: hero, ligne: { test: TEST_PROLONGATION }, difficulty: 'intermediaire',
           icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
-          meta: { sourceSpellId: spellId, casterId }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }, catalogue),
-        }, catalogue);
+          meta: { sourceSpellId: spellId, casterId, differeLaSuite: true }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }, catalogue),
+        }, catalogue), purposeDeLaCascadeEnCours);
         return;
       }
       const { journal, echus } = resolvePlusExtension(hero, offre, false, catalogue);
@@ -261,19 +294,8 @@ export const TABLES = {
           // PAS poussé ici (la cascade de fin de Round n'est pas encore ouverte) — il est COLLECTÉ par
           // `collectHeroRoundEndUpkeep`. Ce que personne ne tient (IA, cadence auto) : résolu inline par le dispatcher.
           if (!isOutOfAction(c, catalogue)) fireTriggers(get, c, 'onRoundEnd', { rng: battleRng(), set, deferInteractiveTest: true }).forEach((e) => sink(e, c));
-          // Durée « + » (LDB 47 l.311) : effets GELÉS par `tickDurations` (spell source marqué). PNJ/auto —
-          // arbitrage d'implémentation : l'IA prolonge SYSTÉMATIQUEMENT ses propres buffs (elle tente le Test
-          // de Force Mentale à chaque offre) — résolu INLINE ici. Porteur SURFACÉ (`surfaceOf` : un siège humain
-          // QUELCONQUE le tient, cadence manuelle) : différé en étape de cascade influençable (Chance/
-          // Résilience), collectée par `collectHeroRoundEndUpkeep` — MIROIR strict de son prédicat.
-          if (!surfaceOf(get, c.id)) {
-            for (const offre of pendingPlusExtensions(c)) {
-              const cible = testValue(c, TEST_PROLONGATION, undefined, catalogue);
-              const res = rollSansPilote(get, c, TEST_PROLONGATION, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-              const { journal, echus } = resolvePlusExtension(c, offre, res.success, catalogue);
-              [...journal, ...jouerLesFinsDEffet(get, set, c, echus)].forEach((l) => sink(l, c));
-            }
-          }
+          // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
+          if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
       },
     },

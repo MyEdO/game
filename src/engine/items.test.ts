@@ -475,7 +475,7 @@ describe('items — recomputeLoadout / encombrement', () => {
     expect(totalEncumbrance(carried, CAT)).toBe(2);
   });
   it("maxEncumbrance = Bonus de Force + Bonus d'Endurance (LDB)", () => {
-    expect(maxEncumbrance({ characteristics: { force: 35, endurance: 42 } } as unknown as Combatant)).toBe(3 + 4);
+    expect(maxEncumbrance({ characteristics: { force: 35, endurance: 42 } } as unknown as Combatant, CAT)).toBe(3 + 4);
   });
 
   it("totalEncumbrance : `sizeFor` ne double JAMAIS l'Enc à l'exécution — le catalogue ogre est déjà saisi à son Enc final (ADE II 02 l.651/l.751, valeurs vérifiées contre les tables l.656-701)", () => {

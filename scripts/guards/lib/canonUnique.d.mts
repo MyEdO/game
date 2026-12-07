@@ -70,6 +70,7 @@ export const PREDICAT_D_OBJET: Construction;
 export const LECTURE_AU_CHEMIN: Construction;
 export const VIE_SUR_PID_LU: Construction;
 export const CONSTRUCTION_DE_TABLE_TOTALE: Construction;
+export const ECRITURE_DU_SIGNE: Construction;
 export const EXEMPTION_PAR_LIGNE: Construction;
 export const COMPARATEUR_D_ANCRE_EN_LIGNE: Construction;
 export function constructionDeFragment(p: {

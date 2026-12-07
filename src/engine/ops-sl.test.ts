@@ -6,10 +6,11 @@ import { groupMatch } from './groups';
 import { slBonus } from './formule';
 import { stacks } from './conditions';
 import type { Combatant } from './types';
-import { findSpellById, findTraitById } from '../data';
+import { findTraitById } from '../data';
 import type { Flow } from './flowCore';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /**
  * Enablers d'ops (Jalon 2.6) :
@@ -31,12 +32,18 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 
 describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
   it('slBonus : paliers entiers, jamais négatif, sl absent = 0', () => {
-    expect(slBonus(5, { every: 2, amount: 1 })).toBe(2); // +1 par +2 DR, DR 5 → +2
-    expect(slBonus(5, { every: 1, amount: 1 })).toBe(5); // +DR
-    expect(slBonus(4, { every: 2, amount: -1 })).toBe(-2); // retrait (Innocence immaculée)
-    expect(slBonus(-3, { every: 2, amount: 1 })).toBe(0); // DR négatif → rien
-    expect(slBonus(undefined, { every: 2, amount: 1 })).toBe(0);
-    expect(slBonus(5, undefined)).toBe(0);
+    expect(slBonus({ sl: 5 }, { every: 2, amount: 1 })).toBe(2); // +1 par +2 DR, DR 5 → +2
+    expect(slBonus({ sl: 5 }, { every: 1, amount: 1 })).toBe(5); // +DR
+    expect(slBonus({ sl: 4 }, { every: 2, amount: -1 })).toBe(-2); // retrait (Innocence immaculée)
+    expect(slBonus({ sl: -3 }, { every: 2, amount: 1 })).toBe(0); // DR négatif → rien
+    expect(slBonus({}, { every: 2, amount: 1 })).toBe(0);
+    expect(slBonus({ sl: 5 }, undefined)).toBe(0);
+  });
+
+  it('slBonus `de: incantation` : lit le DR d’Incantation, jamais le DR du Test courant ; absent, il lève (LRCC 23 l.235)', () => {
+    expect(slBonus({ sl: -2, drDIncantation: 3 }, { every: 1, amount: 1, de: 'incantation' })).toBe(3);
+    expect(slBonus({ sl: 4, drDIncantation: 1 }, { every: 1, amount: 1, de: 'incantation' })).toBe(1);
+    expect(() => slBonus({ sl: 4 }, { every: 1, amount: 1, de: 'incantation' })).toThrow(/DR du Test d'Incantation/);
   });
 
   it('wounds 1d10 + DR (Comète à Deux Queues, LDB 42)', () => {
@@ -69,11 +76,11 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
   });
 
   it('slBonus onFailure : magnitude sur DR NÉGATIF (branche fail), 0 sur DR positif/nul', () => {
-    expect(slBonus(-2, { every: 1, amount: 1, onFailure: true })).toBe(2);
-    expect(slBonus(-1, { every: 1, amount: 1, onFailure: true })).toBe(1);
-    expect(slBonus(0, { every: 1, amount: 1, onFailure: true })).toBe(0);
-    expect(slBonus(3, { every: 1, amount: 1, onFailure: true })).toBe(0);
-    expect(slBonus(undefined, { every: 1, amount: 1, onFailure: true })).toBe(0);
+    expect(slBonus({ sl: -2 }, { every: 1, amount: 1, onFailure: true })).toBe(2);
+    expect(slBonus({ sl: -1 }, { every: 1, amount: 1, onFailure: true })).toBe(1);
+    expect(slBonus({ sl: 0 }, { every: 1, amount: 1, onFailure: true })).toBe(0);
+    expect(slBonus({ sl: 3 }, { every: 1, amount: 1, onFailure: true })).toBe(0);
+    expect(slBonus({}, { every: 1, amount: 1, onFailure: true })).toBe(0);
   });
 
   it('condition « 1 Sonné par niveau d’échec » (Hallucinogène, MdRC ch.13 l.167) — value:0 + valuePerSL.onFailure', () => {
@@ -130,27 +137,16 @@ describe('onlyGroups — ops gatées par Groupe de la cible (Feu de l’âme, LD
   });
 });
 
-describe('Destin crépitant — l’échec à la Résistance pose un État Sonné (LRCC 23 l.235)', () => {
-  /** Ops de la branche d'échec du Test de Résistance du sort, lues dans la donnée réelle. */
-  const opsDeLEchec = (): GameOp[] => {
-    const flow = findSpellById('crepitement-funeste')!.effects as Flow;
-    if (flow.kind !== 'sequence') throw new Error('Destin crépitant : séquence attendue');
-    const test = flow.etapes.find((e) => e.kind === 'test');
-    if (test?.kind !== 'test' || test.echec.kind !== 'effet' || test.echec.effet.type !== 'ops') throw new Error('Destin crépitant : branche d’échec d’ops attendue');
-    return test.echec.effet.ops as GameOp[];
-  };
-
-  it('l’op pose Sonné sans échelle `valuePerSL` ; le « pour chaque DR » d’Incantation est au narratif verbatim (#5363 L3)', () => {
-    const ops = opsDeLEchec();
-    const sonne = ops.find((o) => o.op === 'condition');
-    expect(sonne).toMatchObject({ op: 'condition', id: { id: 'sonne' } });
-    expect(sonne).not.toHaveProperty('valuePerSL');
-    expect(ops.some((o) => o.op === 'narrative' && o.text.includes('pour chaque DR au Test d\'Incantation'))).toBe(true);
+describe('DR d’Incantation (`OpsCtx.drDIncantation`) lu par une op (LRCC 23 l.235, l.197)', () => {
+  it('ctx privé de `drDIncantation` : l’échelle et le terme `incantation` lèvent, jamais un 0 muet', () => {
+    const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 3 };
+    expect(() => applyOps(dummy(), [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, de: 'incantation' } }], ctx))
+      .toThrow(/DR du Test d'Incantation/);
+    expect(() => applyOps(dummy(), [{ op: 'wounds', amount: { sl: 'incantation' } }], ctx)).toThrow(/DR du Test d'Incantation/);
   });
 
-  it.each([-1, -4, 3])('DR de Résistance %i dans le contexte de la branche : il ne multiplie pas l’État posé', (sl) => {
-    const c = dummy();
-    applyOps(c, opsDeLEchec(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl });
-    expect(stacks(c, 'sonne')).toBe(1);
+  it('`fall { metres }` : la chute d’une hauteur formulée, sans table ni coque', () => {
+    const lignes = applyOps(dummy(), [{ op: 'fall', hauteur: { metres: { sl: 'incantation' } } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2, drDIncantation: 4 });
+    expect(lignes.map((l) => texteDe(l))).toContain('X : chute de 4 m.');
   });
 });

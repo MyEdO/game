@@ -32,6 +32,7 @@ import type {
   effectTargetingSchema,
   effectTriggerSchema,
   flowTestSchema,
+  flowTestDeSceneSchema,
   testFixeSchema,
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
@@ -41,6 +42,7 @@ import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
+import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
@@ -347,6 +349,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         return a[sel.field];
       };
       const lhs = read(cond.subject);
+      if (typeof cond.value === 'object' && 'tire' in cond.value) return valeurNonLiee(cond.value);
       const rhsRaw = typeof cond.value === 'number' ? cond.value : read(cond.value);
       const rhs = typeof cond.value === 'number' || rhsRaw == null ? rhsRaw : rhsRaw * (cond.value.factor ?? 1);
       if (lhs == null || rhs == null) return false; // acteur absent → false
@@ -430,6 +433,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   stake?: StakeRef;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
+  /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
+  chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */
@@ -821,8 +826,9 @@ export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId:
 }
 
 /** Les chemins des feuilles `on:'testeur'` de `flow` qu'aucun Test à testeur unique ne porte : le nœud `test` le plus
- *  proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins). #4834 */
-export function testeursHorsDeLeurTest<E, T extends { crewTestType?: unknown }, C, D>(
+ *  proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque héros
+ *  fait (`chacun`, N héros). #4834 ; EDOC 08 l.227 */
+export function testeursHorsDeLeurTest<E, T extends { crewTestType?: unknown; chacun?: unknown }, C, D>(
   flow: ArbreDeFlow<E, T, C, D>,
   chemin: CheminDeFlow = [],
   sousSonTest = false,
@@ -834,7 +840,7 @@ export function testeursHorsDeLeurTest<E, T extends { crewTestType?: unknown }, 
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return [...dans(flow.oui, 'oui'), ...dans(flow.non, 'non')];
     case 'test': {
-      const unique = flow.test.crewTestType === undefined;
+      const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
     }
     case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? [chemin] : [];

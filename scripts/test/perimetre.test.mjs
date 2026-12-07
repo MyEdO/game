@@ -1413,7 +1413,7 @@ test('minorant PAR FAMILLE (sonde du juge de diff) : la famille qui porte un tes
   const plan = planDExecution(retenus, { budget: 180, estimations, workers: { node: 15 }, surcouts: { node: 2911 } })
   assert.deepEqual(plan.sansDureeParFamille, { vitest: 0, node: 1 })
   assert.equal(texteDuReel(5000, plan.murParFamille.node, plan.sansDureeParFamille.node),
-    'mur réel 5.0 s pour ≥ 6.8 s estimés (écart ≤ -27 %, estimation minorante : 1 test(s) sans durée)')
+    'mur réel 5.0 s pour ≥ 6.8 s estimés (écart ≤ −27 %, estimation minorante : 1 test(s) sans durée)')
   assert.equal(texteDuReel(5000, 4000, 0), 'mur réel 5.0 s pour 4.0 s estimés (écart +25 %)')
 })
 

@@ -65,9 +65,10 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     const catalogue = catalogueDeTest({
       'reglesOptionnelles.json': REGLES_DES_FLUX.filter(({ id }) => id === 'combat-aa-avantage-groupe'),
       regles: { 'combat-aa-avantage-groupe': avantageDeGroupe },
-      'etats.json': [{
-        type: 'etats', id: fatigue, label: 'Exténué', marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 },
-      }],
+      'etats.json': [
+        { type: 'etats', id: fatigue, label: 'Exténué', marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 } },
+        ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({ type: 'etats' as const, id, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 } })),
+      ],
       'symptoms.json': [{
         type: 'symptoms', id: 'malaise', label: 'Malaise', source: { book: 'livre-de-base', page: 189 },
         passive: malaisePoseLEtat ? [{ op: 'condition', id: { id: fatigue }, resolveWindow: 'none' }] : undefined,

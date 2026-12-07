@@ -24,7 +24,7 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
     id,
     label: label(id),
     die: { n: 1, sides: 100 },
-    entries: [{ min: 1, max: 100, weather: 'sec' as const }],
+    entries: [{ min: 1, max: null, weather: 'sec' as const }],
   })),
   physicalTestChars: [],
   conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id} de test` })),

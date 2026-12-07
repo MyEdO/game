@@ -157,7 +157,7 @@ describe('#1016 — hors détenteur, la route ne déplace AUCUN verdict (différ
     { nom: 'fateSave d’un AUTRE héros (aucun ciblage détenu)', etat: { pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } } },
     { nom: 'balayage dont la frappe est OUVERTE (pendingAttack)', etat: { pendingCleave: { attackerId: 'h2', hitIds: [], count: 0 }, pendingAttack: { attackerId: 'h2', targetId: 'e1', location: null, result: null } } },
     { nom: 'Surincantation « +Cible » (fenêtre de MODALE)', etat: { pendingCast: { casterId: 'h2', spellId: 's', pickingTargets: true } } },
-    { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { pendingCast: { casterId: 'h2', spellId: 's', zone: { placing: true, radius: 1 } } } },
+    { nom: 'pose de zone d’un SORT (placing, sans centre)', etat: { pendingCast: { casterId: 'h2', spellId: 's', zone: { placing: true } } } },
     { nom: 'modale prioritaire « Renoncer » sur tour normal', etat: { pendingRenounce: { heroId: 'h3' } } },
   ];
 

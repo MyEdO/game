@@ -1,5 +1,6 @@
 // RENDU Markdown du rapport de cache de prompt (#2596) : `analyser()` de `cachePromptAnalyses.mjs` → texte. PUR.
 import { PRIX, SEUIL_FROID, TTL_MIN } from './cachePromptAnalyses.mjs'
+import { avecSigne } from '../../src/lib/avecSigne.ts'
 
 const M = (n) => n == null ? '—' : Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(2) + ' M' : Math.abs(n) >= 1e3 ? (n / 1e3).toFixed(0) + ' k' : String(Math.round(n))
 const pc = (a, b) => b ? (100 * a / b).toFixed(1) + ' %' : '—'
@@ -120,5 +121,5 @@ export function rendreRapport(cadre, a, comptes) {
 
 /** Rendu du delta de deux jeux de comptes. */
 export function rendreDelta(d) {
-  return ['## Delta contre l’instantané', table(['Compte', 'Avant', 'Après', 'Delta'], Object.entries(d).map(([k, v]) => [k, v.avant, v.apres, v.delta == null ? '—' : (v.delta > 0 ? '+' : '') + (Number.isInteger(v.delta) ? v.delta : v.delta.toFixed(4))])), ''].join('\n')
+  return ['## Delta contre l’instantané', table(['Compte', 'Avant', 'Après', 'Delta'], Object.entries(d).map(([k, v]) => [k, v.avant, v.apres, v.delta == null ? '—' : avecSigne(v.delta, (d) => (Number.isInteger(d) ? String(d) : d.toFixed(4)))])), ''].join('\n')
 }

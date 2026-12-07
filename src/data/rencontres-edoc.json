@@ -38,7 +38,19 @@
         "max": 75,
         "id": "temps-libre",
         "label": "Temps libre",
-        "desc": "le voyage est si détendu et sans encombre que les Personnages se retrouvent avec du temps libre. Chaque Personnage peut effectuer une Activité de voyage supplémentaire."
+        "desc": "le voyage est si détendu et sans encombre que les Personnages se retrouvent avec du temps libre. Chaque Personnage peut effectuer une Activité de voyage supplémentaire.",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "activiteDeVoyageSupplementaire"
+              }
+            ]
+          }
+        }
       },
       {
         "min": 76,
@@ -141,7 +153,44 @@
         "max": 10,
         "id": "voyage-fatigant",
         "label": "Voyage fatigant !",
-        "desc": "La route est bloquée. Un pont peut être tombé, une rivière encombrée, une route inondée, ou tout autre obstacle insurmontable. Un Personnage fait un Test de Survie en extérieur Accessible (+20) pour trouver un bon itinéraire alternatif, sinon tout le monde continue à avancer, et reçoit un État Exténué."
+        "desc": "La route est bloquée. Un pont peut être tombé, une rivière encombrée, une route inondée, ou tout autre obstacle insurmontable. Un Personnage fait un Test de Survie en extérieur Accessible (+20) pour trouver un bon itinéraire alternatif, sinon tout le monde continue à avancer, et reçoit un État Exténué.",
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyage-fatigant",
+                "entryId": "voyage-fatigant",
+                "entryCategory": "rencontresDangereuses"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 11,
@@ -155,7 +204,62 @@
         "max": 30,
         "id": "territoire-hostile",
         "label": "Territoire hostile",
-        "desc": "Au fur et à mesure que les Personnages voyagent, il leur apparaît que la région abrite des bandits, des monstres, ou pire. Ils peuvent prendre le risque de traverser le territoire ; demandez alors à chaque Personnage de réussir un Test de Discrétion (Rural) Intermédiaire (+0) sans quoi ils tombent dans une embuscade. Ils peuvent également trouver un moyen de contourner la zone, sans quoi ils tombent dans un État Exténué à cause de la difficulté supplémentaire."
+        "desc": "Au fur et à mesure que les Personnages voyagent, il leur apparaît que la région abrite des bandits, des monstres, ou pire. Ils peuvent prendre le risque de traverser le territoire ; demandez alors à chaque Personnage de réussir un Test de Discrétion (Rural) Intermédiaire (+0) sans quoi ils tombent dans une embuscade. Ils peuvent également trouver un moyen de contourner la zone, en sans quoi ils tombent dans un État Exténué à cause de la difficulté supplémentaire.",
+        "consequence": {
+          "kind": "choix",
+          "invite": "Traverser le territoire",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "rurale"
+              },
+              "difficulty": "intermediaire",
+              "chacun": true,
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-territoire-hostile",
+                  "entryId": "territoire-hostile",
+                  "entryCategory": "rencontresDangereuses"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute"
+                  }
+                ]
+              }
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 31,
@@ -176,7 +280,20 @@
         "max": 70,
         "id": "tres-mauvais-temps",
         "label": "Très mauvais temps",
-        "desc": "alors que les Personnages montent leur camp, le ciel s'assombrit, le vent se lève et le temps change de façon inattendue durant la nuit. Pour le prochain jet de Météo que vous faites, ajoutez +40 au résultat. S'il s'agit de la dernière étape du voyage, les intempéries s'abattent sur leur destination, mettant tout le monde de mauvaise humeur."
+        "desc": "alors que les Personnages montent leur camp, le ciel s'assombrit, le vent se lève et le temps change de façon inattendue durant la nuit. Pour le prochain jet de Météo que vous faites, ajoutez +40 au résultat. S'il s'agit de la dernière étape du voyage, les intempéries s'abattent sur leur destination, mettant tout le monde de mauvaise humeur.",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "meteoDuProchainJet",
+                "mod": 40
+              }
+            ]
+          }
+        }
       },
       {
         "min": 71,
@@ -190,14 +307,82 @@
         "max": 90,
         "id": "conditions-repugnantes",
         "label": "Conditions répugnantes !",
-        "desc": "Qu'il s'agisse d'un camp mal famé ou d'une auberge infestée, les Personnages se sont tous exposés à la terrible Vérole du Tanneur ! Voir le Livre de Règles page 187 pour les règles concernant la manière de contracter cette maladie."
+        "desc": "Qu'il s'agisse d'un camp mal famé ou d'une auberge infestée, les Personnages se sont tous exposés à la terrible Vérole du Tanneur ! Voir le Livre de Règles page 187 pour les règles concernant la manière de contracter cette maladie.",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "verole-du-tanneur"
+                }
+              }
+            ]
+          }
+        }
       },
       {
         "min": 91,
         "max": 100,
         "id": "monture-en-fuite",
         "label": "Monture en fuite",
-        "desc": "dans la nuit, l'une des montures des Personnages s'enfuit du campement ou de l'écurie. Un Personnage prend un État Exténué s'il souhaite récupérer la bête égarée, et doit en plus faire un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard."
+        "desc": "dans la nuit, l'une des montures des Personnages s'enfuit du campement ou de l'écurie. Un Personnage prend un État Exténué s'il souhaite récupérer la bête égarée, et doit en plus faire un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard.",
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "montureEnFuite"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": {
+                  "volontaires": "Récupérer la bête égarée"
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  },
+                  {
+                    "op": "testDExposition"
+                  },
+                  {
+                    "op": "montureRetrouvee"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "monturePerdue"
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   }

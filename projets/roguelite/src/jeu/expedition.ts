@@ -1,6 +1,7 @@
 /**
  * L'expédition : départ, salles, soins, prière et provisions en route, retour, repos des absents, victoire.
  */
+import { avecSigne } from '../../../../src/lib/avecSigne';
 import {
   epreuveTentable,
   agirAuHameau,
@@ -368,7 +369,7 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   const perte = !r.reussite && a.consequence?.type === 'bourse' ? Math.min(Math.floor(toBrass(gainDeLExpedition(e)) / PA_PER_CO), Math.round(a.consequence.part * d.or)) : 0;
   const or = r.reussite ? Math.round(s.gain.part * (d.or + tirer(e).int(0, d.or))) : perte ? -perte : 0;
   if (or) mouvoirLaBourseDuGroupe(e, enCouronnes(Math.abs(or)), or > 0 ? 1 : -1);
-  const ligneDuTest = `${nom} — Test ${deElide([competence, difficulte].filter(Boolean).join(' '))} : ${r.reussite ? 'réussi' : 'raté'}, DR ${r.dr >= 0 ? '+' : '−'}${Math.abs(r.dr)}.`;
+  const ligneDuTest = `${nom} — Test ${deElide([competence, difficulte].filter(Boolean).join(' '))} : ${r.reussite ? 'réussi' : 'raté'}, DR ${avecSigne(r.dr)}.`;
   const dit = r.reussite ? a.reussite : a.echec;
   const lignes = [ligneDuTest, dit, ...victimes.flatMap(lignesDeVictime),
     ...(or > 0 ? [`${s.gain.libelle} : ${or} CO.`] : or < 0 ? [`Perdu : ${-or} CO.`] : [])];

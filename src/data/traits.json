@@ -3344,11 +3344,16 @@
                   "id": {
                     "id": "sonne"
                   },
-                  "value": 0,
-                  "valuePerSL": {
-                    "every": 1,
-                    "amount": 1,
-                    "onFailure": true
+                  "value": {
+                    "minimum": 1,
+                    "of": {
+                      "times": {
+                        "of": {
+                          "sl": true
+                        },
+                        "factor": -1
+                      }
+                    }
                   }
                 }
               ]

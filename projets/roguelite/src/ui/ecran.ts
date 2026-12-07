@@ -6,8 +6,7 @@ import { stockageWeb } from '../../../../src/hote/stockageWeb';
 import * as J from '../jeu';
 import type { Visee } from '../noyau';
 import { vignetteDeSalle, type Vignette } from '../vignettes';
-import { fondDeCarton, type FondDeCarton } from '../../../../hotes/kit/kit';
-import { CADRES, cadreA, ecran as gabarit, type Rect } from '../../../../hotes/kit/ecran';
+import { CADRES, cadreA, ecran as gabarit, fondDeCarton, type FondDeCarton, type Rect } from '../../../../hotes/kit/ecran';
 import { carteDeHeros, icone } from './pieces';
 
 /** Les rectangles propres à l'hôte, faute de rôle dans les maquettes : un bâtiment s'ouvre sur toute la largeur

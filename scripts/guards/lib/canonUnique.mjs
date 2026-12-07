@@ -12,7 +12,7 @@
 //  - les constructions génériques `FORMULE_DE_CHEBYSHEV`, `ECHAPPEUR_DE_LITTERAL`,
 //    `COUVERTURE_DE_SPEC`, `IDENTITE_D_INSTANCE`, `CONSTRUCTION_DE_PROGRAMME`, `ECRITURE_DE_STOCK_JSON`,
 //    `SONDE_D_EXISTENCE`, `PREDICAT_D_OBJET`, `LECTURE_AU_CHEMIN`, `VIE_SUR_PID_LU` et
-//    `CONSTRUCTION_DE_TABLE_TOTALE`, `EXEMPTION_PAR_LIGNE` et `COMPARATEUR_D_ANCRE_EN_LIGNE` ;
+//    `CONSTRUCTION_DE_TABLE_TOTALE`, `ECRITURE_DU_SIGNE`, `EXEMPTION_PAR_LIGNE` et `COMPARATEUR_D_ANCRE_EN_LIGNE` ;
 //  - six fabriques : `recopieDeCanon` (un canon, ses membres, six formes de recopie, paramètres
 //    `complet` et `formes`, la forme `membres de type` lisant un type littéral comme une `interface`),
 //    `cleEnLigne` (la clé d'un site de stock écrite en ligne), `lectureBruteDeCollection` (la
@@ -922,6 +922,40 @@ export const CONSTRUCTION_DE_TABLE_TOTALE = Object.freeze({
       return ts.isIdentifier(cle) && cle.text === p.text;
     });
     return keyee ? 'table totale construite en ligne (`tableTotale`)' : null;
+  },
+});
+
+/** Le signe `+` écrit seul, en tête d'un gabarit qui le colle à une valeur (`` `+${n}` ``) ou en tête d'une
+ *  concaténation (`'+' + n`).
+ * @param {ts.Expression} e @returns {boolean} */
+const estSignePlus = (e) => {
+  const x = sansEnveloppe(e);
+  if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.PlusToken) return estSignePlus(x.left);
+  return ((ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) && x.text === '+') || (ts.isTemplateExpression(x) && x.head.text === '+');
+};
+const COMPARAISONS_D_ORDRE = new Set([ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.GreaterThanEqualsToken, ts.SyntaxKind.LessThanToken, ts.SyntaxKind.LessThanEqualsToken]);
+const CONNECTEURS = new Set([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken]);
+
+/** La condition porte-t-elle une comparaison d'ordre, seule, niée (`!`) ou sous un `&&` ou un `||` ?
+ * @param {ts.Expression} e @returns {boolean} */
+const porteUneComparaisonDOrdre = (e) => {
+  const x = sansEnveloppe(e);
+  if (ts.isPrefixUnaryExpression(x) && x.operator === ts.SyntaxKind.ExclamationToken) return porteUneComparaisonDOrdre(x.operand);
+  if (!ts.isBinaryExpression(x)) return false;
+  const op = x.operatorToken.kind;
+  return CONNECTEURS.has(op) ? porteUneComparaisonDOrdre(x.left) || porteUneComparaisonDOrdre(x.right) : COMPARAISONS_D_ORDRE.has(op);
+};
+
+/** Le SIGNE d'un nombre écrit à la main (#2940) : une conditionnelle dont la condition porte une comparaison d'ordre et
+ *  dont une branche est le `+` seul, collé à la valeur ou concaténé à elle, l'écriture que porte `avecSigne`
+ *  (`src/lib/avecSigne.ts`). */
+export const ECRITURE_DU_SIGNE = Object.freeze({
+  nom: 'ECRITURE_DU_SIGNE',
+  indice: (texte) => /['"`]\+/.test(texte),
+  /** @param {ts.Node} n @returns {string | null} */
+  reconnait: (n) => {
+    if (!ts.isConditionalExpression(n) || !porteUneComparaisonDOrdre(n.condition)) return null;
+    return estSignePlus(n.whenTrue) || estSignePlus(n.whenFalse) ? 'signe d’un nombre écrit à la main (`avecSigne`)' : null;
   },
 });
 

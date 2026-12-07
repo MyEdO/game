@@ -1,0 +1,39 @@
+/**
+ * La forme d'une Zone d'Effet (`formeDeLaZdE`) : l'axe Zone de Surincantation multiplie la valeur que nomme la Cible,
+ * quelle que soit son envergure (LDB 47 l.15) ; la longueur d'une `ligne-largeur` suit la portée effective, Surincantation
+ * de Portée comprise (LRCC 23 l.381). Une ligne n'a pas de diamètre, sa visée se borne à sa longueur.
+ */
+import { describe, expect, it } from 'vitest';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { formeDeLaZdE, porteeDeLaVisee, zdeDiameterMeters } from './magic';
+import type { SpellRange, SpellTarget } from './spellRange';
+
+const LANCEUR = combattantDeTest({ characteristics: { 'force-mentale': 40 } });
+const MPT = 2;
+const PORTEE_12M: SpellRange = { kind: 'distance', value: 12, unit: 'm' };
+
+const forme = (target: SpellTarget, paliers: { zone: number; range: number }, range: SpellRange = PORTEE_12M) =>
+  formeDeLaZdE({ target, range, family: 'arcane' }, LANCEUR, paliers, MPT);
+
+describe('formeDeLaZdE : l’axe Zone multiplie la dimension que nomme la Cible', () => {
+  it.each<[string, SpellTarget, unknown, unknown]>([
+    ['rayon', { kind: 'area', span: 'radius', meters: 4 }, { kind: 'disque', rayon: 2 }, { kind: 'disque', rayon: 4 }],
+    ['diamètre', { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } }, { kind: 'disque', rayon: 1 }, { kind: 'disque', rayon: 2 }],
+    ['largeur d’une ligne', { kind: 'area', span: 'ligne-largeur', meters: 6 }, { kind: 'ligne', largeur: 3, longueur: 6 }, { kind: 'ligne', largeur: 7, longueur: 6 }],
+    ['longueur d’une ligne', { kind: 'area', span: 'ligne-longueur', meters: 8, largeur: 1 }, { kind: 'ligne', largeur: 1, longueur: 4 }, { kind: 'ligne', largeur: 1, longueur: 8 }],
+  ])('%s : un pas de Zone double la valeur', (_nom, target, sans, avecUnPas) => {
+    expect([forme(target, { zone: 0, range: 0 }), forme(target, { zone: 1, range: 0 })]).toEqual([sans, avecUnPas]);
+  });
+
+  it('la longueur d’une ligne-largeur est la portée effective : un pas de Portée l’allonge', () => {
+    const target: SpellTarget = { kind: 'area', span: 'ligne-largeur', meters: 2 };
+    expect(forme(target, { zone: 0, range: 1 })).toEqual({ kind: 'ligne', largeur: 1, longueur: 12 });
+  });
+
+  it('une ligne n’a pas de diamètre ; sa visée se borne à sa longueur, même sous Portée « Vous »', () => {
+    const target: SpellTarget = { kind: 'area', span: 'ligne-longueur', meters: { charOf: 'force-mentale' }, largeur: 1 };
+    const ligne = forme(target, { zone: 0, range: 0 }, { kind: 'self' });
+    expect([zdeDiameterMeters(target, LANCEUR), ligne, porteeDeLaVisee(ligne, { range: { kind: 'self' } }, LANCEUR, 0, MPT)])
+      .toEqual([null, { kind: 'ligne', largeur: 1, longueur: 20 }, 20]);
+  });
+});

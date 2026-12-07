@@ -29,6 +29,7 @@ import {
   type Projection,
   type ProprietaireDeLaFenetre,
 } from '../../src/hote/projection';
+import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { appelEcrit } from './outils';
 
@@ -190,7 +191,6 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
   return lignes;
 }
 
-const signe = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 /** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; l'objet reçu. */
 function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
@@ -203,7 +203,7 @@ function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { obj
 function texteDeConsequence(c: ConsequenceEnVue): string {
   const d = c.detail;
   const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : 'champ' in d ? ` ${d.champ}` : 'raison' in d ? ` ${d.raison}` : 'cause' in d ? ` ${d.cause}` : '';
-  return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? signe(c.valeur) : c.valeur}`;
+  return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? avecSigne(c.valeur) : c.valeur}`;
 }
 
 /** Une ligne de jet, suivie des conséquences qu'il a appliquées. */
@@ -221,7 +221,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       if (l.etat === 'masque') return `${sujet} ${t('ecran.jet.cache')}`;
       const aide = l.aide ? ` ${t('ecran.jet.aide')} : ${t('ecran.jet.avantage')}` : '';
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${aide}`;
-      const dr = l.jet.dr === null ? '' : ` DR ${signe(l.jet.dr)}`;
+      const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${aide}`;
     }
@@ -232,7 +232,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
 
 /** Les jets d'un flux : chaque ligne, puis le vainqueur et le DR net du Test opposé tranché. */
 const ligneDeJets = (j: JetEnVue): string[] => replier(`jet ${j.flux} : ${j.lignes.map(texteDeLigneDeJet).join(' · ')}${
-  j.oppose ? ` · ${j.oppose.gagnante === null ? 'égalité' : `gagne : ${j.lignes[j.oppose.gagnante]?.qui ?? `ligne ${j.oppose.gagnante + 1}`}`} · DR net ${signe(j.oppose.drNet)}` : ''}`);
+  j.oppose ? ` · ${j.oppose.gagnante === null ? 'égalité' : `gagne : ${j.lignes[j.oppose.gagnante]?.qui ?? `ligne ${j.oppose.gagnante + 1}`}`} · DR net ${avecSigne(j.oppose.drNet)}` : ''}`);
 
 const ligneDApercu = (a: Apercu): string =>
   `aperçu : ${a.genre} → ${versEcrit(a)}${a.cout === null ? '' : ` · coût ${a.cout}`} (le même clic confirme)`;

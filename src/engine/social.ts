@@ -12,6 +12,7 @@ import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
 import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
+import { avecSigne } from '../lib/avecSigne';
 
 /** Ce que lisent les Statuts d'un personnage : carrière, niveau, effets actifs (forme structurelle, que la
  *  Condition PARTY-level `status` de `flowCore.ts` partage avec `Combatant`). */
@@ -179,8 +180,7 @@ export function ligneDeStatut(
   const label = t('social.statusMod', {
     beg: mendicite ? t('social.fragBegging') : '',
     side,
-    sign: value > 0 ? '+' : '−',
-    mod: Math.abs(value),
+    mod: avecSigne(value),
   });
   return { label, value, famille: 'jet', ref: RULE_REF.statut };
 }

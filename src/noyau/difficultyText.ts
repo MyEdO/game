@@ -9,8 +9,12 @@
  * `DifficultyShown`) ; ce module la met en mots par `t()`, et il est la seule maison du mot hors du catalogue
  * i18n (garde `noyau/roll-line-combat.hors-store.test.ts`).
  */
-import { avecSigne, libelleDeDifficulte, type Difficulty } from '../engine/types';
+import {
+  libelleDeDifficulte,
+  type Difficulty,
+} from '../engine/types';
 import { getTestPolicy } from '../engine/testPolicy';
+import { avecSigne } from '../lib/avecSigne';
 import type { DifficultyShown } from '../engine/combat';
 import { t } from '../i18n';
 

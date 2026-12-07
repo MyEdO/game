@@ -69,10 +69,10 @@ function deltas(): { manche: number; recalcul: number } {
   const j = banc.getState().journal;
   const manche = j.find((l) => texteDe(l).startsWith('Manche '));
   const recalc = j.find((l) => texteDe(l).includes('Distance recalculée'));
-  const nb = (l: string | undefined, re: RegExp) => Number(re.exec(l ?? '')?.[1] ?? NaN);
+  const nb = (l: string | undefined, re: RegExp) => Number(re.exec(l ?? '')?.[1]?.replace('−', '-') ?? NaN);
   return {
-    manche: nb(texteDe(manche), /\(([+-]?\d+) →/),
-    recalcul: nb(texteDe(recalc), /: ([+-]?\d+) →/),
+    manche: nb(texteDe(manche), /\(([+−]\d+) →/),
+    recalcul: nb(texteDe(recalc), /: ([+−]\d+) →/),
   };
 }
 

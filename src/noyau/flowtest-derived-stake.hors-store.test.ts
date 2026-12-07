@@ -36,6 +36,7 @@ import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
+import { encounterTable, type EncounterCategory } from '../engine/travelTables';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
@@ -49,7 +50,7 @@ import { resolveCritique } from '../engine/critical';
 import { rollShipCritical } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
-import { recomputeLoadout, parseDamage } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
@@ -86,6 +87,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`).
   'tables.json': () => rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+  // `consequence` d'une Rencontre d'Étape (EDOC 08 l.182-233) : même raison — le foyer est la RANGÉE tirée, que l'enjeu
+  // authoré nomme ; `etapeRencontre` (`travelPostes.ts`) la passe telle quelle à `runFlow`.
+  'rencontres-edoc.json': () => (['positives', 'fortuites', 'dangereuses'] as const satisfies readonly EncounterCategory[]).flatMap((c) => encounterTable(c, catalogueNaval)).flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `prendreUneOffre`.
@@ -308,7 +312,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
  *    pour qu'une « correction » ne le casse pas au passage.
  */
 describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais l’arme qui la porte', () => {
-  const arme = (): ItemInstance => ({ uid: 'w', label: 'Épée', kind: 'melee', damage: parseDamage('+BF+4'), reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true } as unknown as ItemInstance);
+  const arme = (): ItemInstance => ({ uid: 'w', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true } as unknown as ItemInstance);
 
   const porteur = (): Combatant => {
     const c = hero();

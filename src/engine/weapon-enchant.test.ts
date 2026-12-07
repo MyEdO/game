@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { effectiveWeaponDamage } from './weaponDamage';
-import { recomputeLoadout, parseDamage, itemFromGive } from './items';
+import { recomputeLoadout, itemFromGive } from './items';
 import type { TrappingData } from '../data';
 import { t } from '../i18n';
 import { isMagicWeapon } from './qualities/dispatch';
@@ -39,8 +39,8 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 /** Arme NUE pour les comparaisons de mitigation (non enchantée). */
 const sword = (): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [] });
 
-const weaponItem = (uid: string, name: string, damage: string): ItemInstance =>
-  ({ uid, label: name, kind: 'melee', damage: parseDamage(damage), reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true });
+const weaponItem = (uid: string, name: string): ItemInstance =>
+  ({ uid, label: name, kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true });
 
 /** Combattant tenant une arme dans son set actif (l'op enchante l'arme TENUE). */
 const wielder = (item: ItemInstance, p: Partial<Combatant> = {}): Combatant => {
@@ -88,7 +88,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
   });
 
   it('B. de Droiture : l’arme tenue devient Magique (isMagicWeapon → touche l’Éthéré), objet non muté', () => {
-    const c = wielder(weaponItem('w', 'Épée', '+BF+4'));
+    const c = wielder(weaponItem('w', 'Épée'));
     applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction de Droiture', defaultDurationRounds: 6 });
     expect(isMagicWeapon(c.weapons[0])).toBe(true); // arme active enchantée
     expect(heldEnchants(c)).toHaveLength(1); // l'enchant vit sur l'OBJET
@@ -97,7 +97,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
 
   it('Marteau ardent : +BSoc Dégâts (du PRÊTRE) + Magique + En flammes/À Terre à la touche', () => {
     const priest = dummy({}); // BSoc 4
-    const fighter = wielder(weaponItem('w', 'Épée', '+BF+4'), { id: 'f' });
+    const fighter = wielder(weaponItem('w', 'Épée'), { id: 'f' });
     applyOps(fighter, [{
       op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'sociabilite' },
       onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }, { op: 'condition', id: { id: 'a-terre' } }])],
@@ -111,7 +111,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
   });
 
   it('Épée ardente de Rhuin : +6 et Percutante s’apposent, et l’enchantement EXPIRE (objet nettoyé)', () => {
-    const c = wielder(weaponItem('w', 'Épée', '+BF+4'));
+    const c = wielder(weaponItem('w', 'Épée'));
     applyOps(c, [{ op: 'augmentWeapon', addQualities: ['percutante'], damageBonus: 6, onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }])] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
       label: 'Épée ardente de Rhuin', defaultDurationRounds: 1,
     });
@@ -148,7 +148,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } },
     };
-    const c = wielder(weaponItem('w', 'Épée', '+BF+4'));
+    const c = wielder(weaponItem('w', 'Épée'));
     applyOps(c, [{
       op: 'augmentWeapon', addQualities: ['magique'],
       onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: justiceTest }],

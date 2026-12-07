@@ -18,7 +18,7 @@
  *   node scripts/docs/build-contrat-du-pont.mjs
  */
 import { readFileSync } from 'node:fs'
-import { analyserCorpus, EXTENSIONS_DE_SCRIPT, typescript } from '../guards/lib/dialecte.mjs'
+import { analyserCorpus, EXTENSION_GDSCRIPT, EXTENSIONS_DE_SCRIPT, typescript } from '../guards/lib/dialecte.mjs'
 import { listerArbre, parUnitesDeCode } from '../guards/lib/lister.mjs'
 import { codeSeul, commentairesDe, lignesDeJsdoc, titreDuContrat } from '../guards/lib/commentPoison.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
@@ -27,7 +27,7 @@ const OUTIL = 'build-contrat-du-pont'
 const OUT = 'hotes/godot/pont/CONTRAT.md'
 const PONT = 'hotes/godot/pont/pont.ts'
 const RACINES = ['hotes/godot', 'src/hote', 'src/noyau']
-const EXTENSIONS = [...EXTENSIONS_DE_SCRIPT, '.gd']
+const EXTENSIONS = [...EXTENSIONS_DE_SCRIPT, EXTENSION_GDSCRIPT]
 const LARGEUR_MAX = 160
 const METHODES = 'Méthodes'
 
@@ -205,10 +205,10 @@ function lireGdscript(rel, texte, blocs) {
 export function contratDe(fichiers) {
   const blocs = new Map([...SECTIONS.keys()].map((titre) => [titre, []]))
   const methodes = []
-  const scripts = fichiers.filter((f) => !f.rel.endsWith('.gd') && (f.rel === PONT || f.text.includes('@contrat')))
+  const scripts = fichiers.filter((f) => f.rel === PONT || f.text.includes('@contrat'))
   for (const { fichier, sourceFile } of analyserCorpus(scripts)) lireScript(fichier.rel, fichier.text, sourceFile, blocs, methodes)
   if (!scripts.some((f) => f.rel === PONT)) abandon(PONT, 'fichier introuvable')
-  for (const f of fichiers) if (f.rel.endsWith('.gd') && f.text.includes('@contrat')) lireGdscript(f.rel, f.text, blocs)
+  for (const f of fichiers) if (f.rel.endsWith(EXTENSION_GDSCRIPT) && f.text.includes('@contrat')) lireGdscript(f.rel, f.text, blocs)
   let out = '# Contrat du pont `wfrpPont`\n\n'
   out += `> ⚠️ Fichier GÉNÉRÉ par \`node scripts/docs/${OUTIL}.mjs\` (\`npm run docs:contrat-du-pont\`) — NE PAS ÉDITER À LA MAIN.\n\n`
   for (const [titre, niveau] of SECTIONS) {

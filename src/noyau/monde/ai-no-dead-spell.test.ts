@@ -20,6 +20,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDe
 const chars = (v: number) => ({ 'capacite-de-combat': v, 'capacite-de-tir': v, force: v, endurance: v, initiative: v, agilite: v, dexterite: v, intelligence: v, 'force-mentale': v, sociabilite: v });
 const MELEE = { label: 'Épée', type: 'melee' as const, damage: { plusBF: true, flat: 4 }, qualities: [] };
 const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
+const ARM_PORTEE = { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 };
 
 /** Lanceur ARMÉ + ENTAMÉ (pour valoriser un auto-soin/healCaster), FM/Int hautes (Projectiles chiffrables). */
 const caster = (): Combatant => (blessuresSurLeProfil({
@@ -28,10 +29,11 @@ const caster = (): Combatant => (blessuresSurLeProfil({
   advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 }, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
 }) as Combatant);
 
-/** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort (placement pertinent). */
+/** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort, de la Corruption et une
+ *  armure portée, que des Dégâts lus sur la cible comptent (placement pertinent ; ISS 09 l.49, Lustria 53 l.73). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
-  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) },
-  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
+  id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) }, corruption: 3,
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM_PORTEE },
   skills: [], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 

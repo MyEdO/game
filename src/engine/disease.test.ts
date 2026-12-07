@@ -110,7 +110,7 @@ const catalogue = catalogueDeTest({
     personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
     navire: localisation, 'navire-fluvial': localisation,
   },
-  'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
+  'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient', 'munition-logee'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 

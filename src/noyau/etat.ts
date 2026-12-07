@@ -607,7 +607,7 @@ export interface EtatDeJeu {
   /** Le tour de campagne en cours (`noyau/tourDeCampagne.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
-  /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
+  /** Le site où se tient le groupe (`entrerAuSite`, `quitterLeSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
@@ -833,10 +833,10 @@ export interface EtatDeJeu {
   /** Télégraphe de DÉPLACEMENT ENNEMI : chemin (+ destination = dernière case) montré ~0,4 s AVANT que
    *  l'ennemi glisse dessus, pour lire « où il va ». Tracé via movePreviewEls (rouge), comme un aim. */
   actorMove: { id: string; path: { x: number; y: number }[] } | null;
-  /** Télégraphe de ZONE (ZdE) ENNEMI : disque Chebyshev (centre ± rayon) peint ~0,7 s AVANT que le
+  /** Télégraphe de ZONE (ZdE) ENNEMI : les cases de la ZdE (`casesDeLaZdE`) peintes ~0,7 s AVANT que le
    *  sort de zone d'un lanceur IA ne se résolve, pour lire « où l'aire va tomber » (parité avec
    *  `actorAim` du missile, qui ne sait montrer qu'une ligne from→to inadaptée à une case). */
-  actorAoe: { casterId: string; center: { x: number; y: number }; radius: number } | null;
+  actorAoe: { casterId: string; cases: { x: number; y: number; z?: number }[] } | null;
   /** Soin de Guérison en cours (modale interactive, combat ou hors-combat). */
   pendingHeal: PendingHeal | null;
   /** Passe de Chirurgie en cours (jet INFLUENÇABLE du chirurgien, modale embarquée dans l'infirmerie). */

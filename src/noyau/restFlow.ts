@@ -1024,8 +1024,8 @@ export function openRestNight(
   // Les Rounds de la nuit, joués avant elle : LDB 16 l.105.
   if (!apresLesRounds) {
     const { gameTime, catalogue } = get();
-    const minutes = aubeApresNuits(gameTime, 1, catalogue) - gameTime;
-    if (jouerLEntretienDesRoundsEcoules(get, set, minutes) === MAIN_RENDUE) {
+    const aube = aubeApresNuits(gameTime, 1, catalogue);
+    if (jouerLEntretienDesRoundsEcoules(get, set, aube - gameTime, aube) === MAIN_RENDUE) {
       confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion }]);
       return;
     }

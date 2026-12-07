@@ -122,7 +122,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
       gameTime: 3 * MINUTES_PER_DAY - 1,
       party: [heros('a', { items: porteur === 'inventaire' ? [objet] : [] })],
       pendingLoot: porteur === 'butin' ? { title: 'Coffre', gear: [butin] } : null,
-      pendingVictory: porteur === 'victoire' ? { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], gear: [butin] } : null,
+      pendingVictory: porteur === 'victoire' ? { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], gear: [butin], pertes: [], destinataires: {} } : null,
     });
     if (delai !== undefined) expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), regle, delai)).toEqual({ [regle]: delai });
     g().ensemencerLeTirage(graine);

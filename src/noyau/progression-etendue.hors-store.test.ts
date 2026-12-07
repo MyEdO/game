@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combatFlow';
 import { cumulEtenduDeRangee, progresDeFocalisation } from './progresEtendu';
 import { createHero } from '../engine/character';
@@ -9,7 +9,6 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
-import { setRule, resetRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
@@ -123,9 +122,8 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
 });
 
 describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l.185)', () => {
-  afterEach(() => resetRule('test-etendu-dr-minimum'));
   it('Rechargement, réussite à DR 0 sous la règle : la progression gagne 1 DR', () => {
-    setRule('test-etendu-dr-minimum', true);
+    banc.recomposer(catalogueDuBanc({ 'test-etendu-dr-minimum': true }));
     const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
       reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
     const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });

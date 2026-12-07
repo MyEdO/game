@@ -3,6 +3,7 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { elanDe } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
@@ -90,7 +91,6 @@ import {
   castCommitZone,
   ancreDeLaZdE,
   resoudreLeSortDeZone,
-  zoneRadiusTilesAt,
   routeCounterspell,
   applyCounterspellOutcome,
   applyCounterspellFallback,
@@ -577,7 +577,7 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
     if (poste) unloadWeapon(undefined, undefined, poste);
   }
   const n = shots.length;
-  const drTxt = dr >= 0 ? `+${dr}` : `${dr}`;
+  const drTxt = avecSigne(dr);
   journaliser(get, set, [
     ligneDeTexte(bordeeGunnersLine(get, ship, side)), // MDG 14 l.39
     ligneDeTexte(success
@@ -2465,10 +2465,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const source = overcastSourceOf(spell);
     const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0 };
     const next = { ...oc, [axis]: pas };
-    // ZdE : chaque pas ajoute le Ø INITIAL — le rayon du gabarit suit (pose et aperçu lisent `zone.radius`).
-    const zone = axis === 'zone' && pc.zone
-      ? { ...pc.zone, radius: zoneRadiusTilesAt(pc.zone.r0m ?? 0, next.zone, sceneMetresPerTile(get().scene), get().catalogue) }
-      : pc.zone;
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
     const caster = actorIn(get(), pc.casterId);
     const cap = caster ? extraTargetCapacity(source, next.targets, spellTargetCount(spell, caster, get().catalogue), get().catalogue) : 0;
@@ -2479,7 +2475,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const chosenTableRolls = axis === 'duration' && pc.chosenTableRolls != null
       ? Math.min(pc.chosenTableRolls, next.duration)
       : pc.chosenTableRolls;
-    set({ pendingCast: { ...pc, overcast: next, ...(zone ? { zone } : {}), ...(extraTargetIds !== pc.extraTargetIds ? { extraTargetIds } : {}), ...(chosenTableRolls !== pc.chosenTableRolls ? { chosenTableRolls } : {}) } });
+    set({ pendingCast: { ...pc, overcast: next, ...(extraTargetIds !== pc.extraTargetIds ? { extraTargetIds } : {}), ...(chosenTableRolls !== pc.chosenTableRolls ? { chosenTableRolls } : {}) } });
   };
   /**
    * DÉCLARATION d'une rangée de la fenêtre — PHASE 1 : contrer SEUL, s'UNIR au Test Soutenu
@@ -2625,7 +2621,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (refuseSi(get, set, (s) => refusDuChoixCritique(s, choice))) return;
         const pc = garanti(get().pendingCast, 'pendingCast', 'Incantation Critique');
         const inchange = pc.critChoice === choice;
-        set({ pendingCast: { ...pc, critChoice: choice, ...(inchange ? {} : overcastReset(pc, sceneMetresPerTile(get().scene), get().catalogue)) } });
+        set({ pendingCast: { ...pc, critChoice: choice, ...(inchange ? {} : overcastReset()) } });
       },
       /** Refusé par `refusDeLaForme`, que la fenêtre lit aussi. */
       formeConjuree: (arme) => {

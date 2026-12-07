@@ -4,7 +4,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
@@ -68,10 +68,13 @@ function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
     ],
     'traits.json': [{ id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
     'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
-    'etats.json': [{
-      id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#aa1100',
-      perStack: true, passive: [{ op: 'testMod', amount: -10 }], source,
-    }],
+    'etats.json': [
+      {
+        id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#aa1100',
+        perStack: true, passive: [{ op: 'testMod', amount: -10 }], source,
+      },
+      ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#aa1100', source })),
+    ],
     'sea-navigation.json': {
       ...livreDeNavigation,
       longsVoyages: {
@@ -79,7 +82,7 @@ function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
         vivresDeCale: [FRAIS, SOUPE, BISCUITS].map((id) => ({ id })),
       },
     },
-    'reglesOptionnelles.json': [{
+    'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
       id: PEREMPTION, type: 'reglesOptionnelles', label: 'Péremption des vivres du banc',
       group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 14 l.238',
     }],

@@ -101,7 +101,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
     const v = banc.getState().vessel!;
     expect(v.morale.lastMoraleWeek).toBe(1);
     expect(v.morale.score).toBeLessThan(75);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(`${MALADIE} : -`);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(`${MALADIE} : −`);
     expect(v.morale.factors).toEqual([]);
   });
 
@@ -149,7 +149,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
     const v = banc.getState().vessel!;
     expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['scorbut/active']);
     expect(v.morale.lastMoraleWeek).toBe(1);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(`${MALADIE} : -`);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(`${MALADIE} : −`);
     expect(v.morale.factors).toEqual([]);
   });
 

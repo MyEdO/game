@@ -56,7 +56,7 @@ function castAndCount(spellId: string, sl: number, opts: { foes?: number; focuse
   banc.setState({
     pendingCast: {
       casterId: 'necro', targetId: 'necro', spellId: spell.id, missile: false,
-      result: res, zone: { center: null, radius: 2, r0m: 4 },
+      result: res, zone: { center: null },
     } as never,
   });
   castCommitZone(banc.getState, banc.setState, { x: 8, y: 5 });

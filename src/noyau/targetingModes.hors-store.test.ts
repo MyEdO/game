@@ -270,7 +270,7 @@ describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', 
 
   it('SORT de zone : la MÊME sortie revient à la modale — le jet posé n’est pas perdu', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', spellId: 'carreau', result: { cast: true }, zone: { placing: true, radius: 2 } } as never });
+    banc.setState({ pendingCast: { casterId: 'h1', spellId: 'carreau', result: { cast: true }, zone: { placing: true } } as never });
     expect(currentTargetingMode(banc.getState).id).toBe('poseDeLaZone');
     banc.jouerLaCase('retour-zone');
     expect(banc.getState().pendingCast, 'le sort JETÉ survit : on revient à sa modale').not.toBeNull();

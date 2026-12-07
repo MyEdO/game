@@ -104,9 +104,13 @@ const polices = (p) => p.evaluate(async () => { void document.body.offsetHeight;
 /** Clique un bouton par son geste (`data-a`) et son id, sans viser une enseigne du panorama ni un groupe SVG. */
 const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
 
-/** La plaque armée d'une fenêtre que la main du combat montre (la pause du premier Round, la fenêtre de fin), sinon le
- *  premier geste de la fenêtre ; `null` sans fenêtre. */
-const fenetreDuCombat = async (p) => await p.$('#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled])')
+/** Le geste qui ferme le récit de la fin du combat (`GABARITS.recit` du kit), figé ou vivant : le rond de la fin, ou la
+ *  plaque sous la bannière d'issue. */
+const GESTE_DU_RECIT = '#combat .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]';
+
+/** La plaque armée d'une fenêtre que la main du combat montre (la pause du premier Round), le geste qui ferme le récit
+ *  de la fin (`GESTE_DU_RECIT`), sinon le premier geste de la fenêtre ; `null` sans fenêtre. */
+const fenetreDuCombat = async (p) => await p.$(`#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled]), ${GESTE_DU_RECIT}:not([disabled])`)
   ?? p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])');
 
 /** Joue jusqu'à son issue le combat ouvert dans l'écran vivant des pions (`#combat`) : la cadence `auto` pressée dans
@@ -130,6 +134,7 @@ export {
   enSous,
   erreurs,
   fenetreDuCombat,
+  GESTE_DU_RECIT,
   geste,
   jouerLeCombat,
   lancer,

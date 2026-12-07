@@ -25,7 +25,7 @@ describe('DiceSpec — multiplicateur `fois` (NADJ 15 l.112)', () => {
   it('`formatDice` écrit NdM(×F)(+P), `fois` compris', () => {
     expect(formatDice(taille)).toBe('1d10×2,5+100');
     expect(formatDice({ n: 3, sides: 10, plus: 5 })).toBe('3d10+5');
-    expect(formatDice({ n: 2, sides: 6, plus: -1 })).toBe('2d6-1');
+    expect(formatDice({ n: 2, sides: 6, plus: -1 })).toBe('2d6−1');
     expect(formatDice({ n: 1, sides: 10 })).toBe('1d10');
   });
   it('`rollDice` reste dans les bornes du dé multiplié', () => {

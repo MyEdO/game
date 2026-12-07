@@ -5,6 +5,7 @@
  * de rendu (`../rendu.js`) le dessine avec les pièces du kit (`../gestes.js`, `../../kit.md`), `../rendre.mjs` la
  * capture.
  */
+import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
@@ -497,24 +498,13 @@ export interface TourDeCombat {
   offres?: OffreDuChamp[];
 }
 
-/** Ce que rend une victoire : l'Expérience, l'argent, les vaincus (leur nombre ; `depecer`, ceux qu'on peut dépecer),
- *  le butin, chaque objet avec les héros qui peuvent le prendre. */
-export interface Butin {
-  experience: number;
-  argent: { shillings: number; pence: number };
-  vaincus: { nom: string; nombre: number; depecer?: true }[];
-  objets: { nom: string; pour: string[] }[];
-}
-
-/** L'issue d'un combat : son titre, sa suite, l'action unique, sur la cour ; le butin d'une victoire. */
+/** L'issue d'un combat, sur la cour : les zones du récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`),
+ *  que le kit monte (`GABARITS.recit`, `hotes/kit/gabarits.ts`). */
 export interface IssueDuCombat {
   nom: string;
   gabarit: 'recit';
   cour: Cour;
-  titre: string;
-  suite: string | null;
-  action: string;
-  butin?: Butin;
+  zones: ZonesDuRecit;
 }
 
 /* ───────── les lieux et la route ───────── */

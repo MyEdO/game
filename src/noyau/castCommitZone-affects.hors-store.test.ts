@@ -8,22 +8,32 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castCommitZone } from './combatFlow';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { findSpellById, spells } from '../data/index';
-import { setDataset } from '../data/overrides';
 import type { Combatant } from '../engine/types';
 import type { SpellTarget } from '../engine/spellRange';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+
+/** ZdE d'un rayon de 2 m (une case autour du centre à 2 m par case) qui donne +30 en Force pour 3 Rounds. */
+const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'radius', meters: 2 };
+const zoneDeForce = (nom: string, target: SpellTarget) => sortDeTest(nom, {
+  range: { kind: 'distance', value: 40, unit: 'm' }, target, duration: { kind: 'rounds', value: 3 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
+});
+const ALLIES = zoneDeForce('force-aux-allies', { ...AREA, affects: { kind: 'relation', who: 'target', is: 'allie' } });
+const TOUS = zoneDeForce('force-a-tous', AREA);
+const GROUPE_SAUF_LANCEUR = zoneDeForce('force-au-groupe', { ...AREA, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'groupe' } });
+const PORTEURS = zoneDeForce('force-aux-amphibies', { ...AREA, affects: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'amphibie' } } });
+const SOI_ET_ALLIES = zoneDeForce('force-a-soi-et-aux-allies', { ...AREA, affects: { kind: 'any', of: [{ kind: 'relation', who: 'target', is: 'soi' }, { kind: 'relation', who: 'target', is: 'allie' }] } });
+poserLesSorts(ALLIES, TOUS, GROUPE_SAUF_LANCEUR, PORTEURS, SOI_ET_ALLIES);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-
-const SPELL = 'regiment-monstrueux-de-merciw';
 
 const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false });
 
@@ -57,7 +67,7 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string) {
     pendingCast: {
       casterId: c.id, targetId: c.id, spellId, missile: false,
       result: okCast() as never,
-      zone: { center: null, radius: 3, r0m: 3, placing: true },
+      zone: { center: null, placing: true },
     } as never,
   });
 }
@@ -65,40 +75,26 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string) {
 const combatant = (id: string) => banc.getState().battle!.combatants.find((cc) => cc.id === id)!;
 const boosted = (id: string) => combatant(id).activeEffects?.some((e) => e.characteristic === 'force') === true;
 
-/** Pose la Cible du Sort d'épreuve par le seam des datasets (restaurée en `afterEach`), et la partie recomposée sur elle. */
-function setTarget(t: SpellTarget): void {
-  setDataset('spells', spells.map((s) => (s.id === SPELL ? { ...s, target: t } : s)));
-  banc.recomposerSurLaBase();
-}
-const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } };
-
 function cast(): void {
   castCommitZone(banc.getState, banc.setState, { x: 5, y: 5 });
 }
 
 describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
-  const original = [...spells];
-
   beforeEach(() => {
     banc.getState().ensemencerLeTirage(17);
   });
-  afterEach(() => {
-    setDataset('spells', original);
-  });
 
   it("affects relation 'allie' : l'allié dans la zone reçoit l'effet, l'ennemi dans la zone ne reçoit rien", () => {
-    setTarget({ ...AREA, affects: { kind: 'relation', who: 'target', is: 'allie' } });
-    const c = caster(5, 5, SPELL);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], SPELL);
+    const c = caster(5, 5, ALLIES.id);
+    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], ALLIES.id);
     cast();
     expect(boosted('ALLIE')).toBe(true);
     expect(boosted('ENNEMI')).toBe(false);
   });
 
   it('sans affects : allié ET ennemi de la zone reçoivent l\'effet (LDB 47 l.28)', () => {
-    setTarget({ ...AREA });
-    const c = caster(5, 5, SPELL);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], SPELL);
+    const c = caster(5, 5, TOUS.id);
+    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], TOUS.id);
     cast();
     expect(boosted('ALLIE')).toBe(true);
     expect(boosted('ENNEMI')).toBe(true);
@@ -106,9 +102,8 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
 
   it("affects camp 'party' + excludesCaster : l'allié reçoit, le lanceur non (les deux filtres se cumulent)", () => {
     // `party` retient TOUT héros — le lanceur compris ; seul `excludesCaster` l'écarte.
-    setTarget({ ...AREA, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'groupe' } });
-    const c = caster(5, 5, SPELL);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], SPELL);
+    const c = caster(5, 5, GROUPE_SAUF_LANCEUR.id);
+    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], GROUPE_SAUF_LANCEUR.id);
     cast();
     expect(boosted('ALLIE')).toBe(true);
     expect(boosted('caster')).toBe(false);
@@ -116,21 +111,18 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
   });
 
   it("affects has trait : seul le porteur du trait reçoit l'effet (forme non-camp — généralité du vocabulaire Condition)", () => {
-    setTarget({ ...AREA, affects: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'amphibie' } } });
-    const c = caster(5, 5, SPELL);
-    setupBattle(c, [mk('PORTEUR', 'heros', 6, 5, [{ id: 'amphibie' }]), mk('SANS-TRAIT', 'heros', 4, 5), distantFoe()], SPELL);
+    const c = caster(5, 5, PORTEURS.id);
+    setupBattle(c, [mk('PORTEUR', 'heros', 6, 5, [{ id: 'amphibie' }]), mk('SANS-TRAIT', 'heros', 4, 5), distantFoe()], PORTEURS.id);
     cast();
     expect(boosted('PORTEUR')).toBe(true);
     expect(boosted('SANS-TRAIT')).toBe(false);
     expect(boosted('caster')).toBe(false);
   });
 
-  // CÂBLAGE sur la DONNÉE RÉELLE (aucun `setTarget` ici) : `any(soi, allie)` est la seule forme du
-  // catalogue qui retient le LANCEUR — VDM 11 l.351.
-  it('les-lunes-du-chasseur (donnée RÉELLE) : lanceur ET allié boostés, ennemi non', () => {
-    expect(JSON.stringify(findSpellById('les-lunes-du-chasseur')!.target)).toContain('"is":"soi"');
-    const c = caster(5, 5, 'les-lunes-du-chasseur');
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], 'les-lunes-du-chasseur');
+  // `any(soi, allie)` retient le LANCEUR. VDM 11 l.351
+  it('affects any(soi, allie) : lanceur ET allié boostés, ennemi non', () => {
+    const c = caster(5, 5, SOI_ET_ALLIES.id);
+    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], SOI_ET_ALLIES.id);
     cast();
     expect(boosted('caster')).toBe(true);
     expect(boosted('ALLIE')).toBe(true);
