@@ -20,6 +20,7 @@ import {
   isShieldItem,
 } from '../engine/items';
 import { factionDe } from '../engine/groups';
+import { priestCult } from '../engine/magic';
 import { renderWeaponsFromTraits, traitsDevantLEquipement } from '../engine/creatureEquip';
 import type { TraitInstance } from '../engine/statEntry';
 import { porteurDuProfil, traitsDeLIndividu } from './monde/spawn';
@@ -77,15 +78,13 @@ function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiemen
 }
 
 /** L'emblème d'un porteur : celui de son apparence d'auteur, sinon celui de sa créature, sinon celui de la faction dont
- *  il est membre (`factionDe`). MyEdO/game#5638 */
-export function emblemeDe(
-  porteur: Pick<Combatant, 'id' | 'appearanceOverride' | 'creatureId' | 'faction'>,
-  cat: Catalogue = catalogueDuProcessus(),
-): EmblemeResolu | undefined {
+ *  il est membre (`factionDe`), sinon le symbole de son culte (`priestCult`). MyEdO/game#5638 MyEdO/game#6427 */
+export function emblemeDe(porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): EmblemeResolu | undefined {
   return emblemeDuPorteur(
     porteur.appearanceOverride?.embleme
       ?? entreeDe('creatures', porteur.creatureId, cat)?.appearance?.embleme
-      ?? entreeDe('factions', factionDe(porteur), cat)?.embleme,
+      ?? entreeDe('factions', factionDe(porteur), cat)?.embleme
+      ?? entreeDe('gods', priestCult(porteur, cat), cat)?.embleme,
     cat,
   );
 }

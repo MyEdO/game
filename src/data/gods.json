@@ -373,6 +373,9 @@
   {
     "id": "manann",
     "type": "gods",
+    "embleme": {
+      "id": "couronne-de-manann"
+    },
     "label": "Manann",
     "grantGroups": [
       "manannite",
@@ -445,6 +448,9 @@
   {
     "id": "morr",
     "type": "gods",
+    "embleme": {
+      "id": "portail-de-morr"
+    },
     "label": "Morr",
     "grantGroups": [
       "religion"
@@ -481,6 +487,9 @@
   {
     "id": "myrmidia",
     "type": "gods",
+    "embleme": {
+      "id": "lance-et-bouclier-de-myrmidia"
+    },
     "label": "Myrmidia",
     "grantGroups": [
       "religion"
@@ -559,6 +568,9 @@
   {
     "id": "ranald",
     "type": "gods",
+    "embleme": {
+      "id": "doigts-croises-de-ranald"
+    },
     "label": "Ranald",
     "grantGroups": [
       "religion"
@@ -775,6 +787,9 @@
   {
     "id": "rhya",
     "type": "gods",
+    "embleme": {
+      "id": "gerbe-de-rhya"
+    },
     "label": "Rhya",
     "grantGroups": [
       "religion"
@@ -851,6 +866,9 @@
   {
     "id": "shallya",
     "type": "gods",
+    "embleme": {
+      "id": "coeur-de-shallya"
+    },
     "label": "Shallya",
     "grantGroups": [
       "religion"
@@ -887,6 +905,9 @@
   {
     "id": "sigmar",
     "type": "gods",
+    "embleme": {
+      "id": "marteau-de-sigmar"
+    },
     "label": "Sigmar",
     "grantGroups": [
       "sigmarite",
@@ -1037,6 +1058,9 @@
   {
     "id": "taal",
     "type": "gods",
+    "embleme": {
+      "id": "ramure-de-taal"
+    },
     "label": "Taal",
     "grantGroups": [
       "religion"
@@ -1117,6 +1141,9 @@
   {
     "id": "ulric",
     "type": "gods",
+    "embleme": {
+      "id": "loup-d-ulric"
+    },
     "label": "Ulric",
     "grantGroups": [
       "ulricain",
@@ -1168,6 +1195,9 @@
   {
     "id": "verena",
     "type": "gods",
+    "embleme": {
+      "id": "balance-de-verena"
+    },
     "label": "Verena",
     "grantGroups": [
       "religion"

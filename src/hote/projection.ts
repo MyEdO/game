@@ -111,6 +111,7 @@ import {
   type PorteeDeComposition,
   type Pt,
   type VehiculeDuCombattant,
+  dessinDeLEmbleme,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -463,6 +464,10 @@ export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencon
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
  *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris. MyEdO/game#5236 */
 export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros;
+
+/** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */
+export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefined): string | undefined =>
+  portee?.embleme && dessinDeLEmbleme(portee.embleme);
 
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {
