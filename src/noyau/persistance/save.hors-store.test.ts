@@ -162,7 +162,7 @@ describe('lireSave — reprise ou refus', () => {
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     const lue = { ...save, data: { ...save.data, sequence: { definition: 'tavern', chargeUtile: { advantage: { joueur: -3, adversaire: 2 } } } } } as never;
     const { etat } = chargerLaSave(lue);
-    expect((etat.sequence?.chargeUtile as { advantage?: unknown }).advantage).toEqual({ joueur: 0, adversaire: 2 });
+    expect((etat.sequence!.chargeUtile as { advantage?: unknown }).advantage).toEqual({ joueur: 0, adversaire: 2 });
   });
 
   it('resérialise deux couleurs d’yeux dans leur ordre et garde une rangée répétée', () => {

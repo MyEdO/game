@@ -85,7 +85,7 @@ export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly
     inconnus[i].filter((k) => CHAMPS_A_ENTREE[k] === cle).map((k) => (typeof p[k] === 'string' ? p[k] : JSON.stringify(p[k]))))]));
   const porteurs = (entree.porteurs ?? []).map((p, i) =>
     sansLesChamps(sansCiblesPsyInconnues(etatsPortesInconnus([p], cat).length ? { ...p, conditions: (p.conditions ?? []).filter((x) => !etats.includes(x.id)) } : p, cat), inconnus[i]),
-  ).map((p) => ({ ...p, advantage: elanLu(p.advantage) }));
+  ).map((p) => (p.advantage === undefined ? p : { ...p, advantage: elanLu(p.advantage) }));
   return { regles, porteurs, retraits: { regles: reglesRefusees, etats, groupes, entrees, profils: [] } };
 }
 
