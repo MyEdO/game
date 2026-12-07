@@ -108,7 +108,10 @@ export const COUCHES = Object.freeze({
   },
   hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
-  pions: { dossier: 'hotes/pions', importe: ['hote', 'kit', ...FEUILLES], survit: true, outillage: { 'hotes/pions/galerie/construire.mjs': ['scripts/web/construire-une-page.mjs'] } },
+  pions: { dossier: 'hotes/pions', importe: ['hote', 'kit', ...FEUILLES], survit: true, outillage: {
+      'hotes/pions/galerie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'hotes/pions/plateaux/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'],
+    } },
   kit: { dossier: 'hotes/kit', importe: [], types: ['hote'], survit: true, outillage: { 'hotes/kit/construire.mjs': ['scripts/web/construire-une-page.mjs'] } },
   godot: {
     dossier: 'hotes/godot',

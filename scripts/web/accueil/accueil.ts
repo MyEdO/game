@@ -8,8 +8,8 @@ import { glose } from '../../../hotes/kit/textes.ts';
  *  relatif au dépôt), son titre et sa ligne d'accueil. */
 export interface PageDuSite { readonly dossier: string; readonly construire: string; readonly titre: string; readonly glose: string }
 
-/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit et la galerie
- *  des pions. */
+/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit, la galerie
+ *  des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
   { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Quatre aventuriers rebâtissent un hameau en ruines et partent en expédition, salle après salle.' },
@@ -18,6 +18,7 @@ export const PAGES: readonly PageDuSite[] = [
   { dossier: 'atelier-pnj', construire: 'projets/atelier-pnj/construire.mjs', titre: 'Atelier des PNJ', glose: 'Créez et éditez vos PNJ, avec la fiche que calculent les règles, puis exportez-les.' },
   { dossier: 'kit', construire: 'hotes/kit/construire.mjs', titre: 'Planche du kit', glose: 'Chaque effet de combat du kit, à l’encre et au lavis : coups, sorts, zones, gestes et marques.' },
   { dossier: 'pions', construire: 'hotes/pions/galerie/construire.mjs', titre: 'Galerie des pions', glose: 'Chaque race, carrière et espèce du bestiaire en pion, à sa taille en jeu et au triple.' },
+  { dossier: 'plateaux', construire: 'hotes/pions/plateaux/construire.mjs', titre: 'Plateaux de combat', glose: 'Chaque plateau de combat des projets 2D, tel que le joue l’hôte 2D.' },
 ];
 
 /** L'accueil dans `racine` : le titre, puis un cadre par page, dont la plaque ouvre la page. */
