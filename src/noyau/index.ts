@@ -525,7 +525,7 @@ export {
   type SorteDeRepere,
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
-export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, secretAuteur } from './monde/scene';
+export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, rectJouable, reposDeScene, secretAuteur } from './monde/scene';
 export { sceneMetresPerTile } from '../geometry/grid';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
@@ -551,6 +551,7 @@ export {
   ZONE_VARIANTS,
 } from './sceneEditLecture';
 export { horsCarteVuDeHaut, lumiereDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
+export { avecLaLisiere, type BordDeLaScene, type Lisiere } from './lisiere';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export {
   cleDeLaVision,

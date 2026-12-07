@@ -75,9 +75,11 @@ import {
   facesDuDecor,
   memoByRef,
   posesDesDecors,
+  rectJouable,
   tileAt,
   visionDuMonde,
   type AreteDessinee,
+  type RectDeCases,
   type Scene,
   type CarteEnVue,
   type CompagnieDuPlan,
@@ -291,6 +293,9 @@ export interface TerrainEnVue {
    *  pourtour (`solDuTerrain` de son terrain, `null` en intérieur), la largeur en cases du fondu où il se perd, et la
    *  pénombre où il se perd. MyEdO/game#6438 */
   horsCarte: { sol: { teintes: [clair: string, sombre: string]; bati: boolean } | null; fonduCases: number; penombre: string };
+  /** Le rectangle de cases où se joue la scène (`rectJouable`) ; ses cases au-delà sont du décor, sa lisière
+   *  (`avecLaLisiere`). MyEdO/game#6441 */
+  zoneJouable: RectDeCases;
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -590,7 +595,7 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
       .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
       .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
     const decors = connus.map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
-    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors, horsCarte };
+    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors, horsCarte, zoneJouable: rectJouable(scene) };
   });
 }
 
