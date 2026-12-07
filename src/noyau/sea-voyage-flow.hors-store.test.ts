@@ -995,7 +995,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
   function freshLighthouseState(km = 1, signal: SignalDuPort = 'phare', visibilite = 'degage') {
     seedBattleRng(1);
     const [a, b] = tousLesHerosDeScenario(idsDeTest);
-    const vigie = { ...a, skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], traumas: [traumaById('surdite', undefined, 'tete')] };
+    const vigie = { ...a, skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], traumas: [traumaById('surdite', 'tete')] };
     const timonier = { ...b, skills: [{ id: 'voile', spec: 'cogue', characteristic: 'dexterite', advances: 30 }], traumas: [] };
     set({
       party: [vigie, timonier],
@@ -1679,12 +1679,12 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     checkBattleOver(get, set);
     expect(get().pendingVictory).toBeTruthy();
     expect(get().battle?.over).toBe('victoire');
-    // AVANT « Continuer » : la cascade-jour reste SUSPENDUE — l'écran de victoire passe devant.
+    // AVANT la sortie de la victoire : la cascade-jour reste SUSPENDUE — l'écran de victoire passe devant.
     expect(get().pendingCascade).toBeNull();
     expect(get().suspendedCascades.length).toBe(1);
 
     get().fenetreFermer('victoire');
-    // APRÈS « Continuer » : la victoire s'efface ET la cascade-jour REPREND (teardown de combat,
+    // APRÈS la sortie de la victoire : elle s'efface ET la cascade-jour REPREND (teardown de combat,
     // couture universelle `resumeSuspendedCascade`).
     expect(get().pendingVictory).toBeNull();
     expect(get().battle).toBeNull();

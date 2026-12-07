@@ -141,10 +141,12 @@ import { formatDice, formatEffetSigne, type DiceSpec } from '../../engine/dice';
 import { dureeEnJours } from '../../engine/clock';
 import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
-import { formatMoney, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
+import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
+import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   libelleDUnEnginAuCodex,
   reverseGroups,
@@ -292,6 +294,17 @@ export interface CodexCategory {
 
 const src = (s: { book?: string; page?: number } | null | undefined, cat: Catalogue): CodexSource | null =>
   s && s.book ? { book: bookAbr(s.book, cat), ...(s.page === undefined ? {} : { page: s.page }) } : null;
+
+/** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis et ce qu'il apporte. */
+function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
+  const brass = n.cout.montant.brass;
+  return [
+    tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
+    ...(n.cout.objets ?? []).map((o) => tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })),
+    ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
+    ...(n.apporte ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+  ].join(' · ');
+}
 
 /**
  * DÉFAUT D'ENVELOPPE : l'entrée d'un document (`EnveloppeDocument`) projetée en `CodexItem`.
@@ -520,14 +533,13 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
   return { title: tr('codex.fiche.issuesParDegresDeReussite'), layout: 'list', rows };
 }
 
-/**
- * SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
- * Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
- * sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
- * restent au Codex —, pour qu'elles ne puissent plus diverger. Données tirées des MÊMES tables que le
- * créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
- * restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
- */
+// SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
+// Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
+// sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
+// restent au Codex —, pour qu'elles ne puissent pas diverger. Données tirées des MÊMES tables que le
+// créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
+// restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
+
 /** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
  *  écart). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
 export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
@@ -2502,6 +2514,16 @@ const CODEX_SPECS = {
         ),
       }];
     },
+  },
+  lieuxServices: {
+    label: 'codex.fiche.lieuxServices', group: 'monde',
+    // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
+    build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
+      sections: sections(e.niveaux ? {
+        title: tr('codex.fiche.niveaux'),
+        rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, cat) })),
+      } : null),
+    }, cat)),
   },
   navalPorts: {
     label: 'codex.fiche.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 15',

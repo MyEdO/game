@@ -12,14 +12,12 @@ import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeCompagnie, IdDeMembre } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import {
-  carteAvecLeNoeud,
   lieuDuGroupe,
   placeById,
   placeServices,
   refusDuNoeud,
   tailleDuLieu,
   type MapPlace,
-  type ReposDAuberge,
   type ResolvedPlaceService,
   type ServiceDHebergement,
   type WorldMap,
@@ -190,17 +188,10 @@ export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, 
   installerLeReserviste(get, set, loges, logement, 'toutes');
 }
 
-/** La carte de l'état où l'établissement `ref` porte le repos `rest`, ou le refus de l'y poser : un nœud que la carte ne
- *  porte pas, un établissement qui n'offre aucun toit, une borne d'entretien due d'un membre logé à ce nœud
- *  ou qui l'a quitté. LDB 09 l.265 ; LDB 66 l.12-16 */
-export function preparerLeReposDeLEtablissement(
-  s: Jeu & Partial<CatalogueDeLaPartie>, ref: Required<RefDeLieu>, rest: ReposDAuberge,
-): { carte: WorldMap } | { refus: string } {
+/** Le refus de changer ce que l'établissement `ref` sert à ses logés tant qu'une borne d'entretien d'un membre logé à ce
+ *  nœud, ou qui l'a quitté, reste due ; `null` sinon. LDB 09 l.265 ; LDB 66 l.12-16 */
+export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): string | null {
   const cat = catalogueDu(s);
-  const carte = s.worldMap && carteAvecLeNoeud(s.worldMap, ref, (noeud) => ({ ...noeud, rest: structuredClone(rest) }));
-  const etablissement = carte ? etablissementDuLogement(ref, carte, cat) : undefined;
-  if (!carte || !etablissement) return { refus: t('carte.refus.lieuInconnu', { lieu: ref.etablissement }) };
-  if (!couchagesSousToit(nuitDuLogement(ref, carte, cat)).length) return { refus: t('reserve.lieuACiel', { lieu: etablissement.label }) };
   const cle = cleDuNoeud(ref);
   for (const { reserve } of s.compagnies) for (const { heros, lieu, sejoursPasses } of reserve) {
     if (heros.dead) continue;
@@ -208,8 +199,8 @@ export function preparerLeReposDeLEtablissement(
     for (const sejour of sejours) {
       if (cleDuNoeud(sejour.noeud) !== cle) continue;
       const couchage = serviceDuLieu(heros, sejour.noeud, s.worldMap, cat).couchage !== null;
-      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return { refus: t('jet.ferme.etapesDues') };
+      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return t('jet.ferme.etapesDues');
     }
   }
-  return { carte };
+  return null;
 }

@@ -2,7 +2,7 @@
    (`ronds.css`), sa plaque, son action de coin et sa carte (`plaques.css`), ses titres (`titres.css`), son cadre et son cartouche (`cadres.css`), ses lignes et
    ses listes (`lignes.css`), ses jauges, ses pas, sa réglette et ses segments (`jauges.css`), son portrait et son rang
    (`portraits.css`), son défilé, sa colonne et son issue (`pages.css`), ses onglets et ses signets (`onglets.css`), ses bourses
-   (`bourses.css`), son champ de texte (`saisies.css`), son aperçu et sa bulle (`bulles.css`). Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
+   (`bourses.css`), son champ de texte (`saisies.css`), son aperçu et sa bulle (`bulles.css`), le récit de la fin d'un combat (`recit.css`). Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
    cotes et teintes dans `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
 @import url(jetons.css);
 @import url(ronds.css);
@@ -17,6 +17,7 @@
 @import url(bourses.css);
 @import url(saisies.css);
 @import url(bulles.css);
+@import url(recit.css);
 
 /* les noms des marques des États au-dessus d'un porteur (`poserLesMarques`, `etats.ts`), cernés d'encre, par-dessus leur calque (`calqueDEffets`) */
 .marques-d-etat{position:absolute;z-index:3001;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap}

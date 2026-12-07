@@ -3,17 +3,15 @@ import { noeudTest, flowSchema } from './mecanique';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-/**
- * #1657 B2a / #1682 — RESSERREMENT NOMINATIF de `noeudTest(branche, { difficulteRequise })`.
- *
- * `flowTestSchema.difficulty` est OPTIONNELLE, et elle doit le rester : un Flow peut porter un Test
- * dont la Difficulté est fixée ailleurs (`difficultyBy`, opposition). Les Blessures critiques, elles,
- * la portent TOUTES (39 nœuds sur 39) — sans ce resserrement, l'adoption du nœud partagé aurait
- * relâché en SILENCE l'exigence que portait leur schéma propre.
- *
- * Ce fichier mesure les DEUX faces : le nœud RESSERRÉ refuse en nommant `difficulty`, le nœud PARTAGÉ
- * accepte le même objet. Sans la seconde, un resserrement fuité sur tous les Flows passerait vert.
- */
+// #1657 B2a / #1682 — RESSERREMENT NOMINATIF de `noeudTest(branche, { difficulteRequise })`.
+//
+// `flowTestSchema.difficulty` est OPTIONNELLE, et elle doit le rester : un Flow peut porter un Test
+// dont la Difficulté est fixée ailleurs (`difficultyBy`, opposition). Les Blessures critiques, elles,
+// la portent TOUTES (39 nœuds sur 39) — sans ce resserrement, l'adoption du nœud partagé aurait
+// relâché en SILENCE l'exigence que portait leur schéma propre.
+//
+// Ce fichier mesure les DEUX faces : le nœud RESSERRÉ refuse en nommant `difficulty`, le nœud PARTAGÉ
+// accepte le même objet. Sans la seconde, un resserrement fuité sur tous les Flows passerait vert.
 
 /** Un nœud `test` COMPLET, sauf sa Difficulté — la seule chose que le resserrement exige. */
 const SANS_DIFFICULTE = {

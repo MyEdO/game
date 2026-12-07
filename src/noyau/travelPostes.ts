@@ -125,13 +125,6 @@ function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Ca
   return mods.length ? mods : undefined;
 }
 
-/**
- * Construit les ÉTAPES influençables de l'Étape (EDOC 8) : un jet par poste TESTÉ (Activité à
- * compétence), un pas d'AFFICHAGE par poste sans Test (Récupérer), puis UN pas d'agrégation
- * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre → INSÈRE les jets d'Exposition). Pose le
- * contexte transitoire (`travelPlan.stage`). Ne consomme AUCUN RNG (les jets vivent dans les étapes /
- * l'agrégation). RENVOIE `[]` s'il n'y a aucun poste (l'appelant finalise directement).
- */
 /** Mouvement le plus faible du groupe pour le mode de voyage courant (EDOC 8 l.25, modificateur du
  *  nombre d'Étapes) : à pied = Mouvement effectif le plus lent (`partyWalkSpeed`) ; en selle = M le
  *  plus faible des montures possédées ; en véhicule = Déplacement du véhicule. `undefined` si non
@@ -146,6 +139,13 @@ function groupMinMovement(party: Combatant[], possessions: Possession[], mode: T
   return speed > 0 ? speed : undefined;
 }
 
+/**
+ * Construit les ÉTAPES influençables de l'Étape (EDOC 8) : un jet par poste TESTÉ (Activité à
+ * compétence), un pas d'AFFICHAGE par poste sans Test (Récupérer), puis UN pas d'agrégation
+ * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre → INSÈRE les jets d'Exposition). Pose le
+ * contexte transitoire (`travelPlan.stage`). Ne consomme AUCUN RNG (les jets vivent dans les étapes /
+ * l'agrégation). RENVOIE `[]` s'il n'y a aucun poste (l'appelant finalise directement).
+ */
 export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season): BuiltCascadeStep[] {
   const { travelPlan: plan, party, possessions, catalogue: cat } = get();
   if (!plan?.postes || Object.keys(plan.postes).length === 0) return [];

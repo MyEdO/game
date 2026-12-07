@@ -79,7 +79,7 @@ interface RollLineBase {
  *    et pénalité d'États en version COMBAT (`conditionModLines` → `combatTestPenaltyParts`), comptée
  *    une seule fois. Le contrat des deux grandeurs est celui du moteur, pas de ce monteur.
  *
- * BRANCHÉ à `volatileCharLines` (`engine/characteristics.ts:68`) sur `'melee'`/`'distance'` (#1153 L3a) :
+ * BRANCHÉ à `volatileCharLines` (`engine/characteristics.ts`) sur `'melee'`/`'distance'` (#1153 L3a) :
  * ces lignes décomposent l'intérieur de la CARACTÉRISTIQUE (`effectiveChar`), donc de la valeur NUE.
  * Le canal les SORT de la base autant qu'il les pose en lignes — la valeur de combat et la cible
  * restent identiques au point près, seule la répartition base/chips change.

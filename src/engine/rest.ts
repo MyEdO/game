@@ -204,14 +204,6 @@ export interface RestRoll {
   success: boolean;
 }
 
-/**
- * Repos de `days` journée(s) pour UN personnage (défaut 1 = « Dormir jusqu'à l'aube »). Par journée :
- * dissipe l'Exténué (sommeil, LDB 16 l.92/101), soigne les PB (LDB 18 l.296 volet a Résistance +20 → DR+BE,
- * ET volet b +BE inconditionnel), puis les cauchemars (LDB 21 l.95) peuvent en regagner un. Réveille un
- * Inconscient et relève un héros À Terre dès qu'il repasse > 0 PB (LDB 18 l.15). Mute `c`, renvoie un résumé.
- * Le bilan reçoit les jets structurés et les notes de la nuit sans le nom du porteur.
- * (Maladies/convalescence : décomptées par l'entretien quotidien — cf. en-tête #T3.)
- */
 /** Un héros doit-il LANCER le Test de récupération cette nuit ? (Non si mort/éjecté, refusé par
  *  `refusDeRecuperation`, ou PB plein.) Sépare la DÉCISION du jet (pour différer en cascade) de son application. */
 export function needsRecoveryRoll(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {

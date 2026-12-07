@@ -83,7 +83,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
   /**
    * ARÊTE DE MUR — le canon est le SCHÉMA (`wallSideSchema`, `defs-scenes/communs.ts`) : `WallSide`
    * (`noyau/monde/scene.ts`) et `WallEdgeSide` (`engine/types.ts`) en dérivent par `z.infer` (les deux `Eq`
-   * ci-dessus), l'éditeur en dérive ses `<option>` (`wallSideSchema.options`, `LogicDock.tsx`).
+   * ci-dessus).
    *
    * PÉRIMÈTRE MESURÉ (2026-08-26, scan sur 3438 fichiers) : la recopie que cette garde
    * ferme est celle de l'union COMPLÈTE — les 4 membres re-tapés ensemble, `recopieDeCanon({ nom:
@@ -93,7 +93,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
    * 100 ne re-déclarent PAS l'union. Trois familles y coexistent : les SOUS-ENSEMBLES cardinaux `'N','E'`
    * (arêtes orthogonales des toits/sols/façades) ; les sous-ensembles diagonaux `'\\','/'`
    * (`asciiMap`/`mapSpec`/`sceneEdit`/`sceneToAscii`) ; et des CONSOMMATEURS EXHAUSTIFS en VALEURS —
-   * `builders/walls.ts:66` énumère trois `case` + un `default` sur une valeur déjà typée par le canon : un
+   * `wallEnds` (`noyau/monde/scene.ts`) énumère trois `case` + un `default` sur une valeur déjà typée par le canon : un
    * narrowing n'est pas une recopie de TYPE, le compilateur le borne déjà. Nommer les deux sous-ensembles
    * au foyer et étendre le canon au seuil ≥2 : dette #1515.
    */
@@ -111,8 +111,8 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
 
   /**
    * ALPHABET MÉTÉO DE VOYAGE — le canon est le SCHÉMA (`weatherIdSchema`, `defs/weather.ts`) : le moteur
-   * en dérive `type Weather` (`engine/travelStages.ts`), l'éditeur ses `<option>`
-   * (`CodexEdit.WeatherRangesField`) et les domaines de test leur énumération (`noyau/codex/codex-rule-refs.test.ts`).
+   * en dérive `type Weather` (`engine/travelStages.ts`) et les domaines de test leur énumération
+   * (`noyau/codex/codex-rule-refs.test.ts`).
    *
    * SEUIL COMPLET (`complet: true`) : un vocabulaire voisin qui ne partage que deux noms (`pluie`, `neige`),
    * telles les clés d'un rendu, n'est pas une recopie de l'alphabet. La météo de SCÈNE y renvoie par
@@ -121,7 +121,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
    * Restent, sur le vrai axe : le FOYER (le `z.enum` lui-même, `defs/weather.ts`, déclaré `foyer` comme
    * `communs.ts` l'est pour l'arête) et les deux narrowings RAW de `stageExposureDifficulty` (EDOC 8 l.90, modéré
    * pluie/neige vs extrême diluvienne/blizzard) — un `case` sur une valeur DÉJÀ typée `Weather` n'est
-   * pas une recopie de type, le compilateur le borne (même verdict que `builders/walls.ts:66` ci-dessus).
+   * pas une recopie de type, le compilateur le borne (même verdict que `wallEnds` ci-dessus).
    * Sous `complet`, `pluie`+`neige` ne suffisent pas : seule une vraie recopie des 6 rougit, une
    * énumération des 6 en dur.
    */

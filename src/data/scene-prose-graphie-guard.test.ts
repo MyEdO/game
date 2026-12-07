@@ -206,7 +206,7 @@ describe('graphie de la prose de scène — aucun producteur ne réécrit la for
     ].join('\n');
     const documentDeScene = "const scene = { id: 'a', description: 'une scène' };";
     // Forme RÉELLE d'un test de lecteur de frontmatter : la ligne YAML ATTENDUE, citée entre quotes
-    // (`scripts/guards/budget-contexte.test.mjs:63`) — hors de tout bloc `---`, donc jamais masquée.
+    // (test de `ligneDeDescription`, `scripts/guards/budget-contexte.test.mjs`) — hors de tout bloc `---`, donc jamais masquée.
     const ligneYamlCitee = "assert.equal(ligneDeDescription(doc), 'description: d');";
     const mord = (src: string) => new RegExp(FORMES[2].motif.source, 'g').test(masquerFrontmatter(src));
     expect(mord(fixtureDeFiche), 'un en-tête de fiche est lu comme un document de scène').toBe(false);

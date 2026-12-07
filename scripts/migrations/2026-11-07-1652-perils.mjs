@@ -22,7 +22,7 @@
  * Débris, l.209).
  *
  * `sea-perils.json` : la Collision soudaine heurte le Rocher que nomme la RAW, la pondération maison du tirage
- * entre périls (`hazards[].weight`, `hazardsWeightNote`) n'a plus de lecteur et se retire.
+ * entre périls (`hazards[].weight`, `hazardsWeightNote`) n'a aucun lecteur et se retire.
  *
  * Le Contrôle à quai (l.247) n'est pas une entrée de cette migration.
  *

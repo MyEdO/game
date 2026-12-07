@@ -327,6 +327,8 @@ Le *Chief* peut prendre un arc et 12 flèches, et alors *Ranged (Bow)* +10 ; le 
 
 Un Troll prend un seul gabarit de type (*River*, *Stone*, *Chaos*, *Bile*), puis des gabarits de personnage seuls ou cumulés (*Old*, *Hungry*, *Hulking*, *Troll Hag*), le *Troll Hag* seulement après le *River Troll* (`TT 10 l.99-111`). Leurs bonus sont négatifs compris, Mouvement compris ; ils ajoutent des Traits, et le *Troll Hag* des sorts nommés (`TT 10 l.117-227`). Les gabarits des Orcs et Gobelins ne s'appliquent pas au Troll (`TT 03 l.324`).
 
+Le Vomissement du *Bile Troll* « follows the rules for the Lore of Nurgle spell *Stream of Corruption* (**WFRP** page 257) » (`TT 10 l.169`). Lecture d'orchestrateur révisable, non entérinée (#6109) : une Attaque gratuite de la forme du Souffle, sans la Difficulté Facile du Vomissement, qui joue ce sort en Projectile magique sans Test de Langue. Le sort et sa résolution sont ceux du cœur 4e ([`../4e/magie.md`](../4e/magie.md#projectiles-magiques)) : le CRB n'en a aucune entrée au catalogue (#1816).
+
 Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, *River Troll Hag* (`TT 10 l.299-309`, `TT 10 l.319-335`). Grua se recalcule entière ; Cragtooth imprime Int 15 et *Armour 2*, contre Int 10 (aucune table n'ajoute d'Int) et *Armour 3* du *Stone Troll*.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-troll)

@@ -1,10 +1,10 @@
 // Le catalogue du roguelite : la vue lisible de ce que le jeu offre (`src/jeu/valeurs.ts`), écrite dans `CATALOGUE.md`.
 // Usage : npx tsx projets/roguelite/catalogue.ts
 import { writeFileSync } from 'node:fs';
+import { composerLeJeu } from '../../src/hote/catalogue';
 import { fileURLToPath } from 'node:url';
 import {
   ARMES_DE_LA_FORGE,
-  CHAMBRE_DU_RELAIS,
   COMPETENCES_UTILES,
   DESTINATIONS,
   GROUPES_SANS_COMPETENCE,
@@ -21,7 +21,10 @@ import {
   PRIERE_DE_SOIN,
   ARMURES_DE_LA_FORGE,
 } from './src/jeu';
-import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent, refLabel, sortsDuPlan } from './src/noyau';
+import {
+  articleDuCatalogue, carteDuHameau, formatMoney, JEU_DU_ROGUELITE, LOGEMENT_DU_RELAIS, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent, refLabel, SORTES_DU_HAMEAU,
+  sortsDuPlan,
+} from './src/noyau';
 
 export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', import.meta.url));
 
@@ -52,6 +55,8 @@ export function catalogue(): string {
     })));
   const forge = tableau(['Groupe', 'Armes'], Object.entries(ARMES_DE_LA_FORGE).map(([g, ids]) =>
     [`${nomme(nomDeGroupe(g), g)}${GROUPES_SANS_COMPETENCE.has(g as keyof typeof ARMES_DE_LA_FORGE) ? ', sans Compétence' : ''}`, ids.map(objet).join(', ')]));
+  const relais = carteDuHameau(composerLeJeu(JEU_DU_ROGUELITE.composition)).places[0].services!.find((sv) => sv.id === LOGEMENT_DU_RELAIS.etablissement)!;
+  const chambres = [relais.rest!.quality!, ...SORTES_DU_HAMEAU.relais.niveaux.map((n) => n.apporte!.rest.quality)];
   const destinations = tableau(['Destination', 'Palier', 'Salles', 'Meutes', 'Élites', 'Maître'], DESTINATIONS.map((d) => [
     nomme(d.nom, d.id), String(d.palier), String(d.salles), d.meutes.map(creatures).join(' ; '), d.elites.map(creatures).join(' ; '), creatures(d.boss),
   ]));
@@ -66,7 +71,7 @@ export function catalogue(): string {
     '## Compétences utiles', '', [...COMPETENCES_UTILES].map(competence).join(', '), '',
     '## Talents de carrière écartés de la salle d’armes', '', [...TALENTS_HORS_DU_COMBAT].map((id) => talent({ id })).join(', '), '',
     '## Forge', '', forge, '', `Armures : ${ARMURES_DE_LA_FORGE.map(objet).join(', ')}.`, '',
-    '## Auberge relais', '', 'Les personnes restées au hameau sont nourries et logées gratuitement.', '', tableau(['Palier', 'Chambre'], CHAMBRE_DU_RELAIS.map((q, i) => [String(i), q])), '',
+    '## Auberge relais', '', 'Les personnes restées au hameau sont nourries et logées gratuitement.', '', tableau(['Palier', 'Chambre'], chambres.map((q, i) => [String(i), q])), '',
     '## Hospice', '', tableau(['Acte', ...[1, 2, 3].map((i) => `Palier ${i}`)], [
       ...Object.entries(TARIFS_DE_L_HOSPICE).map(([acte, tarifs]) => [acte, ...tarifs.slice(1).map(prixALHospice)]),
       ['Larmes de Shallya', ...PRIX_DES_LARMES.slice(1).map(prixALHospice)],

@@ -2,7 +2,7 @@
 // MyEdO/game#5236
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Bouton, Choix, Element, Entite, Jeu } from '../../src/hote/elements';
-import { CADRES } from './ecran';
+import { CADRES, PLACES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { GABARITS, monterLeGabarit } from './gabarits';
 import { plaque } from './kit';
@@ -19,6 +19,7 @@ const DESSINS: DessinsDeLHote = {
 
 const bouton = (id: string, libelle: string, jeu: Jeu, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
+const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
 
 /** Les zones de la compagnie à composer, à la forme que `zonesDeLaPartie` leur donne (`src/hote/groupe.ts`). */
 const ZONES = {
@@ -171,5 +172,99 @@ describe('le gabarit de la gestion', () => {
 
   it('la table des gabarits est sérialisable', () => {
     expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
+  });
+});
+
+/** Les zones d'une victoire, à la forme que `recitDeLaFenetre` leur donne (`src/hote/recit.ts`). */
+const REPRENDRE = { ...bouton('fermer', 'Reprendre', { type: 'fenetreFermer', args: ['victoire'] }), focus: true };
+const destinataire = (objet: number, pid: string, nom: string, charge: string, presse: boolean): Bouton =>
+  ({ ...bouton(`ligne/${objet}/${pid}`, nom, { type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: objet, pid }] }), presse, detail: charge });
+const HACHE: Choix = { type: 'choix', id: 'ligne/0', ton: 'neutre', libelle: 'Hache', focus: false, refus: null, valeurs: [destinataire(0, 'ilyanwe', 'Ilyanwe', 'Enc 4 / 6', false), destinataire(0, 'berta', 'Berta', 'Enc 5 / 8', true)] };
+const VICTOIRE = {
+  'recit.titre': [entite('issue', 'Victoire', [ligne('suite/0', '20 PX pour chaque membre'), ligne('suite/1', '14/6 répartis entre les bourses')])],
+  'recit.pertes': [entite('perte/ilyanwe', 'Ilyanwe', [ligne('critique/0', 'Nez cassé'), ligne('sequelle/1', 'Main amputée')]), entite('perte/berta', 'Berta', [ligne('horsDeCombat/0', 'Hors de combat')])],
+  'recit.vaincus': [ligne('vaincu/0', 'Orc ×1'), ligne('vaincu/1', 'Grand Loup ×1'), bouton('depecer/loup', 'Dépecer', { type: 'fenetreChoisir', args: ['victoire', 'depecer', 'loup'] })],
+  'recit.butin': [HACHE],
+  'recit.geste': [REPRENDRE],
+} satisfies Parameters<typeof monterLeGabarit<'recit'>>[1];
+/** Une fin sans rien dans la fenêtre du bas. */
+const DEFAITE = { ...VICTOIRE, 'recit.titre': [entite('issue', 'Défaite', [ligne('suite/0', 'Le combat est perdu.')])], 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [] };
+
+const recit = (zones: Parameters<typeof monterLeGabarit<'recit'>>[1]) => {
+  document.body.innerHTML = monterLeGabarit('recit', zones, DESSINS);
+  return document.body;
+};
+/** La place `nom` de la fenêtre du bas. */
+const placeDeLaFenetre = (page: HTMLElement, nom: string) => page.querySelector<HTMLElement>(`#jet [data-place="fenetre/${nom}"]`)!;
+
+describe('le gabarit du récit', () => {
+  it('l’issue porte son nom en bannière et sa suite, une part par ligne, sans dialogue', () => {
+    const page = recit(VICTOIRE);
+    expect(page.querySelector('.issue-du-combat .banniere')!.textContent).toBe('Victoire');
+    expect(page.querySelector('[data-place="issue/suite"]')!.textContent).toBe('20 PX pour chaque membre · 14/6 répartis entre les bourses');
+    expect(page.querySelector('[role="dialog"]')).toBeNull();
+    expect(page.querySelector('.socle-compagnie')).toBeNull();
+  });
+
+  it('la fenêtre du bas porte ses trois places à leur rect, chacune sous sa rubrique', () => {
+    const page = recit(VICTOIRE);
+    expect(page.querySelector('#jet')!.getAttribute('data-rect')).toBe(CADRES.fenetre.join(' '));
+    expect(page.querySelector('#jet .ruban')!.textContent).toBe('Butin');
+    const places = ['pleine-gauche', 'pleine-centre', 'pleine-droite'].map((p) => placeDeLaFenetre(page, p));
+    expect(places.map((p) => p.querySelector('.rub')!.textContent)).toEqual(['Pertes', 'Vaincus', 'Butin, à qui va chaque objet']);
+    expect(places.map((p) => [p.style.left, p.style.top, p.style.width, p.style.height].map(parseFloat))).toEqual(['pleine-gauche', 'pleine-centre', 'pleine-droite'].map((p) => PLACES[`fenetre/${p}`]));
+  });
+
+  it('une perte se lit en ligne : le membre, ses pertes l’une sous l’autre, `plusieurs` quand il en a plus d’une', () => {
+    const lignes = [...placeDeLaFenetre(recit(VICTOIRE), 'pleine-gauche').querySelectorAll<HTMLElement>('[data-defile="liste"] > .ligne-b')];
+    expect(lignes.map((l) => [l.querySelector('span')!.textContent, l.querySelector('i')!.innerHTML, l.classList.contains('plusieurs')]))
+      .toEqual([['Ilyanwe', 'Nez cassé<br>Main amputée', true], ['Berta', 'Hors de combat', false]]);
+  });
+
+  it('un vaincu se lit en ligne de liste, son dépeçage au bout, qui joue son jeu', () => {
+    const vaincus = placeDeLaFenetre(recit(VICTOIRE), 'pleine-centre');
+    expect([...vaincus.querySelectorAll('.ligne-de-liste')].map((l) => [l.querySelector('.n')!.textContent, l.querySelector('[data-element="bouton"]')?.textContent ?? null]))
+      .toEqual([['Orc ×1', null], ['Grand Loup ×1', 'Dépecer']]);
+    expect(jeuDuClic(vaincus.querySelector('[data-id="depecer/loup"] span'))).toEqual({ type: 'fenetreChoisir', args: ['victoire', 'depecer', 'loup'] });
+  });
+
+  it('un objet se lit en ligne : son nom et la liste de ses destinataires, la valeur pressée choisie, chacun sa charge et son jeu', () => {
+    const objet = placeDeLaFenetre(recit(VICTOIRE), 'pleine-droite').querySelector('[data-defile="liste"] > .ligne-b')!;
+    expect(objet.querySelector('span')!.textContent).toBe('Hache');
+    const liste = objet.querySelector<HTMLElement>('.liste-a-choisir')!;
+    expect([liste.dataset.la, liste.querySelector('input')!.value, liste.querySelector('input')!.placeholder]).toEqual(['ligne/0/berta', 'Berta', 'À qui ?']);
+    expect(JSON.parse(liste.dataset.arbre!).entrees.map((e: { nom: string; precision: string }) => [e.nom, e.precision])).toEqual([['Ilyanwe', 'Enc 4 / 6'], ['Berta', 'Enc 5 / 8']]);
+    document.body.insertAdjacentHTML('beforeend', `<div class="deroulant">${JSON.parse(liste.dataset.arbre!).entrees.map((e: { cle: string; attrs: string }) => `<button ${e.attrs} data-k="${e.cle}">x</button>`).join('')}</div>`);
+    expect(jeuDuClic(document.querySelector('.deroulant [data-k="ligne/0/ilyanwe"]'))).toEqual({ type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: 0, pid: 'ilyanwe' }] });
+  });
+
+  it('une place sans élément dit son vide ; les vaincus n’en ont pas', () => {
+    const page = recit({ ...VICTOIRE, 'recit.pertes': [], 'recit.butin': [] });
+    expect(['pleine-gauche', 'pleine-centre', 'pleine-droite'].map((p) => placeDeLaFenetre(page, p).querySelector('.glose')?.textContent ?? null)).toEqual(['Aucune perte.', null, 'Aucun objet.']);
+  });
+
+  it('quand une place a du contenu, le geste est le rond maître de la fin, rien sous la bannière', () => {
+    const page = recit(VICTOIRE);
+    const fin = page.querySelector<HTMLElement>('#fin')!;
+    expect([fin.getAttribute('data-rect'), fin.querySelector('.rubrique')!.textContent]).toEqual([CADRES['fin-du-tour'].join(' '), 'Reprendre']);
+    expect(jeuDuClic(fin.querySelector('[data-primitive="rond"]'))).toEqual({ type: 'fenetreFermer', args: ['victoire'] });
+    expect(page.querySelector('[data-place="issue/geste"]')).toBeNull();
+  });
+
+  it('quand aucune place n’a de contenu, ni fenêtre ni rond : le geste est la plaque d’appel armée sous la bannière', () => {
+    const page = recit(DEFAITE);
+    expect([page.querySelector('#jet'), page.querySelector('#fin')]).toEqual([null, null]);
+    const appel = page.querySelector<HTMLButtonElement>('.issue-du-combat [data-place="issue/geste"] > .plaque.appel.armee')!;
+    expect(appel.textContent).toBe('Reprendre');
+    expect(jeuDuClic(appel.querySelector('span'))).toEqual({ type: 'fenetreFermer', args: ['victoire'] });
+  });
+
+  it('sous la bannière, la suite puis la sortie en colonne au haut de la suite : chacune au moins de sa hauteur, la sortie à son écart de la suite, qu’une suite plus longue descend', () => {
+    const page = recit(DEFAITE);
+    const [suite, geste] = ['suite', 'geste'].map((n) => page.querySelector<HTMLElement>(`[data-piece="issue"] .places-empilees > div > [data-place="issue/${n}"]`)!);
+    const [[, ys, , hs], [xg, yg, lg, hg]] = ['suite', 'geste'].map((n) => PLACES[`issue/${n}`]);
+    expect(page.querySelector<HTMLElement>('.places-empilees')!.style.top).toBe(`${ys}px`);
+    expect([suite.style.minHeight, geste.parentElement!.style.paddingTop, geste.parentElement!.style.paddingLeft, geste.style.width, geste.style.minHeight].map(parseFloat)).toEqual([hs, yg - ys - hs, xg, lg, hg]);
+    expect([suite.style.position, suite.style.height, geste.style.position, geste.style.height], 'dans le flux, de hauteur libre').toEqual(['', '', '', '']);
   });
 });

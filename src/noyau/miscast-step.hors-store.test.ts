@@ -28,23 +28,21 @@ import { faitsDe, type FaitApplique } from '../engine/faits';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/**
- * INCANTATION IMPARFAITE / COLÈRE DES DIEUX en étape à TABLE (#942 L6) — le d100 des Tableaux
- * (LDB 46 l.34-80, LDB 40 l.52-89) passe par le résolveur d'étape UNIQUE (`rollTableStep`), et les
- * RELANCES prescrites par une ligne sont des étapes INSÉRÉES, pilotables niveau par niveau :
- *  - « 96-00 Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations
- *    Imparfaites Majeures » (LDB 46 l.55) ;
- *  - « 91-95 Multiplication d'infortune : effectuez deux lancers sur cette table, en relançant tous
- *    les résultats entre 91-00 » (l.54).
- * Le +10 par Point de Péché de la Colère (« ajoutez-y +10 pour chaque Point de Péché que vous avez
- * déjà accumulé », LDB 40 l.46) est DÉCLARÉ en `mod` sur l'étape — le lookup se fait sur le dé
- * EFFECTIF.
- *
- * L'étape est POUSSÉE INCONDITIONNELLEMENT (#1426) : ni l'option « Dés fixés » ni le siège n'entrent
- * dans sa DÉCLARATION. Ce que le socle en fait est SA politique (`cascade.poserLeCurseur` : fenêtre
- * pour qui tient le lanceur, résolution d'office sinon), et l'option n'ajoute que la POSE du dé. Les
- * dés tirés restent ceux du moteur, dans le même ordre (sonde différentielle ci-dessous).
- */
+// INCANTATION IMPARFAITE / COLÈRE DES DIEUX en étape à TABLE (#942 L6) — le d100 des Tableaux
+// (LDB 46 l.34-80, LDB 40 l.52-89) passe par le résolveur d'étape UNIQUE (`rollTableStep`), et les
+// RELANCES prescrites par une ligne sont des étapes INSÉRÉES, pilotables niveau par niveau :
+//  - « 96-00 Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations
+//    Imparfaites Majeures » (LDB 46 l.55) ;
+//  - « 91-95 Multiplication d'infortune : effectuez deux lancers sur cette table, en relançant tous
+//    les résultats entre 91-00 » (l.54).
+// Le +10 par Point de Péché de la Colère (« ajoutez-y +10 pour chaque Point de Péché que vous avez
+// déjà accumulé », LDB 40 l.46) est DÉCLARÉ en `mod` sur l'étape — le lookup se fait sur le dé
+// EFFECTIF.
+//
+// L'étape est POUSSÉE INCONDITIONNELLEMENT (#1426) : ni l'option « Dés fixés » ni le siège n'entrent
+// dans sa DÉCLARATION. Ce que le socle en fait est SA politique (`cascade.poserLeCurseur` : fenêtre
+// pour qui tient le lanceur, résolution d'office sinon), et l'option n'ajoute que la POSE du dé. Les
+// dés tirés restent ceux du moteur, dans le même ordre (sonde différentielle ci-dessous).
 
 /** JOUE les étapes de la séquence en cours en retenant, POUR CHAQUE tirage d'Imparfaite, son dé
  *  EFFECTIF et la ligne atteinte — le kit de drainage ferme la cascade, ces faits seraient perdus. */
@@ -374,7 +372,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     applyMiscast(banc.getState, banc.setState, hero, 'colere');
     applyMiscast(banc.getState, banc.setState, hero, 'colere');
     // Les deux Colères se DÉSIGNENT par leur nature, jamais par leur position : la conséquence d'une
-    // étape s'INSÈRE derrière elle (#1508, `cascade.poseDansLaSequence`), donc la 2ᵉ Colère n'est plus
+    // étape s'INSÈRE derrière elle (#1508, `cascade.poseDansLaSequence`), donc la 2ᵉ Colère n'est pas
     // forcément la 2ᵉ du tableau — et ce qui se joue ici est « la Colère suivante », pas « l'index 1 ».
     const coleres = () => steps().filter((s) => s.kind === 'tableDIncantationImparfaite');
     expect(coleres()).toHaveLength(2);

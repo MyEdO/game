@@ -22,7 +22,7 @@
  * CHAÎNE VIDE — périmètre BORNÉ, mesuré (2026-08-27) : 3 porteurs de `desc: ""` dans les deux
  * racines. Un seul est purgé ici, `diligence-projet.json › scenes[0]`, parce que son schéma admet
  * l'absence. Les deux autres — `species.json[4]` et `talents.json[0]` — sont déclarés
- * `desc: z.string()` REQUIS (`defs/species.ts:29`, `defs/talents.ts:48`) : retirer la clé les rendrait
+ * `desc: z.string()` REQUIS (champ `desc` de `defs/species.ts` et de `defs/talents.ts`) : retirer la clé les rendrait
  * invalides, et aucune prose ne s'invente (règle 1). Ils meurent avec le lot qui posera `min(1)` sur
  * ces deux defs, pas ici.
  *

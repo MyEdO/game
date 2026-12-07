@@ -848,7 +848,7 @@ describe('projetSchema — un id de personnage ne se répète pas entre les scè
 /**
  * CARDINAL de la grille (#1789) — `tiles`, `height` et `crenellated` sont des tableaux PARALLÈLES
  * aplatis indexés `y·w+x` : l'un d'eux plus court que `w×h` rendrait des trous au MÊME index.
- * `tileAt` (`noyau/monde/scene.ts`) ne porte plus AUCUN repli de tuile ; c'est cette porte qui le permet.
+ * `tileAt` (`noyau/monde/scene.ts`) ne porte AUCUN repli de tuile ; c'est cette porte qui le permet.
  */
 describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEMENT `w×h` entrées', () => {
   const pleine = (n: number, t = 'sol') => Array.from({ length: n }, () => t);

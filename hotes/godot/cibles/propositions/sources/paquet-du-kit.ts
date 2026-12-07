@@ -2,8 +2,9 @@
 // `globalThis.Kit` (`construireLePaquetDuKit`, `scripts/web/construire-une-page.mjs`), et le catalogue d'icônes dont les
 // maquettes tirent leurs pictogrammes (`ICON_DEFS`). #5236
 export * from '../../../../kit/bustes';
-export { CADRES } from '../../../../kit/ecran';
+export { CADRES, PLACES, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
 export * from '../../../../kit/figures';
+export { monterLeGabarit } from '../../../../kit/gabarits';
 export * from '../../../../kit/kit';
 export * from '../../../../kit/listes';
 export * from '../../../../kit/marques';

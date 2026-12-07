@@ -102,7 +102,7 @@ describe('Dissipation permanente — Action de combat', () => {
 
   // Dissiper son PROPRE Sort (`VDM 02 l.186`) : mesuré OFF puis ON sur un jet IDENTIQUE — le bonus
   // est un DR (`caster.dispel.total`, l'accumulateur RÉEL), jamais la cible du Test (`pendingDispel.value`,
-  // en points de pourcentage — un DR vaut une dizaine, `tests.ts:98`). Le volet OFF reste au Livre de
+  // en points de pourcentage — un DR vaut une dizaine, `evaluateTest` d'`engine/tests.ts`). Le volet OFF reste au Livre de
   // base (`LDB 46 l.154-162`, aucun bonus) ; le volet ON rougit si `dispelOwnSpellDR` se débranche.
   it('dissipe son propre Sort : +1 DR CUMULÉ seulement sous `magie-vdm-incantation`', () => {
     const freshMage = () => mk('mage', ['forme-bestiale'], {

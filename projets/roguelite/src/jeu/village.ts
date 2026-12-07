@@ -2,44 +2,60 @@
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
 import {
-  EMPTY_FLOW, LOGEMENT_DU_RELAIS, nomDeCarriere, prixALaCompagnie, refusDePoserLeReposDeLEtablissement, refusDuMontant, reposDeLAuberge, toBrass,
-  TROPHEE, type FlowDeScene,
+  entreeDe, etablissementDuHameau, nomDeCarriere, OFFRE_QUI_DEVELOPPE, PA_PER_CO, placeById, placeServices, SORTES_DU_HAMEAU, t, TROPHEE,
+  type IdEtablissement,
 } from '../noyau';
 
-import { BATIMENTS, IdBatiment, phraseDuPalier, qualiteDeLaChambre } from './valeurs';
+import { ETABLISSEMENTS, phraseDuPalier, type Apport, type Etablissement } from './valeurs';
 import { PartieDuRoguelite, Heros, renouvelerLesCandidats } from './etat';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents } from './sejours';
-import { enCouronnes, heros, noter } from './outils';
+import { heros, noter } from './outils';
 import { etapesQueSoldeLePalier, flowDuSolde, jouerLeFait } from './quete';
 
-/** Les bâtiments qui servent dès le premier jour ; les autres sont en ruine tant qu'on ne les a pas relevés. */
-const SERVENT_DES_LE_DEBUT: ReadonlySet<IdBatiment> = new Set(['relais', 'forge', 'cartographe']);
-export const enRuine = (batiments: PartieDuRoguelite['batiments'], id: IdBatiment): boolean => batiments[id] === 0 && !SERVENT_DES_LE_DEBUT.has(id);
+/** Les établissements qui servent dès le premier jour ; les autres sont en ruine tant qu'on ne les a pas relevés. */
+const SERVENT_DES_LE_DEBUT: ReadonlySet<IdEtablissement> = new Set(['relais', 'forge', 'cartographe']);
+export const enRuine = (niveaux: PartieDuRoguelite['niveaux'], id: IdEtablissement): boolean => niveaux[id] === 0 && !SERVENT_DES_LE_DEBUT.has(id);
 
-export const palierSuivant = (e: PartieDuRoguelite, id: IdBatiment) => BATIMENTS.find((b) => b.id === id)!.paliers[e.batiments[id] + 1];
+/** La présentation de l'établissement `id` (`ETABLISSEMENTS`). */
+const etablissementDe = (id: IdEtablissement): Etablissement => ETABLISSEMENTS.find((b) => b.id === id)!;
 
-export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
-  const p = palierSuivant(e, id);
-  if (!p) return 'Déjà au plus haut.';
-  const prix = enCouronnes(p.cout);
-  const repos = id === 'relais' ? reposDeLAuberge(qualiteDeLaChambre({ batiments: { relais: e.batiments.relais + 1 } })) : null;
-  const refus = refusDuMontant(e.etat, prix, 'compagnie')
-    ?? (e.trophees < p.trophees ? `Il faut ${p.trophees} trophée(s).` : null)
-    ?? (repos ? refusDePoserLeReposDeLEtablissement(e.etat, LOGEMENT_DU_RELAIS, repos) : null);
+/** Un palier d'un établissement tel que le hameau le montre : son coût en CO et en trophées, le prix du niveau de sa sorte
+ *  au catalogue de la partie (rien au niveau 0), et ce qu'il apporte. */
+export interface PalierDuHameau { cout: number; trophees: number; apports: readonly Apport[] }
+
+/** Les paliers de l'établissement `b`, du niveau 0 au dernier niveau de sa sorte au catalogue de la partie, dont le hameau
+ *  ne montre que des coûts fixes : un coût formulé lève. */
+export function paliersDe(e: PartieDuRoguelite, b: Etablissement): PalierDuHameau[] {
+  const sorte = SORTES_DU_HAMEAU[b.id].id;
+  const niveaux = entreeDe('lieuxServices', sorte, e.etat.catalogue)?.niveaux ?? [];
+  return [undefined, ...niveaux].map((n, i) => {
+    const brass = n?.cout.montant.brass ?? 0;
+    if (typeof brass !== 'number') throw new Error(`Le niveau ${i} de la sorte ${sorte} coûte une formule : le hameau ne montre que des coûts fixes.`);
+    return { cout: brass / PA_PER_CO, trophees: n?.cout.objets?.find((o) => o.objet.id === TROPHEE)?.count ?? 0, apports: b.apports[i] ?? [] };
+  });
+}
+
+/** Le palier suivant de l'établissement `id` ; `undefined` au plus haut. */
+export const palierSuivant = (e: PartieDuRoguelite, id: IdEtablissement): PalierDuHameau | undefined => paliersDe(e, etablissementDe(id))[e.niveaux[id] + 1];
+
+/** L'établissement `id` du hameau, résolu sur la carte de l'état (`placeServices`) : son niveau, son repos, ses offres. */
+export function etablissementResolu(e: PartieDuRoguelite, id: IdEtablissement) {
+  const ref = etablissementDuHameau(id);
+  return placeServices(placeById(e.etat.worldMap!, ref.lieu)!, undefined, e.etat.catalogue).find((sv) => sv.id === ref.etablissement)!;
+}
+
+/** Bâtit le palier suivant de l'établissement `id` : l'offre qui le développe, jouée seule à son prix au comptoir, pour
+ *  que son refus passe avant tout paiement, puis le solde des étapes de quête que le palier atteint ; rend le refus du
+ *  noyau. */
+export function ameliorer(e: PartieDuRoguelite, id: IdEtablissement): string | null {
+  const b = etablissementDe(id);
+  const offre = etablissementResolu(e, id).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE);
+  if (!offre) return t('eff.developper.acheve', { etablissement: b.nom });
+  const atteint = e.niveaux[id] + 1;
+  const refus = jouerLeFait(e, offre.flow, offre.label, offre.prix) ?? jouerLeFait(e, flowDuSolde(etapesQueSoldeLePalier(e, id, atteint)));
   if (refus) return refus;
-  if (repos) {
-    const resultat = e.poserLeReposDeLEtablissement(LOGEMENT_DU_RELAIS, repos);
-    if (resultat.refus) return resultat.refus;
-  }
-  const paiement: FlowDeScene = p.trophees
-    ? { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: p.trophees, portee: 'compagnie' }] } }
-    : EMPTY_FLOW;
-  const aSolder = flowDuSolde(etapesQueSoldeLePalier(e, id, e.batiments[id] + 1));
-  const refusDuPaiement = jouerLeFait(e, { kind: 'sequence', etapes: [paiement, aSolder] }, undefined, prixALaCompagnie(toBrass(prix)));
-  if (refusDuPaiement) return refusDuPaiement;
-  e.modifierContenu((contenu) => { contenu.batiments[id]++; });
-  noter(e, `${BATIMENTS.find((b) => b.id === id)!.nom} : ${phraseDuPalier(p)}.`);
+  noter(e, `${b.nom} : ${phraseDuPalier(b.apports[atteint])}.`);
   if (id === 'relais') renouvelerLesCandidats(e);
   return null;
 }

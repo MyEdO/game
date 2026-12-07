@@ -12,7 +12,7 @@ export interface Pt {
   x: number;
   y: number;
   /** Couche d'empilement (cf. `Scene.layers`). Absent = base (z=0). La traversée verticale s'auto-dérive
-   *  du delta de hauteur entre cases voisines (`surfaceLink`) — plus aucun escalier explicite. */
+   *  du delta de hauteur entre cases voisines (`surfaceLink`), sans escalier explicite. */
   z?: number;
 }
 
@@ -99,7 +99,7 @@ export interface TraverseCapability {
 /** Voisins MARCHABLES d'une case : pour chacune des 8 cases adjacentes, la/les couche(s) où elle forme
  *  une SURFACE réelle reliée à pied — `surfaceLink` flat/ramp (|Δhauteur| ≤ STEP_MAX), une arête murée
  *  à la couche la PLUS HAUTE du pas coupant le passage. C'est l'auto-connexion du relief : un même
- *  pas peut changer de couche là où une rampe rejoint un tablier (hauteurs coïncidentes) — plus aucun
+ *  pas peut changer de couche là où une rampe rejoint un tablier (hauteurs coïncidentes), sans
  *  escalier explicite. Une falaise (Δhauteur > STEP_MAX) n'est PAS un voisin à pied (chute/Escalade),
  *  SAUF une arête `WallSeg.climb` que `traverse` (Grimpant) autorise à franchir au pas normal. Un plancher
  *  entre les deux cases (`solEntre`) coupe le pas, hors arête d'escalade. */

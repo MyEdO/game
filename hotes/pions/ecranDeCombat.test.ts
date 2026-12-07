@@ -5,7 +5,8 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { cliquer } from './ecranDeCombat.testkit';
+import { cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
+import { t } from '../../src/i18n';
 import { combatOuvert, dureeDesEffets, fermerLeCombat, gisant, ouvrirLeCombat, pionsDu, poserLePas, type CombatDuProjet } from './ecranDeCombat';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
@@ -303,9 +304,29 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     ouvrirEnPleineAnimation(ecran);
     expect(vi.getTimerCount(), 'des animations en vol').toBeGreaterThan(1);
     fermerLeCombat();
-    expect([vi.getTimerCount(), !!ecran.querySelector('#combat-fin'), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
+    expect([vi.getTimerCount(), !!ecran.querySelector(GESTE_DU_RECIT), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
     fermerLeCombat();
     expect([vi.getTimerCount(), combatOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
+  });
+
+  it.each([
+    ['victoire', 'fenetre.victoire', 'La route est libre.'],
+    ['defaite', 'fenetre.defaite', 'Le groupe se replie.'],
+    ['impasse', 'ecran.issue.impasse', ''],
+  ] as const)('%s : l’issue figée se pose au récit du kit, sa bannière et sa suite, sans fenêtre du bas, et son geste la ferme', (genre, cle, suite) => {
+    vi.useFakeTimers();
+    const ecran = document.body.appendChild(document.createElement('div'));
+    const rendue = vi.fn();
+    ouvrirLeCombat(ecran, { issue: { ...issue, issue: genre }, suite, fin: rendue });
+    fermerLeCombat();
+    const recit = ecran.querySelector<HTMLElement>('.ecran-plein')!;
+    expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t(cle), recit.querySelector('[data-place="issue/suite"]')?.textContent ?? '', !!recit.querySelector('#jet')],
+      'la bannière, la suite, aucune fenêtre du bas').toEqual([true, suite, false]);
+    expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
+    const geste = recit.querySelector<HTMLElement>(GESTE_DU_RECIT)!;
+    expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
+    cliquer(geste);
+    expect([rendue.mock.calls.length, ecran.hidden, combatOuvert()]).toEqual([1, true, false]);
   });
 
   it('rouvert par-dessus un écran de combat en vol, il ne garde que les minuteurs de l’écran neuf', () => {

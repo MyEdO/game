@@ -1,7 +1,7 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
  * plaque, action de coin, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
- * portrait, onglets et signets, case d'objet, fond de carton, et ce qui se pose au survol : l'aperçu d'une chose
+ * portrait, onglets et signets, case d'objet, et ce qui se pose au survol : l'aperçu d'une chose
  * (`apercu`, que `apercuDe` lui fait porter) et la bulle (`bulle`), posés par `./survols`. Un pictogramme est le dessin d'une icône du
  * catalogue (`DessinDIcone`, `src/data/schemas/icons`), que l'appelant passe ; `picto` peint un tracé nu au trait de la primitive
  * qui le porte. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
@@ -167,20 +167,3 @@ export interface Signet { id: string; nom: string; compte?: number; marque?: boo
  *  `attrs` les nomme à leur place. */
 export const signets = (sections: Signet[], ouverte: string, { attrs = '' } = {}) =>
   `<div class="signets"${attrs ? ` ${attrs}` : ''} data-primitive="signets">${sections.map(({ id, nom, compte, marque = false }) => `<button type="button" class="signet${id === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}" data-a="onglet" data-k="${id}" aria-pressed="${id === ouverte}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</button>`).join('')}</div>`;
-
-/** Les places du carton, relatives à son fond (`carton/*` de `rendu.js`). Sans sceau à droite, le texte prend la
- *  largeur du titre ; les gestes, au pied, se centrent sur toute la largeur du carton. */
-const PLACES_DU_CARTON = { vignette: [20, 24, 140, 140], tete: [184, 22, 734, 34], texte: [184, 60, 734, 154], gestes: [20, 218, 902, 40] };
-
-/** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
- *  défile entre le titre et les gestes, qui restent au pied. Le cadre qui le porte a la classe `carton`. */
-export interface FondDeCarton { vignette: string; titre: string; surTitre: string; texte: string; gestes: string }
-export function fondDeCarton(o: FondDeCarton): string {
-  const ici = (nom: keyof typeof PLACES_DU_CARTON, contenu: string) => {
-    const [x, y, l, h] = PLACES_DU_CARTON[nom];
-    return `<div class="place-carton" data-place="${nom}" data-primitive="fondDeCarton" style="left:${x}px;top:${y}px;width:${l}px;height:${h}px">${contenu}</div>`;
-  };
-  return ici('vignette', o.vignette)
-    + ici('tete', `<span class="nom-propre grand gothique">${esc(o.titre)}</span><span class="sous-titre">${esc(o.surTitre)}</span>`)
-    + ici('texte', o.texte) + ici('gestes', `<div class="gestes">${o.gestes}</div>`);
-}

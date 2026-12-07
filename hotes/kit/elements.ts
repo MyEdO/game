@@ -59,9 +59,12 @@ const nomme = (type: string, id: string, ton: Ton | null = null, detail: string 
 /** Les attributs d'un geste : son jeu en JSON. */
 const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
+export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
+
 /** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit dans sa bulle (`./survols`). */
-const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
-  plaque(esc(b.libelle), `${nomme('bouton', b.id)} ${joue(b.jeu)} aria-pressed="${b.presse}"`, {
+export const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
+  plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, {
     armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : undefined, taille,
   });
 
@@ -181,7 +184,7 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
   const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite(e, d);
   const geste = principal
-    ? { attrs: `${nomme('bouton', principal.id)} ${joue(principal.jeu)}`, armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
+    ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
   return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}</div>`;
 }

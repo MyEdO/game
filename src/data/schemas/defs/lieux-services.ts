@@ -3,17 +3,18 @@
  * (patron `naval-ports.json`). Le port et le marché d'un lieu portent leur propre schéma riche
  * (`MapPlace.port`/`MapPlace.market`) et lisent ici leur libellé, icône et fond par défaut. Désigné par
  * `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par
- * `placeServices` (`src/noyau/worldMap.ts`) : id STABLE → libellé/icône d'affichage. Vocabulaire
- * app-interne de routage d'écran (id/label/icône), aucune mécanique RAW à sourcer par entrée
- * (cf. `SANS_LIVRE_DEFINITIF`, `grammaire/sans-livre.ts`).
+ * `placeServices` (`src/noyau/worldMap.ts`) : id STABLE → libellé/icône d'affichage, offres, et niveaux d'une sorte qui se
+ * développe (`docs/plans/2026-12-01-lieu-unique.md` § 3.3), chacun à sa provenance. Un livre de projet y ajoute ses sortes.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
+import { niveauxDEtablissementSchema } from '../grammaire/etablissement';
 
 export const file = 'lieux-services.json';
+
 export const famille = 'entite';
 
 const doc = document(
@@ -36,6 +37,9 @@ const doc = document(
     couchages: couchagesDAubergeSchema.optional(),
     /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
     offres: offresDEtablissementSchema.optional(),
+    /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
+     *  niveau 0, sa sorte et ce qu'il écrit. */
+    niveaux: niveauxDEtablissementSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -44,15 +48,11 @@ const doc = document(
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
+    niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'vocabulaire-app-interne',
-        raison: "vocabulaire de routage d'écran (icône/service de lieu — auberge/temple/forgeron…), pas une fiche de contenu.",
-      },
-    },
-    edit: { none: 'aucune catégorie Codex ne l’expose, donc aucun formulaire d’atelier ne l’édite' },
+    codex: { keys: ['lieuxServices'] },
+    edit: { dataset: 'lieuxServices' },
   },
 );
 

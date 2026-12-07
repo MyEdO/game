@@ -63,7 +63,7 @@ describe('Dissipation permanente — hors combat (couture D, #461)', () => {
 
   // Dissiper son PROPRE Sort (`VDM 02 l.186`), hors combat — mesuré OFF puis ON sur un jet IDENTIQUE :
   // le bonus est un DR (`caster.dispel.total`, l'accumulateur RÉEL), jamais la cible du Test
-  // (`pendingDispel.value`, en points — un DR vaut une dizaine, `tests.ts:98`).
+  // (`pendingDispel.value`, en points — un DR vaut une dizaine, `evaluateTest` d'`engine/tests.ts`).
   it('dissipe son propre Sort hors combat : +1 DR CUMULÉ seulement sous `magie-vdm-incantation`', () => {
     const freshMage = () => mk('mage', ['forme-bestiale'], {
       activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },

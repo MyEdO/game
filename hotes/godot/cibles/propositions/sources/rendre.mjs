@@ -7,7 +7,7 @@
 // premier état du même rôle de la même passe), des feuilles (texte, contrôle) recouvertes, rognées par un
 // ancêtre (`overflow`, ellipse) ou qui se chevauchent (`chevauche` : deux textes sur la même bande par la zone de
 // contenu de la police de leurs lignes, à moins de 3 px côte à côte ; un texte et un contrôle par le cœur des lignes), des actions principales (plaque armée, étape en cours) cachées
-// sous le bord ou le fondu de ce qui défile (`cache`), ce qui défile et déborde sans être une liste longue par nature
+// sous le bord de ce qui défile (`cache`), ce qui défile et déborde sans être une liste longue par nature
 // (`masque` : un `data-defile` plus haut que sa boîte, sauf `data-defile="liste"`, la marque de `defile` de `gestes.js`), des pièces du kit plus petites que leur taille fixée
 // (`retrecit`), plus d'une croix dans l'écran (`croix`), et du défilement de la page. Ce qui se pose au survol
 // (`data-ancre="survol"`) ou par-dessus d'autres cadres (`data-surcouche`, l'Index du Compendium) n'est pas compté par
@@ -236,12 +236,10 @@ const releve = ([largeur, hauteur, ILLUSTRATIONS]) => {
     return ecrase.length ? [`${nomme(e)} : ${ecrase.map(([dim, v]) => `${dim} ${Math.round(parseFloat(s[dim]))} au lieu de ${v}`).join(', ')}`] : []
   })
   /* une action principale (plaque armée) ou l'étape en cours (`.en-cours`) hors de ce que montre le `data-defile` qui la
-     porte : sous son bord, ou sous le fondu (`--fondu`, `gestes.css`) qui annonce une suite (`.suite`) ou ce qui a défilé
-     (`.avant`) */
+     porte, sous son bord */
   const caches = [...document.querySelectorAll('#ui [data-defile] :is(.plaque.armee, .en-cours)')].filter((e) => {
     const d = e.closest('[data-defile]'), r = d.getBoundingClientRect(), q = e.getBoundingClientRect()
-    const fondu = parseFloat(getComputedStyle(d).getPropertyValue('--fondu')) || 0
-    return q.top < r.top + (d.classList.contains('avant') ? fondu : 0) - 1 || q.bottom > r.bottom - (d.classList.contains('suite') ? fondu : 0) + 1
+    return q.top < r.top - 1 || q.bottom > r.bottom + 1
   }).map(nomme)
   /* ce qui défile et déborde (`masque`) : un `data-defile` visible dont le contenu dépasse sa boîte, sauf la liste
      longue par nature (`data-defile="liste"`) ; ce qu'il cache, au survol ou au défilement, ne décide de rien */
@@ -341,8 +339,8 @@ if (!page) {
   const [, paquet] = /<script src="([^"]+)"/.exec(readFileSync(rendu, 'utf8'))
   await construireLePaquetDuKit(fileURLToPath(new URL('./paquet-du-kit.ts', import.meta.url)), fileURLToPath(new URL(paquet, rendu)))
 }
-/** Le navigateur épinglé des planches (`lancerLeNavigateurEpingle`). */
-const b = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
+/** Le navigateur épinglé des planches (`lancerLeNavigateurEpingle`), qui montre les barres de défilement comme le jeu. */
+const b = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'], ignoreDefaultArgs: ['--hide-scrollbars'] })
 /** Le dossier du relevé `contenu` (`RELEVE_CONTENUS`), un fichier par état, que `contenus.mjs` agrège. */
 const CONTENUS = process.env.RELEVE_CONTENUS
 if (CONTENUS) mkdirSync(CONTENUS, { recursive: true })

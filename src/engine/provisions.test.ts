@@ -367,7 +367,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     const w2 = dailyWaterUpkeep(c, false, 30, 3, fixed(95)); // j2 : Test plus dur, 2ᵉ échec
     expect(c.thirst?.failures).toBe(2);
     expect(w2.damage).toBe(7); // d10 forcé 10 − BE 3
-    expect(effectiveChar(c, 'force', catalogue)).toBe(20); // « toutes les autres » désormais touchées
+    expect(effectiveChar(c, 'force', catalogue)).toBe(20); // « toutes les autres » touchées
     expect(thirstCharPenalties(c, 'capacite-de-combat')).toEqual([-10]);
   });
 

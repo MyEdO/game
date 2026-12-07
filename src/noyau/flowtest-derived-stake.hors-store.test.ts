@@ -8,7 +8,7 @@
  * Ce que ce fichier mesure, sur la DONNÉE RÉELLE (jamais une liste recopiée) : CHAQUE nœud Flow
  * `kind:'test'` de `src/data/*.json` produit un enjeu RÉSOLU non vide, au bout du chemin de
  * production — `withDerivedStake` (les deux étages) → `simpleTriggeredTestStep` (le mint, qui exige
- * désormais l'enjeu au TYPE) → `resolveStake` (la porte unique de la surface).
+ * l'enjeu au TYPE) → `resolveStake` (la porte unique de la surface).
  *
  * CE QU'ELLE VOIT (fail-closed sur l'avenir) : un fichier de données NEUF portant un `kind:'test'`
  * sans nature de source déclarée ici rougit — la table `KIND_PAR_FICHIER` est le seul endroit où une
@@ -36,7 +36,8 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
+import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
+import { souffleDuType } from '../engine/creatureAttacks';
 import { ACTIVITIES, rangeesNommees } from '../data';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
@@ -88,6 +89,14 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `prendreUneOffre`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+  // `effets` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27) : `souffleDuType` les compose dans la manœuvre qui prend le
+  // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
+  'breath-types.json': () => {
+    const souffle = findManeuverById('souffle')!;
+    return breathTypes.filter((ty) => ty.effets).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
+      .filter((n) => noeudsTestDe(ty.effets as Flow).some((m) => m.test === n.test))
+      .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
+  },
 };
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */

@@ -21,7 +21,6 @@ const REMAINING: Record<string, number> = {
   'src/noyau/combatFlow.ts': 4,
   'src/noyau/combatPlacement.ts': 1,
   // Tests qui FABRIQUENT un événement `etat` — ils tomberont avec leurs sites de production.
-  'src/noyau/combat/aa-bleed-unconscious.hors-store.test.ts': 1,
   'src/noyau/combat/bleed-death-aa.hors-store.test.ts': 1,
   'src/noyau/combat/bleed-death.hors-store.test.ts': 1,
 };
