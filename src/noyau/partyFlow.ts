@@ -496,7 +496,6 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
 }[V];
 
-/** Un achat résolu : le héros après lui, son coût en PX, son message et les Points de Corruption qu'il inflige. */
 /** Un achat résolu : le héros changé, son coût, son message, la Corruption qu'il rapporte et la mutation que risque le
  *  Niveau neuf qu'il atteint (`niveauNeuf`) ; ou son refus. EDOC 13 l.143 */
 type ResolutionDAchat = {

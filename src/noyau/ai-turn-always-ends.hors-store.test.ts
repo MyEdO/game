@@ -8,11 +8,10 @@ const CAT = catalogueDuBanc();
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
- * Soft-lock recette (cluster bélier-porte #196-#199) — quand le DERNIER ennemi vivant meurt mais que
- * le combat CONTINUE (`victoryCondition` non authorable atteinte, ex. `destroyStructure` avec la porte
- * encore intacte), un allié IA (`aiControlled`, ex. servant du crew d'un poste d'engin de siège) n'a
- * plus AUCUNE cible (`foeKind` en face = vide) — `runEnemyAI` retournait alors SANS appeler
- * `advanceTurn` : le tour ne se termine jamais (soft-lock, reproduit en recette sur `belier-porte`).
+ * Cluster bélier-porte #196-#199 — quand le DERNIER ennemi vivant meurt mais que le combat CONTINUE
+ * (`victoryCondition` non atteinte, ex. `destroyStructure` avec la porte encore intacte), un allié IA
+ * (`aiControlled`, ex. servant du crew d'un poste d'engin de siège) n'a plus AUCUNE cible (`foeKind` en
+ * face = vide) : `runEnemyAI` clôt quand même son tour par `advanceTurn`.
  * Scène RÉELLE (pas une fixture synthétique) : `crewIds` du poste bélier + `brute` PNJ IA
  * (`ai:true` → `aiControlled`, `combatSlice.ts` bascule son `kind` en 'heros' car `side:'allie'`).
  */

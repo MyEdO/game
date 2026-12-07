@@ -92,8 +92,9 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 
   /**
    * Toute entité `personnage` porte un NOM affichable au combat : soit sa réf de catalogue (le label
-   * vient de la créature/du véhicule, `spawn.ts:275`), soit le label de son CustomStatblock d'auteur
-   * (`spawn.ts:339` lit `sb.label` SANS repli — un statbloc sans label spawne un combattant anonyme).
+   * vient de la créature/du véhicule, `creatureToCombatant`, `src/noyau/monde/spawn.ts`), soit le label de son
+   * CustomStatblock d'auteur (`statblockToCombatant` lit `sb.label` SANS repli — un statbloc sans label spawne un
+   * combattant anonyme).
    * Le `label` d'entité, lui, est facultatif : les ennemis de rencontre n'en portent pas.
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : toute entité PERSONNAGE porte un nom résoluble (réf, ou label de statbloc)', (file) => {
@@ -107,7 +108,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     expect(anonymes, 'entité(s) de personnage sans nom — le combattant spawne anonyme (spawn.ts:339)').toEqual([]);
   });
 
-  /** Et le CustomStatblock d'auteur porte SON label : `spawn.ts:339` le lit sans repli — le `label`
+  /** Et le CustomStatblock d'auteur porte SON label : `statblockToCombatant` le lit sans repli — le `label`
    *  d'entité ne le sauve pas, il n'est jamais consulté par ce chemin. */
   it.each(bundledFiles.map((f) => [f] as const))('%s : tout CustomStatblock d’auteur porte son label', (file) => {
     const doc = parseProject(lireProjetLivre(file));

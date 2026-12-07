@@ -33,7 +33,6 @@ const g = () => banc.getState();
  *  l'ouverture de son tour écrit en la repliant (Mouvement, Action perdus). */
 const LIGNE_DU_TEST = 1;
 const LIGNE_DE_LA_PERTE = 1;
-const LIGNES_DU_TOUR_PERDU = 2;
 /** Le d100 qui réussit ou échoue tout Test. */
 const DE = { reussite: 1, echec: 100 } as const;
 const relu = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
@@ -150,9 +149,9 @@ describe('Stupide à l’ouverture du Round 1 : le héros premier de l’ordre (
       banc.abandonner();
       expect(g().battle!.round).toBe(1);
       expect(budgetDe(h.id)).toEqual(attendu(h.id, issue === 'echec'));
-      // Joué sans fenêtre, le Test s'écrit UNE fois (`detail`), suivi sur un échec de sa perte puis des deux pertes que
-      // l'ouverture de son tour replie (Mouvement, Action).
-      if (porteur !== 'heros-manuel') expect(g().battle!.log.filter((l) => l.actorId === h.id && l.kind === 'detail').length).toBe(LIGNE_DU_TEST + (issue === 'echec' ? LIGNE_DE_LA_PERTE + LIGNES_DU_TOUR_PERDU : 0));
+      // Joué sans fenêtre, le Test s'écrit UNE fois (`detail`), suivi sur un échec de sa perte ; l'ouverture de son tour,
+      // qui consomme la perte, se tait.
+      if (porteur !== 'heros-manuel') expect(g().battle!.log.filter((l) => l.actorId === h.id && l.kind === 'detail').length).toBe(LIGNE_DU_TEST + (issue === 'echec' ? LIGNE_DE_LA_PERTE : 0));
     });
   }
 });

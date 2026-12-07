@@ -1,5 +1,5 @@
 // Test du hook `exception-add-guard` (node --test) : les contournements PROUVÉS de l'audit
-// adversarial (2026-07-13) échouent désormais, et les cas légitimes restent silencieux.
+// adversarial (2026-07-13) échouent, et les cas légitimes restent silencieux.
 // Lancé par `npm run test:hooks`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

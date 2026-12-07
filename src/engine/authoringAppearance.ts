@@ -12,7 +12,7 @@ declare const ESPECE_D_APPARENCE: unique symbol;
 
 /** Vocabulaire (marque NOMINALE, #406) : id d'espèce jouable, de créature ou de race d'apparence
  *  (`especeDApparenceSchema`) — jamais un `SpeciesData.label` (« Humains (Reiklander) »). UNE seule
- *  monnaie : un littéral `string` (dont un `.label`) n'est plus assignable à `Appearance.species`
+ *  monnaie : un littéral `string` (dont un `.label`) n'est pas assignable à `Appearance.species`
  *  (échec STRUCTUREL). Producteur sanctionné : `especeDApparence`, ci-dessous. */
 export type EspeceDApparence = string & { readonly [ESPECE_D_APPARENCE]: true };
 

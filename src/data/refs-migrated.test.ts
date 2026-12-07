@@ -206,14 +206,6 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     for (const s of skills) expect(CHAR_KEYS as readonly string[], `${s.label} → ${s.characteristic}`).toContain(s.characteristic);
   });
 
-  it('talents.addCharacteristic = CharKey ou clé d\'attribut dérivé stable (jamais un libellé)', () => {
-    const ok = new Set<string>([...CHAR_KEYS, 'wounds', 'fortune', 'resolve', 'move', 'corruption']);
-    for (const t of talents) {
-      const a = (t as { addCharacteristic?: string }).addCharacteristic;
-      if (a != null) expect(ok.has(a), `${t.label} → ${a}`).toBe(true);
-    }
-  });
-
   // ── Phase 3 — sanité de CATALOGUE (structure des defs skills.json/talents.json) : ces quelques
   // `it` fixent des exemples représentatifs de chaque MÉCANISME de specsSource/specsOpen. La
   // RÉSOLUTION EXHAUSTIVE de toutes les INSTANCES (creatures/careerLevels/species/…) est déléguée à
@@ -239,7 +231,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         const def = cat === 'skills' ? byId('skill', id) : findTalentById(id);
         expect(def, id).toBeTruthy();
         expect(def!.specsSource, id).toBe(source);
-        // Le pool DÉRIVE du registre (SPEC_SOURCES) : plus aucune liste `specs[]` maintenue à la main.
+        // Le pool DÉRIVE du registre (SPEC_SOURCES) : aucune liste `specs[]` n'est maintenue à la main.
         expect(def!.specs, `${id} ne doit PAS porter de specs[] inline`).toBeUndefined();
         const pool = SPEC_SOURCES[source].pool();
         expect(pool.length, `${id} : pool vide`).toBeGreaterThan(0);

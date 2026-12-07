@@ -17,7 +17,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
  * × 6 Localisations × 2 jeux, la moitié avec un dépassement qui exerce le modificateur de sévérité
  * de chaque jeu : 2 en `ldb` (BE 3 ; LDB 18 l.17 ; #1595 c.6222318751), 8 en `aa` (AA 07 l.36).
  *
- * PÉRIMÈTRE, depuis B3-1/B3-1b : le résolveur ne roule PLUS aucun nœud `test` — ni celui de la rangée,
+ * PÉRIMÈTRE (B3-1/B3-1b) : le résolveur ne roule AUCUN nœud `test` — ni celui de la rangée,
  * ni celui de l'Amputation (LDB 18 l.237) : il les REND en `testFlow` (ou les ARME sur
  * `Trauma.pendingAmputation`), la porte les joue. Leur issue n'est donc PAS déterministe par seed, et
  * n'a pas à l'être : c'est une fenêtre de joueur (Chance = relance). Restent invariants, et ce test les

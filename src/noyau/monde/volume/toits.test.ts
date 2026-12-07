@@ -30,14 +30,11 @@ import { catalogueDuBanc } from '../../banc.testkit';
 
 const CAT = catalogueDuBanc();
 
-/**
- * Builder de TOITS du pivot : on teste la FUSION EN PANS CONTINUS (le fix de la cause racine « toit
- * mosaïque/zigzag ») — un polygone par pan, cellules-selles scindées en triangles PLANS le long de
- * l'arêtier, faîte et arêtiers en arêtes COMMUNES de deux pans —, les hauteurs en MÈTRES, les vérités
- * de scène (visible, roofOccupied), et la dérivation par MASSE (#823) : `hip` par distance de Tchebychev au bord
- * (noues/croupes automatiques sur un corps en L, jamais une boîte englobante) et `roomZoneIds` DÉRIVÉS des zones
- * intérieures que l'emprise recouvre (jamais un champ authoré).
- */
+// Builder de TOITS du pivot : on teste la FUSION EN PANS CONTINUS — un polygone par pan, cellules-selles scindées en triangles PLANS le long de
+// l'arêtier, faîte et arêtiers en arêtes COMMUNES de deux pans —, les hauteurs en MÈTRES, les vérités
+// de scène (visible, roofOccupied), et la dérivation par MASSE (#823) : `hip` par distance de Tchebychev au bord
+// (noues/croupes automatiques sur un corps en L, jamais une boîte englobante) et `roomZoneIds` DÉRIVÉS des zones
+// intérieures que l'emprise recouvre (jamais un champ authoré).
 
 /** Pente (m par case de profondeur) des fixtures de pavage brut. */
 const S = 0.5;

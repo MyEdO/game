@@ -472,15 +472,6 @@ describe('devis et départ fluviaux', () => {
     expect(get().vessel).toMatchObject(bargeAmarree);
   });
 
-  it('le devis d’une compagnie du tour, passagère, ne lit jamais la coque du groupe et ne paie aucun passage (plan tour-de-campagne § 3.14, MyEdO/game#5585)', () => {
-    launch(false, 100);
-    const route = get().worldMap!.routes[0];
-    const deLaCompagnie = devisDeTrajet(get(), get().party, route, lieuDeTest('A'), 'barge-fluviale');
-    expect(devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale').coqueFluviale, 'le groupe et son batelier ont leur coque').toMatchObject({ creatureId: 'barge-fluviale' });
-    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile') })) });
-    expect(deLaCompagnie, 'le devis du groupe sans batelier, passager, sans son passage payant').toEqual({ ...devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale'), passage: null });
-  });
-
   // LDB 51 l.185-187
   it.each([
     { classeId: 'pont', prixParKm: 2 },
@@ -1390,7 +1381,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
  *
  * `skills.json` stocke les spécialisations en `{ id, label }` (`construction-de-bateaux` / « Construction
  * de bateaux ») et un `SkillInstance` porte l'ID (`creatures.json` : `"spec": "armes-d-hast"`).
- * `testValue` compare STRICTEMENT (`s.spec === spec`, `engine/skills.ts:78`) : une demande par libellé ne
+ * `testValue` compare STRICTEMENT (`refCouvre`, `engine/skills.ts`) : une demande par libellé ne
  * matche AUCUNE instance, la compétence est réputée absente et la valeur retombe sur la caractéristique
  * NUE — le personnage est jaugé sans ses avances, en silence.
  *

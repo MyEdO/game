@@ -23,7 +23,7 @@ export function ateliersMorts(noms, { pid, estVivant, identite }) {
 }
 
 /** Docblock d'environnement — copie VERBATIM de la regex que Vitest 5.0.3 applique lui-même dans
- *  `detectCodeBlock` (node_modules/vitest/dist/chunks/index.DpLw24bj.js:6034). Vitest la
+ *  `detectCodeBlock`. Vitest la
  *  cherche dans le fichier ENTIER (pas de borne de tête) et hors de tout parseur de commentaire :
  *  une occurrence dans une chaîne compte. La partition doit décider comme lui, sinon un fichier
  *  jsdom atterrit dans le processus node — d'où la copie plutôt qu'une variante « propre ». */
@@ -36,7 +36,7 @@ export function environnementDe(code, defaut = 'node') {
 
 /** Les `elements` regroupés par `environnementDe(element)`, groupes dans l'ordre de première apparition, ordre
  *  interne conservé : Vitest ne réemploie un worker que pour un fichier suivant de même environnement
- *  (node_modules/vitest/dist/chunks/index.DpLw24bj.js:11549, #3412). PURE. */
+ *  (`Pool.schedule` de Vitest, #3412). PURE. */
 export function grouperParEnvironnement(elements, environnementDe) {
   const groupes = new Map()
   for (const element of elements) {
@@ -169,7 +169,7 @@ export const PARENT_MO = 1462
 
 /** Workers en deçà desquels le lanceur REFUSE (`MEMOIRE_INSUFFISANTE`, `capacite`) plutôt que de servir au-delà
  *  de la mémoire, dès que les cœurs les permettent : sous `isolate:false`, UN worker reçoit tous les fichiers d'un
- *  environnement en une requête (node_modules/vitest/dist/chunks/index.DpLw24bj.js:11912-11920). Mesuré sur la
+ *  environnement en une requête (`groupSpecs` de Vitest). Mesuré sur la
  *  suite le 2026-10-08 (#2497) : 5 414 Mo pour ce worker seul, 6,2 Go pour l'arbre, contre 5,65 Go à 2 workers. */
 export const MINIMUM_WORKERS = 2
 
@@ -278,7 +278,7 @@ const VALEUR_ATTENDUE = [
 ]
 
 /** Plafond de workers que l'appelant demande dans `argv`, sous les deux graphies que cac accepte, `--maxWorkers`
- *  et `--max-workers`, jointe (`=`) ou séparée (node_modules/vitest/dist/chunks/cac.DfDGTQ9W.js:186-190, 215-217) :
+ *  et `--max-workers`, jointe (`=`) ou séparée (`camelcase` et `camelcaseOptionName` de cac) :
  *  `{ argv, maxWorkers }`, l'argv privé de ce seul drapeau, `maxWorkers` à `null` sans demande. Une demande répétée
  *  rend `{ refus: 'MAX_WORKERS_DUPLIQUE' }`, une valeur non entière ou inférieure à 1 `{ refus: 'MAX_WORKERS_INVALIDE' }`. */
 export function demandeWorkers(argv) {
@@ -309,7 +309,7 @@ export const maxWorkersMono = (cpus) => Math.max(1, Math.min(4, cpus - 1))
 
 /** Plafond à injecter devant l'argv de l'appelant : `maxWorkersMono(cpus)`, abaissé à la demande de l'appelant
  *  (`demandeWorkers`, qui replie les deux graphies que cac accepte, `--maxWorkers` et `--max-workers` :
- *  node_modules/vitest/dist/chunks/cac.DfDGTQ9W.js:186-190, 215-217). Une demande refusée lève. */
+ *  `camelcase` et `camelcaseOptionName` de cac). Une demande refusée lève. */
 export function bornesWorkers(argv, cpus, demande = demandeWorkers(argv)) {
   if (demande.refus) throw new Error(demande.refus)
   return [`--maxWorkers=${Math.min(maxWorkersMono(cpus), demande.maxWorkers ?? Infinity)}`]
@@ -363,7 +363,7 @@ export const SENTINELLES = [
 ]
 
 /** Tas utilisé d'un worker en fin de fichier, en Mo — fragment VERBATIM du reporter sous
- *  `logHeapUsage` (node_modules/vitest/dist/chunks/index.DpLw24bj.js:16353). */
+ *  `logHeapUsage` (`BaseReporter.getModuleLog` de Vitest). */
 export const TAS_UTILISE = /(\d+) MB heap used/
 
 /** Part de `TAS_WORKER_MO` dont le bloc `[diag]` alerte. Paramètre maison. */

@@ -106,6 +106,18 @@ const classeDeType = (v: unknown): string =>
   v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'object' ? 'object' : typeof v;
 
 /**
+ * CHARGE d'un document de famille `record` : un record porte son
+ * ENVELOPPE (`id`/`type`/`label`) et sa carte clé→valeur sous `entries`. Le régime `valeurs` descend
+ * donc dans `entries` quand elle est présente — sans quoi il prendrait `id`/`type`/`label`/`entries`
+ * pour les clés de premier niveau du record, et les VRAIES clés sortiraient de l'index des ids.
+ * Un record NU (racine plate, sans `entries`) est rendu tel quel. #1467
+ */
+const chargeRecord = (brut: unknown): unknown => {
+  const entries = estObjet(brut) ? (brut as Record<string, unknown>).entries : undefined;
+  return estObjet(entries) ? entries : brut;
+};
+
+/**
  * RÉGIME D'ENTRÉES d'un document : d'où viennent ses entrées, donc de qui sont les « clés de
  * premier niveau ». La famille DÉCLARÉE (introspection zod, `zod-introspect.mts`) tranche :
  *   `liste`  → `elements` : une entrée par élément du tableau racine ;
@@ -114,18 +126,6 @@ const classeDeType = (v: unknown): string =>
  *                           niveau sont celles de sa racine.
  * Hors registre (les documents de scène), la racine JSON tranche seule, même règle.
  */
-/**
- * CHARGE d'un document de famille `record` : depuis #1467 L1b V-FLIP-RECORD, un record porte son
- * ENVELOPPE (`id`/`type`/`label`) et sa carte clé→valeur sous `entries`. Le régime `valeurs` descend
- * donc dans `entries` quand elle est présente — sans quoi il prendrait `id`/`type`/`label`/`entries`
- * pour les clés de premier niveau du record, et les VRAIES clés sortiraient de l'index des ids.
- * Un record NU (racine plate, sans `entries`) est rendu tel quel.
- */
-const chargeRecord = (brut: unknown): unknown => {
-  const entries = estObjet(brut) ? (brut as Record<string, unknown>).entries : undefined;
-  return estObjet(entries) ? entries : brut;
-};
-
 const regimeEntrees = (brut: unknown, familleDeclaree?: string): 'elements' | 'valeurs' | 'racine' => {
   if (familleDeclaree?.startsWith('liste')) return 'elements';
   if (familleDeclaree?.startsWith('record')) return 'valeurs';

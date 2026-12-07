@@ -6,6 +6,9 @@ import { hydratePoste } from '../engine/items';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { BattleState } from './etat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { campOf } from '../engine/relations';
+import { faitsDuJournal } from './combatLog.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,6 +38,13 @@ const mkServant = (id: string, pos: { x: number; y: number }): Combatant =>
   combattantDeTest({ id, label: id, kind: 'pnj', characteristics: CHARS, wounds: blessuresDeBase(8), advantage: 0,
     conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos });
+
+/** Le fait du Mouvement que la poussée ôte à `servant` (`valeur` 1), ou qu'une annulation lui rend (−1). */
+const mouvementDe = (servant: Combatant, valeur: 1 | -1) =>
+  ({ kind: 'detail', fait: { genre: 'effet', cible: servant.id, camp: campOf(servant), op: { op: 'loseTurn', what: 'movement' }, valeur } });
+
+/** Les faits `effet` que la poussée ou son annulation ajoutent au journal. */
+const effetsDuJournal = () => faitsDuJournal(banc.getState().battle!.log, 'effet');
 
 function pushSetup() {
   const poste = mkPoste(['chef', 's1', 's2']); // 3 servants ≥ moitié de l'Équipe requise (6/2 = 3)
@@ -77,6 +87,21 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     expect(find(s1.id).loseNextMovement).toEqual({ kind: 'action', id: 'poussee' });
     expect(find(s2.id).loseNextMovement).toEqual({ kind: 'action', id: 'poussee' });
     expect(st.battle!.moveSnapshot).not.toBeNull(); // #199 : DOIT être peuplé (c'était le bug)
+    expect(effetsDuJournal(), 'un Mouvement perdu par servant libre').toEqual([mouvementDe(s1, 1), mouvementDe(s2, 1)]);
+  });
+
+  it('un servant déjà privé de son Mouvement ne le perd pas une seconde fois, et l’annulation ne lui rend que ce que la poussée lui a pris', () => {
+    const { chef, s1, s2 } = pushSetup();
+    const oups = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
+    s2.loseNextMovement = oups;
+    banc.getState().pousserLEngin();
+    banc.getState().cliquerLaCase(reachDest(chef.pos!));
+    expect(effetsDuJournal(), 'seul le servant libre perd son Mouvement').toEqual([mouvementDe(s1, 1)]);
+    banc.getState().annulerLeDeplacement();
+    expect(effetsDuJournal().slice(1), 'l’annulation rend le Mouvement du seul servant que la poussée privait').toEqual([mouvementDe(s1, -1)]);
+    const log = banc.getState().battle!.log;
+    expect(texteRedige(log[log.length - 1].entree), 'l’hôte dit le Mouvement rendu').toBe('s1 retrouve son Mouvement (Pousser).');
+    expect(banc.getState().battle!.combatants.find((c) => c.id === s2.id)!.loseNextMovement).toEqual(oups);
   });
 
   it('annulerLeDeplacement restaure positions/facing de l’engin + chef + servants ET défait loseNextMovement', () => {
@@ -100,5 +125,6 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     expect(find(s2.id).loseNextMovement).toBeUndefined();
     expect(st.battle!.movementUsed).toBe(0); // Mouvement du chef re-disponible
     expect(st.battle!.moveSnapshot ?? null).toBeNull();
+    expect(effetsDuJournal().slice(2), 'un Mouvement rendu par servant que la poussée privait').toEqual([mouvementDe(s1, -1), mouvementDe(s2, -1)]);
   });
 });

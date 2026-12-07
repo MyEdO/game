@@ -1,5 +1,5 @@
 /**
- * CONVERSION MONDE : les `Face` du pivot (`builders/types.ts`, GP = tuiles continues + hauteur en
+ * CONVERSION MONDE : les `Face` du pivot (`./types`, GP = tuiles continues + hauteur en
  * MÈTRES) deviennent des triangles en repère three (Y = haut) : `(x, y, h) → (x·mpt, h, y·mpt)`.
  * Module PUR : ni DOM, ni renderer, ni `three`, ni catalogue (des points nus suffisent au maillage).
  *
@@ -12,7 +12,7 @@
  *    quads d'écran) — sans surface à 90° de plongée, sans chant à éclairer. Toute face verticale à qui
  *    l'appelant résout une profondeur (`faceDepthM`, dans `./profondeur`) devient
  *    une BOÎTE MINCE centrée sur son plan (`wallBoxPolys`) ;
- *  - MONTANTS à 2 points (`walls.ts:119`, `floors.ts:163`) : deux quads verticaux CROISÉS, dont la
+ *  - MONTANTS à 2 points (poteau, jambage, pilier de tablier `montantsDeLaCouche` de `./floors`) : deux quads verticaux CROISÉS, dont la
  *    largeur arrive par le même paramètre que les épaisseurs (`depthM`, authorée en
  *    mètres au catalogue) ; ces quads entrent dans le calcul coplanaire au même titre que les faces
  *    pleines (un bras de la croix est DANS le plan du panneau qu'il décore) ;
@@ -428,7 +428,7 @@ export interface FaceGeom {
  *  la matière pleine (panneau, moulure, plinthe…) comme une partie qui BOUCHE une ouverture (vantail,
  *  herse, gravats — le pivot n'émet AUCUNE face derrière elles) deviennent la MÊME boîte centrée sur le
  *  plan médian du mur. Centrée, parce qu'une `Face` de mur ne porte AUCUNE notion de joue intérieure ou
- *  extérieure (`builders/walls.ts` ne renseigne jamais `face.side`) : il n'y a pas de côté à choisir, un
+ *  extérieure : il n'y a pas de côté à choisir, un
  *  seul volume est visible des deux bords. Profondeur NULLE ⇒ plan unique au médian, et le sens rendu
  *  est celui que la FACE déclare (`Face.oriented`) : une face qui ferme déjà un volume (décor
  *  volumique) porte son dehors dans son parcours, une face qui n'en déclare aucun n'a pas de sens à

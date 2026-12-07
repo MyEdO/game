@@ -7,23 +7,21 @@ import { PENDING_BY_JET } from './slotsDeJet';
 import { cibleEtendueSchema } from '../data/schemas/grammaire/valeurs';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 
-/**
- * CLIQUET — une étape de cascade qui LANCE dit son ENJEU (#1117, arbitrage user : « Louvoyage… ça
- * se mange ? » / « Faudrait globaliser ça, histoire qu'on sache pourquoi on fait un jet »). Une étape
- * qui LANCE doit ÉNONCER ce qu'elle met en jeu (`CascadeStep.stake`, référence de donnée résolue par
- * `resolveStake`) : sans lui, la modale demande un jet sans dire pourquoi.
- *
- * Le discriminant est la FORME, pas un drapeau : `stepInteraction` (`noyau/cascade.ts`) rend `'jet'
- * dès que `step.target != null` — `interactive` ne gouverne QUE les rangées d'une étape à
- * participants (`stepReady`, cas `batch`). Une étape mono est donc rendue et lancée par le joueur
- * qu'elle porte ou non `interactive: true`, et `result: null` y est facultatif : ces deux champs
- * n'ont jamais mesuré ce que le cliquet vise.
- *
- * Même parseur que `cascade-step-difficulty-guard` (commentaires et contenus de chaînes/gabarits
- * neutralisés avant le parcours d'accolades) — un invariant par fichier. Les étapes, les descripteurs
- * littéraux et les `FlowTest` sont ABSOLUS ; seules les `RollRequest` gardent une baseline NOMINATIVE et
- * DÉCROISSANTE (`BASELINE_REQ`) : un site doté ABAISSE sa ligne.
- */
+// CLIQUET — une étape de cascade qui LANCE dit son ENJEU (#1117, arbitrage user : « Louvoyage… ça
+// se mange ? » / « Faudrait globaliser ça, histoire qu'on sache pourquoi on fait un jet »). Une étape
+// qui LANCE doit ÉNONCER ce qu'elle met en jeu (`CascadeStep.stake`, référence de donnée résolue par
+// `resolveStake`) : sans lui, la modale demande un jet sans dire pourquoi.
+//
+// Le discriminant est la FORME, pas un drapeau : `stepInteraction` (`noyau/cascade.ts`) rend `'jet'
+// dès que `step.target != null` — `interactive` ne gouverne QUE les rangées d'une étape à
+// participants (`stepReady`, cas `batch`). Une étape mono est donc rendue et lancée par le joueur
+// qu'elle porte ou non `interactive: true`, et `result: null` y est facultatif : ces deux champs
+// n'ont jamais mesuré ce que le cliquet vise.
+//
+// Même parseur que `cascade-step-difficulty-guard` (commentaires et contenus de chaînes/gabarits
+// neutralisés avant le parcours d'accolades) — un invariant par fichier. Les étapes, les descripteurs
+// littéraux et les `FlowTest` sont ABSOLUS ; seules les `RollRequest` gardent une baseline NOMINATIVE et
+// DÉCROISSANTE (`BASELINE_REQ`) : un site doté ABAISSE sa ligne.
 
 /** COUVERTURE des quatre scans : les flux (`src/noyau`, avec les zones de l'hôte web que `porteeDeGarde` balaie)
  *  ET `src/scenes` (les Flows AUTHORÉS des documents de scène — ils décrivent des jets pour de vrai, et un
@@ -164,8 +162,8 @@ export function stepsWithoutStake(src: string): number[] {
   //  - `'jet'`   = une CIBLE en position de PROPRIÉTÉ (`target: <expr>` ou le raccourci `target,`) ;
   //    une valeur de chaîne est blanchie par `stripLiterals` → `target: 'party'` (cible d'un EFFET)
   //    ne matche pas ;
-  //  - `...rollStep({…})` = la MÊME cible, posée par le MONTEUR CANONIQUE (#1153) : depuis que les
-  //    flux DÉCLARENT leur ligne au lieu de la calculer, la cible n'est plus un littéral de l'étape.
+  //  - `...rollStep({…})` = la MÊME cible, posée par le MONTEUR CANONIQUE (#1153) : les flux
+  //    DÉCLARENT leur ligne au lieu de la calculer, la cible n'est donc pas un littéral de l'étape.
   //    Sans cette forme, le cliquet devient AVEUGLE sur tout site migré (couverture, pas exemption) ;
   // HORS SCAN, parce que le TYPE tient déjà l'invariant (un scan qui double le compilateur n'ajoute
   // que du bruit et une baseline à entretenir) :
@@ -253,12 +251,10 @@ export function rollRequestsWithoutStake(src: string): number[] {
   return lines;
 }
 
-/** Baseline NOMINATIVE des `RollRequest` muettes — même contrat que celle des étapes.
- *  RE-MESURÉE le 2026-08-24 (#1479, ancre `side`) : les TROIS entrées de `seaVoyageFlow.ts` ont
- *  disparu — c'étaient des SONDES DE SURFACE (`RollRequest` de convenance passées à `resolveSurface`
- *  pour router des étapes DÉJÀ mintées), et la surface se dérive désormais des PORTEURS des étapes
- *  elles-mêmes. `seaActivities.ts` a suivi le même chemin : sa semaine est POUSSÉE à `openSequence`
- *  d'un bloc, sans sonde ni tri au call-site. */
+/** Baseline NOMINATIVE des `RollRequest` muettes — même contrat que celle des étapes. Aucune SONDE
+ *  DE SURFACE (`RollRequest` de convenance pour router des étapes DÉJÀ mintées) : la surface se dérive
+ *  des PORTEURS des étapes elles-mêmes (#1479, ancre `side`), et la semaine de `seaActivities.ts` est
+ *  POUSSÉE à `openSequence` d'un bloc, sans sonde ni tri au call-site. */
 const BASELINE_REQ: Record<string, number> = {
   // La PORTE elle-même : la `RollRequest` GÉNÉRIQUE d'`openPartyTest`, dont le `stake` est TRANSMIS
   // en RACCOURCI (`{ stake }`, forme que le scan ne lit pas comme une déclaration d'enjeu).

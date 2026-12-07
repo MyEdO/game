@@ -1,3 +1,19 @@
+/**
+ * CONTRAT POSITIF (#1463 L-ref-1, étendu au bestiaire par L-ref-1bis) — une dotation qui NOMME une possession du catalogue est une
+ * RÉFÉRENCE, jamais du texte. L'index label → ids est construit sur `trappings.json` SEUL : c'est le
+ * catalogue DU SITE, et la résolvabilité vers n'importe quel autre dataset n'y vaut rien (« Assistant »,
+ * « Bureau », « Écuyer », « Munitions » sont des ids AILLEURS — ce ne sont pas des possessions).
+ *
+ * TROIS PORTES, dont la troisième est la seule à voir un pluriel du livre : le libellé ENTIER, la
+ * TÊTE DE PARENTHÈSE (« Atelier (Magie) »), et le SINGULIER mot à mot (« Haches de lancer » ↔
+ * `hache-de-lancer`, « Cartes » ↔ `carte`). Sans la troisième, une dotation au pluriel reste du texte
+ * en silence — c'est cet angle mort qui avait laissé passer `tueur-3`.
+ *
+ * PÉRIMÈTRE : les TROIS datasets qui portent des dotations — `careerLevels.json` et `classes.json`
+ * (dotations de PERSONNAGE), `creatures.json` (les Possessions d'un statbloc, MDG `16 - Bestiaire.md`
+ * l.407 pour `long-drong-silver`). Le catalogue et les trois portes sont les mêmes pour les trois :
+ * une possession NOMMÉE est une référence, quel que soit son porteur.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   careerLevels,
@@ -19,23 +35,6 @@ import { desDuTest } from '../engine/dice.testkit';
 import { possessionLabel } from '../engine/possession';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDuPnj, emplacementsDeDotation, libelleDeLaValeur, resolveTrappingChoices, valeursDeLEmplacement } from '../engine/trappingChoices';
-
-/**
- * CONTRAT POSITIF (#1463 L-ref-1, étendu au bestiaire par L-ref-1bis) — une dotation qui NOMME une possession du catalogue est une
- * RÉFÉRENCE, jamais du texte. L'index label → ids est construit sur `trappings.json` SEUL : c'est le
- * catalogue DU SITE, et la résolvabilité vers n'importe quel autre dataset n'y vaut rien (« Assistant »,
- * « Bureau », « Écuyer », « Munitions » sont des ids AILLEURS — ce ne sont pas des possessions).
- *
- * TROIS PORTES, dont la troisième est la seule à voir un pluriel du livre : le libellé ENTIER, la
- * TÊTE DE PARENTHÈSE (« Atelier (Magie) »), et le SINGULIER mot à mot (« Haches de lancer » ↔
- * `hache-de-lancer`, « Cartes » ↔ `carte`). Sans la troisième, une dotation au pluriel reste du texte
- * en silence — c'est cet angle mort qui avait laissé passer `tueur-3`.
- *
- * PÉRIMÈTRE : les TROIS datasets qui portent des dotations — `careerLevels.json` et `classes.json`
- * (dotations de PERSONNAGE), `creatures.json` (les Possessions d'un statbloc, MDG `16 - Bestiaire.md`
- * l.407 pour `long-drong-silver`). Le catalogue et les trois portes sont les mêmes pour les trois :
- * une possession NOMMÉE est une référence, quel que soit son porteur.
- */
 
 /** Normalisation de libellé — `replier`, puis la ponctuation en espace, comme le scan de structures. */
 const normaliser = (s: string) => replier(s).replace(/[^a-z0-9]+/g, ' ').trim();

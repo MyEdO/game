@@ -14,7 +14,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * sert le poste au chef au début du combat (aucune action « équiper » ni loadout) — le bélier SERVI est
  * assené contre une VRAIE porte (`porte-de-ville`, structure brèchable) : le jet d'attaque se résout sur la
  * Force du chef (jamais sa CC), seule la porte encaisse des Dégâts (Atout Bélier). L'adjacence d'une pièce
- * de MÊLÉE servie se mesure depuis l'EMPREINTE DE LA COQUE (#210, `meleeWarMachineHullOf`), désormais 2×2
+ * de MÊLÉE servie se mesure depuis l'EMPREINTE DE LA COQUE (#210, `meleeWarMachineHullOf`), 2×2
  * (`t.siegeFootprint`) — c'est l'affût qui doit toucher la porte, pas seulement le chef qui le sert.
  *
  * Carte (10×15, pavée) : la formation (chef + bélier 2×2 + 5 servants, `crewFormationSlots`,

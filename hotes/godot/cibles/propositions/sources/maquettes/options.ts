@@ -2,8 +2,8 @@
  * Les options (#4411) : les préférences sur un volet de bois, les règles maison dans un registre relié, un domaine par
  * signet, le premier feuillet du domaine ouvert à deux pages (`../../accueil-et-systeme.md`, section `options`). États :
  * `options`, le domaine Combat ; `chance`, le domaine Destin & Résistance et l'action de sa règle
- * (`src/data/reglesOptionnelles.json:128-147`) ; `verrou`, les règles maison fermées pendant un combat, la raison au
- * survol de la règle pointée (`src/hote/reglages.ts:81-82`).
+ * (`src/data/reglesOptionnelles.json`) ; `verrou`, les règles maison fermées pendant un combat, la raison au
+ * survol de la règle pointée (`reglesMaisonMutables`, `src/noyau/reglesMaison.ts`).
  */
 import type { Domaine, Ecran, Options, RegleMaison } from './maquette.ts';
 

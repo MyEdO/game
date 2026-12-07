@@ -180,8 +180,9 @@ export interface FaitDePx extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Un champ qui admet un nombre ET une formule devient le nombre résolu. */
-type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | undefined> extends never ? O[K] : number) : O[K] };
+/** Un champ qui admet un nombre ET une formule devient le nombre résolu ; un nombre parmi des littéraux (`ArmourBypass`)
+ *  n'est pas une formule. */
+type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
 type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
@@ -191,7 +192,7 @@ type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsomm
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`). */
@@ -199,6 +200,8 @@ export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
+  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  arme?: ObjetTenu;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */

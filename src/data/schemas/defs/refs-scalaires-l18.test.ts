@@ -1,6 +1,6 @@
 /**
  * #2968 L18 — le Type de Souffle d'un Domaine des Arcanes (`domains.json › arcane`) se désigne par
- * `ref('breathType')`, la règle optionnelle qu'exige une espèce ou une Caractéristique alternative
+ * `ref('breathType')`, comme celui du Sort Souffle (`spells.json › breathType`), la règle optionnelle qu'exige une espèce ou une Caractéristique alternative
  * (`species.json › gatedByRule`, `skills.json › altChar.gatedByRule`) par `ref('regleOptionnelle')` : `{ id }`
  * refiné au parse contre l'index des ids. Une action armée (`actions.json › armed`) le dit par `true`, son `mode` étant ce
  * qu'elle arme. Fixtures : référence connue, inconnue, d'un autre catalogue, écrite en id nu, et les
@@ -12,11 +12,13 @@ import { schema as schemaDomaines } from './domains';
 import { schema as schemaEspeces } from './species';
 import { schema as schemaCompetences } from './skills';
 import { schema as schemaActions } from './actions';
+import { schema as schemaSorts } from './spells';
 import { mesureDuParse } from '../grammaire/ref';
 import domainsVivants from '../../domains.json';
 import speciesJson from '../../species.json';
 import skillsJson from '../../skills.json';
 import actionsJson from '../../actions.json';
+import spellsVivants from '../../spells.json';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { versDisque } from '../grammaire/prose';
@@ -25,6 +27,7 @@ type Entree = Record<string, unknown>;
 
 /** `domains.json` sous sa forme disque : la prose adressée (`descRef`) se matérialise dans la racine vivante au chargement. */
 const domainsJson = versDisque(domainsVivants);
+const spellsJson = versDisque(spellsVivants);
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
   const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
@@ -39,12 +42,18 @@ const retouche = (doc: readonly Entree[], rang: number, avec: (e: Entree) => Ent
 const RANG_DOMAINE = domainsJson.findIndex((d) => 'arcane' in d);
 const RANG_ESPECE = speciesJson.findIndex((s) => 'gatedByRule' in s);
 const RANG_COMPETENCE = skillsJson.findIndex((s) => 'altChar' in s);
+const RANG_SORT = spellsJson.findIndex((s) => 'breathType' in s);
 
 const PORTEURS = [
   {
     porteur: 'domains.json › arcane', schema: schemaDomaines, chemin: `${RANG_DOMAINE}.arcane`,
     connue: 'froid', etrangere: 'cieux', catalogue: 'types de Souffle',
     avec: (v: unknown) => retouche(domainsJson, RANG_DOMAINE, (e) => ({ ...e, arcane: v })),
+  },
+  {
+    porteur: 'spells.json › breathType', schema: schemaSorts, chemin: `${RANG_SORT}.breathType`,
+    connue: 'froid', etrangere: 'cieux', catalogue: 'types de Souffle',
+    avec: (v: unknown) => retouche(spellsJson, RANG_SORT, (e) => ({ ...e, breathType: v })),
   },
   {
     porteur: 'species.json › gatedByRule', schema: schemaEspeces, chemin: `${RANG_ESPECE}.gatedByRule`,
@@ -65,6 +74,7 @@ describe('#2968 L18 — Type de Souffle et règle optionnelle requise désignés
       return jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(schema, doc)).reperes.filter((r) => r.type === type).length;
     };
     expect(compte(schemaDomaines, domainsJson, 'breathType')).toBe(domainsJson.filter((d) => 'arcane' in d).length);
+    expect(compte(schemaSorts, spellsJson, 'breathType')).toBe(spellsJson.filter((s) => 'breathType' in s).length);
     expect(compte(schemaEspeces, speciesJson, 'regleOptionnelle')).toBe(speciesJson.filter((s) => 'gatedByRule' in s).length);
     expect(compte(schemaCompetences, skillsJson, 'regleOptionnelle')).toBe(skillsJson.filter((s) => s.altChar?.gatedByRule).length);
   });

@@ -58,14 +58,6 @@ import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
 /**
- * Trait POSÉ (`TraitPose`, la forme AUTHORÉE) — partagé entre le bestiaire (`creatures.json`
- * `traits`/`optionals`), l'espèce jouable (`species.json` `traits`, #572 : Ogre `{id:'ogre'}`), le statbloc
- * de scène, l'invocation (`summon.addTraits`), l'octroi (`grantTrait.trait`) et le Trait CONFÉRÉ par une attaque
- * (`confere`). MÊME forme
- * partout — jamais recopiée. Le jeu n'en lit que l'instance RÉSOLUE (`TraitInstance`, `src/engine/statEntry.ts`),
- * rendue par `resoudreTrait`.
- */
-/**
  * Refus de l'`arg` `arg` sur le Trait `id` quand cet `arg` n'est qu'un Indice ou qu'une Portée que la
  * def du Trait DÉCLARE (`marqueurDeLaForme`) — message nommé (id, valeur, champ attendu), sinon `null`.
  * Appelé par le schéma d'instance ci-dessous.
@@ -278,8 +270,15 @@ const champsDuTraitPose = {
   maison: maisonSchema.optional(),
 };
 
-/** La forme AUTHORÉE d'un Trait posé : ses champs, inférés de leur schéma, et les Traits qu'il confère, de
- *  la même forme. */
+/**
+ * La forme AUTHORÉE d'un Trait posé : ses champs, inférés de leur schéma, et les Traits qu'il confère, de
+ * la même forme, partagée entre le bestiaire (`creatures.json`
+ * `traits`/`optionals`), l'espèce jouable (`species.json` `traits`, #572 : Ogre `{id:'ogre'}`), le statbloc
+ * de scène, l'invocation (`summon.addTraits`), l'octroi (`grantTrait.trait`) et le Trait CONFÉRÉ par une attaque
+ * (`confere`). MÊME forme
+ * partout — jamais recopiée. Le jeu n'en lit que l'instance RÉSOLUE (`TraitInstance`, `src/engine/statEntry.ts`),
+ * rendue par `resoudreTrait`.
+ */
 export type TraitPose = z.infer<z.ZodObject<typeof champsDuTraitPose>> & { confere?: TraitPose[] };
 
 /**
@@ -420,14 +419,6 @@ export const weaponSchema = nommerChamps(z.strictObject({
   hands: { label: 'Mains' },
 });
 
-/** `TrappingRef` (`src/data/index.ts`) — par id de catalogue (+ quantité, + Atouts ATTACHÉS `qualities`
- *  ou emplacement « Atouts au choix » `qualityChoice`, sa classe de qualité — LDB 60 l.7 ; LDB 60 l.11),
- *  texte narratif hors catalogue (+ quantité), dotation de POSSESSION (`dotationDePossessionSchema`,
- *  véhicule ou bête — SOCLE POSSESSIONS #615/#617 §9), somme d'argent (`sommeSchema`), mention par nature
- *  (`dotationDeMentionSchema`), « 1 parmi » (`pick`, `{ pick: 1, of }`, RÉCURSIF, EN MIROIR d'`advancementRefSchema`,
- *  dont une option peut aussi être un lot `{ lot }`), ou joker d'arme (`wildcard`, + `groupe`, + `qualityChoice`). Composé
- *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION d'un objet, nommée comme telle : `trappings.json` ne
- *  déclare aucun catalogue de Spécialisations. */
 /** Une somme : `count` pièces de `monnaie` (`Somme`, tirée par `sommeTiree`, `engine/possessionGrants.ts`). Dotation
  *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 57 */
 export const sommeSchema = nommerNoeud(nommerChamps(z.strictObject({ monnaie: monnaieSchema, count: countSpecSchema }), { monnaie: { label: 'monnaie' }, count: { label: 'nombre de pièces' } }), { label: 'somme d’argent' });
@@ -557,7 +548,14 @@ function formesDeDotation<F, O = never, D = never>(
 
 /** Dotation sans texte, mention, joker ni lot : `classes.json`. LDB 05 l.552 ; #4053 */
 export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDotation<FormeSansTexte>([dotationDeCatalogueSchema, dotationDePossessionSchema, sommeSchema]);
-/** Dotation de `careerLevels.json` (`trappingRefSchema`) : l'annotation de ce schéma récursif. */
+/** `TrappingRef` — dotation de `careerLevels.json` (`trappingRefSchema`), l'annotation de ce schéma récursif : par id
+ *  de catalogue (+ quantité, + Atouts ATTACHÉS `qualities` ou emplacement « Atouts au choix » `qualityChoice`, sa classe de qualité — LDB 60 l.7 ; LDB 60 l.11),
+ *  texte narratif hors catalogue (+ quantité), dotation de POSSESSION (`dotationDePossessionSchema`,
+ *  véhicule ou bête — SOCLE POSSESSIONS #615/#617 §9), somme d'argent (`sommeSchema`), mention par nature
+ *  (`dotationDeMentionSchema`), « 1 parmi » (`pick`, `{ pick: 1, of }`, RÉCURSIF, EN MIROIR d'`advancementRefSchema`,
+ *  dont une option peut aussi être un lot `{ lot }`), ou joker d'arme (`wildcard`, + `groupe`, + `qualityChoice`). Composé
+ *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION d'un objet, nommée comme telle : `trappings.json` ne
+ *  déclare aucun catalogue de Spécialisations. */
 export type TrappingRef = FormeDeDotation | Parmi<1, FormeDeDotation | LotDeDotation>;
 const autresFormesDesPossessions = [
   dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,

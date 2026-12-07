@@ -2221,6 +2221,9 @@
       "initiative": 5,
       "force-mentale": 10
     },
+    "retireTraits": [
+      "vomissement"
+    ],
     "ajouteTraits": [
       {
         "id": "sang-corrosif"
@@ -2238,6 +2241,10 @@
       },
       {
         "id": "regeneration-pourrie"
+      },
+      {
+        "id": "vomi-bileux",
+        "arg": "flot-de-corruption"
       }
     ],
     "exclusif": "type-de-troll",

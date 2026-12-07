@@ -14,12 +14,10 @@ import { catalogueDuBanc } from '../../banc.testkit';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-/**
- * Builder de sols du PIVOT : le franchissement vertical S'AUTO-DÉRIVE du delta de hauteur MÉTRIQUE
- * entre cases voisines (`heightAt`/`gradeBetween`). On teste ici la sortie MONDE (camera-free) :
- * faces de relief (falaise/rampe/tablier/piliers), raccords d'arêtes (`edgeBlends` → wedges),
- * surplombs (`isOverhang`, fantôme vs surplomb PLEIN) et clés stables.
- */
+// Builder de sols du PIVOT : le franchissement vertical S'AUTO-DÉRIVE du delta de hauteur MÉTRIQUE
+// entre cases voisines (`heightAt`/`gradeBetween`). On teste ici la sortie MONDE (camera-free) :
+// faces de relief (falaise/rampe/tablier/piliers), raccords d'arêtes (`edgeBlends` → wedges),
+// surplombs (`isOverhang`, fantôme vs surplomb PLEIN) et clés stables.
 
 /** Scène 4×4 du terrain `terrain` (« plancher », bâti, par défaut) avec un tableau de hauteurs métriques à 0 partout
  *  (édité par test). */
@@ -35,7 +33,7 @@ const elAt = (els: FloorEl[], x: number, y: number, z = 0) => els.find((e) => e.
 /** Faces de RELIEF (parois) d'un élément — exclut base, wedges et piliers. */
 const reliefParts = (el: FloorEl | undefined) => (el?.faces ?? []).filter((f) => f.material.domain === 'relief' && f.material.part !== 'pilier');
 /** Face de BASE (losange de sol) : domaine terrain, sans `part` (≠ wedge). L'orientation « sol » n'est
- *  plus un champ (`plane` retiré) → les backends la dérivent de `domain`+`part`, les tests aussi. */
+ *  pas un champ → les backends la dérivent de `domain`+`part`, les tests aussi. */
 const isBaseFace = (f: Face) => f.material.domain === 'terrain' && !f.material.part;
 const estVerticale = (f: Face) => f.poly.every((p) => p.x === f.poly[0].x) || f.poly.every((p) => p.y === f.poly[0].y);
 const etendue = (f: Face) => Math.max(...f.poly.map((p) => p.h)) - Math.min(...f.poly.map((p) => p.h));
@@ -334,7 +332,7 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
 
   it('vu du SOL (activeZ=0) le chemin de ronde est ÉMIS, OPAQUE (pas fantôme) et PERÇU — le dessus du mur n’est plus à nu', () => {
     const el = elAt(buildFloors(cappedWall(), undefined, { activeZ: 0 }, CAT), 1, 1, 1);
-    expect(el).toBeDefined();                 // n’est PLUS culé comme un fantôme non-surplomb
+    expect(el).toBeDefined();                 // pas culé comme un fantôme non-surplomb
     expect(el!.states.ghost).toBe(false);     // opaque (toit de structure solide), pas translucide
     expect(el!.states.visible).toBe(true);    // perçu au-dessus du voile, comme le bloc qu’il coiffe
   });

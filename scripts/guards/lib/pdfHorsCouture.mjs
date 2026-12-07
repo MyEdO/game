@@ -92,7 +92,7 @@ export const EXEMPTIONS = [
   },
   {
     fichier: "scripts/migrations/2026-09-14-1699-source-chemins-ascii.mjs",
-    ancre: "*    (`ROOT / \"Source\" / \"<Livre>.\u0070df\"` en Python) — `scripts/art-ref/ldb_extract.py:40` et",
+    ancre: "*    (`ROOT / \"Source\" / \"<Livre>.\u0070df\"` en Python) — `scripts/art-ref/ldb_extract.py` et",
     raison: RAISON_1699 + "commentaire citant la construction Python de son époque",
     date: "2026-09-23",
   },

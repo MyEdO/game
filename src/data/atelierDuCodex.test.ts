@@ -30,7 +30,7 @@ import { deDuVoyageRapide, resolveFastVoyage } from '../engine/seaVoyage';
 import { makeRNG, type DiceSpec } from '../engine/dice';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { scatter } from '../engine/scatter';
-import { SIZE_RANGED_MOD } from '../engine/size';
+import { sizeRangedMod } from '../engine/size';
 import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
 import { auChemin } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -112,7 +112,7 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
 
   it('un dataset-objet refusé garde la table de Tailles lue par le moteur (#4047)', () => {
     const tailles = datasetObject('sizes');
-    const vueMoteur = SIZE_RANGED_MOD;
+    const vueMoteur = sizeRangedMod(catalogueDuProcessus());
     const etatInitial = structuredClone(tailles);
     expect(tailles.rangedMod).toBe(vueMoteur);
 
@@ -424,7 +424,7 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     const plages: number[] = [];
     const de = deSelonLaPlage((_min, max) => { plages.push(max); return max; });
     // Face 8 du d8 = (+1, +1) ; 2d10 = 20 m, demi-distance 20 m → 10 tuiles.
-    expect(scatter({ x: 0, y: 0 }, { x: 20, y: 20 }, de, 2)).toEqual({ x: 30, y: 30 });
+    expect(scatter({ x: 0, y: 0 }, { x: 20, y: 20 }, de, 2, undefined)).toEqual({ x: 30, y: 30 });
     expect(plages[0]).toBe(8);
   });
 

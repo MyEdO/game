@@ -6,8 +6,6 @@ import { cpSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { assetsDuListage } from './asset/charger.mjs'
 
-export { DOSSIER_DES_MODELES } from './asset/dossierDeProduction.ts'
-
 /**
  * @contrat Atelier 3D
  * L'atelier dessine les bases et leurs éléments d'après la réponse de `modeles`, jamais en relisant les manifestes
@@ -43,6 +41,7 @@ export { DOSSIER_DES_MODELES } from './asset/dossierDeProduction.ts'
  *   fichier reçoit 404.
  * - Une URI malformée reçoit 400. Le serveur continue après toute requête défaillante.
  */
+export { DOSSIER_DES_MODELES } from './asset/dossierDeProduction.ts'
 
 /** Le fichier du listage, sous `modeles/` à côté de la page. */
 export const LISTAGE = 'listage.json'

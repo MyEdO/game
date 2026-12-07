@@ -166,7 +166,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
   });
 
   it('option « Dés fixés » ÉTEINTE : la MÊME étape existe et se joue — le dé tombe dans la fenêtre, la ligne tirée EST celle appliquée', () => {
-    // #1426 : plus aucune gate de possession sur la poussée. La table est déclarée pour TOUT porteur ;
+    // #1426 : aucune gate de possession sur la poussée. La table est déclarée pour TOUT porteur ;
     // l'option « Dés fixés » n'ajoute que la POSE du dé, jamais l'existence de l'étape.
     const { H, E } = startFight();
     const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));

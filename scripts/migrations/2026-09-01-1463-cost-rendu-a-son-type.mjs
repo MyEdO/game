@@ -1,7 +1,7 @@
 /**
  * Migration L-monnaie-4 (#1463) — le nom `cost` est RENDU À SON TYPE. Doctrine S2 (« un nom de
  * concept est réservé à son type », `scripts/guards/lib/structuresStock.mjs`) : `cost`/`price` sont
- * les noms du concept MONNAIE (`Money`, `src/engine/money.ts:10`). Six familles portaient ce nom
+ * les noms du concept MONNAIE (`Money`, `src/engine/money.ts`). Six familles portaient ce nom
  * sur tout autre chose ; chacune reçoit le nom de CE qu'elle chiffre.
  *
  * RENOMMAGE PAR CHEMIN DE SCHÉMA, jamais par mot. Un porteur rencontré hors des chemins déclarés

@@ -10,7 +10,7 @@ import { sousLaCadence } from '../../../../src/hote/cadence.testkit';
 import { poserLEcranDeJsdom } from '../../../../hotes/kit/ecranDeJsdom.testkit';
 import * as combatDeLHote from '../../../../src/hote/combat';
 import type { Pas } from '../../../../src/hote/combat';
-import { cliquer, jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';
+import { cliquer, GESTE_DU_RECIT, jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';
 import { ouvrirLeCombatDeSalle, revoirLeCombat } from './combat';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -97,9 +97,9 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       revoirLeCombat(joue!, 'reikwald', () => { revu = true; });
       expect([ecran.hidden, !!ecran.querySelector('.main'), !!ecran.querySelector('.cadence')], 'la source figée : ni main ni cadence').toEqual([false, false, false]);
       cliquer(ecran.querySelector('[data-v="0"]')!);
-      expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('.banniere-issue')?.textContent])
+      expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('.ecran-plein [data-piece="issue"] .banniere')?.textContent])
         .toEqual([`Round ${joue!.pas[joue!.pas.length - 1].round}`, 'Victoire']);
-      cliquer(ecran.querySelector('#combat-fin')!);
+      cliquer(ecran.querySelector(GESTE_DU_RECIT)!);
       expect([revu, ecran.hidden]).toEqual([true, true]);
     } finally { e.session.partie.fermer(); }
   }, 60_000);

@@ -10,11 +10,11 @@
  * DEUX GESTES, un seul motif — l'identité PUIS l'extinction du branchement :
  *  (1) les 11 rubriques reçoivent leur `id` ;
  *  (2) `narratifNote` (scalaire de RACINE, porté par le document entier alors qu'il ne décrit QU'UNE
- *      rubrique) devient le champ `note` DE CETTE RUBRIQUE. Le générateur n'a plus de cas particulier
- *      à connaître : il imprime la `note` de toute rubrique qui en porte une. C'est la forme que le
+ *      rubrique) devient le champ `note` DE CETTE RUBRIQUE. Le générateur imprime la `note` de toute
+ *      rubrique qui en porte une, sans cas particulier à connaître. C'est la forme que le
  *      garde #842 prescrit — « le comportement particulier se déclare en CHAMP sur l'entrée, jamais
  *      en test d'id » — et un `if (r.id === '…')` y aurait été la MÊME faute que le test de libellé,
- *      d'un cran plus stable seulement. Toute rubrique peut désormais porter sa note.
+ *      d'un cran plus stable seulement. Toute rubrique peut porter sa note.
  *
  * SLUGS : kebab-case COURTS, dérivés du sens de la rubrique et non de la ponctuation de son libellé
  * (un slug qui recopierait le libellé rejouerait la même fragilité). Table EXPLICITE ci-dessous,

@@ -246,7 +246,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
   });
 
   /** #1715 — la pente de RÉFÉRENCE est une donnée de la SCÈNE : la dérivation la lit, elle n'en
-   *  porte plus aucune. Sur la portée que montre la planche, la pente dérivée EST celle de la scène ;
+   *  porte aucune. Sur la portée que montre la planche, la pente dérivée EST celle de la scène ;
    *  changer la scène change la charpente de toutes ses masses dérivées. */
   it('la pente de référence de la SCÈNE commande les masses dérivées', () => {
     const emprise = [{ x: 2, y: 2, w: ROOF_GABLE_SPAN_MAX_M / 2, h: 16 }];
@@ -880,7 +880,7 @@ describe('écritures mécaniques d’entité — privées au module, le seam est
 /**
  * CARDINAL de la grille au RUNTIME (#1789) — le refine du schéma garde les DOCUMENTS, `putLayer`
  * garde les POSES : une couche plus courte que `w×h` rendrait des trous au même index aplati
- * `y·w+x`, et `tileAt` (`noyau/monde/scene.ts`) n'a plus AUCUN repli de tuile pour les masquer.
+ * `y·w+x`, et `tileAt` (`noyau/monde/scene.ts`) n'a AUCUN repli de tuile pour les masquer.
  */
 describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () => {
   const grille = () => emptyScene('scene-test', 4, 4, CAT);

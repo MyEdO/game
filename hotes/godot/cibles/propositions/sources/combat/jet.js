@@ -1,8 +1,8 @@
-/* Le socle du jet, images d'intention (#3935) : le bandeau du bas et ses pièces, avant le dé (testeur, réglages)
+/* Le socle du jet, images d'intention (#3935) : les pièces de la fenêtre du bas (`Kit.fenetreDuBas`), avant le dé (testeur, réglages)
    comme après (les deux camps, le verdict), les réserves du héros. Se pose sur le combat (`socle.js`) comme sur un `commun.js`, sur les pièces de `../gestes.js` ; le portrait
    d'un camp arrive déjà dessiné. Se charge après `../gestes.js`.
    Maquette hors du jeu. */
-/* le camp d'un testeur dans sa place de la fenêtre, `gauche` ou `droite` : quatre places (`PLACES`, `../rendu.js`), le
+/* le camp d'un testeur dans sa place de la fenêtre, `gauche` ou `droite` : quatre places (`Kit.PLACES`, `hotes/kit/ecran.ts`), le
    portrait, l'identité (le nom, le Test sur deux lignes au plus), la rangée du seuil, des deux dés et du sceau du total,
    dont l'état porte le verdict (vert la réussite, cerclé d'or le critique, rouge l'échec), l'issue sous le portrait (le
    verdict écrit et le DR, une ligne, de la couleur du verdict) ; un dé qui se règle porte son − et son + dessous ;
@@ -13,7 +13,7 @@ const camp = ({ cote = '', portrait, nom, carac, seuil, des = ['', ''], regles =
   issue: total == null ? '' : `<div class="issue ${critique ? 'critique' : reussite ? 'reussite' : 'echec'}" data-primitive="camp">${critique ? Kit.etiquette({ texte: 'Critique', teinte: 'or' }) : `<b>${reussite ? 'Réussite' : 'Échec'}</b>`} DR ${dr}</div>`,
 });
 /* qui occupe un camp de la fenêtre, quel que soit son rôle (testeur, cible, lanceur visé, interlocuteur, touché) : les
-   places du camp (`PLACES_DU_CAMP`, `../rendu.js`), en miroir à droite : le portrait, l'identité (le nom, la ligne de
+   places du camp (`PLACES_DU_CAMP` de `hotes/kit/ecran.ts`), en miroir à droite : le portrait, l'identité (le nom, la ligne de
    son rôle), la rangée sous l'identité (les dés, une jauge, une réplique), l'issue */
 const fiche = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issue = '', classe = '' }) => `
   <div class="camp ${cote} ${classe}" data-primitive="fiche">${places('fenetre', {
@@ -22,7 +22,7 @@ const fiche = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issue = ''
     [`${cote || 'gauche'}-des`]: rangee,
     [`${cote || 'gauche'}-issue`]: issue,
   })}</div>`;
-/* le verdict d'un jet tombé, au centre : le cadre du centre et cinq places fixes (`PLACES`, `../rendu.js`), les mêmes
+/* le verdict d'un jet tombé, au centre : le cadre du centre et cinq places fixes (`Kit.PLACES`, `hotes/kit/ecran.ts`), les mêmes
    quelle que soit la situation : sur quoi il porte (`sous`) ; la grande ligne, l'issue en un mot générique (`mot`) de la
    couleur de l'issue (`sens` : reussite, echec, critique) ; la ligne des conséquences (`consequences`) ; le DR en petit
    (`dr`) ; la phrase d'issue. Rend le contenu de chaque place de la fenêtre */
@@ -38,18 +38,12 @@ const verdict = ({ sous, mot, sens, consequences, dr, phrase }) => ({
    valeur ; son nom, sa cible et son détail dans la bulle de son survol (fiche `user-doctrine-icone-identifie-survol-detaille`) ;
    sans pictogramme, son nom écrit, la pièce marquée `data-sans-icone` */
 const consequences = (liste) => `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom, valeur, ton, survol, bulle }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}>${icone ?? `<span class="nom">${nom}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${survol ? raison(bulle) : ''}</span>`).join('')}</div>`;
-/* le bandeau, à la place de la barre de l'actif ou du bandeau des héros : ses places (`PLACES`, `../rendu.js`), la rangée
-   des gestes, une place par plaque (`plaques`, une liste) et la réserve qu'elles dépensent */
-const bandeauDuJet = (titre, classe, contenu, plaques, reserve = '') => Kit.cadre(`
-  ${contenu}
-  <div id="suites" data-primitive="bandeauDuJet" data-place="fenetre/gestes">${reserve ? `<div class="place" data-primitive="bandeauDuJet" data-emplacement="place" data-place="fenetre/reserve">${reserve}</div>` : ''}${plaques.map((p, k) => `<div class="place" data-primitive="bandeauDuJet" data-emplacement="place" data-place="fenetre/plaque-${k + 1}">${p}</div>`).join('')}</div>
-`, { fond: `parchemin ${classe}`, ruban: titre, tete: Kit.clouer(), attrs: pose('jet', { piece: 'fenetre' }) });
 
 /* ───────── avant le dé : qui teste, ce qui se règle ───────── */
 /* au bout des gestes : les héros qui peuvent porter le Test, celui qui le porte choisi */
 const testeurs = (genres, choisi = 0) => `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">Testeur</span>${genres.map((g, k) => `<div class="t${k === choisi ? ' choisi' : ''}">${portraitDuBuste(g, { taille: 'menu', choisi: k === choisi })}</div>`).join('')}</div>`;
 /* les réglages d'un jet avant le dé, au centre : le cadre du centre (le même que celui du jet tombé) et ses places
-   fixes (`PLACES_DU_REGLAGE`, `../rendu.js`), les mêmes quelle que soit la situation : sur quoi il porte (`sous`) ; la
+   fixes (`PLACES_DU_REGLAGE` de `hotes/kit/ecran.ts`), les mêmes quelle que soit la situation : sur quoi il porte (`sous`) ; la
    sorte du Test et sa difficulté (`mot`) ; la figure (la silhouette des localisations) ; les lignes de réglage, une par
    place (`lignes`, rangées par leur rang), à côté de la figure ou, sans elle, pleines ; les cartes de choix ou d'enjeu (`cartes`) ; le cumul d'un Test étendu ; la
    phrase. Une nature absente laisse sa place vide. Rend le contenu de chaque place de la fenêtre */
@@ -81,4 +75,4 @@ const ZONES = {
 const silhouette = (h, etats = {}) => `<svg class="silhouette" data-primitive="silhouette" width="${h * .6}" height="${h}" viewBox="0 0 60 100">${Object.entries(ZONES).map(([z, d]) => `<g class="zone ${etats[z] ?? ''}">${d}</g>`).join('')}</svg>`;
 
 // Partagé avec les scripts de page chargés après celui-ci.
-Object.assign(globalThis, { camp, fiche, verdict, reglage, consequences, bandeauDuJet, testeurs, options, bascule, silhouette });
+Object.assign(globalThis, { camp, fiche, verdict, reglage, consequences, testeurs, options, bascule, silhouette });

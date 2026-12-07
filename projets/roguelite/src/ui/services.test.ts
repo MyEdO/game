@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLesReglesDuRoguelite, toBrass } from '../noyau';
 import * as J from '../jeu';
 import { poserLaBourse } from '../jeu/bourse.testkit';
+import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { panneauDeService } from './services';
 import { t } from '../../../../src/i18n';
 
@@ -15,7 +16,7 @@ it('le relais annonce une seule chambre, avec repas inclus et sans action, même
     expect(e.roster).toEqual([]);
     const page = document.createElement('main');
     for (const [palier, titre] of ['Chambre piètre', 'Chambre normale', 'Chambre de grande qualité'].entries()) {
-      e.batiments.relais = palier;
+      poserLeNiveau(e, 'relais', palier);
       page.innerHTML = panneauDeService({ e, client: null, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'relais').cadre;
       const chambres = page.querySelectorAll('.carte-service.soin');
       expect(chambres).toHaveLength(1);
@@ -33,10 +34,10 @@ it('le relais annonce une seule chambre, avec repas inclus et sans action, même
 function hospice(or: number) {
   const e = J.nouvellePartie(3);
   poserLaBourse(e, or);
-  e.batiments.temple = 1;
+  poserLeNiveau(e, 'hospice', 1);
   const h = e.roster[0];
   h.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
-  const { cadre } = panneauDeService({ e, client: h.c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'temple');
+  const { cadre } = panneauDeService({ e, client: h.c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'hospice');
   return { e, h, cadre, dechirure: cadre.match(/<button[^>]*data-a="hospice"[^>]*data-k="traumatisme"[^>]*>.*?<\/button>/s)![0] };
 }
 
@@ -58,11 +59,11 @@ describe('l’hospice dit avant le clic ce qu’il refuse', () => {
 });
 
 describe('le départ vend les vivres de la route et les potions de l’hospice à chaque héros emmené', () => {
-  /** L'hospice au palier `temple` ; l'interface sert le premier héros, le départ emmène le deuxième. */
-  function depart(temple: number) {
+  /** L'hospice au palier `palier` ; l'interface sert le premier héros, le départ emmène le deuxième. */
+  function depart(palier: number) {
     const e = J.nouvellePartie(3);
     poserLaBourse(e, 500);
-    e.batiments.temple = temple;
+    poserLeNiveau(e, 'hospice', palier);
     const [servi, emmene] = e.roster;
     const { cadre } = panneauDeService({ e, client: servi.c.id, emplacement: 'main', dest: J.DESTINATIONS[0].id, choix: new Set([emmene.c.id]), congediement: null }, 'depart');
     const achats = [...cadre.matchAll(/<button[^>]*data-a="provision" data-id="([^"]+)" data-k="([^"]+)"/g)].map((m) => `${m[1]}:${m[2]}`);

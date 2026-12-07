@@ -518,7 +518,7 @@ test('confinement : interruption par signal du processus refuse le succès et ne
 setInterval(() => {}, 1000)`)
   const supervision = superviserProcessus({ commande: process.execPath, args: [cible], timeout: 15000 })
   const lancee = identiteMesureeDe(Number(await attendreFichier(pid)))
-  // SIGINT et SIGTERM de ce processus relaient aussi depotGabarit.mjs:32-33, chargé par gitDeBanc.mjs.
+  // SIGINT et SIGTERM de ce processus relaient aussi ceux de depotGabarit.mjs (`jeterLesGabarits`), chargé par gitDeBanc.mjs.
   process.emit('SIGHUP')
   const vu = await supervision
   assert.equal(vu.error?.code, 'EINTR')

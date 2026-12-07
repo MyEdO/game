@@ -37,6 +37,7 @@ const RACINE_DU_DEPOT = fileURLToPath(new URL('../..', import.meta.url))
 const CORPS_MAX = 32 * 1024 * 1024
 
 /**
+ * @contrat Éditeur
  * Le dépôt est servi par `servir.mjs` lancé avec `--depot` (`npm run godot:editeur` exporte le projet dans `dist/godot`
  * puis l'y sert), ou par le pont vivant (`vivant.mjs`, `npm run godot:ouvrir`) : `GET depot/` rend la liste des ids de ses
  * projets manuscrits, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet manuscrit d'id `id` (`estManuscrit`,
@@ -44,7 +45,6 @@ const CORPS_MAX = 32 * 1024 * 1024
  * depot/<id>` écrit son corps à la place du fichier, 200, ou le refuse en 422 avec sa raison s'il n'est pas du JSON,
  * pas ce projet, ou pas en forme dépôt (`violationDuDocument` le refuse). Un projet généré (un `generate.mjs` voisin)
  * ou inconnu reçoit 404 : il s'ouvre tel que le jeu l'embarque.
- * @contrat Éditeur
  */
 
 /** Les projets manuscrits (`estManuscrit`) du dépôt `depot`, dans l'ordre du corpus : chacun son chemin relatif
@@ -111,12 +111,12 @@ async function lireLeCorps(req) {
 const FICHIERS_DE_L_ATELIER = SORTIES_DES_ESPACES.atelier
 
 /**
+ * @contrat Compendium
  * Le dépôt servi (`--depot`, ou le pont vivant) reçoit aussi les données du Compendium : `PUT donnees/<fichier>` écrit
  * son corps à la place du fichier `<fichier>` de l'atelier (`FICHIERS_DE_L_ATELIER`), 200 ; 404 hors de ces fichiers,
  * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`violationDuDocument`), 409 si
  * l'en-tête `If-Match` n'est pas l'empreinte (`hash32`) du fichier sur le disque : le disque a changé depuis l'export du
  * jeu, relancer l'export (`npm run godot:editeur`).
- * @contrat Compendium
  */
 
 /** Pourquoi `texte` ne s'écrit pas à la place du fichier de données `cible` : ni du JSON, ou une adresse de prose qui ne

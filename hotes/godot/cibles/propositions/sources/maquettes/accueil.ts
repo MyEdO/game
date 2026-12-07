@@ -1,6 +1,6 @@
 /**
  * L'accueil (#4411) : l'écran titre, la compagnie sur la crête au couchant ; les entrées de jeu, la dernière sauvegarde
- * que « Continuer » charge, les outils (`src/hote/accueil.ts:22-39`) (`../../accueil-et-systeme.md`, section `accueil`).
+ * que « Continuer » charge, les outils (`zonesDeLAccueil`, `src/hote/accueil.ts`) (`../../accueil-et-systeme.md`, section `accueil`).
  */
 import type { Ecran } from './maquette.ts';
 import { MAINTENANT } from './systeme.ts';

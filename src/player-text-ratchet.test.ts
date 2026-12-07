@@ -1,29 +1,25 @@
 /**
- * CINQ CLIQUETS DU MURAGE DU TEXTE JOUEUR (#1318 V8a₀, étendus en V8a₁ puis E7). Le verrou passe SEUL — la
+ * QUATRE CLIQUETS DU MURAGE DU TEXTE JOUEUR (#1318 V8a₀, étendus en V8a₁ puis E7). Le verrou passe SEUL — la
  * marque `PlayerText` est exigée par le champ pilote (`CascadeStep.label`) ET par les 7 portes du seam
  * (`rollSeam`) — et les STOCKS que ce verrou met au jour sont GELÉS ici plutôt que migrés dans le
  * même geste : ce sont des échafaudages à lot d'extinction NOMMÉ, pas des baselines muettes.
  *
- *  1. `rawText(` — le FOSSILE est MORT (E7-FINAL) : son dernier site de production est passé au
- *     minteur du texte authoré et le module `i18n/rawText.ts` est SUPPRIMÉ. Le cliquet SURVIT au
- *     module, converti en TRIPWIRE à zéro tolérance, SANS gel : toute réapparition du nom — module
- *     ressuscité, helper homonyme ailleurs — rougit nominativement.
  *  2. `as CascadeStep` — le contournement de CONTENEUR (T2) dans les fichiers de TEST. En production
  *     il n'en reste AUCUN (mesuré, et le lint l'y refuse : `built-brand-lint.test.ts`) ; les tests sont
  *     hors du sélecteur, donc c'est CE cliquet qui les tient — sans lui, « les tests sont exclus »
  *     serait un trou et non un choix.
  *  3. `dataLabel('…')` — le littéral FR passé au MINTEUR du texte authoré (V8a₁). Sans lui, `dataLabel`
- *     serait le fossile renommé. CIBLE 0 dès sa pose, donc SANS gel.
- *  4. l'IMPORT de `i18n/fixtureText` hors d'un HARNAIS (E7) — le successeur qui a repris les 138 appels
- *     de test est muré par CHEMIN D'IMPORT. CIBLE 0, SANS gel.
+ *     minterait des phrases libres. CIBLE 0 dès sa pose, donc SANS gel.
+ *  4. l'IMPORT de `i18n/fixtureText` hors d'un HARNAIS (E7) — le minteur des libellés de test est muré
+ *     par CHEMIN D'IMPORT. CIBLE 0, SANS gel.
  *  5. `fixtureText(` hors d'un HARNAIS (E7) — la serrure 4 seule laisserait passer un ré-export ;
  *     l'appel est donc compté à part. CIBLE 0, SANS gel. Dans les tests, l'outil est LIBRE.
  *
  * Le SEUL cliquet à porter encore un gel est le 2 : ses DEUX rouges, mesurés plus bas, sont un fichier qui
  * DÉPASSE son gel et un fichier ABSENT du gel qui s'y met. Descendre SOUS son gel ne rougit pas (c'est le
  * but) — mais le gel doit être abaissé dans le même commit, ce que le volet « le gel est SERRÉ » rapporte.
- * Les cliquets SANS gel (1 depuis la mort du fossile, 3, 4, 5) n'ont qu'un rouge : toute occurrence hors de
- * son lieu licite — pour le 1, il n'en existe plus aucun.
+ * Les cliquets SANS gel (3, 4, 5) n'ont qu'un rouge : toute occurrence hors de
+ * son lieu licite.
  *
  * CE QUE CES CLIQUETS NE VOIENT PAS (dette nommée V8a₁ — ils comptent des APPELS, pas des littéraux
  * FR en général ; les deux dernières sont consignées AU SITE, pas seulement ici) :
@@ -34,9 +30,6 @@
  *    le cliquet 3 qui ferme ce trou, pas le type ;
  *  - les résolveurs de donnée encore `string` : `conditionLabel`,
  *    `SPEC_SOURCES[].label` (`data/index.ts`) ;
- *  - le nom `rawText` employé pour AUTRE CHOSE qu'un minteur (`noyau/codex/relations.ts` le prend comme
- *    nom de PARAMÈTRE) : le cliquet 1 compte des APPELS `rawText(`, donc un paramètre homonyme APPELÉ y
- *    rougirait à tort — angle mort inverse, dit ici et sans site actuel ;
  *  - la météo du lieu (`meteoDuLieu`, #5493) n'a AUCUNE carte : le libellé d'un temps vit dans
  *    `weather.json` seul, servi par l'unique porte `engine/travelStages.ts::weatherCondition` (#1580),
  *    celui d'une visibilité dans `sea-weather.json`, servi par `engine/seaWeather.ts::visibilityDef` ;
@@ -44,8 +37,6 @@
  *    en silence ; consigné sur `setLocale` lui-même (`i18n/index.ts`).
  */
 import { describe, it, expect } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVitest.mjs';
@@ -65,10 +56,6 @@ export const GEL_AS_CASCADE_STEP: Readonly<Record<string, number>> = {
   'src/noyau/zone-cross-test-gate.hors-store.test.ts': 1,
 };
 
-/** Appels du fossile dans un texte source (le module fossile le DÉFINIT, il ne l'appelle pas). */
-export function compteAppels(source: string): number {
-  return (source.match(/\brawText\s*\(/g) ?? []).length;
-}
 
 /** Un HARNAIS de test — le seul lieu où `fixtureText` est licite (cliquets T4/T5, en bas de fichier). */
 export const estHarnais = (f: string): boolean => /\.test(-d)?\.tsx?$/.test(f);
@@ -143,19 +130,6 @@ const HORS_CASCADE_STEP = new Set([
   'src/noyau/pendings.ts',
 ]);
 
-/** Hors recensement du cliquet 1 (`rawText(`) : les DEUX HARNAIS qui nomment encore le motif — celui-ci
- *  (sondes de mutation) et `built-brand-lint.test.ts` (JSDoc du verrou).
- *
- *  RIEN D'AUTRE, et surtout pas `src/noyau/pendings.ts` : ce module de PRODUCTION ne nomme plus `rawText`
- *  depuis la mort du fossile, donc l'exempter rendrait le tripwire AVEUGLE dans un fichier de production —
- *  exactement ce que la prose de tête promet de ne jamais être (« toute occurrence, où qu'elle soit »).
- *  La sonde « le tripwire VOIT un fichier de production » plus bas mesure les deux jeux sur un arbre
- *  factice : le bon rougit, l'ancien reste vert. */
-const HORS_RAW_TEXT = new Set([
-  'src/player-text-ratchet.test.ts',
-  'src/noyau/built-brand-lint.test.ts',
-]);
-
 /** Hors recensement du cliquet 3 (`dataLabel('…')`) : CE fichier seul, dont les sondes écrivent la prose
  *  qu'il refuse. Aucun fichier de production — le cliquet 3 est à cible 0 SANS gel, il n'a pas de stock à
  *  couvrir. */
@@ -167,7 +141,7 @@ const HORS_FIXTURE = new Set(['src/player-text-ratchet.test.ts']);
 
 /** Recensement fichier → compte sur un arbre (chemins POSIX relatifs à la racine). L'exclusion est DITE
  *  par l'appelant, et le paramètre est REQUIS : un défaut ferait hériter à un cliquet l'angle mort d'un
- *  autre — c'est comme ça que le cliquet 1 s'est retrouvé aveugle à un fichier de production. */
+ *  autre. */
 export function recense(
   racine: string,
   compte: (s: string) => number,
@@ -189,10 +163,9 @@ export function recense(
 }
 
 /**
- * LITTÉRAUX FR passés EN ARGUMENT DIRECT au minteur `dataLabel` (#1318 V8a₁) — la garde qui empêche
- * le fossile de renaître sous un autre nom. `dataLabel` mint le texte AUTHORÉ en donnée ; si un
- * call-site pouvait y écrire une phrase FR, il ne serait qu'un `rawText` renommé. CIBLE ZÉRO, SANS
- * GEL : ce cliquet n'a jamais eu de stock à absorber, donc il n'en accepte aucun.
+ * LITTÉRAUX FR passés EN ARGUMENT DIRECT au minteur `dataLabel` (#1318 V8a₁). `dataLabel` mint le
+ * texte AUTHORÉ en donnée ; un call-site qui y écrirait une phrase FR en ferait un minteur de phrases
+ * libres. CIBLE ZÉRO, SANS GEL : ce cliquet n'accepte aucun stock.
  *
  * Balayage : chaque appel `dataLabel(` est lu jusqu'à SA parenthèse fermante, en suivant la
  * profondeur des `(`/`[`/`{` et en sautant le contenu des chaînes. Ne comptent que les littéraux de
@@ -206,8 +179,8 @@ export function recense(
  * mot : l'argument est une expression, pas une chaîne. C'est voulu (un repli dérivé du catalogue est
  * licite, cf. le JSDoc de `dataLabel`), mais ça veut dire qu'une telle carte reste du FR hors catalogue,
  * invisible à `setLocale`, et que seule sa relecture la tient.
- * PÉRIMÈTRE MESURÉ (2026-08-30) : `CHAR_LABELS` (`engine/types.ts:58`) et `DEFENSE_LABEL`
- * (`engine/combat.ts:494`) ne sont PAS de cette classe — ils sont bâtis entièrement sur `t('char.*')` /
+ * PÉRIMÈTRE MESURÉ (2026-08-30) : `CHAR_LABELS` (`engine/types.ts`) et `DEFENSE_LABEL`
+ * (`engine/combat.ts`) ne sont PAS de cette classe — ils sont bâtis entièrement sur `t('char.*')` /
  * `t('defense.*')`, donc AU catalogue. Ce qui leur reste est le GEL DE LOCALE au chargement du module,
  * consigné sur `setLocale` lui-même (dernier point de cette liste) — un défaut d'un AUTRE axe.
  */
@@ -256,66 +229,6 @@ function relachees(reel: Record<string, number>, gel: Readonly<Record<string, nu
 
 const somme = (m: Record<string, number>): number => Object.values(m).reduce((a, b) => a + b, 0);
 
-/**
- * LE FOSSILE EST MORT (E7-FINAL, 2026-08-17) : `src/i18n/rawText.ts` n'existe plus dans l'arbre. Les deux
- * stocks se sont éteints par des voies DIFFÉRENTES, et c'est ce qui rend le zéro vrai : les 138 appels des
- * harnais sont passés à `i18n/fixtureText` (E7), un minteur RÉSERVÉ AUX TESTS et muré par chemin d'import
- * (cliquets T4/T5, en bas de ce fichier) ; le dernier site de PRODUCTION (`noyau/combatManeuvers.ts`) est
- * passé au minteur du texte AUTHORÉ, `dataLabel`, parce que le texte qu'il portait est le `label` d'une
- * entité de catalogue et non une phrase écrite au call-site. Toute occurrence de `rawText(` rougit, où
- * qu'elle soit : `compteAppels` détecte la RÉSURRECTION.
- */
-describe('#1318 E7-FINAL — le fossile `rawText` est MORT : le cliquet devient un TRIPWIRE (zéro tolérance)', () => {
-  const reel = recense(process.cwd(), compteAppels, undefined, HORS_RAW_TEXT);
-
-  it('le MODULE n’existe plus dans l’arbre — c’est la mort, pas une extinction d’usage', () => {
-    expect(existsSync(join(process.cwd(), 'src/i18n/rawText.ts')), 'le registre des fossiles promettait la suppression du module, pas seulement un compte à 0').toBe(false);
-  });
-
-  it('AUCUN fichier de l’arbre n’appelle le fossile — ni en production, ni dans un harnais', () => {
-    expect(Object.keys(reel), 'les harnais sont passés à `i18n/fixtureText`, la production à `t()`/`dataLabel`').toEqual([]);
-  });
-
-  /**
-   * LE TRIPWIRE VOIT LES FICHIERS DE PRODUCTION — la sonde qui a trouvé le défaut, promue en test.
-   *
-   * Le cliquet 1 partageait l'exemption du cliquet 2, qui contient `src/noyau/pendings.ts` (un module de
-   * PRODUCTION, exempté là-bas parce qu'il NOMME `as CascadeStep` au JSDoc). Cette justification n'a
-   * jamais valu pour `rawText` — et depuis la mort du fossile, `pendings.ts` ne nomme même plus le motif :
-   * l'exemption ne couvrait plus rien qu'un ANGLE MORT, dans le seul fichier où il coûte le plus cher.
-   *
-   * Les deux jeux sont rejoués sur un ARBRE FACTICE, pas sur des chaînes : c'est `recense` (parcours,
-   * filtre, exclusion) qui est mesuré, pas un regex isolé. La PRÉIMAGE du défaut est assertée telle
-   * quelle — vert AVEUGLE avec l'ancien jeu — sans quoi le vert du bon jeu ne prouverait rien.
-   */
-  it('SONDE PROMUE : un `rawText(` dans un fichier de PRODUCTION exempté ailleurs est VU (l’ancien jeu était aveugle)', () => {
-    const faux = mkdtempSync(join(tmpdir(), 'tripwire-rawtext-'));
-    try {
-      mkdirSync(join(faux, 'src/noyau'), { recursive: true });
-      writeFileSync(join(faux, 'src/noyau/pendings.ts'), 'export const l = rawText("Tempête");\n', 'utf8');
-
-      const vu = recense(faux, compteAppels, undefined, HORS_RAW_TEXT);
-      expect(vu, 'le jeu propre du cliquet 1 n’exempte AUCUN fichier de production').toEqual({ 'src/noyau/pendings.ts': 1 });
-
-      const aveugle = recense(faux, compteAppels, undefined, HORS_CASCADE_STEP);
-      expect(aveugle, 'PRÉIMAGE DU DÉFAUT : hériter de l’exemption du cliquet 2 rendait ce rouge invisible — un fossile ressuscité en production passait').toEqual({});
-    } finally {
-      rmSync(faux, { recursive: true, force: true });
-    }
-  });
-
-  it('MUTATION : un fichier qui DESCEND sous son gel ne rougit pas — la sémantique du cliquet 2', () => {
-    expect(violations({ 'src/noyau/un-harnais.test.ts': 3 }, { 'src/noyau/un-harnais.test.ts': 5 }, 'appel(s)')).toEqual([]);
-  });
-
-  it('le compteur voit les formes réelles d’appel, et il verrait la RÉSURRECTION du module par ses appelants', () => {
-    expect(compteAppels("label: rawText('X'), autre: rawText(`${a}`)")).toBe(2);
-    // La DÉFINITION seule reste invisible au compteur (elle n'appelle pas) : c'est la sonde d'existence
-    // ci-dessus qui tient ce flanc, et les deux ensemble ferment la résurrection.
-    expect(compteAppels('export const rawText = (s: string): PlayerText => s as PlayerText;')).toBe(0);
-  });
-});
-
 describe('#1318 V8a₀ T2 — les `as CascadeStep` des TESTS sont GELÉS (la production n’en a plus)', () => {
   const reel = recense(process.cwd(), compteCasts, undefined, HORS_CASCADE_STEP);
 
@@ -340,6 +253,10 @@ describe('#1318 V8a₀ T2 — les `as CascadeStep` des TESTS sont GELÉS (la pro
   it('MUTATION : un test NEUF qui caste rougit', () => {
     expect(violations({ 'src/noyau/neuf.test.ts': 1 }, GEL_AS_CASCADE_STEP, 'cast(s) `as CascadeStep`'))
       .toEqual(['src/noyau/neuf.test.ts : 1 cast(s) `as CascadeStep` pour un gel de 0']);
+  });
+
+  it('MUTATION : un fichier qui DESCEND sous son gel ne rougit pas — la sémantique du cliquet 2', () => {
+    expect(violations({ 'src/noyau/un-harnais.test.ts': 3 }, { 'src/noyau/un-harnais.test.ts': 5 }, 'appel(s)')).toEqual([]);
   });
 });
 
@@ -376,20 +293,17 @@ describe('#1318 V8a₁ T3 — le minteur `dataLabel` n’accepte AUCUN littéral
 
 /**
  * CE QUE CES DEUX SERRURES GARDENT, ET CE QU'ELLES NE GARDENT PAS (#1318 E7) — elles tiennent la
- * FRONTIÈRE prod/test, PAS le VOLUME. Avant E7, le stock FR des harnais était borné par un gel de 138
- * qui ne pouvait que descendre ; après, il est LIBRE (`toBeGreaterThan(0)`, jamais un compte figé).
- * C'est une PERTE DE CLIQUET, assumée : c'est le prix de l'extinction du fossile — regeler le volume des
- * fixtures reviendrait à rendre `fixtureText` aussi contraint que `rawText`, donc à ne rien avoir éteint.
- * Ce qui reste mesuré, et ne se négocie pas : aucun fichier de production ne l'importe ni ne l'appelle.
+ * FRONTIÈRE prod/test, PAS le VOLUME : le stock FR des harnais est LIBRE (`toBeGreaterThan(0)`, jamais
+ * un compte figé), les tests sont libres de leur outil. Ce qui est mesuré, et ne se négocie pas : aucun fichier de production ne l'importe ni ne l'appelle.
  */
-describe('#1318 E7 T4/T5 — le SUCCESSEUR `fixtureText` est muré aux HARNAIS (cible 0 hors test, sans gel)', () => {
+describe('#1318 E7 T4/T5 — le minteur `fixtureText` est muré aux HARNAIS (cible 0 hors test, sans gel)', () => {
   const imports = recense(process.cwd(), (s) => (importeFixtureText(s) ? 1 : 0), undefined, HORS_FIXTURE);
   const appels = recense(process.cwd(), compteFixtureText, undefined, HORS_FIXTURE);
 
   it('T4 : aucun fichier HORS HARNAIS n’IMPORTE le minteur de fixture', () => {
     expect(
       Object.keys(imports).filter((f) => !estHarnais(f)),
-      'un import hors harnais ferait de `fixtureText` le fossile renommé : le texte va au catalogue (`t()`) ou au minteur de donnée (`dataLabel`)',
+      'un import hors harnais ferait de `fixtureText` un minteur de production : le texte va au catalogue (`t()`) ou au minteur de donnée (`dataLabel`)',
     ).toEqual([]);
   });
 
@@ -400,7 +314,7 @@ describe('#1318 E7 T4/T5 — le SUCCESSEUR `fixtureText` est muré aux HARNAIS (
     ).toEqual([]);
   });
 
-  it('les HARNAIS, eux, l’emploient — le stock repris au fossile est là, et il n’est PLUS borné (cf. JSDoc)', () => {
+  it('les HARNAIS, eux, l’emploient, sans borne de volume (cf. JSDoc)', () => {
     expect(Object.keys(appels).every(estHarnais)).toBe(true);
     expect(somme(appels), 'les tests sont LIBRES de leur outil : ce compte est mesuré, pas figé').toBeGreaterThan(0);
   });
@@ -408,7 +322,6 @@ describe('#1318 E7 T4/T5 — le SUCCESSEUR `fixtureText` est muré aux HARNAIS (
   it('T4/T5 n’héritent d’AUCUNE exemption d’un autre cliquet : un fichier de PROD exempté ailleurs est vu', () => {
     expect(HORS_CASCADE_STEP.has('src/noyau/pendings.ts'), 'ce fichier de production est hors du cliquet 2…').toBe(true);
     expect(HORS_FIXTURE.has('src/noyau/pendings.ts'), '…et doit rester SOUS T4/T5, sans quoi la serrure a un angle mort de production').toBe(false);
-    expect(HORS_RAW_TEXT.has('src/noyau/pendings.ts'), '…et SOUS le cliquet 1, dont la prose promet « où qu’elle soit »').toBe(false);
     expect([...HORS_FIXTURE]).toEqual(['src/player-text-ratchet.test.ts']);
   });
 

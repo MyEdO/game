@@ -5,16 +5,14 @@ import type { IdConceptPose } from './poses';
 
 export type { IdConceptPose };
 
-/**
- * POSE DE CONCEPT (#3012, S1) : le registre qui dit quel concept du lexique des structures un nœud de
- * la grammaire porte. Deux sortes de pose : sur un NŒUD, constante de module, par son identité exacte
- * (un clone, même à enfants identiques, n'est pas lu) ; sur une CLASSE de produit de fabrique
- * `(fabrique, rôle, clés d'extra)`, pour une instance rendue neuve à chaque appel, lue par la marque
- * de `produits.ts` sans second registre.
- *
- * Les écrivains vivent sous `interne/` : seule la grammaire pose (mur `murs/interne`). La table des
- * poses est `poses.ts` ; la porte de lecture, `grammaire/concepts.ts`.
- */
+// POSE DE CONCEPT (#3012, S1) : le registre qui dit quel concept du lexique des structures un nœud de
+// la grammaire porte. Deux sortes de pose : sur un NŒUD, constante de module, par son identité exacte
+// (un clone, même à enfants identiques, n'est pas lu) ; sur une CLASSE de produit de fabrique
+// `(fabrique, rôle, clés d'extra)`, pour une instance rendue neuve à chaque appel, lue par la marque
+// de `produits.ts` sans second registre.
+//
+// Les écrivains vivent sous `interne/` : seule la grammaire pose (mur `murs/interne`). La table des
+// poses est `poses.ts` ; la porte de lecture, `grammaire/concepts.ts`.
 
 /** Une CLASSE de produit de fabrique : sa fabrique, les rôles qu'elle couvre, ses clés d'extra. */
 export interface ClasseDePose {

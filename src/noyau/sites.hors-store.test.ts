@@ -1,7 +1,8 @@
 /**
  * Les sites à fouiller, sans store : l'entrée par rangée désignée et par le dé du site, les fouilles à Test et sans Test,
  * répétables ou closes, de piste, leurs trouvailles en faits d'acquisition, les conséquences d'un objet reçu, chaque
- * refus, et le site rendu par la sauvegarde. Lustria 84 l.9-51 ; Lustria 85 l.27.
+ * refus, la sortie du site, le site gardé pendant le jet d'une fouille, et le site rendu par la sauvegarde.
+ * Lustria 84 l.9-51 ; Lustria 85 l.27 ; #5274.
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -58,6 +59,34 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
     b.actions.entrerAuSite(...args);
     expect(dernierRefus(b)).toBe(refus);
     expect(b.getState().site).toBeNull();
+  });
+});
+
+describe('quitter le site (#5274)', () => {
+  it('le groupe quitte le site où il se tient : le site est nul ; hors de tout site, refusé', () => {
+    const b = banc();
+    b.actions.quitterLeSite();
+    expect(dernierRefus(b)).toBe(t('site.refus.horsSite'));
+    b.actions.entrerAuSite(RANGEES.ensevelie);
+    b.actions.quitterLeSite();
+    expect(b.getState().site).toBeNull();
+    expect(siteEnVue(b.getState())).toBeNull();
+  });
+
+  it.each<[string, (b: Banc) => void]>([
+    ['entrerAuSite', (b) => b.actions.entrerAuSite(RANGEES.vivante)],
+    ['quitterLeSite', (b) => b.actions.quitterLeSite()],
+  ])('%s est refusé tant que le jet d’une fouille est pendant ; la fouille se résout ensuite sous sa rangée', (verbe, changer) => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.ensevelie);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
+    changer(b);
+    expect(dernierRefus(b)).toBe(t('site.refus.fouilleEnCours'));
+    expect(poser(b, 1)[0]).toBe('fouilleDuSite');
+    expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [FOUILLES.aTest] });
+    expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
+    changer(b);
+    expect(b.getState().site?.rangee ?? null).toBe(verbe === 'quitterLeSite' ? null : RANGEES.vivante);
   });
 });
 

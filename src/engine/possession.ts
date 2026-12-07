@@ -18,11 +18,10 @@ import type { LotDeVivres } from './provisions';
 import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './seaVoyage';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
-import { findVehicleById, findCreatureById, findSiegeEngineById, tailleDuProfil } from '../data';
-import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
+import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { tailleDuProfil as tailleSousCatalogue } from '../data/schemas/catalogue/porteurs';
+import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type PossessionLocation =
@@ -30,7 +29,7 @@ export type PossessionLocation =
   | { kind: 'au-lieu'; ref: RefDeLieu }
   | { kind: 'embarquee'; hostUid: string };
 
-/** Réf du VIVANT — la même dualité que le spawn (spawnEnemy ref|statblock, spawn.ts:347). */
+/** Réf du VIVANT — la même dualité que le spawn (`spawnEnemy` ref|statblock, `noyau/monde/spawn.ts`). */
 export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').livingRefSchema>;
 
 /** TRONC — toute possession : une identité possédée, localisée, qui PORTE. */
@@ -153,7 +152,7 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
   return {
     traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
-    size: tailleSousCatalogue(profil ?? {}, catalogue),
+    size: tailleDuProfil(profil ?? {}, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };
 }
@@ -218,24 +217,24 @@ export function idDuCatalogue(p: PossessionInput): string | undefined {
 
 /** Taille effective d'un VIVANT (bête/serviteur) — la Taille de son profil (`tailleDuProfil`, `size`
  *  explicite d'un statbloc custom compris, comme au spawn) ; défaut Moyenne (LDB 85, standard implicite des espèces sans Trait). */
-function livingSize(ref: LivingRef): SizeCategory {
-  return tailleDuProfil(('custom' in ref ? ref.custom : findCreatureById(ref.id)) ?? {});
+function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
+  return tailleDuProfil(('custom' in ref ? ref.custom : entreeDe('creatures', ref.id, cat)) ?? {}, cat);
 }
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`SIZE_SHIPBOARD_ENC`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
+ *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
  *  0 sans lui. */
-function ownEnc(p: Possession): number {
+function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':
     case 'navire':
-      return findVehicleById(p.vehicleId)?.enc ?? 0;
+      return entreeDe('vehicles', p.vehicleId, cat)?.enc ?? 0;
     case 'bete':
     case 'serviteur':
-      return SIZE_SHIPBOARD_ENC[livingSize(p.ref)];
+      return sizeShipboardEnc(cat)[livingSize(p.ref, cat)];
     case 'engin': {
-      const enc = findSiegeEngineById(p.trappingId)?.enc;
+      const enc = entreeDe('siegeEngines', p.trappingId, cat)?.enc;
       return typeof enc === 'number' ? enc : 0;
     }
   }
@@ -258,10 +257,10 @@ export function canEmbark(child: Possession, host: Possession): boolean {
 /** Enc DÉJÀ embarqué sur un hôte (Σ `possessionTotalEnc` des possessions `embarquee` sur lui) —
  *  brique de `refusDEmbarquer` et de l'affichage de la cale : SOURCE UNIQUE de ce calcul, jamais une
  *  2e sommation parallèle. PUR. */
-export function embarkedEnc(hostUid: string, all: Possession[]): number {
+export function embarkedEnc(hostUid: string, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
   return all
     .filter((p) => !p.destroyed && p.location.kind === 'embarquee' && p.location.hostUid === hostUid)
-    .reduce((s, p) => s + possessionTotalEnc(p, all), 0);
+    .reduce((s, p) => s + possessionTotalEnc(p, all, cat), 0);
 }
 
 /** Motif TYPÉ d'un embarquement refusé (§5) : nature incompatible (`canEmbark`), ou capacité libre de
@@ -272,11 +271,11 @@ export type RefusDEmbarquement =
 
 /** `child` peut-elle embarquer sur `host` MAINTENANT (nature ET capacité libre, §5) ? `null` = oui,
  *  sinon le motif. Verdict UNIQUE du geste (`noyau/possessionsFlow.ts`) et de ses cibles. PUR. */
-export function refusDEmbarquer(child: Possession, host: Possession, all: Possession[]): RefusDEmbarquement | null {
+export function refusDEmbarquer(child: Possession, host: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): RefusDEmbarquement | null {
   if (!canEmbark(child, host)) return { motif: 'nature' };
-  const capacity = possessionCapacity(host);
+  const capacity = possessionCapacity(host, cat);
   if (capacity == null) return null;
-  const used = embarkedEnc(host.uid, all) + possessionTotalEnc(child, all);
+  const used = embarkedEnc(host.uid, all, cat) + possessionTotalEnc(child, all, cat);
   return used <= capacity ? null : { motif: 'capacite', used, capacity };
 }
 
@@ -287,12 +286,17 @@ export function refusDEmbarquer(child: Possession, host: Possession, all: Posses
  *  à vide » — le corps ne compte QUE quand la bête est elle-même embarquée sur un navire, cf.
  *  `embarkedEnc`/`possessionTotalEnc`, INCHANGÉS). Même garde-fou anti-cycle que `possessionTotalEnc`
  *  (les deux partagent `visited` — brique commune, pas de 3e sommation). PUR. */
-export function possessionLoadEnc(p: Possession, all: Possession[], visited: Set<string> = new Set()): number {
+export function possessionLoadEnc(p: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
+  return chargePortee(p, all, new Set(), cat);
+}
+
+/** `possessionLoadEnc`, `visited` partagé avec `encTotal` le long de la descente. */
+function chargePortee(p: Possession, all: Possession[], visited: Set<string>, cat: Catalogue): number {
   visited.add(p.uid);
   const childrenEnc = all
     .filter((c) => !c.destroyed && c.location.kind === 'embarquee' && c.location.hostUid === p.uid)
-    .reduce((s, child) => s + possessionTotalEnc(child, all, visited), 0);
-  return itemsEncumbrance(p.items) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+    .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
+  return itemsEncumbrance(p.items, cat) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de
@@ -300,8 +304,13 @@ export function possessionLoadEnc(p: Possession, all: Possession[], visited: Set
  *  formé n'en a pas — l'embarquement le valide via `canEmbark`+capacité — mais la sommation ne doit
  *  jamais boucler sur un registre corrompu) : un uid déjà visité n'est pas re-descendu, sa part n'est
  *  pas recomptée. MDG 12 l.35 · #2311 */
-export function possessionTotalEnc(p: Possession, all: Possession[], visited: Set<string> = new Set()): number {
+export function possessionTotalEnc(p: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): number {
+  return encTotal(p, all, new Set(), cat);
+}
+
+/** `possessionTotalEnc`, `visited` partagé avec `chargePortee` le long de la descente. */
+function encTotal(p: Possession, all: Possession[], visited: Set<string>, cat: Catalogue): number {
   if (visited.has(p.uid)) return 0;
   visited.add(p.uid);
-  return ownEnc(p) + possessionLoadEnc(p, all, visited);
+  return ownEnc(p, cat) + chargePortee(p, all, visited, cat);
 }

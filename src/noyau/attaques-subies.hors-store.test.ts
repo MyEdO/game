@@ -643,10 +643,40 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nomDe(s.serieSubie!.assaillant) }));
+    expect(s.journal[s.journal.length - 1]?.sorte, 'le journal finit sur le coup joué : l’attaque décomptée n’ajoute aucune entrée').toBe('coup');
     expect(s.pendingDefense).not.toBeNull();
     defendre(banc, 5);
     expect(banc.getState().serieSubie).toBeNull();
+  });
+
+  /** Le héros sous Bénédiction de Protection (op `attackWardFM`, 6 Rounds), la série ouverte au dé `nombre` posé, les
+   *  d100 `des` imposés. */
+  function serieSurLeBeni(des: number[], nombre: number) {
+    const { banc, H } = horsBataille(testScene());
+    const beni = structuredClone(garanti(banc.getState().party.find((h) => h.id === H.id), H.id, 'héros du banc'));
+    applyOps(beni, [{ op: 'attackWardFM' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === H.id ? beni : h)) });
+    applyEffects(banc.getState, banc.setState, [attaques('heros', H.id)]);
+    const etape = banc.getState().pendingCascade!.participants[0];
+    imposerLesD100(...des);
+    banc.getState().jetImposerLeResultat('cascadeTirage', nombre, etape.id);
+    banc.getState().jetValider('cascade');
+    return { banc, H };
+  }
+
+  it('Bénédiction de Protection, chaque Test de Force Mentale raté : chaque coup refusé est décompté, la série se ferme sans coup porté : LDB 41 l.142', () => {
+    const { banc, H } = serieSurLeBeni([99, 99], 2);
+    const s = banc.getState();
+    expect(s.serieSubie).toBeNull();
+    expect(s.pendingDefense).toBeNull();
+    expect(s.party.find((h) => h.id === H.id)!.wounds.current).toBe(H.wounds.current);
+  });
+
+  it('Bénédiction de Protection, le premier coup refusé puis le second osé : la Défense s’ouvre sur le second, le refusé décompté une fois : LDB 41 l.142', () => {
+    const { banc } = serieSurLeBeni([99, 5, 20], 3);
+    const s = banc.getState();
+    expect(s.serieSubie).toMatchObject({ restantes: 2 });
+    expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
   });
 
   /** La ligne d'Oups ! de `nom` pour l'entrée `effet` du Tableau des Oups !. */
@@ -657,8 +687,13 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     defendre(banc, 5);
     const s = banc.getState();
     const nom = nomDe(s.serieSubie!.assaillant);
-    expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(nom, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nom }));
+    const oups = s.journal.findIndex((e) => ligneDOups(nom, 'Vous ne tenez pas votre arme')(texteDe(e)));
+    expect(oups, s.journal.map((e) => texteDe(e)).join(' | ')).toBeGreaterThanOrEqual(0);
+    const assaillant = s.serieSubie!.assaillant;
+    expect(s.journal.slice(oups + 1), 'après la rangée, la pose du tour perdu, puis rien : l’attaque décomptée se tait').toEqual([{
+      sorte: 'fait', nom, source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } },
+      fait: { genre: 'effet', cible: assaillant.id, camp: 'hostile', op: { op: 'loseTurn', what: 'action' }, valeur: 1 },
+    }]);
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
