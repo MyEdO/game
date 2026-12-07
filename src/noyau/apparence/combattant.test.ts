@@ -276,6 +276,18 @@ describe('porteeDuCombattant', () => {
       .toEqual([[PIECE_CASQUE, OBJET_CASQUE], [PIECE_CHEMISE, TENUE_DE_BASE]]);
   });
 
+  it('porte le casque de son armure sous la variante qu’en porte la tenue de sa carrière, et rien de cette variante sans casque (#6434)', () => {
+    const MORION = 'combattant-morion' as Id<'gardeRobe', 'variante'>;
+    const varie = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': [
+      ...cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, variantesPieces: { [PIECE_CASQUE]: { id: MORION } } } : e)),
+      { ...gardeRobe, id: MORION, kind: 'variante', label: 'Morion de test', piece: { id: PIECE_CASQUE } },
+    ] });
+    const casque = objet(OBJET_CASQUE, { kind: 'armor' });
+    expect(pieces(heros({ career: CARRIERE, items: [casque] }), varie).map((p) => [p.piece, p.par]))
+      .toEqual([[MORION, OBJET_CASQUE], [PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
+    expect(pieces(heros({ career: CARRIERE }), varie).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
+  });
+
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {
     const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
     const equipe = heros({ items: [armureDeCuir] });
