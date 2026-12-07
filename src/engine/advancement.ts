@@ -301,7 +301,8 @@ export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'car
 /** Change de Carrière/Niveau si la cible est valide et les PX suffisent (mute le héros).
  *  Validation + coût par `validateCareerChange` ; les désignations d'emplacements de l'ANCIENNE
  *  carrière sont conservées (elles sont par carrière — un retour les retrouve). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint. AA 12 l.5 ; EDOC 13 l.143 */
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté (`offrandeAuNiveau`) s'efface. AA 12 l.5 ;
+ *  EDOC 13 l.143 ; MSRC 17 l.301 */
 export function changeCareer(hero: Combatant, newCareer: string, newLevel: number, ctx: CareerChangeContext): AdvanceResult {
   const v = validateCareerChange(hero, newCareer, newLevel, ctx);
   if (!v.ok) return { ok: false, cost: v.cost, reason: v.reason };
@@ -311,5 +312,6 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
   hero.careerHistory = { ...history, [newCareer]: Math.max(history[newCareer] ?? 0, newLevel) };
   hero.career = newCareer;
   hero.careerLevel = newLevel;
+  delete hero.offrandeAuNiveau;
   return { ok: true, cost: v.cost };
 }

@@ -112,13 +112,24 @@ export function activiteDuChangement(hero: Combatant, newCareer: string, newLeve
  *  simulée hors d'une partie (création au niveau N), où aucune Activité ne se dépense. CRB 045 l.66 */
 export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie> & { readonly horsPartie?: true };
 
-/** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'Activité qui porte le changement
- *  (`activiteDuChangement`) : hors de l'interlude, ou faute d'Activité restante à son coût. Verdict UNIQUE du geste
- *  `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ; CRB 048 l.45, l.72 */
+/** La montée de `hero` vers le niveau `newLevel` de sa carrière attend-elle son offrande (`Combatant.offrandeAuNiveau`) :
+ *  un niveau supérieur d'une carrière d'ascension (`CareerData.ascension`), sous la règle `ascension-vers-le-pouvoir`.
+ *  MSRC 17 l.301 */
+const offrandeExigee = (hero: Combatant, newCareer: string, newLevel: number, cat: Catalogue): boolean =>
+  newLevel > (hero.careerLevel ?? 1) && !hero.offrandeAuNiveau
+  && regle('ascension-vers-le-pouvoir', cat) === true && entreeDe('careers', newCareer, cat)?.ascension === true;
+
+/** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de la montée sans offrande
+ *  (`offrandeExigee`) et de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
+ *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
+ *  CRB 048 l.45, l.72 ; MSRC 17 l.301 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): string | null {
   const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed);
-  const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
-  if (!activite) return refus;
+  if (refus || s.horsPartie) return refus;
+  const cat = catalogueDu(s);
+  if (offrandeExigee(hero, newCareer, newLevel, cat)) return t('adv.offrandeExigee', { name: nomDe(hero) });
+  const activite = activiteDuChangement(hero, newCareer, newLevel, cat);
+  if (!activite) return null;
   return s.interlude?.perHero[hero.id]
     ? refusDActivite(s, hero.id, coutDeLActivite(s, hero.id, activite))
     : t('if.changementALIntermede', { name: nomDe(hero), label: activite.label });

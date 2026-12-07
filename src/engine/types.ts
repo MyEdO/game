@@ -1555,6 +1555,9 @@ export interface Combatant {
   /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
    *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;
+  /** L'offrande du Niveau courant est accomplie : posée par `poserLOffrande`, effacée par `changeCareer`, lue par
+   *  `refusDuChangementDeCarriere`. MSRC 17 l.301 */
+  offrandeAuNiveau?: true;
   /** Effets magiques actifs et temporisés (buffs de Bénédiction/Sort). */
   activeEffects?: ActiveEffect[];
   /** Pénalités/blocages d'incantation temporisés (contrecoups des tables d'Imparfaites/Colère,

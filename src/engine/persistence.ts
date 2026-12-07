@@ -73,6 +73,7 @@ export const REPORT_DE_COMBATTANT = {
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
   spells: PERSISTE, sinPoints: PERSISTE, masteredWeapons: PERSISTE, expertConnu: PERSISTE, // CRB 048 l.88
+  offrandeAuNiveau: PERSISTE, // MSRC 17 l.301
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.93, CRB 070 l.27
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),

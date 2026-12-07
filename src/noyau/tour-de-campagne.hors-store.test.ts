@@ -44,6 +44,7 @@ import { gesteDeLaisserPasserLeTemps } from './horloge';
 import { tenantDe } from '../engine/factions';
 import { intentAllowedFor } from './netOwnership';
 import { t } from '../i18n';
+import { refusDuChangementDeCarriere } from './verdictsDInterlude';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
@@ -118,10 +119,24 @@ const FACTIONS = [
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
 ] as const;
 
+/** Une carrière d'ascension (`CareerData.ascension`) et ses deux premiers niveaux. MSRC 17 l.301 */
+const ASCENSION = 'carriere-d-ascension-de-fixture';
+const CARRIERES = [
+  ...(BIBLIOTHEQUE['careers.json'] as readonly unknown[]),
+  { id: ASCENSION, type: 'careers', label: 'Carrière d’ascension', desc: 'Carrière de fixture.', class: { id: 'lettres' }, source: { book: 'livre-de-base', page: 1 }, races: ['humain'], ascension: true },
+];
+const NIVEAUX = [
+  ...(BIBLIOTHEQUE['careerLevels.json'] as readonly unknown[]),
+  ...[1, 2].map((level) => ({
+    id: `${ASCENSION}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: { book: 'livre-de-base', page: 1 }, career: { id: ASCENSION }, level,
+    skills: [], talents: [], characteristics: ['initiative'], status: { tier: 'argent', standing: level }, trappings: [],
+  })),
+];
+
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS });
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS, 'careers.json': CARRIERES, 'careerLevels.json': NIVEAUX });
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -310,6 +325,32 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
       o.partie.fermer();
     }
   });
+  it('la prise d’un lieu vaut l’offrande des membres d’une carrière d’ascension de la compagnie qui le prend, pas des autres (MSRC 17 l.301)', () => {
+    const { o: posee, g1, l1 } = partieDuTour();
+    let lue: ReturnType<typeof lireSave>;
+    try {
+      const save = snapshotSave(posee.partie.etat(), '2026-12-03T00:00:00.000Z');
+      const ascension = (h: Combatant): Combatant => ({ ...h, career: ASCENSION, careerLevel: 1, careerHistory: { [ASCENSION]: 1 }, xp: 1000 });
+      const data = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'l1' || m.heros.id === 'g1' ? { ...m, heros: ascension(m.heros) } : m)) })) };
+      lue = lireSave(JSON.stringify({ ...save, data }), null);
+    } finally {
+      posee.partie.fermer();
+    }
+    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+    const o = rouvrirLaSauvegarde(lue, JEU, () => {});
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(faitsDuTour(o).filter((f) => f.genre === 'prise').map((f) => f.genre === 'prise' && f.lieu.id), 'la ligue prend E').toEqual([E]);
+      const offrande = (compagnie: string) => effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => [h.id, h.offrandeAuNiveau]);
+      expect([...offrande(l1), ...offrande(g1)]).toEqual([['l1', true], ['g1', undefined]]);
+      const [hl, hg] = [l1, g1].map((c) => effectifDeLaCompagnie(o.partie.etat(), c)[0]!);
+      const montee = (h: Combatant) => refusDuChangementDeCarriere(o.partie.etat(), h, ASCENSION, 2, true);
+      expect([montee(hl), montee(hg)], 'la montée admise à la preneuse seule').toEqual([null, t('adv.offrandeExigee', { name: nomDe(hg) })]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('une compagnie sans membre vivant ne prend pas le lieu où elle se tient seule', () => {
     const { o: posee } = partieDuTour();
     let lue: ReturnType<typeof lireSave>;

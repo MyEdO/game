@@ -1168,6 +1168,17 @@
     "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière (LDB 07 l.89). Le prix reste doublé. L’option est désactivée par défaut."
   },
   {
+    "id": "ascension-vers-le-pouvoir",
+    "type": "reglesOptionnelles",
+    "label": "Ascension vers le pouvoir",
+    "ref": "MSRC 17 l.301",
+    "maison": "MSRC 17 l.301 : « Les détails sont du ressort de votre MJ ». Le jeu reconnaît deux offrandes, valables pour le Niveau courant : une recrue qui entre dans le groupe ou la compagnie du porteur, quelle qu’elle soit, et la prise d’un lieu par sa compagnie. Éteinte, le MJ dispense de l’offrande.",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, un héros d’une carrière d’ascension ne monte à un Niveau supérieur de sa carrière qu’après une offrande accomplie à son Niveau courant : une recrue entrée dans son groupe ou sa compagnie, ou un lieu pris par sa compagnie (MSRC 17 l.301). Désactivée, la montée ne coûte que des PX."
+  },
+  {
     "id": "vents-tourbillonnants",
     "type": "reglesOptionnelles",
     "label": "Vents Tourbillonnants",

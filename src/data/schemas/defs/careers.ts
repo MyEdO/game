@@ -11,6 +11,7 @@ import { document } from '../grammaire/document';
 import { ref, refs, specRef } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
+import { z } from 'zod';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */
@@ -38,6 +39,8 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** EDOC 13 l.143 */
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
+    /** Règle optionnelle `ascension-vers-le-pouvoir`. MSRC 17 l.301 */
+    ascension: z.literal(true).optional(),
   },
   {
     class: { label: 'Classe', inverseCodex: true },
@@ -56,6 +59,10 @@ const doc = document(
     mutationALEntreeDeNiveau: {
       label: 'Mutation à l’entrée d’un niveau',
       hint: 'Présente : chaque niveau de la carrière atteint pour la première fois ouvre un dé de cette chance ; s’il réussit, le porteur subit une mutation, sa table physique prise à la colonne nommée',
+    },
+    ascension: {
+      label: 'Ascension vers le pouvoir',
+      hint: 'Cochée : sous la règle optionnelle du même nom, monter à un niveau supérieur de cette carrière exige une offrande accomplie au niveau courant',
     },
   },
   {

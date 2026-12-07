@@ -1127,7 +1127,17 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   }
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, recrute.id);
+  poserLOffrande(get, set, effectifDeLaCompagnie(get(), compagnieDeLEntree(s, entree)).filter((h) => h.id !== recrute.id));
   return true;
+}
+
+/** Pose l'offrande du Niveau courant (`Combatant.offrandeAuNiveau`) sur chaque héros vivant de `heros` dont la carrière
+ *  courante est d'ascension (`CareerData.ascension`) : la couture UNIQUE des actes qui la valent, le recrutement
+ *  (`recruterLeHeros`) et la prise d'un lieu (`passerALaFaction`). MSRC 17 l.301 */
+export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]): void {
+  const cat = get().catalogue;
+  const porteurs = heros.filter((h) => !h.dead && !h.offrandeAuNiveau && entreeDe('careers', h.career ?? '', cat)?.ascension).map((h) => h.id);
+  if (porteurs.length) set((s) => ecrireActeur(s, porteurs, (h) => ({ ...h, offrandeAuNiveau: true })));
 }
 
 /** Ouvre, pour le héros `heroId` né de la création, le dé de mutation de chaque Niveau qu'il a atteint dans chaque
