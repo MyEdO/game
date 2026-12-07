@@ -6,10 +6,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { setRule, resetRule } from '../../engine/policy';
 import { findTalentById } from '../../data';
-import { ALL_VARIANT_CARRIERS, ruleOf, talentEffectif } from '../../engine/combatFeatures/variantesDeTalent.testkit';
+import { PORTEURS_DE_VARIANTE_REGLEE, ruleOf, talentEffectif } from '../../engine/combatFeatures/variantesDeTalent.testkit';
 import { CODEX } from './registry';
 
-afterEach(() => { for (const id of ALL_VARIANT_CARRIERS) resetRule(ruleOf(id)); });
+afterEach(() => { for (const id of PORTEURS_DE_VARIANTE_REGLEE) resetRule(ruleOf(id)); });
 
 /** Fiche Codex RÉELLE d'un talent, re-projetée après un changement de règle optionnelle. */
 function codexTalent(id: string) {
@@ -19,7 +19,7 @@ const metaOf = (id: string, label: string) => codexTalent(id).meta?.find((f) => 
 
 describe('provenance 2 — affichage CODEX (le registre RÉEL noyau/codex/registry.ts, sur l’entrée effective)', () => {
   it('la desc de chaque talent à variante bascule base ↔ variante avec SA règle, et la fiche Codex suit', () => {
-    for (const id of ALL_VARIANT_CARRIERS) {
+    for (const id of PORTEURS_DE_VARIANTE_REGLEE) {
       const t = findTalentById(id)!;
       expect(talentEffectif(id).desc).toBe(t.desc); // mode de base : aucune variante active
       expect(codexTalent(id).desc).toBe(t.desc);

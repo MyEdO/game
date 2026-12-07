@@ -160,7 +160,6 @@ export {
   findCreatureById,
   findQualityById,
   findSpeciesById,
-  findTalentById,
   findTrappingById,
   idDObjet,
   races,

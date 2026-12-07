@@ -394,8 +394,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
 }
 
 /** Écart d'Avantage de `actor` avec ses adversaires ENGAGÉS : `max(0, meilleur Avantage ennemi engagé −
- *  le sien)` (Instable, LDB 85 l.177 : « la différence entre son Avantage et celui supérieur de son
- *  adversaire »). Hors combat / sans foe engagé = 0. Calculé sur la `battle` (valeur relationnelle). */
+ *  le sien)`, 0 hors combat ou sans adversaire engagé. Instable : LDB 85 l.199 ; CRB 115 l.362 */
 function engagedAdvantageGap(get: Get, actor: Combatant): number {
   const battle = get().battle;
   if (!battle) return 0;

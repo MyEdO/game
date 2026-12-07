@@ -17,7 +17,7 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects'] as const;
 
 const doc = document(
   'maneuvers',

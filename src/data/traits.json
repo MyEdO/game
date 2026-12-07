@@ -229,7 +229,33 @@
     },
     "capabilities": {
       "psychImmuneIfAhead": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "belligerent",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f7e89505a38eaa7c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.19"
+        }
+      }
+    ]
   },
   {
     "id": "beni",
@@ -803,6 +829,32 @@
       {
         "id": "etreinte-glaciale"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chill-grasp",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "105c89e43bb21d8b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.58"
+        }
+      }
     ]
   },
   {
@@ -981,6 +1033,32 @@
     "grantsManeuvers": [
       {
         "id": "hurlement-fantomatique"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ghostly-howl",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e037b23e66750191"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.118"
+        }
       }
     ]
   },
@@ -1161,7 +1239,92 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "unstable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d5719cfcea87f9b1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.362"
+        },
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "engagedAdvantageGap",
+                "op": ">",
+                "value": 0
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 2,
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "woundsCurrent"
+                      },
+                      "op": "<=",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "banish",
+                            "narration": "unravel"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "intelligent",
@@ -1626,7 +1789,34 @@
       "book": "livre-de-base",
       "page": 341,
       "note": "LDB 85 l.282"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "grantsManeuvers": []
+      }
+    ]
   },
   {
     "id": "rapide",
@@ -2242,7 +2432,33 @@
         "id": "vomissement"
       }
     ],
-    "attaque": true
+    "attaque": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "vomit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "68e8d9cd9858e358"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.374"
+        }
+      }
+    ]
   },
   {
     "id": "marque-de-tzeentch",

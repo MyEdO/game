@@ -15,7 +15,7 @@ import { resetRule, setRule } from '../../engine/policy';
 import { findTalentById, talents } from '../../data';
 import { slugId } from '../../data/schemas/slug';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { ALL_VARIANT_CARRIERS, ruleOf, talentEffectif } from './variantesDeTalent.testkit';
+import { PORTEURS_DE_VARIANTE_REGLEE, ruleOf, talentEffectif } from './variantesDeTalent.testkit';
 import {
   hasStealAdvantage, stealsOneAdvantage, shieldReactionCost, shieldAdvantageLevel,
   retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage,
@@ -29,7 +29,7 @@ import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 
-afterEach(() => { for (const id of ALL_VARIANT_CARRIERS) resetRule(ruleOf(id)); });
+afterEach(() => { for (const id of PORTEURS_DE_VARIANTE_REGLEE) resetRule(ruleOf(id)); });
 
 const w = (over: Partial<Weapon> = {}): Weapon =>
   ({ ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'protectrice', value: 2 }], ...over });
@@ -170,8 +170,8 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
 
 describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la fusion d’avant (#564)', () => {
   it('couvre TOUS les talents à variante du catalogue (aucun oubli possible)', () => {
-    expect(ALL_VARIANT_CARRIERS).toEqual(Object.keys(EFFECTIVE).sort());
-    expect(VARIANT_TALENTS.every((id) => ALL_VARIANT_CARRIERS.includes(id))).toBe(true);
+    expect(PORTEURS_DE_VARIANTE_REGLEE).toEqual(Object.keys(EFFECTIVE).sort());
+    expect(VARIANT_TALENTS.every((id) => PORTEURS_DE_VARIANTE_REGLEE.includes(id))).toBe(true);
   });
 
   for (const [id, exp] of Object.entries(EFFECTIVE)) {

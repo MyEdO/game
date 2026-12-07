@@ -10,8 +10,8 @@
  * réserve des adversaires. Les PNJ alliés génèrent des Avantages dans la réserve des alliés. »
  */
 import type { Combatant } from './types';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rule } from './policy';
+import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueBranche, rule } from './policy';
 
 export type AdvantageCamp = 'allies' | 'adversaires';
 
@@ -23,6 +23,8 @@ export interface AdvantagePools {
 
 /** AA 11 l.5 */
 export function groupAdvantage(cat?: Catalogue): boolean {
+  const lu = cat ?? catalogueBranche();
+  if (lu && regleActive('combat-aa-avantage-groupe', lu) === undefined) return false;
   return cat === undefined ? rule('combat-aa-avantage-groupe') : regle('combat-aa-avantage-groupe', cat);
 }
 
