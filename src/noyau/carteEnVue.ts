@@ -165,23 +165,21 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, existe: 
 /** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
 const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotifDe<'symbole'>>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
 
-/** Le symbole du lieu `p` : le sien (`MapPlace.motif`), sinon celui de sa Taille (`tailleDuLieu`) ; `undefined` sans
+/** Le symbole du lieu `p` de Taille `taille` : le sien (`MapPlace.motif`), sinon celui de sa Taille ; `undefined` sans
  *  l'un ni l'autre. PUR. */
-export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdDeMotifDe<'seme' | 'symbole'> | undefined {
-  const taille = tailleDuLieu(p);
+export function motifDuLieu(p: Pick<MapPlace, 'motif'>, taille: number | undefined): IdDeMotifDe<'seme' | 'symbole'> | undefined {
   return p.motif ?? (taille === undefined ? undefined : MOTIF_DE_LA_TAILLE[taille]);
 }
 
 /** Le rang du cartouche du nom d'un lieu à chaque symbole qui en donne un. MyEdO/game#5652 */
 const RANG_DU_MOTIF: Readonly<Partial<Record<IdDeMotif, RangDuCartouche>>> = { 'lieu/capitale': 'capitale', 'lieu/ville': 'ville', 'lieu/grande-ville': 'ville' };
 
-/** Le lieu `p` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), `ici` ou
- *  non ; son symbole (`motifDuLieu`) à la variante que son id tire (`symboleDuMotif`), le rang du
- *  cartouche que ce symbole donne (`RANG_DU_MOTIF`), sa Taille (`tailleDuLieu`) et son emblème. PUR. */
-export function lieuDuPlan(p: MapPlace, ici: boolean): LieuDuPlan {
-  const motif = motifDuLieu(p);
+/** Le lieu `p` de Taille `taille` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷
+ *  `UNITES_DU_PLAN_DE_CARTE`), `ici` ou non ; son symbole (`motifDuLieu`) à la variante que son id tire
+ *  (`symboleDuMotif`), le rang du cartouche que ce symbole donne (`RANG_DU_MOTIF`), sa Taille et son emblème. PUR. */
+export function lieuDuPlan(p: MapPlace, ici: boolean, taille: number | undefined): LieuDuPlan {
+  const motif = motifDuLieu(p, taille);
   const bandeau = motif && RANG_DU_MOTIF[motif];
-  const taille = tailleDuLieu(p);
   return {
     id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici,
     ...(motif && { symbole: symboleDuMotif(motif, hash32(p.id)) }),
@@ -344,7 +342,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   const boites = lieux.map(({ l, tenant }) => boiteDeLaMarque(LARGEUR_DU_SYMBOLE * CADRE.w, { embleme: !!l.embleme, tenant: !!tenant }));
   const symboles = niveaux.map((z) => centres.map((c, i) => aLEchelle(c, boites[i], z)));
   const rang = ({ p, l }: (typeof lieux)[number]) => {
-    const taille = tailleDuLieu(p);
+    const taille = tailleDuLieu(p, ctx);
     return [p.id === groupe?.id ? 0 : 1, bouts.has(p.id) ? 0 : 1, l.bandeau ? ORDRE_DU_RANG[l.bandeau] : 2, taille === undefined ? 1 : 0, -(taille ?? 0)];
   };
   const rangs = lieux.map(rang);
@@ -461,7 +459,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
-  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), tenant: tenueDuLieu(s, p.id).tenant }));
+  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id, tailleDuLieu(p, ctx)), tenant: tenueDuLieu(s, p.id).tenant }));
   const existe = new Set(lieux.map(({ p }) => p.id));
   const decor = decorDuPlan(map, catalogueDu(s));
   const boites = montres ? [] : boitesDuDecor(map, decor);

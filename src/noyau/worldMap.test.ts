@@ -13,6 +13,7 @@ import {
   resolvePortRef,
   portVersDepot,
   placeServices,
+  marcheDuLieu,
   couchagesDeLAubergeDeScene,
   produitsDuProfil,
   quaiDuGroupe,
@@ -23,6 +24,7 @@ import {
   type MapPlace,
 } from './worldMap';
 import { findCargoEntryById } from '../engine/cargo';
+import { conditionCtx } from '../engine/flowCore';
 import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -307,7 +309,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   const place = (patch: Partial<MapPlace>): MapPlace =>
     ({ id: lieuDeTest('l1'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
 
-  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et couchages RÉFÉRENCÉS, marché à la Taille et à la Richesse du port', () => {
+  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port, marché et couchages RÉFÉRENCÉS ; le profil du marché à la Taille et à la Richesse du port', () => {
     const port = { taille: 4, richesse: 5, production: ['commerce-mer'] };
     const market: NonNullable<MapPlace['market']> = { produits: ['vin-eau-de-vie'] };
     const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
@@ -315,7 +317,8 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     const svc = placeServices(p, undefined, CAT);
     expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
-    expect(svc[1].market, 'le marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
+    expect(svc[1].market).toBe(p.market);
+    expect(marcheDuLieu(p, conditionCtx({ flags: {}, gameTime: 0 })), 'le profil du marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
     expect(svc[2].rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages });
     expect(svc[2].rest?.couchages).toBe(couchages);
     expect(svc[2].label).toBe('Auberge'); // libellé du catalogue lieux-services.json

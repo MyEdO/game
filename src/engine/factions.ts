@@ -9,6 +9,7 @@ import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { EtablissementCompte, LieuQuiCroit } from './croissances';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -16,9 +17,9 @@ export interface NoeudTenu {
   readonly presences?: readonly Id<'faction'>[];
 }
 
-/** Ce qu'une lecture de la tenue lit de la carte : ses lieux et leurs établissements. */
+/** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & { readonly id: string; readonly services?: readonly (NoeudTenu & { readonly id: string })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: string })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -32,7 +33,9 @@ export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Pa
 interface CompagniePosee { readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
- *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte). */
+ *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
+ *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
+ *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`). MyEdO/game#5480 */
 export interface MondeEnLecture {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -41,6 +44,7 @@ export interface MondeEnLecture {
   readonly cat: Catalogue;
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
+  readonly lieuEvalue?: IdDeLieu;
 }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
