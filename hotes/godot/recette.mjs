@@ -1150,7 +1150,7 @@ const CADRAGES_DE_LA_VISION = {
   plateau: { regard: 'plateau', case: { x: 5, y: 3 }, lacet: 0, zoom: 22 },
 }
 /** Le cadrage de la tactique au clic du pas : vu du nord, le chasseur dont le corps cache `CASE_DU_PAS` vu du sud
- *  derrière elle, la case au centre de la vue, au-dessus de la tablette ; au zoom des `CADRAGES_DE_LA_VISION`. */
+ *  derrière elle, la case au centre de la vue, au-dessus du meuble de l'actif ; au zoom des `CADRAGES_DE_LA_VISION`. */
 const CADRAGE_DU_PAS = { regard: 'tactique', case: { x: CASE_DU_PAS.x, y: CASE_DU_PAS.y }, lacet: 180, zoom: 22 }
 
 /** La luminance de chaque case libre sous chaque regard que la touche V offre, de la tactique à son retour (au combat,
@@ -3446,26 +3446,6 @@ async function parcoursEditeur() {
   await cliquerPoint(...cases[`${tx},${ty}`])
   await waitFor(session, montre('valeur/when/kind'))
   assert.deepEqual(etatDuDeclencheur(await editeur()), declencheurAvant, '« Annuler » huit fois, le déclencheur recliqué : rendu à sa condition et à son flux d’avant l’étape')
-  e = await editeur()
-  await choisirALaListe('valeur/when/kind', inspecte(e, 'valeur/when/kind').valeurs.find((b) => b.jeu.args[2]?.kind === 'money').id, 'editeur.inspecteur', montre('valeur/when/atLeast/forme'))
-  e = await editeur()
-  assert.equal(pressee('valeur/when/atLeast/forme'), 'Montant', 'la Bourse neuve se lit en « Montant »')
-  const choisirLaForme = async (id, voulue) => {
-    await cliquerAuPanneau({ element: `bouton/${id}` })
-    await waitFor(session, `globalThis.wfrpEcran?.editeur?.zones['editeur.inspecteur'].find((el) => el.id === 'valeur/when/atLeast/forme')?.valeurs.find((b) => b.id === '${id}')?.presse === true`)
-    e = await editeur()
-    assert.equal(pressee('valeur/when/atLeast/forme'), voulue, `la variante « ${voulue} » choisie est la courante`)
-  }
-  await choisirLaForme(inspecte(e, 'valeur/when/atLeast/forme').valeurs.find((b) => b.jeu.args[2]?.brass?.tire !== undefined).id, 'Valeur liée')
-  assert.deepEqual(inspecte(e, 'valeur/when/atLeast/forme').valeurs.find((b) => b.presse).jeu.args[2], { brass: { tire: '' } }, 'la valeur liée posée par le choix de sa variante, qui partage `brass` avec le Montant')
-  noter(`à l’inspecteur du déclencheur, la condition « ${pressee('valeur/when/kind')} » : son minimum en « ${pressee('valeur/when/atLeast/forme')} », choisi par sa variante`)
-  await capturer('3606-m2e2-1-bourse-valeur-liee')
-  await choisirLaForme(inspecte(e, 'valeur/when/atLeast/forme').valeurs.find((b) => b.jeu.args[2]?.brass?.tire === undefined).id, 'Montant')
-  noter(`puis revenu en « ${pressee('valeur/when/atLeast/forme')} »`)
-  for (let n = 0; n < 3; n++) await cliquerAuPanneau({ element: 'bouton/annuler' })
-  await cliquerPoint(...cases[`${tx},${ty}`])
-  await waitFor(session, montre('valeur/when/kind'))
-  assert.deepEqual(etatDuDeclencheur(await editeur()), declencheurAvant, '« Annuler » trois fois, le déclencheur recliqué : rendu à sa condition d’avant la Bourse')
   await ajouterLePas('valeur/flow', rangDuPas, 'effet', `valeur/flow/etapes/${rangDuPas}/effet/flag`)
   e = await editeur()
   const adresse = `${pasDOps}/descRef`

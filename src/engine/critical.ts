@@ -12,7 +12,7 @@ import { d100, d10, rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
 import { hitLocationByShape } from './combat';
-import { BodyShape, Combatant, HitLocation } from './types';
+import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
@@ -260,7 +260,7 @@ export const REGIMES_DE_PORTEUR: Record<Porteur, RegimeDePorteur> = {
   inerte: { aZeroToutCoup: false, coupCritiqueCompte: jamais, depassement: false, plafond: () => 0, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
 };
 
-const FORMES_DE_PERSONNAGE: ReadonlySet<BodyShape> = new Set(['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee']);
+const EST_UN_PERSONNAGE: ReadonlySet<BodyShape> = new Set(FORMES_DE_PERSONNAGE);
 
 /** Porteur d'un combattant — SEUL classifieur du régime de Critique, TOTAL : une forme sans ligne lève. */
 export function porteurDeCritique(
@@ -270,7 +270,7 @@ export function porteurDeCritique(
   if (isVehicle(c)) return estNavire(c, cat) ? 'navire' : 'vehicule-routier';
   if (c.inert || isEngin(c)) return 'inerte';
   const forme = c.bodyShape ?? 'humanoide';
-  if (FORMES_DE_PERSONNAGE.has(forme)) return 'personnage';
+  if (EST_UN_PERSONNAGE.has(forme)) return 'personnage';
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 

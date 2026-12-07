@@ -41,7 +41,7 @@ import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, OpposedFreeze,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -63,7 +63,9 @@ import {
   rollTableStep,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import type { EntreeDuJournal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../engine/journal';
+import type { VainqueurOppose } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 import { testValue, partyBest, partyAssisted, type SupportDetail, type TestDesigne } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -158,6 +160,22 @@ export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; a
 export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat?: Catalogue): PlayerText | undefined;
 export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
   return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test, cat) : undefined;
+}
+
+type EntreeDOpposition = Extract<EntreeDuJournal, { sorte: 'opposition' }>;
+
+/** L'entrée d'un Test OPPOSÉ à jet FIGÉ, que l'hôte rédige : l'attaquant figé, nommé comme la fenêtre le nomme
+ *  (`opposedAttackerLabel`), contre le jet du `defenseur`, son DR accordé compris (`bonusSL`). LDB 12 l.160 ; LDB 62 l.280 */
+export function entreeDOppositionFigee(
+  opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL'>,
+  defenseur: Omit<EntreeDOpposition['defenseur'], 'drAccorde'>, vainqueur: VainqueurOppose, cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal {
+  return {
+    sorte: 'opposition',
+    attaquant: campDuJet(opp.attackerName, { libelle: garanti(opposedAttackerLabel(opp, cat), opp.attackerName, 'libellé du jet figé') }, opp.aT),
+    defenseur: { ...defenseur, ...(opp.bonusSL ? { drAccorde: opp.bonusSL } : {}) },
+    vainqueur,
+  };
 }
 
 /** Cible Codex du NOM d'un jet (la Compétence ou la Caractéristique lancée) — identité STABLE, jamais un
@@ -1478,6 +1496,7 @@ interface WorldStepBase {
   rollLabel?: string;
   stake?: StakeRef;
   meta?: CascadeStepMeta;
+  sceneDeLEtape?: CascadeStep['sceneDeLEtape'];
 }
 
 /** Possession EXCLUSIVE, patron de `DisplaySpec` : `actorId` le CONCERNÉ, routé et tranché d'office comme toute étape de
@@ -1512,6 +1531,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     result: null,
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.sceneDeLEtape ? { sceneDeLEtape: spec.sceneDeLEtape } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `worldStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

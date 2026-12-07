@@ -19,6 +19,8 @@
 .plaque .prix{margin-left:auto;font-size:12.5px}
 .plaque .prix.seul{margin-left:0}
 .plaque.gauche>div{justify-content:flex-start}
+/* le libellé (`<span>` sans classe) range son texte et les pictogrammes qu'il porte comme la plaque, à son écart */
+:where(.plaque>div>span:not([class])){display:flex;align-items:center;gap:inherit}
 
 /* la plaque est un `<button>` */
 button.plaque{border:0;cursor:pointer;color:inherit;font:inherit;text-align:inherit}
@@ -26,10 +28,9 @@ button.plaque>div{width:100%}
 button.plaque.armee:hover:not(:disabled)>div{color:var(--encre);filter:brightness(1.06)}
 button.plaque:disabled{cursor:not-allowed}
 /* l'action de coin (`actionDeCoin`), qui concerne tout l'écran : une pile de plaques moyennes, 24 / 28 du coin bas-droit,
-   la principale au-dessus ; un libellé tient dans sa largeur, au besoin sur deux lignes */
+   la principale au-dessus */
 .action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
 .action-de-coin .plaque{flex:none}
-.action-de-coin .plaque>div{padding:0;white-space:normal;text-align:center}
 
 /* la carte de choix (`carte`) : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand
    la carte est étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée (`.cartes`) à parts égales ;

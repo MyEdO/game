@@ -11,11 +11,7 @@ export const icons: IconFamily = [
   {
     id: 'nautique/vent',
     label: 'Vent',
-    // Trois bourrasques en volute, décroissantes.
-    svg:
-      `<path ${K} d="M3 9 H15.5 C17.4 9 18.9 7.6 18.9 5.9 C18.9 4.5 17.7 3.6 16.4 4"/>` +
-      `<path ${K} d="M3 15 H12.5 C14.1 15 15.4 16.1 15.4 17.5 C15.4 18.6 14.5 19.3 13.4 19.1"/>` +
-      `<path ${KF} d="M3 12 H10"/>`,
+    trace: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',
   },
   {
     id: 'nautique/louvoyage',
@@ -65,16 +61,16 @@ export const icons: IconFamily = [
   {
     id: 'nautique/cordage',
     label: 'Cordage',
-    svg: `<g ${K}><path d="M6 3c5 3-3 6 2 9s-3 6 2 9M14 3c5 3-3 6 2 9s-3 6 2 9"/></g>`,
+    trace: '<path d="M6 3c5 3-3 6 2 9s-3 6 2 9M14 3c5 3-3 6 2 9s-3 6 2 9"/>',
   },
   {
     id: 'nautique/coque',
     label: 'Coque',
-    svg: `<g ${K}><path d="M3 8h18c0 6-3 11-9 12C6 19 3 14 3 8zM12 8v12M7 12h10"/></g>`,
+    trace: '<path d="M3 8h18c0 6-3 11-9 12C6 19 3 14 3 8zM12 8v12M7 12h10"/>',
   },
   {
     id: 'nautique/equipage',
     label: 'Équipage',
-    svg: `<g ${K}><circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="9" r="2.500"/><path d="M2.500 20c0-4 2.500-6 5.500-6s5.500 2 5.500 6M14 20c0-3 1.500-5 4-5 2 0 3.500 1.500 3.500 4"/></g>`,
+    trace: '<circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="9" r="2.500"/><path d="M2.500 20c0-4 2.500-6 5.500-6s5.500 2 5.500 6M14 20c0-3 1.500-5 4-5 2 0 3.500 1.500 3.500 4"/>',
   },
 ];

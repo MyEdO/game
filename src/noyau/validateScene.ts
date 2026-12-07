@@ -21,7 +21,7 @@ import { borneALaCarte, realFloorAt } from './sceneEdit';
 import { CHAR_LABELS, DIFFICULTY_LABELS } from '../engine/types';
 import { formatMoney, spellMoney } from '../engine/money';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
-import { type Condition, walkFlow, walkConditionTimes, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
+import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
 import { individusNommes } from '../engine/psych/ciblage';
 import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
@@ -553,7 +553,9 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     /** Bornes des fenêtres horaires d'une Condition — chaque site de l'énumérateur unique (`sitesDeLaScene`,
      *  `sites-de-paquet.ts` : `when`, `si`, `gate`, `difficultyBy`, `crossTest`). */
     const checkCondTimes = (cond: Condition, refId: string, scope: Warning['scope']) =>
-      walkConditionTimes(cond, (tc) => {
+      walkConditionLeaves(cond, (feuille) => {
+        if (feuille.kind !== 'time') return;
+        const tc = feuille.window;
         for (const [k, v] of [['afterHour', tc.afterHour], ['beforeHour', tc.beforeHour]] as const)
           if (v != null && (v < 0 || v > 23)) add('error', scope, refId, `Fenêtre horaire « ${refId} » : ${k} ${v} hors 0-23`);
         for (const [k, v] of [['afterMinute', tc.afterMinute], ['beforeMinute', tc.beforeMinute]] as const)

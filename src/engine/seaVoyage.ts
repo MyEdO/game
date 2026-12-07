@@ -31,14 +31,11 @@ import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import type { AggravationMeteo } from './ops';
 import type { Season } from './travelStages';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
-// Tronc commun cargaison (partagé avec le commerce terrestre MSRC, `landCargo.ts`) — modèle de lot,
-// tirage saisonnier, prix de base. Re-exporté pour les importeurs historiques de ce module.
 import { type CargoDef, type Voie, findCargoById, isTradeHubColumn, rollSeasonalCargo } from './cargo';
 import { tableTotale } from '../lib/tableTotale';
 
 /** La voie du catalogue que porte la table de ce livre (MDG 15 l.406-418). */
 export const VOIE_MARITIME: Voie = 'mer';
-export { type CargoDef, type CargoLot, isEchangeable, cargoTotalEnc, removeCargo, spoilCargoByEnc, spoilCargoByPct, cargoBasePrice } from './cargo';
 
 // ── Types de la donnée ───────────────────────────────────────────────────────────────────────────
 
@@ -388,6 +385,3 @@ export function opportunityTradePct(totalDR: number, cat: Catalogue = catalogueD
   }
   return 100 + (outcomes.find((o) => o.on === 'reussite' && o.drSupplementaireMin == null)?.pct ?? 10);
 }
-
-// La cargaison EMBARQUÉE (CargoLot, cargoTotalEnc, removeCargo) est le tronc commun de
-// `cargo.ts`, re-exporté en tête de ce module (partagé avec le commerce terrestre MSRC).

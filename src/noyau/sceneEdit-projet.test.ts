@@ -38,16 +38,15 @@ describe('scènes du projet', () => {
     expect(deleteProjectScene({ avant: [], scene: sc('seule'), apres: [] })).toBeNull();
   });
 
-  it('renommer réécrit la référence de région de la scène, à sa place', () => {
+  it('renommer pose le nouvel id à la scène, à sa place, sans toucher le document reçu', () => {
     const doc = documentDeProjet(
       { type: 'projet', id: 'essai', label: 'Essai', versionContenu: 1, maison: 'fixture de test' },
       [sc('a'), sc('b'), sc('c')],
-      { narratif: emptyNarratif(), regions: { ouest: ['Ouest', ['a', 'b']], est: ['Est', ['c']] } },
+      { narratif: emptyNarratif() },
     );
     const renomme = renommeSceneDuProjet(doc, 'b', 'b-neuve', CAT);
     expect(renomme.scenes.map(({ id }) => id)).toEqual(['a', 'b-neuve', 'c']);
-    expect(renomme.regions).toStrictEqual({ ouest: ['Ouest', ['a', 'b-neuve']], est: ['Est', ['c']] });
-    expect(doc.regions?.ouest).toStrictEqual(['Ouest', ['a', 'b']]);
+    expect(doc.scenes.map(({ id }) => id)).toEqual(['a', 'b', 'c']);
   });
 
   it('basculer édite la scène nommée à sa place ; la scène éditée ou un id absent ne basculent rien', () => {

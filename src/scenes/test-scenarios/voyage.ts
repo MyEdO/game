@@ -63,7 +63,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
   size: [14, 9],
   terrain: 'herbe',
   heroStart: [3, 4],
-  weather: 'pluie', // nuit dehors = Exposition (la météo de la scène de départ suit le voyage)
+  weather: { id: 'pluie' }, // nuit dehors = Exposition (la météo de la scène de départ suit le voyage)
   rest: { auberge: true },
   startMessage:
     { texte: 'L’aubergiste essuie un verre en jaugeant le groupe. « La route du hameau (24 km) n’est pas sûre, mais le bourg ' +
@@ -101,7 +101,7 @@ const construireHameau = (cat: Catalogue): Scene => buildScene({
   size: [12, 8],
   terrain: 'herbe',
   heroStart: [3, 4],
-  weather: 'pluie', // la longue route part d'ici : camper sous la pluie expose
+  weather: { id: 'pluie' }, // la longue route part d'ici : camper sous la pluie expose
   startMessage: { texte: 'Vous voilà à Federholz. (Reprenez la carte pour repartir — la LONGUE route d’Altdorf part d’ici.)' },
 }, cat);
 

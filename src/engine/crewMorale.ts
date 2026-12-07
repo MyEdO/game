@@ -361,7 +361,7 @@ export function crewRoleValue(
     const sk = skills[0];
     return {
       ...(sk ? { used: { id: sk.id, ...(sk.spec ? { spec: sk.spec } : {}) } } : {}),
-      refus: refusNePeutTenter(crew, sk ? { skill: sk } : { action: role.label }),
+      refus: refusNePeutTenter(crew, sk ? { skill: sk } : { action: role.label }, cat),
     };
   }
   return { value: b.value + crewTestModOf(crew), used: b.test.skill };
@@ -396,7 +396,7 @@ export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: Re
   const used = rv.used;
   if (!used || rv.refus) return 0;
   return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest', cat)
-    + skillDRBonus(crew, used);
+    + skillDRBonus(crew, used, undefined, cat);
 }
 
 /**

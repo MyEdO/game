@@ -332,6 +332,30 @@
     "marqueVisuel": "concentration"
   },
   {
+    "id": "evacuation-de-l-energie",
+    "type": "actions",
+    "label": "Évacuer l’énergie",
+    "icon": "drapeau/focalisation",
+    "surface": "grille",
+    "gate": [
+      "reserve-a-evacuer",
+      "action-libre-hors-frenesie",
+      "mouvement-non-entame"
+    ],
+    "run": "quitterLaFocalisation",
+    "coutAction": "action",
+    "rule": {
+      "id": "focalisation-etendue",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 22,
+      "note": "VDM 02 l.139-141"
+    },
+    "rendu": null
+  },
+  {
     "id": "dissipation",
     "type": "actions",
     "label": "Dissiper",
@@ -560,7 +584,7 @@
     "surface": "grille",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir-hors-empoignade"
     ],
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",

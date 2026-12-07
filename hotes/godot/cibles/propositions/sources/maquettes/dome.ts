@@ -43,7 +43,7 @@ export interface Reserves {
   resilience: number;
   determination: number;
 }
-/** Les réserves des deux héros de la cour ; Ilyanwe : la fiche validée (`../../../maquettes/fiche-du-heros.jpg`). */
+/** Les réserves des deux héros de la cour ; Ilyanwe : l'image proposée de la fiche (`../../../maquettes/fiche-du-heros.jpg`). */
 export const RESERVES: Record<'ilyanwe' | 'berta', Reserves> = { ilyanwe: { chance: 4, resilience: 3, determination: 3 }, berta: { chance: 2, resilience: 1, determination: 1 } };
 
 /** Les trois réserves d'un héros, à gauche des gestes qui les dépensent. */

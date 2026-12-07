@@ -63,7 +63,7 @@ const construireDepart = (cat: Catalogue): Scene => buildScene({
   size: [14, 9],
   terrain: 'planches',
   heroStart: [3, 4],
-  weather: 'brouillard',
+  visibilite: { id: 'brouillard' },
   startMessage:
     { texte: 'Le capitaine Brenner arpente le pont de la cogue. « Cap sur Marienburg, plusieurs jours de mer nous attendent. ' +
     'Chacun tient son poste : au vent et à la Progression, à l’Orientation, à l’entretien de la coque — elle a pris ' +

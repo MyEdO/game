@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
-import { porteursABord } from './shipCrew';
+import { porteursABord, porteursDesBetes } from './shipCrew';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
 const LAND_PERIL_INTERRUPT = 'travel-land';
@@ -34,7 +34,19 @@ import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { estBateauFluvial, lieuDuGroupe, placeById, otherEnd, refusDAcces, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
+import { betesHorsRencontre } from './monde/combatants';
+import { touchActors } from './combatOrParty';
+import {
+  decalageMeteoDeLaRoute,
+  estBateauFluvial,
+  lieuDuGroupe,
+  placeById,
+  otherEnd,
+  refusDAcces,
+  type MapPlace,
+  type MapRoute,
+  type WorldMap,
+} from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
   TravelMode, TRAVEL_DEFAULTS, travelModeLabels, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
@@ -68,7 +80,7 @@ import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type PorteurDeDe } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, type Season, type Weather } from '../engine/travelStages';
+import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type Season, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
 import { buildStageSteps, buildWeatherResistanceSteps, groupeAuxAguets, type StageContext } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
@@ -101,7 +113,12 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import {
+  entreeDeDonnee,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  campDuJet,
+} from '../engine/journal';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -229,7 +246,7 @@ export interface LandDayContext {
   toLabel: string;
   destLabel: string;
   marchHeroes: string[];
-  /** INTERRUPTION posée par une péripétie (le voyage s'arrête, le combat/l'embuscade attend le recap). */
+  /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
   /** Progression et état de l'attelage surfacé, relus à la clôture pour poser `kmDone` et l'allure (#270). */
   forcedPaceResult?: { km: number; hours: number; vehicleOut: boolean; vehicleLame: boolean };
@@ -617,7 +634,7 @@ function runTravelDays(get: Get, set: Set): void {
   const plan0 = get().travelPlan;
   // Empreinte des maladies DÉJÀ portées au départ — posée une seule fois par trajet (une reprise
   // après interruption retrouve celle du départ). Lue par la Phase d'arrivée (EDOC 09 l.21).
-  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: diseaseKeys(get().party) } });
+  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: diseaseKeys([...get().party, ...betesHorsRencontre(get())]) } });
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
   const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
@@ -792,12 +809,13 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * Les deux bornes viennent de la rangée : reconstruire la basse par POSITION donnerait deux vérités
  * sur un même jet — la rangée APPLIQUÉE (`step.table.result`) et la ligne AFFICHÉE (`weatherFromRoll`,
  * qui lit les `min` authorés) divergeraient dès qu'une borne est éditée au Codex.
- * La saison choisit la TABLE ; elle n'est
- * donc JAMAIS un modificateur de dé — conséquence directe : `mod` vaut 0 sur ces tables, et aucune
- * rangée n'est rendue inatteignable par un décalage (`naturalRollForTableRow` rend un naturel pour
- * chacune de ses lignes, cf. `de-monde-surface.hors-store.test.ts`).
+ * La saison choisit la TABLE, jamais un modificateur de dé ; le seul `mod` est le décalage de la région de la route
+ * (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66), borné à la table (`clamp: 'plage'`, MyEdO/game#5490).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
+
+/** Le décalage `mod` du jet de météo d'étape (EDOC 08 l.62-66), borné à la table (MyEdO/game#5490) ; rien sans décalage. */
+const decalageDeLaMeteo = (mod: number) => (mod === 0 ? {} : { mod, clamp: 'plage' as const });
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
 const stageWeatherTableId = (season: Season): string => `stage-weather-${season}`;
 
@@ -814,7 +832,7 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
     label: t('step.stageWeather'),
     die: weatherDie(saison.id, cat),
     rows: stageWeatherRows(saison.entries),
-    lines: (die) => [t('out.stageWeather', { weather: weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label })],
+    lines: (die) => [weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label],
   }]),
 ));
 
@@ -846,7 +864,7 @@ function buildTravelDayCascade(
     pousseSi(steps, tableStep({
       id: STAGE_WEATHER_STEP_ID, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
       label: t('step.stageWeather'),
-      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)) },
+      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, route.id)) },
       stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
     }));
   }
@@ -858,7 +876,7 @@ function buildTravelDayCascade(
   // qui possède l'environnement le POSE (« Dés fixés ») ou le voit passer. Sa rangée dit « aucune
   // péripétie » ou insère le dé de la table des péripéties (`perilATerreTable`). Ordre des dés : d100
   // d'auteur ×N, dé de seuil, dé de table.
-  steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT));
+  steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT, get().scene?.id));
   const perilDie = route.perilDie ?? get().worldMap?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
   if (estFaceDeSeuil(perilDie, catalogue)) {
     pousseSi(steps, tableStep({
@@ -871,7 +889,7 @@ function buildTravelDayCascade(
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
-  // L'interruption d'une péripétie s'y posera.
+  // La suite différée d'une péripétie qui interrompt s'y posera (`markLandInterrupt`).
   set({ travelPlan: { ...get().travelPlan!, land: {
     toLabel: dest.toLabel, destLabel: dest.destLabel, marchHeroes: [...marchHeroes],
   } } });
@@ -928,10 +946,11 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   const arrived = (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
+  const interrompu = get().travelPlan!.interrupted;
 
   // Efface les contextes transitoires du jour ; le `recap` d'un jour INTERROMPU reste jusqu'à
   // `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
-  set({ travelPlan: { ...get().travelPlan!, land: undefined, stage: undefined, ...(ctx?.interrupt ? {} : { recap: undefined }) } });
+  set({ travelPlan: { ...get().travelPlan!, land: undefined, stage: undefined, ...(interrompu ? {} : { recap: undefined }) } });
 
   // Marche forcée du jour (LDB 51 l.195) : DIFFÉRÉE à la nuit si halte ; sinon roulée EAGER (arrivée/interruption).
   const rollMarchEager = () => {
@@ -944,11 +963,10 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     set({ party: [...get().party] });
   };
 
-  // INTERRUPTION par une péripétie (combat/embuscade différé) : le voyage s'arrête sur le récit.
-  if (ctx?.interrupt) {
+  // INTERRUPTION (une péripétie, sa suite différée ; une scène quittée en route) : le voyage s'arrête sur le récit.
+  if (interrompu) {
     rollMarchEager();
-    set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
-    finishRecap(get, set, recap, 'interrupted', ctx.interrupt);
+    finishRecap(get, set, recap, 'interrupted', ctx?.interrupt);
     return true;
   }
   if (!route || !ctx) { set({ travelPlan: null }); return true; }
@@ -1039,7 +1057,7 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
     // EDOC 08 l.157.
     const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
       ? { ...then, noSurprise: 'groupe' } : then;
-    set({ travelPlan: { ...plan, land: { ...plan.land, interrupt } } });
+    set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
   }
   return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
 }
@@ -1123,7 +1141,7 @@ function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJourn
   const out: EntreeDuJournal[] = [];
   for (const a of animaux) {
     const r = a.resistance;
-    out.push({ sorte: 'jet', camp: { nom: null, sujet: { teste: RESISTANCE_DE_LA_BETE, difficulte: DIFFICULTE_DE_LA_BETE }, roll: r.roll, cible: r.target, dr: r.sl }, reussi: r.success, contexte: { id: 'beteExtenuee' } });
+    out.push({ sorte: 'jet', camp: campDuJet(null, { teste: RESISTANCE_DE_LA_BETE, difficulte: DIFFICULTE_DE_LA_BETE }, r), reussi: r.success, contexte: { id: 'beteExtenuee' } });
     if (a.etats.length > 1) out.push(ligneDeTexte(t('tf.betesEpuiseesPlus')));
     if (a.blessures) out.push(ligneDeTexte(t('tf.betesBlessees', { n: a.blessures })));
   }
@@ -1259,7 +1277,7 @@ const DIFFICULTE_DE_REPRISE: Difficulty = 'intermediaire';
 /** L'entrée de la reprise de contrôle de `conducteur`, résolue sans fenêtre : le journal est sa seule surface. */
 function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): EntreeDuJournal {
   return {
-    sorte: 'jet', camp: { nom: nomDe(conducteur), sujet: { teste: CONDUITE_D_ATTELAGE, difficulte: DIFFICULTE_DE_REPRISE }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+    sorte: 'jet', camp: campDuJet(nomDe(conducteur), { teste: CONDUITE_D_ATTELAGE, difficulte: DIFFICULTE_DE_REPRISE }, jet),
     reussi: jet.success, contexte: { id: 'repriseDeControle' },
   };
 }
@@ -1294,7 +1312,7 @@ function buildForcedPaceStep(driver: { actor: Combatant; value: number; support?
 
 /** LDB 20 l.206 ; EDOC 09 l.21 */
 function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCascadeStep[] {
-  const voyageurs = porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER);
+  const voyageurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
   const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs], incubationPendantLeVoyage(get));
   get().avancerLHorloge(minutes);
   return bandesDeContagion(get, set, dus);
@@ -1308,9 +1326,9 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   return { applique, insert: avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60)) };
 }
 
-/** Clés `<idHéros>|<idMaladie>` des maladies portées par le groupe — empreinte de départ d'un trajet. */
-const diseaseKeys = (party: Combatant[]): string[] =>
-  party.flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
+/** Clés `<idPorteur>|<idMaladie>` des maladies portées par le groupe et ses bêtes — empreinte de départ d'un trajet. */
+const diseaseKeys = (porteurs: Combatant[]): string[] =>
+  porteurs.flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
 /**
  * PHASE D'ARRIVÉE, volet maladies — EDOC 09 l.21. Toute maladie encore en INCUBATION qui n'était pas
@@ -1320,14 +1338,13 @@ const diseaseKeys = (party: Combatant[]): string[] =>
 function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): EntreeDuJournal[] {
   const avant = new Set(atStart);
   const lines: EntreeDuJournal[] = [];
-  const party = get().party;
-  for (const h of party) {
+  for (const h of [...get().party, ...betesHorsRencontre(get())]) {
     for (const dz of h.diseases ?? []) {
       if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
       lines.push(...declareDisease(h, dz, battleRng(), get().catalogue));
     }
   }
-  if (lines.length) set({ party: [...party] });
+  if (lines.length) set(touchActors(get()));
   return lines;
 }
 
@@ -1439,15 +1456,10 @@ export const TABLES = {
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
       const jours = get().travelPlan?.recap?.days ?? [];
       const recapDay = jours.length ? jours[jours.length - 1] : undefined;
-      if (recapDay) {
-        recapDay.weather = { id: w, roll: tiree.roll };
-        recapDay.lines.push({ entree: ligneDeTexte(t('out.stageWeather', { weather: weatherCondition(w, get().catalogue).label })) });
-      }
-      // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe.
-      // La ligne de météo vient de la TABLE (source unique de son libellé) et rejoint le journal comme
-      // toute conséquence — le dé, lui, reste sur la rangée : la prose ne le répète pas.
+      if (recapDay) recapDay.weather = { id: w, roll: tiree.roll };
+      // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe. #3534 ; #5790
       return {
-        applique: tiree.lines.map((x) => ligneDeTexte(x)),
+        applique: [entreeDeDonnee(weatherRef(w))],
         insert: [...buildWeatherResistanceSteps(get, w), ...buildStageSteps(get, set, w, season)],
       };
     },

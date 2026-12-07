@@ -29,7 +29,7 @@ import type { Combatant } from '../engine/types';
 import { jetsEnVue } from './jetsEnVue';
 
 import { nomDe } from '../engine/nom';
-import { texteDe, jetDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -279,8 +279,6 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
    *  journal de COMBAT (`combatLog.journaliser`), la seule surface ouverte alors ; `state.journal`
    *  reste lu pour le cas où le combat serait déjà refermé. */
   const entrees = () => [...(g().battle?.log ?? []).map((e) => e.entree), ...g().journal];
-  const lu = (): string[] => entrees().map((e) => texteDe(e));
-  /** Lignes de trace du socle : « porteur — libellé : dé/cible, issue (DR ±n). » */
   const traces = () => entrees().flatMap((e) => (e.sorte === 'jet' ? [e] : []));
 
   it('cadence RAPIDE, fin de combat : chaque rangée auto-résolue porte SA ligne de dé au journal', () => {
@@ -318,7 +316,6 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
 
     openCombatEndCascade(g, banc.setState);
 
-    const journal = lu();
     const iDe = entrees().findIndex((e) => e.sorte === 'jet');
     const iGain = entrees().findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'corruption' && e.fait.valeur > 0);
     expect(iDe, 'la ligne de dé EXISTE (elle disparaissait entièrement avant #1281)').toBeGreaterThanOrEqual(0);
@@ -330,12 +327,10 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
     expect(camp.cible, 'cible au plancher : seul un 01 la franchirait — l’échec vient de la DONNÉE').toBeLessThanOrEqual(1);
     expect(camp.roll, 'et le dé tombé n’est pas ce 01').toBeGreaterThan(1);
     expect(reussi, 'le jet est bien un ÉCHEC').toBe(false);
-    // Critère #2 du ticket : le DEGRÉ d'exposition est nommé sur l'échec comme il l'est sur la réussite.
-    const iDegre = journal.findIndex((l) => l.includes('Corruption (Mineure)'));
-    expect(iDegre, 'le Degré affronté est NOMMÉ sur l’échec (il ne l’était que sur la réussite)').toBeGreaterThanOrEqual(0);
+    // Critère #2 du ticket : le DEGRÉ d'exposition est nommé sur l'échec, par la situation de la bande que la trace porte (#5790).
+    expect('teste' in camp.sujet ? camp.sujet.precision?.libelle : undefined, 'le Degré affronté est NOMMÉ sur l’échec').toContain('Corruption (Mineure)');
     expect(iGain, 'la conséquence est là aussi').toBeGreaterThanOrEqual(0);
-    expect(iDe, 'le dé se lit AVANT son effet').toBeLessThan(iGain);
-    expect(iDegre).toBeLessThan(iGain);
+    expect(iDe, 'le dé et son Degré se lisent AVANT leur effet').toBeLessThan(iGain);
   });
 });
 

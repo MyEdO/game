@@ -20,11 +20,7 @@ export const icons: IconFamily = [
   {
     id: 'medical/scalpel',
     label: 'Scalpel / chirurgie',
-    // Lame de scalpel effilée, manche cannelé.
-    svg:
-      `<path ${F} d="M9.4 4.3 L19.9 14.8 L17.1 17.6 L6.6 7.1 Z"/>` +
-      `<path ${K} d="M6.6 7.1 L4 4.5"/>` +
-      `<path ${KF} d="M5.5 5.6 L5.9 6 M4.7 6.4 L5.1 6.8"/>`,
+    trace: '<path d="M4 20l6-6M10 14l9-9c1.500 2 1.500 4.500 0 6l-6 6zM8 16l1.500 1.500"/>',
   },
   {
     id: 'medical/bequille',
@@ -56,6 +52,6 @@ export const icons: IconFamily = [
   {
     id: 'medical/jambe',
     label: 'Jambe',
-    svg: `<g ${K}><path d="M9 3h6l-1 8h-4zM10 11l1 8h2l1-8M9 19h6v2H9z"/></g>`,
+    trace: '<path d="M9 3h6l-1 8h-4zM10 11l1 8h2l1-8M9 19h6v2H9z"/>',
   },
 ];

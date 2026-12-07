@@ -9,8 +9,6 @@
  * joue le son qu'il reçoit. Aucune conséquence de règle.
  */
 import { allMusicDefs } from '../data/schemas/sons/musique';
-import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -33,7 +31,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { marqueDeLEntite, type MarqueDEtat } from './marquesDesEtats';
 import { hauteurDe } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { meteoSurLesBandes, type MeteoDuRegard } from './monde/meteo';
+import { meteoSurLesBandes, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
+import { weatherCondition, type Weather } from '../engine/travelStages';
+import { visibilityDef } from '../engine/seaWeather';
 import { FLAME_LIFT_M } from './monde/vision';
 import { discTiles, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
@@ -781,11 +781,12 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   ];
   const marques = marquees.flatMap(({ kind, entrees }) => entrees.map((e) => ({ id: `${kind}/${e.id}`, label: e.label, marque: marqueDeLEntite({ kind, id: e.id }, cat) })));
   const bande = [{ y: caseDeLAuteur.y, x0: caseDeLAuteur.x, x1: caseDeLaCible.x }];
-  const meteos = Object.entries(cat[fichierAmbiance].iso.weather).map(([id, fx]) => ({
-    id,
-    label: libelleDeValeur(sceneWeatherSchema, id),
-    meteo: meteoSurLesBandes(fx, bande, metresParCase, { groundM: 0, topGroundM: 0 }, 'tactique'),
-  }));
+  const surLaBande = (fx: FxDuLieu): MeteoDuRegard => meteoSurLesBandes(fx, bande, metresParCase, { groundM: 0, topGroundM: 0 }, 'tactique');
+  const { weather: parTemps, visibilite: parVisibilite } = cat[fichierAmbiance].iso;
+  const meteos = [
+    ...Object.entries(parTemps).map(([id, fx]) => ({ id, label: weatherCondition(id as Weather, cat).label, meteo: surLaBande({ temps: fx!, visibilite: null }) })),
+    ...Object.entries(parVisibilite).map(([id, fx]) => ({ id, label: visibilityDef(id, cat).label, meteo: surLaBande({ temps: null, visibilite: fx! }) })),
+  ];
   const allures = actionsRendues.flatMap(({ action }): EffetDeVitrine[] => {
     const trainee = traineeDeLAllure(action.id, cat);
     return trainee ? [{ id: action.id, label: action.label, effet: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, action.id, trainee) }] : [];

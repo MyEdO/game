@@ -89,6 +89,7 @@ import {
   formulaSchema,
   formuleNommee,
   formulaSinSchema,
+  formuleLieeSchema,
   formuleSansTirageSchema,
   genreDArmeSchema,
   hitLocationSchema,
@@ -492,11 +493,21 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
 
 /** Qui paie un prix : les bourses du groupe, celle d'un seul héros (le décideur d'un `choix`, sinon le meneur), ou celles
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
-const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
+export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Le prix d'un service : son montant, et qui le paie. MyEdO/game#5468 */
-export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } });
-export type Prix = z.output<typeof prixSchema>;
+const metaDesChampsDuPrix = { montant: { label: 'montant' }, payeur: { label: 'payeur' } } as const;
+/** Le prix d'un service payé hors de la portée d'un Flow qui lie : son montant, sans tirage, et qui le paie.
+ *  MyEdO/game#5468 */
+export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), metaDesChampsDuPrix);
+export type PrixSansTirage = z.output<typeof prixSchema>;
+/** Le prix d'un nœud `choix` : son montant peut définir la valeur liée tirée au départ du Flow (`formuleLieeSchema`).
+ *  MDG 15 l.245-247 ; MyEdO/game#5489 */
+export const prixDuChoixSchema = nommerChamps(z.strictObject({
+  montant: nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant),
+  payeur: payeurSchema,
+}), metaDesChampsDuPrix);
+/** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`). */
+export type Prix = z.output<typeof prixDuChoixSchema>;
 
 const nomDOpManann = { op: z.literal('manann') };
 const nomDOpCargaison = { op: z.literal('cargaison') };
@@ -595,7 +606,8 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('cureDisease'),
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
-  }), { op: { label: "opération" }, count: { label: "nombre de maladies" }, countPerSL: { label: "nombre par DR" } }),
+    disease: ref('maladie').optional(),
+  }), { op: { label: "opération" }, count: { label: "nombre de maladies" }, countPerSL: { label: "nombre par DR" }, disease: { label: "maladie", texte: { regime: "technique"} } }),
   grantFreeAttack: nommerChamps(z.strictObject({
     op: z.literal('grantFreeAttack'),
     weapon: enumNomme({ held: 'arme tenue', mainHand: 'arme de la main principale' }),
@@ -680,7 +692,7 @@ const DECLARATIONS_D_OPS = {
     disease: ref('maladie'),
     symptom: ref('symptome'),
     severity: symptomSeveritySchema.optional(),
-  }), { op: { label: "opération"  }, disease: { label: "maladie" , texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, severity: { label: "gravité"  } }),
+  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, severity: { label: "gravité"  } }),
   /** LDB 18 l.233-286. */
   amputer: nommerChamps(z.strictObject({
     op: z.literal('amputer'),
@@ -835,13 +847,18 @@ const DECLARATIONS_D_OPS = {
     .refine((v) => v.pct !== undefined || v.standing !== undefined || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain) ou « activitesComptees » (Activités que les Revenus valent aussi).' }), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
-  /** LDB 22 l.24, l.103 */
+  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : `issue`, ce que devient la bête sur un Échec ; `skill` sans
+   *  Spécialisation prend celle de la bête (`specialisationDeLaBete`). LDB 22 l.24, l.103 ; LDB 09 l.200 */
   incidentDeBete: nommerChamps(z.strictObject({
     op: z.literal('incidentDeBete'),
     cible: enumNomme({ monture: 'monture', animal: 'animal possédé' }),
     ...sujetDuJetSchema.pick({ skill: true }).required().shape,
     difficulty: difficultySchema,
-  }), { op: { label: "opération" }, cible: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" } }),
+    issue: enumNomme({ perdue: 'perdue', morte: 'morte' }),
+  }), { op: { label: "opération" }, cible: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" }, issue: { label: "issue sur un Échec" } }),
+  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : la séquelle `incident` posée sur la bête liée, sans Test du
+   *  cavalier. EDOC 07 l.157-174 */
+  sequelleDeMonte: nommerChamps(z.strictObject({ op: z.literal('sequelleDeMonte'), incident: ref('incidentDeMonte') }), { op: { label: "opération" }, incident: { label: "Incident de monte", texte: { regime: "technique" } } }),
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
   /** `objetSousLeButin` : sous ce butin (sous de cuivre), l'objet le plus précieux du héros est pris aussi. LDB 22 l.107 */
   planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee'), objetSousLeButin: z.number().int().min(1).optional() }), { op: { label: "opération" }, objetSousLeButin: { label: "objet le plus précieux pris sous ce butin (sous de cuivre)" } }),
@@ -1134,6 +1151,13 @@ const DECLARATIONS_D_OPS = {
     testDR: z.number().optional(),
     suffocates: z.boolean().optional(),
   }), { op: { label: "opération"  }, terrain: { label: "terrain" , texte: { regime: "technique"} }, mSet: { label: "Mouvement imposé" }, testDR: { label: "DR de Test" }, suffocates: { label: "asphyxie" } }),
+  /** `jetDeTraitDivise` — passif : le dé que lance le Trait `trait` (op `rollThreshold`) vaut ⌊dé / `parTranche`⌋ pour les
+   *  ops de ses seuils, que le dé lui-même départage. TT 10 l.167 */
+  jetDeTraitDivise: nommerChamps(z.strictObject({
+    op: z.literal('jetDeTraitDivise'),
+    trait: ref('trait'),
+    parTranche: z.number().int().min(2),
+  }), { op: { label: "opération" }, trait: { label: "Trait", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, parTranche: { label: "diviseur du dé" } }),
   skillMod: nommerChamps(z.strictObject({ op: z.literal('skillMod'), skill: refOuSpec('skill'), mod: z.number(), sense: senseSchema.optional() }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, sense: { label: "sens"  } }),
   /** Durée EXCLUSIVE, en heures OU en jours (`engine/ops.ts`, union `deitySkillMod`). */
   deitySkillMod: z.union([
@@ -1188,7 +1212,7 @@ const DECLARATIONS_D_OPS = {
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee') }), { op: { label: "opération" } }),
   /** Sans `sens`, une inversion offerte au joueur (LDB 23 l.209/218) ; avec `sens`, une source d'Avantage ou de
-   *  Désavantage appliquée d'office par la porte des jets (CRB 024 l.46-50). */
+   *  Désavantage appliquée d'office par la porte des jets (CRB 024 l.50-54). */
   grantReverseToken: nommerChamps(z.strictObject({
     op: z.literal('grantReverseToken'), ...sujetDuJetSchema.shape, contexte: contexteDeTestSchema.optional(), illimite: z.literal(true).optional(),
     sens: enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' }).optional(),
@@ -1200,8 +1224,8 @@ const DECLARATIONS_D_OPS = {
     disease: ref(ouReserve(idDe('maladie', undefined, { nue: true }), ARG_TEMPLATE)),
     difficultyShift: z.number().optional(),
     incubation: z.literal('instant').optional(),
-  }), { op: { label: "opération"  }, disease: { label: "maladie" , texte: { regime: "technique"} }, difficultyShift: { label: "décalage de difficulté" }, incubation: { label: "incubation"  } }),
-  contractDisease: nommerChamps(z.strictObject({ op: z.literal('contractDisease'), disease: ref('maladie') }), { op: { label: "opération"  }, disease: { label: "maladie" , texte: { regime: "technique"} } }),
+  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, difficultyShift: { label: "décalage de difficulté" }, incubation: { label: "incubation"  } }),
+  contractDisease: nommerChamps(z.strictObject({ op: z.literal('contractDisease'), disease: ref('maladie') }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} } }),
   reduceDiseaseDays: nommerChamps(z.strictObject({
     op: z.literal('reduceDiseaseDays'),
     days: z.number().nonnegative().optional(),
@@ -1209,7 +1233,7 @@ const DECLARATIONS_D_OPS = {
     disease: ref('maladie').optional(),
     oncePerDisease: z.boolean().optional(),
     daysPerSL: perSLSchema.optional(),
-  }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie" , texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
+  }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie", texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
   diseaseTestMod: nommerChamps(z.strictObject({ op: z.literal('diseaseTestMod'), diseases: refs('maladie').optional(), amount: z.number() }), { op: { label: "opération"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, amount: { label: "quantité" } }),
   suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref('symptome') }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
   giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
@@ -1359,13 +1383,13 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
     symptom: ref('symptome'),
     severity: symptomSeveritySchema,
     otherwise: executeesDe(liens.op()).optional(),
-  }), { op: { label: "opération"  }, disease: { label: "maladie" , texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, severity: { label: "gravité"  }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'aggravateSymptom'),
+  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, severity: { label: "gravité"  }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'aggravateSymptom'),
   attenuateSymptom: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('attenuateSymptom'),
     disease: ref('maladie'),
     symptom: ref('symptome'),
     otherwise: executeesDe(liens.op()).optional(),
-  }), { op: { label: "opération"  }, disease: { label: "maladie" , texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'attenuateSymptom'),
+  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'attenuateSymptom'),
   /** `infestation` — MDG 15 l.159-164, l.174-178 ; MDG 14 l.98-104 */
   infestation: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('infestation'),
@@ -1596,8 +1620,10 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
 
 /** Les Conditions RÉSERVÉES à un porteur, admises par le régime `condition.<kind>` de sa famille et refusées
  *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique ; `allieAuContact`
- *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`). LDB 85 l.335 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact'] as const;
+ *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`) ; `aBougeOuAgi` qu'à la fin
+ *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`). LDB 85 l.335 ;
+ *  TT 10 l.181 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -1888,11 +1914,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
       portee: porteeDeCotisationSchema.optional(),
-      atLeast: z.union([
-        variante('Montant', marquerProduit(nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast')),
-        // MDG 15 l.245-247.
-        variante('Valeur liée', marquerProduit(nommerChamps(z.strictObject({ brass: marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } }), 'conditionDe', 'condition.money.atLeast.tire.brass') }), { brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast.tire')),
-      ]),
+      atLeast: marquerProduit(nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast'),
     }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, ...metaDeLaCotisation }), 'conditionDe', 'condition.money')),
     // CRB 047 l.85 ; LDB 22 l.12
     variante('Activités du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activitesDuGroupe'), atLeast: z.number().int().positive(), who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.activitesDuGroupe')),
@@ -1919,6 +1941,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
+    variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
+    variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Au sein d’un Test d’équipage (à bord)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('crewTest') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.crewTest')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
@@ -2433,12 +2457,9 @@ export const effectTriggerSchema = enumNomme({
 });
 
 
-/** `StageOutcome` (`src/engine/activities.ts`) — effet de portée Étape (Activités + Rencontres
- *  de voyage). Dupliqué à l'identique dans `activities`/`incidents-monture`/`problemes-vehicule`/
- *  `rencontres-edoc`. */
+/** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 08 l.141-180 */
 export const stageOutcomeSchema = z.enum([
   'suppressExposure', 'gatherInfo', 'noSurprise', 'mapMade', 'reverseToken', 'countsAsRest', 'campCare',
-  'extraActivity', 'skipStage', 'fullRecovery', 'worsenWeather',
 ]);
 
 
@@ -2504,6 +2525,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   leverLEffetDurable: 'Lever un effet durable',
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
+  jetDeTraitDivise: 'Dé d’un Trait divisé',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
   incomingAdvantage: 'Avantage donné à l’attaquant',
@@ -2544,6 +2566,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsDIntermede: 'Dépôts bancaires de l’intermède (±%)',
   activitesDIntermede: 'Activités de l’intermède (±)',
   incidentDeBete: 'Test pour préserver une bête possédée',
+  sequelleDeMonte: 'Séquelle de monte posée sur la bête',
   planquePillee: 'Planque pillée',
   coutDActivite: 'Coût d’une Activité de l’intermède (±)',
   activiteOfferte: 'Activité offerte sans dépense (intermède)',
@@ -2893,7 +2916,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     variante('Choix', proseNommee(nommerChamps(z.strictObject({
       kind: z.literal('choix'),
       coutEnAvantage: coutDAvantage.optional(),
-      prix: prixSchema.optional(),
+      prix: prixDuChoixSchema.optional(),
       icon: idDIconeSchema.optional(),
       oui: renvoi,
       non: renvoi.optional(),
@@ -3032,44 +3055,6 @@ function construire<R extends Regimes>(regimes: R) {
 
   const triggeredEffect = effetDeclencheSur(flow);
 
-  /** Entrée d100 d'une table de voyage (`TravelTableEntry`, `src/engine/travelTables.ts`), partagée par
-   *  `rencontres-edoc`/`incidents-monture`/`problemes-vehicule`. */
-  const travelTableEntry = marquerProduit(nommerChamps(z.strictObject({
-    min: z.number(),
-    max: z.number(),
-    id: z.string(),
-    label: z.string(),
-    desc: z.string(),
-    stageOutcome: stageOutcomeSchema.optional(),
-    vehicleWounds: tirageSchema.nullable().optional(),
-    occupantOps: executeesDe(gameOp).optional(),
-    /** Suite MÉCANIQUE d'un Incident de MONTE (`incidents-monture.json`, EDOC 07 l.157-174), miroir de
-     *  `MountIncidentEffects` (`src/engine/travelTables.ts`) : elle est DÉCLARÉE par l'entrée, jamais
-     *  déduite de son id. Une entrée sans `mount` ne laisse aucune séquelle. */
-    mount: marquerProduit(nommerChamps(z.strictObject({
-      /** Test du CAVALIER, sous peine de chute de `fallM` mètres (l.166/l.171). */
-      riderTest: porteurDeTestFixe(marquerProduit(nommerChamps(z.strictObject({
-        test: testFixeSchema,
-        fallM: z.number(),
-      }), { test: { label: "Test" }, fallM: { label: "hauteur de chute" } }), 'construire', 'travelTableEntry.mount.riderTest'), 'skill', 'difficulty').optional(),
-      /** Modificateur PERSISTANT aux Tests de Chevaucher tant que la séquelle dure (l.174 : −20). */
-      ridingPenalty: z.number().optional(),
-      /** Allure MAXIMALE imposée à la bête tant que la séquelle dure (Perte d'un fer : le pas). */
-      forcedAllure: z.enum(['pas', 'trot', 'galop']).optional(),
-      /** La bête ne peut plus être montée ni attelée (Boiteux, Patte brisée). */
-      preventsMount: z.boolean().optional(),
-      /** Les soins d'une halte n'effacent PAS cette séquelle (Patte brisée). */
-      notHealedByCare: z.boolean().optional(),
-      /** CONDITION DE FIN de la séquelle, telle que le `desc` verbatim de l'entrée la pose (« jusqu'à ce
-       *  que la partie abîmée soit réparée » / « jusqu'à ce que le fer ait été remplacé par un
-       *  maréchal-ferrant ») — fragment d'AFFICHAGE joueur accolé à la ligne de séquelle, jamais une
-       *  mécanique : ce qui EFFACE la séquelle reste `notHealedByCare` + les soins d'étape. */
-      endCondition: z.string().optional(),
-      /** ISSUE de la bête, quand le `desc` verbatim en pose une (Patte brisée : « Fracture (Majeure) …
-       *  peu d'espoir qu'elle y survive ») — fragment d'AFFICHAGE joueur, ligne propre au journal. */
-      outcome: z.string().optional(),
-    }), { riderTest: { label: "Test du cavalier" }, ridingPenalty: { label: "malus de Chevaucher" }, forcedAllure: { label: "allure imposée"  }, preventsMount: { label: "monture inutilisable" }, notHealedByCare: { label: "sans récupération par soins" }, endCondition: { label: "condition de fin" , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} }, outcome: { label: "issue"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} } }), 'construire', 'travelTableEntry.mount').optional(),
-  }), { min: { label: "minimum" }, max: { label: "maximum" }, id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, desc: { label: "texte"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} }, stageOutcome: { label: "issue d’étape"  }, vehicleWounds: { label: "Blessures du véhicule"  , texte: { regime: "technique"} }, occupantOps: { label: "opérations des occupants" }, mount: { label: "monture" } }), 'construire', 'travelTableEntry');
   /**
    * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque fait à l'ÉQUIPAGE. Le
    * porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est SOIT une épreuve (le nœud `test` du
@@ -3122,7 +3107,7 @@ function construire<R extends Regimes>(regimes: R) {
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;
-  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, travelTableEntry, shipCrewHit, shipCritEntry };
+  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, shipCrewHit, shipCritEntry };
 }
 
 /** Une famille mécanique : ses payloads d'op et tout nœud qui compose un `GameOp`. */
@@ -3236,7 +3221,6 @@ export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(RE
 /** L'effet déclenché d'une manœuvre ou d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
  *  ni attaque gratuite. #5676 */
 export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
-export const travelTableEntrySchema = FERMEE.travelTableEntry;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
 

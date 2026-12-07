@@ -12,8 +12,7 @@ import { departSansDesengagement, engagesDe } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
-import { canMove, defenseDodgeMods } from '../mount';
-import type { Jeu } from '../etat';
+import { canMove, mountedDodgeMods } from '../mount';
 import { defenseTargetMods, defenseValue, defenseValueModParts } from '../../engine/combat';
 import { rollLine, type RollLineParts } from '../ligneDeJet';
 import { refusActionDepensee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
@@ -77,11 +76,11 @@ export function desengagementSansAction(ctx: CtxDeFuite): boolean {
 }
 
 /** Ligne de l'Esquive du désengagement (`rollLine`, mêmes valeur et modificateurs que `rollMeleeDefender`
- *  avec `defenseDodgeMods`) — LDB 15 l.43-68, LDB 13 l.118. */
-export function ligneDEsquiveDeDesengagement(s: Pick<Jeu, 'scene' | 'gameTime'>, mover: Combatant): RollLineParts {
+ *  avec `mountedDodgeMods`) — LDB 15 l.43-68, LDB 13 l.118. */
+export function ligneDEsquiveDeDesengagement(mover: Combatant): RollLineParts {
   return rollLine({
     difficulty: 'intermediaire',
     valeur: defenseValue(mover, 'esquive'), dansLaValeur: defenseValueModParts(mover, 'esquive'), valeurEtrangere: true,
-    surLaCible: defenseTargetMods(mover, 'esquive', defenseDodgeMods(s, mover)), plafond: 'difficultes',
+    surLaCible: defenseTargetMods(mover, 'esquive', mountedDodgeMods(mover)), plafond: 'difficultes',
   });
 }

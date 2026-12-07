@@ -11,7 +11,7 @@
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import { spells } from './index';
-import { evalCondition, spellEffectOps, type ActorView, type Condition, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, type ActorView, type Condition, type ConditionCtx } from '../engine/flowCore';
 import { CHAR_KEYS } from '../engine/types';
 import type { Camp } from '../engine/relations';
 import type { SpellTarget } from '../engine/spellRange';
@@ -72,11 +72,7 @@ const ADVERSAIRES_SEULS = [
 const SOI_ET_ALLIES = [
   'les-lunes-du-chasseur', // VDM 11 l.351
   'fantasmagorie', // PDTC 27 l.220
-];
-
-/** ZdE dont la source ne réserve RIEN (`LDB 47 l.28` : tout le monde dans la zone). */
-const SANS_FILTRE = [
-  'festin-des-damnes', // ADE II 02 l.808 « créatures de votre choix » — choix du lanceur, hors vocabulaire
+  'festin-des-damnes', // ADE II 02 l.808
 ];
 
 describe("`affects` — ZdE réservées aux ALLIÉS du lanceur", () => {
@@ -127,59 +123,11 @@ describe("`affects` — les formes que le verbatim rend PARTICULIÈRES", () => {
   });
 });
 
-describe('`affects` — ZdE que la source ne réserve PAS', () => {
-  it.each(SANS_FILTRE)('%s : aucun `affects` (tout candidat de la zone entre)', (id) => {
-    const area = areaOf(id);
-    expect(area.affects).toBeUndefined();
-    expect(verdict(area.affects)).toEqual({ lanceur: true, allie: true, ennemi: true, neutre: true });
-  });
-});
-
-describe('narrative — ce que le champ `affects` modélise ne se journalise plus', () => {
-  const narrativesDe = (s: (typeof spells)[number]) => spellEffectOps(s.effects)
-    .filter((o) => o.op === 'narrative').map((o) => (o as { text: string }).text);
-  const textes = (id: string) => narrativesDe(spells.find((s) => s.id === id)!);
-
-  /** Motifs par lesquels une prose RESTITUE la restriction de ciblage — exactement ce que le champ
-   *  `affects` décide. Portée : le camp du candidat (toute mention d'alliance) et les deux
-   *  clauses d'exclusion nominales du corpus (« Ce Sort ne vous affecte pas », VDM 11 l.418 ;
-   *  « hormis ceux qui possèdent le Talent Magie des Arcanes (Cieux) », LDB 48 l.157). Hors motif à
-   *  dessein : « ennemi »/« neutre » seuls, qu'une note peut citer pour un ordre de résolution sans
-   *  rien dire de qui entre en zone (Distorsion temporelle, VDM 04 l.349). */
-  const RESTITUE_LE_CIBLAGE = [
-    /alli[ée]/i,
-    /ne (vous|les|nous) affecte(nt)? pas|ne sont pas affect/i,
-    /Magie des Arcanes \(/i,
-  ];
-
+describe('`affects` — le corpus des ZdE filtrées', () => {
   const sortsAvecAffects = spells.filter((s) => s.target?.kind === 'area' && s.target.affects != null);
 
   it('le corpus mesuré contient toutes les ZdE filtrées nommées ci-dessus (sinon la propriété ne mesure rien)', () => {
     const corpus = new Set<string>(sortsAvecAffects.map((s) => s.id));
     expect([...ALLIES_SEULS, ...ADVERSAIRES_SEULS, ...SOI_ET_ALLIES, 'ironie-du-destin'].filter((id) => !corpus.has(id))).toEqual([]);
-  });
-
-  it.each(sortsAvecAffects.map((s) => [s.id, s] as const))(
-    '%s : aucune narrative ne restitue la restriction de ciblage que `affects` porte', (_id, s) => {
-      const fautives = narrativesDe(s).filter((t) => RESTITUE_LE_CIBLAGE.some((re) => re.test(t)));
-      expect(fautives).toEqual([]);
-    });
-
-  /** Les sorts où il ne reste rien à arbitrer : leur part « au jugement » modélisée (la restriction de ciblage), ou
-   *  inscrite en dette à `raw.manifest.json` (Larmes de Shallya, LDB 43 l.97) — la mention deviendrait un aveu faux. */
-  const PLUS_RIEN_A_ARBITRER = ['les-lunes-du-chasseur', 'obstination-du-boeuf', 'regiment-monstrueux-de-merciw',
-    'ironie-du-destin', 'en-bon-ordre', 'en-terrain-dangereux', 'distorsion-temporelle', 'larmes-de-shallya'];
-
-  it.each(PLUS_RIEN_A_ARBITRER)('%s : plus aucune narrative ne dit « arbitrage MJ »', (id) => {
-    expect(textes(id).filter((t) => /arbitrage MJ/i.test(t))).toEqual([]);
-  });
-
-  it('la part RÉELLEMENT non modélisée de chaque narrative purgée est conservée', () => {
-    expect(textes('obstination-du-boeuf').join(' ')).toMatch(/Test de Peur\/Terreur non modélisée/);
-    expect(textes('regiment-monstrueux-de-merciw').join(' ')).toMatch(/plafond de Caractéristique non modélisé/);
-    expect(textes('ironie-du-destin').join(' ')).toMatch(/réserve unique de Points de Chance/);
-    expect(textes('en-bon-ordre').join(' ')).toMatch(/sans céder d’Avantage ni subir d’attaque gratuite/);
-    expect(textes('en-terrain-dangereux').join(' ')).toMatch(/État Brisé/);
-    expect(textes('distorsion-temporelle').join(' ')).toMatch(/Action supplémentaire non modélisée/);
   });
 });

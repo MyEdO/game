@@ -1,51 +1,20 @@
 /**
- * Modificateurs de combat dérivés de la SCÈNE (obscurité / météo) et empreinte des décors.
- * Source : LDB `14 - Critiques et Maladresses.md` l.75, l.76, l.82. Vit au noyau (lit la Scène) ;
- * les valeurs sont injectées dans `attackModifiers`/`defenseModifiers` via `env` (cf. combatFlow).
+ * Obscurité de la SCÈNE (LDB 14 l.75) et empreinte des décors. Vit au noyau (lit la Scène).
  */
 import type { Scene, SceneDuVolume, SceneEntity } from './scene';
 import { isIndoor } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { isNight } from '../../engine/clock';
-import { ligneDeRegle } from '../../engine/reglesChiffrees';
-import type { ModLine } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { entiteFootTiles, estCoqueTerrestrePosee } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import { actionsAuthorees } from './usable';
 
-export interface SceneCombatMods {
-  /** Cible dissimulée (LDB 14 l.75). */
-  concealed: boolean;
-  /** Ligne météo de l'attaque (LDB 14 l.76, l.82). */
-  attaque: ModLine | null;
-  /** Ligne météo de l'esquive (LDB 14 l.82). */
-  esquive: ModLine | null;
-  /** Libellé de la ligne de cible dissimulée (`concealed`). */
-  concealedLabel: string;
-}
-
 /** Obscurité de la scène (combat + rendu) : extérieur de nuit uniquement (l'intérieur reste éclairé).
  *  Source de l'obscurité = l'HORLOGE (`gameTime`), plus l'ambiance authored (#T1c). Unique dérivation partagée. */
 export function sceneIsDark(scene: Pick<Scene, 'ambiance'>, gameTime: number): boolean {
   return !isIndoor(scene) && isNight(gameTime);
-}
-
-/** Modificateurs de combat de la scène (obscurité de nuit pilotée par l'horloge + météo). */
-export function sceneCombatModifiers(scene: Pick<Scene, 'ambiance' | 'weather'>, gameTime: number, cat: Catalogue = catalogueDuProcessus()): SceneCombatMods {
-  const night = sceneIsDark(scene, gameTime);
-  // ABSENCE de météo authored : aucune branche ci-dessous ne tire — mesuré identique au repli de ciel
-  // clair qui vivait ici, qui n'était donc pas un défaut mais un id récité sans effet (#1789).
-  const weather = scene.weather;
-  const concealed = night || weather === 'brouillard'; // LDB 14 l.75
-  const neige = () => ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat); // LDB 14 l.82
-  return {
-    concealed,
-    attaque: weather === 'tempete' ? ligneDeRegle('climat-extreme', 'climat-extreme', undefined, cat) : weather === 'neige' ? neige() : null, // LDB 14 l.76
-    esquive: weather === 'neige' ? neige() : null,
-    concealedLabel: weather === 'brouillard' ? 'Brouillard' : 'Obscurité',
-  };
 }
 
 /** Un décor est SOLIDE (objet plein infranchissable : on ne se tient pas DESSUS) si son TYPE le déclare

@@ -1,58 +1,45 @@
 import type { IconFamily } from '../types';
 
 /* ═════════ CHARTE D'ICONOGRAPHIE — référence pour TOUTES les familles ═════════
-   Grille 24×24, motif centré, ~2px de marge de respiration.
-   Trait principal stroke-width 1.8, terminaisons et jointures RONDES ; détails fins 1.2.
-   « Dessiné main » : courbes C plutôt que droites parfaites, micro-asymétries voulues —
-   en accord avec les ornements de jeu.
-   Silhouette PLEINE (fill currentColor) pour le motif porteur dès que l'icône doit rester
-   lisible à 14px ; UNE seule métaphore par icône, pas de micro-détails, pas de texte.
-   Couleur : currentColor (accent var(--gold) toléré avec parcimonie) ; une pièce pleine à ses matières (le dé
-   de navigation/des) nomme les jetons de la palette, var(--…), résolus à partir du thème Godot dans
+   Grille 24×24, motif centré, ~2px de marge de respiration ; UNE seule métaphore par icône, pas de micro-détails,
+   pas de texte. Couleur : currentColor (accent var(--gold) toléré avec parcimonie), jamais de couleur en dur.
+   Dessin au TRAIT NU (`trace`) : le tracé des pictogrammes des maquettes, sans fill ni stroke ni bouts
+   (un stroke-width local reste permis). La primitive qui l'affiche le peint à son trait : fill="none",
+   stroke="currentColor", terminaisons et jointures RONDES, trait 1.6 par défaut (`picto` de hotes/kit/kit.ts,
+   hotes/godot/projet/scripts/dessin.gd).
+   PIÈCE PEINTE (`svg`) : elle déclare toute sa peinture sur chaque élément — trait principal 1.8,
+   détails fins 1.2, silhouette PLEINE (fill currentColor) pour le motif porteur ; une pièce pleine à ses matières (le
+   dé de navigation/d10-plein) nomme les jetons de la palette, var(--…), résolus à partir du thème Godot dans
    hotes/godot/projet/scripts/dessin.gd.
    ════════════════════════════════════════════════════════════════════════════ */
 
-/** Trait principal. */
+/** Trait principal d'une pièce peinte. */
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
-/** Trait fin (détail secondaire). */
+/** Trait fin d'une pièce peinte (détail secondaire). */
 const KF = 'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
-/** Silhouette pleine. */
+/** Silhouette pleine d'une pièce peinte. */
 const F = 'fill="currentColor" stroke="none"';
 
 export const icons: IconFamily = [
   {
     id: 'action/attaquer',
     label: 'Attaquer',
-    svg:
-      `<path ${F} d="M8.2 15.9 L18.7 4.3 C19.3 3.7 20.1 3.4 20.7 3.4 C20.7 4 20.4 4.9 19.8 5.5 L9.7 17.4 Z"/>` +
-      `<path ${K} d="M6.1 13.7 L10.9 18.5"/>` +
-      `<path ${K} d="M8.3 16.2 L4.9 19.7"/>` +
-      `<circle ${F} cx="4.3" cy="20.3" r="1.3"/>`,
+    trace: '<path d="M4 4l11 11M4 4v3.500M4 4h3.500M13 17l4-4M16.500 16.500L20 20M20 4L9 15M20 4v3.500M20 4h-3.500M11 17l-4-4M7.500 16.500L4 20"/>',
   },
   {
     id: 'action/tirer',
     label: 'Tirer',
-    svg:
-      `<path ${K} d="M7 3.6 C12.7 6.3 13 17.5 7.2 20.4"/>` +
-      `<path ${KF} d="M7 3.6 C6.7 9.2 6.8 14.9 7.2 20.4"/>` +
-      `<path ${K} d="M6.9 12 H18.8 M18.8 12 L15.4 10.3 M18.8 12 L15.5 13.8"/>`,
+    trace: '<path d="M6 3c8 2 12 8 12 18M6 3l12 18M5 21l9-12M5 21l1.500-4M5 21l4-1"/>',
   },
   {
     id: 'action/viser',
     label: 'Viser',
-    svg:
-      `<circle ${K} cx="12" cy="12" r="7.4"/>` +
-      `<circle ${K} cx="12" cy="12" r="3.4"/>` +
-      `<path ${K} d="M12 2.3 V5 M12 19 V21.7 M2.3 12 H5 M19 12 H21.7"/>` +
-      `<circle ${F} cx="12" cy="12" r="1.3"/>`,
+    trace: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.500"/>',
   },
   {
     id: 'action/incanter',
     label: 'Incanter',
-    svg:
-      `<path ${F} d="M12 3.2 C12.7 7.7 14.3 9.9 18.9 11.9 C14.3 13.9 12.7 16.2 12 20.8 C11.3 16.2 9.6 13.9 5.1 11.9 C9.6 9.9 11.3 7.7 12 3.2 Z"/>` +
-      `<circle ${F} cx="18.7" cy="4.8" r="1.1"/>` +
-      `<circle ${F} cx="5.5" cy="18.8" r="0.9"/>`,
+    trace: '<path d="M12 2.500l1.800 6.200 6.200-1.700-4.400 4.700 4.400 4.800-6.200-1.800L12 21l-1.800-6.300L4 16.500l4.400-4.800L4 7l6.200 1.700z"/>',
   },
   {
     id: 'action/se-defendre',
@@ -115,10 +102,7 @@ export const icons: IconFamily = [
   {
     id: 'action/monter-en-selle',
     label: 'Monter en selle',
-    svg:
-      `<path ${K} d="M6.3 20.2 C4.8 15.6 4.6 11.5 6.5 8.5 C7.9 6.4 9.8 5.3 12 5.3 C14.2 5.3 16.1 6.4 17.5 8.5 C19.4 11.5 19.2 15.6 17.7 20.2"/>` +
-      `<path ${K} d="M5.3 20.4 H7.3 M16.7 20.4 H18.7"/>` +
-      `<path ${K} d="M12 19.8 V11.3 M12 10.9 L10.2 13 M12 10.9 L13.8 13"/>`,
+    trace: '<path d="M5 20v-6l4-6.500 5-3.500 1 3.500 4 3-2 3-4-1-2.500 3V20"/>',
   },
   {
     id: 'action/mettre-pied-a-terre',
@@ -139,11 +123,7 @@ export const icons: IconFamily = [
   {
     id: 'action/servir-l-engin',
     label: 'Servir l’engin',
-    svg:
-      `<circle ${F} cx="8" cy="16.6" r="3.7"/>` +
-      `<path ${K} d="M11.9 12.6 L20.4 4.1"/>` +
-      `<path ${K} d="M18.9 2.7 L21.8 5.6"/>` +
-      `<path ${KF} d="M13.6 16.7 H16 M13.2 19 H15"/>`,
+    trace: '<circle cx="12" cy="12" r="7.500"/><path d="M12 4.500v15M4.500 12h15M6.700 6.700l10.600 10.600M17.300 6.700L6.700 17.300"/>',
   },
   {
     id: 'action/quitter-le-poste',
@@ -157,11 +137,7 @@ export const icons: IconFamily = [
   {
     id: 'action/tenir-la-barre',
     label: 'Tenir la barre',
-    svg:
-      `<circle ${K} cx="12" cy="12" r="5.6"/>` +
-      `<path ${K} d="M12 3.4 V7.4 M12 16.6 V20.6 M3.4 12 H7.4 M16.6 12 H20.6"/>` +
-      `<path ${K} d="M5.9 5.9 L8.8 8.8 M15.2 15.2 L18.1 18.1 M18.1 5.9 L15.2 8.8 M8.8 15.2 L5.9 18.1"/>` +
-      `<circle ${F} cx="12" cy="12" r="1.7"/>`,
+    trace: '<circle cx="12" cy="12" r="5.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4.500M12 17.500V22M2 12h4.500M17.500 12H22M4.900 4.900l3.200 3.200M15.900 15.900l3.200 3.200M4.900 19.100l3.200-3.200M15.900 8.100l3.200-3.200"/>',
   },
   {
     id: 'action/consommer',
@@ -202,16 +178,16 @@ export const icons: IconFamily = [
   {
     id: 'action/tester',
     label: 'Tester une compétence',
-    svg: `<g ${K}><path d="M12 2.500l8 8-3.500 10.500h-9L4 10.500zM12 2.500l4 9.500-4 4-4-4zM4 10.500L8 12M20 10.500L16 12M12 16v5"/></g>`,
+    trace: '<path d="M12 2.500l8 8-3.500 10.500h-9L4 10.500zM12 2.500l4 9.500-4 4-4-4zM4 10.500L8 12M20 10.500L16 12M12 16v5"/>',
   },
   {
     id: 'action/poser',
     label: 'Poser',
-    svg: `<g ${K}><path d="M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4.500 20h15"/></g>`,
+    trace: '<path d="M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4.500 20h15"/>',
   },
   {
     id: 'action/changer-d-arme',
     label: 'Changer d’arme',
-    svg: `<g ${K}><path d="M4.500 8.500h13l-3.500-3.500M19.500 15.500h-13l3.500 3.500"/></g>`,
+    trace: '<path d="M4.500 8.500h13l-3.500-3.500M19.500 15.500h-13l3.500 3.500"/>',
   },
 ];

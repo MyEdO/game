@@ -38,7 +38,6 @@
         "max": 75,
         "id": "temps-libre",
         "label": "Temps libre",
-        "stageOutcome": "extraActivity",
         "desc": "le voyage est si détendu et sans encombre que les Personnages se retrouvent avec du temps libre. Chaque Personnage peut effectuer une Activité de voyage supplémentaire."
       },
       {
@@ -53,7 +52,6 @@
         "max": 95,
         "id": "raccourci",
         "label": "Raccourci",
-        "stageOutcome": "skipStage",
         "desc": "en revérifiant les cartes ou en demandant des conseils sur place, les Personnages découvrent un raccourci à travers la région. Ils peuvent sauter l'étape suivante de leur voyage."
       },
       {
@@ -178,7 +176,6 @@
         "max": 70,
         "id": "tres-mauvais-temps",
         "label": "Très mauvais temps",
-        "stageOutcome": "worsenWeather",
         "desc": "alors que les Personnages montent leur camp, le ciel s'assombrit, le vent se lève et le temps change de façon inattendue durant la nuit. Pour le prochain jet de Météo que vous faites, ajoutez +40 au résultat. S'il s'agit de la dernière étape du voyage, les intempéries s'abattent sur leur destination, mettant tout le monde de mauvaise humeur."
       },
       {

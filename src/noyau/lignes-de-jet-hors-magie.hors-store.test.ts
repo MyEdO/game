@@ -51,7 +51,7 @@ const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (blessures
 
 function enCombat(banc: Banc, h: Combatant, ...autres: Combatant[]): void {
   banc.setState({
-    scene: { ...emptyScene('scene-test', 8, 4, banc.getState().catalogue), weather: 'clair' }, gameTime: 0, party: [h],
+    scene: emptyScene('scene-test', 8, 4, banc.getState().catalogue), gameTime: 0, party: [h],
     battle: { combatants: [h, ...autres], order: [h.id, ...autres.map((c) => c.id)], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never,
   });
   seedBattleRng(7);

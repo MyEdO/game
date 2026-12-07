@@ -4,7 +4,7 @@
  * Chaque écrivain rend une NOUVELLE carte ; un refus rend la carte reçue, inchangée. L'id d'un lieu ou
  * d'une route neuve vient de l'hôte (#2817).
  */
-import { idDeLieuSchema, idDEtablissementSchema } from '../data/schemas/grammaire/lieu';
+import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { uniqueSlugId } from '../data/schemas/slug';
@@ -28,6 +28,7 @@ import {
   type CouchageDAuberge,
   type PlacePoi,
   type PlaceService,
+  type Region,
   type RoutePeril,
   type WorldMap,
 } from './worldMap';
@@ -70,7 +71,7 @@ function dansLesBornes(pos: Pos): Pos {
   return { x: borne(pos.x, BORNES_DE_CARTE.x), y: borne(pos.y, BORNES_DE_CARTE.y) };
 }
 
-export type PatchDeCarte = Partial<Pick<WorldMap, 'label' | 'params'>>;
+export type PatchDeCarte = Partial<Pick<WorldMap, 'label' | 'params' | 'depart'>>;
 export type PatchDeLieu = Partial<Omit<MapPlace, 'id'>>;
 export type PatchDeRoute = Partial<Omit<MapRouteTrace, 'id' | 'a' | 'b'>> | Acces;
 
@@ -321,10 +322,11 @@ export function supprimerRoute(map: WorldMap, id: string): WorldMap {
   return sansRoutes(map, new Set([id]));
 }
 
-/** Retire le lieu `id` et, en cascade, ses routes. */
+/** Retire le lieu `id` et, en cascade, ses routes, et le départ de la carte s'il l'est. */
 export function supprimerLieu(map: WorldMap, id: string): WorldMap {
   const routes = new Set(map.routes.filter((r) => r.a.id === id || r.b.id === id).map((r) => r.id));
-  return { ...sansRoutes(map, routes), places: map.places.filter((p) => p.id !== id) };
+  const { depart, ...sansDepart } = sansRoutes(map, routes);
+  return { ...sansDepart, ...(depart && depart.id !== id ? { depart } : {}), places: map.places.filter((p) => p.id !== id) };
 }
 
 /** Une collection du décor d'une carte (`WorldMap.decor`) : ses poses, ses zones, ses tracés. */
@@ -412,4 +414,52 @@ export function deplacerSommet(map: WorldMap, id: string, rang: number, pos: Pos
 /** Pose le point de rang `rang` du tracé `id` du décor à `pos`, plafonnée au plan. */
 export function deplacerPoint(map: WorldMap, id: string, rang: number, pos: Pos): WorldMap {
   return surLeDecor(map, 'traces', (traces) => traces.map((t) => (t.id === id ? { ...t, points: auRang(t.points, rang, pos) } : t)));
+}
+
+/** La région neuve `id` au libellé `label`, de contour `contour` (plafonné au plan) s'il en a un. Refusé pour un id déjà
+ *  porté ou un contour de moins de trois sommets. MyEdO/game#5490 */
+export function ajouterRegion(map: WorldMap, id: string, label: string, contour?: readonly Pos[]): WorldMap {
+  if (map.regions?.some((r) => r.id === id) || (contour && contour.length < 3)) return map;
+  const region: Region = { id: idDeRegionSchema.parse(id), label, ...(contour ? { contour: contour.map(dansLePlan) } : {}) };
+  return { ...map, regions: [...(map.regions ?? []), region] };
+}
+
+/** La carte `map` dont la région `id` devient `f(region)`. */
+const surLaRegion = (map: WorldMap, id: string, f: (r: Region) => Region): WorldMap =>
+  ({ ...map, regions: map.regions?.map((r) => (r.id === id ? f(r) : r)) });
+
+/** Donne à la région `id`, sans contour, le contour `contour`, plafonné au plan ; telle quelle si elle en a un ou que
+ *  le contour a moins de trois sommets. MyEdO/game#5490 */
+export function tracerLeContourDeRegion(map: WorldMap, id: string, contour: readonly Pos[]): WorldMap {
+  return contour.length < 3 ? map : surLaRegion(map, id, (r) => (r.contour ? r : { ...r, contour: contour.map(dansLePlan) }));
+}
+
+/** Pose le sommet de rang `rang` du contour de la région `id` à `pos`, plafonnée au plan. MyEdO/game#5490 */
+export function deplacerSommetDeRegion(map: WorldMap, id: string, rang: number, pos: Pos): WorldMap {
+  return surLaRegion(map, id, (r) => (r.contour ? { ...r, contour: auRang(r.contour, rang, pos) } : r));
+}
+
+/** Retire la région `id` : les lieux et les routes qui la désignent n'ont plus de région, ses sous-régions passent à
+ *  sa région parente, ou n'en ont plus ; la liste vidée retirée. MyEdO/game#5490 */
+export function supprimerRegion(map: WorldMap, id: string): WorldMap {
+  const region = map.regions?.find((r) => r.id === id);
+  if (!region) return map;
+  const sansRegion = <N extends { region?: { id: string } }>(n: N): N => {
+    if (n.region?.id !== id) return n;
+    const { region: _region, ...sans } = n;
+    return sans as N;
+  };
+  const rattachee = (r: Region): Region => {
+    if (r.parent?.id !== id) return r;
+    const { parent: _parent, ...sans } = r;
+    return region.parent ? { ...sans, parent: region.parent } : sans;
+  };
+  const { regions: _regions, ...carte } = map;
+  const regions = map.regions!.filter((r) => r.id !== id).map(rattachee);
+  return {
+    ...carte,
+    places: map.places.map(sansRegion),
+    routes: map.routes.map(sansRegion),
+    ...(regions.length ? { regions } : {}),
+  };
 }

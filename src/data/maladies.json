@@ -1119,5 +1119,47 @@
       "page": 118,
       "note": "DSLF 113 l.53"
     }
+  },
+  {
+    "id": "poux",
+    "type": "maladies",
+    "label": "Poux",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ravi-de-poux-rencontrer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "acbc3af041b149f5"
+        }
+      ]
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 5
+      },
+      "unit": "hours"
+    },
+    "duration": "jusquAuTraitement",
+    "symptoms": [
+      {
+        "symptomId": "demangeaisons"
+      },
+      {
+        "symptomId": "honte"
+      }
+    ],
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 69,
+      "note": "MSR 08 l.68"
+    }
   }
 ]

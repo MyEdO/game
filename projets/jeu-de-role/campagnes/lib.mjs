@@ -139,7 +139,7 @@ function validateFlowRefs(node) {
  *  réfs par ids stables des rencontres et des flows sont validées SUR LE SPEC avant compilation.
  *  `hidden` (défaut false = VISIBLE, RAW : le groupe voit
  *  ses adversaires) pose `combat.hiddenUntilCombat` sur les entités enrôlées. */
-export function scene({ id, label, desc, ambiance = 'exterieur', weather, music, startMessage, rows, base, legend, metresPerTile, rest, entities = [], architecture = [], walls = [], terrainRects = [], effectZones = [], dialogues = [], triggers = [], encounters = [], entryPoints, flags = {}, ...inconnues }) {
+export function scene({ id, label, desc, ambiance = 'exterieur', weather, visibilite, music, startMessage, rows, base, legend, metresPerTile, rest, entities = [], architecture = [], walls = [], terrainRects = [], effectZones = [], dialogues = [], triggers = [], encounters = [], entryPoints, flags = {}, ...inconnues }) {
   const cles = Object.keys(inconnues);
   if (cles.length) throw new Error(`campagne : scène « ${id} » — option(s) inconnue(s) de scene() : ${cles.join(', ')}.`);
   const spec = {
@@ -167,6 +167,7 @@ export function scene({ id, label, desc, ambiance = 'exterieur', weather, music,
   if (legend) spec.legend = legend;
   if (metresPerTile != null) spec.metresPerTile = metresPerTile; // échelle de la scène (MER = 4 m/case) — forwardée au MapSpec (sinon défaut 2 m/case)
   if (weather) spec.weather = weather;
+  if (visibilite) spec.visibilite = visibilite;
   if (music) spec.music = music;
   if (rest !== undefined) spec.rest = rest; // offre de couchage de la scène (`Scene.rest`) — déclarée à l'AUTHORING, jamais par une table d'ids côté générateur
   if (startMessage) spec.startMessage = startMessage;

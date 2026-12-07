@@ -17,6 +17,8 @@
 import { Combatant } from './types';
 import { targetedTrigger, targetCausedTrigger, isPsychImmune, type SourceEnVue } from './psychology';
 import type { CiblePsy } from './psych/ciblage';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export interface EncounterPsychTrigger {
   kind: string;
@@ -28,8 +30,8 @@ export interface EncounterPsychTrigger {
 /** Premier Test de Psychologie dû à `hero` face aux `sources` présentes HORS COMBAT, ou null. Peur/Terreur
  *  de CRÉATURE exclues (combat seulement) ; comptent les Traits psy CIBLÉS du héros — d'abord ceux qui
  *  posent un régime (`targetCauses` : Phobie → Peur, LDB 21 l.87), puis les Tests ciblés binaires. */
-export function encounterPsych(hero: Combatant, sources: readonly SourceEnVue[]): EncounterPsychTrigger | null {
-  if (isPsychImmune(hero)) return null; // immunité (Détermination en combat) / Frénésie → aucun Test
+export function encounterPsych(hero: Combatant, sources: readonly SourceEnVue[], cat: Catalogue = catalogueDuProcessus()): EncounterPsychTrigger | null {
+  if (isPsychImmune(hero, undefined, cat)) return null; // immunité (Détermination en combat) / Frénésie → aucun Test
   const tc = targetCausedTrigger(hero, sources); // Phobie : l'objet du Trait CAUSE la Peur (LDB 21 l.87)
   if (tc) return { kind: tc.kind, sourceId: tc.sourceId, indice: tc.indice, cible: tc.cible };
   const tt = targetedTrigger(hero, sources); // Animosité/Haine/Préjugé/Amour/Camaraderie (LDB 21)

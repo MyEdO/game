@@ -3,7 +3,7 @@
  * (LDB 05 l.319-464 ; méthodes l.337-341), signe astral (ADE II 03 l.36-63 ; `src/data/stars.json`), Compétences de race
  * (LDB 05 l.484), Compétences de carrière (l.535), Talents (l.484, l.514-531, l.535 ; Magie mineure LDB 10 l.714), possessions
  * (l.542-583), identité (l.432, l.590, l.705-768), présentation. Vue : `rubriquesDeLaPage` (`src/noyau/creation/vueDeLaCreation.ts`).
- * Les étapes Race et Carrière sont les maquettes jugées (`../../../maquettes/`).
+ * Les étapes Race et Carrière suivent les images proposées (`../../../maquettes/`).
  */
 import type { Acquis, Carac, CaseEnCreation, Creation, Ecran, HerosDuGroupe, HerosEnCreation, PageDesCaracteristiques, TalentTire } from './maquette.ts';
 

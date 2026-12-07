@@ -1521,9 +1521,9 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
 });
 
 describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la main, puis la descente reprend', () => {
-  it('un héros Sonné : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
+  it('un héros Brisé : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
     launch(false, 90);
-    set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'sonne', value: 1 }] } : h)) });
+    set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
     seedBattleRng(1);
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'commande' });
     const tests: string[] = [];
@@ -1535,7 +1535,7 @@ describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la m
       if (etape) tests.push(`${etape.actorId}:${etape.label}`);
       avanceEtapeCascade(get, () => 1);
     }
-    expect(tests, 'le Test de Sonné s’est ouvert en fenêtre').toContain('r-otto:Résistance au Sonné');
+    expect(tests, 'le Test du Brisé s’est ouvert en fenêtre').toContain('r-otto:Récupération du Brisé');
     expect(get().travelPlan, 'la descente est arrivée').toBeNull();
     expect(get().travelRecap?.status).toBe('arrived');
   });

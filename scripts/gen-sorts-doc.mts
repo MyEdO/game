@@ -1,7 +1,7 @@
 /**
  * Génère docs/sorts-implementation.md — INVENTAIRE des sorts/miracles :
  * pour chacun, son niveau de prise en charge mécanique et CE QUI RESTE à
- * implémenter (le texte « arbitrage MJ » journalisé en jeu).
+ * implémenter (la phrase verbatim journalisée en jeu).
  *
  * Les métadonnées de résolution (durée, ZdE, etc.) vivent dans `SpellData` (`spells.json`).
  *
@@ -24,7 +24,7 @@ function rendu() {
     '',
     '> GÉNÉRÉ par `npx tsx scripts/gen-sorts-doc.mts` — ne pas éditer à la main.',
     '> ✅ = effets connus appliqués par le moteur ·',
-    '> 🟡 = partiel (volet « arbitrage MJ » journalisé en jeu) · 📜 = rien de mécanique',
+    '> 🟡 = partiel (volet non modélisé journalisé verbatim) · 📜 = rien de mécanique',
     '> (effet journalisé verbatim).',
     '',
     '**Périmètre mesuré / angles morts** — la classification (État/Reste) lit `s.effects` (le `Flow` authoré) via ' +
@@ -72,7 +72,7 @@ function rendu() {
 
   lines.splice(10, 0,
     `**Synthèse** : ${spells.length} sorts — ✅ ${totals.mecanique} mécaniques · 🟡 ${totals.partiel} partiels · ` +
-    `📜 ${totals.narratif} narratifs (arbitrage MJ).`,
+    `📜 ${totals.narratif} narratifs.`,
     '');
 
   const out = lines.join('\n');

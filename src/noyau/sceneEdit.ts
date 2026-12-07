@@ -76,6 +76,8 @@ import {
   supprimerRoute,
   majDuDecor,
   retirerDuDecor,
+  ajouterRegion,
+  supprimerRegion,
   type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
@@ -138,6 +140,9 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
 import { DIALOGUES_DE_LA_SCENE, PORTEES_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE, SCENES_DU_PROJET } from '../data/schemas/defs-scenes/communs';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
+import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
+import { REGIONS_DE_LA_CARTE } from '../data/schemas/grammaire/route';
+import { idDeRegionSchema } from '../data/schemas/grammaire/lieu';
 import { SOUS_ENTREES, ajouteEntree, etatCouvert, indiceCouple, type CorpsNeuf, type RegistreCreable } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 import { ecritAuChemin, type CibleNarrative, type SiteLocal } from '../data/schemas/defs-scenes/refs-narratives';
 import { auChemin, estObjet } from '../lib/objet.mjs';
@@ -1498,6 +1503,40 @@ const ecritureDuDecor = <C extends CollectionDuDecor>(collection: C): EcritureDu
   retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => retirerDuDecor(carte, collection, id)),
 });
 
+/** La carte `carte` où une région neuve est déclarée, de contour `contour` s'il en a un (`ajouterRegion`), sous un
+ *  identifiant qu'aucune de ses régions ne porte (`nextEntityId`), libellée ; `undefined` si elle la refuse.
+ *  MyEdO/game#5490 */
+export function regionNeuve(carte: WorldMap, contour?: readonly MapPlace['pos'][]): { carte: WorldMap; id: string } | undefined {
+  const id = nextEntityId('region', (carte.regions ?? []).map((r) => r.id));
+  const posee = ajouterRegion(carte, id, tr('ecran.editeur.region.neuve'), contour);
+  return posee === carte ? undefined : { carte: posee, id };
+}
+
+/** Le projet `projet` où la région `de` de sa carte prend l'identifiant `vers`, propagé à ce qui la désigne : lieux,
+ *  routes et régions filles (`sitesDeLaPortee`, `REGIONS_DE_LA_CARTE`) ; tel quel sous un identifiant vide, inchangé ou
+ *  déjà pris. MyEdO/game#5490 */
+function regionRenommee(projet: ProjetDEdition, de: string, vers: string, cat: Catalogue): ProjetDEdition {
+  const carte = projet.worldMap;
+  const next = vers.trim();
+  const regions = carte?.regions ?? [];
+  if (!carte || !next || next === de || regions.some((r) => r.id === next) || !regions.some((r) => r.id === de)) return projet;
+  const sites = jugerSousCatalogue(cat, () => sitesDeLaPortee(worldMapSchema, carte, REGIONS_DE_LA_CARTE)).filter((site) => site.id === de);
+  const copie = reecritSites(carte, sites, next);
+  return DOCUMENTS.carte.ecrire(projet, '', { ...copie, regions: copie.regions!.map((r) => (r.id === de ? { ...r, id: idDeRegionSchema.parse(next) } : r)) });
+}
+
+/** L'écriture d'une région de la carte : son remplacement (`remplace`), sa création, sans contour (`regionNeuve`), son
+ *  renommage propagé (`regionRenommee`) et son retrait en cascade (`supprimerRegion`). MyEdO/game#5490 */
+const ECRITURE_DE_LA_REGION: EcritureDuPorteur<DonneeDuPorteur['region']> = {
+  ecrire: remplace('region'),
+  creer: (projet) => {
+    const neuve = projet.worldMap && regionNeuve(projet.worldMap);
+    return neuve && { projet: DOCUMENTS.carte.ecrire(projet, '', neuve.carte), id: neuve.id };
+  },
+  renommer: (projet, _sceneId, de, vers, _entrees, cat) => regionRenommee(projet, de, vers, cat),
+  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRegion(carte, id)),
+};
+
 /** Le centre des bornes de la carte (`BORNES_DE_CARTE`). */
 const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
 
@@ -1642,7 +1681,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`) ; d'une route,
  *  son écriture (`routeEcrite`), sa création depuis le lieu
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
- *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; de la
+ *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; d'une région, la sienne
+ *  (`ECRITURE_DE_LA_REGION`) ; de la
  *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; des réglages du projet et du
  *  narratif, leur remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
  *  (`ecrituresDesRegistres`) ; d'un écart, la sienne (`ECRITURE_DE_L_ECART`). Les écrivains de la scène y sont relevés
@@ -1686,6 +1726,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
   pose: ecritureDuDecor('poses'),
   etendue: ecritureDuDecor('zones'),
   trace: ecritureDuDecor('traces'),
+  region: ECRITURE_DE_LA_REGION,
   carte: {
     ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majCarte(carte, patchEntre(avant, apres) as PatchDeCarte)) }),
     retirer: (projet) => {
@@ -1907,7 +1948,7 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
 
 /** Les champs SCALAIRES EFFAÇABLES de la scène : une valeur sans invariant propre, posée telle quelle, et
  *  facultative au schéma. `label`, requis, n'en est pas : il se pose par `setSceneLabel`. */
-export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'couvre' | 'groups' | 'metresPerTile' | 'ambientLight' | 'environment'>>;
+export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'couvre' | 'groups' | 'metresPerTile' | 'ambientLight' | 'environment'>>;
 
 /** Pose le nom de la scène, champ requis du schéma. */
 export function setSceneLabel(scene: Scene, label: string): Scene {
@@ -1957,7 +1998,6 @@ function reecritSitesDuProjet(projet: ProjetDEdition, sites: readonly SiteLocal[
     ...projet,
     scenes: projet.scenes.map((scene, rang) => reecritSites(scene, sites, vers, ['scenes', rang])),
     ...(projet.worldMap ? { worldMap: reecritSites(projet.worldMap, sites, vers, ['worldMap']) } : {}),
-    ...(projet.regions ? { regions: reecritSites(projet.regions, sites, vers, ['regions']) } : {}),
     narratif: reecritSites(projet.narratif, sites, vers, ['narratif']),
   };
 }
