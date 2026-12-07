@@ -325,7 +325,7 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
     for (let i = 0; i < critiques; i++) applyStructureCriticalToTarget(banc.getState, banc.setState, s, {}, [], { forcedRoll: 40 });
     banc.setState({ pendingCascade: null });
     for (let r = 0; r < rounds; r++) {
-      tickDeath(s);
+      tickDeath(s, []);
       banc.setState({ pendingCascade: null });
       resolveRoundBoundary(banc.getState, banc.setState);
     }

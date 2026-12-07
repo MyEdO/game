@@ -115,6 +115,7 @@ import {
   stampEnvWeatherAtCombatStart,
   windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
+  payerLeTirRapide,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -136,10 +137,11 @@ import {
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { hasBattement, hasDistraire, dualStrikeDefensePenalty, tirRapideDe } from '../engine/combatFeatures/dispatch';
+import { hasBattement, hasDistraire, dualStrikeDefensePenalty } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
+import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
@@ -150,7 +152,7 @@ import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, moun
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
-import { entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser } from './combatLog';
+import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
@@ -906,7 +908,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // le Mouvement, consommés à l'ouverture de son slot normal (loseNext*). Aucun effet début/fin de tour
     // n'est déplacé (ils vivent dans `advanceTurn` et `ouvrirLeRound`). La fenêtre du
     // défenseur surfacé s'est interposée plus haut (#997) : on arrive ici avec le résultat opposé.
-    attacker.loseNextAction = attacker.loseNextMovement = garanti(tirRapideDe(attacker, get().catalogue), attacker.id, 'Tir rapide').source; // PRIX du tir, payé AVANT le coup (LDB 11 l.97-103)
+    payerLeTirRapide(get, set, attacker);
     jouerFlowEntier(applyAttackResult(get, set, attacker, victim, weapon, lance, { suite: { enchainement: { mode: 'aucun' } } }));
     // Le tour n'avance pas : à la pause de début de Round (`turn: -1`), `resumeSuspendedAI`/`advanceTurn`
     // sont no-op au dénouement de la séquence.
@@ -1217,19 +1219,23 @@ export function createCombatSlice(get: Get, set: Set) {
       // Aide PRÉ-Action uniquement : on n'annule que tant qu'aucune Action n'a été prise ce Tour (sinon
       // l'Action aurait été résolue depuis une position effacée). Rien à annuler sans segment.
       if (!snap || !active || battle.acted || (battle.movementUsed ?? 0) === 0) return;
+      const rendus: CombatEvent[] = [];
       for (const c of battle.combatants) {
         const p = snap.pos[c.id];
         if (p) c.pos = { ...p }; // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
-        // Défait le `loseNextMovement` posé par une poussée d'engin annulée (siegePush.ts, #199) — sans
-        // ce ré-arme, un servant perdrait son Mouvement suivant pour une poussée qui n'a jamais eu lieu.
+        // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
+        const pose = c.loseNextMovement;
         c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? undefined;
+        if (pose && !c.loseNextMovement) {
+          rendus.push(ev('detail', entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what: 'movement' }, valeur: -1 }, { entite: pose }), c.id));
+        }
       }
       set({
         facing: { ...snap.facing },
         // `annulerLeDeplacement` est l'INVERSE de l'économie du tour : il la rend à son état d'avant le segment,
         // empreinte comprise (`endTurnGuard.ts`) — donc il désarme la fin de tour.
-        battle: { ...battle, movementUsed: 0, movedPreAction: snap.movedPreAction, moveSnapshot: null, action: null, reachable: new Map(), preview: null, endTurnArmed: undefined },
+        battle: { ...battle, log: [...battle.log, ...rendus], movementUsed: 0, movedPreAction: snap.movedPreAction, moveSnapshot: null, action: null, reachable: new Map(), preview: null, endTurnArmed: undefined },
       });
       bus.emit(EVT.SCENE_DIRTY);
     },

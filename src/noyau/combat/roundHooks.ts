@@ -53,7 +53,7 @@ import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
-import { entreeDeFait } from '../../engine/faits';
+import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
@@ -330,7 +330,11 @@ export const TABLES = {
       order: 76,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
-        for (const c of battle.combatants) tickDeath(c, catalogue).forEach((e) => sink(e, c));
+        for (const c of battle.combatants) {
+          const a: Applique = [];
+          tickDeath(c, a, catalogue);
+          a.forEach((e) => sink(e, c));
+        }
       },
     },
     {

@@ -6,7 +6,7 @@
  * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
 import { conditionIdInText, conditionSeverity } from '../engine/conditions';
-import { entreeDeDonnee, ligneDeTexte, type CampDuJet, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, type CampDuJet, type EntreeDuJournal } from '../engine/journal';
 import type { ActionId } from '../data/index';
 import type { PlayerText } from '../i18n/playerText';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../engine/types';
@@ -60,11 +60,6 @@ export const evDuGesteDeLEntite = (kind: CombatEventKind, entite: EffectSource, 
 /** L'évènement du geste de l'action `action` que joue `acteur` (`evDuGesteDeLEntite`). */
 export const evDuGeste = (kind: CombatEventKind, action: ActionId, acteur: { id: string; nom: PlayerText }): CombatEvent =>
   evDuGesteDeLEntite(kind, { kind: 'action', id: action }, acteur);
-
-/** L'évènement `condition` de la ligne `text`, qui nomme l'État `etat`. */
-export function evDEtat(etat: string, text: string, actorId?: string): CombatEvent {
-  return { kind: 'etat', entree: ligneDeTexte(text), actorId, entite: { kind: 'etat', id: etat } };
-}
 
 /** L'entité que nomme la ligne `e` : celle de son évènement, à défaut celle de son entrée, la source d'un fait ou la
  *  précision du sujet d'un jet, ou du défenseur d'une opposition. */

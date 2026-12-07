@@ -17,7 +17,7 @@ import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { qualityRefLabel, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
@@ -73,6 +73,7 @@ import {
   type Applique,
   type DureeDuFait,
   type FaitAvecLigne,
+  type ObjetTenu,
   type OpAppliquee,
   sourceDuLot,
 } from './faits';
@@ -111,7 +112,6 @@ import {
   attacherLaMutation,
   weaponItem,
   activeLoadout,
-  damageString,
   recevoirLObjet,
   lacherLArme,
   lacherLaTenue,
@@ -120,6 +120,7 @@ import {
   ficheDObjetPorte,
   ganteletRetient,
   objetDeSlot,
+  objetTenu,
   uidDArme,
   objetAuHasard,
   objetLePlusPrecieux,
@@ -130,14 +131,13 @@ import {
 import { bourseBrass, setBourseBrass } from './bourse';
 import { itemCapability } from './capabilities';
 import { isWeaponActive, objetSourceDeLArme } from './weaponLoad';
-import { retraitsDits } from './weaponDamage';
 import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
 import { cibleDeRef, estCibleType, identiteDeCiblage } from './psych/ciblage';
 import { traitOctroye } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
 import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { polymorphOps } from './polymorph';
-import { clockLabel, type Duration } from './duration';
+import { type Duration } from './duration';
 import { suspendSource } from './suspension';
 import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { gainAdvantage as gainAvantage, avantageApresGain, avantageApresPerte } from './advantage';
@@ -158,7 +158,6 @@ import {
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from './journal';
 import type { TraitInstance } from './statEntry';
 import { campOf } from './relations';
-import { formatWardSave } from './traits/dispatch';
 import { woundsFromHit } from './woundsCalc';
 import type { ChaosAlign, ExposureLevel } from './corruption';
 import { t } from '../i18n';
@@ -807,11 +806,6 @@ export function durationFromCtx(ctx: OpsCtx): Duration {
   return { scale: 'permanent' };
 }
 
-/** Libellé EXACT de l'échéance d'horloge d'une durée posée (« 4 j », « 7 h »), vide hors horloge. */
-function libelleDHorloge(duree: Duration, ctx: OpsCtx): string {
-  return duree.scale === 'clock' ? clockLabel(duree.until - (ctx.now ?? 0), { exact: true }) ?? '' : '';
-}
-
 /** Champs de DURÉE qu'une op peut porter — consommés à la pose par `durationFromOp`. */
 interface OpDuree { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; durationDays?: Formula; durationWeeks?: Formula }
 
@@ -926,13 +920,13 @@ function stampSource(effects: TriggeredEffect[], source?: EffectSource): Trigger
  * FAIL-FAST : une aura posée hors d'un sort à ZdE n'a AUCUNE zone où se mesurer ; la deviner (un rayon
  * par défaut) rendrait une protection que personne n'a déclarée.
  */
-function zoneDeGarde(ctx: OpsCtx, cible: Combatant, op: string): { rayonM: number; diametreM: number; porteur: boolean } {
+function rayonDeGarde(ctx: OpsCtx, op: string): number {
   const zde = ctx.sourceSpell?.zde;
   if (!zde) {
     throw new Error(`op « ${op} » : aucune Zone d'Effet à lire — la zone d'une aura de garde vient de la `
       + "ligne « Cible » du sort qui la pose (LDB 47 l.28), et ce contexte n'en porte pas.");
   }
-  return { ...zde, porteur: ctx.caster?.id === cible.id };
+  return zde.rayonM;
 }
 
 // PARTITION TOTALE des champs d'`OpsCtx` pour le canal op → applier (#1508) — quatre seaux, et un
@@ -1182,7 +1176,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const dureeDuFait = (d: Duration | undefined): { duree?: DureeDuFait } =>
     d?.scale === 'rounds' ? { duree: { rounds: d.left } } : d?.scale === 'clock' && ctx.now != null ? { duree: { minutes: d.until - ctx.now } } : {};
   // LA seule émission d'une op posée sur la cible (#4574) : le fait `effet` de l'op appliquée et de sa durée.
-  const appliquer = (op: OpAppliquee, d?: Duration) => emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d) });
+  const appliquer = (op: OpAppliquee, d?: Duration, arme?: ObjetTenu) =>
+    emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d), ...(arme ? { arme } : {}) });
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
   const absorber = (a: Applique) => sortie.push(...a);
   // `magique` : Sort ou Prière. LDB 16 l.107 ; LDB 18 l.15
@@ -1648,22 +1643,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             ...(o.passive?.length ? { passive: o.passive } : {}),
           },
         ];
+        const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
-          duration: durationFromCtx(ctx),
+          duration: duree,
           enchantRef: { itemUid: item.uid, enchantId },
         });
         recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
-        const parts = [
-          ...(o.addQualities ?? []).map((id) => qualityRefLabel({ id }, cat)), // id stable → libellé affiché
-          ...(dmg ? [`+${dmg} Dégâts`] : []),
-          ...(o.onHitEffects?.length ? ['effet à la touche'] : []),
-          ...retraitsDits(o, cat),
-          ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
-          ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
-        ];
-        lines.push(ligneDeTexte(t('op.armeEnchantee', { name: nomDe(target), item: item.label, parts: parts.join(', '), src: nomDeSource(ctx) })));
+        const { damageBonus: _bonus, ...enchant } = o;
+        appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, duree, objetTenu(item));
         break;
       }
       case 'cureDisease': {
@@ -1759,7 +1748,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree = durationFromOp(o, ctx, ref);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, deityBan: dieu });
-        lines.push(ligneDeTexte(t('op.interditDivin', { name: nomDe(target), dieu: libelleDeRef('gods', { id: dieu }, undefined, cat), duree: libelleDHorloge(duree, ctx), src: nomDeSource(ctx) })));
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'prayerForAction': {
@@ -2091,7 +2080,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantWeapon': {
         const flat = Math.max(0, formuleDuCtx(o.damage, ref, ctx) + (o.damagePlus ?? 0));
         // #2967
-        const range = 'range' in o && o.range !== undefined ? Math.max(0, formuleDuCtx(o.range, ref, ctx)) : undefined;
+        const appliquee = o.range !== undefined ? { ...o, damage: flat, range: Math.max(0, formuleDuCtx(o.range, ref, ctx)) } : { ...o, damage: flat };
+        const { range } = appliquee;
         const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref, cat)[0]) : null;
         const item = weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`, cat));
         // SET d'armes DÉDIÉ rendu actif (réutilise les loadouts) — le joueur peut rebasculer sur ses
@@ -2101,14 +2091,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // l'objet est retiré en bloc à l'expiration (dropExpiredGrantedWeapons).
         if (o.onHitEffects?.length) item.enchants = [{ id: ctx.idNeuf('it'), onHitEffects: stampSource(o.onHitEffects, source) }];
         const conjuredSet = equipConjuredWeapon(target, item, cat);
+        const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: ctx.label ?? o.label, bonus: 0,
-          duration: durationFromCtx(ctx),
+          duration: duree,
           conjuredSet,
         });
-        const conjQuals = item.qualities.map((qualite) => qualityRefLabel(qualite, cat)).join(', ');
-        lines.push(ligneDeTexte(t('op.armeAccordee', { name: nomDe(target), item: item.label, dmg: item.damage ? damageString(item.damage) : '—', quals: item.qualities.length ? `, ${conjQuals}` : '', src: nomDeSource(ctx) })));
+        appliquer(appliquee, duree, objetTenu(item));
         break;
       }
       case 'castWard': {
@@ -2129,29 +2119,27 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'arrowWard': {
-        const zone = zoneDeGarde(ctx, target, 'arrowWard');
+        const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
-          duration: durationFromCtx(ctx),
-          arrowWard: { radiusMeters: zone.rayonM },
+          duration: duree,
+          arrowWard: { radiusMeters: rayonDeGarde(ctx, 'arrowWard') },
         });
-        lines.push(ligneDeTexte(t(zone.porteur ? 'op.bouclierAntiFleches' : 'op.bouclierAntiFlechesCouvert', { name: nomDe(target), diametre: zone.diametreM, src: nomDeSource(ctx) })));
+        appliquer(o, duree);
         break;
       }
       case 'domeWard': {
-        const zone = zoneDeGarde(ctx, target, 'domeWard');
         const [ward] = traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: [] }, cat);
         if (ward.value === undefined) throw new Error(`[domeWard] Trait « ${ward.id} » octroyé sans Indice (LDB 47 l.410)`);
+        const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
-          duration: durationFromCtx(ctx),
-          domeWard: { radiusMeters: zone.rayonM, ward },
+          duration: duree,
+          domeWard: { radiusMeters: rayonDeGarde(ctx, 'domeWard'), ward },
         });
-        lines.push(ligneDeTexte(t(zone.porteur ? 'op.dome' : 'op.domeCouvert', {
-          name: nomDe(target), diametre: zone.diametreM, trait: formatWardSave({ kind: 'trait', id: ward.id }, ward.value, cat), src: nomDeSource(ctx),
-        })));
+        appliquer({ ...o, trait: ward }, duree);
         break;
       }
       case 'attackWardFM': {
@@ -2170,13 +2158,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           lines.push(ligneDeTexte(t('op.martyrSansPretre', { name: nomDe(target) })));
           break;
         }
+        const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
-          duration: durationFromCtx(ctx),
+          duration: duree,
           martyrGuard: ctx.caster.id,
         });
-        lines.push(ligneDeTexte(t('op.martyr', { caster: nomDe(ctx.caster), name: nomDe(target), src: nomDeSource(ctx) })));
+        appliquer(o, duree);
         break;
       }
       case 'fall': {

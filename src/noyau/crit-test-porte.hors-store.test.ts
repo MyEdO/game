@@ -18,6 +18,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { faitsDuJournal } from './combatLog.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -269,7 +270,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     ]);
   });
 
-  it('Main mutilée d’un ennemi sans siège, par le coup : touche, Critique, ses conséquences en `detail`, puis « hors de combat » (#4911)', () => {
+  it('Main mutilée d’un ennemi sans siège, par le coup : touche, Critique, ses conséquences en `detail`, la mise hors de combat dite par l’Inconscient au ton grave (#4911)', () => {
     seedBattleRng(1);
     const hero = mk('h', 'heros');
     const enemy = mk('e', 'ennemi');
@@ -285,14 +286,14 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     expect(journal[0]).toEqual({ kind: 'attaque', text: expect.objectContaining({ sorte: 'coup' }) });
     expect(journal[critique]?.kind).toBe('critique');
     expect(test, 'le Test du Critique suit sa ligne').toBeGreaterThan(critique);
-    expect(journal.slice(test, test + 6)).toEqual([
+    expect(journal.slice(test, test + 5)).toEqual([
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false } },
       { kind: 'detail', text: faitDEtat('e', 'sonne') },
       { kind: 'detail', text: faitDEtat('e', 'a-terre') },
       { kind: 'detail', text: faitDeSequelle('e', ['amputation-plaie', 'main-bras-ampute'], 'brasG') },
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: { libelle: 'Plaie d’amputation' } }, roll: 1, cible: 5, dr: 1 }, reussi: true } },
-      { kind: 'mort', text: 'e est mis hors de combat !' },
     ]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.id === 'inconscient')).toEqual([{ kind: 'critique', fait: faitDEtat('e', 'inconscient') }]);
   });
 
   it('Coupure à l’orteil : le report survit à la save et une réussite écarte le Test de plaie', () => {

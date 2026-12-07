@@ -198,8 +198,7 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-  poserInconscientSiAbsent(target, auteur, cat);
-  log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
+  for (const f of faitsDesPoses(target, [COND.inconscient], () => poserInconscientSiAbsent(target, auteur, cat))) log.push(entreeDeFait(target, f));
 }
 
 /** La Difficulté du Test qui retire l'État `id` quand sa pose n'en dicte aucune : le défaut de son Test
@@ -1381,19 +1380,15 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
   loseWounds(c, avant - w.current, null, a, null, cat);
 }
 
-/** Upkeep de mort en fin de Round : LDB 18 l.15 ; MDG 13 l.656, l.674. Retourne le journal. */
-export function tickDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const log: EntreeDuJournal[] = [];
-  if (c.dead || c.outOfRencontre || isInanimate(c)) return log; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
+/** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
+export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
-    return log;
+    return;
   }
   c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
   if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
-    const avant = pionsPortes(c, COND.inconscient);
-    poserInconscient(c, null, undefined, cat); // LDB 18 l.15.
-    if (!avant) log.push(ligneDeTexte(t('cond.unconscious', { name: nomDe(c), rounds: c.roundsAtZero })));
+    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscient(c, null, undefined, cat))) a.push(entreeDeFait(c, f)); // LDB 18 l.15
   }
-  return log; // la mort (dead) est finalisée par le store (avec sauvetage par Destin)
 }

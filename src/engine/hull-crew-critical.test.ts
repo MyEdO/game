@@ -85,7 +85,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
     applyZeroWounds(s, null, []);
     expect(hasCondition(s, COND.aTerre)).toBe(false);
     expect(isOutOfAction(s)).toBe(false);
-    tickDeath(s);
+    tickDeath(s, []);
     expect(hasCondition(s, COND.inconscient)).toBe(false);
     expect(s.roundsAtZero ?? 0).toBe(0);
   });

@@ -1,8 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { isOutOfAction, usesSuddenDeath, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
+import { appliquerMortSubite, isOutOfAction, usesSuddenDeath, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
 import { setRule, resetRule } from './policy';
 import type { Combatant } from './types';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import type { Applique } from './faits';
+import { donneeDe, faitDEtat } from './journal.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -28,7 +30,7 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
       expect(isOutOfAction(f)).toBe(false);
       applyZeroWounds(f, null, []);
       expect(hasCondition(f, 'a-terre')).toBe(true);
-      tickDeath(f);
+      tickDeath(f, []);
       expect(f.roundsAtZero).toBe(1);
     });
     it("'aa' : atteindre 0 Blessure met hors de combat (AA 07 l.65)", () => {
@@ -43,6 +45,12 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
       const important = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(important)).toBe(true);
     });
+  });
+  it('Mort subite : l’Inconscient du figurant est dit par son seul fait (LDB 18 l.44, l.46)', () => {
+    const f = blesseDeTest(2, { id: 'f', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+    const log: Applique = [];
+    appliquerMortSubite(f, null, log);
+    expect(log.map(donneeDe)).toEqual([faitDEtat('f', 'inconscient')]);
   });
   describe('Mort Subite — portée réglable (LDB 18 l.42) ; jamais les PJ', () => {
     afterEach(() => resetRule('combat-mort-subite'));
@@ -73,16 +81,17 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     applyZeroWounds(h, null, []);
     expect(hasCondition(h, 'a-terre')).toBe(true);
   });
-  it('tickDeath : à 0 PB, Inconscient après BE rounds', () => {
-    const h = mk({ wounds: blessuresDeBase(12, 0), roundsAtZero: 3 }); // BE=3 ; 3→4 > 3
-    tickDeath(h);
-    expect(hasCondition(h, 'inconscient')).toBe(true);
+  it('tickDeath : à 0 PB, Inconscient après BE rounds, dit par son fait (LDB 18 l.15)', () => {
+    const h = mk({ id: 'h', wounds: blessuresDeBase(12, 0), roundsAtZero: 3 }); // BE=3 ; 3→4 > 3
+    const a: Applique = [];
+    tickDeath(h, a);
+    expect(a.map(donneeDe)).toEqual([faitDEtat('h', 'inconscient')]);
   });
   it('tickDeath : mode AA, à 0 PB, Inconscient après BE Rounds (LDB 18 l.15 ; #1595 c.6219559935)', () => {
     setRule('combat-aa-blessures', 'aa');
     try {
       const h = mk({ wounds: blessuresDeBase(12, 0), roundsAtZero: 3 }); // BE=3 ; 3→4 > 3
-      tickDeath(h);
+      tickDeath(h, []);
       expect(hasCondition(h, 'inconscient')).toBe(true);
     } finally { resetRule('combat-aa-blessures'); }
   });
@@ -90,20 +99,20 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     setRule('combat-aa-blessures', 'aa');
     try {
       const h = mk({ wounds: blessuresDeBase(12, 0), roundsAtZero: 2 }); // BE=3 ; 2→3, pas > 3
-      tickDeath(h);
+      tickDeath(h, []);
       expect(hasCondition(h, 'inconscient')).toBe(false);
       expect(h.roundsAtZero).toBe(3);
     } finally { resetRule('combat-aa-blessures'); }
   });
-  it('tickDeath : à 0 PB Inconscient + critiques > BE → condition de mort remplie (finalisée par le store)', () => {
+  it('tickDeath : à 0 PB Inconscient + critiques > BE → condition de mort remplie, sans mort (LDB 18 l.34)', () => {
     const h = mk({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }], criticalWounds: 4 }); // BE=3
-    tickDeath(h);
-    expect(h.dead ?? false).toBe(false); // tickDeath ne tue plus
-    expect(inDeathCondition(h)).toBe(true); // mais la condition est remplie
+    tickDeath(h, []);
+    expect(h.dead ?? false).toBe(false);
+    expect(inDeathCondition(h)).toBe(true);
   });
   it('tickDeath : un combattant guéri (PB>0) remet roundsAtZero à 0', () => {
     const h = mk({ wounds: blessuresDeBase(12, 5), roundsAtZero: 2 });
-    tickDeath(h);
+    tickDeath(h, []);
     expect(h.roundsAtZero).toBe(0);
   });
 });
@@ -119,12 +128,12 @@ describe("OBJET INERTE (affût d'artillerie) — immune à la cascade de Blessur
   });
   it("inert allié : tickDeath ne pose PAS Inconscient même après plusieurs rounds (BE=0)", () => {
     const e = engin({ kind: 'heros', roundsAtZero: 5 } as Partial<Combatant>);
-    tickDeath(e);
+    tickDeath(e, []);
     expect(hasCondition(e, 'inconscient')).toBe(false);
   });
   it("inert ennemi (kind:'ennemi') : ni À Terre ni Inconscient", () => {
     const e = engin({ kind: 'ennemi', roundsAtZero: 5 } as Partial<Combatant>);
-    applyZeroWounds(e, null, []); tickDeath(e);
+    applyZeroWounds(e, null, []); tickDeath(e, []);
     expect(hasCondition(e, 'a-terre')).toBe(false);
     expect(hasCondition(e, 'inconscient')).toBe(false);
   });
@@ -148,10 +157,5 @@ describe('Destin — états dérivés', () => {
     expect(inDeathCondition(mk({ wounds: blessuresDeBase(12, 5) }))).toBe(false); // pas à 0
     expect(inDeathCondition(dying({ dead: true }))).toBe(false); // déjà mort
     expect(inDeathCondition(dying({ outOfRencontre: true }))).toBe(false); // déjà éjecté
-  });
-  it('tickDeath ne finalise plus la mort (seulement 0 PB→Inconscient)', () => {
-    const h = mk({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }], criticalWounds: 4 });
-    tickDeath(h);
-    expect(h.dead ?? false).toBe(false); // la finalisation est portée par le store
   });
 });
