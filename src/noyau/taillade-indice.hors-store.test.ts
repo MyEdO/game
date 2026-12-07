@@ -38,7 +38,7 @@ function hemorragies(c: Combatant | undefined): number {
   return c?.conditions?.find((x) => x.id === 'hemorragique')?.value ?? 0;
 }
 
-/** Le Critique, tel que `combatFlow` l'émet (`combatFlow.ts:2419`) — porteur, victime, arme. */
+/** Le Critique, tel que `combatFlow` l'émet (`apresLeCritiqueDe`, `combatFlow.ts`) — porteur, victime, arme. */
 function porterUnCritique(attaquant: Combatant, victime: Combatant, weapon: Weapon): void {
   const get = banc.getState, set = banc.setState;
   emitCombatEvent('onCrit', {

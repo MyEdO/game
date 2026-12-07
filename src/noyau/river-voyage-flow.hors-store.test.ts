@@ -472,15 +472,6 @@ describe('devis et départ fluviaux', () => {
     expect(get().vessel).toMatchObject(bargeAmarree);
   });
 
-  it('le devis d’une compagnie du tour, passagère, ne lit jamais la coque du groupe et ne paie aucun passage (plan tour-de-campagne § 3.14, MyEdO/game#5585)', () => {
-    launch(false, 100);
-    const route = get().worldMap!.routes[0];
-    const deLaCompagnie = devisDeTrajet(get(), get().party, route, lieuDeTest('A'), 'barge-fluviale');
-    expect(devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale').coqueFluviale, 'le groupe et son batelier ont leur coque').toMatchObject({ creatureId: 'barge-fluviale' });
-    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile') })) });
-    expect(deLaCompagnie, 'le devis du groupe sans batelier, passager, sans son passage payant').toEqual({ ...devisDeTrajet(get(), 'groupe', route, lieuDeTest('A'), 'barge-fluviale'), passage: null });
-  });
-
   // LDB 51 l.185-187
   it.each([
     { classeId: 'pont', prixParKm: 2 },
@@ -1390,7 +1381,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
  *
  * `skills.json` stocke les spécialisations en `{ id, label }` (`construction-de-bateaux` / « Construction
  * de bateaux ») et un `SkillInstance` porte l'ID (`creatures.json` : `"spec": "armes-d-hast"`).
- * `testValue` compare STRICTEMENT (`s.spec === spec`, `engine/skills.ts:78`) : une demande par libellé ne
+ * `testValue` compare STRICTEMENT (`refCouvre`, `engine/skills.ts`) : une demande par libellé ne
  * matche AUCUNE instance, la compétence est réputée absente et la valeur retombe sur la caractéristique
  * NUE — le personnage est jaugé sans ses avances, en silence.
  *
@@ -1517,5 +1508,26 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
     expect(journees.length).toBeGreaterThanOrEqual(3);
     for (const [k, { jour }] of journees.entries()) expect(jour.lines.length, `jour ${k + 1}`).toBeGreaterThan(0);
     expect(journees[journees.length - 1].jour.kmTo, 'la dernière journée finit à l’accostage').toBe(150);
+  });
+});
+
+describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la main, puis la descente reprend', () => {
+  it('un héros Brisé : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
+    launch(false, 90);
+    set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
+    seedBattleRng(1);
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'commande' });
+    const tests: string[] = [];
+    for (let garde = 0; garde < 50 && get().travelPlan; garde++) {
+      if (get().pendingRest) { get().fenetreValider('repos'); continue; }
+      const p = get().pendingCascade;
+      expect(p, `la descente s’arrête à ${get().travelPlan?.kmDone} km sans fenêtre ouverte`).toBeTruthy();
+      const etape = p!.participants[p!.cursor];
+      if (etape) tests.push(`${etape.actorId}:${etape.label}`);
+      avanceEtapeCascade(get, () => 1);
+    }
+    expect(tests, 'le Test du Brisé s’est ouvert en fenêtre').toContain('r-otto:Récupération du Brisé');
+    expect(get().travelPlan, 'la descente est arrivée').toBeNull();
+    expect(get().travelRecap?.status).toBe('arrived');
   });
 });

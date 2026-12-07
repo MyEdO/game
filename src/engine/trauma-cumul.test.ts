@@ -34,7 +34,7 @@ const C = (traumas: SequelleNeuve[]): Combatant =>
   }) as unknown as Combatant);
 
 const pose = (id: string, loc: HitLocation, n?: number): SequelleNeuve => {
-  const t = traumaById(id, undefined, loc, cat);
+  const t = traumaById(id, loc, cat);
   return n == null ? t : setTraumaCount(t, traumaFicheById(id, cat), n);
 };
 

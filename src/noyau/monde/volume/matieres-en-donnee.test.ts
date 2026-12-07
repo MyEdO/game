@@ -90,8 +90,8 @@ type Neutraliseur = { nom: string; applique: (code: string) => string };
 
 /**
  * UNE entrée de neutraliseur PAR CHAMP, produite depuis le VOCABULAIRE de chaque champ : le contrat
- * de vie se juge alors au grain du champ, et un homonyme que plus aucun site n'exerce rougit SEUL.
- * Groupés, quatre champs partageaient un verdict — trois morts passaient sous le vivant.
+ * de vie se juge alors au grain du champ, et un homonyme qu'aucun site n'exerce rougit SEUL : un
+ * verdict partagé par plusieurs champs laisserait un champ mort passer sous un vivant.
  */
 const neutraliseursDeChamp = (vocabulaires: Record<string, string>): Neutraliseur[] =>
   Object.entries(vocabulaires).map(([champ, vocabulaire]) => ({
@@ -214,7 +214,7 @@ const blanchitLesMots = (code: string, mots: Set<string>) =>
  *    `vocabulaireDeclare`, et la ligne reste comptée ;
  *  - UNE entrée par CHAMP dont le vocabulaire n'est pas celui des sols (`neutraliseursDeChamp`, la
  *    même fabrique que le bras des matières) — `key` (clé de récap / d'IU), `kind` (type de
- *    SÉLECTION d'un éditeur, `route`), `weather` (météo, `neige`) :
+ *    SÉLECTION d'un éditeur, `route`) :
  *    chacun a un homonyme au registre des terrains, et chacun rougit SEUL quand son site meurt.
  */
 const NEUTRALISEURS_TERRAIN: readonly {
@@ -232,7 +232,6 @@ const NEUTRALISEURS_TERRAIN: readonly {
   ...neutraliseursDeChamp({
     key: 'clé de récap / d’IU',
     kind: 'type de sélection d’un éditeur',
-    weather: 'météo',
   }),
 ];
 

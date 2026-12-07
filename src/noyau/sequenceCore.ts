@@ -5,7 +5,7 @@
  * manche, clôture-sous-id) vit à côté, dans `sequenceContract.ts`, et ne connaît AUCUNE de ses
  * implémentations : un système lourd pourra en écrire une autre sans le toucher.
  *
- * CE QUE CETTE IMPLÉMENTATION POSSÈDE, et que plus aucun système ne recopie :
+ * CE QUE CETTE IMPLÉMENTATION POSSÈDE, et qu'aucun système ne recopie :
  *  - la LECTURE des définitions (`TablesDuJeu.sequences` : l'id est la donnée, la fonction est du TS
  *    déclaré — un état de séquence se snapshote en JSON, une closure y serait effacée en silence) ;
  *  - la PERSISTANCE de l'état entre les manches (slot `sequence`, snapshoté avec la partie) ;
@@ -204,7 +204,7 @@ export function sequenceVolleyRounds(rules: SequenceVolleyRules, lanceurs: numbe
 
 /** Un pas de cumul POUR UN CAMP — délègue au Test étendu canonique (`extendedTestStep`,
  *  LDB 12 l.170-179 : le DR du Round s'ajoute, le total est planché à 0, `done` à la cible). Le socle
- *  l'appelle UNE FOIS PAR CAMP sur le MÊME état : plus aucun jeu ne tient deux compteurs jumeaux. */
+ *  l'appelle UNE FOIS PAR CAMP sur le MÊME état : aucun jeu ne tient deux compteurs jumeaux. */
 export function sequenceCumulDuCamp<P>(
   seq: SequenceState<P>,
   camp: string,

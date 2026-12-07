@@ -139,8 +139,8 @@ export type NightBandApplier = (
  * La conséquence d'un `kind` de nuit SOUS FORME DE BANDE : la boucle par rangée (verdict sur SA rangée,
  * portrait attributeur) est écrite ICI une fois pour toutes, et les étapes INSÉRÉES par les rangées
  * repassent par la fabrique — c'est ainsi que le second Test du dessoûlage (LDB 09 l.485) fait UNE
- * bande de gueule de bois et non N étapes. Une étape sans rangées RENONCE (fail-closed) : plus aucun
- * `kind` de nuit ne s'applique en MONO depuis L3.
+ * bande de gueule de bois et non N étapes. Une étape sans rangées RENONCE (fail-closed) : aucun
+ * `kind` de nuit ne s'applique en MONO.
  */
 export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): CascadeApplier {
   return (get, set, step, _hero, ctx) => {

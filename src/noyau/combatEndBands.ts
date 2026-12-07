@@ -2,8 +2,8 @@
  * BANDES de FIN DE COMBAT (#1117 L4) — fabrique UNIQUE des fenêtres de jets de bilan de combat
  * (Contraction de maladie, Exposition à la Corruption).
  *
- * « Une situation = une fenêtre » : les Tests que la MÊME entrée de règle réclame à N personnages ne
- * sont plus N étapes MONO qui défilent, mais UNE bande dont les appelés sont les RANGÉES
+ * « Une situation = une fenêtre » : les Tests que la MÊME entrée de règle réclame à N personnages
+ * forment UNE bande dont les appelés sont les RANGÉES
  * (`BatchParticipant`, jets INDÉPENDANTS `aggregate:'none'`) — calque exact des bandes de Psychologie
  * (L1/L2) et de nuit (L3, `nightBands`).
  *
@@ -12,9 +12,9 @@
  * l'Infection Mineure d'après Blessure critique (LDB 20 l.90) et la Contagion d'une créature Infectée
  * (LDB 20 l.25/l.51) produisent toutes deux `infection-mineure` chez un blessé exposé. Les fondre
  * donnerait une bande à DEUX rangées de même id, injoignables (les surfaces de rangée keyent par id
- * nu : `rollFlowFactory`, `CascadeModal`). Filet de dernier recours au même endroit (`bandStepId`,
- * calque `nightBands`) : une rangée dont l'id est DÉJÀ pris ouvre une bande de PLUS — c'est lui qui
- * tient les étapes LEGACY d'une sauvegarde, qui ne portent aucun discriminant d'entrée.
+ * nu : `rollFlowFactory`, `CascadeModal`). Le dédoublement de clé du socle (`bandStepId`,
+ * `makeBandFactory`) tient l'unicité de rangée : une rangée dont l'id est DÉJÀ pris dans la bande de
+ * sa clé ouvre une bande de PLUS.
  */
 import type { CascadeStep, CascadeStepMeta, BatchParticipant } from './pendings';
 import { bandRowOfStep, bandCommonMeta, makeBandFactory } from './rollSeam';
@@ -25,8 +25,8 @@ const COMBAT_END_KINDS = new Set(['maladieDeFinDeCombat', 'corruptionDeFinDeComb
 
 /** Discriminants d'ENTRÉE DE RÈGLE d'une étape de fin de combat, lus dans son `meta` : l'entrée
  *  (`entry` — Infection post-critique vs Contagion vs suites d'opération), la maladie visée et le
- *  Degré d'exposition à la Corruption. Une étape LEGACY (sauvegarde d'avant L4) n'a pas d'`entry` :
- *  le filet d'id de `combatEndBands` la sépare quand même de sa jumelle. */
+ *  Degré d'exposition à la Corruption (`level`, seul discriminant d'une étape de Corruption, qui ne
+ *  porte pas d'`entry`). */
 const ENTRY_KEYS = ['entry', 'disease', 'level'] as const;
 
 /** Fragments d'entrée de règle d'une étape, dans l'ordre de `ENTRY_KEYS` (vides écartés). */

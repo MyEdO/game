@@ -17,16 +17,18 @@ extends Node
 ## fond de son ton, son nom, ses Blessures en jauge de largeur fixe, et, pour un héros, le bouton de sa fiche posé sur
 ## son portrait (`surLeRang`, plat, sa bulle « Fiche »),
 ## le meuble de l'actif en bas au centre (`Actif/Poste/Meuble`, son chêne sous le portrait qui le dépasse, son thème de
-## portée `art/meuble.tres` : en `meuble`, une seule forme, trois zones : à gauche, en deux colonnes titrées en petites
-## capitales, ses Blessures en chiffres sur leur barre (`mesure`) et son Action en sceau de cire (`sceau`), son
-## Mouvement en chiffres sur ses losanges, un par case (`jetons`), et son Avantage en chiffre dans son cadre
-## (`compte`), ses États dessous ; au centre son portrait et son nom ; à droite ses offres, `combat.offres` : l'Action
+## portée `art/meuble.tres` : en `meuble`, une seule forme, trois zones : à gauche, ses Blessures en chiffres sur leur
+## barre (`mesure`) quand l'actif n'a pas ses emplacements rapides, puis deux lignes titrées en petites capitales : son
+## Action en sceau de cire (`sceau`) et son Avantage en chiffre dans son cadre (`compte`), son Mouvement en chiffres
+## suivis de ses losanges, un par case (`jetons`), et ses États ; au centre son portrait et son nom ; à droite ses
+## offres, `combat.offres` : l'Action
 ## sous son ruban, à cheval sur le bord du chêne, en plaques larges à pictogramme et à nom (`plaques`) ; dessous,
 ## chaque autre choix en pastille ronde à pictogramme, en colonnes, son nom entier sous elle, qui ouvre au-dessus du
-## meuble sa liste titrée en colonne, pressée tant qu'elle est ouverte (`PastilleDeChoix`)), posée sur sa droite, à
-## son bord, la tablette de bois des six emplacements rapides (`Actif/Poste/Rapides/Tablette`, `combat.rapides` : une
-## case pleine en `case`, voilée tant qu'elle est refusée, une case libre en `caseLibre`, chacune la touche de son rang
-## dans un médaillon à son coin haut gauche, `touche.gd`, son nom entier dessous), qui se retire avec le meuble,
+## meuble sa liste titrée en colonne, pressée tant qu'elle est ouverte (`PastilleDeChoix`)), et, au pied de sa partie
+## gauche, la rangée des six emplacements rapides (`Actif/Poste/Meuble/Garni/Rapides`, `combat.rapides` : une case
+## pleine en `case`, voilée tant qu'elle est refusée, la fiche de son sort au-dessus du chêne alignée sur elle, une
+## case libre en `caseLibre`, chacune la touche de son rang dans un médaillon à son coin haut gauche, `touche.gd`, son
+## nom dessous), vide hors de la barre ouverte,
 ## la fin du tour en bas à droite (`Tour`, la part du tour de
 ## `combat.offres`, `economie/aucun`, en `finDuTour` :
 ## « Fin du tour » en gros bouton rond de laiton au sablier, son nom dessous, les autres en pastilles rondes empilées à sa gauche), les avis
@@ -50,7 +52,7 @@ extends Node
 ## ruban (`art/bandeau_de_jet.tres`), le corps à l'encre (`art/statbloc.tres`), les gestes en rangée dessous, celui que
 ## l'Entrée joue en laiton plein. Le camp du joueur à gauche (`jetDuCamp`), l'autre à droite en miroir
 ## (`jetDuCampEnMiroir`), chacun son portrait au bord (`Jet.combattant` : le joueur dans le laiton, l'autre sur la cire,
-## les cadres des rangs de `art/rang.tres`, aucun sans combattant), son nom, sa compétence, son seuil, ses deux dés à dix faces (`navigation/des`, la face
+## les cadres des rangs de `art/rang.tres`, aucun sans combattant), son nom, sa compétence, son seuil, ses deux dés à dix faces (`navigation/d10-plein`, la face
 ## de chacun lue au résultat, `Liaison.face`), son résultat en sceau, son verdict en petites capitales, son DR et ses modificateurs ; au centre le reste,
 ## centré, le DR net en gothique (`art/dr_net.tres`), l'issue
 ## penchée (`art/issue_du_jet.tres`), chaque réglage en ligne qui coule (`choixEnLigne`). Le bandeau se centre sur la

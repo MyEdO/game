@@ -2,7 +2,7 @@
 // Claude Code (#1813) : `fermer-depuis-main.mjs`, `fermetures-non-citees.mjs` et le train de
 // publication, et la MESURE de `board.mjs` (`issuesDeGh`). Ce n'est PAS la seule ROUTE `gh` du
 // dépôt : `synchroniser` (`board.mjs`), `signaler` (signaler-rouge.mjs) et
-// `deps-report.mjs` (deps-report.mjs:85,89) parlent d'une issue ou d'un Project en GraphQL ou par
+// `deps-report.mjs` (ses `gh issue create`) parlent d'une issue ou d'un Project en GraphQL ou par
 // sous-commande CLI — ils tournent sur RUNNER, où GraphQL n'est pas refusé, et le solde de #1804 les
 // en ÉCARTE explicitement, mesurés CI-seulement.
 //

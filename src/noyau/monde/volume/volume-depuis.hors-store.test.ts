@@ -293,7 +293,7 @@ describe('volumeDepuis : la reprise ne refait que ce que la retouche touche (#39
   it('sur la scène à navire, une écriture non spatiale repassée par `poserLesNavires` rend les mêmes morceaux', () => {
     const s0 = bassin([nav('c1', 10, 2)]);
     const avant = entier(poserLesNavires(s0, CAT));
-    const apres = volumeDepuis(poserLesNavires({ ...s0, weather: 'pluie' }, CAT), avant.etat, undefined, CAT).volume;
+    const apres = volumeDepuis(poserLesNavires({ ...s0, weather: { id: 'pluie' } }, CAT), avant.etat, undefined, CAT).volume;
     expect(apres.morceaux.length).toBe(avant.volume.morceaux.length);
     apres.morceaux.forEach((m, k) => expect(m, m.cle).toBe(avant.volume.morceaux[k]));
   });

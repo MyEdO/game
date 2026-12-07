@@ -5,7 +5,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
+import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
 import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserEtatAAuteur } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
@@ -42,7 +42,7 @@ const chirurgien = () => heros({ id: 'doc', label: 'Doc', skills: [{ id: 'gueris
 /** Patient à `pb` PB, BE 3, une Fracture (Majeure) à la jambe gauche à opérer. */
 const patient = (pb: number, p: Partial<Combatant> = {}) => heros({
   id: 'p', label: 'Patient', wounds: blessuresDeBase(12, pb),
-  traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
+  traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
 });
 
 let banc: Banc;
@@ -245,7 +245,7 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
     banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [] });
     s().laisserPasserLeTemps(TIME_COST.combatRound);
     expect(lePatient().dead).toBe(true);
-    expect(s().journal).toContainEqual(ligneDeTexte(t('upkeep.succumb', { name: 'Mourant' })));
+    expect(faitsDe(s().journal).filter((f) => f.genre === 'mort'), 'EXACTEMENT une mort, par l\'agonie').toEqual([{ genre: 'mort', cible: 'p', camp: 'groupe', cause: 'agonie', valeur: -1 }]);
   });
 
   it('… sauvé par un Point de Destin : 1 PB, Destin −1', () => {
@@ -278,9 +278,12 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
     expect(hasCondition(apres, COND.inconscient, s().catalogue)).toBe(true);
     expect(apres.outOfRencontre).toBeFalsy();
-    const sauve = texteDe(ligneDeTexte(t('upkeep.fateSaved', { name: nomDe(apres) })));
-    expect(s().journal.filter((e) => texteDe(e) === sauve)).toHaveLength(1);
-    expect(faitsDe(s().journal).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 4 }]);
+    expect(faitsDe(s().journal)).toEqual([
+      { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 4 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.hemorragique, valeur: -3 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.extenue, valeur: 1 },
+      { genre: 'blessures', cible: H.id, camp: 'groupe', valeur: 1 },
+    ]);
   });
 
   it('Hémorragie interne (LDB 18 l.152) : le pion verrouillé par la Chirurgie part aussi, un seul Point de Destin, Exténué une fois', () => {

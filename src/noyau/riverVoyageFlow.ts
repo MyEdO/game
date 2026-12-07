@@ -36,7 +36,7 @@ import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
-import { porteursABord } from './shipCrew';
+import { porteursABord, porteursDesBetes } from './shipCrew';
 import {
   damageVesselHull,
   healVesselHull,
@@ -76,7 +76,7 @@ import {
   chavirageDe, navigationFluviale, riverForceLabel, type RiverPerilDef,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { type Combatant, type Difficulty, type VehicleData } from '../engine/types';
+import { type Combatant, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, worldStep, type LigneNommee } from './rollSeam';
@@ -96,7 +96,7 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -205,7 +205,7 @@ export function hasBatelier(party: Combatant[], competence: RefDesignee, cat: Ca
 }
 
 /** `c` a-t-il augmenté `competence` (LDB 09 l.30, l.571) ? PUR. */
-function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
+export function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
   return possesses(c, competence, cat) && (c.skills ?? []).some((s) => refCouvre({ id: competence.id }, s) && s.advances > 0);
 }
 
@@ -328,10 +328,17 @@ function riverPilotSkillLabel(get: Get): string {
   return refLabel('skills', riverNavSkill(travelPlan?.vehicle, catalogue), undefined, catalogue);
 }
 
-/** Compétence de Navigation de la coque `hull` (MSRC 7 l.11-13), par sa propulsion FLUVIALE que le schéma de
- *  véhicule garantit (`propulsionDuNavire`, MDG 12 l.131). PUR. */
+/** Compétence de Navigation de la coque `hull` : la première de ses `competencesDuPilote`, celle de sa propulsion
+ *  principale, que le schéma de véhicule garantit (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
 function riverNavSkill(hull: Combatant | undefined, cat: Catalogue): RefDesignee {
-  return riverPropulsion(hull, cat).competence;
+  return garanti(competencesDuPilote(hull?.creatureId, hull?.upgrades, cat)[0], hull?.creatureId, 'propulsion de l’embarcation');
+}
+
+/** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion FLUVIALE
+ *  de sa fiche (`propulsionDuNavire`, voile puis avirons), sans doublon. LDB 09 l.442, l.569-571 ; MSRC 07 l.11-17 ; PUR. */
+export function competencesDuPilote(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue): RefDesignee[] {
+  const competences = (['voile', 'avirons'] as const).flatMap((mode) => propulsionDuNavire(vehicleId, upgrades, 'fluvial', mode, cat)?.competence ?? []);
+  return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id) === i);
 }
 
 /** Propulsion FLUVIALE de la coque `hull` (MSRC 12 l.255). PUR. */
@@ -432,8 +439,8 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
         hasPilot: !!pilot,
         navDerive: !!eff.derive || !!river.broken, navHorsDeControle: !!river.horsDeControle,
         // Libellé de la LIGNE du Test d'évitement inséré par l'applier : la compétence du barreur
-        // (l.15), RÉSOLUE par la couture id→label du catalogue et portée en donnée — l'applier n'a
-        // plus à la deviner.
+        // (l.15), RÉSOLUE par la couture id→label du catalogue et portée en donnée — l'applier ne
+        // la devine pas.
         navLabel: riverPilotSkillLabel(get) },
     };
     // Sans barreur, ce pas n'est celui de PERSONNE : c'est le fleuve qui vérifie (étape MONDE,
@@ -687,7 +694,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
     const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng);
     tell([
       ligneDeTexte(t('fleuve.coquePercee', { min: minutes })),
-      { sorte: 'jet', camp: { nom: nomDe(repair.actor), sujet: { teste: repair.teste, difficulte: difficulty }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
+      { sorte: 'jet', camp: campDuJet(nomDe(repair.actor), { teste: repair.teste, difficulte: difficulty }, res), reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
     ]);
     if (res.success) {
       // Réparation temporaire (l.116) : restaure 1d10 Blessures de coque.
@@ -753,7 +760,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
       const difficulte: Difficulty = 'intermediaire';
       const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE, undefined, catalogue), difficulte, rng) : null;
       j.push(pilot && detect
-        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
+        ? { sorte: 'jet', camp: campDuJet(nomDe(pilot), { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, detect), reussi: detect.success, contexte: { id: 'detection' } }
         : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
       if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);
@@ -782,7 +789,7 @@ export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) =
   tell([
     ligneDeTexte(t('fleuve.echouage', { dmg: degats })),
     ...(force && res ? [{
-      sorte: 'jet' as const, camp: { nom: nomDe(force.actor), sujet: { teste: FORCE_DE_RENFLOUAGE, difficulte: ECHOUAGE_DIFFICULTY }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success,
+      sorte: 'jet' as const, camp: campDuJet(nomDe(force.actor), { teste: FORCE_DE_RENFLOUAGE, difficulte: ECHOUAGE_DIFFICULTY }, res), reussi: res.success,
       contexte: { id: 'renflouage' as const, ...(penalite ? { encombrement } : {}) }, rattache: true as const,
     }] : []),
   ]);
@@ -854,7 +861,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // cascade de nuit (`buildNightCascade`), APRÈS `feedFromMeal`.
   const minutes = arrived ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
   const navireDeCampagne = estLeNavireDeCampagne(plan.vehicle, get().vessel);
-  const voyageurs = porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER);
+  const voyageurs = [...porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
   const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs]);
   get().avancerLHorloge(minutes);
   set({

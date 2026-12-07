@@ -190,7 +190,11 @@ Ces règles s'appliquent en et hors combat.
 Notes d'application :
 - Les prix **n'incluent pas** les repas, l'hébergement ou le fourrage. LDB 51 l.170.
 - Barge de passagers haut de gamme : peut coûter ×10 ou plus. LDB 51 l.174.
-- Le coût d'une barge de cargo *peut être réduit* en échange de travail à bord. LDB 51 l.172.
+- Passage contre travail, LDB 51 l.172 : « Le coût des voyages sur des barges doit être négocié individuellement avec
+  les capitaines. Souvent, un tel passage peut être effectué à un prix franchement réduit, voire même gratuitement, si le
+  passager est disposé à travailler et qu'il sait ce qu'il fait. » Règle optionnelle maison `passage-contre-travail`
+  (part `passage-contre-travail-part`, défaut 0) : sait ce qu'il fait le passager qui a augmenté Voile ou Ramer selon
+  la propulsion du bateau (LDB 09 l.442, l.569-571).
 
 ### Contexte narratif
 
@@ -799,7 +803,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
-| `src/noyau/travelFlow.ts` | Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel ; journée en selle (`resolveMountedTravelDay`) et attelage forcé au pas de course (`forcedPaceDay` : Test de Conduite d'attelage par km, Échec Stupéfiant → `applyVehicleProblem` + Dégâts occupants `occupantOps` en GameOp). |
+| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel ; journée en selle (`resolveMountedTravelDay`) et attelage forcé au pas de course (`forcedPaceDay` : Test de Conduite d'attelage par km, Échec Stupéfiant → `applyVehicleProblem` + Dégâts occupants `occupantOps` en GameOp). |
 | `src/data/vehicles.json` | Table des transports payants RAW (Diligence/Barge/Fiacre/Ferry), éditable au Compendium. |
 | `src/data/montures.json` | Table « Mouvement pour les montures » + Endurance des profils (verbatim EDOC 07), liée aux trappings `animaux-et-vehicules`. |
 | `src/data/peripeties.ts` | Table des péripéties de voyage (1d10, verbatim LDB 51 l.212-222). |
@@ -1083,7 +1087,7 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 **Icebergs** : M1, Indice de Collision moyen **25**. `MDG 13 l.475-479`
 
-**Débris marins** : M1, IC **3** ; 20 % d'empêtrement selon Taille (Minuscule-Petite : –2 DR Man, –1 M ; Moyenne-Grande : –1 DR Man ; > Grande : rien). Dégagement = Test étendu **Force Accessible (+20)** pour 10 DR. `MDG 13 l.481-491`
+**Débris marins** : M1, IC **3** ; 20 % d'empêtrement selon Taille (Minuscule-Petite : –2 DR Man, –1 M ; Moyenne-Grande : –1 DR Man ; > Grande : aucune pénalité, mais le navire reste empêtré, l'« aucun effet » de l.489 étant un cran de la liste des pénalités, l.485). Dégagement, quelle que soit la Taille = Test étendu **Force Accessible (+20)** pour 10 DR. `MDG 13 l.481-491`
 
 **Rochers et bas-fonds** : Rocher moyen IC **47**, 20 % de chance d'*Échouer* ; Bas-fonds IC **10**, 40 % de chance d'*Échouer*. `MDG 13 l.493-499`
 

@@ -3,13 +3,11 @@ import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { DELITE_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testkit';
 
 /**
- * Instable (LDB 85 l.177) — MIGRÉ en DONNÉES (trait `instable` effects onRoundEnd) : « Chaque fois qu'elle
- * met fin à un Round Engagé avec un adversaire ayant un Avantage supérieur, elle perd un nombre de PB égal
- * à la différence ; si elle a déjà atteint 0 PB elle meurt. » La valeur RELATIONNELLE (`engagedAdvantageGap`)
- * est calculée par le dispatcher sur la `battle` ; le flux est `if gap>0 → wounds {gap} ; if PB<=0 → banish`.
+ * Instable : LDB 85 l.199. Trait `instable` en DONNÉE (`effects` onRoundEnd) ; l'écart d'Avantage (`engagedAdvantageGap`)
+ * se calcule au dispatcher sur la `battle`.
  */
 const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id: 'u', label: 'Zombie', kind: 'ennemi',
@@ -40,18 +38,19 @@ describe('Instable — perte de PB = écart d’Avantage avec l’adversaire Eng
     roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBe(8);
   });
-  it('amené à 0 PB par la poussée → « se délite » (dead) — narration unravel', () => {
-    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: 0, engagedWith: ['h'] as never, wounds: blessuresDeBase(8, 2) });
-    const h = mk({ id: 'h', kind: 'heros', advantage: 3, engagedWith: ['u'] as never });
-    const lines = roundEnd(battle([z, h]) as never, z);
-    expect(z.wounds.current).toBeLessThanOrEqual(0);
-    expect(z.dead).toBe(true);
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/délite/i);
-  });
   it('créature SANS Instable → inerte (pas de perte relationnelle)', () => {
     const z = mk({ traits: [{ id: 'bestial' }] as never, advantage: 0, engagedWith: ['h'] as never });
     const h = mk({ id: 'h', kind: 'heros', advantage: 3, engagedWith: ['u'] as never });
     roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBe(8);
+  });
+});
+
+describe('délité à 0 PB en fin de Round (op `banish`, narration `unravel`) : LDB 85 l.199', () => {
+  poserLesTraitsDuBannissement();
+  it('à 0 PB : exactement le fait de mort `dissolution`, et le décès constaté', () => {
+    const z = mk({ traits: [{ id: DELITE_A_ZERO }], wounds: blessuresDeBase(8, 0) });
+    expect(roundEnd(battle([z]) as never, z)).toEqual([{ sorte: 'fait', nom: 'Zombie', fait: { genre: 'mort', cible: 'u', camp: 'hostile', cause: 'dissolution', valeur: -1 } }]);
+    expect(z).toMatchObject({ dead: true, deces: { genre: 'dissolution' } });
   });
 });

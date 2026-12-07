@@ -163,7 +163,7 @@ describe('(b) prix des paliers par passager (EDO 01 l.142 ; LDB 59 l.43 ; LDB 10
     expect(prixParPassager(tarif, 'exterieur', issue(false, 1, true))).toBe(48);
   });
   it('le total = prix par passager × passagers', () => {
-    expect(toBrass(transportCost(tarif, 'exterieur', 4, issue(true, 1)))).toBe(144);
+    expect(toBrass(transportCost(tarif, 'exterieur', [100, 100, 100, 100], issue(true, 1)))).toBe(144);
   });
 });
 
@@ -223,8 +223,8 @@ describe('(e) tronçon sans billet d’auteur : tarif au km (LDB 51 l.178)', () 
     if (!offre || offre.couvert) throw new Error('aucune offre au départ des Sept Rayons');
     expect(offre.vendeurPresetId).toBeUndefined();
     expect(offre.suite).toEqual([]);
-    expect(toBrass(transportCost(offre.tarif, 'exterieur', 4))).toBe(4 * 115);
-    expect(toBrass(transportCost(offre.tarif, 'interieur', 4))).toBe(4 * 230);
+    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100, 100, 100, 100]))).toBe(4 * 115);
+    expect(toBrass(transportCost(offre.tarif, 'interieur', [100, 100, 100, 100]))).toBe(4 * 230);
   });
 });
 

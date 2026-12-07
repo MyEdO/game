@@ -93,6 +93,7 @@ import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } fro
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie } from '../../engine/policy';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
@@ -116,7 +117,8 @@ export interface CreatorDraft
   extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'skillAdvances' | 'pettySpells'>>,
     Pick<ChoixDeCreation, 'careerTalent' | 'trappingChoices' | 'talentsRolled'>,
     Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'> {
-  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture depuis la règle `creation-5e`. */
+  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle du cœur 5e de la partie
+   *  (`coeurDeLaPartie`), sinon celle de la règle `creation-5e`. */
   procedure: CleDeProgression;
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
@@ -191,7 +193,7 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
   // Page blanche cérémonielle (arbitrage 2026-07-13) : aucune race/carrière pré-tirée — l'id vide
   // signifie « non choisi », la fiche vivante démarre grisée et se remplit choix par choix.
   return {
-    procedure: regle('creation-5e', cat) ? '5e' : '4e',
+    procedure: coeurDeLaPartie(cat) === '5e' || regle('creation-5e', cat) ? '5e' : '4e',
     seed,
     speciesId: '',
     careerId: '',
@@ -943,8 +945,6 @@ export function rollDraftWealth(d: CreatorDraft): CreatorDraft {
   return d.wealthRoll ? d : { ...d, wealthRoll: true };
 }
 
-/** Libellés des emplacements de dotation du Niveau 1 que le joueur n'a pas tranchés
- *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 /** Les dotations du brouillon : celles de sa classe et de son Niveau 1, puis celles du Niveau 2 retenues
  *  (`dotationsDuNiveauSuivant`) — la liste que `createHero` dote. LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
 export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
@@ -952,6 +952,8 @@ export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogue
   return [...dotationsDuHeros(d.careerId, 1, cat), ...d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
 }
 
+/** Libellés des emplacements de dotation du Niveau 1 que le joueur n'a pas tranchés
+ *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (!draftLevel(d, 1, cat)) return [];
   return emplacementsDeDotation(dotationsDuBrouillon(d, cat))

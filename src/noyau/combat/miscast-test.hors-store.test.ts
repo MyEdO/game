@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *      appendue APRÈS l'étape de révélation Imparfaite/Colère ; le palier `onFailHard` (Inconscient à
  *      −4 DR) est honoré à la validation via la Condition Flow `slThreshold ≤ −4` ;
  *  (b) lanceur ENNEMI → jet INLINE (pas de cascade), branche d'échec appliquée tout de suite.
- * Plus aucun jet de héros ne se résout en silence (fin du goal).
+ * Aucun jet de héros ne se résout en silence.
  */
 describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
   function setup() {

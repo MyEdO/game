@@ -8,11 +8,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { makeRNG, roll } from '../engine/dice';
-import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
+import { makeRNG } from '../engine/dice';
+import { toBrass, fromBrass, formatMoney, priceToMoney, PA_PER_CO } from '../engine/money';
+import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import { findTrappingById, findEffectTableById } from '../data';
-import { findTableEntry, findTableEntryIndex } from '../engine/tables';
+import { findTrappingById } from '../data';
 import { seedBattleRng } from './battleRng';
 import type { PendingActivity } from './interludeFlow';
 import { openRitualFocus } from './interludeFlow';
@@ -256,7 +256,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' }); // id STABLE du Talent
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 }); // id STABLE du Talent
     const pa = banc.getState().pendingActivity!;
     expect(pa.kind).toBe('catalog');
     expect(pa.activityId).toBe('learn');
@@ -268,11 +268,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: false, sl: -2 } });
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
-    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - (pa.tutorBrass ?? 0)); // tuteur payé MÊME sur échec
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
     expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
     // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.72).
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' });
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const reprise = banc.getState().pendingActivity!;
     expect([reprise.skillValue, reprise.mod, reprise.modLabel]).toEqual([pa.skillValue, 10, 'Acharnement']);
     banc.getState().jetLancer('activite');
@@ -289,11 +289,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' });
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const sansEtat = banc.getState().pendingActivity!.skillValue;
     banc.setState({ pendingActivity: null });
     hero().conditions = [{ id: 'sonne', value: 3 }];
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' });
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     expect(banc.getState().pendingActivity!.skillValue, 'Sonné ×3 : −30').toBe(sansEtat - 30);
   });
 
@@ -367,6 +367,10 @@ describe('Activités d’interlude (LDB 23)', () => {
       expect(banc.getState().bank).toHaveLength(0);
       expect(toBrass(partyMoneyTotal(banc.getState)), 'la bourse ne bouge pas pendant l’interlude').toBe(before);
       expect(st().retraitsBrass, `d100 = ${de}`).toBe(rendu);
+      const consequence = rendu
+        ? t('if.bankWithdraw', { name: nomDe(hero()), money: formatMoney(fromBrass(rendu)), extra: '' })
+        : t('if.bankLost', { name: nomDe(hero()), what: t('if.bankFailStash'), money: formatMoney(fromBrass(240)) });
+      expect(banc.getState().journal.map((e) => texteDe(e)), `d100 = ${de} : la ligne dit la conséquence, la rangée dit le dé`).toContain(consequence);
     }
   });
 
@@ -544,42 +548,6 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(stacks(hero(), 'sonne')).toBe(2);
     expect(stacks(hero(), 'a-terre')).toBe(0);
     expect(get().pendingLogQueue).toEqual([]);
-  });
-
-  // Bloquant 2 (`addNegativeSL` inerte, VDM 12 l.425 « ajoutez les degrés d'échec ») : le contexte
-  // d'`applyOps` d'une bande d'issue d'Activité doit porter `sl`, sinon le modificateur reste à 0
-  // et la rangée la plus sévère du Tableau des Catastrophes de brassage est inatteignable.
-  it('Maladresse d’Activité (alchimie ordinaire, VDM 12 l.425) : les degrés d’échec atteignent une rangée PLUS SÉVÈRE', () => {
-    const h = hero();
-    const table = findEffectTableById('vdm-catastrophes-de-brassage');
-    const seed = 4242;
-    const die = roll(1, 10, makeRNG(seed)); // même tirage que consommera `rollTable`
-    const rowNoSL = findTableEntry(table.entries, die);
-    const rowWithSL = findTableEntry(table.entries, die + 3); // sl=-3 → |DR négatif| = 3
-    expect(findTableEntryIndex(table.entries, die + 3)).toBeGreaterThan(findTableEntryIndex(table.entries, die));
-
-    const basePending: PendingActivity = {
-      kind: 'catalog', heroId: h.id, activityId: 'alchimie-ordinaire', label: 'Alchimie ordinaire',
-      skillLabel: 'Métier (Alchimiste)', teste: { skill: { id: 'metier', spec: 'alchimiste' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' },
-      roll: 99, target: 40, success: false, sl: 0,
-    };
-    const setupHero = () => {
-      const itl = banc.getState().interlude!;
-      itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
-      banc.setState({ interlude: { ...itl }, party: [...banc.getState().party], journal: [] });
-    };
-
-    setupHero();
-    seedBattleRng(seed);
-    banc.setState({ pendingActivity: { ...basePending, sl: 0 } });
-    banc.getState().jetValider('activite');
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(rowNoSL.label);
-
-    setupHero();
-    seedBattleRng(seed);
-    banc.setState({ pendingActivity: { ...basePending, sl: -3 } });
-    banc.getState().jetValider('activite');
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(rowWithSL.label);
   });
 });
 

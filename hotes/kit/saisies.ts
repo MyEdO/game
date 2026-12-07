@@ -1,25 +1,28 @@
 /**
  * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
- * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour les deux dernières, `page.css`.
+ * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour la dernière, `page.css`.
  */
-import { esc, picto } from './kit';
+import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
 
 /** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` et sa clé
- *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de même
- *  largeur. */
+ *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de 46. */
 export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string, { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${attrs} data-k="${k}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
- *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes`. */
-export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes' } = {}) =>
-  `<label class="champ" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
+ *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
+ *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur (le jeu a
+ *  le curseur natif). */
+export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false } = {}) =>
+  `<label class="champ${enSaisie ? ' en-saisie' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
-    : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}</label>`;
+    : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
+    enSaisie ? `<span class="valeur-saisie" aria-hidden="true">${esc(valeur)}<i class="curseur-texte"></i></span>` : ''}</label>`;
 
-/** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom. */
-export interface Entree { cle: string; nom: string; precision?: string }
+/** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom ; `attrs`, les siens sur son
+ *  bouton, après ceux de la liste. */
+export interface Entree { cle: string; nom: string; precision?: string; attrs?: string }
 /** Une branche de l'arbre d'une liste à choisir : ses groupes, chacun une branche nommée, à profondeur libre, puis ses
  *  entrées. Une liste plate est une branche d'un seul niveau. MyEdO/game#5814 */
 export interface Branche { groupes?: Groupe[]; entrees?: Entree[] }
@@ -39,11 +42,11 @@ function chercher(b: Branche, cle: string, chemin: number[] = []): { entree: Ent
 
 /** Choisir une entrée dans un arbre de groupes (MyEdO/game#5805, MyEdO/game#5814), à la place du `<select>` natif : un
  *  `champ` qui porte le nom de la choisie (`la`), le bouton qui le vide et le chevron qui montre la liste, déroulée sous
- *  lui par `installerLesListesAChoisir`. Chaque entrée y est un bouton qui porte `attrs` et sa clé (`data-k`) ; `libre` :
+ *  lui par `installerLesListesAChoisir`. Chaque entrée y est un bouton qui porte `attrs`, les siens et sa clé (`data-k`) ; `libre` :
  *  une saisie hors de la liste se choisit aussi, sa clé étant le texte saisi ; `coche`, le dessin `interface/fait`. */
-export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: string; libre?: boolean }) => {
+export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: DessinDIcone; libre?: boolean }) => {
   const nomDeLa = chercher(arbre, la)?.entree.nom ?? (libre ? la : '');
-  return `<div class="liste-a-choisir" data-primitive="listeAChoisir" data-arbre="${esc(JSON.stringify(arbre))}" data-la="${esc(la)}" data-nom="${esc(nomDeLa)}" data-attrs="${esc(attrs)}" data-coche="${esc(coche)}"${libre ? ' data-libre' : ''}><div class="tete">${
+  return `<div class="liste-a-choisir" data-primitive="listeAChoisir" data-arbre="${esc(JSON.stringify(arbre))}" data-la="${esc(la)}" data-nom="${esc(nomDeLa)}" data-attrs="${esc(attrs)}" data-coche="${esc(JSON.stringify(coche))}"${libre ? ' data-libre' : ''}><div class="tete">${
     champ(esc(libelle), 'data-filtre role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off"', { valeur: nomDeLa, attente })
   }<button type="button" class="vider" data-vider aria-label="Vider le champ">×</button><button type="button" class="voir" data-voir aria-label="Voir la liste"><i class="chevron"></i></button></div><div class="deroulant" role="listbox" hidden></div></div>`;
 };
@@ -93,12 +96,12 @@ function tenue(d: Deroulee): Entree | undefined {
 function dessiner(d: Deroulee, montrer = false): void {
   const { liste } = d;
   const attrs = liste.dataset.attrs!;
-  const coche = liste.dataset.coche!;
+  const coche: DessinDIcone = JSON.parse(liste.dataset.coche!);
   const ligne = (l: LigneDeLaListe, col: number, rang: number) => {
     const tenu = col === d.colonne && rang === d.rang ? ' tenue' : '';
     if ('groupe' in l) return `<div class="ligne-groupe${d.ouverts[col] === rang ? ' ouvert' : ''}${tenu}" role="option" data-col="${col}" data-ligne="${rang}"><span>${esc(l.groupe.nom)}</span><i class="chevron"></i></div>`;
     const choisie = l.entree.cle === liste.dataset.la;
-    return `<button type="button" class="entree${tenu}" ${attrs} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : ''), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
+    return `<button type="button" class="entree${tenu}" ${attrs}${l.entree.attrs ? ` ${l.entree.attrs}` : ''} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : undefined), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
   };
   let colonnes: string;
   if (d.filtre) {
@@ -122,11 +125,24 @@ function dessiner(d: Deroulee, montrer = false): void {
   panneau.innerHTML = `<div class="colonnes">${colonnes}</div>${fiche}`;
   if (!etroit()) panneau.querySelectorAll('.colonne').forEach((c, i) => { c.scrollTop = defilements[i] ?? 0; });
   panneau.hidden = false;
-  panneau.style.left = '0px';
-  const deborde = panneau.getBoundingClientRect().right - (window.innerWidth - 8);
-  if (deborde > 0) panneau.style.left = `${-Math.min(deborde, liste.getBoundingClientRect().left - 8)}px`;
+  poserLePanneau(liste, panneau);
   champDe(liste).setAttribute('aria-expanded', 'true');
   if (montrer) panneau.querySelector('.tenue')?.scrollIntoView?.({ block: 'nearest' });
+}
+
+/** Pose le panneau déroulé `panneau` de `liste` sous sa tête, hors de ce qui défile autour d'elle : en position fixe,
+ *  dans le repère de ce qui le contient (une scène mise à l'échelle comprise) ; au-dessus de la tête s'il ne tient pas
+ *  dessous dans la vue, et rentré à 8 px de ses bords. */
+function poserLePanneau(liste: HTMLElement, panneau: HTMLElement): void {
+  panneau.style.left = panneau.style.top = '0px';
+  const origine = panneau.getBoundingClientRect();
+  const echelle = origine.width / panneau.offsetWidth || 1;
+  const tete = liste.querySelector('.tete')!.getBoundingClientRect();
+  const x = Math.max(8, Math.min(tete.left, innerWidth - 8 - origine.width));
+  const dessous = tete.bottom + 4 + origine.height <= innerHeight - 8 || tete.top - 4 - origine.height < 8;
+  const y = dessous ? tete.bottom + 4 : tete.top - 4 - origine.height;
+  panneau.style.left = `${(x - origine.left) / echelle}px`;
+  panneau.style.top = `${(y - origine.top) / echelle}px`;
 }
 
 /** Déroule la liste `liste`, sous le filtre `filtre` ; sans filtre, ouverte sur le chemin de la choisie. */
@@ -221,9 +237,11 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
 /** Fait vivre chaque liste à choisir de la page : un clic sur le champ ou le chevron la déroule sous lui, le survol ou →
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page. Sous 700 px, une colonne à la fois, sans fiche. */
+ *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Sous 700 px,
+ *  une colonne à la fois, sans fiche. Installée de nouveau
+ *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
-  ficheDe = fiche;
+  if (fiche) ficheDe = fiche;
   if (document.documentElement.hasAttribute('data-listes-a-choisir')) return;
   document.documentElement.setAttribute('data-listes-a-choisir', '');
   const listeDe = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('.liste-a-choisir') : null);
@@ -273,9 +291,13 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
   document.addEventListener('focusout', (ev) => {
     if (deroulee && listeDe(ev.target) === deroulee.liste && listeDe(ev.relatedTarget) !== deroulee.liste) replier(true);
   });
+  document.addEventListener('scroll', (ev) => {
+    if (deroulee && !deroulee.liste.querySelector('.deroulant')!.contains(ev.target as Node)) replier(true);
+  }, true);
+  addEventListener('resize', () => replier(true));
 }
 
 /** Cocher : la case du kit, son `libelle` à côté, `attrs` sur la case native (cachée), `cochee` son état, `coche` le
  *  dessin `interface/fait`. */
-export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: string }) =>
+export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 14)}</i><span>${libelle}</span></label>`;

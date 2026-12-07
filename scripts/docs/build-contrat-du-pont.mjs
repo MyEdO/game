@@ -20,7 +20,7 @@
 import { readFileSync } from 'node:fs'
 import { analyserCorpus, EXTENSION_GDSCRIPT, EXTENSIONS_DE_SCRIPT, typescript } from '../guards/lib/dialecte.mjs'
 import { listerArbre, parUnitesDeCode } from '../guards/lib/lister.mjs'
-import { codeSeul, commentairesDe } from '../guards/lib/commentPoison.mjs'
+import { codeSeul, commentairesDe, lignesDeJsdoc, titreDuContrat } from '../guards/lib/commentPoison.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 
 const OUTIL = 'build-contrat-du-pont'
@@ -39,8 +39,6 @@ const SECTIONS = new Map([
   ['Écran publié', 2],
 ])
 
-const TAG = /^@contrat\s+(.+?)\s*$/
-
 function abandon(ou, msg) {
   throw new Error(`${OUTIL} — ${ou} : ${msg}`)
 }
@@ -54,10 +52,6 @@ function bornees(rel, ligne, lignes) {
   })
   return lignes
 }
-
-/** Les lignes d'une JSDoc brute, préfixes `/**`, ` * ` et `*\/` retirés, une par ligne de source. */
-const lignesDeJsdoc = (brut) =>
-  brut.slice(3, -2).split('\n').map((l, i) => (i === 0 ? l.replace(/^ /, '') : l.replace(/^\s*(?:\* ?)?/, '')).trimEnd())
 
 /** Le texte d'un bloc : ses lignes sans les lignes vides de bord. */
 function texteDe(lignes) {
@@ -146,10 +140,10 @@ function lireScript(rel, texte, sf, blocs, methodes) {
     const fin = texte.indexOf('*/', start + 2) + 2
     const ligne = ligneDe(texte, start)
     const lignes = lignesDeJsdoc(texte.slice(start, fin))
-    const iTag = lignes.findIndex((l) => TAG.test(l))
+    const iTag = lignes.findIndex((l) => titreDuContrat(l) !== null)
     if (iTag < 0) continue
     bornees(rel, ligne, lignes)
-    const titre = titreConnu(rel, ligne + iTag, TAG.exec(lignes[iTag])[1])
+    const titre = titreConnu(rel, ligne + iTag, titreDuContrat(lignes[iTag]))
     const corps = lignes.filter((_, i) => i !== iTag)
     const noeud = declarations.get(start)
     blocs.get(titre).push({ rel, pos: start, texte: noeud ? blocDeDeclaration(rel, texte, sf, noeud, corps) : texteDe(corps) })
@@ -192,8 +186,9 @@ function lireGdscript(rel, texte, blocs) {
     const brutes = texte.slice(start, end).split('\n')
     brutes.forEach((l, i) => {
       const tag = /^\s*## (@contrat .*)$/.exec(l)
-      if (!tag || !TAG.test(tag[1])) return
-      const titre = titreConnu(rel, line + i, TAG.exec(tag[1])[1])
+      const titreLu = tag && titreDuContrat(tag[1])
+      if (!titreLu) return
+      const titre = titreConnu(rel, line + i, titreLu)
       const suite = []
       for (let k = i + 1; k < brutes.length && /^\s*##(?!#)/.test(brutes[k]) && !/^\s*## @contrat /.test(brutes[k]); k++) {
         suite.push(brutes[k].replace(/^\s*## ?/, '').trimEnd())

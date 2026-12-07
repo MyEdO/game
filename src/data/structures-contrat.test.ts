@@ -345,7 +345,7 @@ describe('structures de la donnée — stock nominatif décroissant (#1463 L0)',
       scelles.filter((d) => Object.keys(d.cles).length === 0).map((d) => `${d.file} (${d.note})`).sort(),
       'document(s) scellé(s) rendant ZÉRO clé déclarée — `introspecterDefs` (`scripts/docs/lib/zod-introspect.mts`) doit lire le nœud PORTEUR du pipe.',
     ).toEqual([]);
-    // Nominatif : un `config` (`crew-morale.ts:18-48`) et un `record` enveloppé rendent LEURS clés,
+    // Nominatif : un `config` (`crew-morale.ts`) et un `record` enveloppé rendent LEURS clés,
     // pas seulement celles que la fabrique pose d'office.
     expect(Object.keys(DECLARES.find((d) => d.file === 'crew-morale.json')!.cles).sort()).toEqual(
       expect.arrayContaining(['base', 'bands', 'factors']),
@@ -543,7 +543,7 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
 
   it('les références emboîtées des opérations atteignent les catalogues de leur schéma de porteur', () => {
     expect(slotsDuParse(scan, DEFS)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ dataset: 'activities.json', path: '[].outcomes[].ops[].table.id', type: 'table' }),
+      expect.objectContaining({ dataset: 'activities.json', path: '[].flow.echec.alors.etapes[].effet.ops[].table.id', type: 'table' }),
       expect.objectContaining({ dataset: 'spells.json', path: '[].effects.etapes[].effet.ops[].disease.id', type: 'maladie' }),
     ]));
     expect(slotsDuParse({ brutParNom: new Map([[PAQUET_DE_TEST, paquetDeTest]]) }, DEFS)).toEqual(expect.arrayContaining([
@@ -912,7 +912,7 @@ describe('les concepts d’ENVELOPPE (strate `Document`) se reconnaissent au NOY
 
   /**
    * PILOTE du scan AMPUTÉ, exécuté dans un PROCESSUS SÉPARÉ. `CONCEPTS_CLASSABLES`
-   * (`scripts/docs/lib/structures-scan.mts:198`) est dérivé À L’ÉVALUATION du module : retirer un
+   * (`scripts/docs/lib/structures-scan.mts`) est dérivé À L’ÉVALUATION du module : retirer un
    * concept après coup n’atteint pas le scan déjà chargé, et le mock de module est INTERDIT tant que
    * la suite partage son graphe (`src/vi-mock-isolate-guard.test.ts`, `isolate: false`). Le
    * sous-processus est donc la seule amputation qui ne laisse RIEN derrière elle : il meurt avec sa
@@ -1042,7 +1042,7 @@ describe('l’enveloppe : ce qu’un document doit porter (contrats positifs)', 
 
   /**
    * La PROVENANCE est une ALTERNATIVE dans la grammaire — `source` OU `maison`, jamais ni l'un ni
-   * l'autre (`src/data/schemas/grammaire/document.ts:402-413`). Le lexique la mesure comme telle :
+   * l'autre (`refuserSansProvenance`, `src/data/schemas/grammaire/document.ts`). Le lexique la mesure comme telle :
    * un document maison est CONFORME, un document qui ne dit RIEN reste au dénominateur.
    */
   it('le rôle `source` est satisfait par son ALTERNATIVE `maison` — mais rien ne remplace les deux', () => {
@@ -1506,7 +1506,7 @@ describe('formes : l’entrée PARTIELLE embarquée est mesurée comme une entr�
  * SIGNATURE PROJETÉE d'un objet de référence (`signatureProjetee`) : une clé dont la valeur est une
  * réf canonique `{ id }` qui résout compte comme une clé qui résout. Migrer UNE clé scalaire d'un
  * objet vers `ref(…)` ne change donc pas l'identité de son site ; un objet dont toutes les réfs sont
- * canoniques n'est plus un site de forme (#2972).
+ * canoniques n'est pas un site de forme (#2972).
  */
 describe('signature projetée : une réf `{ id }` imbriquée qui résout reste une clé de la signature', () => {
   const expositionDeSonde: DeclarationExposition = { codex: { keys: ['sondes'] }, edit: { dataset: 'sonde.json' } };

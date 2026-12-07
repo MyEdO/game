@@ -868,11 +868,10 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
       const be = bonus(effectiveChar(hero, 'endurance', cat));
       const heal = pa.success ? rallyHealAmount(pa.sl, be) : 0;
       if (heal > 0) {
-        // HÉROS (pas la coque) : `applyOps` direct sur un clone, comme `armyWithMightDelta` ci-dessus.
-        const healed = { ...hero, wounds: { ...hero.wounds } };
-        applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat });
-        set((s) => ecrireActeur(s, hero.id, (h) => ({ ...h, wounds: { ...healed.wounds } })));
-        lines.push(ligneDeTexte(t('mbf.rallyHeal', { name: nomDe(hero), heal, dr: pa.sl, be })));
+        // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.
+        const healed = structuredClone(hero);
+        lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat }));
+        set((s) => ecrireActeur(s, hero.id, () => healed));
       } else {
         lines.push(ligneDeTexte(t('mbf.rallyFail', { name: nomDe(hero) })));
       }

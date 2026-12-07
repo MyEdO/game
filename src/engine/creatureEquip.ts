@@ -60,7 +60,7 @@ export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueD
 
 /** LDB 85 l.9, l.31-35 */
 export function weaponFromTrait(
-  t: TraitInstance, resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
+  t: TraitInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon | null {
   if (t.etatDArme?.lachee) return null;
   const profil = profilDArmeDuTrait(t, cat);
@@ -122,7 +122,7 @@ function passifDeLArmeNaturelleDuTrait(t: TraitInstance, passifs: ReturnType<typ
 
 /** Les armes qu'un Trait projette, principales et passives. LDB 85 l.9, l.31-35, l.405 */
 export function armesDUnTrait(
-  t: TraitInstance, resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
+  t: TraitInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon[] {
   const principale = uidDeLArmeDuTrait(t) ? null : weaponFromTrait(t, resolveTrapping, cat);
   const passifs = passifsArmants(t, cat);
@@ -141,7 +141,7 @@ export function armesDUnTrait(
 
 /** Armes des Traits pour le rendu, sans les mains nues de repli. */
 export function renderWeaponsFromTraits(
-  traits: TraitList, resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
+  traits: TraitList, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon[] {
   const weapons: Weapon[] = [];
   for (const trait of traits) for (const arme of armesDUnTrait(trait, resolveTrapping, cat)) {
@@ -201,7 +201,7 @@ export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList =
 export function traitsDevantLEquipement(
   traits: readonly TraitInstance[],
   objets: readonly GabaritDObjet[],
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
   const tenus = new Set(objets.filter((o) => peutEtreTenu(o, cat)).map((o) => o.kind));

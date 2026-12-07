@@ -6,7 +6,7 @@
  * SEULE graphie de son concept. Un littéral `z.object`/`z.strictObject`/`z.looseObject` qui en
  * recouvre la signature ailleurs peut constituer une seconde graphie. Le volet `STRUCTURES_REDECLARATIONS`
  * mesure les recopies dans l’AST des defs. Un `.extend(` posé sur une porte de la grammaire lui fait
- * perdre son registre et sa `.meta()` (zod 4.4.3, cf. en-tête de
+ * perdre son registre et sa `.meta()` (zod, cf. en-tête de
  * `grammaire/ref.ts`) : la porte étendue n'est plus la porte.
  *
  * Le VOCABULAIRE n'est pas recopié ici : il est DÉRIVÉ par introspection des schémas eux-mêmes
@@ -41,7 +41,7 @@ const GARDE = {
   question:
     'A — quelles FORMES de la grammaire sont re-tapées ailleurs (littéral zod dont le jeu de clés EST ' +
     'une signature déjà écrite, ou qui porte une graphie historique de référence) ? B — quelle PORTE de ' +
-    'la grammaire est ÉTENDUE (`.extend` : zod 4.4.3 perd registre et `.meta()`) ? C — la liste ne ' +
+    'la grammaire est ÉTENDUE (`.extend` : zod perd registre et `.meta()`) ? C — la liste ne ' +
     'peut-elle que DÉCROÎTRE (aucun site hors stock, aucune entrée sans site) ?',
   primitive:
     'AST TypeScript (`scripts/guards/lib/grammaireGuard.mjs`, `scan(rel, contenu, regles)`) sur le corpus ' +

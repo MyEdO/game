@@ -143,8 +143,8 @@ export interface SceneEntity {
   /** Marchand (#2) : ce PNJ ouvre un panneau d'achat/vente (référence un archétype de `MERCHANT_ARCHETYPES`, `data/index.ts`).
    *  `resaleRate`/`buyMarkup` surchargent l'archétype pour cette entité (prix paramétrables :
    *  resaleRate = rachat à la vente, buyMarkup = majoration à l'achat) ; `settlement` surcharge la colonne de
-   *  Disponibilité du lieu (`colonneDeDisponibiliteDuMarchand`, `noyau/worldMap.ts`), seule source d'un marchand hors de tout lieu. */
-  /** OVERRIDES par-entité des 3 règles maison Marché (LDB 59/60, `marche-guildes`/`marche-mode`/
+   *  Disponibilité du lieu (`colonneDeDisponibiliteDuMarchand`, `noyau/worldMap.ts`), seule source d'un marchand hors de tout lieu.
+   *  OVERRIDES par-entité des 3 règles maison Marché (LDB 59/60, `marche-guildes`/`marche-mode`/
    *  `marche-tenir-comptes`). Chaque valeur surcharge la règle correspondante du catalogue de la partie.
    *  En son absence, `marketRule` (`noyau/merchantFlow`) lit la règle dans ce catalogue. */
   merchant?: z.input<typeof marchandDeSceneSchema>;
@@ -259,8 +259,8 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
  *  (une case du chemin est dans l'aire), `perRound` au franchissement de Round pour qui STATIONNE dedans.
  *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barrier`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
- *  affichée seulement (`isDescriptiveZone`). */
-/** RESTE MANUSCRIT : `crossTest` est la sortie du Test de scène (`TestDeScene`, `testDeSceneSchema`) ;
+ *  affichée seulement (`isDescriptiveZone`).
+ *  RESTE MANUSCRIT : `crossTest` est la sortie du Test de scène (`TestDeScene`, `testDeSceneSchema`) ;
  *  `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
  *  assignabilité mutuelle intacte dans les deux sens. */
 export interface SceneEffectZone {
@@ -333,9 +333,10 @@ export interface Scene {
    *  l'environnement (LDB 48 l.690 : la Vie/Ghyran gagne +10 à Incanter/Focaliser en zone rurale ou
    *  sauvage). Absent = non spécifié (aucun bonus d'environnement). */
   environment?: 'rural' | 'urbain' | 'sauvage';
-  /** Météo (LDB 14 l.68-82) — orthogonal à `ambiance`. Défaut 'clair'. Pénalise le combat
-   *  (brouillard/tempête/neige) ; lu par `sceneCombatModifiers`. */
-  weather?: 'clair' | 'pluie' | 'brouillard' | 'neige' | 'tempete';
+  /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
+  weather?: { id: Id<'weatherCondition'> };
+  /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
+  visibilite?: { id: string };
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
    *  ou `'auto'`/absent = suit l'horloge via `ambiance` (extérieur de nuit = sombre). Lu par `ambientScalar`. */
   ambientLight?: string;
@@ -1059,20 +1060,20 @@ export function parapetTilesAbove(scene: Scene, seg: { x: number; y: number; sid
     .map((c) => ({ x: c.x, y: c.y, z }));
 }
 
-/** Scène neuve — pose les défauts EXPLICITES au lieu de laisser `undefined` : le contrôle d'inspecteur
- *  affiche alors la valeur RÉELLEMENT effective (2 m, horloge) au lieu d'un simple placeholder vide qui
- *  laisserait l'auteur deviner (#841 FU-A). `environment` reste absent : « non spécifié » (aucun bonus de
- *  Domaine) est une valeur légitime à part entière, pas un défaut caché.
- *  Tout ce que la scène reçoit ici vient de la SEMENCE éditable (`semences-de-scene.json`, #1716) :
- *  ce module ne choisit plus ni matière, ni terrain, ni échelle. `ambientLight` ABSENT de la semence
- *  vaut `auto` — la sentinelle est l’absence côté semence (champ typé `idDe('lightLevel')`), et la
- *  scène produite la porte EN CLAIR, comme avant #1716. L'`id` vient de l'appelant : l'hôte le forge
- *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
 /** Le sol d'une scène neuve : une couche au terrain de la semence (`semences-de-scene.json`). */
 function coucheDeSemence(w: number, h: number, terrain: Terrain): Scene['layers'] {
   return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(terrain) }];
 }
 
+/** Scène neuve — pose les défauts EXPLICITES au lieu de laisser `undefined` : le contrôle d'inspecteur
+ *  affiche alors la valeur RÉELLEMENT effective (2 m, horloge) au lieu d'un simple placeholder vide qui
+ *  laisserait l'auteur deviner (#841 FU-A). `environment` reste absent : « non spécifié » (aucun bonus de
+ *  Domaine) est une valeur légitime à part entière, pas un défaut caché.
+ *  Tout ce que la scène reçoit ici vient de la SEMENCE éditable (`semences-de-scene.json`, #1716) :
+ *  ce module ne choisit ni matière, ni terrain, ni échelle. `ambientLight` ABSENT de la semence
+ *  vaut `auto` — la sentinelle est l’absence côté semence (champ typé `idDe('lightLevel')`), et la
+ *  scène produite la porte EN CLAIR. L'`id` vient de l'appelant : l'hôte le forge
+ *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
 export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogueDuProcessus()): Scene {
   const semence = cat['semences-de-scene.json'];
   return {

@@ -24,8 +24,8 @@ const carrieresAleatoires = collectionDuCatalogue('carrieresAleatoires', cat);
 /** Les carrières que le tirage de `sp` atteint, sans puis avec le remplacement (`carrieresTirables`). */
 const atteintesDe = (sp: EntreeDuDataset<'species'>): string[] => [false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id));
 
-/** Témoin : `careerRollPool` (`src/noyau/creation/brouillon.ts` l.284-308) puis `rollCareer`
- *  (`src/engine/creation.ts` l.82-92) de 62ec12bfc, rejoués sur ses `careers.json`/`classes.json`, d100 injecté
+/** Témoin : `careerRollPool` (`src/noyau/creation/brouillon.ts`) puis `rollCareer`
+ *  (`src/engine/creation.ts`) de 62ec12bfc, rejoués sur ses `careers.json`/`classes.json`, d100 injecté
  *  de 1 à 100, par colonne, sans puis avec le remplacement (`+`). Bandes de jets consécutifs de même résultat :
  *  `de-à:ids`, la carrière tirée en tête, puis ce que son offre (`offreDuJet`) atteint sans ou avec le second lancer. Écarts à 62ec12bfc : Gnome 30 sans Prêtre de Myrmidia (UiA 07 l.370) ;
  *  bandes de Middenheim, Middenland, Nordland et Gnome au livre (#3578 L2b), ensembles offerts inchangés ; seconds

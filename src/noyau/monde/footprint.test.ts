@@ -145,7 +145,7 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
    * L'ÉTENDUE N'EST PAS LA PORTE. La dérivation (#1509) alimente les CASES d'un décor ; ce qui décide
    * qu'un décor BLOQUE reste `entityBlockedAt` (`sceneRules.ts`) : interaction ou solidité. Ces
    * quatre recettes ne sont pas `solid` — elles ne doivent PAS se mettre à murer
-   * leur case du seul fait que leur corps a désormais une empreinte. Liste NOMINATIVE : un
+   * leur case du seul fait que leur corps a une empreinte. Liste NOMINATIVE : un
    * cinquième décor de cette famille se déclare ici, ou il passe sans preuve.
    */
   const TRAVERSABLES_A_RECETTE = ['cheminee', 'enseigne', 'clocheton', 'applique-murale'] as const;

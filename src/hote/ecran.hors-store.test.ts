@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import type { Weather } from '../engine/travelStages';
 import * as fiches from '../noyau/ficheDuPorteur';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { lignesDuJournal, TETE_DU_ROUND_SUIVANT, zonesDeLEcran } from './ecran';
@@ -215,17 +216,18 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     expect(JSON.stringify(zones).includes('Gobelin'), 'les gobelins, hors de vue, ne sont pas nommés').toBe(false);
   });
 
-  it('l’Expérience de chaque héros, l’argent, chaque adversaire vaincu et chaque message ; aucun dépeçage sans créature à dépecer', () => {
+  it('le récit de la victoire (`recitDeLaFenetre`) : la suite de son titre, ses pertes, puis ses vaincus ; aucun dépeçage sans créature à dépecer', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const [a, b] = partie.etat().party;
-      const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
+      const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], pertes: [{ heroId: a.id, pertes: [{ genre: 'mort' }] }], destinataires: {} } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
-      expect(zones['fenetre.corps'], 'en puces ce qui est gagné, puis les vaincus et les messages').toMatchObject([
-        { id: `victoire/xp/${a.id}`, libelle: `Expérience — ${nomDe(a)}`, valeur: '+30' }, { id: `victoire/xp/${b.id}`, libelle: `Expérience — ${nomDe(b)}`, valeur: '+45' },
-        { id: 'victoire/argent', valeur: '5/–' },
-        { id: 'victoire/vaincu/0', texte: 'Gobelin ×2' }, { id: 'victoire/vaincu/1', texte: 'Chef' }, { id: 'victoire/message/0', texte: 'La foule acclame.' },
+      expect(zones['fenetre.corps'], 'la suite du titre, les pertes, puis les vaincus').toMatchObject([
+        { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: '5/– répartis entre les bourses' },
+        { id: `perte/${a.id}`, nom: nomDe(a), elements: [{ id: 'mort/0', texte: t('ecran.issue.mort') }] },
+        { id: 'vaincu/0', texte: 'Gobelin ×2' }, { id: 'vaincu/1', texte: 'Chef ×1' },
       ]);
+      expect(zones['fenetre.corps']).toHaveLength(6);
       const dessines = (z: typeof zones) => [...z['fenetre.gestes'], ...z['fenetre.reglages']].map((g) => g.id);
       expect(dessines(zones), 'un choix sans valeur ne se dessine pas').not.toContain('fenetreChoisir@victoire#depecer');
       const aDepecer: Jeu = { ...etat, pendingVictory: { ...etat.pendingVictory!, defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }] } };
@@ -423,13 +425,13 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
 describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
   /** La nuit d'Anna au campement (sauf `places`), sous le temps `weather`, et ce que l'écran en dit : la tête de la
    *  scène, le temps, la note, et les alertes de sa carte. */
-  const nuit = (o: { places?: Record<string, boolean>; weather?: string; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
+  const nuit = (o: { places?: Record<string, boolean>; weather?: Weather; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
     const anna = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Anna', seed: 11 }), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
     anna.items = [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])];
     if (o.hemorragique) poserEtatAAuteur(anna, 'hemorragique', 1, null);
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
-      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: o.weather } } : {}) } as Partial<Jeu> });
+      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: { id: o.weather } } } : {}) } as Partial<Jeu> });
       banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.days ? { days: o.days } : {}), ...(o.quality ? { quality: o.quality } : {}) });
       if (o.rien) banc.actions.fenetreChoisir('repos', 'pitance', 'rien', anna.id);
       const etat = banc.getState();
@@ -444,8 +446,8 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     }
   };
 
-  it('la tempête au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
-    expect(nuit({ weather: 'tempete', hemorragique: true, rien: true })).toEqual({
+  it('le blizzard au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
+    expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Temps de chien', 'alerte']],
       alertes: ['à stabiliser (pas de repos réparateur)', 'Ventre vide', 'Exposition ×4'],
     });

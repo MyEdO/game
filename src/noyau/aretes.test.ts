@@ -23,13 +23,11 @@ const CAT = catalogueDeTest({
   'props.json': [{ ...decorBoiteDeTest('brasero'), solid: true }],
 });
 
-/**
- * PARITÉ DÉRIVEUR ⇄ PEINTRE (#1687, lot 1b-1) — chaque banc reprend la scène du banc de rendu
- * correspondant (`escalade-et-chute-par-l-arete.test.tsx`, `structure-par-l-arete.test.tsx`,
- * `AreteOverlay.test.tsx` : leurs fabriques sont locales, elles sont donc reconstruites ici à
- * l'identique) et exige du dériveur la MÊME sélection, sans aucune géométrie d'écran : aucun rendu
- * dans ce fichier.
- */
+// PARITÉ DÉRIVEUR ⇄ PEINTRE (#1687, lot 1b-1) — chaque banc reprend la scène du banc de rendu
+// correspondant (`escalade-et-chute-par-l-arete.test.tsx`, `structure-par-l-arete.test.tsx`,
+// `AreteOverlay.test.tsx` : leurs fabriques sont locales, elles sont donc reconstruites ici à
+// l'identique) et exige du dériveur la MÊME sélection, sans aucune géométrie d'écran : aucun rendu
+// dans ce fichier.
 
 /** Escalade : une arête grimpable en (1,1,E) — la case d'en face (2,1) est 4 m plus
  *  haut — et une seconde en (3,3,E), que rien ne borde. */

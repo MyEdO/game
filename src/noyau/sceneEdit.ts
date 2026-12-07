@@ -76,6 +76,8 @@ import {
   supprimerRoute,
   majDuDecor,
   retirerDuDecor,
+  ajouterRegion,
+  supprimerRegion,
   type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
@@ -138,6 +140,9 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
 import { DIALOGUES_DE_LA_SCENE, PORTEES_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE, SCENES_DU_PROJET } from '../data/schemas/defs-scenes/communs';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
+import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
+import { REGIONS_DE_LA_CARTE } from '../data/schemas/grammaire/route';
+import { idDeRegionSchema } from '../data/schemas/grammaire/lieu';
 import { SOUS_ENTREES, ajouteEntree, etatCouvert, indiceCouple, type CorpsNeuf, type RegistreCreable } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 import { ecritAuChemin, type CibleNarrative, type SiteLocal } from '../data/schemas/defs-scenes/refs-narratives';
 import { auChemin, estObjet } from '../lib/objet.mjs';
@@ -354,7 +359,7 @@ export function patchBuildingMass(scene: Scene, bodyId: string, massId: string, 
 
 /** Crée un corps BORNÉ dès sa naissance : son étage `z0` porte d'emblée un volume (`part`) à `foot`,
  *  l'emprise que le geste de création connaît (case visée à l'éditeur). Un corps sans aucun `part` est
- *  NON BORNÉ — sa dérivation (`deriveArchitectureMasses`) n'a plus d'autre arbitre que l'ordre du
+ *  NON BORNÉ — sa dérivation (`deriveArchitectureMasses`) n'a d'autre arbitre que l'ordre du
  *  tableau, et deux tels corps se disputent silencieusement le même plancher : au plus UN par scène,
  *  vérifié par `validateArchitectureResiduals` (`noyau/mapSpec.ts`). L'auteur redimensionne ensuite ce
  *  volume (`resizeSel`) au lieu de partir d'un corps qui revendique toute la scène.
@@ -529,7 +534,7 @@ export function removeLayer(scene: Scene, z: number): Scene {
 
 /** Pose / change / retire l'arête à l'état `want`. Source unique de l'écriture d'une cloison cardinale.
  *  `structure` (id de `structures.json`) pose le MATÉRIAU en même temps que l'arête — l'outil de dessin
- *  porte son matériau, l'auteur n'a plus à repasser par l'inspecteur segment par segment (#830). */
+ *  porte son matériau, l'auteur n'a pas à repasser par l'inspecteur segment par segment (#830). */
 export function setEdgeWall(scene: Scene, x: number, y: number, side: CellSide, z: number, want: 'none' | 'wall' | 'door', structure?: string): Scene {
   const e = canonEdge(x, y, side);
   const others = (scene.walls ?? []).filter((w) => !(w.x === e.x && w.y === e.y && w.side === e.side && (w.z ?? 0) === z));
@@ -1498,6 +1503,40 @@ const ecritureDuDecor = <C extends CollectionDuDecor>(collection: C): EcritureDu
   retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => retirerDuDecor(carte, collection, id)),
 });
 
+/** La carte `carte` où une région neuve est déclarée, de contour `contour` s'il en a un (`ajouterRegion`), sous un
+ *  identifiant qu'aucune de ses régions ne porte (`nextEntityId`), libellée ; `undefined` si elle la refuse.
+ *  MyEdO/game#5490 */
+export function regionNeuve(carte: WorldMap, contour?: readonly MapPlace['pos'][]): { carte: WorldMap; id: string } | undefined {
+  const id = nextEntityId('region', (carte.regions ?? []).map((r) => r.id));
+  const posee = ajouterRegion(carte, id, tr('ecran.editeur.region.neuve'), contour);
+  return posee === carte ? undefined : { carte: posee, id };
+}
+
+/** Le projet `projet` où la région `de` de sa carte prend l'identifiant `vers`, propagé à ce qui la désigne : lieux,
+ *  routes et régions filles (`sitesDeLaPortee`, `REGIONS_DE_LA_CARTE`) ; tel quel sous un identifiant vide, inchangé ou
+ *  déjà pris. MyEdO/game#5490 */
+function regionRenommee(projet: ProjetDEdition, de: string, vers: string, cat: Catalogue): ProjetDEdition {
+  const carte = projet.worldMap;
+  const next = vers.trim();
+  const regions = carte?.regions ?? [];
+  if (!carte || !next || next === de || regions.some((r) => r.id === next) || !regions.some((r) => r.id === de)) return projet;
+  const sites = jugerSousCatalogue(cat, () => sitesDeLaPortee(worldMapSchema, carte, REGIONS_DE_LA_CARTE)).filter((site) => site.id === de);
+  const copie = reecritSites(carte, sites, next);
+  return DOCUMENTS.carte.ecrire(projet, '', { ...copie, regions: copie.regions!.map((r) => (r.id === de ? { ...r, id: idDeRegionSchema.parse(next) } : r)) });
+}
+
+/** L'écriture d'une région de la carte : son remplacement (`remplace`), sa création, sans contour (`regionNeuve`), son
+ *  renommage propagé (`regionRenommee`) et son retrait en cascade (`supprimerRegion`). MyEdO/game#5490 */
+const ECRITURE_DE_LA_REGION: EcritureDuPorteur<DonneeDuPorteur['region']> = {
+  ecrire: remplace('region'),
+  creer: (projet) => {
+    const neuve = projet.worldMap && regionNeuve(projet.worldMap);
+    return neuve && { projet: DOCUMENTS.carte.ecrire(projet, '', neuve.carte), id: neuve.id };
+  },
+  renommer: (projet, _sceneId, de, vers, _entrees, cat) => regionRenommee(projet, de, vers, cat),
+  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRegion(carte, id)),
+};
+
 /** Le centre des bornes de la carte (`BORNES_DE_CARTE`). */
 const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
 
@@ -1642,7 +1681,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`) ; d'une route,
  *  son écriture (`routeEcrite`), sa création depuis le lieu
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
- *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; de la
+ *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; d'une région, la sienne
+ *  (`ECRITURE_DE_LA_REGION`) ; de la
  *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; des réglages du projet et du
  *  narratif, leur remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
  *  (`ecrituresDesRegistres`) ; d'un écart, la sienne (`ECRITURE_DE_L_ECART`). Les écrivains de la scène y sont relevés
@@ -1686,6 +1726,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
   pose: ecritureDuDecor('poses'),
   etendue: ecritureDuDecor('zones'),
   trace: ecritureDuDecor('traces'),
+  region: ECRITURE_DE_LA_REGION,
   carte: {
     ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majCarte(carte, patchEntre(avant, apres) as PatchDeCarte)) }),
     retirer: (projet) => {
@@ -1907,7 +1948,7 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
 
 /** Les champs SCALAIRES EFFAÇABLES de la scène : une valeur sans invariant propre, posée telle quelle, et
  *  facultative au schéma. `label`, requis, n'en est pas : il se pose par `setSceneLabel`. */
-export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'couvre' | 'groups' | 'metresPerTile' | 'ambientLight' | 'environment'>>;
+export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'couvre' | 'groups' | 'metresPerTile' | 'ambientLight' | 'environment'>>;
 
 /** Pose le nom de la scène, champ requis du schéma. */
 export function setSceneLabel(scene: Scene, label: string): Scene {
@@ -1957,7 +1998,6 @@ function reecritSitesDuProjet(projet: ProjetDEdition, sites: readonly SiteLocal[
     ...projet,
     scenes: projet.scenes.map((scene, rang) => reecritSites(scene, sites, vers, ['scenes', rang])),
     ...(projet.worldMap ? { worldMap: reecritSites(projet.worldMap, sites, vers, ['worldMap']) } : {}),
-    ...(projet.regions ? { regions: reecritSites(projet.regions, sites, vers, ['regions']) } : {}),
     narratif: reecritSites(projet.narratif, sites, vers, ['narratif']),
   };
 }
@@ -2190,9 +2230,9 @@ export function editEntityCombat(scene: Scene, id: string, patch: Partial<NonNul
 
 /** Pose d'AUTHORING d'une entité NEUVE (palette, collage, builder d'emplacement) — la seule porte
  *  d'AJOUT ouverte à `src/ui/**`. L'ajout ne casse aucune assise, mais il n'est pas moins une
- *  écriture d'`entities` : il passe par la même porte, et l'interface n'a plus aucun motif d'en
+ *  écriture d'`entities` : il passe par la même porte, et l'interface n'a aucun motif d'en
  *  fabriquer la liste. L'ÉTAGE se pose ICI, une fois (`z` = couche demandée ; sol (0) = champ
- *  absent, convention du modèle) — l'appelant ne le recolle plus sur l'entité. */
+ *  absent, convention du modèle) — l'appelant ne le recolle pas sur l'entité. */
 export function addEntity(scene: Scene, ent: SceneEntity, z = 0, cat: Catalogue = catalogueDuProcessus()): Scene {
   return normaliserLaPose({ ...scene, entities: [...scene.entities, champ(ent, 'z', coucheEcrite(z))] }, cat);
 }
@@ -2795,7 +2835,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
  *  l'intention (`roofDefaults`/`roofExclusions`, masses authorées) et le PLAN (zones intérieures au
  *  rez, plancher réel aux étages) sont les ENTRÉES ; les masses `derived` en sont le CALCUL, jamais un
  *  état à re-synchroniser après chaque mutation. Tout consommateur de `ArchitectureBody.masses` passe
- *  ICI (`gameIso/builders/` roofs/walls/props) : déplacer une pièce, peindre une case ou
+ *  ICI : déplacer une pièce, peindre une case ou
  *  ajouter un étage fait suivre la toiture sans qu'aucune mutation n'ait à le savoir. Les masses
  *  AUTHORÉES (sans `derived`) traversent telles quelles — elles sont l'intention de l'auteur.
  *

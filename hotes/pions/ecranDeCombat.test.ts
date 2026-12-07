@@ -5,7 +5,8 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { cliquer } from './ecranDeCombat.testkit';
+import { cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
+import { t } from '../../src/i18n';
 import { combatOuvert, dureeDesEffets, fermerLeCombat, gisant, ouvrirLeCombat, pionsDu, poserLePas, type CombatDuProjet } from './ecranDeCombat';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
@@ -136,7 +137,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
   const ouvrir = (effets: Effet[]) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
   };
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
   const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
@@ -166,7 +167,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     const marques = { ...base.marques, [b.id]: [marque] };
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
     expect(noms(b.id)).toEqual([[texteDeLaMarque(marque), 'rgb(18, 52, 86)']]);
     expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [texteDeLaMarque(m), expect.any(String)]));
@@ -179,7 +180,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const pose = () => [pion(b.id).classList.contains('couche'), pion(b.id).classList.contains('gisant')];
     const tete = () => { const el = pion(b.id).querySelector<HTMLElement>('.marques-d-etat')!; return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
     expect(pose()).toEqual([true, false]);
@@ -194,7 +195,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const pas = { ...pasAvec([]), marques: { ...base.marques, [a.id]: [marque] }, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const dans = (c: typeof a) => ecran.querySelector(`.ordre li[data-bulle="${CSS.escape(c.nom)}"]`)!.classList.contains('hors');
     const pose = (c: typeof a) => [pion(c.id).classList.contains('couche'), pion(c.id).classList.contains('gisant'), dans(c)];
     expect([pose(b), pose(a)]).toEqual([[true, true, true], [true, false, false]]);
@@ -207,7 +208,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const pile = (id: string) => {
       const el = pion(id).querySelector<HTMLElement>('.marques-d-etat')!;
       return [parseFloat(el.style.left), parseFloat(el.style.top)];
@@ -303,9 +304,29 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     ouvrirEnPleineAnimation(ecran);
     expect(vi.getTimerCount(), 'des animations en vol').toBeGreaterThan(1);
     fermerLeCombat();
-    expect([vi.getTimerCount(), !!ecran.querySelector('#combat-fin'), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
+    expect([vi.getTimerCount(), !!ecran.querySelector(GESTE_DU_RECIT), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
     fermerLeCombat();
     expect([vi.getTimerCount(), combatOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
+  });
+
+  it.each([
+    ['victoire', 'fenetre.victoire', 'La route est libre.'],
+    ['defaite', 'fenetre.defaite', 'Le groupe se replie.'],
+    ['impasse', 'ecran.issue.impasse', ''],
+  ] as const)('%s : l’issue figée se pose au récit du kit, sa bannière et sa suite, sans fenêtre du bas, et son geste la ferme', (genre, cle, suite) => {
+    vi.useFakeTimers();
+    const ecran = document.body.appendChild(document.createElement('div'));
+    const rendue = vi.fn();
+    ouvrirLeCombat(ecran, { issue: { ...issue, issue: genre }, suite, fin: rendue });
+    fermerLeCombat();
+    const recit = ecran.querySelector<HTMLElement>('.ecran-plein')!;
+    expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t(cle), recit.querySelector('[data-place="issue/suite"]')?.textContent ?? '', !!recit.querySelector('#jet')],
+      'la bannière, la suite, aucune fenêtre du bas').toEqual([true, suite, false]);
+    expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
+    const geste = recit.querySelector<HTMLElement>(GESTE_DU_RECIT)!;
+    expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
+    cliquer(geste);
+    expect([rendue.mock.calls.length, ecran.hidden, combatOuvert()]).toEqual([1, true, false]);
   });
 
   it('rouvert par-dessus un écran de combat en vol, il ne garde que les minuteurs de l’écran neuf', () => {
@@ -347,7 +368,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   const ouvrir = (pas: Pas[], stockage: CombatDuProjet['stockage'] = null) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {}, stockage });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {}, stockage });
   };
   /** Les sons demandés, par leur fichier, et s'ils jouent encore. */
   const lus = () => audio.lus.map((l) => [l.src.split('/').pop(), l.joue]);

@@ -1,11 +1,29 @@
 import { describe, it, expect } from 'vitest';
-import { canReroll, fateSaveOptions } from './fortune';
+import { canReroll, fateSaveOptions, survivreParLeDestin } from './fortune';
 import { evaluateTest } from './tests';
 import { rederivePassiveAttack } from './combat';
 import { rederiveCastSL, type SortNomme } from './magic';
 import type { Combatant, Weapon } from './types';
 import { makeRNG } from './dice';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { COND } from './conditions';
+import { faitsDe, type Applique } from './faits';
+import { getTestPolicy } from './testPolicy';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+
+const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
+const CAT = catalogueDeTest({
+  ...LIVRE_D_INCANTATION,
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', rangedMod: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'reglesOptionnelles.json': [
+    ...LIVRE_D_INCANTATION['reglesOptionnelles.json'],
+    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
+      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
+      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+  ],
+});
 
 describe('canReroll — Chance : relance 1×/Test sur jet propre raté (LDB 12 l.40 ; jet propre raté : LDB 12 l.13)', () => {
   it('jet raté, pas encore relancé → relance possible', () => {
@@ -51,15 +69,15 @@ describe('rederivePassiveAttack — +1 DR (re-dérive un tir figé sans relancer
   it('+1 DR augmente les Dégâts d’un tir réussi (BE+PA constants)', () => {
     const a = ranger();
     const d = cible(30); // BE(30) = 3, PA = 0
-    const atk = evaluateTest(20, 50); // réussi, DR = 5 - 2 = 3
-    const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { rng: makeRNG(1595) });
-    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: atk.sl + 1 }, 'distance', { rng: makeRNG(1595) });
+    const atk = evaluateTest(20, 50, undefined, getTestPolicy(CAT)); // réussi, DR = 5 - 2 = 3
+    const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { rng: makeRNG(1595), catalogue: CAT });
+    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: atk.sl + 1 }, 'distance', { rng: makeRNG(1595), catalogue: CAT });
     expect(r0.hit).toBe(true);
     expect(r1.woundsLost!).toBe(r0.woundsLost! + 1); // +1 DR = +1 dégât = +1 Blessure
   });
   it('+1 DR ne fabrique pas une touche sur un tir raté (succès = d100, inchangé)', () => {
-    const atk = evaluateTest(80, 50); // d100 raté
-    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: atk.sl + 1 }, 'distance', { rng: makeRNG(1595) });
+    const atk = evaluateTest(80, 50, undefined, getTestPolicy(CAT)); // d100 raté
+    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: atk.sl + 1 }, 'distance', { rng: makeRNG(1595), catalogue: CAT });
     expect(r.hit).toBe(false);
   });
 });
@@ -77,13 +95,53 @@ describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
   it('+1 DR fait franchir le seuil NI (DR < NI → cast)', () => {
     // d100 = 28 ≤ cible 31 (Int30+1) → succès ; DR brut = 3 - 2 = 1 < NI 3 → pas lancé.
     const cur = { cast: false, roll: 28, target: 31, sl: 1, isCritical: false, isFumble: false };
-    const r2 = rederiveCastSL(mage(30), mage(30), dart, cur, false, 2); // +2 DR → DR 3 ≥ NI 3
+    const r2 = rederiveCastSL(mage(30), mage(30), dart, cur, false, 2, CAT); // +2 DR → DR 3 ≥ NI 3
     expect(r2.cast).toBe(true);
   });
 
   it('un refus d’incanter (cible nulle, aucun Test) ne se re-dérive pas, quel que soit le bonus (LDB 09 l.17)', () => {
     const refus = { cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false };
-    expect(rederiveCastSL(mage(30), mage(30), dart, refus, false, 1)).toBe(refus);
-    expect(rederiveCastSL(mage(30), mage(30), dart, refus, true, 5)).toBe(refus);
+    expect(rederiveCastSL(mage(30), mage(30), dart, refus, false, 1, CAT)).toBe(refus);
+    expect(rederiveCastSL(mage(30), mage(30), dart, refus, true, 5, CAT)).toBe(refus);
+  });
+});
+
+describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutation en fait (LDB 17 l.31 ; LDB 16 l.105 ; #4574)', () => {
+  const heros = (restantes: number, conditions: Combatant['conditions']) =>
+    combattantDeTest({ id: 'h', kind: 'heros', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
+  const survivre = (c: Combatant, enRencontre: boolean) => {
+    const a: Applique = [];
+    expect(survivreParLeDestin(c, null, enRencontre, a)).toBe(true);
+    return faitsDe(a);
+  };
+  const sacrifice = { genre: 'reserve', cible: 'h', camp: 'groupe', champ: 'fate', valeur: -1, total: 1 };
+  const sortieDHemorragie = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.hemorragique, valeur: -1 };
+  const extenue = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 1 };
+  const blessureRendue = { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: 1 };
+  const inconscient = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.inconscient, valeur: 1 };
+  const retrait = { genre: 'retrait', cible: 'h', camp: 'groupe', raison: 'destin', valeur: -1 };
+
+  it('0 PB, 1 Hémorragique, en rencontre : Destin, Hémorragique et sa sortie (LDB 16 l.109), Blessure, Inconscient, retrait, dans cet ordre', () => {
+    const c = heros(0, [{ id: COND.hemorragique, value: 1 }]);
+    expect(survivre(c, true)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, inconscient, retrait]);
+    expect(c.wounds.current).toBe(1);
+    expect(c.outOfRencontre).toBe(true);
+  });
+
+  it('hors rencontre : aucun retrait', () => {
+    const c = heros(0, [{ id: COND.hemorragique, value: 1 }]);
+    expect(survivre(c, false)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, inconscient]);
+    expect(c.outOfRencontre).toBeFalsy();
+  });
+
+  it('PB ≥ 1 : aucune Blessure rendue', () => {
+    const c = heros(3, []);
+    expect(survivre(c, true)).toEqual([sacrifice, inconscient, retrait]);
+    expect(c.wounds.current).toBe(3);
+  });
+
+  it('Inconscient déjà porté : aucun Inconscient de plus', () => {
+    const c = heros(0, [{ id: COND.hemorragique, value: 1 }, { id: COND.inconscient, value: 1 }]);
+    expect(survivre(c, true)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, retrait]);
   });
 });

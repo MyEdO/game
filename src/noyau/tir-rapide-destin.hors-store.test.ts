@@ -13,8 +13,6 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { emptyScene } from './monde/scene';
-import { nomEnVue } from './visionDuGroupe';
-import { t } from '../i18n';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -23,7 +21,7 @@ import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testki
 import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
-import { texteDe } from '../engine/journal.testkit';
+import { toursPerdusPosesSur } from './combatLog.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(3); });
@@ -31,8 +29,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 const ARC = (): Weapon => ({ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);
 const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
-/** Les marqueurs de Tir rapide de `id`, nommé comme le groupe le voit. */
-const tirsDe = (id: string) => g().battle!.log.filter((l) => l.actorId === id && texteDe(l.entree) === t('cf.tirRapide', { name: nomEnVue(g(), id)! })).length;
+/** Les Tirs rapides de `id`, comptés au tour perdu que chacun pose (LDB 11 l.103). */
+const tirsDe = (id: string) => toursPerdusPosesSur(g().battle!.log, id);
 
 /** Deux héros, E1 (Tir rapide ×2) et, sur demande, E2 (×1), arcs à Bout portant ; H1 à 0 Blessure et 1 Destin. Fin du
  *  Round 1, puis le Round 2 lancé : E1 tire le premier sur H1 (LDB 11 l.103). */
@@ -96,8 +94,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       expect(b.tirsRapidesSuspendus).toBeUndefined();
       const actif = issue === 'eviter' ? 'h1' : 'h2';
       expect(activeCombatant(b)?.id, 'le Round ouvert sur le premier combattant en action').toBe(actif);
-      const perteDuMouvement = b.log.filter((l) => l.actorId === actif && texteDe(l.entree) === t('cf.perdLeMouvement', { name: nomEnVue(g(), actif)! })).length;
-      expect([perteDuMouvement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([1, true]);
+      expect([de(actif).loseNextMovement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([undefined, true]);
     });
   }
 
@@ -127,8 +124,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       expect(b.tirsRapidesSuspendus).toBeUndefined();
       expect(b.turn, 'le tour quitte E1').toBe(1);
       expect(activeCombatant(b)?.id, 'le Round ouvert sur le premier combattant en action').toBe('h2');
-      const perteDuMouvement = b.log.filter((l) => l.actorId === 'h2' && texteDe(l.entree) === t('cf.perdLeMouvement', { name: nomEnVue(g(), 'h2')! })).length;
-      expect([perteDuMouvement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([1, true]);
+      expect([de('h2').loseNextMovement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([undefined, true]);
     });
   }
 });

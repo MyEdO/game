@@ -12,7 +12,7 @@ import { d100, d10, rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
 import { hitLocationByShape } from './combat';
-import { BodyShape, Combatant, HitLocation } from './types';
+import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
@@ -28,7 +28,7 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import { traumaById, traumaFicheById, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { traumaAvecConvalescence, traumaFicheById, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -260,7 +260,7 @@ export const REGIMES_DE_PORTEUR: Record<Porteur, RegimeDePorteur> = {
   inerte: { aZeroToutCoup: false, coupCritiqueCompte: jamais, depassement: false, plafond: () => 0, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
 };
 
-const FORMES_DE_PERSONNAGE: ReadonlySet<BodyShape> = new Set(['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee']);
+const EST_UN_PERSONNAGE: ReadonlySet<BodyShape> = new Set(FORMES_DE_PERSONNAGE);
 
 /** Porteur d'un combattant — SEUL classifieur du régime de Critique, TOTAL : une forme sans ligne lève. */
 export function porteurDeCritique(
@@ -270,7 +270,7 @@ export function porteurDeCritique(
   if (isVehicle(c)) return estNavire(c, cat) ? 'navire' : 'vehicule-routier';
   if (c.inert || isEngin(c)) return 'inerte';
   const forme = c.bodyShape ?? 'humanoide';
-  if (FORMES_DE_PERSONNAGE.has(forme)) return 'personnage';
+  if (EST_UN_PERSONNAGE.has(forme)) return 'personnage';
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 
@@ -416,11 +416,10 @@ export function resolveCritique(
   const repeat = repeated ? escalation?.onRepeat : undefined;
   if (repeat?.ops) ops.push(...repeat.ops.map((o) => ({ ...o })));
   const traumaRefs = repeat?.traumas ?? entry.traumas ?? [];
-  // Durée de convalescence (Jalon 5) : BE déjà calculé ; 1d10 tiré seulement pour les fractures (RAW 30+1d10)
-  // afin de ne pas décaler le flux RNG des critiques sans fracture. Les refs d'id de fiche (`traumas.json`)
-  // portent leur `kind` → on instancie à la localisation du coup.
+  // Convalescence de chaque fiche, à la localisation du coup : le 1d10 n'est tiré que pour une fracture, le flux RNG
+  // d'un critique sans fracture est inchangé. LDB 18 l.202, l.222
   const traumas = traumaRefs.map((id) =>
-    traumaById(id, { be, d10: traumaFicheById(id, cat).kind === 'fracture' ? d10(rng) : undefined }, location, cat));
+    traumaAvecConvalescence(id, { be, d10: traumaFicheById(id, cat).kind === 'fracture' ? d10(rng) : undefined }, location, cat));
   // LDB 18 l.124/171/180/237 ; AA 07 l.129/171/180.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;

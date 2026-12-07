@@ -3,25 +3,26 @@
  * ou n'emploie pas. Les dessins des éléments (`dessinsDeLaPage`) : l'icône du catalogue, le portrait d'un combattant au
  * buste de son pion, les symboles des plans et le cadre de leur décor ; le glossaire des abréviations du livre, en bulle
  * au survol (`gloserLeLivre`) ; son stockage, le stockage local du navigateur (`STOCKAGE_DE_LA_PAGE`) ; et l'installation
- * de la page (`installerLaPage`) : ses préférences, ses survols, puis, à chaque vue rendue, son glossaire et sa scène
+ * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, puis, à chaque vue rendue, son glossaire et sa scène
  * posée à l'écran.
  */
 import { apparenceDuCombattant, combattantDeLEcran } from '../../src/hote/projection';
-import { motifsDesPlans, traceDeLIcone } from '../../src/hote/elements';
+import { motifsDesPlans } from '../../src/hote/elements';
+import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
-import { portrait } from '../kit/kit';
+import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { buste } from './figures';
 
-/** Les dessins des éléments d'une page : l'icône du catalogue (`traceDeLIcone`), ni fond ni paysage, le portrait du
+/** Les dessins des éléments d'une page : l'icône du catalogue (`dessinDeLIcone`), ni fond ni paysage, le portrait du
  *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
  *  (`motifsDesPlans`) et le cadre de leur décor. */
 export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0]): DessinsDeLHote => ({
-  icone: traceDeLIcone,
+  icone: dessinDeLIcone,
   fond: () => '',
   paysage: () => '',
   portrait: (id) => {
@@ -49,12 +50,14 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 /** Le texte d'un aperçu, tel quel. */
 const telQuel = (texte: string): Node[] => [document.createTextNode(texte)];
 
-/** Pose les préférences que garde le stockage de la page (`chargerLesPreferences`), installe les survols de la page
- *  (`installerLesSurvols`), le texte d'un aperçu rendu par `texte` ; rend ce qui pose
+/** Pose les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
+ *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu par
+ *  `texte` ; rend ce qui pose
  *  une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur `hauteur` d'un gabarit (`ajusterLaScene`),
  *  puis ses abréviations du livre glosées (`gloserLeLivre`). */
 export function installerLaPage(texte: (texte: string) => Node[] = telQuel): (racine: ParentNode, hauteur?: number) => void {
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
+  poserLesTextures();
   installerLesSurvols(texte);
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);

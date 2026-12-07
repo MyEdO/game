@@ -1,6 +1,6 @@
 /**
  * TERRAINS — façade de lecture du dataset `src/data/terrains.json` (#1690). Ajouter un terrain =
- * ajouter une entrée au dataset ; plus aucun module TS ne déclare de sol.
+ * ajouter une entrée au dataset ; aucun module TS ne déclare de sol.
  *
  * C'est le SEAM unique : la walkability, le raccord d'arêtes, la Ligne de Vue, les builders de rendu
  * et l'éditeur passent tous par les accesseurs ci-dessous, jamais par le tableau brut.

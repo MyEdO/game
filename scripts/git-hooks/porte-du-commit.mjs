@@ -5,8 +5,8 @@
 // problème qu'il a consiédéré comme hors périmetre et que tu n'as pas mis dans un nouveau ticket ».
 // La FERMETURE d'un ticket au commit devient mécaniquement impossible sans un SOLDE écrit
 // (`.claude/soldes/<N>.md`) : preuve de vérification orchestrateur + disposition de chaque reste.
-// Le solde est exigé dans l'INDEX du commit de fermeture (pas seulement sur le disque) et n'est plus
-// jamais supprimé après coup : les messages de commit le citent par chemin, git est son archive.
+// Le solde est exigé dans l'INDEX du commit de fermeture (pas seulement sur le disque) et ne se
+// supprime jamais après coup : les messages de commit le citent par chemin, git est son archive.
 //
 // Extension même jour (verbatim) — « De la même maniere, apres un certain nombre de ticket fermé,
 // il faudrait lancer une review adversarial. Ou a chaque ticket ... c'est peut etre la même régle
@@ -1171,12 +1171,13 @@ export function mtimeMaxDe(fichiers, racine = process.cwd()) {
 const POINT_DES_COMPTES = 'scripts/guards/lib/corpusDesComptes.mts'
 const RACINE_DES_COMPTES = fileURLToPath(new URL('../../', import.meta.url))
 
-/** #2948 ; la borne couvre la mesure sur un conteneur de fil à 4 cœurs (#5740). */
+/** #2948 ; la borne couvre la mesure sur un conteneur de fil à 4 cœurs : 304 s (#5740), 802 s quand le commit touche le détecteur,
+ *  sous ses deux détecteurs, mesuré deux fois (#6293, #5245). */
 export function mesurerLesComptesDeLIndex({ dir, base, message }, lancer = execFileResilient) {
   const argv = [join(RACINE_DES_COMPTES, 'node_modules/tsx/dist/cli.mjs'),
     join(RACINE_DES_COMPTES, 'scripts/guards/comptes-plage.mts'), '--index', '--base', base]
   try {
-    const texte = lancer(process.execPath, argv, { cwd: dir, input: message, encoding: 'utf8', timeout: 600_000, maxBuffer: 1 << 26 }, { site: 'porte-du-commit/comptes' })
+    const texte = lancer(process.execPath, argv, { cwd: dir, input: message, encoding: 'utf8', timeout: 1_200_000, maxBuffer: 1 << 26 }, { site: 'porte-du-commit/comptes' })
     return texte.trim() ? { ok: true, texte: texte.trim() } : { ok: false, texte: '⛔ Comptes de l’index injugeables : la porte canonique ne publie aucun verdict.' }
   } catch (e) {
     const texte = [e.stdout, e.stderr].filter(Boolean).join('\n').trim()

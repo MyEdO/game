@@ -18,8 +18,8 @@
 // CE QUE `lanceur` NE VOIT PAS : un exécutable passé par VARIABLE (`spawnSync(GIT, …)`,
 // `spawnSync(commande, …)`) ou tiré d'un argv en tableau (`spawnSync(cmd[0], …)`) — le motif lit le
 // littéral `git`, pas une valeur. Sites vivants de cette forme : les espions injectés à la couture
-// `spawn` de l'hôte (`depotDe(…, { spawn })`), `gitPorte.test.mjs:457,912,1055,1068,1083` et
-// `publier.test.mjs:1527`. Ils relaient le binaire que l'HÔTE leur passe pour observer ses argv : c'est
+// `spawn` de l'hôte (`depotDe(…, { spawn })`), dans `gitPorte.test.mjs` (`lireEnLot`, `commitDe`, refus d'une
+// borne ou d'un chemin avant git) et `publier.test.mjs` (git en panne à la lecture des compteurs). Ils relaient le binaire que l'HÔTE leur passe pour observer ses argv : c'est
 // la couture `spawn` qu'ils testent, et la fermer interdirait ce test. La garde ne les ferme donc pas ;
 // une résolution de valeur (variable → `'git'`) lui demanderait une analyse de flux qu'elle n'a pas.
 //

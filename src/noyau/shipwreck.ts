@@ -10,7 +10,7 @@ import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
 import { startCascade } from './cascade';
@@ -24,13 +24,13 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { Applique } from '../engine/faits';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
- *  la policy `mer-naufrage-natation`. UN foyer pour les DEUX chemins (inline sans pilote / applier de cascade) et
- *  pour le document que l'hôte rédige. */
-export const swimTestLabel = (diff: Difficulty, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
-  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, cat), precision: DIFFICULTY_LABELS[diff] });
+ *  la policy `mer-naufrage-natation`. Lu par la rangée de jet et le document que l'hôte rédige. */
+export const swimTestLabel = (diff: Difficulty): PlayerText =>
+  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: DIFFICULTY_LABELS[diff] });
 
 // LDB 09 l.372-376
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
@@ -106,17 +106,16 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const isAboard = (h: Combatant) => (aboardSet ? aboardSet.has(h.id) : !h.dead);
 
   const pilotes = new Set<string>();
-  const lignesDesInconscients: EntreeDuJournal[] = [];
+  const noyades: Applique = [];
   const swimmerIds: string[] = [];
   const inconscients: string[] = [];
   const party = get().party.map((h) => {
     if (!isAboard(h) || h.dead) return h;
     // LDB 18 l.344-346
     if (isOutOfAction({ ...h, outOfRencontre: false })) {
-      lignesDesInconscients.push(ligneDeTexte(t('wreck.unconscious', { name: nomDe(h) })));
       inconscients.push(h.id);
       const noye = { ...h };
-      constaterDeces(noye, { genre: 'noyade' }, null);
+      constaterDeces(noye, { genre: 'noyade' }, null, noyades);
       return noye;
     }
     swimmerIds.push(h.id);
@@ -143,7 +142,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
     }
   }
   set({ party, vessel: null, travelPlan: null, travelRecap: null, worldMapOpen: false });
-  get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...lignesDesInconscients]);
+  get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...noyades]);
 
   const naufrage: NaufrageEnCours = { navire, cargaison, inconscients, rivage: shore };
   if (!swimmerIds.length) { emitShipwreckLines(get, finishShipwreck(get, set, naufrage, [], diff)); return; }
@@ -162,11 +161,11 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       const value = testValue(h, SUJET_NATATION, undefined, cat);
       const tr = rollSansPilote(get, h, NATATION, value, diff, rng);
       lines.push({
-        sorte: 'jet', camp: { nom: nomDe(h), sujet: { teste: NATATION, difficulte: diff }, roll: tr.roll, cible: tr.target, dr: tr.sl }, reussi: tr.success,
+        sorte: 'jet', camp: campDuJet(nomDe(h), { teste: NATATION, difficulte: diff }, tr), reussi: tr.success,
         contexte: { id: 'naufrage' },
       });
       nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' }, null);
+      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' }, null, lines);
     }
     set({ party: [...get().party] });
     emitShipwreckLines(get, [...lines, ...finishShipwreck(get, set, naufrage, nages, diff)]);
@@ -241,15 +240,10 @@ export const TABLES = {
       if (!step.result || !hero) return;
       const cat = get().catalogue;
       const diff = regle('mer-naufrage-natation', cat);
-      const success = step.result.success;
-      // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5).
-      const line = t('wreck.applierLine', {
-        name: nomDe(hero), test: swimTestLabel(diff, cat),
-        issue: success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
-      });
-      if (success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' }, null);
+      const a: Applique = [];
+      if (step.result.success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' }, null, a);
       set({ party: [...get().party] });
-      if (ctx.index !== ctx.steps.length - 1) return { applique: [ligneDeTexte(line)] };
+      if (ctx.index !== ctx.steps.length - 1) return { applique: a };
       const m = step.meta ?? {};
       const naufrage: NaufrageEnCours = {
         navire: { nom: String(m.navire) },
@@ -262,7 +256,7 @@ export const TABLES = {
         const r = garanti(s.id === step.id ? step.result : s.result, s.id, 'Test de Natation résolu');
         return { id: s.actorId!, roll: garanti(r.roll, s.id, 'dé de Natation'), target: garanti(r.target, s.id, 'cible de Natation'), sl: r.sl, success: r.success };
       });
-      return { applique: [ligneDeTexte(line), ...finishShipwreck(get, set, naufrage, nages, diff)] };
+      return { applique: [...a, ...finishShipwreck(get, set, naufrage, nages, diff)] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

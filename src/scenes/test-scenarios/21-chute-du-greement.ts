@@ -1,12 +1,3 @@
-import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
-import type { Combatant } from '../../engine/types';
-import type { Scene, SceneEntity } from '../../noyau/monde/scene';
-import { buildScene } from '../../noyau/mapSpec';
-import { renforcerCompetence, type TestScenario } from './_shared';
-import { especeDApparence } from '../../engine/authoringAppearance';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-
 /**
  * « Chute du gréement » — la CHUTE PASSE PAR LA PORTE DES DÉS (#1508 T2, MDG 13 l.684-688 + LDB 15 l.80).
  *
@@ -24,6 +15,14 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *
  * Les deux branches de la chute sont jouées dans `src/noyau/chute-du-greement-porte.hors-store.test.ts`.
  */
+import type { FabriqueDId } from '../../engine/fabriqueDId';
+import { createHero } from '../../engine/character';
+import type { Combatant } from '../../engine/types';
+import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import { buildScene } from '../../noyau/mapSpec';
+import { renforcerCompetence, type TestScenario } from './_shared';
+import { especeDApparence } from '../../engine/authoringAppearance';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * Deux gabiers, chacun à SA station — c'est la station qui décide de la hauteur lue dans la table.

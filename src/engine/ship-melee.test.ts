@@ -6,6 +6,38 @@ import type { Combatant, Weapon } from './types';
 import type { SizeCategory } from './size';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'livre-de-test', page: 1 };
+const navire = (id: string, lengthM: number): NonNullable<LivreDeTest['vehicles.json']>[number] => ({
+  id, label: id, type: 'vehicles', source,
+  hull: { char: { endurance: 40, B: 60 }, bodyShape: 'vehicule', propulsion: 'maritime' },
+  ship: { crew: 1, manoeuvre: 0, lengthM, capacity: 10, traits: [] },
+});
+const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number | null) =>
+  ({ id, size: id, lengthM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, source });
+
+const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
+/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129). */
+const cat = catalogueDeTest({
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', rangedMod: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'vehicles.json': [navire('barque-temoin', 3), navire('navire-temoin', 25), navire('galion-temoin', 60)],
+  'ship-construction.json': {
+    id: 'ship-construction', type: 'ship-construction', label: 'Construction témoin',
+    standard: [bande('minuscule', 1, 5), bande('moyenne', 6, 40), bande('enorme', 41, null)],
+    propulsion: { secondaryMalus: 1, secondaryMinM: 1, source },
+    manoeuvrability: [], speedTraits: [], constructionTraits: [],
+  },
+  'reglesOptionnelles.json': [
+    ...REGLES_DES_FLUX,
+    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
+      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
+      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+  ],
+  'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', maniement: 'poings', siege: true, source }],
+});
 
 /**
  * #25 — COQUE EN COMBAT PERSONNEL (MDG 13 « Infliger des Dégâts aux navires ») :
@@ -15,12 +47,12 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
  */
 describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé', () => {
   it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 12 l.123-129)', () => {
-    expect(hullShipSize(hull('coracle'))).toBe('minuscule'); // 3 m
-    expect(hullShipSize(hull('cogue'))).toBe('moyenne'); // 25 m
-    expect(hullShipSize(hull('galion-bretonnien'))).toBe('enorme'); // 60 m
+    expect(hullShipSize(hull('barque-temoin'), cat)).toBe('minuscule'); // 3 m
+    expect(hullShipSize(hull('navire-temoin'), cat)).toBe('moyenne'); // 25 m
+    expect(hullShipSize(hull('galion-temoin'), cat)).toBe('enorme'); // 60 m
   });
   it('cible qui n’est pas une coque → undefined (chemin normal intact)', () => {
-    expect(hullShipSize(bruiser())).toBeUndefined();
+    expect(hullShipSize(bruiser(), cat)).toBeUndefined();
   });
 });
 
@@ -60,31 +92,31 @@ const canon: Weapon = { name: 'Canon (moyen)', type: 'distance', subType: 'armes
 
 describe('hullHitAdjust — consommé par applyHit (petites armes / table des Tailles)', () => {
   it('cible non-coque → null (chemin normal intact)', () => {
-    expect(hullHitAdjust('moyenne', hache, bruiser())).toBeNull();
+    expect(hullHitAdjust('moyenne', hache, bruiser(), cat)).toBeNull();
   });
   it('tir de PETITE ARME sur une coque → bloqué (l.605) ; ARTILLERIE → passe (plancher 0)', () => {
-    expect(hullHitAdjust('moyenne', arc, hull('cogue'))).toEqual({ blocked: 'petites-armes' });
-    expect(hullHitAdjust('moyenne', canon, hull('cogue'))).toEqual({ extraTB: 0 });
-    expect(isArtilleryWeapon(canon)).toBe(true);
-    expect(isArtilleryWeapon(arc)).toBe(false);
+    expect(hullHitAdjust('moyenne', arc, hull('navire-temoin'), cat)).toEqual({ blocked: 'petites-armes' });
+    expect(hullHitAdjust('moyenne', canon, hull('navire-temoin'), cat)).toEqual({ extraTB: 0 });
+    expect(isArtilleryWeapon(canon, cat)).toBe(true);
+    expect(isArtilleryWeapon(arc, cat)).toBe(false);
   });
-  it('mêlée : coracle (3 m → Minuscule) frappé par un humain (Moyenne) → 2×BE (extraTB = +BE)', () => {
-    expect(hullHitAdjust('moyenne', hache, hull('coracle', 40))).toEqual({ extraTB: 4 }); // BE 4 → 2×BE ⇔ +4
+  it('mêlée : barque (3 m → Minuscule) frappé par un humain (Moyenne) → 2×BE (extraTB = +BE)', () => {
+    expect(hullHitAdjust('moyenne', hache, hull('barque-temoin', 40), cat)).toEqual({ extraTB: 4 }); // BE 4 → 2×BE ⇔ +4
   });
-  it('mêlée : cogue (25 m → Moyenne) — humain Moyenne : « – » ; ogre Grande : 4×BE ; Énorme : 3×BE', () => {
-    expect(hullHitAdjust('moyenne', hache, hull('cogue', 40))).toEqual({ blocked: 'taille' }); // écart 0 → « – »
-    expect(hullHitAdjust('grande', hache, hull('cogue', 40))).toEqual({ extraTB: 12 }); // 4×BE ⇔ +3×BE4
-    expect(hullHitAdjust('enorme', hache, hull('cogue', 40))).toEqual({ extraTB: 8 }); // 3×BE
+  it('mêlée : navire (25 m → Moyenne) — humain Moyenne : « – » ; ogre Grande : 4×BE ; Énorme : 3×BE', () => {
+    expect(hullHitAdjust('moyenne', hache, hull('navire-temoin', 40), cat)).toEqual({ blocked: 'taille' }); // écart 0 → « – »
+    expect(hullHitAdjust('grande', hache, hull('navire-temoin', 40), cat)).toEqual({ extraTB: 12 }); // 4×BE ⇔ +3×BE4
+    expect(hullHitAdjust('enorme', hache, hull('navire-temoin', 40), cat)).toEqual({ extraTB: 8 }); // 3×BE
   });
   it('mêlée : coque plus grande que l’attaquant → « – » (aucun Dégât)', () => {
-    expect(hullHitAdjust('moyenne', hache, hull('galion-bretonnien'))).toEqual({ blocked: 'taille' }); // 60 m → Énorme
+    expect(hullHitAdjust('moyenne', hache, hull('galion-temoin'), cat)).toEqual({ blocked: 'taille' }); // 60 m → Énorme
   });
 });
 
 describe('applyHit contre une coque (résolution complète)', () => {
   it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (l.656), sans prise (l.605), 0 Blessure', () => {
-    const h = hull('cogue');
-    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: true, sl: 4, isDouble: true }, 'distance', { rng: makeRNG(1595) });
+    const h = hull('navire-temoin');
+    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: true, sl: 4, isDouble: true }, 'distance', { rng: makeRNG(1595), catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);
@@ -92,25 +124,25 @@ describe('applyHit contre une coque (résolution complète)', () => {
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'petites-armes' });
   });
   it('mêlée d’un humain sur une coque Énorme → touche sans AUCUN Dégât (case « – »)', () => {
-    const res = rederivePassiveAttack(bruiser(), hull('galion-bretonnien'), hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595) });
+    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'taille' });
   });
-  it('mêlée sur un coracle (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
-    const h = hull('coracle', 40); // BE 4 → mitigation 8
-    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595) });
+  it('mêlée sur une barque (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
+    const h = hull('barque-temoin', 40); // BE 4 → mitigation 8
+    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     // Dégâts = 7 + BF4 + DR3 = 14 ; soak = 2×BE(8) + PA 0 → 6 Blessures.
     expect(res.woundsLost).toBe(6);
-    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: true, sl: 0, isDouble: false }, 'melee', { rng: makeRNG(1595) });
+    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: true, sl: 0, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     expect(weak.woundsLost).toBe(0); // plancher 0 : pas de « min 1 » contre une coque
   });
 });
 
 describe('woundsFromHit — plancher 0 navire piloté par l’appelant (paramètre minWounds)', () => {
   it('minWounds 0 → un coup trop faible ricoche ; défaut 1 → plancher personnage (Robuste)', () => {
-    const h = hull('cogue', 50);
-    expect(woundsFromHit(hache, h, undefined, 2, 0, 0, undefined)).toBe(0);
-    expect(woundsFromHit(hache, bruiser(), 'corps', 1, 0, 1, undefined)).toBe(1);
+    const h = hull('navire-temoin', 50);
+    expect(woundsFromHit(hache, h, undefined, 2, 0, 0, undefined, cat)).toBe(0);
+    expect(woundsFromHit(hache, bruiser(), 'corps', 1, 0, 1, undefined, cat)).toBe(1);
   });
 });

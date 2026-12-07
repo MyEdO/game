@@ -66,6 +66,7 @@ import {
   PREFERENCES,
   type PrefValue,
   meteoDuRegard,
+  meteoDuLieu,
   aretesDeLaCouche,
   aretesDeLaScene,
   cotesDeMarchesDeLaCouche,
@@ -789,18 +790,19 @@ export interface MondeDuPont {
    */
   couronnes: EmpreinteDuMonde[];
   /**
-   * La météo (`meteoDuRegard`, `src/noyau/monde/meteo.ts`, `MeteoDuRegard`) est celle que la scène montre
-   * (`sceneWeatherFx` : aucune en intérieur ni pour un id hors de `ambiance.json › iso.weather`), sous le regard de la
-   * partie. Ce qui tombe (`pluie`, `null` sans `precip` en donnée et au plateau, où une particule vue dans l'axe de sa
-   * chute n'est qu'un point) ne tombe qu'au-dessus des bandes de cases à ciel ouvert (`openSkyRuns`, la vérité d'abri
+   * La météo (`meteoDuRegard`, `src/noyau/monde/meteo.ts`, `MeteoDuRegard`) est celle que le lieu montre
+   * (`meteoDuLieu`, `fxDuLieu` : aucune en intérieur ni pour un temps hors de `ambiance.json › iso.weather` et une
+   * visibilité hors de `iso.visibilite`), sous le regard de la partie. Ce qui tombe (`pluie`, `null` sans `precip`
+   * en donnée et au plateau, où une particule vue dans l'axe de sa chute n'est qu'un point) ne tombe qu'au-dessus
+   * des bandes de cases à ciel ouvert (`openSkyRuns`, la vérité d'abri
    * `shelterField`) : une averse par bande (`averses` : la boîte d'où partent ses particules, centre et demi-étendues
    * en mètres au plafond de la donnée au-dessus du sol le plus haut, et leur nombre, la densité de la donnée par m² de
    * sol, `MAX_PRECIP` au plus pour la scène), le sens unitaire de la chute vent compris et sa vitesse (m/s), la taille
    * d'une particule (m), le temps qu'elle met à tomber jusqu'au sol le plus bas (s), sa teinte et son opacité. Les
    * nappes de brume (`nappes`, en tactique seulement : vues d'en haut, elles s'empileraient en voile, et l'immersion
    * resserre la brume de profondeur, section « Lumière ») sont plates, une par couche de la donnée, au-dessus du sol le
-   * plus bas et des seules bandes à ciel ouvert : leurs triangles en mètres, leur teinte, leur opacité. La météo de la
-   * scène entre dans `plateau.cleDuMonde`.
+   * plus bas et des seules bandes à ciel ouvert, celles du temps puis celles de la visibilité : leurs triangles en
+   * mètres, leur teinte, leur opacité. Le temps et la visibilité du lieu entrent dans `plateau.cleDuMonde`.
    */
   meteo: MeteoDuRegard | null;
 }
@@ -842,7 +844,6 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   lancer: (lancement) => verser(partie.lancer(lancement)),
   entrer: (entree) => verser(partie.entrer(entree)),
   jouerLeFlowDeScene: (entree) => verser(partie.jouerLeFlowDeScene(entree)),
-  poserLeReposDeLEtablissement: (ref, rest) => verser(partie.poserLeReposDeLEtablissement(ref, rest)),
   installerLeReserviste: (id, logement) => verser(partie.installerLeReserviste(id, logement)),
   transfererLeReservisteSurPlace: (id, compagnie) => verser(partie.transfererLeReservisteSurPlace(id, compagnie)),
   renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
@@ -1160,7 +1161,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const fenetre = fenetreADessiner(etat);
     const regard = regardDuJeu(o.regard, !!etat.battle);
     const selection = etat.scene ? selectionDe(etat.scene, etat.catalogue) : null;
-    const plateau = etat.scene ? plateauDeLaScene(etat.scene, casesDuGroupe(etat), regard, etat.catalogue) : null;
+    const plateau = etat.scene ? plateauDeLaScene(etat.scene, meteoDuLieu(etat), casesDuGroupe(etat), regard, etat.catalogue) : null;
     const index = selection?.index;
     const cleDesDecors = secoursDesDecors && index && Object.keys(index.modeles.decors).length
       ? index.revision.toString(36) : null;
@@ -1507,7 +1508,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const volume = volumeDuMonde(scene, prises, etat.catalogue);
       const toits = empreintesDe(toitsDuMonde(scene, prises, etat.catalogue));
       const couronnes = empreintesDe(couronnesDuMonde(scene, etat.catalogue));
-      return { monde: manifesteDe(volume, publierLeMonde('partie', scene, selection, etat.catalogue)), toits, couronnes, meteo: meteoDuRegard(scene, regardDuJeu(o.regard, !!etat.battle), etat.catalogue) };
+      return { monde: manifesteDe(volume, publierLeMonde('partie', scene, selection, etat.catalogue)), toits, couronnes, meteo: meteoDuRegard(scene, meteoDuLieu(etat), regardDuJeu(o.regard, !!etat.battle), etat.catalogue) };
     },
     /**
      * `{ source, volume, toits, couronnes }` : `partie` (la scène de la partie) ou `edition` (celle du dernier

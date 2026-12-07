@@ -10,7 +10,6 @@ export type { InitialisationDuRecrute } from './creation/engagement';
 export * from './vocabulaireDesModeles';
 export {
   creerPartie,
-  refusDePoserLeReposDeLEtablissement,
   type Partie,
   type Intention,
   type EntreesDeLaPartie,
@@ -75,6 +74,7 @@ export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
+  type CampDuJet,
   type ContexteDuJet,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -84,12 +84,11 @@ export {
   type SujetDuCamp,
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
-export type { CritiqueDuCombattant } from '../engine/critical';
+export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/critical';
 export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-export { findCargoById } from '../engine/cargo';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
@@ -114,13 +113,13 @@ export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export { modeleDe } from '../engine/modeleDeProgression';
+export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-export { probabiliteDeReussite } from '../engine/tests';
+export { probabiliteDeReussite, type VerdictDuJet } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
@@ -133,7 +132,7 @@ export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
-export type { Prix } from '../data/schemas/grammaire/mecanique';
+export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -242,9 +241,11 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export type { Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  coeurDeLaPartie,
   effacerLesSurcharges,
   memesRegles,
   refusDesSurcharges,
+  regleOffertePour,
   surchargerUneSaisie,
   surchargesHorsPartie,
   type OptionalRule,
@@ -320,7 +321,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { stepInteraction } from './cascade';
-export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine } from '../engine/types';
+export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
   combatBaseValue,
@@ -332,7 +333,7 @@ export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
-export { fermerLeSiege, siegeDe, siegesDeLaTable, siegesOfferts } from './sieges';
+export { fermerLeSiege, siegeDe, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
 export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
@@ -410,7 +411,6 @@ export {
   BORNES_DE_LA_TROUPE,
   ENVIRONNEMENTS,
   HAUTEURS,
-  METEOS,
   OUVRAGES,
   PINCEAUX,
   PROFILS_DE_TOIT,
@@ -548,10 +548,20 @@ export {
 } from './sceneEditLecture';
 export { lumiereDeLaScene, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
-export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, porteurEnVue, visionDuMonde, type VisionDuMonde } from './visionDuGroupe';
+export {
+  cleDeLaVision,
+  combattantEnVue,
+  coquesEnVue,
+  entiteConnue,
+  nomEnVue,
+  porteurEnVue,
+  visionDuMonde,
+  type VisionDuMonde,
+} from './visionDuGroupe';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
+export { meteoDuLieu } from './meteoDuLieu';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
@@ -604,6 +614,8 @@ export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
+  ARMES_DU_LIEU,
+  ECU,
   EMPRISE_ENTIERE,
   boitesAuNiveau,
   carteEnVue,
@@ -615,6 +627,7 @@ export {
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
+  type CompagnieDuPlan,
   type Etiquette,
   type LieuDuPlan,
   type LieuMisEnPage,
@@ -623,7 +636,7 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
-export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
+export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
@@ -736,8 +749,10 @@ export {
   plateauDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,
+  refusDeLaRencontreDistante,
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
+  rencontreAuxDesDuMonde,
   type OuDeLaRencontre,
   type RencontreDuTour,
   type RapportDeRencontre,
@@ -779,6 +794,7 @@ export {
   documentDeProjet,
   lieuDuGroupe,
   nomDuPoi,
+  OFFRE_QUI_DEVELOPPE,
   placeById,
   placeServices,
   type ProjectDoc,
@@ -786,6 +802,8 @@ export {
   type WorldMap,
 } from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
+export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';

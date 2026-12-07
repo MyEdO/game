@@ -16,7 +16,7 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
-import type { BodyShape, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
+import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -32,7 +32,9 @@ import {
   type JetDeTest,
   type OpposedResult,
   type OrigineDuJet,
+  palierDuJet,
   type TestResult,
+  type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
@@ -45,7 +47,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { HORS_MODAL, MODAL_DEFS, type HorsModalDef, type ModalDef } from './modalArbiter';
-import { attackWeaponOf, faitsPrevusDeLaFuite, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
+import { attackWeaponOf, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, stepOpposedFreeze, tableStepDef } from './cascade';
@@ -62,6 +64,7 @@ import {
   type FaitApplique,
   type IssueDObjet,
   type MitigationDesBlessures,
+  type ObjetTenu,
   type OpAppliquee,
   type PrixDuNegoce,
 } from '../engine/faits';
@@ -75,15 +78,13 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreDIncantation } from './fenetreDIncantation';
 
-export type VerdictDuJet = 'reussite' | 'echec';
-
 export interface DeDuTest {
   d100: number;
   dr: number | null;
   reussi: boolean;
   verdict: VerdictDuJet;
-  critique?: true;
-  maladresse?: true;
+  /** Le palier Stupéfiant du Tableau des Résultats (`palierDuJet`), publié avec le DR d'un Test. LDB 12 l.104-114, l.127 */
+  stupefiant?: true;
   forcee?: true;
 }
 
@@ -226,6 +227,8 @@ export interface DetailDEffet {
   op: OpAppliquee;
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
+  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  arme?: ObjetTenu;
 }
 
 /**
@@ -336,6 +339,25 @@ export interface DetailDIvresse {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `mort`. LDB 18 l.34 ; CRB 038 l.92
+ */
+export interface DetailDeMort {
+  /** La cause de la mort : `coup`, `agonie`, `hemorragie`, `maladie`, `effet`, `noyade`, `suffocation`, `bannissement` ou `dissolution`. */
+  cause: CauseDuDeces['genre'];
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `retrait`. LDB 17 l.31 ; #215 ; #237
+ */
+export interface DetailDuRetrait {
+  /** La raison de la sortie de rencontre : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse` ou
+   *  `fuite`. */
+  raison: RaisonDuRetrait;
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -379,7 +401,11 @@ export type DetailDeConsequence =
   /** Genres `maladie` et `dureeDeMaladie`. */
   | DetailDeMaladie
   /** Genre `ivresse`. */
-  | DetailDIvresse;
+  | DetailDIvresse
+  /** Genre `mort`. */
+  | DetailDeMort
+  /** Genre `retrait`. */
+  | DetailDuRetrait;
 
 /**
  * @contrat Vue
@@ -389,12 +415,12 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
-   *  `trainDeVie`, `gages`, `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
+   *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
    *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
-   *  sous de cuivre, négative, −1 d'un membre qui fuit,
+   *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, jours signés de la Durée d'une
@@ -573,8 +599,6 @@ type ReglagesDeLigne = {
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
   modsDR?: ModLine[];
-  critique?: boolean;
-  maladresse?: boolean;
   forcee?: boolean;
   puissance?: true;
 };
@@ -588,17 +612,17 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, critique, maladresse, forcee, puissance } = options;
+  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, forcee, puissance } = options;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, c, undefined, getTestPolicy(cat)).success);
+  const dr = cacherDR || !r ? null : r.sl ?? 0;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : c,
     jet: r && masque !== 'roll' ? {
-      d100: r.roll, dr: cacherDR ? null : r.sl ?? 0, reussi, verdict: reussi ? 'reussite' : 'echec',
-      ...(critique ? { critique: true } : {}),
-      ...(maladresse ? { maladresse: true } : {}),
+      d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
+      ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
       ...(forcee ? { forcee: true } : {}),
     } : null,
     ...(r && masque === 'roll' ? { masque: true, ...(teste ? { jete: { porteur: qui ?? null, reference: teste, issue: { roll: r.roll, cible: c, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
@@ -750,8 +774,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
       composition: annonce && compositionDuJet(annonce),
-      critique: r?.isCritical,
-      maladresse: r?.isFumble,
     }, cat)]);
   },
   contreSort: (s, cat) => {
@@ -964,13 +986,13 @@ function etapeCourante(s: Jeu): CascadeStep | undefined {
 }
 
 /** Les faits d'une étape : ceux qu'elle a appliqués (`step.faits`), sinon, tant qu'elle attend sa validation, ceux que
- *  son application prévoit — la Blessure critique de sa fenêtre de Déviation (`faitsPrevusDuCritique`), les États
- *  Brisés de sa Fuite (`faitsPrevusDeLaFuite`), l'arme de sa Maladresse tirée (`faitsPrevusDeLOups`), son annonce
- *  (`faitsAnnonces`). Un fait stocké est un fait appliqué. */
+ *  son annonce prévoit (`faitsAnnonces`). Deux prévisions n'en sont pas, faute d'être ce que « Continuer » applique sans
+ *  dé : la fenêtre de Déviation prévoit la Blessure critique de l'option « Subir » quel que soit le choix posé
+ *  (`faitsPrevusDuCritique`) ; la Maladresse tirée, ce que son application pose sans dé (`faitsPrevusDeLOups`), quand
+ *  d'autres Oups en tirent un. Un fait stocké est un fait appliqué. */
 export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): FaitApplique[] {
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
-  if (step.fuite) return faitsPrevusDeLaFuite(s, step.fuite);
   if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result, catalogueDu(s));
   return faitsAnnonces(s, step, catalogueDu(s));
 }

@@ -8,7 +8,8 @@ import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import type { Possession } from './possession';
-import { MOUNT_INCIDENTS } from './travelTables';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   ALLURE_KMH_PER_M, mountProfileById, mountProfileForCreature, mountBE,
   heroMount, heroCombatMount, partyMounts, partyFullyMounted, availableAllures, mountedSpeedKmh,
@@ -71,7 +72,7 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
       id, type: 'creatures', label: 'Cheval du témoin', source, title: null, folder: null, char: {}, appearance: { species: 'cheval' },
       traits: [{ id: 'dresse-monture' }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     }],
-    'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.' }],
+    'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.', localisations: 'quadrupede', maison: 'fixture' }],
     'montures.json': [{ id, type: 'montures', label: 'Cheval du témoin', creatureIds: [id],
       m: mouvement, e: 45, trot: true, encPortee: 8, source }],
   });
@@ -148,7 +149,7 @@ describe('montures du groupe (bêtes possédées)', () => {
 });
 
 describe('resolveMountIncident (EDOC 07 l.157-174)', () => {
-  const entry = (id: string) => MOUNT_INCIDENTS.find((e) => e.id === id)!;
+  const entry = (id: string) => entreeDe('incidentsMonture', id, catalogueDuProcessus())!;
 
   it('Sangle cassée : Test de Chevaucher du cavalier + état persistant', () => {
     const r = resolveMountIncident(entry('sangle-cassee'), mountOf('cheval-de-monte'), makeRNG(3));

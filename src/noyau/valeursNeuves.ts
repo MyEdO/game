@@ -230,6 +230,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
+    case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
     case 'disarm': return { op: 'disarm' };
@@ -292,8 +293,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
 }
 
 /** Effet par défaut d'un type — délégué à la FABRIQUE du registre (`EFFECT_HANDLERS[t].make`). */
-export function newEffect(type: Effect['type']): Effect {
-  return EFFECT_HANDLERS[type].make();
+export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProcessus()): Effect {
+  return EFFECT_HANDLERS[type].make(cat);
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,

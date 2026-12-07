@@ -1,8 +1,24 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bourse, carte, cartouche } from './figures';
-import { apercuDe, cadre, caseObjet, esc, fondDeCarton, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rond, signets } from './kit';
-import { ligneDeListe } from './listes';
+import {
+  apercuDe,
+  cadre,
+  caseObjet,
+  esc,
+  jauge,
+  medaillon,
+  moinsPlus,
+  onglets,
+  outil,
+  plaque,
+  portrait,
+  rond,
+  signets,
+  picto,
+} from './kit';
+import { ligneDeListe, puce } from './listes';
+import { fondDeCarton } from './ecran';
 import { colonne } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';
@@ -16,6 +32,18 @@ const poser = (html: string) => {
 };
 
 describe('les primitives du kit', () => {
+  it('le pictogramme peint un tracé nu au trait de la primitive qui le porte, et laisse une pièce peinte telle quelle', () => {
+    const trace = { trace: '<path d="M4 4h16"/>' };
+    const peint = (html: string) => {
+      const svg = poser(html).querySelector('svg[data-primitive="picto"]')!;
+      return ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'].map((a) => svg.getAttribute(a));
+    };
+    expect(peint(picto(trace))).toEqual(['none', 'currentColor', '1.6', 'round', 'round']);
+    expect(peint(picto(trace, 15, '', 2.2))[2]).toBe('2.2');
+    expect([plaque('Partir', '', { icone: trace }), rond(trace, 'Fait', '', 'menu'), rond(trace, 'Fait', '', 'petit'), sceau(trace, 'grand'), puce(trace)].map((h) => peint(h)[2])).toEqual(['1.7', '3', '1.6', '1.9', '2']);
+    expect(peint(picto({ svg: '<path fill="currentColor" d="M4 4h16"/>' }))).toEqual([null, null, null, null, null]);
+  });
+
   it('la plaque est un bouton : fermée, il ne se presse pas ; armée, elle porte l’appel principal', () => {
     const fermee = poser(plaque('Partir', 'data-a="partir"', { fermee: true })).querySelector('button')!;
     const armee = poser(plaque('Partir', 'data-a="partir"', { armee: true })).querySelector('button')!;
@@ -51,27 +79,27 @@ describe('les primitives du kit', () => {
   });
 
   it('le rond est un bouton nommé : fermé, il ne se presse pas ; il porte un pictogramme ou un chiffre', () => {
-    const ferme = poser(rond('<path d="M1 1h2"/>', 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
+    const ferme = poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
     expect([ferme.disabled, ferme.getAttribute('aria-label'), ferme.dataset.a]).toEqual([true, 'Journal', 'journal']);
     expect(poser(rond(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
   });
 
   it('le rond en marque est une image nommée à l’habit du rond, qui ne se presse pas', () => {
-    const r = poser(rond('<path d="M1 1h2"/>', 'Fait', '', 'menu', { arme: true, marque: true }));
+    const r = poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Fait', '', 'menu', { arme: true, marque: true }));
     const m = r.querySelector<HTMLElement>('.bouton-rond')!;
     expect([r.querySelector('button'), m.tagName, m.getAttribute('role'), m.getAttribute('aria-label'), m.dataset.bulle]).toEqual([null, 'SPAN', 'img', 'Fait', undefined]);
-    expect(m.className).toBe(poser(rond('<path d="M1 1h2"/>', 'Fait', '', 'menu', { arme: true })).querySelector('button')!.className);
+    expect(m.className).toBe(poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Fait', '', 'menu', { arme: true })).querySelector('button')!.className);
   });
 
   it('l’outil est un bouton qui dit son écran ouvert ; fermé, il ne se presse pas', () => {
-    const ouvert = poser(outil('<path d="M1 1h2"/>', 'Carte', 'data-a="carte"', { ouvert: true })).querySelector('button')!;
-    const ferme = poser(outil('<path d="M1 1h2"/>', 'Carte', '', { ferme: true })).querySelector('button')!;
+    const ouvert = poser(outil({ trace: '<path d="M1 1h2"/>' }, 'Carte', 'data-a="carte"', { ouvert: true })).querySelector('button')!;
+    const ferme = poser(outil({ trace: '<path d="M1 1h2"/>' }, 'Carte', '', { ferme: true })).querySelector('button')!;
     expect([ouvert.getAttribute('aria-pressed'), ouvert.disabled, ouvert.textContent]).toEqual(['true', false, 'Carte']);
     expect(ferme.disabled).toBe(true);
   });
 
   it('le −/+ ferme le rond du bord atteint', () => {
-    const r = poser(moinsPlus('<b>0</b>', { dessins: { moins: '<path/>', plus: '<path/>' }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins: false }));
+    const r = poser(moinsPlus('<b>0</b>', { dessins: { moins: { trace: '<path/>' }, plus: { trace: '<path/>' } }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins: false }));
     expect([...r.querySelectorAll('button')].map((b) => [b.dataset.a, b.disabled])).toEqual([['moins', true], ['plus', false]]);
   });
 
@@ -98,6 +126,14 @@ describe('les primitives du kit', () => {
     const c = poser(champ('Nom', 'data-a="nom"', { valeur: 'Bjorn "le Roux"', attente: 'Un nom…' }));
     const saisie = c.querySelector<HTMLInputElement>('label.champ > input')!;
     expect([saisie.value, saisie.placeholder, saisie.dataset.a, c.querySelector('.rubrique')?.textContent]).toEqual(['Bjorn "le Roux"', 'Un nom…', 'nom', 'Nom']);
+    expect(c.querySelector('.curseur-texte')).toBeNull();
+  });
+
+  it('le champ en saisie garde sa saisie et dessine sa valeur, échappée, suivie d’un curseur fixe, cachée aux lecteurs d’écran', () => {
+    const c = poser(champ('Nom', '', { valeur: 'Bjorn <le Roux>', enSaisie: true }));
+    const dessin = c.querySelector<HTMLElement>('label.champ.en-saisie > .valeur-saisie')!;
+    expect([c.querySelector<HTMLInputElement>('label.champ > input')!.value, dessin.textContent, dessin.lastElementChild?.className, dessin.getAttribute('aria-hidden')])
+      .toEqual(['Bjorn <le Roux>', 'Bjorn <le Roux>', 'curseur-texte', 'true']);
   });
 
   it('la ligne de liste dit son choix, son refus, et porte son aperçu', () => {
@@ -113,20 +149,20 @@ describe('les primitives du kit', () => {
   });
 
   it('le sceau écrit un chiffre, nombre ou chiffres écrits, et grave un pictogramme', () => {
-    const contenu = (c: string | number) => poser(sceau(c, 'grand')).querySelector('.sceau')!;
+    const contenu = (c: Parameters<typeof sceau>[0]) => poser(sceau(c, 'grand')).querySelector('.sceau')!;
     expect([contenu(7), contenu('05')].map((e) => e.querySelector('b')?.textContent)).toEqual(['7', '05']);
-    expect(contenu('<path d="M0 0"/>').querySelector('svg[data-primitive="picto"]')).not.toBeNull();
+    expect(contenu({ trace: '<path d="M0 0"/>' }).querySelector('svg[data-primitive="picto"]')).not.toBeNull();
     expect(contenu('').children.length).toBe(0);
   });
 
   it('le cartouche de titre porte un médaillon inerte, de fer ; celui d’une ligne, de laiton', () => {
-    expect(poser(cartouche({ icone: '<path/>', nom: 'Grisefosse', taille: 'titre' })).querySelector('.cartouche .medaillon')!.className).toContain('fer');
-    expect(poser(cartouche({ icone: '<path/>', nom: 'Grisefosse', taille: 'titre' })).querySelector('.medaillon.inerte')).not.toBeNull();
-    expect(poser(cartouche({ icone: '<path/>', nom: 'Forge' })).querySelector('.cartouche .medaillon.laiton')).not.toBeNull();
+    expect(poser(cartouche({ icone: { trace: '<path/>' }, nom: 'Grisefosse', taille: 'titre' })).querySelector('.cartouche .medaillon')!.className).toContain('fer');
+    expect(poser(cartouche({ icone: { trace: '<path/>' }, nom: 'Grisefosse', taille: 'titre' })).querySelector('.medaillon.inerte')).not.toBeNull();
+    expect(poser(cartouche({ icone: { trace: '<path/>' }, nom: 'Forge' })).querySelector('.cartouche .medaillon.laiton')).not.toBeNull();
   });
 
   it('le médaillon d’un titre est inerte et de fer ; visé, il le dit', () => {
-    expect(poser(medaillon('<path/>', { taille: 'grand', inerte: true, vise: true })).querySelector('.medaillon')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['fer', 'inerte', 'vise']));
+    expect(poser(medaillon({ trace: '<path/>' }, { taille: 'grand', inerte: true, vise: true })).querySelector('.medaillon')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['fer', 'inerte', 'vise']));
   });
 
   it('le portrait d’une place libre est de fer, vide ; choisi, il porte son halo', () => {
@@ -135,7 +171,7 @@ describe('les primitives du kit', () => {
   });
 
   it('la bourse commune pose la part de chacun et le total', () => {
-    const b = poser(bourse({ icone: '<path/>', parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }, { nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }));
+    const b = poser(bourse({ icone: { trace: '<path/>' }, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }, { nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }));
     expect([...b.querySelectorAll('.part > span')].map((e) => e.textContent)).toEqual(['Bjorn', 'Mira']);
     expect(b.querySelector('.total > b')?.textContent).toBe('15/-');
   });
@@ -161,7 +197,7 @@ describe('les primitives du kit', () => {
   });
 
   it('la case d’objet montre son pictogramme, son compte et son nom ; un `refus` la ferme et se dit en bulle', () => {
-    const c = poser(caseObjet({ icone: '<path d="M1 1h2"/>', nom: 'Potion <soin>', apercu: { nom: 'Potion' }, compte: 3, attrs: 'data-a="utiliser"', refus: 'Sac plein' }));
+    const c = poser(caseObjet({ icone: { trace: '<path d="M1 1h2"/>' }, nom: 'Potion <soin>', apercu: { nom: 'Potion' }, compte: 3, attrs: 'data-a="utiliser"', refus: 'Sac plein' }));
     const boite = c.querySelector<HTMLButtonElement>('.case-objet.petite > button.boite-objet')!;
     expect([boite.disabled, boite.dataset.bulle, boite.dataset.a, boite.querySelector('em')?.textContent]).toEqual([true, 'Sac plein', 'utiliser', '3']);
     expect(c.querySelector('.nom-objet')?.textContent).toBe('Potion <soin>');

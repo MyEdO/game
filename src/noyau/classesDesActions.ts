@@ -57,7 +57,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
-  incanterLeSort: 'invité', focaliserLeSort: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
+  incanterLeSort: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
   prendreLaPanoplie: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
@@ -110,6 +110,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli
   // universel).
   approvisionnerLaPiece: 'invité',
+  // L'ordre d'une compagnie au tour de campagne : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
+  ordonner: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), la porte, le pas, le pivot du regard et le meneur commun.
@@ -117,8 +119,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', actionnerLaPorte: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
-  // L'entrée du groupe sur un site (Lustria 84 l.9-11).
-  entrerAuSite: 'monde',
+  // L'entrée du groupe sur un site et sa sortie (Lustria 84 l.9-11).
+  entrerAuSite: 'monde', quitterLeSite: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu
   // de la réserve (MyEdO/game#5302) : des décisions de groupe, celles du siège du monde.
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
@@ -131,16 +133,17 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   affecterAuRoleABord: 'monde', affecterALaStation: 'monde',
   // La table de jeu, le repos, le temps, la Chance regagnée (règle optionnelle).
   ouvrirLesJeux: 'monde', ouvrirLeRepos: 'monde', laisserPasserLeTemps: 'monde', restaurerLaFortune: 'monde',
-  // Le tour de campagne : l'ordre d'une compagnie et la révélation (MyEdO/game#5753).
-  ordonner: 'monde', resoudreLeTour: 'monde',
+  // La révélation du tour de campagne (MyEdO/game#5753).
+  resoudreLeTour: 'monde',
   // ═══ hôte / local : l'administration de la partie, l'état d'écran du client ═══
   // Élection LOCALE d'écran, hors réseau PAR CONSTRUCTION (même famille que `localIntent`) : le clic
   // qui élit le porteur du mode Dissiper n'engage rien — il ouvre le choix du Sort CHEZ CE JOUEUR.
   // `emettreIntentInvite` (`reseau.ts`) le joue dans le store de l'émetteur et n'envoie aucun intent ; le
   // COMMIT, lui (`dissiperLeSort`), est exposé. Voyager le ferait naître chez l'HÔTE.
   designerLeSupport: 'local',
-  // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
+  // ── Sièges de la coop : l'attribution des héros, des emplacements, du rôle MJ et des compagnies (`noyau/sieges.ts`) ─
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte', affecterLeParticipantAuSiege: 'hôte',
+  affecterLaCompagnieAuSiege: 'hôte',
   // L'état propre du projet, que la save de l'hôte garde (`noyau/contenuDuProjet.ts`).
   poserLeContenuDuProjet: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.

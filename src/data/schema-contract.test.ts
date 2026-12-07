@@ -6,7 +6,7 @@
  *      parse et valide son JSON réel — message actionnable ;
  *  (b) EXHAUSTIVITÉ : tout `.json` des DEUX racines est soit registré, soit dans `PENDING` (gelé à l'état
  *      initial de la migration — characteristics.json en est sorti, l'EXEMPLAIRE de la convention) ;
- *  (c) CLIQUET : une entrée `PENDING` qui a désormais un schéma doit en SORTIR (sinon la liste ne
+ *  (c) CLIQUET : une entrée `PENDING` qui a un schéma doit en SORTIR (sinon la liste ne
  *      fond jamais, cf. le même resserrage sur `no-emoji-affordance.test.ts`) ;
  *  (d) preuve plantée : une clé inconnue est REJETÉE par le schéma `characteristics` (TDD).
  */

@@ -12,14 +12,14 @@ import type { SpellData } from '../data';
 /** Shape minimale des métadonnées de résolution lues par `spellSupport` — sous-ensemble de
  *  `SpellData`. Pas d'import circulaire : les types sont inline (chaînes littérales / primitives). */
 export interface SpellResolutionMeta {
-  breathAttack?: boolean | true;
+  breathAttack?: true;
 }
 
 /**
  * Niveau de prise en charge MÉCANIQUE d'un sort (pour l'inventaire et les badges UI) :
  *  - 'mecanique' : tous ses effets connus sont appliqués par le moteur (ops mécaniques, touche de
  *    Projectile magique et/ou attaque de zone du Souffle) ;
- *  - 'partiel'   : effets mécaniques + un volet journalisé « arbitrage MJ » ;
+ *  - 'partiel'   : effets mécaniques + un volet que le vocabulaire ne porte pas, journalisé verbatim ;
  *  - 'narratif'  : RIEN n'est appliqué mécaniquement — l'effet est journalisé verbatim
  *    (sorts utilitaires, Traits temporisés, enchantements d'arme…).
  *
@@ -37,7 +37,8 @@ export function spellSupport(
   // (`applyAreaAttack`, même fichier). Une ZdE (`target.kind === 'area'`) ne fait que CHOISIR les
   // cibles (`castCommitZone`, même fichier) des effets portés par les ops.
   const mech = ops.filter((o) => o.op !== 'narrative').length > 0 || missile || spell.breathAttack != null;
-  const narr = ops.some((o) => o.op === 'narrative');
+  // Une rangée de table (`rollTable.entries[].ops`) peut garder sa clause en prose.
+  const narr = ops.some((o) => o.op === 'narrative' || (o.op === 'rollTable' && (o.entries ?? []).some((e) => e.ops.some((r) => r.op === 'narrative'))));
   if (mech && narr) return 'partiel';
   if (mech) return 'mecanique';
   return 'narratif';

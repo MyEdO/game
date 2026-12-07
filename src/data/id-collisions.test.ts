@@ -77,7 +77,7 @@ const KNOWN_CROSS = [
   'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
   'protection', 'rapide', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
-  'vision-nocturne', 'vomissement',
+  'vision-nocturne', 'vomi-bileux', 'vomissement',
 ].sort();
 
 describe('intégrité des ids de données', () => {

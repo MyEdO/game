@@ -16,15 +16,15 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../e
 import { donneeDe, faitDEtat, faitDePerte, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import { critEntryCodexCategory } from '../../engine/critical';
-import type { EntreeDuJournal } from '../../engine/journal';
 import { texteRedige } from '../../hote/journal.testkit';
+import { faitsDuJournal } from '../combatLog.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 
-/** #4911 — tout État posé à 0 Blessure a sa ligne, une fois, après la perte et avant « hors de combat » ;
+/** #4911 — tout État posé à 0 Blessure a son fait, une fois, après la perte ;
  *  l'État que la prose de son producteur dit déjà (l'Hémorragie d'une passe de Chirurgie) n'a pas de ligne de plus.
  *  LDB 18 l.15 ; LDB 16 l.105 ; LDB 14 l.219 ; LDB 10 l.184. */
 
@@ -55,24 +55,18 @@ function combat(combatants: Combatant[]): void {
 }
 
 describe('#4911 — les États posés à 0 Blessure sont dits', () => {
-  it('coup Critique sur un porteur d’Hémorragique : À Terre et Inconscient une fois chacun, après la touche, avant « hors de combat »', () => {
+  it('coup exact sur un PNJ important porteur d’Hémorragique : la mise hors de combat est dite par À Terre puis Inconscient, au ton grave (LDB 18 l.15 ; LDB 16 l.105)', () => {
     seedBattleRng(1);
     const h = hardi();
     const g = gobelinSaignant();
     combat([h, g]);
-    const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
     draineEtLit(banc.getState);
-    const journal = banc.getState().battle!.log.map((l) => l.entree);
-    const pose = (id: string) => (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === g.id && e.fait.id === id && e.fait.valeur === 1;
-    const rang = (ligne: string) => journal.findIndex((e) => texteRedige(e) === ligne);
-    expect(journal.filter(pose('a-terre')), 'À Terre une fois').toHaveLength(1);
-    expect(journal.filter(pose('inconscient')), 'Inconscient une fois').toHaveLength(1);
-    const touche = journal.findIndex((e) => e.sorte === 'coup');
-    expect(touche).toBeGreaterThanOrEqual(0);
-    expect(journal.findIndex(pose('a-terre'))).toBeGreaterThan(touche);
-    expect(journal.findIndex(pose('inconscient'))).toBeGreaterThan(journal.findIndex(pose('a-terre')));
-    expect(rang('Gobelin est mis hors de combat !')).toBeGreaterThan(journal.findIndex(pose('inconscient')));
+    expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.cible === g.id)).toEqual([
+      { kind: 'critique', fait: faitDEtat(g.id, 'a-terre') },
+      { kind: 'critique', fait: faitDEtat(g.id, 'inconscient') },
+    ]);
   });
 
   it('Critique dont le Test inline pose l’Inconscient avant la clôture du coup : À Terre posé et dit (LDB 18 l.15)', () => {
@@ -104,7 +98,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
       ]);
   });
 
-  it('suffocation : la perte, puis les faits d’État, puis l’évanouissement (LDB 18 l.346)', () => {
+  it('suffocation : la perte, puis les faits d’État, puis le décompte de BE Rounds (LDB 18 l.346)', () => {
     const h = hardi();
     h.wounds.current = 1;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
@@ -113,7 +107,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
       faitDePerte(h.id, 1, 'sans'),
       faitDEtat(h.id, 'a-terre'),
       faitDEtat(h.id, 'inconscient'),
-      'Hardi s\'évanouit, privé d\'air — mort dans 4 Round(s).',
+      'Hardi étouffe — mort dans 4 Round(s).',
     ]);
   });
 
@@ -132,7 +126,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = hardi();
     h.wounds.current = 0;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
-    expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), 'Hardi suffoque — mort dans 4 Round(s).']);
+    expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), 'Hardi étouffe — mort dans 4 Round(s).']);
   });
 
   it('Incident de Tir sur un tireur à 2 PB : le fait dit la perte réelle, aucune ligne de l’Oups n’en porte le nombre (LDB 14 l.34)', () => {

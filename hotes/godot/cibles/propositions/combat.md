@@ -1,13 +1,14 @@
 # Propositions : combat (2026-11-16, #3935)
 
 Compte rendu des trente et un états dessinés (onze le 2026-11-16, vingt écrans neufs le 2026-11-17, #4411) depuis la cible écrite `../ecrites/combat.md`, le contrat `../combat.md` et les
-maquettes validées (`../maquettes/`). Sources au dépôt : un écran par fichier de `sources/maquettes/`, la liste de ses
+images proposées de `../maquettes/`. Sources au dépôt : un écran par fichier de `sources/maquettes/`, la liste de ses
 états, chacun une donnée écrite au format de `sources/maquettes/maquette.ts`, dessinée par
 `sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `jet-avant-le-de`,
 `defense`, `jet-d-attaque`, `coup-critique`, `debut-du-round`, `determination`, `fin-du-combat` (dont `fin-victoire`,
 la bannière d'issue et la fenêtre du butin) et `tour-de-combat`, premières maquettes du tour de l'actif : la barre de
-l'actif (960 × 138, centrée, à 8 du bas : Blessures, Mouvement, Action, Avantage, Détermination, États ; le portrait
-au centre ; les actions rangées par familles en onglets, « Action », « Situation », « Gestes », « Rapides ») et ses
+l'actif (960 × 138, centrée, à 8 du bas : à gauche du portrait, Action, Avantage, Détermination, Mouvement, États, et
+au pied les six emplacements rapides, toujours visibles (#6296) ; le portrait au centre ; les actions rangées par familles
+en onglets, « Action », « Situation », « Gestes ») et ses
 états `combat-rapides`, `combat-liste`, `cible-survolee`, `tour-adverse`, `journal-ouvert`, `fiche-au-clic`,
 `meuble-engage-a-terre`, `meuble-tireur`, `meuble-chef-de-piece`, `cible-montee`, `visee-de-siege`.
 `sources/combat/` garde les socles de la cour (`cour.js`, `socle.js`, `jet.js` et leurs feuilles).
@@ -149,18 +150,24 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - À valider (#4585) : sous la bannière d'issue d'un combat, la sortie a une largeur (254) pour toutes les issues.
 
 ## fin-victoire (F1)
-- Le cartouche « Victoire » remonte ; le bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory`
-  (`src/noyau/pendings.ts:84-99`) : « Expérience » de chaque héros et « Argent » (`ecran.victoire.*`), les vaincus groupés, le butin
-  ligne par ligne.
-- Verbes : un portrait d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (« Attribuer », la ligne quitte la liste ;
-  non attribuée, elle va au premier héros à la fermeture, `src/noyau/issueDeCombat.ts:47`) ; « Dépecer »,
-  `fenetreChoisir('victoire', 'depecer', creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
+- Validée sur pièce par l'utilisateur le 2026-12-06 (https://github.com/MyEdO/game/issues/5742#issuecomment-7457195974) :
+  sous la bannière « Victoire », l'Expérience de chaque membre et l'argent réparti entre les bourses en une phrase ; le
+  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings.ts:111-127`) en trois places :
+  les pertes (un membre touché par ligne : mort, hors de combat, séquelle), les vaincus groupés, le butin ligne par
+  ligne avec son destinataire (`listeAChoisir`, chaque membre et sa charge) ; pertes et butin défilent, de 4 à 15
+  membres.
+- Revue et validée le même jour (https://github.com/MyEdO/game/issues/5742#issuecomment-7457873976) : les trois
+  colonnes prennent toute la hauteur de la fenêtre, leur barre de défilement visible ; « Reprendre » est le rond
+  maître de la fin du tour, à sa place. Cas limites : `fin-victoire-compagnie` (quinze membres, les pertes d'un membre
+  l'une sous l'autre, les PX regroupés par montant), `fin-victoire-sans-butin` (« Aucune perte. », « Aucun objet. »,
+  l'argent omis quand il est nul), `fin-impasse` (« Le combat s'enlise », « Reprendre » sous la bannière).
+- Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)`, reprenable jusqu'à la fermeture, qui
+  livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
+  creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
 - Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
-  `src/noyau/combatEffects.ts:359`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
-- À valider : le cartouche reste centré au-dessus du bandeau (tension F1 inchangée) ; 20 PX, 14/6 et les trois objets
-  sont des valeurs d'exemple (donnée de scène) ; « Reprendre » (charte) là où le jeu dit « Continuer »
-  (`verbe.victoire.fermer`, `src/i18n/messages/fr.ts:352`) ; deux portraits par ligne plutôt que les colonnes de
-  `exploration-et-recit/butin`.
+  `src/noyau/combatEffects.ts:544`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
+- Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
+  (charte), le libellé du jeu (`verbe.victoire.fermer`).
 
 ## fin-defaite, fin-repli, fin-aneantissement (F2)
 - Un cartouche par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,
@@ -184,7 +191,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - À valider : la fiche ne prend pas tout l'écran, les ancrages restent visibles ; montrée sur Berta (un héros qui
   n'est pas l'actif) ; réserves sur une colonne ; chiffres en Open Sans SemiBold, ceux des disques en Grenze ; pas d'onglet « Sorts » (Berta n'est pas
   lanceuse).
-- « M 2 » de la maquette de fiche contre 4 / 4 au meuble : sans objet. La fiche validée montre Ilyanwe À Terre
+- « M 2 » de la maquette de fiche contre 4 / 4 au meuble : sans objet. L'image proposée de la fiche montre Ilyanwe À Terre
   (0 / 17), son Mouvement effectif est la moitié de 4 (`src/engine/encumbrance.ts:53-66`) ; debout, le meuble dit 4.
 
 ## cible-survolee (T14, T15, T16)
@@ -246,7 +253,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Retirer un État » déjà choisie et le sceau cerné dans l'ordre.
 - Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques')`,
   `depenserLaDetermination(id, 'retirerUnEtat', etat)`.
-- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est `cs.fragGettingUp` (`src/i18n/messages/fr.ts:2087`).
+- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combatSlice.ts`).
 - À valider : le noyau dépense au geste, l'hôte tient donc la carte choisie jusqu'à « Dépenser », et « Annuler »
   ferme sans rien dépenser ; un héros qui porte plusieurs États aurait une carte par État ; ruban « Détermination »
   (`verbe.depenserLaDetermination`).

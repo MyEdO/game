@@ -1,9 +1,3 @@
-import { describe, it, expect } from 'vitest';
-import { scanSceneMutation } from '../scripts/guards/lib/sceneMutation.mjs';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
-import { detenteur } from './lib/detenteur.testkit';
-
 /**
  * Garde-fou « immutabilité de la scène du store » — `src/noyau/monde/vision.ts` et
  * `src/noyau/monde/sceneMemo.ts` (`memoByRef`) reposent sur l'invariant qu'aucun code de `src/**` ne
@@ -23,8 +17,13 @@ import { detenteur } from './lib/detenteur.testkit';
  * L'objet n'est donc JAMAIS un porteur de la scène DU STORE au moment de la mutation — l'invariant ne s'y applique pas. Testé plus bas : si
  * cette exclusion devenait un cimetière (plus aucune mutation réelle dedans), le test le signale.
  */
+import { describe, it, expect } from 'vitest';
+import { scanSceneMutation } from '../scripts/guards/lib/sceneMutation.mjs';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
+import { detenteur } from './lib/detenteur.testkit';
 
-/** Authoring-time (voir JSDoc ci-dessus) — jamais un porteur de la scène DU STORE. */
+/** Authoring-time (voir l'en-tête du fichier) — jamais un porteur de la scène DU STORE. */
 const AUTHORING_EXCLUDED = (rel: string) => rel.startsWith('src/scenes/test-scenarios/');
 
 /** Corpus SCANNÉ une fois pour les deux assertions (l'invariant et la réalité de son exclusion) :

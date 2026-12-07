@@ -27,7 +27,7 @@
  */
 import { avecSigne } from '../lib/avecSigne';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { nomDe, nomOuAbsence } from '../engine/nom';
+import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { rollTest } from '../engine/tests';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -36,7 +36,6 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { byId, combatStakeRef } from '../data/index';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
-import { porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { testValue } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
@@ -58,7 +57,7 @@ import { dataLabel } from '../data';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
 export interface PursuitSpec {
@@ -359,7 +358,7 @@ function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: 
     // surface. Le jet teste la Compétence de la manche — la MÊME que celle des rangées des coureurs.
     const teste = { skill: { id: p.skill } };
     const t = rollTest({ porteur: f.id ?? null, teste }, f.skill, PURSUIT_DIFFICULTY, rng);
-    log.push({ sorte: 'jet', camp: { nom: f.label, sujet: { teste, difficulte: PURSUIT_DIFFICULTY }, roll: t.roll, cible: t.target, dr: t.sl }, reussi: t.success });
+    log.push({ sorte: 'jet', camp: campDuJet(f.label, { teste, difficulte: PURSUIT_DIFFICULTY }, t), reussi: t.success });
     return { id: f.id ?? f.label, label: f.label, movement: f.movement, total: t.sl + pursuitMoveBonus(f.movement, slowest) };
   });
   return p.partyRole === 'fleeing' ? { fleeing: party, pursuers: foes } : { fleeing: foes, pursuers: party };
@@ -518,19 +517,9 @@ export const GENRES_D_ETAPE = [PURSUIT_MOVE_KIND, PURSUIT_CHOICE_KIND] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Applier de la BANDE de manche : MUET côté conséquence (la résolution de la manche est GLOBALE — elle
-     *  compare tous les DR à la clôture, le réducteur de séquence) ; ne pousse qu'une ligne de journal
-     *  lisible PAR RANGÉE. Une bande sans rangées RENONCE (fail-closed, patron `bandeDeNuit`). */
-    [PURSUIT_MOVE_KIND]: (get, _set, step) => {
-      if (!step.participants) return;
-      const lines: string[] = [];
-      for (const row of step.participants) {
-        const dr = row.result?.sl ?? 0;
-        const who = nomOuAbsence(porteurParId(get(), row.id), 'combattant', row.id);
-        lines.push(t('pursuit.row', { who, label: row.label ?? t('step.pursuitMouvement'), dr: avecSigne(dr) }));
-      }
-      return { applique: lines.map((x) => ligneDeTexte(x)) };
-    },
+    /** Applier de la BANDE de manche : l'issue est GLOBALE, le réducteur de séquence compare tous les DR à la clôture ;
+     *  chaque dé est dit par sa rangée. */
+    [PURSUIT_MOVE_KIND]: () => ({}),
     /** Applier de l'étape de DÉCISION (l.94) : la voie choisie est lue par le réducteur de clôture — ici,
      *  seule la phrase de ce qui a été décidé entre au récit. */
     [PURSUIT_CHOICE_KIND]: (_get, _set, step) => {

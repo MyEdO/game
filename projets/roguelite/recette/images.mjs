@@ -7,12 +7,23 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
-import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, surLaPartieFixe } from './commun.mjs';
+import {
+  CAPTURES,
+  erreurs,
+  fenetreDuCombat,
+  GESTE_DU_RECIT,
+  jouerLeCombat,
+  lancer,
+  page,
+  surLaPartieFixe,
+  polices,
+} from './commun.mjs';
 
 const REFERENCE = fileURLToPath(new URL('./reference', import.meta.url));
 /** L'écart toléré par canal : la composition d'un calque filtré (un portrait hors de combat) varie d'une unité d'une
- *  passe à l'autre sur le même poste, mesuré sur cinq passes à la même tête (#5010). */
-const SEUIL = 1;
+ *  passe à l'autre sur le même poste, mesuré sur cinq passes à la même tête (#5010) ; le dégradé doré d'une étiquette
+ *  (`hameau.png`, « 900 CO »), de deux unités sur quatre pixels, dans quatre courses de file du 30/11 au 06/12 (#5041). */
+const SEUIL = 2;
 const IMAGES = join(CAPTURES, 'images');
 rmSync(IMAGES, { recursive: true, force: true });
 mkdirSync(IMAGES, { recursive: true });
@@ -22,7 +33,7 @@ await p.waitForTimeout(400);
 /** L'image de l'écran, prise quand deux captures de suite sont égales (l'ouverture d'un panneau s'anime) ; un écran
  *  jamais stable est une erreur de la passe. */
 const image = async (nom) => {
-  await p.mouse.move(0, 0); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
+  await p.mouse.move(0, 0); await polices(p); await p.waitForTimeout(300);
   let avant = await p.screenshot({ animations: 'disabled' });
   for (let t = 0; t < 20; t++) {
     await p.waitForTimeout(150);
@@ -34,7 +45,7 @@ const image = async (nom) => {
 };
 const geste = (a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
 await image('hameau');
-for (const id of ['relais', 'temple', 'salle', 'forge', 'cartographe']) { await geste('batiment', id); await image(id); await geste('fermer-panneau'); }
+for (const id of ['relais', 'hospice', 'salle', 'forge', 'cartographe']) { await geste('batiment', id); await image(id); await geste('fermer-panneau'); }
 await geste('chronique'); await image('chronique'); await geste('fermer-panneau');
 await geste('batiment', 'cartographe'); await p.click('[data-a="preparer"]'); await image('depart');
 await geste('fermer-panneau');
@@ -59,7 +70,7 @@ if (await p.$('.carton')) {
   // Le combat revu depuis le carton de sa salle, en source figée, jusqu'à sa bannière, sur l'horloge arrêtée.
   if (await p.$('.carton [data-a="revoir"]')) {
     await p.clock.pauseAt(await p.evaluate(() => Date.now()) + 1000);
-    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click('#combat-fin');
+    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click(GESTE_DU_RECIT);
     await p.clock.resume();
   }
   await p.click('.carton [data-a="fermer"]');

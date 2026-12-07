@@ -6,8 +6,8 @@ import { formatTrait } from './dispatch';
 import type { TraitInstance } from '../statEntry';
 
 /**
- * Parité des Traits de créature (LDB 85). Le registre `TRAITS` est désormais DÉRIVÉ 1:1 de la donnée
- * (`traits.json`) — il n'y a plus de `defs/` mécaniques. Ce garde-fou vérifie donc :
+ * Parité des Traits de créature (LDB 85). Le registre `TRAITS` est DÉRIVÉ 1:1 de la donnée
+ * (`traits.json`). Ce garde-fou vérifie :
  *  1. la DÉRIVATION est totale : chaque trait de `traits.json` est présent dans `TRAITS` (par id) ;
  *  2. la mécanique de CHAQUE trait est portée par un sous-système identifié — soit `dispatch`
  *     (capabilities/passive lus par les helpers), soit un AUTRE sous-système (creatureAttacks /
@@ -38,6 +38,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['hurlement-fantomatique', 'cri de zone (creatureAttacks.ts + combatFlow)'],
   ['regard-petrifiant', 'attaque-Action (creatureAttacks.ts + combatFlow)'],
   ['vomissement', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
+  ['vomi-bileux', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
   ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
@@ -186,6 +187,8 @@ const DISPATCH = new Set<string>([
   'manifestation-de-ghur',
   'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial',
   'toile', 'vision-nocturne', 'vol',
+  // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
+  'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
   // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'studieux-bno', 'enflammee',
   // Atouts de STRUCTURE de siège (ADE II 8) : capabilities `structResistant`/`structImpenetrable`
@@ -204,8 +207,7 @@ const DISPATCH = new Set<string>([
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre
   // (Disciples de Tzeentch), structurel — `talentEffects.traitGrantedTalents`), `grantCareerTalent` ×10
   // (achats hors-Carrière au tarif normal — `talentEffects.careerTalentAdditions`) + `capabilities.markMutations`
-  // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations` — PLUS LÉGER que Khorne :
-  // ni Frénésie ni blocage d'incantation, non RAW pour Tzeentch).
+  // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations`).
   'marque-de-tzeentch',
   // Ogre (ADE II 2 l.751, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
@@ -217,11 +219,11 @@ const DISPATCH = new Set<string>([
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
   'pisteur',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
-  // `hasAutoClimb`/`hasClimbFullSpeed` (dispatch.ts:374/380) → traversée verticale du pathing
+  // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
   // (`path.climbTraverseFor`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
   // (`ai-climb.test.ts`). Canal dispatch.
   'grimpant',
-  // Lanceur de Sorts : capability `spellcaster` (donnée), lue par `knowsCastingSkill` (magic.ts:278) —
+  // Lanceur de Sorts : capability `spellcaster` (donnée), lue par `knowsCastingSkill` (`engine/magic.ts`) —
   // la créature peut incanter sans posséder la Compétence en propre — et par `listesDeSorts`
   // (`sortsDuPnj.ts`) : les Sorts que l'auteur peut lui choisir (#3715).
   'lanceur-de-sorts',
@@ -229,11 +231,11 @@ const DISPATCH = new Set<string>([
   // de la divinité de son `arg` que l'auteur peut lui choisir (#3715).
   'miracles',
   // Mort-vivant : capability `undead` (donnée), lue par `traitCapability(c.traits,'undead')` — exclusion
-  // des cibles d'une manœuvre de zone (`combatManeuvers.ts:433`), ciblage du Hurlement fantomatique, et
+  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique, et
   // exemption des contractions de maladie. Canal dispatch (marqueur INTERROGÉ, pas narratif).
   'mort-vivant',
   // Entêté (EDOC 07 folio 22) : `passive` = `charMod{force-mentale, +20}` — MÊME canal que Coriace/Élite/
-  // Meneur, lu par le collecteur `passiveMods` (`traitPassiveMods`, trauma.ts:17). Le volet ACTIF (Test
+  // Meneur, lu par le collecteur `passiveMods` (`traitPassiveMods`, `traits/dispatch.ts`). Le volet ACTIF (Test
   // opposé de maîtrise du cavalier/conducteur) est porté par #617, arbitrage #630 §1.
   'entete',
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart

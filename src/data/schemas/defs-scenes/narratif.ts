@@ -184,7 +184,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
           faute([...chemin, ...relatif, 'test', 'stake'], 'Le Test d’un objet de campagne doit déclarer son enjeu.');
         if (noeud.kind === 'effet') {
           for (const porte of carriedFlows(noeud.effet))
-            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // mecanique.ts:1472, mecanique.ts:1513
+            verifierEnjeux(porte.flow as z.output<typeof flowDeConsommableSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // `FLOW_D_OP` → `FlowAuteur` (`grammaire/mecanique.ts`)
         }
       });
     };

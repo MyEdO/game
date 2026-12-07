@@ -3,7 +3,6 @@ import type { FabriqueDId } from './fabriqueDId';
 import type { Combatant, HitLocation } from './types';
 import { lierLesTirages, type TriggeredEffect } from './flowCore';
 import { RNG } from './dice';
-import { groupMatch, groupesDe } from './groups';
 import { bypassedAP } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -43,14 +42,6 @@ export function domainMissileMods(
   return { apIgnored: ignored, bonusDamage: missile.bonusFromBypass ? ignored : 0 };
 }
 
-/** Appartenance au Groupe « mort-vivant » (LDB 85 : catégorie déclarée par l'entrée du bestiaire OU
- *  par le Trait porté — `groupesDe`) — GROUPE, pas le trait lui-même (une créature du Groupe sans porter le
- *  Trait n'est pas ciblable par un effet qui exige LE TRAIT, cf. `capabilities.undead` pour ce cas). */
-const isUndead = (c: Combatant): boolean => groupMatch('mort-vivant', groupesDe(c));
-const isDaemon = (c: Combatant): boolean => groupMatch('demon', groupesDe(c));
-/** « cible vivante » (Mort/Vie) : ni Mort-vivant ni Démon. */
-export const isLiving = (c: Combatant): boolean => !isUndead(c) && !isDaemon(c);
-
 /** Riders « à la touche » d'un Sort du Domaine (Feu → En flammes ; Lumière → Aveuglé + frappe ;
  *  Mort → Exténué ; Vie → purge/flétrissure) — DONNÉE éditable (`DomainData.onHitEffects`, `TriggeredEffect[]`).
  *  Le gating (cible adverse / vivante / mort-vivante / résistance par Talent) vit dans les Conditions Flow
@@ -89,11 +80,9 @@ export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: R
   return applyOps(caster, lies, { rng, idNeuf, auteurId: null, label: 'Attribut de domaine', source: { kind: 'domaine', id: domaine.id }, catalogue: cat });
 }
 
-/**
- * Magie des mers (MDG 02 l.178-186 : « Les modificateurs suivants s'appliquent aux tentatives de
- * Focalisation et d'Incantation en mer. ») — 4 Domaines portent un `seaModifier` (`DomainData`).
- * PARAMÈTRE en données ; `atSea` = contexte navigation fourni par l'appelant (état, hors du moteur pur).
- */
+// Magie des mers (MDG 02 l.178-186 : « Les modificateurs suivants s'appliquent aux tentatives de
+// Focalisation et d'Incantation en mer. ») — 4 Domaines portent un `seaModifier` (`DomainData`).
+// PARAMÈTRE en données ; `atSea` = contexte navigation fourni par l'appelant (état, hors du moteur pur).
 /** Les vents que nomme la Magie des mers. MDG 02 l.184 */
 const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satisfies Record<string, IdsParEspace['sea-weather.json#vents']>;
 

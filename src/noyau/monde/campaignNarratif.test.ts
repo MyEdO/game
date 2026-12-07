@@ -22,7 +22,7 @@ const GLOBAL_CREATURE = 'humain';
 
 const scene = { ...emptyScene('s1', 3, 3), label: 'Le quai' };
 
-/** L'identité est REQUISE depuis #1552 : sans elle la porte refuse, et ce n'est plus le narratif qu'on
+/** L'identité est REQUISE (#1552) : sans elle la porte refuse, et ce ne serait pas le narratif qu'on
  *  mesurerait. Une `identite` d'appelant la REMPLACE (les cas d'identité de ce fichier). */
 function enveloppe(identite: Record<string, unknown> = { id: 'fixture', label: 'Fixture', versionContenu: 1 }) {
   return { type: 'projet', ...identite, maison: 'fixture de test', scenes: [scene] };

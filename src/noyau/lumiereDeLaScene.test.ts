@@ -9,14 +9,16 @@ import { MISSING_TONE } from './monde/volume/missing';
 import { couleurDeMatiere } from './monde/volume/matieres';
 import { posesDesDecors } from './monde/volume/volume';
 import type { Combatant } from '../engine/types';
+import type { TravelPlan } from './travelFlow';
+import { voyageSous } from './meteoDuLieu.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const ambiance = CAT['ambiance.json'];
 const MIDI = 12 * 60;
 const MINUIT = 0;
 
-function etat(scene: Scene, gameTime: number, lightLevel: number | null = null) {
-  return { scene, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime, lightLevel, explored: {} };
+function etat(scene: Scene, gameTime: number, lightLevel: number | null = null, travelPlan: TravelPlan | null = null) {
+  return { scene, battle: null, travelPlan, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime, lightLevel, explored: {} };
 }
 
 describe('lumiereDeLaScene', () => {
@@ -100,9 +102,18 @@ describe('lumiereDeLaScene', () => {
 
   it('la pluie voile le soleil et teinte le ciel', () => {
     const clair = lumiereDeLaScene(etat(emptyScene('scene-test', 4, 4, CAT), MIDI), 'immersion', CAT);
-    const pluie = lumiereDeLaScene(etat({ ...emptyScene('scene-test', 4, 4, CAT), weather: 'pluie' }, MIDI), 'immersion', CAT);
+    const pluie = lumiereDeLaScene(etat({ ...emptyScene('scene-test', 4, 4, CAT), weather: { id: 'pluie' } }, MIDI), 'immersion', CAT);
     expect(pluie.soleil!.energie).toBeLessThan(clair.soleil!.energie);
     expect(pluie.ciel!.zenith).not.toBe(clair.ciel!.zenith);
+  });
+
+  it('le temps du jour de voyage voile la MÊME scène, et la visibilité s’y ajoute', () => {
+    const scene = emptyScene('scene-test', 4, 4, CAT);
+    const clair = lumiereDeLaScene(etat(scene, MIDI), 'immersion', CAT);
+    const pluie = lumiereDeLaScene(etat(scene, MIDI, null, voyageSous('pluie') as TravelPlan), 'immersion', CAT);
+    const pluieEtBrouillard = lumiereDeLaScene(etat({ ...scene, visibilite: { id: 'brouillard' } }, MIDI, null, voyageSous('pluie') as TravelPlan), 'immersion', CAT);
+    expect(pluie.soleil!.energie).toBeLessThan(clair.soleil!.energie);
+    expect(pluieEtBrouillard.soleil!.energie).toBeLessThan(pluie.soleil!.energie);
   });
 
   it('une mise en scène de ténèbres éteint le soleil et ramène l’ambiante à son plancher', () => {
@@ -114,7 +125,7 @@ describe('lumiereDeLaScene', () => {
 
   it('en immersion, la brume part de l’œil et la brume de la météo la resserre', () => {
     const clair = emptyScene('scene-test', 4, 4, CAT);
-    const brouillard: Scene = { ...clair, weather: 'brouillard' };
+    const brouillard: Scene = { ...clair, visibilite: { id: 'brouillard' } };
     const tactique = lumiereDeLaScene(etat(brouillard, MIDI), 'tactique', CAT);
     const immersion = lumiereDeLaScene(etat(brouillard, MIDI), 'immersion', CAT);
     expect(tactique.brume.depuisLOeil).toBe(false);
@@ -125,7 +136,7 @@ describe('lumiereDeLaScene', () => {
   });
 
   it('en immersion sous un toit, la brume d’intérieur, que la météo ne resserre pas', () => {
-    const s: Scene = { ...emptyScene('scene-test', 8, 8, CAT), weather: 'brouillard' };
+    const s: Scene = { ...emptyScene('scene-test', 8, 8, CAT), visibilite: { id: 'brouillard' } };
     s.architecture = [{ id: 'maison', label: 'Maison', style: { id: 'maison' }, storeys: [], facades: [], masses: [{ id: 'toit', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 3 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }];
     const dessous = lumiereDeLaScene({ ...etat(s, MIDI), partyPos: { x: 3, y: 3 } }, 'immersion', CAT);
     const dehors = lumiereDeLaScene({ ...etat(s, MIDI), partyPos: { x: 6, y: 6 } }, 'immersion', CAT);

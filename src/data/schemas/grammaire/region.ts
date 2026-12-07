@@ -1,0 +1,39 @@
+/**
+ * LA RÉGION D'UNE CARTE (MyEdO/game#5490, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8) : un nœud de la carte du
+ * monde au-dessus des lieux et des routes, imbriqué par `parent`.
+ *
+ * Structure du domaine (`structureDuDomaine`) : la carte du monde seule la compose, comme son décor (`decor.ts`).
+ */
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { ref, refs } from './ref';
+import { contourSchema } from './decor';
+import { tenantDeFactionSchema } from './faction';
+import { idDeRegionSchema } from './lieu';
+import { provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
+import { structureDuDomaine } from './interne/domaine';
+
+const DE_LA_CARTE = { raison: 'la région de la carte du monde, que seule la carte compose', ticket: 5490 } as const;
+
+/** Le décalage du jet de météo d'étape d'une région. EDOC 08 l.62-66 */
+export const decalageMeteoSchema = z.int().refine((v) => v === 0 || (Math.abs(v) >= 10 && Math.abs(v) <= 30),
+  { error: 'le décalage de météo vaut 0, ou de +10 à +30 au nord, ou de −30 à −10 au sud (EDOC 08 l.62-66).' });
+
+/** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,
+ *  l.38, l.67, l.73 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
+export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: idDeRegionSchema,
+  label: z.string().min(1),
+  parent: ref(REGIONS_DE_LA_CARTE).optional(),
+  tenant: tenantDeFactionSchema.optional(),
+  presences: refs('faction').optional(),
+  decalageMeteo: decalageMeteoSchema.optional(),
+  provenanceDuDecalage: provenanceDeValeurSchema.optional(),
+  /** MDG 13 l.166 */
+  merChaude: z.literal(true).optional(),
+  /** La zone de la région sur la carte, tracée par l'auteur ; sans elle, la zone de ses lieux. */
+  contour: contourSchema.optional(),
+}).superRefine((region, ctx) => {
+  if (region.decalageMeteo !== undefined && region.provenanceDuDecalage === undefined)
+    ctx.addIssue({ code: 'custom', path: ['provenanceDuDecalage'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison du décalage de météo.' });
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, contour: { label: 'contour' } }), DE_LA_CARTE);

@@ -30,10 +30,13 @@ export type AttackKind = ManeuverDef['kind'];
 /** Déclenchement RAW : action normale, gratuite (coût en Avantage), ou gratuite à la Charge. */
 export type AttackTrigger = ManeuverDef['activation'];
 
-/** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue (`souffleDuType`) : les valeurs
- *  des trous de son enjeu (`stake`). Aucune entrée de `maneuvers.json` ne le porte. */
+/** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue : les valeurs des trous de son
+ *  enjeu (`stake`, `souffleDuType`) et les Traits que l'instance confère à ses touches. Aucune entrée de
+ *  `maneuvers.json` ne le porte. */
 export interface EtatDeComposition {
   enjeu?: Record<string, string>;
+  /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
+  confere?: TraitInstance[];
 }
 
 /** Une manœuvre telle que la joue le résolveur : son entrée de catalogue, et l'état de sa composition. */
@@ -74,13 +77,11 @@ export interface CreatureAttack {
   type?: string;
   /** La MANŒUVRE de 1ʳᵉ classe résolue (profil + effets AUTHORÉS) — source de TOUTE la résolution. */
   def: ManoeuvreComposee;
-  /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
-  confere?: TraitInstance[];
 }
 
-/** Les Types dont un Type de Souffle applique les règles : lui-même, ou ceux qu'il nomme. EDOC 13 l.237 */
+/** Les Types dont un Type de Souffle applique les règles : ceux qu'il nomme, puis lui-même. EDOC 13 l.237 ; LDB 51 l.17 */
 const typesAppliques = (t: BreathTypeData, cat: Catalogue): BreathTypeData[] =>
-  t.types?.length ? t.types.flatMap((r) => entreeDe('breathTypes', r.id, cat) ?? []) : [t];
+  [...(t.types ?? []).flatMap((r) => entreeDe('breathTypes', r.id, cat) ?? []), t];
 
 /** Ce que la règle d'un Type fait aux cibles touchées. La Difficulté du Trait est celle des États posés.
  *  LDB 85 l.324-328 ; MDG 16 l.226 ; LDB 16 l.70 */
@@ -106,33 +107,36 @@ function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefine
     + (suites.length ? t('souffle.enjeu.puis', { suites: suites.join(t('souffle.enjeu.et')) }) : '');
 }
 
-/** Une tranche de la feuille des Dégâts : ses ops, et le Type de Dégâts auquel une Immunité les annule. */
-interface Tranche { ops: OpDeManoeuvre[]; typeDeDegats?: BreathTypeData['typeDeDegats'] }
+/** Une tranche de la feuille des Dégâts : ses ops, les effets qui les suivent, et le Type de Dégâts auquel une Immunité
+ *  les annule. */
+interface Tranche { ops: OpDeManoeuvre[]; effets?: FluxDeManoeuvre; typeDeDegats?: BreathTypeData['typeDeDegats'] }
 
 /** LDB 85 l.174 */
 const sansImmunite = (typeDeDegats: NonNullable<Tranche['typeDeDegats']>): Extract<FluxDeManoeuvre, { kind: 'si' }>['condition'] => ({ kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: typeDeDegats } });
 
+/** Les étapes en une seule, en séquence quand il y en a plusieurs. */
+const enSequence = (etapes: FluxDeManoeuvre[]): FluxDeManoeuvre => (etapes.length === 1 ? etapes[0] : { kind: 'sequence', etapes });
+
 /** La feuille `feuille` des Dégâts suivie des règles du Type : chaque tranche sous la porte d'Immunité de son
  *  Type de Dégâts, les tranches voisines d'un même Type dans une seule feuille, dans l'ordre (les règles
- *  lisent les Blessures subies, `woundsDealt`). Les Dégâts d'un Type composé n'ont pas de Type. LDB 85 l.174,
- *  l.326-328 ; EDOC 13 l.237 ; VDM 10 l.153 */
+ *  lisent les Blessures subies, `woundsDealt`), les effets d'une tranche après ses ops. Les Dégâts d'un Type
+ *  composé n'ont pas de Type. LDB 85 l.174, l.326-328 ; EDOC 13 l.237 ; VDM 10 l.153 ; LDB 51 l.17 */
 function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxDeManoeuvre {
-  const fusion = tranches.filter((tr) => tr.ops.length).reduce<Tranche[]>((acc, tr) => {
+  const fusion = tranches.filter((tr) => tr.ops.length || tr.effets).reduce<Tranche[]>((acc, tr) => {
     const der = acc[acc.length - 1];
-    if (der && der.typeDeDegats?.id === tr.typeDeDegats?.id) der.ops.push(...tr.ops);
-    else acc.push({ ops: [...tr.ops], typeDeDegats: tr.typeDeDegats });
+    if (der && !der.effets && der.typeDeDegats?.id === tr.typeDeDegats?.id) acc[acc.length - 1] = { ...tr, ops: [...der.ops, ...tr.ops] };
+    else acc.push({ ...tr, ops: [...tr.ops] });
     return acc;
   }, []);
-  const noeuds = fusion.map(({ ops, typeDeDegats }): FluxDeManoeuvre => {
-    const f: NoeudDOpsDeManoeuvre = { ...feuille, effet: { ...feuille.effet, ops } };
+  return enSequence(fusion.map(({ ops, effets, typeDeDegats }): FluxDeManoeuvre => {
+    const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effets ? [effets] : [])]);
     return typeDeDegats ? { kind: 'si', condition: sansImmunite(typeDeDegats), alors: f } : f;
-  });
-  return noeuds.length === 1 ? noeuds[0] : { kind: 'sequence', etapes: noeuds };
+  }));
 }
 
-/** Le Souffle `base` composé avec les règles et le rendu de son Type ; sans Type, le Souffle seul. Les
- *  règles suivent les Dégâts dans leur liste d'ops : elles lisent les Blessures subies (`woundsDealt`).
- *  LDB 85 l.320-329 ; EDOC 13 l.237 */
+/** La manœuvre `base` composée avec les règles, les effets et le rendu de son Type de Souffle ; sans Type, la manœuvre
+ *  seule. Les règles suivent les Dégâts dans leur liste d'ops : elles lisent les Blessures subies (`woundsDealt`).
+ *  LDB 85 l.320-329 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 */
 export function souffleDuType(
   base: ManeuverDef,
   typeId: string | undefined,
@@ -145,7 +149,7 @@ export function souffleDuType(
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? feuilleTypee({ ...n, effet: n.effet }, [
       { ops: n.effet.ops.map((o) => (o.op === 'wounds' && ignoreAP ? { ...o, ignoreAP: true } : o)), typeDeDegats: type?.typeDeDegats },
-      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), typeDeDegats: r.typeDeDegats })),
+      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r.effets, typeDeDegats: r.typeDeDegats })),
     ])
     : n)) }));
   return {
@@ -159,10 +163,12 @@ export function souffleDuType(
 }
 
 /** La manœuvre que l'instance tire d'un octroi : composée avec son Type quand le Trait prend un Type de
- *  Souffle pour argument. LDB 85 l.322 */
+ *  Souffle pour argument, et avec les Traits que l'instance confère. LDB 85 l.322 ; ZI 03 l.75, l.77 */
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
-  return def && trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
+  if (!def) return undefined;
+  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
+  return inst.confere?.length ? { ...typee, confere: inst.confere } : typee;
 }
 
 /** Attaques naturelles d'une créature à partir de ses traits : chaque trait d'attaque OCTROIE sa/ses
@@ -186,7 +192,6 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
-        ...(inst.confere?.length ? { confere: inst.confere } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
       });
     }

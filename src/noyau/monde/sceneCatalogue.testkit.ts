@@ -89,7 +89,11 @@ export const LIVRE_DU_PERSONNAGE = {
     source: { book: 'livre-de-base', page: 1 },
   }],
   'planDeBestiaire.json': [{
-    id: especeDeTest, type: 'planDeBestiaire', label: 'Apparence du personnage de test', omis: 'Pas de rendu attendu.',
+    id: especeDeTest, type: 'planDeBestiaire', label: 'Apparence du personnage de test', omis: 'Pas de rendu attendu.', localisations: 'humanoide', maison: 'fixture',
+  }],
+  'encumbranceTiers.json': [{
+    id: 'sans-encombrement', type: 'encumbranceTiers', label: 'Sans encombrement', tier: 0, movePenalty: 0, moveFloor: 0,
+    agilityPenalty: 0, travelFatigue: 0, immobile: false, source: { book: 'livre-de-base', page: 1 },
   }],
 } satisfies LivreDeTest;
 

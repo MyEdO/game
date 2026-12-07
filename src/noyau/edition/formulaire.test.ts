@@ -45,7 +45,6 @@ import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
 import type { NatureDeMotif } from '../../data/schemas/motifs/types';
 import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
-import seaEventsJson from '../../data/sea-events.json';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
 import { entree as entreeDePossession } from '../../data/schemas/defs/trappings';
 import {
@@ -97,7 +96,9 @@ import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditio
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -532,35 +533,7 @@ describe('une union se lit à la présence de son discriminant : les options d�
   });
 });
 
-/** La première Condition « Bourse ≥ » de `sea-events.json`, d'où se lit une valeur liée réelle (MDG 15 l.245-247). */
-function bourseLiee(): Condition {
-  const pile: unknown[] = [seaEventsJson];
-  for (let v = pile.pop(); v !== undefined; v = pile.pop()) {
-    if (v !== null && typeof v === 'object' && (v as { kind?: unknown }).kind === 'money') return conditionSchema.parse(v);
-    if (v !== null && typeof v === 'object') pile.push(...Object.values(v));
-  }
-  throw new Error('aucune Condition « money » dans sea-events.json');
-}
-
-describe('une union sans discriminant se lit à la forme de ses branches : la Bourse et la référence d’une possession (#3606 M2e2)', () => {
-  it('la Bourse ≥ offre « Montant » et « Valeur liée », qui partagent `brass` ; la courante est celle dont la valeur a la forme', () => {
-    const montant = conditionSchema.parse(recast(CONDITION_TOUJOURS, 'money'));
-    const liee = bourseLiee();
-    expect([montant, liee].map((c) => (c as { atLeast: unknown }).atLeast)).toEqual([{ gold: 1 }, { brass: { tire: expect.any(String) } }]);
-    const noeud = (c: Condition) => { const d = declencheur(c); return champ(formulaireDe('declencheur', d, CADRE_VIDE), d, 'when', 'atLeast').noeud; };
-    const u = unionDuNoeud(noeud(liee))!;
-    expect(u.variantes.map((v) => [v.cle, v.libelle])).toEqual([['0', 'Montant'], ['1', 'Valeur liée']]);
-    expect([montant, liee].map((c) => varianteCourante(u, (c as { atLeast: unknown }).atLeast)?.libelle)).toEqual(['Montant', 'Valeur liée']);
-    for (const [actuelle, vers] of [[liee, 'Montant'], [montant, 'Valeur liée']] as const) {
-      const choisie = variantesAChoisir(noeud(actuelle), (actuelle as { atLeast: unknown }).atLeast)!.find((v) => v.libelle === vers)!;
-      const ecrite = avecLaValeur(conditionSchema, actuelle, ['atLeast'], choisie.valeur, () => undefined, CAT);
-      if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
-      expect(varianteCourante(u, ecrite.valeur.atLeast)?.libelle, `${vers} : courante une fois écrite`).toBe(vers);
-      const issues = conditionSchema.safeParse(ecrite.valeur).error?.issues.map((i) => [i.code, i.path.join('.')]) ?? [];
-      expect(issues, `${vers} : le parse n’y refuse que la valeur liée encore vide`).toEqual(vers === 'Montant' ? [] : [['too_small', 'atLeast.brass.tire']]);
-    }
-  });
-
+describe('une union sans discriminant se lit à la forme de ses branches : la référence d’une possession (#3606 M2e2)', () => {
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
     const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };
@@ -855,6 +828,7 @@ const CARTE_DES_PORTEURS: WorldMap = {
     zones: [{ id: 'zone-0', motif: motifDeNature('seme'), contour: [{ x: 10, y: 10 }, { x: 20, y: 10 }, { x: 15, y: 20 }], graine: 1 }],
     traces: [{ id: 'trace-0', motif: motifDeNature('trace'), points: [{ x: 10, y: 50 }, { x: 40, y: 60 }] }],
   },
+  regions: [{ id: regionDeTest('fief'), label: 'Fief', contour: [{ x: 10, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }] }],
 };
 
 /** Les données de chaque sorte de porteur que descend `saisiesDesFormulaires` : la table est totale. */
@@ -873,6 +847,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   pose: CARTE_DES_PORTEURS.decor!.poses,
   etendue: CARTE_DES_PORTEURS.decor!.zones,
   trace: CARTE_DES_PORTEURS.decor!.traces,
+  region: CARTE_DES_PORTEURS.regions!,
   carte: [CARTE_DES_PORTEURS],
   projet: [{ id: 'projet' }],
   affaires: [{ id: 'aff', titre: 'La route' }],
@@ -993,9 +968,6 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 
   it('chaque champ du formulaire a une saisie structurée', () => {
     expect([...saisies].filter(([, s]) => s === 'json').map(([c]) => c)).toEqual([]);
-    const regions = 'projet/regions';
-    expect([saisies.get(`${regions}/{cle}`), saisies.get(`${regions}/nouvelle/0`), saisies.get(`${regions}/nouvelle/1/0`)])
-      .toEqual(['texte', 'texte', 'choix']);
   });
 });
 
@@ -1042,6 +1014,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     ...emptyWorldMap('monde'),
     places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
     routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'] }],
+    regions: [{ id: regionDeTest('reikland'), label: 'Reikland' }],
   };
   const projet = { scenes: [SALLE], narratif: NARRATIF_VIDE, worldMap: CARTE } as ProjetDEdition;
   const cadre: CadreDuPorteur = { ...CADRE_VIDE, scene: SALLE, projet, source: { manifeste: null, chapitres: {} } };
@@ -1056,7 +1029,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecCale = champsDuLieu({ ...lieuDeLaCarte, amarrage: 'cale-seche' });
     expect(avecCale.filter((cle) => !champsDeBase.includes(cle))).toEqual(['constructeurDeBateaux', 'materiauxCaleSeche']);
@@ -1067,6 +1040,22 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect([offert(['services', 0, 'scene'], { id: SALLE.id }), offert(['services', 0, 'scene'], { id: 'hors-projet' })], 'la scène d’un établissement, parmi les scènes du projet').toEqual([true, false]);
   });
 
+  it('le niveau d’un établissement s’offre quand sa sorte se développe, borné par les niveaux qu’elle déclare', () => {
+    const SORTE = 'relais-a-niveaux-de-test';
+    const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+    const SANS_NIVEAUX = 'echoppe-de-test';
+    const catalogue = catalogueAvec({ 'lieux-services.json': [
+      { id: SORTE, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] },
+      { id: SANS_NIVEAUX, type: 'lieux-services', label: 'Échoppe de test' },
+    ] } as never);
+    const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, catalogue) });
+    const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: etablissementDeTest('relais'), kind: sorte(SORTE) }, { id: etablissementDeTest('echoppe'), kind: sorte(SANS_NIVEAUX) }] };
+    const cadreDuLivre = { ...cadre, catalogue };
+    const ecrit = (i: number, v: unknown) => avecLaValeurDuPorteur('lieu', lieu, ['services', i, 'niveau'], v, cadreDuLivre);
+    expect([ecrit(0, 2).ok, ecrit(0, 3).ok, ecrit(0, 0).ok, ecrit(1, 1).ok]).toEqual([true, false, false, false]);
+    expect(ecrit(0, 2)).toMatchObject({ ok: true, valeur: { services: [{ niveau: 2 }, { kind: { id: SANS_NIVEAUX } }] } });
+  });
+
   it('un amarrage simple ou retiré exclut les options de la cale sèche ; la cale sèche les garde', () => {
     const sansCale = CARTE.places[0];
     const lieuACale: MapPlace = { ...sansCale, amarrage: 'cale-seche', constructeurDeBateaux: 80, materiauxCaleSeche: true };
@@ -1075,17 +1064,17 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect(avecLaValeurDuPorteur('lieu', lieuACale, ['label'], 'Y', cadre)).toEqual({ ok: true, valeur: { ...lieuACale, label: 'Y' } });
   });
 
-  it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé et ses réglages', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'ancreRegionaleDesHaltes', 'sea', 'seaHeading', 'river', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
-    expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params']);
+  it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages et son lieu de départ', () => {
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'sea', 'seaHeading', 'river', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart']);
 
     const route = CARTE.routes[0];
-    const ancre = ['ancreRegionaleDesHaltes'];
-    const reference = { id: SALLE.id };
-    expect(choixDuChamp('route', route, ancre, cadre)?.map(({ valeur }) => valeur)).toEqual([reference]);
-    expect(avecLaValeurDuPorteur('route', route, ancre, reference, cadre))
-      .toEqual({ ok: true, valeur: { ...route, ancreRegionaleDesHaltes: reference } });
-    expect(avecLaValeurDuPorteur('route', route, ancre, { id: 'hors-projet' }, cadre).ok).toBe(false);
+    const region = ['region'];
+    const reference = { id: 'reikland' };
+    expect(choixDuChamp('route', route, region, cadre)?.map(({ valeur }) => valeur), 'les régions de la carte').toEqual([reference]);
+    expect(avecLaValeurDuPorteur('route', route, region, reference, cadre))
+      .toEqual({ ok: true, valeur: { ...route, region: reference } });
+    expect(avecLaValeurDuPorteur('route', route, region, { id: 'hors-carte' }, cadre).ok).toBe(false);
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {

@@ -3,7 +3,7 @@
  *
  * La durée du Choc au bras était résolue nue (`1d10 − (Bonus d'Endurance)`, qui vaut ≤ 0 dès BE ≥ 10)
  * et le plancher était posé par le SITE D'APPEL de `durationFromOp` (`src/engine/ops.ts`) : le moteur
- * portait une clause qui appartient à DEUX entrées de table. La borne basse est désormais un terme de
+ * portait une clause qui appartient à DEUX entrées de table. La borne basse est un terme de
  * la grammaire `Formula` (`{minimum, of}`) : la clause est LUE là où le livre l'écrit.
  *
  * MOTIF AU SOURCE — la prose des deux entrées, mot pour mot :

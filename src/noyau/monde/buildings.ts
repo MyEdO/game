@@ -1,7 +1,7 @@
 /**
  * BÂTIMENTS — façade de lecture du dataset `src/data/buildings.json` (#1715) et helper PUR du cutaway
- * de toit. Ajouter un bâtiment = ajouter une entrée au dataset ; plus aucun module TS ne déclare de
- * type de bâtiment.
+ * de toit. Ajouter un bâtiment = ajouter une entrée au dataset ; aucun module TS ne déclare de type de
+ * bâtiment.
  *
  * C'est le SEAM unique : la palette de l'éditeur, les ornements du rendu et la dérivation des toitures
  * (`toitureEffective`, `noyau/sceneEdit.ts`) passent par les accesseurs ci-dessous, jamais par le
@@ -12,9 +12,9 @@
  *
  * Le CUTAWAY, plus bas, est l'autre moitié du domaine : la structure réelle d'un bâtiment est faite de
  * murs d'arête (`WallSeg`, destructibles via `structure`) sur un sol de terrain — la walkability et la
- * vue passent par le terrain + `wallBetween` (plus aucune empreinte de bâtiment). Ne subsiste que le
- * RENDU du toit (masses de `ArchitectureBody`, `noyau/monde/volume/toits.ts`), qui se lève en cutaway
- * quand un allié entre dans l'empreinte.
+ * vue passent par le terrain + `wallBetween`, jamais par une empreinte de bâtiment. Le RENDU du toit
+ * (masses de `ArchitectureBody`, `noyau/monde/volume/toits.ts`) se lève en cutaway quand un allié entre
+ * dans l'empreinte.
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -46,7 +46,7 @@ export function buildingRoofMaterial(style: { id: string } | undefined, cat: Cat
 }
 
 /** Ornements d'identité d'un type de bâtiment (clocheton/cheminée/enseigne/étal), repli `[]` — lus par
- *  `builders/props` pour émettre un billboard par ornement. SÉPARÉ des métas d'éditeur.
+ *  `ornementsDIdentite` (`./volume/ornements`), un ornement par masse du corps typé. SÉPARÉ des métas d'éditeur.
  *  Un corps SANS type de bâtiment (`ArchitectureBody.style` absent : bourg, hameau) n'en porte aucun. */
 export function buildingFeatures(style: { id: string } | undefined, cat: Catalogue = catalogueDuProcessus()): BuildingFeature[] {
   return entreeDe('buildings', style?.id, cat)?.features ?? [];
@@ -72,7 +72,7 @@ export function massFootBBox(footprint: readonly RectDeCases[]): RectDeCases {
 }
 
 /** Le toit d'un bâtiment composé doit-il être masqué (cutaway) ? Vrai dès qu'un allié se tient dans
- *  l'empreinte du toit — l'intérieur est tout-en-scène, plus aucune scène-intérieur séparée. */
+ *  l'empreinte du toit — l'intérieur est tout-en-scène, sans scène-intérieur séparée. */
 export function roofHidden(foot: RectDeCases, allies: { x: number; y: number }[]): boolean {
   return allies.some((a) => a.x >= foot.x && a.x < foot.x + foot.w && a.y >= foot.y && a.y < foot.y + foot.h);
 }

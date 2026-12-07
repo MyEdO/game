@@ -82,8 +82,8 @@ describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', (
     expect([m.def.id, m.indice]).toEqual(['morsure', 10]);
   });
   it('l’attaque porte les Traits que son Trait confère (ZI 03 l.77)', () => {
-    expect(by([{ id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], 'caudale').confere).toEqual([{ id: 'venin' }]);
-    expect(by([{ id: 'attaque-caudale', value: 12 }], 'caudale').confere).toBeUndefined();
+    expect(by([{ id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], 'caudale').def.confere).toEqual([{ id: 'venin' }]);
+    expect(by([{ id: 'attaque-caudale', value: 12 }], 'caudale').def.confere).toBeUndefined();
   });
   it('Tentacules = une Attaque gratuite PAR tentacule, sans coût d’Avantage (Empêtré = effet onHit migré)', () => {
     const a = by([{ id: 'tentacules', value: 6 }], 'tentacules');

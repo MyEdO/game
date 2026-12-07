@@ -23,6 +23,7 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { reluDans } from './combatDeTest.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const objetDuTest = (id: string | null | undefined) => entreeDe('trappings', id, cat);
@@ -308,10 +309,24 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(c.wounds.current).toBeLessThanOrEqual(10);
   });
 
-  it('TRAIT Régénération : onRoundStart, PB>0 → régénère la valeur du dé (if « état de soi » + rollThreshold)', () => {
-    const troll = mk({ traits: [{ id: 'regeneration' }], wounds: blessuresDeBase(30, 5) });
-    fireTriggers(noBattle(), troll, 'onRoundStart', { rng: makeRNG(2) });
-    expect(troll.wounds.current).toBeGreaterThan(5); // branche PB>0 → heal {rolled}
+  it('TRAIT Régénération : onRoundStart, PB>0 → le d10 passe par la porte et régénère sa valeur', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, cat);
+    banc.setState({ party: [hero] });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    banc.getState().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const b = banc.getState().battle!;
+    const troll = b.combatants.find((c) => c.kind === 'ennemi')!;
+    troll.traits = [...(troll.traits ?? []), { id: 'regeneration' }];
+    troll.wounds = blessuresDeBase(30, 5);
+    banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
+
+    fireTriggers(banc.getState, reluDans(banc.getState, troll), 'onRoundStart', { rng: makeRNG(2), set: banc.setState });
+    const des = draineEtapes(banc.getState, 50).filter((e) => e.de?.spec.sides === 10);
+
+    expect(des).toHaveLength(1);
+    expect(reluDans(banc.getState, troll).wounds.current).toBe(5 + des[0].de!.result!.total); // branche PB>0 → heal {rolled}
   });
 
   it('Atout authorable « à la touche : 1d10 Dégâts + Empêtré » — le Flow applique les DEUX ops', () => {

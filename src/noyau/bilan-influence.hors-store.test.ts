@@ -191,7 +191,7 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
 describe('#253 — EXPOSITION de campement : étape de cascade influençable', () => {
   it('nuit de pluie dehors sans abri → jets d’Exposition DIFFÉRÉS, Chance proposable', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.weather = 'pluie'; // difficile → Tests d'Exposition ; aucune compétence Survie → pas d'abri, jets directs
+    sc.weather = { id: 'pluie' }; // difficile → Tests d'Exposition ; aucune compétence Survie → pas d'abri, jets directs
     const a = hero({ id: 'A', label: 'Transi', fortune: 2 });
     banc.setState({ party: [a], scene: sc });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });

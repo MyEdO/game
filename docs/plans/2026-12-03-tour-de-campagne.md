@@ -94,12 +94,16 @@ tour, et l'id de la rencontre, à ancre `adversaire`, que porte la scène de cha
 d'ouverture refuse une durée non entière ou nulle, et un lieu de la carte dont la scène manque ou ne porte pas cette
 rencontre. Le noyau ne porte aucune valeur du projet : durée, rencontre, compagnies, factions et profils sont à lui.
 
-### 3.4 Qui tient une compagnie (lot A)
+### 3.4 Qui tient une compagnie
 
 Une compagnie pilotée (`Compagnie.pilotage`) est tenue par l'IA : un siège qui joue `ordonner` sur elle est refusé par
-la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:837`), la route d'`ordonner` nommant
-la compagnie en sujet. Une autre compagnie que celle du groupe suit le repli universel de la route (`intentAllowedFor`,
-`:843-845`) ; la règle de route qui la donne à un siège précis est du lot B.
+la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:850`), la route d'`ordonner` nommant
+la compagnie en sujet. Toute autre compagnie est tenue par un siège, `siegeDeLaCompagnie` (`src/noyau/sieges.ts:176`) :
+celui que lui attribue `net.siegesDesCompagnies` (`attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
+le siège du monde (`worldSeat`). La compagnie du groupe n'est jamais attribuée : elle est au siège du monde. `ordonner`
+est un verbe de classe `invité`, dont la route (`src/noyau/netOwnership.ts:752`) n'admet que ce siège. Le tour ne se
+résout pas tant qu'un siège autre que celui du monde doit l'ordre d'une compagnie qu'il tient (`siegesEnAttente`,
+`src/noyau/tourDeCampagne.ts:293`). MyEdO/game#5221
 
 **Garde du lot** : `resoudreLeTour` est refusé tant que la compagnie du groupe est sur la carte avec un membre vivant :
 son groupe engagé vit dans `party` (`etat.ts:509-527`), et sa rencontre est le lot B. Le seul jeu à tour aujourd'hui,
@@ -108,9 +112,11 @@ Chroniques, n'a pas de groupe.
 ### 3.5 Les ordres (phase 1)
 
 - `OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: Id; vers: RefDeLieu }`.
-- Verbe `ordonner(compagnie, ordre)`, classe `monde`. Ordres possibles (`ordresPossibles`) : `tenir`, et `deplacer`
-  par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé : aucun tour déclaré, compagnie en route
-  (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre se change jusqu'à la révélation.
+- Verbe `ordonner(compagnie, ordre)`, classe `invité`, au siège qui tient la compagnie (§ 3.4). Ordres possibles
+  (`ordresPossibles`) : `tenir`, et `deplacer` par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé :
+  aucun tour déclaré, compagnie en route (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre
+  se change jusqu'à la révélation. Amendé le 2026-12-06 par le § 3.18 : l'ordre porte son mode, et l'offre compte un
+  ordre par route et par mode que le verdict du trajet admet.
 - **Le voyage du groupe** (`partirEnVoyage`) est refusé dans une partie à tour : se déplacer est un ordre du tour
   (D1 de #5325). Un seul trajet de compagnie survit, celui du tour.
 - **La marche à pied** est une valeur maison du tour (aucun livre ne décrit ce tour) : une compagnie marche ; les
@@ -147,9 +153,9 @@ sous la garde du lot (§ 3.4). Une compagnie non pilotée sans ordre tient. Il j
    joue `deplacerCompagnie { compagnie: c, vers: null }`.
 3. Le temps avance de `duree` (`avancerLeTemps`). La suite (arrivées et collisions) est une clôture de la table
    `clotures`, `reprendreLeTour` : si l'entretien ouvre une séquence, elle se joue après sa fermeture.
-4. Les arrivées, à chaque pas du temps (§ 3.17) : tout trajet dont `arrivee` ≤ `gameTime` hors des compagnies qui se
-   battent en chemin joue `deplacerCompagnie { compagnie, vers }`, loge sa compagnie à son lieu dès cette minute et
-   s'efface (`arriverALaMinute`, #6083).
+4. Les arrivées, à chaque pas du temps (§ 3.17) : tout trajet dont `arrivee` ≤ `gameTime` joue
+   `deplacerCompagnie { compagnie, vers }`, loge sa compagnie à son lieu dès cette minute et s'efface
+   (`arriverALaMinute`, #6083).
 5. Les collisions, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en lice
    (`enLice` : un membre debout, `membresDebout`, ni mort ni hors de combat, et pas vaincue à son lieu, #6081) qui en ont une hostile se partagent en deux camps cohérents
    (attitude `hostile` dans un sens ou l'autre, `attitudeEnvers` entre leurs factions ; sans faction : neutre). Au
@@ -220,7 +226,8 @@ journal du noyau en entrée typée (`ecrireAuJournal`), que la chronique de #558
 ### 3.10 Ce qui reste à d'autres tickets, et pourquoi
 
 - **Le lot B (#5221)** : les compagnies tenues par un siège humain. Il pose la règle de route d'`ordonner` vers le siège
-  qui tient les membres (et une compagnie partagée entre deux sièges), le secret par siège de la projection, la
+  qui tient la compagnie (une seule source, `siegeDeLaCompagnie` ; plan du lot B
+  `docs/plans/2026-12-06-tour-de-campagne-lot-b.md`), le secret par siège de la projection, la
   rencontre où entre la compagnie du groupe (son `party`, toujours au camp `groupe` : un camp `kind: 'ennemi'` est
   joué par le `gmSeat`, `src/noyau/sieges.ts:253-257`), l'échéance et le rattrapage par l'IA (ordres, bataille et
   après-bataille, D2.4 de #5325), le passage de main au même écran (commentaire de #5221 du 2026-11-29), et le DoD
@@ -287,28 +294,37 @@ inverse échangent leurs lieux sans se voir.
   calcule l'arrivée (`travelPlanCalc`, `src/engine/travel.ts`) : `H` heures de marche au début de chaque tranche de
   24 h. Heures marchées au bout de τ minutes : `h(τ) = ⌊τ/1440⌋·H + min(τ mod 1440, 60H)/60` ; part de route faite
   depuis `depuis` à la minute `t` : `1 − (h(arrivee − depart) − h(t − depart)) / heures`.
-- **Le croisement** : à la clôture `reprendreLeTour`, avant les arrivées, deux trajets de compagnies hostiles
-  (`attitudeEnvers`) sur la même route en sens inverse se croisent à la première minute où leurs deux parts font la
-  route entière. Il compte s'il tombe après la minute d'où les deux trajets restent à confronter, au plus à
-  `debut + duree`, et avant chacune des deux arrivées. Chaque trajet porte cette minute (`aConfronterDepuis`) : son
-  départ, puis, au rendu d'une rencontre en chemin où il est engagé, la fin du tour (une impasse ne rejoue pas le même
-  croisement) ; la retraite d'un vaincu la pose à la minute de la rencontre. Un trajet qu'aucune rencontre n'a engagé
-  garde son départ. Un croisement qui naît d'une retraite (le vaincu qui rebrousse croise une compagnie hostile qui le suivait)
-  se lit donc à la clôture suivante, à sa minute ; aucun n'est perdu. Deux trajets vont en sens inverse quand leurs
-  lieux de départ (`depuis.lieu`, l'établissement ignoré) diffèrent. Tout trajet présent à la clôture a `depart ≤ debut < arrivee` (départs au seul `debut`, arrivées échues
-  effacées à chaque clôture) : un croisement ne tombe que pendant que les deux marchent.
-- **Une rencontre par route et par tour** : les compagnies d'une route qui croisent ce tour au moins une compagnie
-  hostile se partagent en deux camps comme à un lieu (§ 3.7, `rencontresDuMonde`) ; aucun croisement n'est sauté. Une
-  compagnie qui se bat en chemin n'arrive pas ce tour : une arrivée déjà échue reste en route un tour de plus, et
-  `ordonner` est refusé pendant ce temps. La minute de la rencontre, le premier croisement de ses compagnies, se
-  recalcule depuis les trajets : la rencontre ne la porte pas.
+- **Le croisement** : au pas du tour (`reprendreLeTour`, § 3.17), deux trajets de compagnies en lice (`enLice`)
+  hostiles (`attitudeEnvers`) sur la même route en sens inverse se croisent à la première minute où leurs deux parts
+  font la route entière (`croisementsEntre`). Il compte s'il tombe après la minute d'où les deux trajets restent à
+  confronter, au plus à `debut + duree`, et avant chacune des deux arrivées. Le pas s'arrête au plus proche croisement
+  strictement après `gameTime`, comme aux fins de tranche et aux arrivées. Chaque trajet porte la minute d'où il reste à
+  confronter (`aConfronterDepuis`) : son départ, puis la minute `m` de la dernière rencontre en chemin où il est
+  engagé, vainqueur, vaincu ou en impasse. Le même croisement ne se rejoue donc pas (après la retraite, vainqueur et
+  vaincu partent du même lieu ; en impasse, ils sont déjà croisés à `m`), et chacun croise encore les autres compagnies
+  hostiles du tour. Un croisement qui naît d'une retraite (le vaincu qui rebrousse croise une compagnie hostile qui le
+  suivait) se joue à sa minute, dans le même tour. Deux trajets vont en sens inverse quand leurs lieux de départ
+  (`depuis.lieu`, l'établissement ignoré) diffèrent. Tout trajet part au seul `debut` d'un tour et s'efface à son
+  arrivée (`arriverALaMinute`) : un croisement ne tombe que pendant que les deux marchent.
+- **Une rencontre par route et par croisement** : à la minute d'un croisement, les compagnies en marche sur la route
+  dont un croisement à confronter avec une compagnie hostile tombe au plus à `gameTime` se partagent en deux camps comme
+  à un lieu (§ 3.7, `rencontresDuMonde`), route par route (`rencontresEnChemin`). Trois compagnies dont deux
+  croisements tombent à des minutes différentes font deux rencontres successives, la seconde si les trajets la laissent
+  à confronter après la première. La rencontre porte la minute de son croisement (`RencontreDuTour.minute`), qui date
+  son fait au journal. Sa révélation (`poserLesRencontres`) suspend le pas ; le rendu de la dernière rencontre en
+  attente (`rendreLaRencontre`) le reprend, et ce qui la suit (retraite du vaincu, tranches qu'elle fait naître,
+  arrivées) se joue au pas, à sa minute, avant toute aube qui suit. Une compagnie qui se bat en chemin arrive à sa
+  minute, après la rencontre, que son croisement précède. Un vaincu tout entier hors de combat, hors de lice, ne croise
+  personne.
 - **La rencontre en chemin** : `RencontreDuTour` dit où elle a lieu, `{ lieu }` ou `{ route }`, l'id de route jugé
   contre `worldMap.routes` au chargement. Elle se joue comme une rencontre de lieu (§ 3.8), dans sa partie dérivée, sur
   le plateau de sa route : `MapRoute.ambush` (scène et rencontre à ancre `adversaire`), obligatoire sur chaque route,
   jugé par `refusDuReglageDuTour` et lu par `plateauDeLaRencontre`, comme une rencontre de lieu lit `MapPlace.scene`
-  (MyEdO/game#6082 : le plateau dit l’endroit, rue, route, forêt, fleuve, jamais l’effectif). Graine : `fluxDerive(graine, numero, 'en-chemin', route)` (le lieu
-  garde la sienne, qu'un id de route ne peut plus rejoindre). Les rencontres de route précèdent celles de lieu dans
-  `rencontres`, dans l'ordre de `worldMap.routes` : c'est l'ordre de jeu de l'hôte et du journal.
+  (MyEdO/game#6082 : le plateau dit l’endroit, rue, route, forêt, fleuve, jamais l’effectif). Graine : `fluxDerive(graine, numero, 'en-chemin', route, minute)` (le lieu
+  garde la sienne, qu'un id de route ne peut plus rejoindre ; deux rencontres d'une route dans un tour ont chacune la
+  sienne). Les rencontres de route d'une minute se révèlent au pas, dans l'ordre de `worldMap.routes` ; celles de lieu,
+  à la clôture (`cloreLeTempsDuTour`) : une révélation ne mêle jamais route et lieu. Le rendu de la dernière reprend le
+  pas après une rencontre de route, et clôt le tour après une rencontre de lieu.
 - **Après**, valeur maison révisable : aucune prise. Le camp vainqueur poursuit sa marche, son arrivée inchangée. Les
   survivants du camp vaincu rebroussent chemin : chaque trajet vaincu garde `depart` et `heures`, échange `depuis` et
   `vers`, et arrive à la minute où `h` atteint `2w`, `w = h(m − depart)` les heures marchées jusqu'à la minute `m` de
@@ -317,11 +333,12 @@ inverse échangent leurs lieux sans se voir.
   dans le même camp que toute compagnie de sa faction ou alliée postée à ce lieu (les compagnies de départ de § 3.12
   comprises), sauf si le vaincu en est reparti : le vainqueur le poursuit, voulu. Sans issue (impasse), chacun poursuit
   sa marche.
-- **Journal** : la rencontre et son issue désignent la route (ses deux lieux) au lieu d'un lieu.
+- **Journal** : la rencontre et son issue désignent la route (ses deux lieux) au lieu d'un lieu ; la rencontre de route
+  porte sa minute, que la phrase date du jour impérial (`jourImperial`).
 - **Lecteurs de `{ lieu } | { route }`** (inventaire du juge à `7a1633dd22`) : `src/noyau/tourDeCampagne.ts` (journal
   de la rencontre et de l'issue, `RapportDeRencontre.lieu`, `sceneLabel`, graine, `memeLieu`, prise sautée sur une
   route), `src/hote/tour.ts` (choix de la scène), `src/engine/journal.ts` et `src/hote/journal.ts` (`FaitDuTour`),
-  `src/noyau/persistance/save.ts` (jugement de la rencontre en attente).
+  `src/noyau/persistance/save.ts` (jugement de la rencontre en attente, la minute requise sur une route).
 
 ### 3.14 Les compagnies sur les fleuves (lot P2, #5585)
 
@@ -339,7 +356,8 @@ laisse la moitié de la carte hors d'atteinte.
   (vitesse du véhicule, `vitesseSurLaRoute`) : la coque du groupe (`coqueDeDescente`, qui lit `vessel` et le batelier
   du groupe) ne lui sert jamais.
 - **Le passage**, valeur d'adaptation maison révisable : aucun tarif n'est prélevé sur une compagnie ; l'achat d'un
-  billet et ses classes restent au voyage du groupe.
+  billet et ses classes restent au voyage du groupe. Amendé le 2026-12-06 par le § 3.18 : la gratuité tombe (LDB 51
+  l.177-190), et le mode d'une route n'est plus un prédicat de la route seule.
 - **La marche du § 3.13** vaut pour la barge : `H` est les heures de route du devis (`DevisDeTrajet.hours`, la cadence
   standard pour un véhicule), portées par le trajet avec ses `heures` ; une rencontre en chemin sur une route fluviale
   se joue sur la même scène de route.
@@ -411,7 +429,8 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   la laisse absente ; l'égalité d'ordres (`memeOrdre`, lue par `refusDOrdonner`) ne la compare pas ; le refus de l'ordre
   juge un entier dans les bornes du devis (`maxHoursPerDay`). L'IA la lit au profil (`ProfilDeCompagnie.ordres.heuresParJour`, absent : `base`) ; Chroniques la donne à ses
   profils en valeur d'adaptation tracée au ticket. Montures, diligences et allures en selle restent hors de l'offre
-  (`modeDeLaCompagnie`), comme l'a dit Clem.
+  (`modeDeLaCompagnie`), comme l'a dit Clem. Amendé le 2026-12-06 par le § 3.18 : la selle et la diligence entrent
+  dans l'offre, et la fatigue de marche se lit au mode du trajet.
 - **La fatigue de marche**, à pied seulement (`modeDeLaCompagnie` vaut `'pied'`, comme `plan.mode === 'pied'` du groupe,
   `src/noyau/travelFlow.ts:737`), se juge par tranche de 24 heures du trajet, la loi de `travelPlanCalc` que suivent
   `heuresMarchees` et `minuteDeMarche`, aux deux seuils du groupe (`travelFlow.ts:741-742`) : une tranche dont les heures
@@ -420,26 +439,24 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   `applyForcedMarch`, LDB 51 l.195). Le Test est une étape `'marche-forcee'` (genre de `NIGHT_TEST_KINDS`, appliqué par
   `bandeDeNuit`, qui résout son porteur par `porteurParId`), jamais `forcedMarchTest`, qui roule hors de la porte.
 - **Où et quand la fatigue se juge** : une tranche se juge une fois, sur le trajet tel qu'il est marché. Dans
-  `reprendreLeTour`, avant les arrivées, chaque trajet qu'aucune rencontre du tour ne retient juge ses tranches dont la
-  marche finit dans la fenêtre du tour (fin des heures de la tranche, ou arrivée). Un trajet retenu par une rencontre se
-  juge dans `apresLaRencontreEnChemin`, sur le trajet réécrit (le vaincu qui rebrousse chemin marche ce qu'il a
-  réellement marché), pour la même fenêtre. Les étapes de marche se jouent d'office : leurs porteurs sont des
+  `reprendreLeTour`, avant les arrivées, chaque trajet juge ses tranches dont la marche finit dans la fenêtre du tour
+  (fin des heures de la tranche, ou arrivée). Les étapes de marche se jouent d'office : leurs porteurs sont des
   réservistes hors du groupe (`estReservisteHorsGroupe`, `src/noyau/sieges.ts:287`), jamais surfacés. Le groupe, lui,
   peut l'être pendant un tour quand il est vivant hors de la carte (`refusDeResoudreLeTour` ne refuse qu'un groupe au
-  monde) : un Test surfacé que l'avance du temps ouvre suspend le pas, qui reprend par sa continuation. Deux valeurs maison : une tranche
-  jugée à une clôture ne se rejuge pas quand une retraite née plus tard d'un croisement rétroactif (§ 3.13) réécrit sa
-  marche ; les tranches se comptent par trajet, si bien qu'avec un tour plus court qu'un jour, deux trajets d'une même
-  journée ne cumulent pas leurs heures.
+  monde) : un Test surfacé que l'avance du temps ouvre suspend le pas, qui reprend par sa continuation. Valeur maison : les tranches se
+  comptent par trajet, si bien qu'avec un tour plus court qu'un jour, deux trajets d'une même journée ne cumulent pas
+  leurs heures.
 - **La fatigue tombe à la fin de la marche, avant la nuit qui la suit** (2026-12-04, grief A1 de la ronde 2 du juge de
   diff ; amende la puce précédente). LDB 61 l.48 : « Des États *Exténué* sont accumulés à la fin d'une journée de
   voyage et peuvent seulement être annulés grâce à un long repos. » Le groupe la prend en fin de journée, avant sa
   halte (`travelFlow.ts:730-749`). Sous un tour qui franchit une aube (Chroniques : 24 heures), juger à la clôture
   plaçait la nuit (`applyRecoveryDay`) avant la fatigue de la veille, qui survivait au long repos.
 - **Le pas** : `resoudreLeTour` n'avance plus le temps d'un bloc. Il l'avance jusqu'à la prochaine fin de tranche à pied
-  non jugée de la fenêtre ou la prochaine arrivée, strictement après `gameTime` (minute de fin d'une tranche que rend
-  `tranchesFinissantEntre`, ou `arrivee` d'un trajet, toutes compagnies confondues ; sans elles, la fin du tour), y juge
-  les tranches et y fait arriver les trajets échus, et recommence jusqu'à la fin du tour, où vient le reste de la
-  clôture (rencontres, prises, § 3.9). La clôture `reprendreLeTour` devient ce pas : à
+  non jugée de la fenêtre, la prochaine arrivée ou le prochain croisement en chemin (§ 3.13), strictement après
+  `gameTime` (minute de fin d'une tranche que rend `tranchesFinissantEntre`, `arrivee` d'un trajet, ou minute d'un
+  croisement, toutes compagnies confondues ; sans eux, la fin du tour), y juge les tranches, y fait arriver les trajets
+  échus, y révèle les rencontres en chemin, et recommence jusqu'à la fin du tour, où vient le reste de la clôture
+  (rencontres de lieu, prises, § 3.9). La clôture `reprendreLeTour` devient ce pas : à
   chaque entrée, elle juge, puis avance au pas suivant ou clôt ; une séquence ouverte par l'entretien d'un pas la rend
   comme continuation (`confierLaSuite`), dont la reprise juge à son tour. Une tranche qui finit à la minute d'une aube
   se juge après la nuit de cette aube, nuit qu'elle a marchée.
@@ -450,17 +467,11 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   Juger, c'est juger dans l'ordre chaque tranche de rang au moins ce nombre dont la marche finit dans la fenêtre du
   tour et au plus tard à `gameTime`, puis porter le nombre au rang suivant. Le jugement est donc idempotent à la
   reprise, et la borne basse de la fenêtre écarte les jours d'un trajet antérieurs au tour.
-- **Toute tranche se juge à sa fin, sur le trajet tel qu'il est posé au pas**, qu'une rencontre en chemin le retienne
-  ou non : un pas ne lit pas les rencontres, qui ne se lisent qu'à la clôture. Valeur maison, qui étend celle de la
-  rétroactivité ci-dessus : la retraite d'un vaincu, décidée à la clôture, garde `depart`, `H` et `tranchesJugees`, et
-  ne rejuge aucune tranche jugée ; sa tranche qui chevauche le croisement reste jugée sur ses heures ordonnées.
-  `apresLaRencontreEnChemin` juge, sur le trajet réécrit, les tranches non jugées qui finissent dans la fenêtre ; les
-  suivantes se jugent aux pas des tours suivants.
-- **Reste nommé, porté à #5898** : une tranche que seule la retraite d'un vaincu fait naître dans la fenêtre (rang
-  absent du trajet posé, ou fin avancée par la retraite) se juge à la clôture, donc après une aube tombée entre sa fin
-  et la clôture. La cause est la rétroactivité de la rencontre en chemin (§ 3.13), connue à la clôture seulement : elle
-  ne se ferme qu'en jouant la rencontre à la minute de son croisement (#5898), qui fera tomber les deux valeurs maison
-  de ce paragraphe.
+- **Toute tranche se juge à sa fin, sur le trajet tel qu'il est posé au pas** : la rencontre en chemin se joue à la
+  minute de son croisement (§ 3.13), si bien que la retraite d'un vaincu, qui garde `depart`, `H` et `tranchesJugees`,
+  réécrit son trajet avant que sa tranche chevauchante finisse. Cette tranche se juge à sa fin, au pas repris, sur les
+  heures réellement marchées, avant toute aube qui la suit (LDB 61 l.48) ; les suivantes se jugent aux pas des tours
+  suivants.
 - **La fatigue s'écrit en fait, pas en texte** : `applyTravelFatigue` (`src/engine/travel.ts`) rend les faits d'État
   qu'elle pose (`faitsDesPoses`, `src/engine/conditions.ts`) au lieu d'une phrase composée (`trv.fatigue`), pour le
   groupe (`travelFlow.ts`) comme pour la compagnie ; le stock de `ligneDeTexte` ne grandit pas
@@ -470,24 +481,53 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
   gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
   l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
-  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Son meilleur membre, avec le
-  Soutien des autres (`partyAssisted`, LDB 12), fait le Test : une étape d'un genre propre au camp, dont l'applicateur
-  donne le rendement et insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu
-  `abri-de-fortune`). Un succès procure la nourriture d'un personnage, plus un par DR : autant de rations, données une
-  par une aux membres qui en ont le moins, sans plafond par membre ; la primitive de distribution est extraite du bilan
-  d'Étape (`bilanDeLEtape`, `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
+  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Chaque campeur qui peut tenter
+  et que le DR d'un autre n'a pas pourvu fait son propre Test (MyEdO/game#6112) : une étape d'un genre propre au camp,
+  dont l'applicateur pourvoit, au succès, son testeur et un campeur non pourvu de plus par DR (une ration chacun), et
+  insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu `abri-de-fortune`) ;
+  puis l'étape du suivant. La chaîne vit dans le `meta` des étapes (`day`, `campeurs`, `pourvus`, `testes`), comme la
+  vague d'Exposition. La primitive de distribution (`donnerLesRations`) est extraite du bilan d'Étape (`bilanDeLEtape`,
+  `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
   du minuit d+1 : l'étape se joue d'office dans l'itération de son aube (surface `'I'`, `runCascadeImmediate`), pas après
   la boucle de `runDailyUpkeep`.
-- **Deux valeurs maison du camp**, que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé par le
-  MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est Accessible
-  (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas d'autre effet
-  que l'échec.
+- **Les valeurs maison du camp**. Deux que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé
+  par le MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est
+  Accessible (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas
+  d'autre effet que l'échec. Quatre lacunes du RAW, tranchées au plus juste et révisables (MyEdO/game#6112) : V1, pas de
+  Soutien au camp (LDB 12 l.189), chaque campeur ayant déjà son Test ; V2, le campeur pourvu par le DR d'un autre ne
+  teste pas ; V3, le surplus de DR au-delà des campeurs non pourvus se perd ; V4, le suivant à tester est le meilleur
+  des non pourvus non testés (`partyBest`), et le DR pourvoit d'abord les campeurs qui ne peuvent pas tenter (hors de
+  combat), puis les plus faibles valeurs de Survie en extérieur, l'ordre de l'effectif à égalité.
 - **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
   l'IA, comme celle du groupe, vit de son sac et de son camp.
 - **Hors de ce lot** : la nuit du groupe ne fait le Test du campement que sous une météo rude et sans tente
   (`src/noyau/restFlow.ts:533-553`) et n'en tire aucune nourriture, alors que LDB 09 l.554 le fait à chaque camp ; ce
   défaut du groupe va à #5859. Le groupe roule encore sa marche forcée hors de la porte (`rollMarchEager`,
   `travelFlow.ts:941`) : même ticket.
+
+### 3.18 Les modes de voyage des compagnies (#5894)
+
+Arbitrage de Clem du 2026-12-03, au ticket #5803 : « Vivement qu ils puissent utiliser aussi des cheveux, des navires
+fluviaux et autres. Chaque chose en son temps j imagine ». Design jugé en deux rondes (2026-12-06). Amende les § 3.5,
+§ 3.14 et § 3.17.
+
+- **Un seul verdict, celui du groupe** : `refusDuTrajet` (`src/noyau/travelFlow.ts`) juge la selle (`voyage-allures`,
+  chaque marcheur monté), le mode que la route dessert (`modeDesservi`, `src/noyau/worldMap.ts`), la mer, la vitesse, le
+  tarif et le montant. `refusDeDepart` du groupe le lit, comme l'offre (`modesDeLaCompagnie`), l'ordre (`refusDOrdonner`)
+  et la résolution du tour (`refusDeResoudreLeTour`, clé `tour.refus.ordreRefuse`), qui refuse un ordre devenu impayable
+  entre l'ordre et le tour.
+- **L'ordre et le trajet portent leur mode** (`OrdreDeCampagne.mode`, `TrajetDuTour.mode`) ; la save refuse un mode que
+  la route ne dessert pas. Le fait `depart` du journal nomme le mode.
+- **Le passage se paie** par `devisDeTrajet` au départ (`revelerEtPartir`) : la classe la moins chère, une place par
+  vivant de l'effectif, porté compris (valeur maison du tour) ; la cotisation de la compagnie paie (`payFromGroup`), un
+  fait d'argent par porteur débité. Ni billet en main ni marchandage pour une compagnie ; une route à billet d'auteur à
+  suite est refusée au réglage du tour (`refusDuReglageDuTour`).
+- **Passage contre travail** (LDB 51 l.172), règle optionnelle maison `passage-contre-travail`, pour le groupe comme pour
+  la compagnie : sur un bateau fluvial, le passager qui a augmenté Voile ou Ramer selon la propulsion du bateau
+  (`competencesDuPilote`, `aAugmente`) paie la part `passage-contre-travail-part` (défaut 0), les autres le plein tarif.
+- **La fatigue de marche** se lit au mode du trajet (`tranchesAJuger`) : à pied seulement, comme le groupe.
+- **L'IA** (`modeDeLIA`, ingénierie révisable) prend le mode qui arrive le plus tôt, puis le passage le moins cher, puis
+  l'ordre des modes de la route.
 
 ## 4. Lots (un chantier, `chantier/5753`)
 

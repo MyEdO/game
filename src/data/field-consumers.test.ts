@@ -466,7 +466,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
   ['FlowTest', 'argDifficulty', 'src/noyau/triggeredEffects.ts @visit'],
-  ['TravelTableEntry', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
+  ['RencontreDEtape', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],
 ];
 
@@ -783,7 +783,7 @@ export const etranger = (r: Pick<Autre, 'spec'>) => r.spec;
 
   it('shape → type inféré : un type qui COMPOSE le corps inféré ne capte pas les lecteurs du déclarant', () => {
     // `Box` compose `Carton` sans rien déclarer : il ne compte QUE ses propres porteurs. Un lien par
-    // NOM (`boxSchema` → « Box » = la cible) lui attribuerait `src/c.ts:4`, dont le porteur est un
+    // NOM (`boxSchema` → « Box » = la cible) lui attribuerait la lecture de `src/c.ts`, dont le porteur est un
     // `Carton` — l'exacte confusion `Ref`/`TrappingRef` que la condition (2) interdit.
     expect(sites('Box', 'src/d.ts', 'note')).toEqual(['src/d.ts:3']);
     expect(sites('Box', 'src/d.ts', 'note')).not.toContain('src/c.ts:4');

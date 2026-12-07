@@ -265,12 +265,15 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
   });
 });
 
+/** Les faits de privation d'un journal. */
+const privations = (log: Parameters<typeof faitsDe>[0]) => faitsDe(log).filter((f) => f.genre === 'privation');
+
 describe('le journal dit chaque issue de la Faim et de la Soif en fait de privation (LDB 18 l.338-342)', () => {
   it('Faim : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave, un repas en fait sortir', () => {
     const c = hero({ rations: 0, endurance: 30 });
-    const jours = Array.from({ length: 4 }, () => faitsDe(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue).log));
+    const jours = Array.from({ length: 4 }, () => privations(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue).log));
     c.items!.push(ration('r9'));
-    const repas = faitsDe(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log);
+    const repas = privations(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log);
     expect([...jours, repas]).toEqual([
       [], [faitDePrivation(c, 'faim', { valeur: 1 })], [], [faitDePrivation(c, 'faim', { valeur: 1, aggrave: true })], [faitDePrivation(c, 'faim', { valeur: -1 })],
     ]);
@@ -278,7 +281,7 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
 
   it('Soif : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave, l’eau en fait sortir', () => {
     const c = hero({ endurance: 30 });
-    const jours = [false, false, true].map((eau) => faitsDe(dailyWaterUpkeep(c, eau, 30, 3, fixed(95)).log));
+    const jours = [false, false, true].map((eau) => privations(dailyWaterUpkeep(c, eau, 30, 3, fixed(95)).log));
     expect(jours).toEqual([
       [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, aggrave: true })], [faitDePrivation(c, 'soif', { valeur: -1 })],
     ]);
@@ -286,10 +289,22 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
 
   it('le Test différé publie les mêmes issues', () => {
     const c = hero({ endurance: 30 });
-    const issues = [applyFaimTest, applyFaimTest, applySoifTest, applySoifTest, applySoifTest].map((f, i) => faitsDe(f(c, i === 4, 3, fixed(95)).log));
+    const issues = [applyFaimTest, applyFaimTest, applySoifTest, applySoifTest, applySoifTest].map((f, i) => privations(f(c, i === 4, 3, fixed(95)).log));
     expect(issues).toEqual([
       [faitDePrivation(c, 'faim', { valeur: 1 })], [faitDePrivation(c, 'faim', { valeur: 1, aggrave: true })],
       [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, aggrave: true })], [],
+    ]);
+  });
+
+  it('la Faim baisse le maximum : la baisse du courant est une perte dite, et 0 PB couche le porteur (#6093, LDB 18 l.15)', () => {
+    const c = hero({ endurance: 30 });
+    c.wounds = { ...c.wounds, current: 2 };
+    const { log } = applyFaimTest(c, false, 3, fixed(95));
+    expect(c.wounds).toMatchObject({ current: 0 });
+    expect(faitsDe(log)).toEqual([
+      faitDePrivation(c, 'faim', { valeur: 1 }),
+      expect.objectContaining({ genre: 'blessures', cible: c.id, valeur: -2 }),
+      expect.objectContaining({ genre: 'etat', cible: c.id, id: 'a-terre', valeur: 1 }),
     ]);
   });
 
@@ -349,7 +364,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     const w2 = dailyWaterUpkeep(c, false, 30, 3, fixed(95)); // j2 : Test plus dur, 2ᵉ échec
     expect(c.thirst?.failures).toBe(2);
     expect(w2.damage).toBe(7); // d10 forcé 10 − BE 3
-    expect(effectiveChar(c, 'force', catalogue)).toBe(20); // « toutes les autres » désormais touchées
+    expect(effectiveChar(c, 'force', catalogue)).toBe(20); // « toutes les autres » touchées
     expect(thirstCharPenalties(c, 'capacite-de-combat')).toEqual([-10]);
   });
 

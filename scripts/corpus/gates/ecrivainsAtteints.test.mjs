@@ -175,6 +175,10 @@ const ATTENDU = {
     // `git status --short --ignored` identique avant et après, sur ce worktree et sur l'arbre principal.
     'scripts/git-hooks/pre-commit.test.mjs',
     'scripts/git-hooks/pre-push.test.mjs',
+    // +1 le 2026-12-06 (#5396 B) : le banc de la porte de réécriture forge son dépôt JETABLE (`instanceDeDepot`) et
+    // son dossier de hooks (`mkdtempSync` + `writeFileSync` sous os.tmpdir(), `rmSync` en finally) : un `git commit
+    // --amend` sous le vrai hook ne se joue pas autrement, et l'arbre du dépôt n'est jamais écrit.
+    'scripts/git-hooks/reference-transaction.test.mjs',
     'scripts/git-hooks/three-way.mjs',
     // +1 le 2026-10-07 (#2071) : le banc de `cheminDEcriture` pose ses fichiers sous un `mkdtempSync`
     // de os.tmpdir() (`rmSync` en finally) — un chemin RÉEL ne se résout pas autrement ; l'arbre
@@ -650,8 +654,8 @@ const ATTENDU = {
     // prennent leurs dépôts jetables à la fixture partagée, qui n'écrit que sous `os.tmpdir()`.
     'scripts/guards/lib/depotGabarit.mjs',
     // +1 le 2026-10-17 (#2586) : atteint par import statique `toutes.mjs` → `processusBorne.mjs` →
-    // `superviserProcessus.mjs` (`transitif`, `scripts/gates/ecrivainsAtteints.mjs:40`) ; il n'écrit que sous son
-    // dossier `mkdtempSync` d'os.tmpdir() (`superviserProcessus.mjs:88`), retiré par `rmSync`. L'arbre n'est jamais écrit.
+    // `superviserProcessus.mjs` (`transitif`, `scripts/gates/ecrivainsAtteints.mjs`) ; il n'écrit que sous son
+    // dossier `mkdtempSync` d'os.tmpdir() (`lancerSousHote`), retiré par `rmSync`. L'arbre n'est jamais écrit.
     'scripts/guards/lib/superviserProcessus.mjs',
   ],
   'deps:unused': [],

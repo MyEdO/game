@@ -4,10 +4,11 @@ import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
 
 /**
  * Exposition CHALEUR (LDB 18 l.330) + peau de phoque au FROID (MDG 14 l.277-279) — le système unique
- * d'`engine/exposure` sert désormais les deux volets (Température en mer, MDG 13 l.203-225).
+ * d'`engine/exposure` sert les deux volets (Température en mer, MDG 13 l.203-225).
  */
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -32,6 +33,24 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
     const r = applyExposureFailure(c, 3, makeRNG(1), 'chaleur');
     expect(r.wounds).toBeGreaterThanOrEqual(1);
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(false);
+  });
+
+  it.each(['chaleur', 'froid'] as const)('%s, 3e échec : le BE se déduit du 1d10, au moins 1 Blessure (LDB 18 l.330, l.334)', (kind) => {
+    for (let graine = 1; graine <= 20; graine++) {
+      const coriace = dummy({ characteristics: { ...dummy().characteristics, endurance: 100 }, wounds: blessuresDeBase(12, 12) });
+      const r = applyExposureFailure(coriace, 3, makeRNG(graine), kind);
+      expect(r.wounds, `graine ${graine}`).toBe(1);
+      expect(coriace.wounds.current).toBe(11);
+      expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }));
+    }
+  });
+
+  it('froid, 2e échec : le maximum baissé emporte les derniers PB, et 0 PB rend Inconscient (LDB 18 l.334)', () => {
+    const c = dummy({ wounds: blessuresDeBase(12, 1) });
+    const r = applyExposureFailure(c, 2, makeRNG(1), 'froid');
+    expect(c.wounds.current).toBe(0);
+    expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1 }));
+    expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(true);
   });
 });
 

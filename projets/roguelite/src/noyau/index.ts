@@ -36,8 +36,11 @@ export {
   sceneMetresPerTile,
   reserveDuGroupe,
   refusEmplacementDeMain,
-  refusDePoserLeReposDeLEtablissement,
   cleDuNoeud,
+  entreeDe,
+  OFFRE_QUI_DEVELOPPE,
+  placeById,
+  placeServices,
   type RefDeLieu,
   previsualiserLeTest,
   probabiliteDeReussite,
@@ -75,7 +78,8 @@ export {
   ouvrirLaPartieDuRoguelite,
   sauvegarderLaPartieDuRoguelite,
 } from './partie';
-export { drapeauDuBoss, libelleDEspece, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
+export { drapeauDuBoss, libelleDEspece, nouveauContenu, PartieDuRoguelite, type HerosEnVue, type Sejour } from './etatDuProjet';
+export * from './livre';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
 export type { RencontreClose } from '../../../../src/hote/rencontre';
 export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';

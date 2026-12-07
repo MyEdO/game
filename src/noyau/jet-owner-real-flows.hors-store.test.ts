@@ -97,9 +97,7 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
     // Un PNJ n'a ni Chance ni Résilience à dépenser : personne n'influence son jet, et l'AFFICHAGE
     // comme l'INTENT répondent pareil (même prédicat `seatInfluences`). Le pending porte l'id du PNJ
     // (`soinDeLActe` : `healerId: soigneur.id ?? 'pnj-soigneur'`), absent du groupe ET du combat — le Test
-    // roule sur une valeur BAKÉE (`p.skillValue`, drapeau `actorless`, rollFlowSpecs.ts:349-350 :
-    // « L'INFLUENCE (Chance/Résilience) reste gérée à part par la fabrique via `spec.actor` (no-op si
-    // l'acteur est un PNJ). »).
+    // roule sur une valeur BAKÉE (`p.skillValue`, `jetDuSoin` de `rollFlowSpecs.ts`).
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Blessé', seed: 1 });
     hero.id = 'b';
     hero.wounds = { ...hero.wounds, current: hero.wounds.max - 5 };
@@ -155,7 +153,7 @@ describe('#1015 — sonde 5 : `activity` (hors combat) — accord avec la route 
     banc.setState({ net: NET_COOP });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
-    withActingSeat(1, () => pratiquer(g, 'b', 'mendier'));
+    withActingSeat(1, () => pratiquer(g, 'b', 'revenus'));
     expect(g().pendingActivity?.heroId, 'précondition : l’Activité du héros `b` est ouverte').toBe('b');
     // Route du choix de l'interlude (le héros de la rangée) et route par PORTEUR nomment le même siège.
     expect([0, 1, 2].map((s) => intentAllowedFor(g(), s, 'fenetreChoisir', ['interlude', 'pratiquer', true, 'b']))).toEqual([false, true, false]);
@@ -181,7 +179,7 @@ describe('#1015 — sonde 6 : SOLO bit-à-bit', () => {
     banc.setState({ net: NET_SOLO });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
-    pratiquer(g, 'a', 'mendier');
+    pratiquer(g, 'a', 'revenus');
     expect(g().pendingActivity?.heroId).toBe('a');
     for (const i of ACTIVITY_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i)), i).toBe(true);
   });

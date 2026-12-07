@@ -55,7 +55,7 @@ describe('Inconscient d’une Critique (LDB 18 l.53)', () => {
     jouer([INCONSCIENT_DE_CRITIQUE]);
     const c = auCombat(id);
     c.wounds.current = 0;
-    for (let i = 0; i <= bonus(effectiveChar(c, 'endurance')); i++) tickDeath(c);
+    for (let i = 0; i <= bonus(effectiveChar(c, 'endurance')); i++) tickDeath(c, []);
     clore();
     expect(stacks(auGroupe(id), COND.inconscient)).toBe(1);
   });

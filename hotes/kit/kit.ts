@@ -1,20 +1,30 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
  * plaque, action de coin, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
- * portrait, onglets et signets, case d'objet, fond de carton, et ce qui se pose au survol : l'aperçu d'une chose
- * (`apercu`, que `apercuDe` lui fait porter) et la bulle (`bulle`), posés par `./survols`. Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
- * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
+ * portrait, onglets et signets, case d'objet, et ce qui se pose au survol : l'aperçu d'une chose
+ * (`apercu`, que `apercuDe` lui fait porter) et la bulle (`bulle`), posés par `./survols`. Un pictogramme est le dessin d'une icône du
+ * catalogue (`DessinDIcone`, `src/data/schemas/icons`), que l'appelant passe ; `picto` peint un tracé nu au trait de la primitive
+ * qui le porte. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
  */
+import type { dessinDeLIcone } from '../../src/hote/icones';
 import type { Place } from './pages';
 import { nom, sousTitre } from './textes.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 
-/** Un pictogramme : un dessin du catalogue d'icônes (`IconDef.svg`, `src/data/schemas/icons`), intérieur d'un `viewBox`
- *  0 0 24 24 qui porte sa propre peinture, passé par l'appelant ; `couleur` : sa teinte hors de la pièce qui le porte. */
-export const picto = (trace: string, taille = 22, couleur = ''): string =>
-  `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true"${couleur ? ` style="color:${couleur}"` : ''} data-primitive="picto">${trace}</svg>`;
+/** Le dessin d'une icône du catalogue (`src/data/schemas/icons`), intérieur d'un `viewBox` 0 0 24 24 : un tracé nu (`trace`)
+ *  ou une pièce peinte (`svg`). */
+export type DessinDIcone = ReturnType<typeof dessinDeLIcone>;
+/** La peinture d'un tracé nu, que le pictogramme pose sur son `<svg>` ; l'hôte Godot la reçoit au catalogue des dessins. */
+export const PEINTURE_DU_PICTO = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+/** Le trait d'un tracé nu quand la primitive qui le porte n'en nomme pas d'autre. */
+export const TRAIT_DU_PICTO = 1.6;
+
+/** Un pictogramme : le dessin `dessin` d'une icône, passé par l'appelant ; un tracé nu peint à `trait`, une pièce peinte
+ *  telle quelle ; `couleur` : sa teinte hors de la pièce qui le porte. */
+export const picto = (dessin: DessinDIcone, taille = 22, couleur = '', trait = TRAIT_DU_PICTO): string =>
+  `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true"${couleur ? ` style="color:${couleur}"` : ''}${dessin.trace === undefined ? '' : ` ${PEINTURE_DU_PICTO} stroke-width="${trait}"`} data-primitive="picto">${dessin.trace ?? dessin.svg}</svg>`;
 
 /** Ce que montre un portrait : un `heros` ou une `esquisse` en laiton, un `ennemi` ou un `pnj` en fer, une place `libre`. */
 export type Camp = 'heros' | 'ennemi' | 'pnj' | 'esquisse' | 'libre';
@@ -47,13 +57,13 @@ export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = 
  *  plus ; `gauche` : son contenu à gauche ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`,
  *  un nombre à droite du libellé, seul au centre sans libellé ; `titre`, sa bulle ; `bulle` : la bulle de son survol,
  *  montrée ouverte (HTML de l'hôte). */
-export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, icone = '', numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '' } = {}): string =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
+export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, icone = undefined as DessinDIcone | undefined, numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '' } = {}): string =>
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19, '', 1.7) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
 
 /** Le médaillon du kit : un rond à pictogramme (`picto`), à sa `taille` ; `ferme` : ce qu'il désigne est fermé ;
  *  `inerte` : un titre, qui ne se presse pas ; `vise` : ce qu'il désigne est visé. */
-export const medaillon = (trace: string, { taille = 'moyen', ferme = false, inerte = false, vise = false }: { taille?: 'grand' | 'moyen' | 'petit'; ferme?: boolean; inerte?: boolean; vise?: boolean } = {}): string =>
-  `<div class="medaillon ${ferme || inerte ? 'fer' : 'laiton'} ${taille}${ferme ? ' ferme' : ''}${inerte ? ' inerte' : ''}${vise ? ' vise' : ''}" data-primitive="medaillon"><div>${picto(trace, { grand: 27, moyen: 20, petit: 15 }[taille])}</div></div>`;
+export const medaillon = (dessin: DessinDIcone, { taille = 'moyen', ferme = false, inerte = false, vise = false }: { taille?: 'grand' | 'moyen' | 'petit'; ferme?: boolean; inerte?: boolean; vise?: boolean } = {}): string =>
+  `<div class="medaillon ${ferme || inerte ? 'fer' : 'laiton'} ${taille}${ferme ? ' ferme' : ''}${inerte ? ' inerte' : ''}${vise ? ' vise' : ''}" data-primitive="medaillon"><div>${picto(dessin, { grand: 27, moyen: 20, petit: 15 }[taille])}</div></div>`;
 
 /** La part `n` gardée entre vide (0) et pleine (1). */
 const borne = (n: number) => Math.max(0, Math.min(1, n));
@@ -72,26 +82,26 @@ interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean; marque
 /** L'habit du rond : sa matière, sa taille et son état. */
 const habitDuRond = (taille: TailleDeRond, { ferme = false, arme = false, survol = false }: EtatDuRond) =>
   `bouton-rond ${ferme ? 'fer ferme' : 'laiton'} ${taille}${arme ? ' arme' : ''}${survol ? ' survol' : ''}`;
-/** Le cœur du rond : un pictogramme (`picto`) à la taille du rond, ou un chiffre. */
-const coeurDuRond = (contenu: string | number, taille: TailleDeRond) =>
-  `<div>${typeof contenu === 'number' ? `<b>${contenu}</b>` : picto(contenu, { menu: 11, petit: 18, moyen: 20, grand: 24, maitre: 44 }[taille])}</div>`;
+/** Le cœur du rond : un pictogramme (`picto`) à la taille et au trait du rond, ou un chiffre. */
+const coeurDuRond = (contenu: DessinDIcone | number, taille: TailleDeRond) =>
+  `<div>${typeof contenu === 'number' ? `<b>${contenu}</b>` : picto(contenu, { menu: 11, petit: 18, moyen: 20, grand: 24, maitre: 44 }[taille], '', taille === 'menu' ? 3 : TRAIT_DU_PICTO)}</div>`;
 /** Le rond d'un geste à libellé, que le bouton du geste porte. */
-const rondDuGeste = (trace: string, taille: TailleDeRond, etat: EtatDuRond = {}) => `<div class="${habitDuRond(taille, etat)}">${coeurDuRond(trace, taille)}</div>`;
+const rondDuGeste = (dessin: DessinDIcone, taille: TailleDeRond, etat: EtatDuRond = {}) => `<div class="${habitDuRond(taille, etat)}">${coeurDuRond(dessin, taille)}</div>`;
 
 /** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle ; `marque` : le
  *  même habit en image nommée, sans geste. */
-export const rond = (contenu: string | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string => etat.marque
+export const rond = (contenu: DessinDIcone | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string => etat.marque
   ? `<span class="${habitDuRond(taille, etat)}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(contenu, taille)}</span>`
   : `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
 
 /** L'outil : un rond et son libellé dessous ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu. */
-export const outil = (trace: string, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>
-  `<button type="button" class="outil${ouvert ? ' ouvert' : ''}" ${attrs} aria-pressed="${ouvert}"${ferme ? ' disabled' : ''} data-primitive="outil">${rondDuGeste(trace, taille, { ferme, arme: ouvert })}<span class="rubrique">${libelle}</span></button>`;
+export const outil = (dessin: DessinDIcone, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>
+  `<button type="button" class="outil${ouvert ? ' ouvert' : ''}" ${attrs} aria-pressed="${ouvert}"${ferme ? ' disabled' : ''} data-primitive="outil">${rondDuGeste(dessin, taille, { ferme, arme: ouvert })}<span class="rubrique">${libelle}</span></button>`;
 
 /** Fermer un panneau : le rond de laiton au pictogramme de fermeture (`interface/fermer`), `moyen` pour l'écran, `petit`
  *  dans un panneau ; la feuille le place. */
-export const croix = (trace: string, attrs: string, taille: 'petit' | 'moyen' = 'moyen'): string =>
-  `<div class="croix" data-primitive="croix">${rond(trace, 'Fermer', attrs, taille)}</div>`;
+export const croix = (dessin: DessinDIcone, attrs: string, taille: 'petit' | 'moyen' = 'moyen'): string =>
+  `<div class="croix" data-primitive="croix">${rond(dessin, 'Fermer', attrs, taille)}</div>`;
 
 /** Les ronds du coin bas-droit de l'écran (le journal, et le système sous lui) ; `attrs`, ceux de leur pile. */
 export const coins = (ronds: string, attrs = ''): string => `<div class="coins-de-l-ecran" ${attrs} data-primitive="coins">${ronds}</div>`;
@@ -101,16 +111,16 @@ export const coins = (ronds: string, attrs = ''): string => `<div class="coins-d
 export const actionDeCoin = (plaques: string, attrs: string): string => `<div class="action-de-coin" ${attrs} data-primitive="actionDeCoin">${plaques}</div>`;
 
 /** Quitter un lieu ou un écran : le grand rond du coin bas-gauche, son libellé au-dessus dit où l'on retourne. */
-export const retour = (libelle: string, trace: string, attrs: string): string =>
-  `<button type="button" class="retour" ${attrs} data-primitive="retour">${rondDuGeste(trace, 'grand')}<span class="rubrique ombre">${libelle}</span></button>`;
+export const retour = (libelle: string, dessin: DessinDIcone, attrs: string): string =>
+  `<button type="button" class="retour" ${attrs} data-primitive="retour">${rondDuGeste(dessin, 'grand')}<span class="rubrique ombre">${libelle}</span></button>`;
 
 /** Ouvrir un écran posé sur celui-ci : le rond du bord droit, son libellé à sa gauche. */
-export const ouvrir = (libelle: string, trace: string, attrs: string): string =>
-  `<button type="button" class="ouvrir" ${attrs} data-primitive="ouvrir"><span class="rubrique ombre">${libelle}</span>${rondDuGeste(trace, 'moyen')}</button>`;
+export const ouvrir = (libelle: string, dessin: DessinDIcone, attrs: string): string =>
+  `<button type="button" class="ouvrir" ${attrs} data-primitive="ouvrir"><span class="rubrique ombre">${libelle}</span>${rondDuGeste(dessin, 'moyen')}</button>`;
 
 /** Le réglage d'une quantité : les dessins de − et de + (`picto`), ce qui fait chacun, et chaque bord atteint (`moins` ou
  *  `plus` faux), qui ferme le sien. */
-export interface Reglage { dessins: { moins: string; plus: string }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
+export interface Reglage { dessins: { moins: DessinDIcone; plus: DessinDIcone }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
 /** Régler une quantité : − et +, la valeur réglée (`entre`) entre les deux. */
 export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true }: Reglage): string =>
   `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
@@ -126,7 +136,7 @@ export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"
  *  `planche` sur bois sombre, son pied ; `vers` : le bord dont la pointe montre ce qu'il qualifie ; `attrs`,
  *  ceux de sa racine. Ses textes sont du HTML (`esc` d'un texte brut). `./survols` le pose au survol. */
 export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte'> & { corps?: string }, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
-  `<div class="apercu ${planche ? 'bois' : 'parchemin'} vers-${vers}"${attrs ? ` ${attrs}` : ''} data-primitive="apercu"><div class="tete">${nom({ texte: nomme })}</div>${nature ? sousTitre({ texte: nature }) : ''}${corps}${planche ? `<div class="planche-apercu">${planche}</div>` : ''}${pied ? `<div class="pied glose avertissement">${pied}</div>` : ''}</div>`;
+  `<div class="apercu ${planche ? 'bois' : 'parchemin'} vers-${vers}"${attrs ? ` ${attrs}` : ''} data-primitive="apercu"><div class="tete">${nom({ texte: nomme, taille: 'grand' })}${nature ? sousTitre({ texte: nature }) : ''}</div>${corps}${planche ? `<div class="planche-apercu">${planche}</div>` : ''}${pied ? `<div class="pied glose avertissement">${pied}</div>` : ''}</div>`;
 
 /** La bulle sur parchemin : la raison d'un refus, ou le détail de ce qu'elle qualifie (HTML) ; `attrs`, ceux de sa racine.
  *  `./survols` la pose au survol d'un `data-bulle`. */
@@ -134,7 +144,7 @@ export const bulle = (texte: string, attrs = ''): string => `<span class="bulle-
 
 /** Une case d'objet : son pictogramme (`picto`), son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
  *  le ferme et se dit au survol. Sans icône, la case est vide. */
-export function caseObjet(o: { icone?: string; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
+export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
   const vide = !o.icone;
   const corps = `${vide ? '' : picto(o.icone!, o.taille === 'grande' ? 30 : 22)}${o.compte && o.compte > 1 ? `<em class="chiffres">${o.compte}</em>` : ''}`;
   const porte = apercuDe(o.apercu);
@@ -157,20 +167,3 @@ export interface Signet { id: string; nom: string; compte?: number; marque?: boo
  *  `attrs` les nomme à leur place. */
 export const signets = (sections: Signet[], ouverte: string, { attrs = '' } = {}) =>
   `<div class="signets"${attrs ? ` ${attrs}` : ''} data-primitive="signets">${sections.map(({ id, nom, compte, marque = false }) => `<button type="button" class="signet${id === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}" data-a="onglet" data-k="${id}" aria-pressed="${id === ouverte}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</button>`).join('')}</div>`;
-
-/** Les places du carton, relatives à son fond (`carton/*` de `rendu.js`). Sans sceau à droite, le texte prend la
- *  largeur du titre ; les gestes, au pied, se centrent sur toute la largeur du carton. */
-const PLACES_DU_CARTON = { vignette: [20, 24, 140, 140], tete: [184, 22, 734, 34], texte: [184, 60, 734, 154], gestes: [20, 218, 902, 40] };
-
-/** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
- *  défile entre le titre et les gestes, qui restent au pied. Le cadre qui le porte a la classe `carton`. */
-export interface FondDeCarton { vignette: string; titre: string; surTitre: string; texte: string; gestes: string }
-export function fondDeCarton(o: FondDeCarton): string {
-  const ici = (nom: keyof typeof PLACES_DU_CARTON, contenu: string) => {
-    const [x, y, l, h] = PLACES_DU_CARTON[nom];
-    return `<div class="place-carton" data-place="${nom}" data-primitive="fondDeCarton" style="left:${x}px;top:${y}px;width:${l}px;height:${h}px">${contenu}</div>`;
-  };
-  return ici('vignette', o.vignette)
-    + ici('tete', `<span class="nom-propre grand gothique">${esc(o.titre)}</span><span class="sous-titre">${esc(o.surTitre)}</span>`)
-    + ici('texte', o.texte) + ici('gestes', `<div class="gestes">${o.gestes}</div>`);
-}

@@ -2,7 +2,7 @@
 // capture par étape et par taille d'écran (`parcours-<étape>-<largeur>.png`), et les repères qui se vérifient au DOM
 // (pastille, refus et identité au survol, mort et victoire finale).
 // Usage : node projets/roguelite/recette/parcours.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
+import { CAPTURES, erreurs, jouerLeCombat, lancer, page, polices, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
 
 const b = await lancer();
 const echecs = [];
@@ -12,7 +12,7 @@ const clic = (p, sel) => p.evaluate((s) => document.querySelector(s).click(), se
 /** Une page sur la sauvegarde fixe que `regler` transforme (un objet JSON en entrée et en sortie, côté Node). */
 async function partie(l, h, regler = (e) => e) {
   const p = await page(b, [l, h], surLaPartieFixe(regler));
-  await p.evaluate(() => document.fonts.ready);
+  await polices(p);
   return p;
 }
 const image = async (p, etape, l) => { await p.waitForTimeout(250); await p.screenshot({ path: `${CAPTURES}/parcours-${etape}-${l}.png` }); };
@@ -56,7 +56,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
       const carte = await p.$eval('.socle-compagnie .carte.retrait', (c) => ({ sejour: c.querySelector('.libelle-valeur.mesure')?.textContent ?? '', marque: !!c.querySelector('.au-portrait > .medaillon'), vie: !!c.querySelector('.jauge.cire') }));
       constater(carte.sejour.includes('Hospice') && carte.sejour.includes('3 j') && carte.marque && !carte.vie, `8 : la carte du héros à l’hospice porte la marque du bâtiment et ses jours restants, sans barre de vie (${carte.sejour})`);
     }
-    await clic(p, 'button[data-a="batiment"][data-id="temple"]'); await image(p, '6-chapelle', l);
+    await clic(p, 'button[data-a="batiment"][data-id="hospice"]'); await image(p, '6-chapelle', l);
     await clic(p, '[data-a="fermer-panneau"]'); await clic(p, 'button[data-a="batiment"][data-id="cartographe"]'); await clic(p, '[data-a="preparer"]');
     if (l === 1280) constater(await p.$eval('.socle-compagnie .carte.retrait', (c) => c.disabled), '8 : le héros à l’hospice ne peut pas partir');
     await image(p, '8-depart', l);

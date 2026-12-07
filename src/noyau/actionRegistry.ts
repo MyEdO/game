@@ -43,7 +43,7 @@ import { hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
-  hasFreeWeaponAttack, battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
@@ -58,6 +58,7 @@ import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
 import { canMove, mountablesNear } from './mount';
 import {
+  hasFreeWeaponAttack,
   refusActionDepensee,
   refusCoque,
   refusDeCharge,
@@ -79,7 +80,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { isArcaneSpell, castBlockedBy, castInfoIsPrayer, focusSkillFor, focusWindLabel } from '../engine/magic';
+import { isArcaneSpell, castBlockedBy, castInfoIsPrayer, focusSkillFor, focusWindLabel, reserveDUnAutreVent, reserveAEvacuer } from '../engine/magic';
 import { t } from '../i18n';
 import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
@@ -150,6 +151,14 @@ function peutAgir(ctx: ActionCtx): ActionGate {
   return verdict(refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)));
 }
 
+/** `peut-agir`, sauf pour une attaque d'Empoignade, qui juge l'état d'agir à son ouverture (`ouvrirLEmpoignade`) :
+ *  « Briser » n'est pas une Action. LDB 14 l.161 */
+function peutAgirHorsEmpoignade(ctx: ActionCtx): ActionGate {
+  const attaque = ctx.args?.attackId;
+  const option = attaque ? availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).find((o) => o.id === attaque) : undefined;
+  return option?.targeting === 'grapple' ? ok : peutAgir(ctx);
+}
+
 /** L'Action du Tour est-elle encore disponible ET utilisable ? Dépensée, impossible (`peutAgir`),
  *  verrouillée par un État (`horsVerrouDEtat`), ou due à une Prière (`prierePourLAction`). La Frénésie est
  *  un gate à part (`action-libre-hors-frenesie`). */
@@ -204,6 +213,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   toujours: () => ok,
   'hors-verrou-d-etat': horsVerrouDEtat,
   'peut-agir': peutAgir,
+  'peut-agir-hors-empoignade': peutAgirHorsEmpoignade,
   'action-libre': actionLibre,
   'action-libre-hors-frenesie': (ctx) =>
     isFrenzied(ctx.active) ? no(t('agate.frenzyOnly')) : actionLibre(ctx),
@@ -211,7 +221,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(fantassin, ACTION_GATES['action-libre-hors-frenesie'])(ctx),
   'mouvement-intact': mouvementIntact,
   'mouvement-restant-fantassin': (ctx) => et(fantassin, ACTION_GATES['mouvement-restant'])(ctx),
-  /** MIROIR de la garde de `annulerLeDeplacement` (`combatSlice.ts:976-980`) : le segment restaurable est le
+  /** MIROIR de la garde de `annulerLeDeplacement` (`combatSlice.ts`) : le segment restaurable est le
    *  SNAPSHOT, pas le compteur — `seRelever` écrit `movementUsed` sans en poser un, et le
    *  verbe n'aurait rien à défaire. Le contrôle du siège n'entre pas ici (il est au verbe
    *  et aux contextes de surface : `live` pour la console, `cur` pour la touche). */
@@ -301,7 +311,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
         : t('agate.noFocusSkill', { name: nomDe(active) }));
     }
     const bloque = castBlockedBy(active, 'focalisation', cat);
-    return bloque ? no(t('agate.focusBlocked', { reason: bloque })) : ok;
+    if (bloque) return no(t('agate.focusBlocked', { reason: bloque }));
+    const vent = reserveDUnAutreVent(active, spell, cat);
+    return vent ? no(t('agate.reserveDUnAutreVent', { wind: vent })) : ok;
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no(t('agate.localGame'))),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil
@@ -350,13 +362,17 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   vehicule: ({ active }) => (isVehicle(active) ? ok : no(t('agate.notAVehicle'))),
   /** La pause de début de Round (`LDB 17 l.25`) : personne n'agit encore (`turn: -1`, `enterRoundStartPause`). */
   'pause-de-round': ({ battle }) => (battle.turn < 0 ? ok : no(t('agate.notRoundStart'))),
+  /** Une réserve de Focalisation à évacuer (`reserveAEvacuer`), prédicat de `quitterLaFocalisation`. VDM 02 l.141 */
+  'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
+  /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
+  'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
 };
 
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu',
-  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', GATE_ETAT_PORTE,
+  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -420,7 +436,7 @@ const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activa
   selfManeuversOf(active, cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
- *  fonctions déjà écrites (la liste manuscrite de l'IA n'a plus lieu d'être). */
+ *  fonctions déjà écrites. */
 export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx) => unknown[]> = {
   'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
   'pieces-servables': ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants),
@@ -493,7 +509,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
       .filter((e) => e.kind === 'prop' && aPorteeDe(active.pos!, e))
-      // L'ÉPUISEMENT n'est plus une garde séparée : `entityPickables` ne rend que les feuilles des
+      // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
       .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
@@ -528,18 +544,18 @@ const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
   return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
 });
 
-/** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
- *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
- *  forme, jamais un aiguillage par type de candidat écrit dans une surface). C'est ce qui remplace la
- *  DEVINETTE d'identité (`o?.id ?? o?.uid`) : le registre la DÉCLARE, les deux surfaces qui offrent
- *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
- *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
 /** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id. */
 const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
   const m = c as ManeuverDef;
   return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
 });
 
+/** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
+ *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
+ *  forme, jamais un aiguillage par type de candidat écrit dans une surface). Aucune
+ *  DEVINETTE d'identité (`o?.id ?? o?.uid`) : le registre la DÉCLARE, les deux surfaces qui offrent
+ *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
+ *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
 export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> = {
   'montures-adjacentes': declarerPorteur(['targetId'], (c) => {
     const m = c as Combatant;
@@ -830,6 +846,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
    *  comme toute case à mode armé — annulation gratuite, rien n'est engagé avant le clic-cible. */
   incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterLeSort', idDeLActif(o), sort))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
+  quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),

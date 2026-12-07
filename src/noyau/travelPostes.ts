@@ -125,13 +125,6 @@ function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Ca
   return mods.length ? mods : undefined;
 }
 
-/**
- * Construit les ÉTAPES influençables de l'Étape (EDOC 8) : un jet par poste TESTÉ (Activité à
- * compétence), un pas d'AFFICHAGE par poste sans Test (Récupérer), puis UN pas d'agrégation
- * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre → INSÈRE les jets d'Exposition). Pose le
- * contexte transitoire (`travelPlan.stage`). Ne consomme AUCUN RNG (les jets vivent dans les étapes /
- * l'agrégation). RENVOIE `[]` s'il n'y a aucun poste (l'appelant finalise directement).
- */
 /** Mouvement le plus faible du groupe pour le mode de voyage courant (EDOC 8 l.25, modificateur du
  *  nombre d'Étapes) : à pied = Mouvement effectif le plus lent (`partyWalkSpeed`) ; en selle = M le
  *  plus faible des montures possédées ; en véhicule = Déplacement du véhicule. `undefined` si non
@@ -146,6 +139,13 @@ function groupMinMovement(party: Combatant[], possessions: Possession[], mode: T
   return speed > 0 ? speed : undefined;
 }
 
+/**
+ * Construit les ÉTAPES influençables de l'Étape (EDOC 8) : un jet par poste TESTÉ (Activité à
+ * compétence), un pas d'AFFICHAGE par poste sans Test (Récupérer), puis UN pas d'agrégation
+ * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre → INSÈRE les jets d'Exposition). Pose le
+ * contexte transitoire (`travelPlan.stage`). Ne consomme AUCUN RNG (les jets vivent dans les étapes /
+ * l'agrégation). RENVOIE `[]` s'il n'y a aucun poste (l'appelant finalise directement).
+ */
 export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season): BuiltCascadeStep[] {
   const { travelPlan: plan, party, possessions, catalogue: cat } = get();
   if (!plan?.postes || Object.keys(plan.postes).length === 0) return [];
@@ -274,7 +274,7 @@ function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue },
   for (const id of stage.livingIds) {
     const h = party.find((x) => x.id === id);
     if (!h || h.dead) continue;
-    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent);
+    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent, cat);
     if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
     const st = monoStep({
       id: `expo-${id}`, kind: 'etapeExposition', actor: h, icon: 'repos/froid', label: t('step.exposition'),
@@ -391,10 +391,7 @@ const tablesDeRencontres = memoParIdentite((cat: Catalogue) => {
       label: t(ENCOUNTER_KEY[categorie]),
       die: encounterDie(cat),
       rows: rows.map(({ id, min, max, label }) => ({ id, min, max, label })),
-      lines: (roll) => {
-        const e = rollEncounter(categorie, roll, cat);
-        return [t('out.travelEncounter', { label: e.label, text: e.desc })];
-      },
+      lines: (roll) => [rollEncounter(categorie, roll, cat).label],
     });
   }
   return tables;
@@ -403,8 +400,8 @@ const tablesDeRencontres = memoParIdentite((cat: Catalogue) => {
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Poste SANS Test (Récupérer) : pas d'affichage — l'issue s'applique d'office (le journal annonce
-     *  seule l'exécution ; aucune rangée de jet). */
+    /** Poste SANS Test (Récupérer) : l'issue s'applique d'office, sous l'étape d'affichage qui nomme l'Activité et son
+     *  porteur ; aucune rangée de jet. */
     etapePoste: (get, set, step, hero) => {
       const def = activityById(String(step.meta?.activityId ?? ''), get().catalogue);
       if (!def || !hero) return;
@@ -485,14 +482,11 @@ export const TABLES = {
       const usage = step.chosen.slice(0, separateur);
       const patientId = step.chosen.slice(separateur + 1);
       const patient = garanti(get().party.find((h) => h.id === patientId), patientId, 'patient du camp');
-      let lignes: EntreeDuJournal[];
+      const lignes: Applique = [];
       if (usage === 'extenue') {
-        const sortie: Applique = [ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 }))];
-        removeCondition(patient, 'extenue', 1, sortie, get().catalogue);
-        lignes = sortie;
-      } else {
-        lignes = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, get().catalogue), undefined, get().catalogue);
-      }
+        lignes.push(ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 })));
+        removeCondition(patient, 'extenue', 1, lignes, get().catalogue);
+      } else applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, get().catalogue), lignes, {}, get().catalogue);
       set({ party: [...get().party] });
       const patientsSoignes = usage === 'guerison' && !soignes.includes(patientId) ? [...soignes, patientId] : soignes;
       const prochainChoix = dr > 1
@@ -510,10 +504,9 @@ export const TABLES = {
       const j: EntreeDuJournal[] = [ligneDeTexte(noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] }))];
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
-          // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
-          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, { wake: false, log: () => [] }, get().catalogue);
-          const ex = stacks(h, 'extenue');
           const sortie: Applique = [];
+          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, sortie, { wake: false }, get().catalogue);
+          const ex = stacks(h, 'extenue');
           if (ex > 0) removeCondition(h, 'extenue', ex, sortie, get().catalogue);
           j.push(...sortie);
         }

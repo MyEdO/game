@@ -9,6 +9,8 @@ import tavernGames from './tavernGames.json';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { avantageDeCampSansFiche } from '../engine/ops';
+import { desDuTest } from '../engine/dice.testkit';
 
 const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93, note: 'NADJ 16 l.82' };
 
@@ -29,6 +31,13 @@ describe('catalogue des jeux de taverne (NADJ 16)', () => {
       expect(jeu.source.book).toBe('nuits-agitees-et-dures-journees');
       if (jeu.pot) expect(jeu.mode).toBeUndefined();
       else expect(['oppose', 'etendu']).toContain(jeu.mode);
+    }
+  });
+
+  it('chaque `roundOps.winner` est lisible par l’Avantage d’un camp sans fiche (#2333)', () => {
+    for (const g of collectionDuCatalogue('tavernGames', catalogueDuProcessus())) {
+      if (!g.roundOps?.winner) continue;
+      expect(() => avantageDeCampSansFiche(0, g.roundOps!.winner!, 10, desDuTest), g.id).not.toThrow();
     }
   });
 });

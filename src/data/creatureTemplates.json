@@ -64,10 +64,6 @@
               {
                 "id": "corps-a-corps",
                 "spec": "fleau"
-              },
-              {
-                "id": "corps-a-corps",
-                "spec": "parade"
               }
             ]
           },
@@ -173,10 +169,6 @@
               {
                 "id": "corps-a-corps",
                 "spec": "fleau"
-              },
-              {
-                "id": "corps-a-corps",
-                "spec": "parade"
               }
             ]
           },
@@ -354,10 +346,6 @@
               {
                 "id": "corps-a-corps",
                 "spec": "fleau"
-              },
-              {
-                "id": "corps-a-corps",
-                "spec": "parade"
               }
             ]
           },
@@ -2198,6 +2186,19 @@
       {
         "id": "corruption",
         "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "value": 2,
+        "alignement": "khorne"
+      },
+      {
+        "id": "vomissement",
+        "confere": [
+          {
+            "id": "vomi-corrupteur"
+          }
+        ]
       }
     ],
     "exclusif": "type-de-troll",
@@ -2220,6 +2221,9 @@
       "initiative": 5,
       "force-mentale": 10
     },
+    "retireTraits": [
+      "vomissement"
+    ],
     "ajouteTraits": [
       {
         "id": "sang-corrosif"
@@ -2234,6 +2238,13 @@
       },
       {
         "id": "perturbant"
+      },
+      {
+        "id": "regeneration-pourrie"
+      },
+      {
+        "id": "vomi-bileux",
+        "arg": "flot-de-corruption"
       }
     ],
     "exclusif": "type-de-troll",
@@ -2274,6 +2285,9 @@
       {
         "id": "taille",
         "arg": "enorme"
+      },
+      {
+        "id": "pas-une-butte"
       }
     ],
     "seulement": [
@@ -2393,6 +2407,9 @@
         "id": "mage-de-guerre"
       }
     ],
+    "retireTraits": [
+      "stupide"
+    ],
     "ajouteTraits": [
       {
         "id": "souffle",
@@ -2402,6 +2419,9 @@
       {
         "id": "taille",
         "arg": "enorme"
+      },
+      {
+        "id": "sage-des-eaux"
       }
     ],
     "sortsConnus": [

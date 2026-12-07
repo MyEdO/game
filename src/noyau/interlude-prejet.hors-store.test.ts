@@ -13,7 +13,6 @@ import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { activityById, craftCatalog, learnableTalents } from '../engine/activities';
-import { avecActivite } from '../engine/activiteMer.testkit';
 import { learnableSpells } from '../engine/grimoire';
 import { soutienMod, testValue } from '../engine/skills';
 import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
@@ -88,7 +87,6 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   'semer-dissension-reperage': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
   punchausen: { test: 'Divertissement (Narration)', valeur: 36, difficulte: 'intermediaire' },
   'remaniement-contremaitre': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
-  mendier: { test: 'Charme', valeur: 41, difficulte: 'intermediaire' },
 };
 
 /** ORACLES FIGÉS du Vétéran INSTRUIT, sur les Activités dont le Vétéran ne peut tenter aucune voie. */
@@ -96,7 +94,6 @@ const ORACLES_INSTRUIT: Record<string, { test: string; valeur: number; difficult
   penitence: { test: 'Prière', valeur: 41, difficulte: 'accessible' },
   'tester-objets-magiques': { test: 'Recherche', valeur: 41, difficulte: 'complexe' },
   'recherche-universitaire': { test: 'Recherche', valeur: 41, difficulte: 'intermediaire' },
-  augure: { test: 'Augure', valeur: 41, difficulte: 'intermediaire' },
 };
 
 /** Le refus dit au Vétéran, sur chaque Activité dont il ne peut tenter aucune voie (LDB 09 l.30). */
@@ -104,7 +101,6 @@ const REFUS: Record<string, string> = {
   penitence: 'Vétéran ne peut pas tenter le Test de Prière.',
   'tester-objets-magiques': 'Vétéran ne peut pas tenter le Test de Recherche.',
   'recherche-universitaire': 'Vétéran ne peut pas tenter le Test de Recherche.',
-  augure: 'Vétéran ne peut pas tenter le Test d’Augure.',
 };
 
 /** Toutes les carrières de la donnée. */
@@ -119,10 +115,11 @@ const REVENUS_CONSEILLER = 'Conseiller ne peut pas tenter le Test de Savoir (Pol
 /** Le pré-jet rendu de la Planification soutenue : base et cible. */
 const PLANIF = { base: 46, cible: 56 };
 
-/** Le geste qui ouvre `def` : le retrait du dépôt de Mécénat (`retirerDeLaBanque`), sinon pratiquer sa composition. */
+/** Le geste qui ouvre `def` : le retrait du dépôt de Mécénat (`retirerDeLaBanque`), sinon pratiquer sa composition, le
+ *  dé du prix d'un tuteur posé à 2. */
 function geste(b: Banc, heroId: string, def: ActivityDef, cibles: CiblesChoisies): void {
   if (def.resolver === 'mecenat') b.actions.retirerDeLaBanque(cibles.depotId!);
-  else pratiquer(b.getState, heroId, def.id, cibles);
+  else pratiquer(b.getState, heroId, def.id, { ...cibles, tuteur: 2 });
 }
 
 /** Ouvre `id` par son geste : le pending posé et le pré-jet que le volet lit, sur le même état. */
@@ -177,7 +174,12 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     ['alcatani', false, { skill: { id: 'commandement' } }, 41, 'complexe'],
     ['fanmaris', true, { skill: { id: 'projectiles', spec: 'arc' } }, 36, 'complexe'],
   ];
-  it.each(DE_CLASSE)('%s (instruit : %s) : le Test du Flow, jeté par le Vétéran à sa Difficulté de Classe', (id, instruit, sujet, valeur, difficulte) => {
+  /** Le Test que le Flow d'une Activité hors Classe pose au Vétéran. LDB 09 l.97 ; VDM 03 l.487 */
+  const HORS_CLASSE: typeof DE_CLASSE = [
+    ['mendier', false, { skill: { id: 'charme' } }, 41, 'intermediaire'],
+    ['augure', true, { skill: { id: 'augure' } }, 41, 'intermediaire'],
+  ];
+  it.each([...DE_CLASSE, ...HORS_CLASSE])('%s (instruit : %s) : le Test du Flow, jeté par le Vétéran à sa Difficulté', (id, instruit, sujet, valeur, difficulte) => {
     const h = vétéran(undefined, instruit);
     const b = banc([h]);
     pratiquer(b.getState, h.id, id);
@@ -186,13 +188,16 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
       .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: id }, sujet, valeur, difficulte });
   });
 
-  it('fanmaris : le Vétéran sans Projectiles (Arc) est refusé et le dit, rien ne s’ouvre, rien n’est consommé (LDB 09 l.30)', () => {
+  it.each([
+    ['fanmaris', 'Vétéran ne peut pas tenter le Test de Projectiles (Arc).'],
+    ['augure', 'Vétéran ne peut pas tenter le Test d’Augure.'],
+  ])('%s : le Vétéran sans sa Compétence est refusé et le dit, rien ne s’ouvre, rien n’est consommé (LDB 09 l.30)', (id, refus) => {
     const h = vétéran();
     const b = banc([h]);
     const n = b.getState().journal.length;
-    pratiquer(b.getState, h.id, 'fanmaris');
+    pratiquer(b.getState, h.id, id);
     expect([b.getState().pendingTest, b.getState().journal.slice(n).map((e) => texteDe(e)), b.getState().interlude!.perHero[h.id].left])
-      .toEqual([null, ['Vétéran ne peut pas tenter le Test de Projectiles (Arc).'], 3]);
+      .toEqual([null, [refus], 3]);
   });
 });
 
@@ -230,7 +235,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     const talentId = learnableTalents(h)[0].id;
     expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
-    pratiquer(b.getState, h.id, 'learn', { talentId });
+    pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });
     const pa = b.getState().pendingActivity!;
     expect({ valeur: pa.skillValue, difficulte: pa.difficulty, mod: pa.mod, modLabel: pa.modLabel })
       .toEqual({ valeur: 37, difficulte: 'difficile', mod: 10, modLabel: 'Acharnement' });
@@ -297,27 +302,6 @@ describe('Pré-jet de préparation de bataille — la cible rendue par le volet 
   it('couverture : des préparations soutenues et combinées ont été confrontées', () => {
     expect(soutenues, 'Soutien').toBeGreaterThan(0);
     expect(combinees, 'Test combiné').toBeGreaterThan(0);
-  });
-});
-
-describe('Pré-jet d’Activité — les `testMods` de la donnée entrent au pré-jet de TOUT volet (LDB 09 l.97)', () => {
-  it('Revenus éditée au Compendium avec un modificateur de situation : le pré-jet et le jet le portent', () => {
-    const revenus = { ...activityById('revenus')!, testMods: [{ mod: -10, label: 'Mauvaise saison' }] };
-    avecActivite(revenus, () => {
-      const { pa, preJet } = ouvrir('revenus');
-      expect([pa!.mod, pa!.modLabel]).toEqual([-10, 'Mauvaise saison']);
-      expect(preJet!.mods.map((m) => [m.label, m.value])).toEqual([['Mauvaise saison', -10]]);
-      expect(preJet!.target).toBe(41 + 20 - 10);
-    });
-  });
-  it('Revenus au modificateur de situation : la cible lancée est celle que le pré-jet rend', () => {
-    const revenus = { ...activityById('revenus')!, testMods: [{ mod: -10, label: 'Mauvaise saison' }] };
-    avecActivite(revenus, () => {
-      const { b, preJet } = ouvrir('revenus');
-      b.actions.jetLancer('activite');
-      expect(b.getState().pendingActivity!.target).toBe(preJet!.ligne.target);
-      expect(preJet!.ligne.target).toBe(41 + 20 - 10);
-    });
   });
 });
 

@@ -64,7 +64,7 @@ Infected cuts and abrasions are commonplace, meaning many superstitions exist ex
 
 **Incubation:** 1d10 days, or instantly if developed from another disease or *Infection*.
 
-**Duration:** 1d10 days
+**Duration:** Until cured
 
 **Symptoms:** Fever, Malaise
 
@@ -150,7 +150,7 @@ You are seriously ill and perhaps close to Morr's Portal as deadly poisons flood
 
 You have huge swellings of the lymph nodes, possibly in the groin, neck, or armpits. These are enormously painful and may bleed or seep pus. They are disgusting and stink of rot — though cultists of the Lord of Pestilence consider them a sure sign of his favour, believing they hide tiny, growing daemons. Common practice is to lance these terrible expressions of taint to remove whatever nestles within, though doing so often results in *Festering Wounds*.
 
-> Suffer a -1 SL penalty to all physical Tests, and to all Fellowship Tests if the buboes can be seen or smelled. A Heal Test made by a character with the *Surgery* Talent can lance your buboes, removing the penalty. If the Test is failed, gain a *Festering Wound*. If your Buboes are lanced, make a **Difficult (-1 SL) Endurance** Test once per day or more swell into place.
+> Suffer a -1 SL penalty to all physical Tests, and to all Fellowship Tests if the Buboes can be seen or smelled. A Heal Test made by a character with the *Surgery* Talent can lance your Buboes, removing the penalty. If the Test is failed, gain a *Festering Wound*. If your Buboes are lanced, make a **Difficult (-1 SL) Endurance** Test once per day or more swell into place.
 
 #### **Convulsions**
 
@@ -194,7 +194,7 @@ You feel very sick and are prone to vomiting if you move around too quickly. Whe
 
 You are covered in pustules, inflamed swellings, disgusting rashes, or itchy spots, which are unlikely to be your most attractive feature. Poxes are largely a cosmetic issue, resulting in a penalty of -1 SL to Fellowship Tests. Additionally, up to two times per session, the GM may announce that you are suffering from an intense desire to scratch yourself. Make an **Average (+2 SL) Endurance** Test to resist the urge. If you fail, receive a *Fatigued* Condition that is only removed if you spend your next 1d10 Actions scratching yourself.
 
-When the Pox ends, attempt an **Average (+2 SL) Endurance** Test. If this fails, reverse the Test dice and apply permanent scarring to that Hit Location, showing an area where you scratched and the pox there healed badly. If the Hit Location is the head, permanently lose -1 Fellowship. See page 164 to determine Hit Locations.
+When the Pox ends, attempt an **Average (+2 SL) Endurance** Test. If this fails, reverse the Test dice and apply permanent scarring to that Hit Location, showing an area where you scratched and the Pox there healed badly. If the Hit Location is the head, permanently lose -1 Fellowship. See page 164 to determine Hit Locations.
 
 # **Treatment of Disease**
 

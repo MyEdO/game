@@ -7,7 +7,7 @@
  */
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
-import { esc, jauge, picto, plaque } from './kit';
+import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
 import { d10 } from './marques';
 import { defile } from './pages';
@@ -41,7 +41,7 @@ export const groupeDuDecor = (decor: Plan['decor'], ref: ReadonlyMap<string, str
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
  *  ses couches, le portrait d'un combattant, les symboles des plans (`MotifsDuProjet`) et le cadre de leur décor. */
 export interface DessinsDeLHote {
-  icone: (id: string) => string;
+  icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string) => string;
@@ -59,10 +59,13 @@ const nomme = (type: string, id: string, ton: Ton | null = null, detail: string 
 /** Les attributs d'un geste : son jeu en JSON. */
 const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
+export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
+
 /** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit dans sa bulle (`./survols`). */
-const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
-  plaque(esc(b.libelle), `${nomme('bouton', b.id)} ${joue(b.jeu)} aria-pressed="${b.presse}"`, {
-    armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : '', taille,
+export const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
+  plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, {
+    armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : undefined, taille,
   });
 
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
@@ -181,7 +184,7 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
   const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite(e, d);
   const geste = principal
-    ? { attrs: `${nomme('bouton', principal.id)} ${joue(principal.jeu)}`, armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
+    ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
   return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}</div>`;
 }

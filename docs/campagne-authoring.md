@@ -71,10 +71,9 @@ persistance — chaque combat spawn une coque fraîche.
 - `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
-- Dans **Fichier → Réglages du projet**, `regions` associe à chaque identifiant de région son nom affiché
-  et la liste des scènes qui en font partie. Sur une route, `ancreRegionaleDesHaltes: { id }` désigne
-  une scène qui partage la région des haltes. Le tarif d’un repas au relais utilise la région de cette
-  scène. Sans ancre rattachée à une région, le relais garde une région indéterminée.
+- `region: { id }` d'une route désigne la région la plus interne qu'elle traverse, déclarée dans `worldMap.regions`
+  (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
+  son jet de météo d'étape prend le décalage de cette région. Sans région, la halte n'en a pas.
 - `billets[véhicule]` (`RouteBillet`) — BILLET d'auteur d'un passage payant, posé sur la PREMIÈRE route du
   trajet : `prix` par classe du véhicule (sous par place, forfait du trajet), `suite` (routes suivantes
   couvertes, contiguës, dans le mode), `depuis` (exigé si la route n'a pas de `from`), `marchandage`
@@ -103,6 +102,25 @@ persistance — chaque combat spawn une coque fraîche.
   et bourse : les kinds qui lisent une cible, un lanceur ou un état de combat sont REFUSÉS à l'authoring
   (ils seraient FAUX en silence, et le lieu disparaîtrait sans qu'aucune donnée ne soit fautive).
 
+### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
+
+- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, presences?, decalageMeteo?,
+  provenanceDuDecalage?, merChaude?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
+- La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
+  ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
+  de son lieu. `worldMap.depart` pose le lieu du groupe quand la scène d'entrée n'est la scène d'aucun lieu.
+- Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
+  ses sous-régions (`dansLaRegion`).
+- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
+  routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
+  la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région.
+- À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
+  fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
+  qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
+  lieux, aux routes et aux sous-régions ; son retrait les en détache, ses sous-régions passant à sa parente
+  (`supprimerRegion`, `src/noyau/worldMapEdit.ts`). Le lieu de départ s'écrit à l'inspecteur de la carte.
+
 ## 4. Catalogues navals (data-driven, éditables)
 
 - `src/data/naval-traits.json` — catalogue UNIQUE des Traits de coque (blindage, bélier…) ET des
@@ -119,6 +137,16 @@ persistance — chaque combat spawn une coque fraîche.
 `place.port = { ref }` où `ref` est un id de `naval-ports.json` (#217). L'authoring JSON est SPARSE :
 `resolvePortRef()` (`src/noyau/worldMap.ts`, appelé par `parseProject()`) fait couler Taille/Richesse/
 surplus depuis le catalogue. Des champs locaux surchargent le catalogue port par port.
+
+### 5bis. Biens des héros (`place.services[].bienDeHeros`, MyEdO/game#5484)
+
+Une mention de carrière de nature `immeuble` désigne la sorte d'établissement dont elle remplit la fonction
+(`sorte`, `ref('serviceDeLieu')`, `src/data/schemas/grammaire/reference.ts`). Le lieu où ce bien existe est une valeur
+d'adaptation de la campagne : l'auteur réserve, dans `place.services`, un établissement de cette sorte au bien d'un
+héros par `bienDeHeros: true` (inspecteur du lieu, sans `tenant` d'auteur, refusé sinon). À l'ouverture du projet, à
+chaque recrutement et à chaque remplacement, chaque mention à `sorte` d'un héros tient, par bien qu'elle compte, le premier établissement réservé de sa
+sorte encore sans tenant, dans l'ordre des lieux (`poserLesBiensDuHeros`, `src/noyau/tenueFlow.ts`) ; sans lui, elle reste une
+mention de la fiche. Démonstration : scénario de test `tenue-d-une-maison`.
 
 ## 6. Postes d'artillerie par référence (`poste`, #222)
 

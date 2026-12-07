@@ -37,12 +37,10 @@ import {
 } from './decorVolumique.testkit';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 
-/**
- * LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
- * son empreinte dérivée, sa population authorée et sa coquille. La vignette, l'émetteur et la cuisson se
- * mesurent chez l'hôte. La liste (`IDS`) est DÉRIVÉE du
- * catalogue (`decorVolumique.testkit.ts`).
- */
+// LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
+// son empreinte dérivée, sa population authorée et sa coquille. La vignette, l'émetteur et la cuisson se
+// mesurent chez l'hôte. La liste (`IDS`) est DÉRIVÉE du
+// catalogue (`decorVolumique.testkit.ts`).
 /** La seule scène écrite en TS — le second gisement d'instances authorées, invisible au corpus. */
 const SOURCE_TS = 'opera/furnished.ts';
 /** NON-VACUITÉ PAR GISEMENT des deux contrats de POPULATION ci-dessous : ils jugent la MÊME
@@ -152,17 +150,15 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     expect(suspendus, `${id} : volumes suspendus dans le vide`).toEqual([]);
   });
 
-  /**
-   * EMPREINTE — les cases d'un décor à recette sont celles de son CORPS TOURNÉ, sièges exclus
-   * (`empreinteDeriveeDuProp`, #1509) ; le `foot` déclaré est la vérité d'un BILLBOARD seul. Ces
-   * contrats mesurent donc la DÉRIVÉE, en positif.
-   *
-   * L'exclusion des sièges EST le prédicat : un tabouret n'est pas un obstacle, c'est par lui qu'on
-   * s'assoit — sans elle, la table ronde passerait de 1×1 à 2×2 solide et ses quatre abords
-   * sauteraient. Le discriminant est STRUCTUREL, jamais un nom de ref (`placeAssiseDe`,
-   * `data/schemas/props.types.ts`) : la primitive dont l'emprise au plan CONTIENT l'ancre d'une place ET qui
-   * ne monte pas plus haut que cette assise ; un plateau qui survole l'ancre reste du corps.
-   */
+  // EMPREINTE — les cases d'un décor à recette sont celles de son CORPS TOURNÉ, sièges exclus
+  // (`empreinteDeriveeDuProp`, #1509) ; le `foot` déclaré est la vérité d'un BILLBOARD seul. Ces
+  // contrats mesurent donc la DÉRIVÉE, en positif.
+  //
+  // L'exclusion des sièges EST le prédicat : un tabouret n'est pas un obstacle, c'est par lui qu'on
+  // s'assoit — sans elle, la table ronde passerait de 1×1 à 2×2 solide et ses quatre abords
+  // sauteraient. Le discriminant est STRUCTUREL, jamais un nom de ref (`placeAssiseDe`,
+  // `data/schemas/props.types.ts`) : la primitive dont l'emprise au plan CONTIENT l'ancre d'une place ET qui
+  // ne monte pas plus haut que cette assise ; un plateau qui survole l'ancre reste du corps.
   /** Demi-empreinte DÉRIVÉE du type à ce cap, en cases — la borne du repère local (1×1 ⇒ 0,5 × 0,5). */
   const demiAuCap = (id: string, facing: Dir4) => {
     const { w, h } = empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE);
@@ -187,9 +183,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     // un mur fait 1×2), jamais par un `foot` déclaré — qui ne tournerait pas avec le cap.
     'table-2x1': { ns: [2, 1], eo: [1, 2] },
     'table-murale-2-tabourets': { ns: [2, 1], eo: [1, 2] },
-    // #1343 : trois recettes qui REPRODUISENT en corps dérivé le `foot` que leur def
-    // d'entrée déclarait — un bureau et un établi longs de 3,40 m, un manteau de scène de 5,60 m.
-    // Le `foot` authoré est mort avec la conversion (#1509) ; ce sont ces cotes-là qui le tiennent.
+    // #1343 #1509 : trois recettes dont le corps dérivé tient l'emprise de l'objet — un bureau et
+    // un établi longs de 3,40 m, un manteau de scène de 5,60 m.
     'bureau-2x1': { ns: [2, 1], eo: [1, 2] },
     'etabli-2x1': { ns: [2, 1], eo: [1, 2] },
     'rideau-scene': { ns: [3, 1], eo: [1, 3] },
@@ -368,9 +363,9 @@ describe('décor volumique — le cap DIAGONAL est refusé de bout en bout', () 
 /**
  * LE DEHORS — un décor volumique est une COQUILLE FERMÉE : chacune de ses faces regarde le dehors de la
  * primitive qui la porte, et ce sens survit à la cuisson du monde. Mesuré dans la convention du RENDU
- * (`gpToWorld` : `(x, y, h) → three (X, Y, Z) = (x, h, y)`, `worldTris.ts:49`), la seule qui décide de
+ * (`gpToWorld` : `(x, y, h) → three (X, Y, Z) = (x, h, y)`, `worldTris.ts`), la seule qui décide de
  * la frontalité au GPU et de la carte d'ombre — une normale retournée pousse sa face dans sa propre
- * ombre (`sceneMeshes.ts:449`), ce qui se lit à l'écran comme un TROU dans le meuble.
+ * ombre, ce qui se lit à l'écran comme un TROU dans le meuble.
  *
  * La liste est DÉRIVÉE du catalogue : une recette de plus entre sous contrat par sa seule déclaration.
  */

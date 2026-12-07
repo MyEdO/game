@@ -10,13 +10,13 @@ import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 /** Le modèle de fixture, la ligne du cartouche à `sous`. */
 const modele = (sous: string): EcranDeLaCarte => ({
-  titre: { nom: 'Le Pays', sous, marque: 'Tour 1', icone: '' },
+  titre: { nom: 'Le Pays', sous, marque: 'Tour 1', icone: { trace: '' } },
   monde: MONDE, motifs: MOTIFS,
   rencontres: [{ ou: { lieu: 'bourg' }, apercu: { nom: 'Rencontre au bourg', nature: 'Tour 1' }, attrs: 'data-revoir="0"', geste: 'Revoir' }],
-  panneaux: [{ id: 'chronique', nom: 'Chronique', icone: '', contenu: '<p class="contenu-du-projet">Tour 1</p>' }],
-  appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: '' },
+  panneaux: [{ id: 'chronique', nom: 'Chronique', icone: { trace: '' }, contenu: '<p class="contenu-du-projet">Tour 1</p>' }],
+  appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: { trace: '' } },
   avertissement: null,
-  icones: { fermer: '', zoomAvant: '', zoomArriere: '', centrer: '' },
+  icones: { fermer: { trace: '' }, zoomAvant: { trace: '' }, zoomArriere: { trace: '' }, centrer: { trace: '' } },
 });
 
 let sous = 'Premier jour';

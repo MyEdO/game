@@ -40,6 +40,13 @@ describe('l’op posée se rédige par le Codex', () => {
     ['suppressSymptom', 'Aldric voit le symptôme Bubons suspendu pendant 2 heures (Sort de test).'],
     ['suppressTalents', 'Aldric voit ses Talents Béni, Invocation suspendus pendant 3 jours (Sort de test).'],
     ['diseaseTestMod ciblé', `Aldric subit −10 aux Tests de maladie (${refLabel('maladies', { id: 'peste-noire' })}) (Sort de test).`],
+    ['martyr', 'Aldric voit les Dégâts qu’il subit reçus à sa place par le lanceur pendant 3 Rounds (Sort de test).'],
+    ['domeWard', `Aldric est sous un dôme : il gagne le Trait ${refLabel('traits', { id: 'protection' })} (6+) contre les attaques magiques ou à distance venant de l'extérieur pendant 3 Rounds (Sort de test).`],
+    ['arrowWard', "Aldric est couvert par une Zone d'Effet qui détruit les projectiles organiques qui y entrent pendant 3 Rounds (Sort de test)."],
+    ['augmentWeapon', `Aldric voit son arme enchantée (${refLabel('qualities', { id: 'magique' })}, +4 Dégâts) (Épée de la matrice) pendant 3 Rounds (Sort de test).`],
+    ['augmentWeapon à la touche et aux retraits', `Aldric voit son arme enchantée (effet à la touche, −${refLabel('qualities', { id: 'pointue' })}, ses enchantements sont annulés, maniement altéré) (Épée de la matrice) pendant 3 Rounds (Sort de test).`],
+    ['grantWeapon d’une forme choisie', 'Aldric invoque Arme de la matrice (Dégâts 3) (Arme de la matrice (Rapière de la matrice)) pendant 3 Rounds (Sort de test).'],
+    ['deityBan', "Aldric ne peut plus être l'objet des Bénédictions ni des Miracles de la divinité du lanceur pendant 2 jours (Sort de test)."],
   ] as const)('%s : sa phrase dit la pose, sa durée et ce qu’elle vise', (nom, phrase) => {
     const cas = MATRICE_DES_OPS_POSEES.find((c) => c.nom === nom)!;
     expect(effetsDu(cas).map(redigerLEntree)).toEqual([phrase]);
@@ -74,12 +81,15 @@ describe('l’op posée se rédige par le Codex', () => {
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
       const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
       const puces = corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/effet/'));
-      expect(puces.map((p) => [p.id, p.libelle, p.valeur])).toEqual(faits.map((f, i) => {
+      expect(puces.map((p) => [p.id, p.libelle, p.valeur, p.detail])).toEqual(faits.map((f, i) => {
         if (f.genre !== 'effet') throw new Error('fait `effet` attendu');
         const rangee = opRow(f.op);
-        if (f.valeur === -1) return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), '−1'];
-        return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : rangee.text, rangee.t === 'ref' ? rangee.badge ?? null : null];
+        if (f.valeur === -1) return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), '−1', null];
+        return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : rangee.text, rangee.t === 'ref' ? rangee.badge ?? null : null, f.arme?.nom ?? null];
       }));
+      expect(puces.filter((p) => p.detail !== null).map((p) => p.detail), 'l’arme visée en détail de sa puce').toEqual([
+        'Épée de la matrice', 'Épée de la matrice', 'Arme de la matrice', 'Arme de la matrice (Rapière de la matrice)',
+      ]);
     } finally {
       partie.fermer();
     }

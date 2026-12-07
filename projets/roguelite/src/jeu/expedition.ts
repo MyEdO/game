@@ -78,7 +78,7 @@ import { auComptoir, auNoyau, bourseDe, choisir, enCouronnes, heros, jouerDesGes
 import { constater, FAIT, flowDuFait, jouerLeFait } from './quete';
 import { installerLesResidents } from './sejours';
 
-export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.batiments.cartographe);
+export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.niveaux.cartographe);
 /** Le héros porte-t-il un À Terre verrouillé ? LDB 18 l.15 */
 export const aTerre = (h: Heros): boolean => h.c.conditions.some((x) => x.id === 'a-terre' && isConditionLocked(x, h.c));
 export const valide = (h: Heros): boolean => !isOutOfAction(h.c) && !aTerre(h);
@@ -115,7 +115,7 @@ export const consigneDe = (h: Heros) => CONSIGNES.find((x) => x.doctrine === (h.
  *  d'adaptation, #5051. */
 export function partir(e: PartieDuRoguelite, destinationId: string, groupe: string[]): string | null {
   const d = DESTINATIONS.find((x) => x.id === destinationId);
-  if (!d || d.palier > e.batiments.cartographe) return 'Destination inconnue.';
+  if (!d || d.palier > e.niveaux.cartographe) return 'Destination inconnue.';
   const choisis = Array.from(new Set(groupe), (id) => heros(e, id)).filter((h): h is Heros => !!h && disponible(h));
   if (!choisis.length) return 'Choisissez au moins un héros valide.';
   if (choisis.length > TAILLE_DU_GROUPE) return `${TAILLE_DU_GROUPE} héros au plus.`;

@@ -14,7 +14,7 @@
  *    `crewHit` : `coque-degradee` (MDG 13 l.730), `gouvernail-endommage` (l.734),
  *    `quille-dechiquetee` (l.736), `gouvernail-brise` (l.738) sur le PONT ; `bancs-disperses`
  *    (l.751) et `bancs-fracasses` (l.756) aux AVIRONS. Toutes : Athlétisme, échec = État À Terre ;
- *  · `replisSansExpose` : le coup à l'Équipage sans aucun marin exposé n'est plus ABANDONNÉ — MDG 13
+ *  · `replisSansExpose` : le coup à l'Équipage sans aucun marin exposé se REPLIE, jamais abandonné — MDG 13
  *    l.584 « le coup touche la Coque » (RAW) ; MSRC 07 l.70 laissait le choix au MJ, il n'y en a pas
  *    (règle 7) → arbitrage AUTHORÉ, éditable, aligné sur le déterminisme maritime ;
  *  · `barge-fluviale` gagne le Trait naval `cale` (MSRC 07 l.5 « une barge commerciale » + MSRC 10

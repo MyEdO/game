@@ -8,6 +8,7 @@
 .apercu.vers-bas::before{left:var(--pointe,40px);bottom:-8px;box-shadow:2px 2px 0 var(--contour)}
 .apercu .tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px;height:26px}
 .apercu .tete .nom-propre{white-space:nowrap}
+.apercu .tete .sous-titre{white-space:nowrap}
 /* le corps de l'aperçu : le paragraphe, le pied */
 .apercu p{margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px;color:var(--encre-2)}
 .apercu .pied{margin-top:7px;padding-top:6px;border-top:1px solid rgba(60,40,20,.45)}

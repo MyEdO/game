@@ -22,11 +22,12 @@ Ce qui n'y figure pas suit ce qu'il désigne et porte `data-mobile` (« Mobiles 
 
 **La grille intérieure.** L'intérieur d'un cadre récurrent a ses places, chacune (`data-place="<rôle>/<place>"`) à
 UN rectangle dans le fond du cadre, le même dans tous les états et sur tous les écrans : la table `PLACES` de
-`sources/rendu.js`, sœur de `CADRES`, seule copie des nombres. Ce qui manque à un état laisse sa place vide, rien ne
+`hotes/kit/ecran.ts` (la fenêtre du bas, l'issue, le carton), sœur de `CADRES`, seule copie des nombres, que celle de
+`sources/rendu.js` étend des autres cadres des maquettes. Ce qui manque à un état laisse sa place vide, rien ne
 glisse ; le fond ne range rien d'autre, aucune règle de feuille propre à un état n'y redéfinit colonnes, marges ou
 écarts. Les grilles de `PLACES` : la fenêtre du bas ; le socle (quatre cases égales du bandeau, `socle/case-*`, qu'il
 y ait quatre héros ou moins ; à la barre de l'actif une place d'onglet par famille dans l'ordre Action, Situation,
-Gestes, Rapides, de même largeur active ou non, trois places de plaque et cinq de geste) ; l'actif au pied de l'ordre
+Gestes, de même largeur active ou non, trois places de plaque et cinq de geste) ; l'actif au pied de l'ordre
 du tour (`ordre/actif`) ; les onglets des sections de la fiche, des dossiers et de la progression (cinq places, la
 fiche du héros dans l'ordre Attaques, Compétences, Talents, Sorts, Possessions) et ceux du panneau de bord ; la colonne du choix de la création (quatre rangées, la haute des deuxième
 et troisième, la liste et son pied : `heros.md`, « Grille du choix ») ; le pied de
@@ -330,9 +331,9 @@ signets.
     la pièce » passe du bloc de gauche au groupe des actions, à droite, en dernier). Salon en ligne : inchangé.
     *Raison :* ce sont des actions du jeu ; la croix et le retour ferment des écrans.
 
-## S'écarte d'une maquette jugée
+## S'écarte des images de `../maquettes/`
 
-Les maquettes jugées sont dessinées sur la toile d'origine : toutes se recomposent en 1280 × 720 par la table des
+Les images de `../maquettes/`, proposées (désavouées comme cibles le 2026-11-19, #4411), sont dessinées sur la toile d'origine : toutes se recomposent en 1280 × 720 par la table des
 cadres (cadres du bas à 960, décor plus étroit). Les écarts ci-dessous sont ceux qui restent, mesurés depuis le bord
 ou le coin d'ancrage de chaque pièce.
 
@@ -345,7 +346,8 @@ ou le coin d'ancrage de chaque pièce.
 - **Voyage** (`voyage-image-cible.jpg`) : le récit passe de 400 à 340 de large ; le récit de la route, en bas à gauche au-dessus de la frise sur la maquette,
   passe sous le cartouche (arbitrage 18) ; l'aperçu du test, d'environ 250 px, passe à 300 (arbitrage 23).
 - **Jet d'attaque** (`attaque-jet-tombe.png`) et **barre de l'actif** (`combat-barre-de-l-actif.png`) : la fenêtre et
-  la barre passent de 1180 à 960 de large, centrées ; les actions de la barre se rangent en onglets ; le ruban remonte de 3 px (arbitrages 13, 10).
+  la barre passent de 1180 à 960 de large, centrées ; les actions de la barre se rangent en onglets ; le ruban remonte de 3 px (arbitrages 13, 10). Les six emplacements rapides passent
+  du dessus des actions au pied de la partie gauche de la barre, et les Blessures sous le portrait de l'ordre du tour (Clément, 2026-12-06, #6296).
 
 Conformes, sans écart : accueil, création (croix dans la frise, héros à droite, « Suivant » au-dessus de
 « Précédent »), lieu, auberge (l'offre de l'aubergiste reste à gauche), échoppe.
@@ -422,7 +424,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `Compagnie` | `'nouvelle-partie'` | `decor` `compagnie` |
+| `NouvellePartie` :1897 | `'nouvelle-partie'` | `decor` `compagnie` |
 | `FinDeSeance` :1849 | `'fin-de-seance'` | `decor` `jeu` de `gestion` |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |

@@ -2,8 +2,7 @@
  * Effets des Talents qui influencent la création / les attributs — PILOTÉS PAR LES DONNÉES :
  * chaque talent de talents.json porte `passive: OpPassive[]` (charMod/moveMod/attrMod/grantCareerSkill/
  * grantCareerTalent…), posés par l'extraction des livres ; un supplément qui ajoute un talent étiqueté
- * pareil est couvert sans code. Plus AUCUN champ bespoke (`addCharacteristic`/`addSkill`/`addTalent`
- * ont été éliminés au profit du vocabulaire `GameOp` unifié).
+ * pareil est couvert sans code, par le vocabulaire `GameOp` unifié (aucun champ bespoke).
  *
  * Sémantique des passifs de Caractéristique (clés STABLES, ≠ libellés — multilangue ; descriptions LDB 10) :
  *  - `charMod{characteristic,mod:5}` : « Vous gagnez un bonus permanent de +5 à votre Caractéristique X de
@@ -15,7 +14,7 @@
  *  - `attrMod{attr:'resolve',mod:1}` (Obstiné) : « Ajoutez votre niveau au maximum de votre réserve » ;
  *  - `moveMod{mod:1}` (Véloce) : « Vous gagnez +1 à votre Attribut de Mouvement » ;
  *  - Âme pure (seuil de Corruption +niveau) : via `combat.corruptionThreshold` (combatFeatures/talents,
- *    `talentCorruptionThreshold`), PAS un `addCharacteristic`. → plus AUCUN talent ne porte `addCharacteristic`.
+ *    `talentCorruptionThreshold`).
  *
  * `grantCareerSkill` (op) : « Ajoutez la Compétence X à n'importe quelle Carrière que vous entamez.
  * Si la Compétence est déjà incluse dans votre Carrière, vous pouvez à la place acheter la Compétence
@@ -96,7 +95,7 @@ function maxDeLaReserve(hero: Combatant, champ: Reserve, cat: Catalogue): number
   const base = champ === 'fortune' ? (hero[modeleDe(hero).reserves.baseDeLaFortune] ?? 0) : resilienceDe(hero);
   return (['fortune', 'resolve'] as const)
     .filter((attr) => champDeLaReserve(hero, attr) === champ)
-    .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero) + activeAttrSum(hero, attr), base);
+    .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero, cat) + activeAttrSum(hero, attr), base);
 }
 
 /** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.160 ; CRB 116 l.35 */

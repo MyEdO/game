@@ -17,13 +17,11 @@ import {
   difficultySchema,
   enumNomme,
   equipeSchema,
-  formulaSchema,
-  formuleSansTirageSchema,
   foyerDeRegleSchema,
   moneyPartialSchema,
   stakeFormSchema,
 } from '../grammaire/valeurs';
-import { conditionSchema, executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
+import { executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
@@ -95,8 +93,7 @@ export const battleCondSchema = enumNomme({
 
 /** `ActivityResolver` (`src/engine/activities.ts`) — VOCABULAIRE FERMÉ des résolveurs bespoke
  *  d'Activité (dispatch `runActivityResolver`/`seaActivities`/`travelPostes`/`battleActivities`).
- *  Dupliqué à l'identique côté schéma (même patron que `stageOutcomeSchema`, `grammaire/mecanique.ts`) : un
- *  résolveur de plus = une ligne ici ET sa branche moteur. */
+ *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
 const activityResolverSchema = z.enum([
   // Interlude — socle (LDB 23, ACE Annexe I)
   'income', 'craftExtended', 'learnTalent', 'identify', 'entrainement', 'mecenat',
@@ -155,22 +152,6 @@ const doc = document(
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
     extended: nommerChamps(z.strictObject({ drPerStage: z.number() }), { drPerStage: { label: "DR par étape" } }).optional(),
     failExtenue: z.boolean().optional(),
-    /** Modificateurs de SITUATION du Test (miroir de `ActivityDef.testMods`) : quantité AFFICHÉE avant
-     *  l'engagement, donc sans terme de jet (`formuleSansTirageSchema`, `{rule}` éditable compris),
-     *  éventuellement gatée par une `Condition` sur l'acteur. */
-    testMods: z.array(nommerChamps(z.strictObject({
-      when: conditionSchema.optional(),
-      mod: formuleSansTirageSchema,
-      label: z.string().optional(),
-    }), { when: { label: "condition" }, mod: { label: "modificateur" }, label: { label: "nom" } })).optional(),
-    /** Dés de MONDE après le Test (miroir de `ActivityDef.worldRolls`). */
-    worldRolls: z.array(nommerChamps(z.strictObject({
-      id: z.string().min(1),
-      label: z.string().min(1),
-      cible: formulaSchema,
-      ops: executeesDe(),
-      unless: conditionSchema.optional(),
-    }), { id: { label: "identifiant" }, label: { label: "nom" }, cible: { label: "cible" }, ops: { label: "opérations" }, unless: { label: "sauf si" } })).optional(),
     weatherMod: z.partialRecord(weatherIdSchema, z.number()).optional(),
     resolver: activityResolverSchema.optional(),
     onSuccess: executeesDe().optional(),
@@ -269,14 +250,6 @@ const doc = document(
     where: {
       label: 'Lieux requis',
       hint: 'Lieux de la carte du monde où l’Activité est proposable ; absent = partout',
-    },
-    testMods: {
-      label: 'Modificateurs du Test',
-      hint: 'Modificateurs de situation, chacun éventuellement conditionné à l’état de l’acteur',
-    },
-    worldRolls: {
-      label: 'Tirages d’environnement',
-      hint: 'Pourcentages roulés après le Test ; une condition d’exemption peut en dispenser l’acteur',
     },
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
     endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },

@@ -114,6 +114,23 @@ test('FORME — une pierre tombale stagée est AVERTIE (site, geste, step de CI)
   }
 })
 
+test('FORME — une JSDoc orpheline et un renvoi de ligne stagés sont AVERTIS (site, geste, step de CI), et le commit passe', () => {
+  const fautes = 'export const a = 1\n/** Perdue. */\n/** Doc de f. */\nexport function f() {}\n// voir combatFlow.' + 'ts l.12\n'
+  const { racine, jouer } = depotDuHook({ 'scripts/a.mjs': fautes })
+  try {
+    const r = jouer()
+    assert.equal(r.status, 0, r.stderr)
+    for (const famille of ['JSDoc orpheline', 'renvoi de ligne']) {
+      assert.ok(lignes(r).some((l) => l.startsWith(`pre-commit — AVERTISSEMENT [${famille}] : corriger avant de pousser, la CI refuse — suite (\`npm test\`)`)), r.stderr)
+    }
+    assert.ok(lignes(r).some((l) => l.startsWith('scripts/a.mjs:2 ')), r.stderr)
+    assert.ok(lignes(r).some((l) => l.startsWith('scripts/a.mjs:5 ')), r.stderr)
+    assert.ok(!r.stderr.includes('REFUSÉ'), r.stderr)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
 test('FORME — le lint d’un fichier stagé est AVERTI, et le commit passe (sa cause nommée : oxlint absent du dépôt forgé)', () => {
   const { racine, jouer } = depotDuHook({ 'src/a.ts': 'export const a = 1\n' })
   try {

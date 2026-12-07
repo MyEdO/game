@@ -9,18 +9,18 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
  *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle et le cartouche de titre
  *  posé à la sienne, l'échelle de la scène, le filtre des listes à choisir, la préférence de mouvement réduit, l'id des
  *  motifs d'un plan, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
- *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), la carte et le rang d'une entité,
- *  les symboles et le décor d'un plan, et le gabarit d'un écran. */
+ *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), un bouton et les attributs de
+ *  son jeu, la carte et le rang d'une entité, les symboles et le décor d'un plan, et le gabarit d'un écran. */
 const OUTILS = new Set([
   'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
-  'dessinerLesElements', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit',
+  'dessinerLesElements', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 
 describe('la planche du kit', () => {
   const page = document.createElement('div');
-  page.innerHTML = planche();
+  page.innerHTML = planche(() => ({ trace: '<path d="M4 4h16"/>' }));
 
   it.each(primitives)('montre la primitive %s', (n) => {
     expect(page.querySelector(`[data-primitive="${n}"]`)).not.toBeNull();

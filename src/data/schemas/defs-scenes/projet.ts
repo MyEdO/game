@@ -16,19 +16,18 @@
  * contre les `worldMap.places` du MÊME projet (#5473).
  *
  * L'ENVELOPPE est PLATE (#1467 L1b) : les champs d'identité vivent à la RACINE, sans poche `meta`.
- * L'identité n'est plus facultative (arbitrage utilisateur 2026-08-31, AskUser verbatim : « Un projet
+ * L'identité est REQUISE (arbitrage utilisateur 2026-08-31, AskUser verbatim : « Un projet
  * se NOMME avant d'être enregistré (Recommandé) ») : `id` et `label` sont posés REQUIS par
- * l'enveloppe, `versionContenu` l'est ici — le trio d'identité de #766 était déjà tout-ou-rien, il
- * devient toujours-vrai, et son `superRefine` meurt avec l'optionalité qui le motivait.
+ * l'enveloppe, `versionContenu` l'est ici — le trio d'identité (#766) est toujours présent, sans
+ * `superRefine`.
  * Aucun numéro de forme : ce schéma EST le contrôle de format du document (#2404).
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { nommerChamps, nommerNoeud, metaDesChamps, type MetaChamp } from '../grammaire/meta';
+import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { refs } from '../grammaire/ref';
 import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
-import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
-import { slugId } from '../slug';
+import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { SCENES_DU_PROJET } from './communs';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import { sceneSchema } from './scene';
@@ -43,43 +42,9 @@ import { PREFIXES_D_ID_DE_HEROS } from '../../../lib/idDeHerosDuRoster';
 export const MAISON_PROJET_AUTHORE =
   'campagne authorée à l’éditeur de scènes — aucun livre ne la publie, le document ne cite aucun folio à sa racine';
 
-const clesReserveesDuRecord = new Set([...Object.getOwnPropertyNames(Object.prototype), 'prototype']);
-const cleRegionSchema = z.string().min(1).refine(
-  (cle) => cle === slugId(cle) && !clesReserveesDuRecord.has(cle),
-  { error: ({ input }) => `Clé de région « ${String(input)} » invalide.` },
-);
-const metaRegions: MetaChamp = { label: 'Régions', texte: { regime: 'designation' } };
-const regionsDeProjetSchema = marquerCollection(z.record(cleRegionSchema, z.tuple([
-  nommerNoeud(z.string().min(1), { nom: 'Nom' }),
-  nommerNoeud(refs(SCENES_DU_PROJET).min(1), { nom: 'Scènes' }),
-])), marqueDeRecord());
-
-export type RegionsDeProjet = z.output<typeof regionsDeProjetSchema>;
-const regionsDuPaquet = z.preprocess((regions, ctx) => {
-  if (typeof regions === 'object' && regions !== null && Object.prototype.hasOwnProperty.call(regions, '__proto__')) {
-    ctx.addIssue({ code: 'custom', path: ['__proto__'], message: 'Clé de région « __proto__ » invalide.' });
-  }
-  return regions;
-}, regionsDeProjetSchema).optional();
 const scenesDuPaquet = listeCle(sceneSchema, 'id', {
   min: { taille: 1, message: 'le projet ne porte aucune scène : il en faut au moins une pour l’ouvrir ou le jouer.' },
 });
-
-const refuserLesAffiliationsDoubles = ({ regions }: { regions?: RegionsDeProjet }, ctx: z.RefinementCtx): void => {
-  if (regions === undefined) return;
-  const regionsParScene = new Map<string, string>();
-  for (const [region, [, scenes]] of Object.entries(regions)) scenes.forEach((id, i) => {
-    const premiere = regionsParScene.get(id);
-    if (premiere === undefined) regionsParScene.set(id, region);
-    else ctx.addIssue({ code: 'custom', path: ['regions', region, 1, i], message: `La scène « ${id} » est déjà rattachée à la région « ${premiere} ».` });
-  });
-};
-
-/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export const regionsDuPaquetSchema = ouvrirPortees(nommerChamps(z.object({
-  scenes: scenesDuPaquet,
-  regions: regionsDuPaquet,
-}), { scenes: { label: 'Scènes' }, regions: metaRegions }).superRefine(refuserLesAffiliationsDoubles), [SCENES_DU_PROJET]);
 
 /** Handle du document de projet : le schéma sert `parseProject`, `meta`/`exposition` le registre. */
 export const projetDoc = document(
@@ -92,7 +57,6 @@ export const projetDoc = document(
     auteur: z.string().min(1).optional(),
     scenes: scenesDuPaquet,
     worldMap: worldMapSchema.optional(),
-    regions: regionsDuPaquet,
     /** Axes de forces et faiblesses déclarés par le projet (#409). */
     activeAxes: refs('axe').optional(),
     narratif: narratifSchema,
@@ -102,7 +66,6 @@ export const projetDoc = document(
     auteur: { label: 'Auteur', texte: { regime: 'designation' } },
     scenes: { label: 'Scènes' },
     worldMap: { label: 'Carte du monde' },
-    regions: metaRegions,
     activeAxes: { label: 'Axes actifs', texte: { regime: 'technique', usage: 'ids des axes actifs du registre' } },
     narratif: { label: 'Bloc narratif' },
   },
@@ -129,7 +92,7 @@ export const projetDoc = document(
         maison: { label: 'Maison', texte: { regime: 'technique', usage: 'diagnostic de provenance documentaire du projet' } },
         icon: { label: 'Icône', texte: { regime: 'technique', usage: 'id de l’icône du projet' } },
       }).superRefine((valeur, ctx) => {
-        const doc = valeur as { scenes: { id: string; entities?: { id: string; kind: string }[] }[]; worldMap?: unknown; narratif: NarratifAReferences & NarratifBlock; regions?: RegionsDeProjet };
+        const doc = valeur as { scenes: { id: string; entities?: { id: string; kind: string }[] }[]; worldMap?: unknown; narratif: NarratifAReferences & NarratifBlock };
         /** FK INTRA-document (#671, #679) : toute référence narrative des scènes (`presetId` d'entité,
          *  `documentId`/`indiceId`/`stade` d'Effect, Flows portés compris) et de la carte du monde résout
          *  au narratif du document — visiteur unique `./refs-narratives.ts`. */
@@ -146,7 +109,6 @@ export const projetDoc = document(
           if (premiere === undefined) sceneDuPersonnage.set(ent.id, scene.id);
           else if (premiere !== scene.id) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'entities', j], message: `« ${ent.id} » dupliqué : « id » identifie le personnage dans toute la campagne, la scène « ${premiere} » le porte déjà.` });
         }));
-        refuserLesAffiliationsDoubles(doc, ctx);
       }), [SCENES_DU_PROJET, OBJETS_DU_PROJET, LIEUX_DU_PROJET]),
   },
 );

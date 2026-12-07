@@ -41,7 +41,7 @@ import { DELAI_MESURE_PROCESSUS_MS } from '../guards/lib/processusWorktrees.mjs'
 import { IDENTITE_MESUREE, lireIdentiteMesuree } from '../test/identiteMesuree.mjs'
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
-/** `n` pid factices distincts, tous au-delà de `process.pid` : `servirLesDemandes` retire de `lances` le pid du servant (`scripts/git-hooks/reconstruction.mjs:183`, #2945). */
+/** `n` pid factices distincts, tous au-delà de `process.pid` : `servirLesDemandes` retire de `lances` le pid du servant (`scripts/git-hooks/reconstruction.mjs`, #2945). */
 const pidsFictifs = (n) => Array.from({ length: n }, (_, rang) => process.pid + 1 + rang)
 
 test('#2285 callback docs : refus complet et commit ordinaire silencieux', () => {

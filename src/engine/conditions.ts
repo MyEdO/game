@@ -14,6 +14,8 @@ import {
   type Difficulty,
   type Main,
   type ConditionId,
+  type RaisonDuRetrait,
+  type CauseDuDeces,
 } from './types';
 import { evalCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
@@ -39,11 +41,11 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits } from './grantedTraits';
+import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { rapprocherDesMutations, type TrappingResolver } from './items';
+import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -196,8 +198,7 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-  poserInconscientSiAbsent(target, auteur, cat);
-  log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
+  for (const f of faitsDesPoses(target, [COND.inconscient], () => poserInconscientSiAbsent(target, auteur, cat))) log.push(entreeDeFait(target, f));
 }
 
 /** La Difficulté du Test qui retire l'État `id` quand sa pose n'en dicte aucune : le défaut de son Test
@@ -399,9 +400,10 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * se retire pas à la main (`LDB 20 l.188` ; le fait le reposerait de toute façon à la réconciliation).
  * Le VERROU (LDB 18) ne protège que des retraits NATIFS : un pion part avec sa source, verrouillé ou
  * non (#1695) — sinon il survivrait au fait qui le porte.
+ *
+ * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
+ * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`).
  */
-/** Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
- *  hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`). */
 export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus()): number {
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
@@ -718,7 +720,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe } from './talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1031,21 +1033,35 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
-  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), cat); // mutation TEMPORISÉE (op rollMutation) détachée
+  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil ?? [], cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);
   if (recueil) recueil.push(...rendus, ...portes);
-  c.wounds = blessuresReconciliees(c, cat);
+  reconcilierLesBlessures(c, recueil ?? [], cat);
   return removed;
 }
 
+/** Pose sur `c` les effets actifs `effets` d'un état sauvegardé, avec l'état qu'ils accordent et que seul l'effet
+ *  reconstruit : Traits (`grantedTrait`, uid gardé), Traits psy accordés et suspendus, armes naturelles, Blessures
+ *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
+export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
+  c.activeEffects = structuredClone([...effets]);
+  for (const e of c.activeEffects) {
+    if (e.grantedTrait) grantTrait(c, e.grantedTrait);
+    if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
+    for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
+  }
+  if (effets.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
+  c.wounds = blessuresReconciliees(c, cat);
+}
+
 /** LDB 17 l.60 */
-export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, cat: Catalogue = catalogueDuProcessus()): void {
-  removeActiveEffects(c, annulateurDeSequelles.designe, undefined, cat);
-  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, cat);
+export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  removeActiveEffects(c, annulateurDeSequelles.designe, a, cat);
+  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, a, cat);
 }
 
 /** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.311) ? Lookup
@@ -1268,9 +1284,10 @@ export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, ca
   if (!c.conditions.some((x) => x.id === COND.inconscient)) poserInconscient(c, auteur, undefined, cat);
 }
 
-/** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */
-export function sortirDeLaRencontre(c: Combatant, raison: NonNullable<Combatant['exitReason']>, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
+/** La sortie vivante de la rencontre, pour `raison`, par `auteur`, émise dans `a` : LDB 17 l.31 ; #215 ; #237. */
+export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; }, cat);
+  a.push(entreeDeFait(c, { genre: 'retrait', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
@@ -1278,15 +1295,16 @@ export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProc
   return bonus(effectiveChar(c, 'endurance', cat));
 }
 
-/** Condition de mort lente (LDB 18 l.34) : Inconscient + 0 PB + (Blessures
- *  critiques > Bonus d'Endurance), et pas déjà mort/éjecté. Suffocation (LDB 18 l.346) :
- *  « au bout d'un nombre de Rounds égal à votre BE, vous mourez » — compteur à 0 = mort
- *  (même canal → un héros à Destin est suspendu, pendingFateSave). */
+/** Condition de mort lente : LDB 18 l.34, l.346 */
 export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre) return false;
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
   return aaDeathByCriticalCount(porteEtat(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, limiteDeCritiques(c, cat));
 }
+
+/** La cause d'une mort lente (`inDeathCondition`). LDB 18 l.34, l.346 */
+export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre: 'agonie' | 'suffocation' }> =>
+  (c.suffocationCountdown != null && c.suffocationCountdown <= 0 ? { genre: 'suffocation' } : { genre: 'agonie' });
 
 /** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
@@ -1310,13 +1328,14 @@ export function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: 
   });
 }
 
-/** Reprendre connaissance (LDB 18 l.15) : retire l'Inconscient, sauf verrou (LDB 16 l.105). Vrai si le porteur
- *  s'est réveillé. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `restDay`). */
-export function reprendreConnaissance(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Reprendre connaissance (LDB 18 l.15), sauf verrou (LDB 16 l.105) : émet dans `a` le fait `inconscient` retiré, puis
+ *  ses suites. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `applyRecoveryDay`). */
+export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  if (!inc || isConditionLocked(inc, c, cat)) return false;
-  removeCondition(c, COND.inconscient, inc.value, a, cat);
-  return true;
+  if (!inc || isConditionLocked(inc, c, cat)) return;
+  const suites: Applique = [];
+  for (const f of faitsDesPoses(c, [COND.inconscient], () => removeCondition(c, COND.inconscient, inc.value, suites, cat))) a.push(entreeDeFait(c, f, source));
+  a.push(...suites);
 }
 
 /** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 07 l.7. */
@@ -1347,19 +1366,29 @@ export function loseWounds(
   return perdues;
 }
 
-/** Upkeep de mort en fin de Round : LDB 18 l.15 ; MDG 13 l.656, l.674. Retourne le journal. */
-export function tickDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const log: EntreeDuJournal[] = [];
-  if (c.dead || c.outOfRencontre || isInanimate(c)) return log; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
+/** Recale les Blessures de `c` sur leur maximum dérivé (`blessuresReconciliees`), SEULE porte d'un écrivain en jeu :
+ *  les Points courants qu'une baisse du maximum emporte sont une perte, dite et réglée par `loseWounds` dans `a`.
+ *  LDB 48 l.27, LDB 18 l.15 */
+export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  const avant = c.wounds.current;
+  const w = blessuresReconciliees(c, cat);
+  if (w.current >= avant) {
+    c.wounds = w;
+    return;
+  }
+  c.wounds = { ...w, current: avant };
+  loseWounds(c, avant - w.current, null, a, null, cat);
+}
+
+/** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
+export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
-    return log;
+    return;
   }
   c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
   if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
-    const avant = pionsPortes(c, COND.inconscient);
-    poserInconscient(c, null, undefined, cat); // LDB 18 l.15.
-    if (!avant) log.push(ligneDeTexte(t('cond.unconscious', { name: nomDe(c), rounds: c.roundsAtZero })));
+    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscient(c, null, undefined, cat))) a.push(entreeDeFait(c, f)); // LDB 18 l.15
   }
-  return log; // la mort (dead) est finalisée par le store (avec sauvetage par Destin)
 }

@@ -20,6 +20,8 @@ import { traitCapability } from './traits/dispatch';
 import { resolveQualities } from './qualities/dispatch';
 import { hasActiveCapability } from './disease';
 import { isHeld } from './weaponLoad';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { isHeld } from './weaponLoad';
 
@@ -38,13 +40,13 @@ export function itemCapability(it: Pick<ItemInstance, 'capabilities'>, cap: keyo
  * Les ensembles de clés de chaque canal sont disjoints — un même nom de cap n'est servi que par sa source —
  * mais le résolveur est GÉNÉRIQUE par construction (une nouvelle cap d'un canal est lue sans code dédié).
  */
-export function hasCapability(c: Combatant, cap: string): boolean {
+export function hasCapability(c: Combatant, cap: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
     if (itemCapability(it, cap as keyof ItemCapabilities)) return true;
-    if (resolveQualities(it).some((r) => !!(r.caps as Record<string, unknown> | undefined)?.[cap])) return true;
+    if (resolveQualities(it, cat).some((r) => !!(r.caps as Record<string, unknown> | undefined)?.[cap])) return true;
   }
-  if (traitCapability(c.traits, cap as never)) return true;
-  if (hasActiveCapability(c, cap as never)) return true;
+  if (traitCapability(c.traits, cap as never, cat)) return true;
+  if (hasActiveCapability(c, cap as never, cat)) return true;
   return false;
 }

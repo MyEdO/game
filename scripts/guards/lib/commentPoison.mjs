@@ -13,10 +13,8 @@
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { echapperRegex } from '../../../src/lib/regex.ts';
 import { allAbbrAlternation } from '../../raw/_lib.mjs';
 import { EXTENSION_GDSCRIPT, EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
-import { LEGACY_VOCAB_SITES } from './legacyVocabStock.mjs';
 import { estRetenu, readCorpus, sAppliqueA } from './sourceCorpus.mjs';
 import { RACINES_PRESENTES } from './racinesPresentes.mjs';
 import { porteDeTousLesProjets } from './porteDesProjets.mjs';
@@ -368,11 +366,10 @@ const ANCIEN_IDENT_EOL_RX = new RegExp(
   '\\b[Aa]ncien(?:ne|s|nes)?\\s+' + IDENT_CODE + '[ \\t]*(?:\\*+/)?[ \\t]*$',
   'm',
 );
-// ANGLE MORT MESURÉ (#1728, 2026-09-14) : le QUANTIFIEUR de vacuité (« plus aucun match », « plus
-// aucune entrée ») est EXCLU de la famille. Mesure sur `src/**`+`scripts/**` : 120 sites, presque
-// tous des CONTRATS AU PRÉSENT (« plus AUCUN match par libellé », « plus aucune liste `specs[]`
-// maintenue à la main ») — la forme « plus AUCUN X » affirme ce que le code NE FAIT PLUS par
-// conception, quand « plus de X », en incise, rappelle un ÉTAT RÉVOLU. Deux sens, deux formes.
+// ANGLE MORT MESURÉ (#1728, 2026-09-14) : le QUANTIFIEUR de vacuité est EXCLU de la famille. Mesure
+// sur `src/**`+`scripts/**` : 120 sites, presque tous des CONTRATS AU PRÉSENT, qui disent ce que le code
+// refuse par conception, quand la locution de cessation, en incise, rappelle un ÉTAT RÉVOLU. Deux
+// sens, deux formes ; la forme exclue est plantée en LITTÉRAL dans `src/comment-poison-guard.test.ts`.
 const NAMED_ARTIFACT_TOMBSTONE_RX = new RegExp(
   QUANTITE_AVANT + '\\bplus' + GAP + 'd(?:e' + GAP + '|' + APOS + ')' +
     CODE_ARTIFACT_NOUN + 's?(?![\\wÀ-ÿ-])(?!' + GAP + 'que\\b)',
@@ -398,6 +395,29 @@ const MODULE_CIBLE =
 const MIGRATION_CIBLE = `${BT}[\\w.-]*/[\\w/.*-]*${BT}|${BT}[A-Z][A-Z0-9]*_[A-Z0-9_]+${BT}`;
 const EXTRACTED_FROM_RX = new RegExp(
   `\\b(?:[Ee]xtraite?s?\\s+${DEPUIS}(?:${MODULE_CIBLE})|[Mm]igrée?s?\\s+${MIGRE_OU}(?:${MODULE_CIBLE}|${MIGRATION_CIBLE}))`,
+);
+
+// Un mot en casse INDIFFÉRENTE dans un motif dont la cible, elle, garde sa casse (le discriminant
+// chameau n'existe que si la majuscule interne compte).
+const sansCasse = (mot) =>
+  [...mot].map((c) => (c.toLowerCase() === c.toUpperCase() ? c : `[${c.toLowerCase()}${c.toUpperCase()}]`)).join('');
+const EXT_DE_SCRIPT = '(?:tsx?|mts|cts|mjs|cjs|jsx?|gd)';
+const PARTICIPE_DE_REPRISE =
+  '(?:' + ['déplacé', 'copié', 'recopié', 'repris', 'extrait', 'transféré'].map(sansCasse).join('|') + ')[eE]?[sS]?(?![\\wÀ-ÿ])';
+const FIDELITE =
+  '(?:' + sansCasse('verbatim') + '|' + sansCasse('tel') + '(?:' + sansCasse('le') + ')?[sS]?' + GAP + sansCasse('quel') +
+  '(?:' + sansCasse('le') + ')?[sS]?|' + sansCasse('à') + GAP + '[lL]' + APOS + sansCasse('identique') + '|' +
+  sansCasse('mot') + GAP + sansCasse('pour') + GAP + sansCasse('mot') + '|' + sansCasse('intégralement') + ')(?![\\wÀ-ÿ])';
+const ENTRE_REPRISE = '[\\s*/),(]{1,24}';
+const PREPOSITION_D_ORIGINE = '(?:(?:de|depuis|du|des)' + GAP + '|d' + APOS + ')';
+const FICHIER_DE_SCRIPT = `${BT}[^${BT}\\n]*(?:\\.${EXT_DE_SCRIPT}\\b|/)[^${BT}\\n]*${BT}|[\\w/*-]+\\.${EXT_DE_SCRIPT}\\b`;
+const ARTEFACT_D_ORIGINE = `${BT}[^${BT}\\n]*[a-zà-ÿ][A-Z][^${BT}\\n]*${BT}|${FICHIER_DE_SCRIPT}|\\b[a-zà-ÿ]+[A-Z]\\w*`;
+const ORIGINE_DU_CORPS_RX = new RegExp(
+  '(?<![\\wÀ-ÿ])(?:' +
+    PARTICIPE_DE_REPRISE + ENTRE_REPRISE + FIDELITE + ENTRE_REPRISE + PREPOSITION_D_ORIGINE + '(?:' + ARTEFACT_D_ORIGINE + ')' +
+    '|' + sansCasse('corps') + GAP + '(?:[\\wÀ-ÿ]+' + GAP + ')?' + PARTICIPE_DE_REPRISE +
+    '|' + sansCasse('déplacé') + '[eE]?[sS]?' + GAP + '(?:de|depuis)' + GAP + '(?:' + FICHIER_DE_SCRIPT + ')' +
+    ')',
 );
 
 /** @type {{ rx: RegExp, label: string }[]} */
@@ -472,6 +492,23 @@ export const TOMBSTONE_FAMILIES = [
     rx: new RegExp(`\\b(?:premi[eè]re|1re|1ère)\\s+(?:version|mouture)\\b(?!\\s+d(?:e|u|es)\\s|\\s+d${APOS})`, 'i'),
     label: 'rang de version du code (histoire du site)',
   },
+  // #2874 : le participe de déplacement COLLÉ à l'adverbe de fidélité au texte, coupure de ligne
+  // comprise, raconte d'où vient le corps, que git porte ; la famille du déplacement exige sa
+  // préposition juste après le participe et laisse passer cette forme. Formes et faux positifs :
+  // LITTÉRAUX dans `src/comment-poison-guard.test.ts` (#828).
+  {
+    rx: new RegExp('(?<![\\wÀ-ÿ])déplacée?s?' + GAP + 'verbatim(?![\\wÀ-ÿ])', 'i'),
+    label: 'déplacé(e)(s) verbatim (origine révolue du corps)',
+  },
+  // #2962 : la même classe sous ses autres tours, un participe de reprise suivi de son origine. Trois
+  // formes : le participe et un adverbe de fidélité, puis la préposition d'origine et un artefact de
+  // CODE (back-ticks portant une majuscule interne, un suffixe de script ou un chemin, identifiant
+  // chameau, nom de fichier de script) ; le corps de code sujet du participe, sans complément exigé ;
+  // le participe de déplacement suivi de la préposition et d'un FICHIER de script. Sans adverbe, le
+  // participe nu suivi d'un artefact nomme une copie de DONNÉE à l'exécution ou un déplacement de
+  // géométrie : hors famille, mesuré au corpus le 2026-12-06. Formes et faux positifs : LITTÉRAUX
+  // dans `src/comment-poison-guard.test.ts` (#828).
+  { rx: ORIGINE_DU_CORPS_RX, label: 'corps repris de son origine (origine révolue du corps)' },
 ];
 
 /** @param {string} text @returns {string[]} labels des familles matchées */
@@ -492,6 +529,95 @@ export function scanTombstones(relPath, contenu) {
       const m = fam.rx.exec(c.text);
       if (m) findings.push({ line: matchLine(c, m.index), detail: `[${fam.label}] ${excerptAt(c, m.index)}` });
     }
+  }
+  return findings;
+}
+
+// ---------------------------------------------------------------------------------------------
+// JSDOC ORPHELINE (#5177, #2955). Tolérance ZÉRO. Une JSDoc documente le symbole qui la SUIT : un
+// bloc de documentation suivi, après des blancs seulement, d'un autre bloc de documentation ne
+// documente rien, et l'outillage (survol, `docs:build`) ne le rattache à aucun symbole. Trois
+// exceptions, de FORME : le bloc d'en-tête du fichier (rien avant lui que des blancs ou un shebang) ;
+// le bloc de DÉCLARATION, qui déclare lui-même son symbole (`estBlocDeDeclaration`) ; le bloc du
+// contrat du pont, dont une ligne porte le tag du contrat (`titreDuContrat`, la lecture même de
+// `build-contrat-du-pont.mjs`, qui le lit et ne le rattache à aucun symbole). Dialectes TypeScript et
+// JavaScript : le GDScript n'a pas ce bloc.
+// ---------------------------------------------------------------------------------------------
+
+const OUVRE_UNE_JSDOC = '/**';
+
+/** Les lignes d'une JSDoc brute, préfixes `/**`, ` * ` et `*\/` retirés, une par ligne de source.
+ * @param {string} brut @returns {string[]} */
+export const lignesDeJsdoc = (brut) =>
+  brut.slice(3, -2).split('\n').map((l, i) => (i === 0 ? l.replace(/^ /, '') : l.replace(/^\s*(?:\* ?)?/, '')).trimEnd());
+
+const TAG_DU_CONTRAT = /^@contrat\s+(.+?)\s*$/;
+
+/** Le titre de section que porte une ligne de commentaire extraite `@contrat <Titre>`, sinon `null`. SOURCE
+ *  UNIQUE du tag du contrat du pont : `build-contrat-du-pont.mjs` en lit ses blocs, `scanJsdocOrphelines` les écarte.
+ * @param {string} ligne @returns {string | null} */
+export const titreDuContrat = (ligne) => TAG_DU_CONTRAT.exec(ligne)?.[1] ?? null;
+
+const TAGS_DECLARANTS = new Set(['typedef', 'callback', 'import']);
+const MEMBRES_DE_DECLARATION = new Set(['property', 'prop']);
+const MEMBRES_DE_SIGNATURE = new Set(['param', 'returns', 'return', 'template']);
+
+/** Le bloc DÉCLARE-t-il son symbole ? Son premier tag est `@typedef`, `@callback` ou `@import`, et tous
+ *  ses tags déclarent ou décrivent les membres de ce qu'il déclare : `@property` d'un type, et, dans un
+ *  bloc qui porte `@callback`, les tags de sa signature.
+ * @param {string} brut @returns {boolean} */
+function estBlocDeDeclaration(brut) {
+  const tags = [...brut.matchAll(/(?<![{\w\x60])@([a-z]+)/g)].map((m) => m[1]);
+  if (!TAGS_DECLARANTS.has(tags[0])) return false;
+  const signature = tags.includes('callback');
+  return tags.every((t) => TAGS_DECLARANTS.has(t) || MEMBRES_DE_DECLARATION.has(t) || (signature && MEMBRES_DE_SIGNATURE.has(t)));
+}
+
+/**
+ * Les JSDoc orphelines d'un fichier : chaque bloc de documentation suivi, après des blancs seulement,
+ * d'un autre bloc de documentation, hors bloc d'en-tête du fichier, bloc de déclaration et bloc du contrat.
+ * @param {string} relPath @param {string} contenu
+ * @returns {{ line: number, detail: string }[]}
+ */
+export function scanJsdocOrphelines(relPath, contenu) {
+  if (estGdscript(relPath)) return [];
+  const findings = [];
+  const commentaires = extractComments(contenu);
+  for (let i = 0; i + 1 < commentaires.length; i++) {
+    const c = commentaires[i];
+    const suivant = commentaires[i + 1];
+    if (!c.text.startsWith(OUVRE_UNE_JSDOC) || !suivant.text.startsWith(OUVRE_UNE_JSDOC)) continue;
+    if (contenu.slice(c.end, suivant.start).trim() !== '') continue;
+    const brut = contenu.slice(c.start, c.end);
+    if (estBlocDeDeclaration(brut) || lignesDeJsdoc(brut).some((l) => titreDuContrat(l) !== null)) continue;
+    if (contenu.slice(0, c.start).replace(/^#![^\n]*/, '').trim() === '') continue;
+    findings.push({ line: c.line, detail: `[JSDoc orpheline] ${excerptAt(c, 0)}` });
+  }
+  return findings;
+}
+
+// ---------------------------------------------------------------------------------------------
+// RENVOI DE LIGNE vers du code (#2962). Tolérance ZÉRO. Un commentaire qui cite un fichier de code
+// suivi d'un numéro de ligne (ou d'une plage) pointe un endroit qui dérive au premier commit voisin,
+// quel que soit le fichier visé (du dépôt, disparu ou tiers) et quelle que soit la notation du numéro
+// (deux-points, ancre d'URL, abréviation ou mot de ligne, en incise ou entre parenthèses) : le renvoi
+// se fait au SYMBOLE. La ligne d'un LIVRE ou d'un document se cite, elle : sans suffixe de script
+// devant elle, elle n'a pas cette forme.
+// ---------------------------------------------------------------------------------------------
+
+const NUMERO_DE_LIGNE = BT + '?(?:\\s?:\\d|#L\\d|(?:,\\s*|\\s*\\(\\s*|\\s+~?)(?:l\\.\\s*\\d|lignes?\\s+\\d))';
+const RENVOI_DE_LIGNE_RX = new RegExp('(?<![\\w./-])[\\w./-]*[\\w-]\\.' + EXT_DE_SCRIPT + '(?!\\w)' + NUMERO_DE_LIGNE, 'g');
+
+/**
+ * Les renvois de ligne vers du code dans les commentaires d'un fichier, un par occurrence.
+ * @param {string} relPath @param {string} contenu
+ * @returns {{ line: number, detail: string }[]}
+ */
+export function scanRenvoisDeLigne(relPath, contenu) {
+  const findings = [];
+  for (const c of commentairesDe(relPath, contenu)) {
+    for (const m of c.text.matchAll(RENVOI_DE_LIGNE_RX))
+      findings.push({ line: matchLine(c, m.index), detail: `[renvoi de ligne] ${excerptAt(c, m.index)}` });
   }
   return findings;
 }
@@ -637,13 +763,12 @@ export function scanExcuses(relPath, contenu) {
 
 // ---------------------------------------------------------------------------------------------
 // Famille (e) — VOCABULAIRE DE L'ANCIEN ÉTAT (#1486, credo règle 1 : ni code mort, ni chemin de
-// compatibilité, ni dette non comptée). Un commentaire qui NOMME l'état d'avant, ou le pont qui le
-// fait survivre, décrit soit du code que le lecteur ne peut plus ouvrir, soit une dette que personne
-// ne compte : le site MEURT, ou il porte le tag `[entériné AAAA-MM-JJ]` (mot réservé de
+// compatibilité, ni dette non comptée). Tolérance ZÉRO. Un commentaire qui NOMME l'état d'avant, ou
+// le pont qui le fait survivre, décrit soit du code que le lecteur ne peut plus ouvrir, soit une dette
+// que personne ne compte : le site MEURT, ou il porte le tag `[entériné AAAA-MM-JJ]` (mot réservé de
 // l'utilisateur) dans le MÊME commentaire. Les mots couverts ne sont PAS écrits ici en prose — ce
 // module est scanné par sa propre famille (#828) : ils vivent en LITTÉRAUX dans
-// `src/comment-poison-guard.test.ts` (formes couvertes, faux positifs écartés) et dans le stock
-// nominatif daté `scripts/guards/lib/legacyVocabStock.mjs`.
+// `src/comment-poison-guard.test.ts` (formes couvertes, faux positifs écartés).
 // ---------------------------------------------------------------------------------------------
 
 // Frontière ALPHANUMÉRIQUE, jamais `\b` : le tiret bas n'en est pas une, pour qu'une CONSTANTE citée
@@ -813,19 +938,6 @@ export function legacyVocabIn(text, relPath) {
 }
 
 /**
- * Vocabulaire de l'ancien état HORS du stock nominatif daté de #1486 : ce que les portes au DIFF
- * (pre-commit, hook au stylo) signalent. Les sites déjà recensés partent avec leur lot ; seul un
- * site NEUF est signalé. Le contrat inverse (une entrée de stock sans site = à purger) se
- * juge sur le corpus ENTIER, donc dans la suite Vitest, jamais sur un diff.
- * @param {string} relPath @param {string} contenu
- * @returns {{ line: number, detail: string }[]}
- */
-export function scanLegacyVocabHorsStock(relPath, contenu) {
-  const signaux = scanLegacyVocab(relPath, contenu).map((f) => ({ ...f, file: relPath }));
-  return partitionVocabulaire(signaux, new Map([[relPath, contenu]])).nouveaux.map(({ line, detail }) => ({ line, detail }));
-}
-
-/**
  * Scan complet d'un fichier : vocabulaire de l'ancien état dans les commentaires NON tagués.
  * @param {string} relPath @param {string} contenu
  * @returns {{ line: number, detail: string }[]}
@@ -966,14 +1078,16 @@ export function decisionsBaselineDe(texte) {
 }
 
 const normPath = (/** @type {string} */ p) => String(p).replace(/\\/g, '/');
+
 /**
- * @template {{ fichier: string }} E
+ * Signaux classés à partir de leur position dans le texte réellement scanné : une entrée range le
+ * signal UNIQUE que porte la ligne de son ancre ; un signal que deux entrées revendiquent reste
+ * NOUVEAU, et une entrée sans signal propre dans un fichier scanné est périmée.
  * @param {PlacedFinding[]} findings
- * @param {E[]} stock
+ * @param {BaselineEntry[]} baseline
  * @param {ReadonlyMap<string, string>} textesScannes
- * @param {(entree: E, fichier: string, texte: string, signaux: PlacedFinding[]) => PlacedFinding | undefined} ancrer
  */
-function partitionSignaux(findings, stock, textesScannes, ancrer) {
+export function partitionBaseline(findings, baseline, textesScannes) {
   const scannes = new Map([...textesScannes].map(([fichier, texte]) => [normPath(fichier), texte]));
   /** @type {Map<string, PlacedFinding[]>} */ const parFichier = new Map();
   for (const signal of findings) {
@@ -983,15 +1097,17 @@ function partitionSignaux(findings, stock, textesScannes, ancrer) {
   }
 
   /** @type {Map<PlacedFinding, number[]>} */ const propositions = new Map();
-  for (const [index, entree] of stock.entries()) {
+  for (const [index, entree] of baseline.entries()) {
     const fichier = normPath(entree.fichier);
     const signaux = parFichier.get(fichier);
     const texte = scannes.get(fichier);
-    if (texte === undefined || !signaux) continue;
-    const signal = ancrer(entree, fichier, texte, signaux);
-    if (!signal) continue;
-    if (!propositions.has(signal)) propositions.set(signal, []);
-    propositions.get(signal).push(index);
+    if (texte === undefined || !signaux || !entree.ancre) continue;
+    const [ligne] = positionsDesAncres(fichier, texte, [entree.ancre]).keys();
+    if (ligne === undefined) continue;
+    const porteurs = signaux.filter((signal) => !signal.horsBaseline && signal.line === ligne);
+    if (porteurs.length !== 1) continue;
+    if (!propositions.has(porteurs[0])) propositions.set(porteurs[0], []);
+    propositions.get(porteurs[0]).push(index);
   }
 
   const nouveaux = [];
@@ -1001,45 +1117,14 @@ function partitionSignaux(findings, stock, textesScannes, ancrer) {
     const candidates = propositions.get(finding);
     if (candidates?.length === 1) {
       const index = candidates[0];
-      connus.push({ finding, entry: stock[index] });
+      connus.push({ finding, entry: baseline[index] });
       touchees.add(index);
     } else {
       nouveaux.push(finding);
     }
   }
-  const perimees = stock.filter((entree, i) => !touchees.has(i) && scannes.has(normPath(entree.fichier)));
+  const perimees = baseline.filter((entree, i) => !touchees.has(i) && scannes.has(normPath(entree.fichier)));
   return { nouveaux, connus, perimees };
-}
-
-/**
- * Signaux classés à partir de leur position dans le texte réellement scanné.
- * @param {PlacedFinding[]} findings
- * @param {BaselineEntry[]} baseline
- * @param {ReadonlyMap<string, string>} textesScannes
- */
-export function partitionBaseline(findings, baseline, textesScannes) {
-  return partitionSignaux(findings, baseline, textesScannes, (entree, fichier, texte, signaux) => {
-    if (!entree.ancre) return;
-    const [ligne] = positionsDesAncres(fichier, texte, [entree.ancre]).keys();
-    if (ligne === undefined) return;
-    const porteurs = signaux.filter((signal) => !signal.horsBaseline && signal.line === ligne);
-    if (porteurs.length === 1) return porteurs[0];
-  });
-}
-
-/** Le stock lexical nomme un fragment dans le texte normalisé d'une ligne. */
-const normVocabulaire = (/** @type {string} */ s) => s.replace(/[\s*/]+/g, ' ').toLowerCase().trim();
-
-/** @param {PlacedFinding[]} findings @param {ReadonlyMap<string, string>} textesScannes */
-export function partitionVocabulaire(findings, textesScannes) {
-  return partitionSignaux(findings, LEGACY_VOCAB_SITES, textesScannes, (entree, fichier, texte, signaux) => {
-    const projection = texte.split('\n').map(normVocabulaire).join('\n');
-    const motif = new RegExp(echapperRegex(normVocabulaire(entree.ancre)));
-    const [ligne] = positionsDesAncres(fichier, projection, [motif]).keys();
-    if (ligne === undefined) return;
-    const porteurs = signaux.filter((signal) => signal.line === ligne && /^\[([^\]]+)\]/.exec(signal.detail)?.[1] === entree.motif);
-    if (porteurs.length === 1) return porteurs[0];
-  });
 }
 
 /**

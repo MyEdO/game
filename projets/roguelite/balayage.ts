@@ -16,7 +16,7 @@ import {
   canalDAchat,
   selectionDuRoguelite,
   type Destination,
-  type IdBatiment,
+  type IdEtablissement,
   type Role,
   PROFILS,
   acheter,
@@ -51,10 +51,10 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
   const e = nouvellePartie(7000 + i * 10);
   const { niveau, forge } = attendu(d.palier);
   poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
-  const cibles: Partial<Record<IdBatiment, number>> = { relais: Math.min(d.palier, 2), salle: niveau - 1, forge };
-  for (const [b, palier] of Object.entries(cibles) as [IdBatiment, number][]) while (e.batiments[b] < palier) ameliorer(e, b);
+  const cibles: Partial<Record<IdEtablissement, number>> = { relais: Math.min(d.palier, 2), salle: niveau - 1, forge };
+  for (const [b, palier] of Object.entries(cibles) as [IdEtablissement, number][]) while (e.niveaux[b] < palier) ameliorer(e, b);
   return ROLES_DU_GROUPE.map((role) => {
-    const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
+    const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.niveaux.relais);
     const { id } = recrue(e, offertes[i % offertes.length]).c;
     e.heros(id)!.c.xp = 1e6;
     suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));

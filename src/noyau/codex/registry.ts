@@ -75,7 +75,7 @@ import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
 import * as rencontres from '../../data/schemas/defs/rencontres-edoc';
-import type { TravelTableEntry } from '../../engine/travelTables';
+import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -142,10 +142,12 @@ import { formatDice, formatEffetSigne, type DiceSpec } from '../../engine/dice';
 import { dureeEnJours } from '../../engine/clock';
 import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
-import { formatMoney, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
+import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
+import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   libelleDUnEnginAuCodex,
   reverseGroups,
@@ -293,6 +295,17 @@ export interface CodexCategory {
 
 const src = (s: { book?: string; page?: number } | null | undefined, cat: Catalogue): CodexSource | null =>
   s && s.book ? { book: bookAbr(s.book, cat), ...(s.page === undefined ? {} : { page: s.page }) } : null;
+
+/** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis et ce qu'il apporte. */
+function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
+  const brass = n.cout.montant.brass;
+  return [
+    tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
+    ...(n.cout.objets ?? []).map((o) => tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })),
+    ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
+    ...(n.apporte ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+  ].join(' · ');
+}
 
 /**
  * DÉFAUT D'ENVELOPPE : l'entrée d'un document (`EnveloppeDocument`) projetée en `CodexItem`.
@@ -521,14 +534,13 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
   return { title: tr('codex.fiche.issuesParDegresDeReussite'), layout: 'list', rows };
 }
 
-/**
- * SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
- * Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
- * sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
- * restent au Codex —, pour qu'elles ne puissent plus diverger. Données tirées des MÊMES tables que le
- * créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
- * restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
- */
+// SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
+// Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
+// sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
+// restent au Codex —, pour qu'elles ne puissent pas diverger. Données tirées des MÊMES tables que le
+// créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
+// restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
+
 /** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
  *  écart). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
 export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
@@ -798,22 +810,26 @@ function fichesDeCritiques(
   return entrees.map((e) => critEntryItem(e, de, cat));
 }
 
-/** Item Codex d'une entrée de table de voyage (`TravelTableEntry` — Incidents de monte EDOC 7,
- *  Problèmes de véhicule EDOC 7, Rencontres EDOC 8, #157 suite) — MÊME projection pour les 3
- *  familles : bande au dé `de` de sa table → texte + Dégâts véhicule éventuels + effet GameOp sur les occupants. */
-function travelEntryItem(e: TravelTableEntry, de: DeDeTable, occupantsTitle: string, cat: Catalogue): CodexItem {
-  return depuisEnveloppe(e, {
-    sub: bandeAuDe(de, e.min, e.max),
+/** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
+ *  l.259-264 ; EDOC 08 l.182-233 */
+function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): CodexItem {
+  return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
+}
+
+/** Item Codex d'un Problème de véhicule : la rangée de voyage, ses Dégâts du véhicule et son effet sur les occupants. */
+function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
+  return {
+    ...travelEntryItem(e, de, cat),
     meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
-    sections: sections(passiveSection(e.occupantOps, occupantsTitle, cat)),
-  }, cat);
+    sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
+  };
 }
 
 function fichesDeRencontres(cle: 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses', cat: Catalogue): CodexItem[] {
   const tableau = cat[rencontres.file];
   if (!tableau) return [];
   const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => travelEntryItem(e, de, tr('codex.fiche.effetSurLesOccupants'), cat));
+  return collectionDuCatalogue(cle, cat).map((e) => travelEntryItem(e, de, cat));
 }
 
 type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
@@ -2307,7 +2323,6 @@ const CODEX_SPECS = {
   seaShanties: {
     label: 'codex.fiche.chantsDeMarins', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('seaShanties', cat).map((s) => depuisEnveloppe(s, {
-      meta: facts(fact(tr('codex.fiche.note'), s.note ?? null)),
       sections: sections(passiveSection(s.crewOps, tr('codex.fiche.effetEquipage'), cat), passiveSection(s.captainOps, tr('codex.fiche.effetCapitaine'), cat)),
     }, cat)),
   },
@@ -2385,7 +2400,7 @@ const CODEX_SPECS = {
       const tableau = cat[incidentsDeMonte.file];
       if (!tableau) return [];
       const de = deDeTirageDe<typeof incidentsDeMonte>(tableau);
-      return collectionDuCatalogue('incidentsMonture', cat).map((e) => travelEntryItem(e, de, tr('codex.fiche.effetSurLeCavalier'), cat));
+      return collectionDuCatalogue('incidentsMonture', cat).map((e) => travelEntryItem(e, de, cat));
     },
   },
   problemesVehicule: {
@@ -2394,7 +2409,7 @@ const CODEX_SPECS = {
       const tableau = cat[problemesDeVehicule.file];
       if (!tableau) return [];
       const de = deDeTirageDe<typeof problemesDeVehicule>(tableau);
-      return collectionDuCatalogue('problemesVehicule', cat).map((e) => travelEntryItem(e, de, tr('codex.fiche.effetSurLesOccupants'), cat));
+      return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
     },
   },
   rencontresPositives: {
@@ -2498,6 +2513,16 @@ const CODEX_SPECS = {
         ),
       }];
     },
+  },
+  lieuxServices: {
+    label: 'codex.fiche.lieuxServices', group: 'monde',
+    // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
+    build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
+      sections: sections(e.niveaux ? {
+        title: tr('codex.fiche.niveaux'),
+        rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, cat) })),
+      } : null),
+    }, cat)),
   },
   navalPorts: {
     label: 'codex.fiche.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 15',

@@ -30,7 +30,7 @@
 // clés neuves ; les baselines de compte de `scripts/raw` sont, elles, passées à la forme nominative
 // (#1711 T2-T4, puis les ancres sans contenu #1727 T2 : leurs entrées nomment le chapitre
 // par son CHEMIN `Source/…md`, donc 51 entrées vues sur 51 là où le nom NU à espaces
-// (`"05 - Amibe.md"`) n'en donnait AUCUNE à voir). Plus aucun porteur suivi n'est sous ce filet.
+// (`"05 - Amibe.md"`) n'en donnait AUCUNE à voir). Aucun porteur suivi n'est sous ce filet.
 // UNE CLASSE RESTE, et c'est la FORME qui la tient : deux RUBRIQUES d'un même fichier entre
 // lesquelles une entrée se DÉPLACE sont net 0 (`-1` et `+1` sous le même toit). C'est pourquoi les
 // deux classes d'ancres sans contenu vivent en DEUX FICHIERS
@@ -59,6 +59,8 @@
 //   · sinon, une propriété dont la VALEUR est elle-même un littéral de tableau ou d'objet est une
 //     RUBRIQUE — un porteur imbriqué (`'test:hooks': [ … ]`) : on y descend, on ne la compte pas ;
 //   · toute autre propriété est une entrée si son sous-arbre nomme un fichier.
+// Une CLÉ D'ACCÈS indexé (`base['species.json']`) LIT un document, elle n'en déclare aucun : elle ne
+// nomme rien, dans un porteur comme ailleurs (#5144).
 // Une propriété dont la clé est `foyer` n'est jamais lue, ni sa valeur ni rien au-dessous : un FOYER
 // déclaré (le fichier où une construction a le droit de vivre, `sAppliqueA` de `sourceCorpus.mjs`)
 // n'est pas une dette.
@@ -69,8 +71,10 @@
 // mortes, jamais des stocks.
 //
 // PORTÉE DE MODULE : une entrée ne compte que si elle vit au niveau du MODULE. Un littéral écrit
-// dans un corps de fonction (`test(…)`, `it(…)`, une fabrique) est une DONNÉE LOCALE, pas un stock :
-// il ne survit pas à l'appel qui le porte et ne s'ajoute à aucune dette. La position se décide sur
+// dans une fonction passée en ARGUMENT d'un appel (`test(…)`, `it(…)`, `map(…)`) est une DONNÉE
+// LOCALE, pas un stock : il ne survit pas à l'appel qui le porte et ne s'ajoute à aucune dette. Une
+// fonction DÉCLARÉE au module, exportée ou non, reste de portée module : c'est une enveloppe d'une
+// ligne autour d'un stock (`lignesLocales`). La position se décide sur
 // le POST-IMAGE du fichier par l'AST TypeScript, jamais par indentation (les trois « entrées » de
 // `429b9a1a2`, les deux faux positifs de `91c928d16` et le `+8` de `572e60b8b` sont tous de cette
 // classe ; précédent `0d6ddeee1` : la classe se règle au garde, jamais à la fixture).
@@ -197,7 +201,7 @@ const NOMME_FICHIER = new RegExp(String.raw`^(?:${CHEMIN_FICHIER}|${NOM_NU}|${CH
  * Une ENTRÉE littérale de stock, DEUX formes — la ligne entière fait foi dans les deux cas :
  *   · le jeton OUVRE la ligne : élément de liste/Set (`'src/x.test.ts',`), propriété d'objet
  *     (`'criticals.json': 'raison',`), ou tuple dont il est la clé (`['src/x.ts', { n: 32, … }],`) ;
- *   · le jeton FERME un tuple crocheté (`['CritEscalation', 'onRepeat', 'src/x.ts:325'],`) —
+ *   · le jeton FERME un tuple crocheté (`['CritEscalation', 'onRepeat', 'src/x.ts:ligne'],`) —
  *     forme réelle des stocks de sites de ce dépôt, que la première ne voit pas.
  */
 const ENTREE_EN_TETE = new RegExp(String.raw`^\s*\[?\s*${JETON}\s*(?:[,:][^\n]*)?$`);
@@ -298,6 +302,7 @@ function noeudQuiNomme(ts, node, motif = NOMME, ignorer = () => false) {
   const visiter = (n) => {
     if (trouve || ignorer(n)) return;
     if (ts.isPropertyAssignment(n) && nomDePropriete(ts, n) === 'foyer') return;
+    if (estCleDeLecture(ts, n)) return;
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
       if (motif.test(n.text)) trouve = n;
       return;
@@ -313,6 +318,12 @@ function noeudQuiNomme(ts, node, motif = NOMME, ignorer = () => false) {
   };
   visiter(node);
   return trouve;
+}
+
+/** La clé d'un ACCÈS indexé (`base['species.json']`) LIT un document par son nom : elle ne déclare
+ *  aucune entrée, où que l'accès soit écrit. #5144 */
+function estCleDeLecture(ts, node) {
+  return !!node.parent && ts.isElementAccessExpression(node.parent) && node.parent.argumentExpression === node;
 }
 
 /** Le sous-arbre nomme-t-il un fichier ? */
@@ -446,15 +457,15 @@ const FOYERS_DE_FIXTURE = [FOYER_DEPOT_JETABLE, ...Object.keys(FABRIQUES_DE_CATA
  * pas d'AST ici (le REPLI de ligne juge alors seul). Voir la DÉFINITION en tête de module.
  * Deux entrées sur une même ligne n'en font qu'une (sous-comptage).
  *
- * Chaque entrée porte DEUX lignes : `ligne`, où elle vit (son premier caractère — l'accolade
- * ouvrante d'une entrée-objet JSON), et `nomme`, celle du littéral qui NOMME le fichier. Les deux
- * coïncident sur une entrée d'une seule ligne ; sur une entrée multiligne, c'est `nomme` qui porte
- * l'information, et c'est elle que la porte cite en exemple.
+ * Chaque entrée porte TROIS lignes : `ligne`, où elle vit (son premier caractère — l'accolade
+ * ouvrante d'une entrée-objet JSON), `nomme`, celle du littéral qui NOMME le fichier, et `fin`, celle
+ * de son dernier caractère. Les trois coïncident sur une entrée d'une seule ligne ; sur une entrée
+ * multiligne, `ligne` à `fin` bornent son TEXTE (`entreesDeLImage`).
  *
  * Chaque entrée porte aussi sa `cle`, l'IDENTITÉ sous laquelle la porte la compte : `fichierNommePar`
  * de sa ligne nommante (#1806 D5″, #2223), pour une liste, un dictionnaire ou une `Map`.
  * @param {string} source @param {string} chemin
- * @returns {{ ligne: number, nomme: number, cle: string }[] | null}
+ * @returns {{ ligne: number, nomme: number, fin: number, cle: string }[] | null}
  */
 export function entreesNominatives(source, chemin) {
   const img = imageParsee(source, chemin);
@@ -494,13 +505,14 @@ function entreesDeLAnalyse(img, fichiersDeFixture = () => false) {
   const locales = lignesLocales(img);
   const ligneDe = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
   const textes = sf.text.split('\n');
-  /** @type {Map<number, { nomme: number, cle: string }>} ligne de l'entrée → ligne nommante, identité. */
+  /** @type {Map<number, { nomme: number, fin: number, cle: string }>} ligne de l'entrée → ligne nommante, dernière ligne, identité. */
   const lignes = new Map();
   const poser = (porteur, nommant) => {
     const ligne = ligneDe(porteur);
     const nomme = ligneDe(nommant);
     if (!lignes.has(ligne)) {
-      const entree = { nomme, cle: fichierNommePar(textes[nomme - 1] ?? '') };
+      const fin = sf.getLineAndCharacterOfPosition(porteur.getEnd()).line + 1;
+      const entree = { nomme, fin, cle: fichierNommePar(textes[nomme - 1] ?? '') };
       const site = siteDeTest(ts, porteur);
       if (site) sitesDesEntrees.set(entree, site);
       lignes.set(ligne, entree);
@@ -533,17 +545,22 @@ function entreesDeLAnalyse(img, fichiersDeFixture = () => false) {
   return [...lignes].sort((a, b) => a[0] - b[0]).map(([ligne, entree]) => copierSite(entree, { ligne, ...entree }));
 }
 
-/** Entrées d'une image de fichier (`entreesNominatives`), chacune avec le `texte` de sa ligne
- *  nommante, ou `null` quand l'image ne se lit pas : lecteur absent, fichier absent de l'image (le
+/** Entrées d'une image de fichier (`entreesNominatives`), chacune avec son `texte` ENTIER, de `ligne` à
+ *  `fin`, lignes rognées et jointes d'une espace, sans la virgule qui la sépare de la suivante (la dernière
+ *  d'une liste n'en porte pas, et la gagne en changeant de rang) : c'est l'IDENTITÉ de l'entrée. La seule ligne
+ *  nommante confondait deux entrées-objets JSON distinctes du même fichier (`{ famille, fichier, ref }`
+ *  ne diffèrent qu'hors de la ligne `fichier`), et une fusion comptait comme une seule les deux
+ *  entrées nées de chaque côté (#5615). `null` quand l'image ne se lit pas : lecteur absent, fichier absent de l'image (le
  *  lecteur rend `null`), dialecte inconnu (`entreesNominatives` rend `null`) ; le REPLI de ligne juge
  *  alors, et l'entrée COMPTE. Toute autre erreur, du lecteur ou de l'outillage, se PROPAGE (#2503).
- *  @returns {{ ligne: number, nomme: number, cle: string, texte: string }[] | null} */
+ *  @returns {{ ligne: number, nomme: number, fin: number, cle: string, texte: string }[] | null} */
 function entreesDeLImage(lire, fichier) {
   if (typeof lire !== 'function') return null;
   const source = lire(fichier);
   if (typeof source !== 'string') return null;
   const lignes = source.split('\n');
-  return entreesNominatives(source, fichier)?.map((e) => copierSite(e, { ...e, texte: (lignes[e.nomme - 1] ?? '').replace(/\r$/, '').trim() })) ?? null;
+  const texte = (e) => lignes.slice(e.ligne - 1, e.fin).map((l) => l.replace(/\r$/, '').trim()).join(' ').replace(/,$/, '');
+  return entreesNominatives(source, fichier)?.map((e) => copierSite(e, { ...e, texte: texte(e) })) ?? null;
 }
 
 /** `ligne` → `nomme` d'une image lue (`entreesDeLImage`), ou `null`. */
@@ -892,8 +909,8 @@ const ENTETE_INERTE =
  * CE QU'IL NE VOIT PAS, mesuré : une entrée RÉÉCRITE en chemin n'est plus la même (c'est le but),
  * mais une entrée seulement REFORMATÉE non plus — guillemets doubles, ou déplacement accompagné
  * d'une retouche — et elle se recompte `+1` chez le receveur (mesuré `+2` sur un renommage de deux
- * entrées dont une requotée). La RÉINDENTATION, elle, n'y échappe pas : le texte est comparé
- * `trim()` (mesuré `[]`).
+ * entrées dont une requotée). La RÉINDENTATION et la virgule finale, elles, n'y échappent pas : le
+ * texte est comparé `trim()` et sans virgule finale (`entreesDeLImage`, mesuré `[]`).
  * @param {{ fichier: string, disparu: boolean, retenues: string[], perdues: string[] }[]} parFichier
  *   muté sur place : les entrées appariées quittent `retenues`.
  */
@@ -1025,7 +1042,8 @@ function texteDEntree(touchees, entrees) {
  *           renommages?: ReadonlyMap<string, string> }} images
  * @returns {{ fichier: string, ajoutees: number, retirees: number, net: number, exemples: string[] }[]}
  *   trié par fichier ; `net` = ajoutées moins retirées par porteur ; `exemples` = jusqu'à 3 entrées ajoutées sous
- *   une clé qui croît, citées par leur ligne NOMMANTE (`texteDEntree`) telle qu'écrite.
+ *   une clé qui croît, citées par leur texte entier (`entreesDeLImage`), ou par leur ligne NOMMANTE
+ *   (`texteDEntree`) au REPLI.
  * @throws {TypeError} si le diff n'est pas une chaîne.
  * @throws {Error} si `images.lirePostImage` n'est pas une fonction : sans image, une entrée que le
  *   repli de ligne ne sait pas lire (entrée-objet JSON, propriété dont la clé ne nomme pas de

@@ -3,12 +3,10 @@ import { emptyScene, isWalkable, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { pathTo, walkNeighbors } from './path';
 
-/**
- * PONT / TABLIER — over & under. Le relief auto-connecte les surfaces : on marche SOUS un tablier (on
- * reste au sol, z0), on MONTE dessus par une RAMPE (dénivelé ≤ STEP_MAX case par case → z1), et le
- * tablier perché reste une FALAISE tant qu'aucune rampe ne le rejoint (Δhauteur > STEP_MAX = non
- * marchable à pied). Aucun escalier explicite : tout se dérive de `surfaceLink` via `pathTo`/`walkNeighbors`.
- */
+// PONT / TABLIER — over & under. Le relief auto-connecte les surfaces : on marche SOUS un tablier (on
+// reste au sol, z0), on MONTE dessus par une RAMPE (dénivelé ≤ STEP_MAX case par case → z1), et le
+// tablier perché reste une FALAISE tant qu'aucune rampe ne le rejoint (Δhauteur > STEP_MAX = non
+// marchable à pied). Aucun escalier explicite : tout se dérive de `surfaceLink` via `pathTo`/`walkNeighbors`.
 
 /**
  * Scène 8×3. Sol (z0) plat à 0 m, marchable partout. Couche z1 : un TABLIER à 4 m au-dessus du sol

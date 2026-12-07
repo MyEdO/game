@@ -16,11 +16,13 @@ import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
 import type {
   BodyShape,
+  CauseDuDeces,
   Combatant,
   ConditionId,
   HitLocation,
   ItemInstance,
   EffectSource,
+  RaisonDuRetrait,
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
@@ -130,10 +132,19 @@ export interface FaitDeLogement extends FaitSurUneCible {
   depart?: true;
 }
 
-/** Un membre d'une bande en déroute fuit la rencontre. MSRC 14 l.163-165 ; LDB 13 l.19 ; MyEdO/game#5539 */
-export interface FaitDeFuite extends FaitSurUneCible {
-  genre: 'fuite';
-  /** Un membre de moins à la rencontre. */
+/** Une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
+export interface FaitDeRetrait extends FaitSurUneCible {
+  genre: 'retrait';
+  raison: RaisonDuRetrait;
+  /** Un combattant de moins à la rencontre. */
+  valeur: -1;
+}
+
+/** Une mort constatée (`constaterDeces`). LDB 18 l.34 ; CRB 038 l.92 */
+export interface FaitDeMort extends FaitSurUneCible {
+  genre: 'mort';
+  cause: CauseDuDeces['genre'];
+  /** Un combattant de moins. */
   valeur: -1;
 }
 
@@ -169,8 +180,9 @@ export interface FaitDePx extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Un champ qui admet un nombre ET une formule devient le nombre résolu. */
-type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | undefined> extends never ? O[K] : number) : O[K] };
+/** Un champ qui admet un nombre ET une formule devient le nombre résolu ; un nombre parmi des littéraux (`ArmourBypass`)
+ *  n'est pas une formule. */
+type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
 type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
@@ -180,7 +192,7 @@ type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsomm
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`). */
@@ -188,6 +200,8 @@ export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
+  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  arme?: ObjetTenu;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -330,7 +344,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
@@ -378,9 +392,6 @@ export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: Fai
 /** Le fait de privation `issue` de `cible` pour le besoin `besoin`. */
 export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: FaitDePrivation['besoin'], issue: IssueDePrivation): FaitDePrivation =>
   ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
-
-/** Le fait de fuite de `cible`. */
-export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';
 

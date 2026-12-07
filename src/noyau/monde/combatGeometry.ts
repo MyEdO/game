@@ -154,15 +154,15 @@ export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string
     && composantes.has(walkComponentAt(scene, x, y, z, cat) ?? -1);
 }
 
+/** `v` ramené dans les `n` entiers depuis `debut`. */
+const dansLIntervalle = (v: number, debut: number, n: number): number => Math.max(debut, Math.min(debut + n - 1, v));
+
 /**
  * FORMATION des héros au début d'un combat : la colonne (`x − 1`, `y + i`) à côté de la position du groupe,
  * à son étage, bornée des deux côtés de chaque axe au rectangle jouable (`rectJouable`). Chaque héros tient debout
  * (`tientDebout`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
  * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. PUR.
  */
-/** `v` ramené dans les `n` entiers depuis `debut`. */
-const dansLIntervalle = (v: number, debut: number, n: number): number => Math.max(debut, Math.min(debut + n - 1, v));
-
 export function formationDeCombat(scene: Scene, groupe: Pt, n: number, prises: ReadonlySet<string> = new Set()): Pt[] {
   const z = groupe.z ?? 0;
   const r = rectJouable(scene);

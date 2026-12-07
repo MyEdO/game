@@ -43,6 +43,7 @@ import {
 } from '../data/schemas/defs-scenes/scene';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { mapPlaceSchema, mapRouteSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
+import { regionSchema } from '../data/schemas/grammaire/region';
 import {
   poseDeDecorSchema,
   traceDeDecorSchema,
@@ -129,7 +130,18 @@ import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from
 import { REFERENCES_NARRATIVES } from '../data/schemas/defs-scenes/registres-narratifs';
 import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-scenes/refs-narratives';
 import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf } from './worldMapEdit';
-import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type PlaceService, type ProjectDoc, type WorldMap } from './worldMap';
+import {
+  emptyWorldMap,
+  dansLaRegion,
+  estUnHebergement,
+  resolvePortRef,
+  type MapPlace,
+  type MapRoute,
+  type PlaceService,
+  type ProjectDoc,
+  type Region,
+  type WorldMap,
+} from './worldMap';
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
@@ -240,7 +252,7 @@ export type Layers = { triggers: boolean; spawns: boolean; roofs: boolean; entri
 /** Les types de sélection qui désignent un élément du projet par son seul identifiant : de la scène, un lieu et une
  *  route de la carte du monde, une entrée d'un registre créable du narratif (`RegistreCreable`), sous sa clé, ou un
  *  écart. */
-type TypeDeSelParId = 'entity' | 'trigger' | 'entry' | 'effectZone' | 'dialogue' | 'encounter' | 'place' | 'route' | 'pose' | 'etendue' | 'trace' | RegistreCreable | 'ecart';
+type TypeDeSelParId = 'entity' | 'trigger' | 'entry' | 'effectZone' | 'dialogue' | 'encounter' | 'place' | 'route' | 'pose' | 'etendue' | 'trace' | 'region' | RegistreCreable | 'ecart';
 
 /** Sélection unifiée — une seule chose sélectionnée à la fois, sur la carte comme dans les panneaux. */
 export type Sel =
@@ -571,7 +583,7 @@ type DonneeDesRegistres = { [R in RegistreCreable]: NarratifBlock[R][number] };
 
 /** La donnée du porteur de chaque sorte de formulaire tiré du schéma : une entrée de chaque registre créable du narratif
  *  (`DonneeDesRegistres`), un écart et le narratif compris. */
-export interface DonneeDuPorteur extends DonneeDesRegistres { zone: SceneEffectZone; declencheur: Trigger; entite: SceneEntity; dialogue: Dialogue; rencontre: EncounterDef; scene: Scene; lieu: MapPlace; route: MapRoute; pose: PoseDeCarte; etendue: ZoneDeCarte; trace: TraceDeCarte; carte: WorldMap; projet: ReglagesDuProjet; ecart: EcartDeFiche; narratif: NarratifBlock }
+export interface DonneeDuPorteur extends DonneeDesRegistres { zone: SceneEffectZone; declencheur: Trigger; entite: SceneEntity; dialogue: Dialogue; rencontre: EncounterDef; scene: Scene; lieu: MapPlace; route: MapRoute; pose: PoseDeCarte; etendue: ZoneDeCarte; trace: TraceDeCarte; region: Region; carte: WorldMap; projet: ReglagesDuProjet; ecart: EcartDeFiche; narratif: NarratifBlock }
 
 /** La sorte d'un porteur de formulaire tiré du schéma. */
 export type SorteDePorteur = keyof DonneeDuPorteur;
@@ -585,7 +597,7 @@ export interface CadreDuPorteur { scene: Scene; projet: Pick<ProjectDoc, 'scenes
 export type ProjetDEdition = Omit<ProjectDoc, 'schema'>;
 
 /** Les réglages que porte le projet édité sous son identifiant. */
-export type ReglagesDuProjet = Pick<ProjetDEdition, 'id' | 'activeAxes' | 'regions'>;
+export type ReglagesDuProjet = Pick<ProjetDEdition, 'id' | 'activeAxes'>;
 
 /** Le type de chaque document du projet édité où vit un porteur. */
 interface TypesDesDocuments { scene: Scene; carte: NonNullable<ProjectDoc['worldMap']>; narratif: ProjectDoc['narratif']; projet: ReglagesDuProjet }
@@ -625,16 +637,8 @@ export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<Type
   narratif: { id: () => 'narratif', lire: (projet) => projet.narratif, ecrire: (projet, _sceneId, narratif) => ({ ...projet, narratif }), schema: narratifSchema },
   projet: {
     id: () => 'projet',
-    lire: ({ id, activeAxes, regions }) => ({
-      id,
-      ...(activeAxes !== undefined ? { activeAxes } : {}),
-      ...(regions !== undefined ? { regions } : {}),
-    }),
-    ecrire: ({ activeAxes: _axes, regions: _regions, ...projet }, _sceneId, { activeAxes, regions }) => ({
-      ...projet,
-      ...(activeAxes !== undefined ? { activeAxes } : {}),
-      ...(regions !== undefined ? { regions } : {}),
-    }),
+    lire: ({ id, activeAxes }) => ({ id, ...(activeAxes !== undefined ? { activeAxes } : {}) }),
+    ecrire: ({ activeAxes: _axes, ...projet }, _sceneId, { activeAxes }) => ({ ...projet, ...(activeAxes !== undefined ? { activeAxes } : {}) }),
     schema: projetSchema,
   },
 };
@@ -1056,12 +1060,12 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
- *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
- *  (`etablissementAjoute`), et, s'il héberge
+ *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
+ *  (`etablissementAjoute`), son niveau si sa sorte se développe, et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
- *  par son écrivain (`ciblerPoi`). #3606 #4277 MyEdO/game#5474 */
+ *  par son écrivain (`ciblerPoi`). #3606 #4277 MyEdO/game#5474 MyEdO/game#5484 */
 const CHAMPS_DE_LA_CALE_SECHE = ['constructeurDeBateaux', 'materiauxCaleSeche'] as const;
 const CHAMPS_DU_LIEU = champsSauf(mapPlaceSchema, ['id', 'pos', 'services', 'poi', ...CHAMPS_DE_LA_CALE_SECHE]);
 const CHAMPS_DU_COUCHAGE = champsSauf(couchageDAubergeSchema, ['id']);
@@ -1069,6 +1073,8 @@ const CHAMPS_DU_COUCHAGE = champsSauf(couchageDAubergeSchema, ['id']);
  *  identifiant (`CHAMPS_DU_COUCHAGE`) : ceux d'un établissement (`champsDuLieu`) et ceux de la scène. #4277 #5149 */
 const champsDesCouchages = (repos: Segment[], couchages: readonly unknown[] | undefined): CheminsOfferts =>
   (couchages ?? []).flatMap((_, j) => CHAMPS_DU_COUCHAGE.map(([cle]) => [...repos, 'couchages', j, cle]));
+/** Les niveaux que la sorte de l'établissement `sv` déclare (`lieux-services.json`). */
+const niveauxDeLaSorte = (sv: PlaceService, catalogue: Catalogue) => entreeDe('lieuxServices', sv.kind.id, catalogue)?.niveaux ?? [];
 const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOfferts => [
   ...CHAMPS_DU_LIEU,
   ...(lieu.amarrage === 'cale-seche' ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
@@ -1077,9 +1083,11 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'when'],
     ['services', i, 'refus'],
     ['services', i, 'tenant'],
+    ['services', i, 'bienDeHeros'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
     ['services', i, 'offres'],
+    ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
@@ -1088,6 +1096,19 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
 /** Les champs qu'offre le formulaire d'une route : chacun de son schéma, hors de son identifiant, de ses extrémités et
  *  de son sens, que pose sa liaison (`lierLieux`). #3606 */
 const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from']);
+
+/** Les champs qu'offre le formulaire d'une région : chacun de son schéma, hors de son identifiant, que change son
+ *  renommage, et de son contour (donnée spatiale, tracé au pointeur), qui se retire par son retrait déclaré. MyEdO/game#5490 */
+const CHAMPS_DE_LA_REGION = champsSauf(regionSchema, ['id', 'contour']);
+
+/** Les choix du contexte d'une région `region` au chemin `chemin` : de sa parente, chaque région de la carte qui ne la
+ *  contiendrait pas par ses parentes, ni elle-même ni l'une de ses sous-régions (`dansLaRegion`), posée entière
+ *  (`{ id }`) ou par son identifiant. MyEdO/game#5490 */
+function choixDeLaRegion(region: Region, chemin: readonly Segment[], { projet }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  if (chemin[0] !== 'parent') return undefined;
+  const carte = { regions: projet.worldMap?.regions };
+  return (carte.regions ?? []).filter((r) => !dansLaRegion(carte, region.id, r)).map((r) => ({ valeur: chemin.length > 1 ? r.id : { id: r.id }, libelle: r.label, refus: null }));
+}
 
 /** Les points d'entrée de la scène `id` du cadre `cadre`, chacun par son nom. */
 const entreesDeLaScene = (id: string | undefined, { projet }: CadreDuPorteur): readonly ChoixDuContexte[] =>
@@ -1116,12 +1137,17 @@ function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]
   return auRangNeuf(chemin, OFFRES, offres.length) ? poseNeuf(neuve) : undefined;
 }
 
-/** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : à son point d'entrée, ceux de sa
- *  scène (`entreesDeLaScene`) ; à son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au
- *  port, chaque port du catalogue (`portsDuCatalogue`). #3606 */
+/** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : au niveau d'un établissement, chaque
+ *  niveau que sa sorte déclare (`niveauxDeLaSorte`) ; à son point d'entrée, ceux de sa scène (`entreesDeLaScene`) ; à
+ *  son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au port, chaque port du catalogue
+ *  (`portsDuCatalogue`). #3606 ; MyEdO/game#5479 */
 function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...reste] = chemin;
-  if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(lieu.services?.[reste[0]], reste.slice(1));
+  const service = cle === 'services' && typeof reste[0] === 'number' ? lieu.services?.[reste[0]] : undefined;
+  if (service && reste.length === 2 && reste[1] === 'niveau') {
+    return niveauxDeLaSorte(service, cadre.catalogue).map((_, k) => ({ valeur: k + 1, libelle: t('codex.fiche.niveauN', { n: k + 1 }), refus: null }));
+  }
+  if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(service, reste.slice(1));
   if (reste.length) return undefined;
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;
@@ -1346,7 +1372,8 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  (`champsDesCouchages`), le couchage s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.couchage`) ; d'un lieu, ses champs (`champsDuLieu`), aux
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
  *  (`choixDeLaRoute`) ; d'une pose, d'une zone et d'un tracé du décor, porteurs que le plan désigne et que la zone Logique liste, leur motif et leur
- *  lieu, et la densité d'une zone semée ou la largeur d'un tracé ; de la carte, porteur singulier de son document, son libellé, son fond et ses réglages ; de ses
+ *  lieu, et la densité d'une zone semée ou la largeur d'un tracé ; d'une région, les siens (`CHAMPS_DE_LA_REGION`), aux
+ *  choix de son contexte (`choixDeLaRegion`), son contour retiré par son retrait déclaré ; de la carte, porteur singulier de son document, son libellé, ses réglages et son lieu de départ ; de ses
  *  réglages, porteur singulier de leur document, ses axes actifs ; d'une entrée de chaque registre créable du narratif,
  *  le sien (`formulairesDesRegistres`) ; d'un écart, son motif, son entrée se changeant par le renommage ; du narratif,
  *  porteur singulier de son document, son ouverture et sa clôture. Chacun déclare la portée des avertissements qui le
@@ -1374,8 +1401,9 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   pose: { acces: { document: 'carte', collection: 'decor.poses' }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: 'decor.zones' }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['lieu']] },
   trace: { acces: { document: 'carte', collection: 'decor.traces' }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['largeur'], ['lieu']] },
-  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params']] },
-  projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes'], ['regions']] },
+  region: { acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_REGION, retraits: (region) => (region.contour ? [['contour']] : []), choix: choixDeLaRegion },
+  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params'], ['depart']] },
+  projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres,
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
   narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['cloture']] },

@@ -2,7 +2,7 @@
 // d'un service, bande des Caractéristiques) ne rogne son contenu, et aucun
 // bouton ni son libellé ne sort de l'écran. Les cadres de liste de la fiche défilent, c'est voulu.
 // Usage : node projets/roguelite/recette/debords.mjs <dossier-des-captures> <partie-fixe.json> [taille]
-import { CAPTURES, erreurs, fenetreDuCombat, geste, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, membres } from './commun.mjs';
+import { CAPTURES, erreurs, fenetreDuCombat, geste, jouerLeCombat, lancer, page, polices, recharger, surLaPartieFixe, membres } from './commun.mjs';
 
 /** La taille de l'interface éprouvée (`petite`, `moyenne`, `grande`), troisième argument ; `moyenne` par défaut. */
 const TAILLE = process.argv[4] ?? 'moyenne';
@@ -22,6 +22,7 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
       membres(e)[LANCEUR].xp = 3000;
     }) });
     const relever = async (ecran) => {
+      await polices(p);
       const rognes = await p.$$eval(DOIVENT_TENIR, (fs) => fs.filter((f) => f.scrollHeight > f.clientHeight + 2 || f.scrollWidth > f.clientWidth + 2).map((f) => f.closest('.cadre')?.className.replace('cadre bois pan ', '') ?? f.className));
       if (rognes.length) { defauts++; console.log(`${taille.join('x')} ${ecran} : rogne → ${rognes.join(', ')}`); }
       const dehors = await p.$$eval('button', (els) => els.filter((el) => {
@@ -32,7 +33,7 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
       if (dehors.length) { defauts++; console.log(`${taille.join('x')} ${ecran} : hors de l'écran → ${dehors.join(', ')}`); }
     };
     await relever('hameau');
-    for (const id of ['relais', 'temple', 'salle', 'forge', 'cartographe']) {
+    for (const id of ['relais', 'hospice', 'salle', 'forge', 'cartographe']) {
       await geste(p, 'batiment', id); await relever(id);
       if (id === 'forge') for (const k of ['secondaire', 'tir', 'armure']) { await p.click(`.emplacement[data-k="${k}"]`); await relever(`forge ${k}`); }
       await geste(p, 'fermer-panneau');

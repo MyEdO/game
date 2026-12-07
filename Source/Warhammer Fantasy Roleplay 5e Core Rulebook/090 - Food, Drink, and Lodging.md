@@ -23,7 +23,7 @@ Poor quality room and board costs half the listed price, and fine quality costs 
 
 **Ale, keg:** Capacity 3 gallons. Empty kegs can be refilled for 18d.
 
-**Dwarf Ale:** Merchants travel across the Old World to purchase potent dwarf ale, such as from the famous brewery founded by Josef Bugman.A pint of dwarf ale requires a **Very Hard (-30) Consume Alcohol** Test (see Consume Alcohol on page 111), and grants immunity to fear for 1d10 hours.
+**Dwarf Ale:** Merchants travel across the Old World to purchase potent dwarf ale, such as from the famous brewery founded by Josef Bugman. A pint of dwarf ale requires a **Very Hard (-3 SL) Consume Alcohol** Test (see Consume Alcohol on page 111), and grants immunity to fear for 1d10 hours.
 
 **Room, Common:** Guests sleeping in common rooms should be wary of thieves.
 

@@ -27,7 +27,7 @@ describe('une primitive du kit, un fichier, deux écrans (#5220)', () => {
   it('le rang retouché dans le kit se voit sur l’hospice du roguelite et sur la bande des pions', () => {
     const e = J.nouvellePartie(3);
     try {
-      const hospice = () => panneauDeService({ e, client: e.roster[0].c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'temple').cadre;
+      const hospice = () => panneauDeService({ e, client: e.roster[0].c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'hospice').cadre;
       const bande = () => ecranDeLaBande({ membres: e.roster.map((h) => h.c), bourseDe: (c) => formatMoney(totalDesBourses([c])) });
       expect(rangs(hospice()).length).toBeGreaterThan(0);
       expect(rangs(bande())).toHaveLength(e.roster.length);

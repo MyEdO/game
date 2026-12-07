@@ -2,14 +2,12 @@
  * Migration L2 #1548 — `progression-schemas.derived.json` : la marque de niveau nomme sa
  * Caractéristique `characteristic`, plus `key`.
  *
- * Le champ est un `charKeySchema` (`src/data/schemas/defs/progression-schemas-derived.ts:27`) :
+ * Le champ est un `charKeySchema` :
  * une RÉFÉRENCE à une Caractéristique, pas l'identité de la marque (666 marques pour 10 valeurs
  * distinctes). Il prend donc la graphie de RÉFÉRENCE du lexique.
  *
- * L'artefact étant GÉNÉRÉ, `scripts/data/gen-progression-schemas.py` écrit désormais cette forme —
- * la migration et le générateur convergent, ce que `--check` mesure à l'OCTET.
- *
- * ENTRÉES : `src/data/progression-schemas.derived.json` (la seule donnée lue et écrite).
+ * ENTRÉES : `src/data/progression-schemas.derived.json` (la seule donnée lue et écrite) ; absent, la
+ * migration n'écrit rien et sort 0.
  *
  * RENAME PUR : aucune valeur ne change, aucune clé ne bouge de position. PREUVE : les deux artefacts
  * (avant, après) ramenés à la graphie `key` sont deep-equal (imprimée à chaque exécution).

@@ -8,8 +8,8 @@
  *
  * DEUX MONTAGES DE MANCHE, un seul réducteur :
  *  - HÉROS contre HÉROS → BANDE, une RANGÉE PAR CAMP (patron `pursuitFlow`) : chaque siège joue SON
- *    jet, avec ses influences (#1279 S1). Le camp adverse n'est plus roulé côté monde puis figé —
- *    ce montage-là volait le jet du second héros.
+ *    jet, avec ses influences (#1279 S1). Le camp adverse n'est pas roulé côté monde puis figé —
+ *    ce montage volerait le jet du second héros.
  *  - HÉROS contre un PNJ (de scène, ou habitué au profil standard) → MONO à jet adverse
  *    FIGÉ (`meta.opposed.aT`, #579) : chaque influence du joueur RÉ-OPPOSE contre ce jet, jamais un
  *    second tirage caché.
@@ -55,7 +55,6 @@ import type { Jeu } from './etat';
 import type { IdDEntiteDeScene, IdDeHeros, IdDeJeuDeTaverne, IdDeProfilStandard } from './designations';
 import { bourseOf } from '../engine/bourse';
 import {
-  opposedAttackerLabel,
   monoStep,
   bandStep,
   choiceStep,
@@ -215,8 +214,6 @@ export function tavernNpcOffers(
     });
 }
 
-/** Déclaration du Test (Compétence ou Caractéristique) d'un jeu — MÊME repli que `tavernGameValue` (Pari si rien
- *  d'indiqué), réutilisée par les mints (`req.test`, qui calculent eux-mêmes la valeur par acteur). */
 /** Sujet d'un Test → `TavernOption` (Test de la DONNÉE). PURE. */
 function enOption(t: SujetDuJet): TavernOption {
   return {
@@ -232,6 +229,8 @@ function testDeSequence(test: Pick<FlowTest, 'skill' | 'characteristic'>): TestD
   return designeGaranti(test, 'séquence de taverne');
 }
 
+/** Déclaration du Test (Compétence ou Caractéristique) d'un jeu — MÊME repli que `tavernGameValue` (Pari si rien
+ *  d'indiqué), réutilisée par les mints (`req.test`, qui calculent eux-mêmes la valeur par acteur). */
 function tavernTestSpec(game: TavernGame): TestDesigne {
   if (game.skill) return { skill: structuredClone(game.skill) }; // #2097
   if (game.characteristic) return { characteristic: game.characteristic };
@@ -565,7 +564,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
   return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
 }
 
-/** NADJ 16 l.117-119 ; #1279 */
+// Jeux d'équipe (Middenball) — NADJ 16 l.117-119 ; #1279
 
 /** UNE OPTION de Test d'une manche (celle que l'entrée déclare, ou le repli du jeu). */
 type TavernOption = { test: Pick<FlowTest, 'skill' | 'characteristic' | 'difficulty'>; combatTest?: boolean };
@@ -2648,38 +2647,9 @@ export const GENRES_D_ETAPE = [
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Applier de la manche : MUET côté conséquence (l'issue est GLOBALE — elle se décide à la clôture,
-     *  dans le réducteur du socle) ; ne pousse que la ligne de récit de ce qui est tombé. */
-    [TAVERN_ROUND_KIND]: (get, set, step, acteur) => {
-      const dr = (n: number) => `${avecSigne(n)} DR`;
-      if (step.participants) {
-        const lines = step.participants.map((row): EntreeDuJournal => {
-          // Le porteur se résout par l'accesseur de la TABLE (`tavernActor`), pas par celui du combat :
-          // un adversaire à FICHE est une entité de SCÈNE, qu'`actorIn` ne trouve pas — sa rangée
-          // retombait alors sur `row.label`, qui est le libellé de son TEST. Le journal disait « Force :
-          // −4 DR. » là où l'écran disait « Négociant : 0/10 » : deux surfaces, deux noms, un joueur qui
-          // attribue le score au mauvais camp.
-          const acteur = tavernActor(get, row.id);
-          const who = acteur ? nomDe(acteur) : row.label ?? row.id;
-          return ligneDeTexte(`${who} : ${dr(row.result?.sl ?? 0)}.`);
-        });
-        lines.push(...torchonRate(get, set, step.participants));
-        return { applique: lines };
-      }
-      if (!step.result) return {};
-      // MANCHE MONO à jet adverse FIGÉ : le journal nomme les DEUX camps, comme la BANDE ci-dessus et
-      // comme la rangée de la fenêtre — même dérivation du côté adverse (`opposedAttackerLabel`, source
-      // unique). Sans elle, la manche se racontait par un libellé nu (« Force : +4 DR. ») où ni le
-      // joueur, ni son vis-à-vis, ni ce que chacun a obtenu n'étaient lisibles.
-      const opp = step.meta?.opposed;
-      const mien = acteur && nomDe(acteur);
-      const lignes = [`${mien ? `${mien} — ` : ''}${step.rollLabel ?? 'Jeu'} : ${dr(step.result.sl)}.`];
-      if (opp?.aT) {
-        const sien = opposedAttackerLabel(opp);
-        lignes.push(`${opp.attackerName}${sien ? ` — ${sien}` : ''} : ${dr(opp.aT.sl)}.`);
-      }
-      return { applique: lignes.map((x) => ligneDeTexte(x)) };
-    },
+    /** Applier de la manche : l'issue est GLOBALE, la clôture la décide (réducteur du socle) ; chaque dé est dit par
+     *  sa rangée. Il ne dit que le torchon raté d'une bande. */
+    [TAVERN_ROUND_KIND]: (get, set, step) => (step.participants ? { applique: torchonRate(get, set, step.participants) } : {}),
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
      *  les rangées ne peuvent être montées qu'une fois toutes les options connues (la Difficulté et la
      *  Compétence de chaque rangée en dépendent). « Déclaration AVANT jets » : personne ne lance avant que
