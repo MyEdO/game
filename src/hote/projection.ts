@@ -114,6 +114,8 @@ import {
   type Pt,
   type VehiculeDuCombattant,
   dessinDeLEmbleme,
+  dessinDuCorps,
+  type DessinDuCorps,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -474,6 +476,10 @@ export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined
 /** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */
 export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefined): string | undefined =>
   portee?.embleme && dessinDeLEmbleme(portee.embleme);
+
+/** Le dessin du corps de la forme `forme` (`dessinDuCorps`), à peindre par l'hôte. MyEdO/game#6433 */
+export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined): DessinDuCorps | undefined =>
+  forme?.corps && dessinDuCorps(forme.corps);
 
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {

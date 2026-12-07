@@ -1,13 +1,11 @@
 /**
  * La galerie des pions (#6435) : chaque race de rendu en homme et en femme sans carrière, chaque carrière sur un humain
- * groupée par classe, et chaque espèce du plan de bestiaire groupée par race de rendu, famille de corps ou omission, au
+ * groupée par classe, et chaque espèce du plan de bestiaire groupée en races de rendu, corps dessinés et omissions, au
  * moyen d'une créature de l'espèce. Chaque pion naît d'une entité de scène (`ficheDEntite`) et se lit par l'apparence
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`.
  */
 import { catalogueDu, ficheDEntite, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { familleDeCorpsSchema } from '../data/schemas/defs/planDeBestiaire';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { apparenceDuCombattant } from './projection';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
@@ -60,14 +58,13 @@ function carrieres(cat: Catalogue): SectionDeLaGalerie {
   return { id: 'carrieres', titre: 'Carrières', camp: 'heros', groupes };
 }
 
-/** Le titre du groupe d'une espèce du plan : la base humanoïde, sa famille de corps, ou son omission. */
-const familleDeLEspece = (e: EntreeDuDataset<'planDeBestiaire'>): string =>
-  e.race ? 'Race de rendu' : e.famille ? `Corps : ${libelleDeValeur(familleDeCorpsSchema, e.famille)}` : 'Omises';
+/** Le titre du groupe d'une espèce du plan : la base humanoïde, un corps dessiné de la garde-robe, ou son omission. */
+const groupeDeLEspece = (e: EntreeDuDataset<'planDeBestiaire'>): string => (e.race ? 'Race de rendu' : e.corps ? 'Corps dessinés' : 'Omises');
 
 /** Chaque espèce du plan de bestiaire, au moyen de la première créature de cette espèce. */
 function especes(cat: Catalogue): SectionDeLaGalerie {
   const creatures = collectionDuCatalogue('creatures', cat);
-  const groupes = grouper(collectionDuCatalogue('planDeBestiaire', cat), familleDeLEspece).map(([titre, liste]) => ({
+  const groupes = grouper(collectionDuCatalogue('planDeBestiaire', cat), groupeDeLEspece).map(([titre, liste]) => ({
     titre,
     pions: liste.map((e) => {
       const creature = creatures.find((c) => c.appearance?.species === e.id);

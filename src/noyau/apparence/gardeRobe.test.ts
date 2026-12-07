@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { emblemeDuPorteur, emplacementDePiece, estEmplacement, pieceOuVariante, pieceRacine, piecesDEnsemble } from './gardeRobe';
+import { dessinDuCorps, emblemeDuPorteur, emplacementDePiece, estEmplacement, pieceOuVariante, pieceRacine, piecesDEnsemble } from './gardeRobe';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { EmplacementId, HabilleDEnsemble, PieceId, TenueId } from '../../data/schemas/defs/garde-robe';
+import type { CorpsId, EmplacementId, HabilleDEnsemble, PieceId, TenueId } from '../../data/schemas/defs/garde-robe';
 
 const PIECE = 'garde-robe-temoin-piece' as PieceId;
 const AUTRE_PIECE = 'garde-robe-temoin-autre-piece' as PieceId;
@@ -9,6 +9,8 @@ const VARIANTE = 'garde-robe-temoin-variante';
 const TENUE = 'garde-robe-temoin-tenue' as TenueId;
 const EMPLACEMENT = 'garde-robe-temoin-emplacement' as EmplacementId;
 const EMBLEME = 'garde-robe-temoin-embleme';
+const CORPS = 'garde-robe-temoin-corps' as CorpsId;
+const DESSIN_DU_CORPS = '<svg viewBox="-50 -130 100 150"><path d="M0 0"/></svg>';
 
 const habilleObjet = { id: TENUE, type: 'trapping' } as const satisfies HabilleDEnsemble;
 const habilleTenue = { id: TENUE, type: 'tenue' } as const satisfies HabilleDEnsemble;
@@ -22,6 +24,7 @@ const lignes: NonNullable<LivreDeTest['garde-robe.json']> = [
   { type: 'garde-robe', id: 'garde-robe-ensemble-objet', kind: 'ensemble', label: 'Ensemble de l’objet', habille: habilleObjet, pieces: [PIECE] },
   { type: 'garde-robe', id: 'garde-robe-ensemble-tenue', kind: 'ensemble', label: 'Ensemble de la tenue', habille: habilleTenue, pieces: [AUTRE_PIECE, PIECE] },
   { type: 'garde-robe', id: EMBLEME, kind: 'embleme', label: 'Emblème témoin', svg: '<svg viewBox="0 0 1 1"></svg>' },
+  { type: 'garde-robe', id: CORPS, kind: 'corps', label: 'Corps témoin', svg: DESSIN_DU_CORPS, pointDeTete: { x: 12, y: -40 }, sommet: -90 },
 ];
 
 const cat = catalogueDeTest({ 'garde-robe.json': lignes });
@@ -60,5 +63,11 @@ describe('les emplacements et emblèmes', () => {
     expect(emblemeDuPorteur({ id: EMBLEME }, cat)).toEqual({ id: EMBLEME });
     expect(emblemeDuPorteur({ id: EMBLEME }, vide)).toBeUndefined();
     expect(emblemeDuPorteur({ id: PIECE }, cat)).toBeUndefined();
+  });
+});
+
+describe('le dessin d’un corps (#6433)', () => {
+  it('rend le dessin, le point de tête et le sommet d’un corps', () => {
+    expect(dessinDuCorps({ id: CORPS }, cat)).toEqual({ svg: DESSIN_DU_CORPS, pointDeTete: { x: 12, y: -40 }, sommet: -90 });
   });
 });

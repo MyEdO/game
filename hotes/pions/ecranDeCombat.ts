@@ -44,7 +44,7 @@ import {
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
-import { buste, figurine, teteDeLaFigurine } from './figures';
+import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -129,7 +129,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     el.classList.toggle('sorti', c.sorti);
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.nom;
-    el.style.setProperty('--haut', `${(c.forme?.corps ? 46 : 74) * (c.forme?.echelle ?? 1) + 14}px`);
+    el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }

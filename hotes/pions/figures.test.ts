@@ -3,7 +3,10 @@ import { apparenceDuCombattant, type CombattantProjete } from '../../src/hote/pr
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
-import { buste, figurine } from './figures';
+import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
+import { dessinDuCorps } from '../../src/noyau/index';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;
@@ -39,15 +42,40 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(figurine(humain([]), 'heros')).not.toContain(trace);
   });
 
-  it('prend ses couleurs et son cadrage du corps d’un loup, y compris au buste', () => {
-    const loup: Apparence = {
-      portee: null,
-      forme: { echelle: 1.2, corps: { id: 'loup', famille: 'quadrupede', palette: { yeux: '#aa0201', fourrure: '#446655' } } },
-    };
-    expect(figurine(loup, 'ennemi')).toContain('cx="35" cy="-44.4" r="1.4" fill="#aa0201"');
-    expect(buste(loup, 'ennemi')).toContain('fill="url(#f-446655)"');
-    expect(buste(loup, 'ennemi')).toContain('<linearGradient id="f-446655" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#446655"/>');
-    expect(buste(loup, 'ennemi')).toContain('scale(-1,1) scale(1.2)');
+  it('dessine chaque corps du plan de bestiaire de sa propre ligne de garde-robe, sans en nommer aucun (#6433)', () => {
+    const corps = collectionDuCatalogue('planDeBestiaire', catalogueDuProcessus()).flatMap((e) => (e.corps ? [e.corps.id] : []));
+    expect(corps.length, 'le plan porte des corps').toBeGreaterThan(0);
+    for (const id of corps) {
+      const { svg } = dessinDuCorps({ id });
+      expect(figurine({ portee: null, forme: { echelle: 1, corps: { id } } }, 'heros'), id).toContain(svg.slice(svg.indexOf('>') + 1));
+    }
+  });
+
+  describe('le corps d’une créature (#6433)', () => {
+    const trace = 'M-20,-10L20,-30';
+    const id = 'corps-des-figures' as Id<'gardeRobe', 'corps'>;
+    poserLeDataset('gardeRobe', (livre) => [...livre, {
+      type: 'garde-robe', id, kind: 'corps', label: 'Corps de test', pointDeTete: { x: 10, y: -20 }, sommet: -70,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}" fill="var(--fourrure, #8a7660)"/></svg>`,
+    }]);
+    const creature: Apparence = { portee: null, forme: { echelle: 1.2, corps: { id, palette: { fourrure: '#446655' } } } };
+
+    it('se peint de son dessin dans le repère de la figurine, sous les couleurs de sa palette', () => {
+      const pion = figurine(creature, 'ennemi');
+      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
+      expect(pion).toContain('--fourrure:#446655;--fourrure-ombre:#30473c');
+      expect(pion).toContain('scale(-1,1) scale(1.2)');
+    });
+
+    it('cadre son buste et place sa tête depuis son point de tête', () => {
+      expect(buste(creature, 'heros')).toContain(trace);
+      expect(teteDeLaFigurine(creature, 'heros')).toEqual([12, -24]);
+      expect(teteDeLaFigurine(creature, 'ennemi')).toEqual([-12, -24]);
+    });
+
+    it('s’élève jusqu’au sommet de son dessin, à son échelle', () => {
+      expect(hauteurDeLaFigurine(creature)).toBeCloseTo(84);
+    });
   });
 
   it('dessine chaque matériau depuis la pièce portée, sans cuirasse sous un casque seul', () => {

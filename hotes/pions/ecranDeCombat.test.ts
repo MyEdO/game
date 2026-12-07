@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { tableTotale } from '../../src/lib/tableTotale';
+import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
@@ -42,6 +43,17 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       const poses = [...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => [el.dataset.id, Number(el.dataset.px), Number(el.dataset.py)]);
       const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte)]);
       expect(poses.sort()).toEqual(attendus.sort());
+    }
+  });
+
+  it('chaque figure pose toute la palette et ses ombres, à sa couleur ou `initial`, pour qu’aucune variable de la page n’y entre (#6433)', () => {
+    poserLePas(conteneur, issue.pas[0]);
+    const figures = [...conteneur.querySelectorAll<SVGGElement>('.pion .corps > g')];
+    expect(figures).toHaveLength(pionsDu(issue.pas[0]).length);
+    for (const g of figures) {
+      for (const variable of SLOTS.flatMap((slot) => [`--${slot}`, `--${slot}-ombre`])) {
+        expect(g.style.getPropertyValue(variable), variable).toMatch(/^(initial|#[0-9a-f]{6})$/);
+      }
     }
   });
 
