@@ -17,6 +17,7 @@ Ce fichier couvre tout ce qui concerne **l'acquisition et la dépense de Points 
 - [Augmentation de Talent](#augmentation-de-talent)
 - [Compléter un Niveau de Carrière](#compléter-un-niveau-de-carrière)
 - [Changer de Niveau au sein de la même Carrière](#changer-de-niveau-au-sein-de-la-même-carrière)
+- [Ascension vers le pouvoir (MSRC)](#ascension-vers-le-pouvoir-msrc)
 - [Changer pour une Nouvelle Carrière](#changer-pour-une-nouvelle-carrière)
 - [Table de synthèse des coûts de Carrière](#table-de-synthèse-des-coûts-de-carrière)
 - [Règles optionnelles de scénario (T3 — attribution événementielle)](#règles-optionnelles-de-scénario-t3--attribution-événementielle)
@@ -260,6 +261,21 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 **Sources RAW** : `LDB 07 l.136-139`, `LDB 07 l.140`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementchanger-de-niveau-au-sein-de-la-meme-carriere)
+
+---
+
+## Ascension vers le pouvoir (MSRC)
+
+Propre à la Carrière de Guerrier de Tzeentch (`MSRC 17 l.297`, schéma `MSRC 17 l.320`) : monter d'un Niveau y exige, en plus des PX, une offrande.
+
+> « Il ne suffit pas de dépenser les Points d'Expérience requis pour progresser dans cette Carrière : les Puissances de la Ruine exigent davantage de leurs adeptes élus. Un acte majeur de corruption et de changement, faisant office d'offrande à Tzeentch, est nécessaire chaque fois que vous souhaitez passer à un niveau supérieur. Vous pouvez, par exemple, recruter un ancien citoyen loyal qui se dévouera à la cause du changement ou fomenter une rébellion qui verra des duchés entiers se détacher du giron de l'Empire. Les détails sont du ressort de votre MJ : lui seul peut juger de la satisfaction de Tzeentch à l'égard des exploits de votre Personnage. »
+> — MSRC 17 l.303
+
+Le jugement de l'acte est laissé au MJ : arbitrage maison à la règle optionnelle `ascension-vers-le-pouvoir`.
+
+**Sources RAW** : `MSRC 17 l.301-303`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eavancementascension-vers-le-pouvoir-msrc)
 
 ---
 

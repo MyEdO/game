@@ -11,6 +11,8 @@ import { type Flow, type EffectOp, walkFlow } from './flowCore';
 import { resolveFormula, type Formula, type GameOp } from './ops';
 import { RNG } from './dice';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés
@@ -50,6 +52,11 @@ export function consommableDe(item: Pick<ItemInstance, 'trappingId'>, resolveTra
   return flow?.kind === 'sequence' && flow.etapes.length === 0 ? undefined : flow;
 }
 
+/** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 */
+export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
+  return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable;
+}
+
 /** L'objet offre-t-il un usage de consommable ? */
 export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
   return consommableDe(item, resolveTrapping) !== undefined;
@@ -58,12 +65,13 @@ export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrap
 /** Échéance d'horloge des effets durables du consommable : `now + durée résolue` (minutes/heures/jours,
  *  dés tirés MAINTENANT — le RAW donne UNE durée par prise). Sans `consumableDuration` → undefined
  *  (les ops durables suivent le contexte appelant — permanent pour un retrait d'État instantané). */
-export function consumableUntilTime(item: ItemInstance, now: number, target: Combatant, rng: RNG): number | undefined {
+export function consumableUntilTime(
+  item: ItemInstance, now: number, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
+): number | undefined {
   const d = item.consumableDuration;
   if (!d) return undefined;
-  const min = resolveFormula(d.minutes ?? 0, target, rng)
-    + resolveFormula(d.hours ?? 0, target, rng) * 60
-    + resolveFormula(d.days ?? 0, target, rng) * 24 * 60;
+  const duree = (f: Formula) => resolveFormula(f, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  const min = duree(d.minutes ?? 0) + duree(d.hours ?? 0) * 60 + duree(d.days ?? 0) * 24 * 60;
   return min > 0 ? now + min : undefined;
 }
 

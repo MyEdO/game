@@ -32,7 +32,6 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/authoringAppearance.ts', "Apparence : authoring, résolution"],
   ['src/engine/axes.ts', 'Rose des forces (axes de profil)'],
   ['src/engine/bargain.ts', 'Marchandage, négociation de prix'],
-  ['src/engine/bodyForm.ts', 'Gabarit corporel par espèce'],
   ['src/engine/cadence.ts', 'Cadence de tir'],
   ['src/engine/catalogueDu.ts', "Catalogue d'un contexte du moteur : celui de la partie, sinon celui du processus"],
   ['src/engine/fabriqueDId.ts', "Fabrique d'ids du monde : requise par tout site qui forge, le compteur vit dans l'état"],

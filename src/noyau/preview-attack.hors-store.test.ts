@@ -1,7 +1,7 @@
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FLOWS } from './rollFlowSpecs';
-import { ARME_INTROUVABLE, defenseDodgeMods, mountUp } from './mount';
+import { ARME_INTROUVABLE, mountedDodgeMods, mountUp } from './mount';
 import { attackWeaponOf, openAttackCascade } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import type { TravelPlan } from './travelFlow';
@@ -257,7 +257,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     // La somme est BRUTE depuis #1153 L3a : re-combiner (`combineMods`) amputerait la ligne de plafond
     // que l'aperçu vient d'émettre. C'est `inexplique === 0` qui juge, comme partout ailleurs.
     expect(inexplique({ base: p.base, mods: p.mods, target: p.target, difficulty: p.difficulty })).toBe(0);
-    expect(p.base, 'base = valeur de combat NUE').toBe(combatBaseValue(a, 'melee', p.weapon));
+    expect(p.base, 'base = valeur de combat NUE').toBe(combatBaseValue(a, 'melee', p.weapon, { cat: banc.getState().catalogue }));
     expect(p.base).toBe(50); // CC 50, pas de Spé
   });
 
@@ -379,7 +379,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
     const p = previewAttack(mkGet([a, b]), a, b);
     expect(p.weapon.label, 'l’aperçu doit bien tirer l’arme à Résolution alternative').toBe('Bélier');
-    expect(p.base, 'les deux lignes sont SORTIES de la base').toBe(combatBaseValue(a, 'melee', belier) + 20);
+    expect(p.base, 'les deux lignes sont SORTIES de la base').toBe(combatBaseValue(a, 'melee', belier, { cat: banc.getState().catalogue }) + 20);
     // La ligne REBASÉE se recolle à la grandeur du moteur : valeur de combat FONDUE (les volatiles
     // dedans) + les seuls modificateurs SITUATIONNELS combinés. Les lignes du pool ne sont donc
     // comptées qu'une fois — les verser dans `combineMods` les compterait deux.
@@ -510,29 +510,30 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
   /**
    * RANGÉE DÉFENSE — la ligne adverse du pré-jet annonce la Difficulté que le défenseur subira
-   * VRAIMENT. Sous la neige épaisse (`LDB 14 l.82`), la résolution passe la pénalité d'esquive au
-   * jet ; l'aperçu l'ignorait et disait « Intermédiaire (+0) » quand le résultat dirait « Très
-   * difficile (−30) ». Les deux lisent la même liste (`defenseTargetMods`) et la même
-   * pénalité de contexte (`defenseDodgeMods`).
+   * VRAIMENT. Pour un défenseur monté (`LDB 14 l.184`), la résolution passe la pénalité d'esquive au
+   * jet ; l'aperçu doit dire la même. Les deux lisent la même liste (`defenseTargetMods`) et la même
+   * pénalité de contexte (`mountedDodgeMods`).
    */
-  it('la rangée DÉFENSE dit la même Difficulté avant et après le jet (neige épaisse)', () => {
+  it('la rangée DÉFENSE dit la même Difficulté avant et après le jet (défenseur monté)', () => {
     const a = combatant({ id: 'A' });
     // Défenseur SANS arme et bien plus Agile que combattant : sa meilleure défense est l'Esquive —
-    // la seule que la neige épaisse pénalise (`LDB 14 l.82`).
+    // la seule que la monte pénalise (`LDB 14 l.184`).
     const b = combatant({
       id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never,
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
-    const neige = (): JeuDuNoyau => ({ ...mkGet([a, b])(), scene: { ...scene(), weather: 'neige' } }) as unknown as JeuDuNoyau;
-    const dodge = defenseDodgeMods(neige(), b);
-    expect(dodge.map((m) => m.value), 'la fixture doit VRAIMENT porter la pénalité de neige').toEqual([-30]);
+    const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
+    mountUp(b, destrier);
+    const monte = mkGet([a, b, destrier]);
+    const dodge = mountedDodgeMods(b);
+    expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const pending = previewDefense(b, { vsWeapon: a.weapons[0], dodgeMods: dodge });
     expect(pending.label).toBe('Esquive');
-    expect(pending.difficulty, 'la circonstance compose le palier').toBe('tresDifficile');
+    expect(pending.difficulty, 'la circonstance compose le palier').toBe('difficile');
 
     seedBattleRng(6);
-    const r = resolveAttack(neige, a, b, firedWeapon(findTrappingById, neige().scene, a, b, undefined, neige().battle?.combatants));
+    const r = resolveAttack(monte, a, b, firedWeapon(findTrappingById, monte().scene, a, b, undefined, monte().battle?.combatants));
     const dd = r!.res.defenderDetail!;
     expect(dd.difficulty, 'le résultat dit la MÊME Difficulté que la rangée pré-jet').toBe(pending.difficulty);
     expect(dd.difficultyParts).toEqual(pending.difficultyParts);
@@ -541,11 +542,10 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
   /**
    * MÊME contrat pour le TIR DÉFENDU (`LDB 13 l.135` : Protectrice 2+ / Bout Portant / tireur Engagé).
-   * La pénalité d'esquive du contexte ne dépend pas de l'arme qui attaque — « Attaquer ou esquiver
-   * dans une haute épaisseur de neige » la donne aux DEUX (`LDB 14 l.82`) — mais la résolution du tir
-   * ne la passait pas : le pré-jet disait « Très difficile (−30) » et le résultat « Intermédiaire ».
+   * La pénalité d'esquive du contexte ne dépend pas de l'arme qui attaque (`LDB 14 l.184`) : la
+   * résolution du tir la passe comme l'aperçu.
    */
-  it('TIR DÉFENDU : la rangée défense et le jet résolu disent la même Difficulté (neige)', () => {
+  it('TIR DÉFENDU : la rangée défense et le jet résolu disent la même Difficulté (défenseur monté)', () => {
     const archer = combatant({
       id: 'A', pos: { x: 0, y: 0 },
       weapons: [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }] as never,
@@ -555,17 +555,19 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never,
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
-    const neige = (): JeuDuNoyau => ({ ...mkGet([archer, b])(), scene: { ...scene(), weather: 'neige' } }) as unknown as JeuDuNoyau;
-    const dodge = defenseDodgeMods(neige(), b);
-    expect(dodge.map((m) => m.value), 'la fixture doit VRAIMENT porter la pénalité de neige').toEqual([-30]);
+    const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
+    mountUp(b, destrier);
+    const monte = mkGet([archer, b, destrier]);
+    const dodge = mountedDodgeMods(b);
+    expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const rd = bestRangedDefense(findTrappingById, archer, b, archer.weapons[0], 1, true, 2);
     expect(rd?.mode, 'la fixture doit VRAIMENT ouvrir une défense au tir').toBe('esquive');
     const pending = previewDefense(b, { mode: rd!.mode, parryWeapon: rd!.parryWeapon, vsWeapon: archer.weapons[0], dodgeMods: dodge });
-    expect(pending.difficulty).toBe('tresDifficile');
+    expect(pending.difficulty).toBe('difficile');
 
     seedBattleRng(8);
-    const dd = resolveAttack(neige, archer, b, firedWeapon(findTrappingById, neige().scene, archer, b, undefined, neige().battle?.combatants))!.res.defenderDetail!;
+    const dd = resolveAttack(monte, archer, b, firedWeapon(findTrappingById, monte().scene, archer, b, undefined, monte().battle?.combatants))!.res.defenderDetail!;
     expect(dd.difficulty, 'le tir défendu applique la MÊME pénalité d’esquive que l’aperçu').toBe(pending.difficulty);
     expect(dd.difficultyParts).toEqual(pending.difficultyParts);
     expect(inexplique({ base: dd.base, mods: dd.mods, target: dd.target, difficulty: dd.difficulty, difficultyCombined: dd.difficultyCombined, clamped: dd.clamped })).toBe(0);
@@ -581,9 +583,9 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const a = combatant({ id: 'A', kind: 'heros', fortune: 2 } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     banc.setState({
-      // Neige épaisse : la scène pose une circonstance d'attaque (LDB 14 l.82) dans l'`env` — c'est
+      // Blizzard : le temps du lieu pose sa règle d'attaque (LDB 14 l.76) dans l'`env` — c'est
       // EXACTEMENT ce que la re-dérivation ne reçoit plus. Sans elle, la fixture ne discrimine rien.
-      mode: 'battle', scene: { ...scene(), weather: 'neige' }, party: [a], gameTime: 0,
+      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 0,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
     } as never);

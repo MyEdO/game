@@ -130,8 +130,6 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
     return lines;
   }
   c.suffocationCountdown -= 1;
-  lines.push(ligneDeTexte(c.suffocationCountdown <= 0
-    ? t('suff.dies', { name: nomDe(c) })
-    : t('suff.countdown', { name: nomDe(c), n: c.suffocationCountdown })));
+  if (c.suffocationCountdown > 0) lines.push(ligneDeTexte(t('suff.countdown', { name: nomDe(c), n: c.suffocationCountdown })));
   return lines;
 }

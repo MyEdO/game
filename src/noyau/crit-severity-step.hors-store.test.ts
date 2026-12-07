@@ -96,7 +96,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(critSeverityDecl(H, 'corps', be + 2).mod).toBe(0);
     const petit = be - 1;
     const decl = critSeverityDecl(H, 'corps', petit);
-    expect(decl).toMatchObject({ tableId: CRIT_TABLE_IDS.corps, mod: -20, clamp: true });
+    expect(decl).toMatchObject({ tableId: CRIT_TABLE_IDS.corps, mod: -20, clamp: 'minimum' });
     // Dé naturel 7 sous −20 : le dé effectif est BORNÉ à 01 (jamais une levée hors plage), même ligne
     // que le lookup moteur (qui fait son propre `Math.max(1, …)`).
     const rolled = rollTableStep({ ...decl, forcedRoll: 7 }, makeRNG(1));

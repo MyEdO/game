@@ -5,7 +5,13 @@
     "label": "Amibe",
     "corps": "amibe",
     "famille": "amorphe",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "araignee-geante",
@@ -13,13 +19,25 @@
     "label": "Araignée géante",
     "corps": "araignee",
     "famille": "arachnide",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "araignee",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "babrakkos",
     "type": "planDeBestiaire",
     "label": "Babrakkos",
-    "omis": "deux formes successives, spectrale puis incarnée (Middenheim p.159) : son corps se tranche sur planche"
+    "omis": "deux formes successives, spectrale puis incarnée (Middenheim p.159) : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "banshee",
@@ -27,7 +45,13 @@
     "label": "Banshee",
     "corps": "banshee",
     "famille": "sans-jambes",
-    "echelle": 0.96
+    "echelle": 0.96,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "basilic",
@@ -35,7 +59,13 @@
     "label": "Basilic",
     "corps": "basilic",
     "famille": "quadrupede",
-    "echelle": 1.25
+    "echelle": 1.25,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "bete-des-marais",
@@ -43,7 +73,13 @@
     "label": "Bête des marais",
     "corps": "bete-des-marais",
     "famille": "sans-jambes",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "blaireau",
@@ -51,7 +87,13 @@
     "label": "Blaireau",
     "corps": "blaireau",
     "famille": "quadrupede",
-    "echelle": 0.84
+    "echelle": 0.84,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "boeuf",
@@ -59,7 +101,13 @@
     "label": "Bœuf",
     "corps": "boeuf",
     "famille": "quadrupede",
-    "echelle": 1.06
+    "echelle": 1.06,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "brochet-du-stir",
@@ -67,7 +115,9 @@
     "label": "Brochet du Stir",
     "corps": "brochet",
     "famille": "poisson",
-    "echelle": 1.05
+    "echelle": 1.05,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "carnosaure",
@@ -75,7 +125,9 @@
     "label": "Carnosaure",
     "corps": "carnosaure",
     "famille": "theropode",
-    "echelle": 1.35
+    "echelle": 1.35,
+    "localisations": "quadrupede",
+    "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
   },
   {
     "id": "chamane-brey",
@@ -84,7 +136,13 @@
     "race": {
       "id": "homme-bete"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "chat-sauvage",
@@ -92,7 +150,13 @@
     "label": "Chat Sauvage",
     "corps": "chat",
     "famille": "quadrupede",
-    "echelle": 0.7
+    "echelle": 0.7,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "chauve-souris-vampire-varghulf",
@@ -100,7 +164,13 @@
     "label": "Chauve-souris vampire (Varghulf)",
     "corps": "varghulf",
     "famille": "quadrupede-aile",
-    "echelle": 1.12
+    "echelle": 1.12,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "cheval",
@@ -108,7 +178,13 @@
     "label": "Cheval",
     "corps": "cheval",
     "famille": "quadrupede",
-    "echelle": 0.9
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "chien",
@@ -116,7 +192,13 @@
     "label": "Chien",
     "corps": "chien",
     "famille": "quadrupede",
-    "echelle": 0.8
+    "echelle": 0.8,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "chimere",
@@ -124,7 +206,13 @@
     "label": "Chimère",
     "corps": "chimere",
     "famille": "quadrupede-aile",
-    "echelle": 1.25
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "choses-du-bois-mort",
@@ -133,7 +221,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "cochon",
@@ -141,7 +235,13 @@
     "label": "Cochon",
     "corps": "cochon",
     "famille": "quadrupede",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "cockatrice",
@@ -149,7 +249,13 @@
     "label": "Cockatrice",
     "corps": "cockatrice",
     "famille": "theropode",
-    "echelle": 1.05
+    "echelle": 1.05,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "cornu",
@@ -157,7 +263,9 @@
     "label": "Cornu",
     "corps": "cornu",
     "famille": "theropode",
-    "echelle": 1.12
+    "echelle": 1.12,
+    "localisations": "quadrupede",
+    "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
   },
   {
     "id": "demon",
@@ -166,7 +274,13 @@
     "race": {
       "id": "demon"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "demonette-de-slaanesh",
@@ -175,7 +289,13 @@
     "race": {
       "id": "demon"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "dragon",
@@ -183,7 +303,13 @@
     "label": "Dragon",
     "corps": "dragon",
     "famille": "quadrupede-aile",
-    "echelle": 1.25
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "elementaire-incarne-de-la-mort",
@@ -191,13 +317,21 @@
     "label": "Élémentaire incarné de la Mort",
     "corps": "elementaire-de-la-mort",
     "famille": "sans-membres",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "elementaire-incarne-du-feu",
     "type": "planDeBestiaire",
     "label": "Élémentaire incarné du Feu",
-    "omis": "forme non décrite, une « apparence maigre » de braises (VDM 13 l.42) : son corps se tranche sur planche"
+    "omis": "forme non décrite, une « apparence maigre » de braises (VDM 13 l.42) : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "elfe-sylvain",
@@ -206,31 +340,61 @@
     "race": {
       "id": "elfe-sylvain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "fabrique-par-magie",
     "type": "planDeBestiaire",
     "label": "Fabriqué",
-    "omis": "le sorcier façonne son corps de matériaux bruts (VDM 02 l.444) : aucune forme commune"
+    "omis": "le sorcier façonne son corps de matériaux bruts (VDM 02 l.444) : aucune forme commune",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "familier-de-combat",
     "type": "planDeBestiaire",
     "label": "Familier de combat",
-    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)"
+    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "familier-de-pouvoir",
     "type": "planDeBestiaire",
     "label": "Familier de pouvoir",
-    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)"
+    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "familier-de-sorts",
     "type": "planDeBestiaire",
     "label": "Familier de sorts",
-    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)"
+    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "fantome",
@@ -238,7 +402,13 @@
     "label": "Fantôme",
     "corps": "fantome",
     "famille": "sans-jambes",
-    "echelle": 0.95
+    "echelle": 0.95,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "faucon-des-montagnes-grises",
@@ -246,7 +416,13 @@
     "label": "Faucon des Montagnes Grises",
     "corps": "faucon",
     "famille": "oiseau",
-    "echelle": 0.78
+    "echelle": 0.78,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "fimir",
@@ -255,7 +431,13 @@
     "race": {
       "id": "fimir"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "fr-hough-mournbreath",
@@ -264,7 +446,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1.35
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "furie-du-chaos",
@@ -273,7 +461,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "geant",
@@ -282,7 +476,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1.2
+    "echelle": 1.2,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "gnome",
@@ -291,7 +491,13 @@
     "race": {
       "id": "gnome"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "gobelin",
@@ -300,7 +506,13 @@
     "race": {
       "id": "gobelin"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "gor",
@@ -309,7 +521,13 @@
     "race": {
       "id": "homme-bete"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "goule",
@@ -318,7 +536,13 @@
     "race": {
       "id": "goule"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "grain-d-achillee",
@@ -327,7 +551,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.5
+    "echelle": 0.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "grand-aigle",
@@ -335,7 +565,13 @@
     "label": "Grand Aigle",
     "corps": "aigle",
     "famille": "oiseau",
-    "echelle": 1.05
+    "echelle": 1.05,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "grand-cerf",
@@ -343,7 +579,13 @@
     "label": "Grand Cerf",
     "corps": "cerf",
     "famille": "quadrupede",
-    "echelle": 1.12
+    "echelle": 1.12,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "griffon",
@@ -351,7 +593,13 @@
     "label": "Griffon",
     "corps": "griffon",
     "famille": "quadrupede-aile",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "guerrier-du-chaos",
@@ -360,7 +608,13 @@
     "race": {
       "id": "guerrier-du-chaos"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "halfling",
@@ -369,7 +623,13 @@
     "race": {
       "id": "halfling"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "haut-elfe",
@@ -378,7 +638,13 @@
     "race": {
       "id": "haut-elfe"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "heomreth-hibou-geant",
@@ -386,7 +652,13 @@
     "label": "Heomreth (Hibou Géant)",
     "corps": "hibou-geant",
     "famille": "oiseau",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "homme-bete",
@@ -395,7 +667,13 @@
     "race": {
       "id": "homme-bete"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "horreur-bleue",
@@ -404,7 +682,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.8
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "horreur-rose",
@@ -413,7 +697,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "humain",
@@ -422,7 +712,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "hydre",
@@ -430,7 +726,13 @@
     "label": "Hydre",
     "corps": "hydre",
     "famille": "quadrupede",
-    "echelle": 1.2
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "hyppogriffe",
@@ -438,7 +740,13 @@
     "label": "Hyppogriffe",
     "corps": "hippogriffe",
     "famille": "quadrupede-aile",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "il-potente-granchio",
@@ -446,7 +754,9 @@
     "label": "Il Potente Granchio",
     "corps": "crabe",
     "famille": "arthropode-a-pinces",
-    "echelle": 1.1
+    "echelle": 1.1,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "jabberslythe",
@@ -454,7 +764,13 @@
     "label": "Jabberslythe",
     "corps": "jabberslythe",
     "famille": "unique",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "le-dechiqueteur-de-cadavres",
@@ -462,7 +778,13 @@
     "label": "Le Déchiqueteur de Cadavres",
     "corps": "dechiqueteur",
     "famille": "quadrupede",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "leviathan",
@@ -470,7 +792,9 @@
     "label": "Léviathan",
     "corps": "leviathan",
     "famille": "arthropode-a-pinces",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "lion-de-guerre-de-chrace",
@@ -478,7 +802,13 @@
     "label": "Lion de Guerre de Chrace",
     "corps": "lion",
     "famille": "quadrupede",
-    "echelle": 1.12
+    "echelle": 1.12,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "loup",
@@ -486,7 +816,13 @@
     "label": "Loup",
     "corps": "loup",
     "famille": "quadrupede",
-    "echelle": 0.82
+    "echelle": 0.82,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "macareux-a-bec-tranchant",
@@ -494,7 +830,13 @@
     "label": "Macareux à Bec Tranchant",
     "corps": "macareux",
     "famille": "oiseau",
-    "echelle": 0.6
+    "echelle": 0.6,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "manticore",
@@ -502,7 +844,13 @@
     "label": "Manticore",
     "corps": "manticore",
     "famille": "quadrupede-aile",
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "minotaure",
@@ -511,7 +859,13 @@
     "race": {
       "id": "minotaure"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "mouton",
@@ -519,7 +873,13 @@
     "label": "Mouton",
     "corps": "mouton",
     "famille": "quadrupede",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "nain",
@@ -528,7 +888,13 @@
     "race": {
       "id": "nain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ogre",
@@ -537,7 +903,13 @@
     "race": {
       "id": "ogre"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "orc",
@@ -546,7 +918,13 @@
     "race": {
       "id": "orc"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ours",
@@ -554,7 +932,13 @@
     "label": "Ours",
     "corps": "ours",
     "famille": "quadrupede",
-    "echelle": 1.05
+    "echelle": 1.05,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "peau-de-loup",
@@ -563,7 +947,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "pegase",
@@ -571,7 +961,13 @@
     "label": "Pégase",
     "corps": "pegase",
     "famille": "quadrupede-aile",
-    "echelle": 0.95
+    "echelle": 0.95,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "pieuvre-des-tourbieres",
@@ -579,7 +975,13 @@
     "label": "Pieuvre des tourbières",
     "corps": "pieuvre",
     "famille": "cephalopode",
-    "echelle": 1.05
+    "echelle": 1.05,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "pigeon",
@@ -587,7 +989,13 @@
     "label": "Pigeon",
     "corps": "pigeon",
     "famille": "oiseau",
-    "echelle": 0.62
+    "echelle": 0.62,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "poulet",
@@ -595,7 +1003,13 @@
     "label": "Poulet",
     "corps": "poulet",
     "famille": "oiseau",
-    "echelle": 0.7
+    "echelle": 0.7,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "predateur-sanglant",
@@ -604,7 +1018,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1.08
+    "echelle": 1.08,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "preyton",
@@ -612,7 +1032,13 @@
     "label": "Preyton",
     "corps": "preyton",
     "famille": "quadrupede-aile",
-    "echelle": 1.1
+    "echelle": 1.1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "rat-geant",
@@ -620,7 +1046,13 @@
     "label": "Rat géant",
     "corps": "rat-geant",
     "famille": "quadrupede",
-    "echelle": 0.62
+    "echelle": 0.62,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "rat-loup",
@@ -628,7 +1060,13 @@
     "label": "Rat Loup",
     "corps": "rat-loup",
     "famille": "quadrupede",
-    "echelle": 0.85
+    "echelle": 0.85,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "rat-ogre",
@@ -637,7 +1075,13 @@
     "race": {
       "id": "skaven"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "sanglier",
@@ -645,7 +1089,13 @@
     "label": "Sanglier",
     "corps": "sanglier",
     "famille": "quadrupede",
-    "echelle": 0.84
+    "echelle": 0.84,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "sangsue-geante",
@@ -653,7 +1103,13 @@
     "label": "Sangsue géante",
     "corps": "sangsue",
     "famille": "sans-membres",
-    "echelle": 0.92
+    "echelle": 0.92,
+    "localisations": "serpent",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "serpent",
@@ -661,7 +1117,13 @@
     "label": "Serpent",
     "corps": "serpent",
     "famille": "sans-membres",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "serpent",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "singe",
@@ -670,7 +1132,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.7
+    "echelle": 0.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "sirene",
@@ -679,7 +1147,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "skaven",
@@ -688,7 +1162,13 @@
     "race": {
       "id": "skaven"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "slenderthigh-whiptongue",
@@ -697,7 +1177,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1.15
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "snotling",
@@ -706,7 +1192,13 @@
     "race": {
       "id": "snotling"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "spectre-de-cairn",
@@ -714,7 +1206,13 @@
     "label": "Spectre de cairn",
     "corps": "spectre",
     "famille": "sans-jambes",
-    "echelle": 0.98
+    "echelle": 0.98,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "spectre-middenheim",
@@ -722,7 +1220,13 @@
     "label": "Spectre",
     "corps": "spectre",
     "famille": "sans-jambes",
-    "echelle": 0.98
+    "echelle": 0.98,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "squelette",
@@ -731,7 +1235,13 @@
     "race": {
       "id": "squelette"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "squig-des-cavernes",
@@ -739,7 +1249,13 @@
     "label": "Squig des cavernes",
     "corps": "squig",
     "famille": "squig",
-    "echelle": 0.85
+    "echelle": 0.85,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "stegadon",
@@ -747,7 +1263,13 @@
     "label": "Stégadon",
     "corps": "stegadon",
     "famille": "quadrupede",
-    "echelle": 1.3
+    "echelle": 1.3,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "tregara",
@@ -755,7 +1277,9 @@
     "label": "Trégara",
     "corps": "tregara",
     "famille": "arthropode-a-pinces",
-    "echelle": 0.95
+    "echelle": 0.95,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "troll",
@@ -764,7 +1288,13 @@
     "race": {
       "id": "troll"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ungor",
@@ -773,7 +1303,13 @@
     "race": {
       "id": "homme-bete"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "vampire",
@@ -782,7 +1318,13 @@
     "race": {
       "id": "vampire"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "vermine-de-choc",
@@ -791,7 +1333,13 @@
     "race": {
       "id": "skaven"
     },
-    "echelle": 1.1
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "vers",
@@ -799,7 +1347,13 @@
     "label": "Vers",
     "corps": "vers",
     "famille": "sans-membres",
-    "echelle": 0.7
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "volee-de-noctecorbes",
@@ -807,7 +1361,13 @@
     "label": "Volée de Noctecorbes",
     "corps": "noctecorbe",
     "famille": "oiseau",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "zombie",
@@ -816,7 +1376,13 @@
     "race": {
       "id": "zombie"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "incendiaire-de-tzeentch",
@@ -824,7 +1390,13 @@
     "label": "Incendiaire de Tzeentch",
     "corps": "incendiaire",
     "famille": "sans-jambes",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "charognard",
@@ -832,13 +1404,25 @@
     "label": "Charognard",
     "corps": "charognard",
     "famille": "oiseau",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "colosse-necrofex",
     "type": "planDeBestiaire",
     "label": "Colosse Necrofex",
-    "omis": "assemblage de cadavres invoqué (HCVM p.561) : aucune forme commune"
+    "omis": "assemblage de cadavres invoqué (HCVM p.561) : aucune forme commune",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "troglodyte",
@@ -846,7 +1430,9 @@
     "label": "Troglodyte",
     "corps": "troglodyte",
     "famille": "theropode",
-    "echelle": 1.2
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
   },
   {
     "id": "molosse-a-sang-froid",
@@ -854,13 +1440,25 @@
     "label": "Molosse à sang froid",
     "corps": "molosse-a-sang-froid",
     "famille": "quadrupede",
-    "echelle": 0.9
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "culchan",
     "type": "planDeBestiaire",
     "label": "Culchan",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "grenouille",
@@ -868,7 +1466,13 @@
     "label": "Grenouille",
     "corps": "grenouille",
     "famille": "quadrupede",
-    "echelle": 0.5
+    "echelle": 0.5,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "homme-lezard",
@@ -877,7 +1481,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "skink",
@@ -886,7 +1496,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.8
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "kroxigor",
@@ -895,13 +1511,25 @@
     "race": {
       "id": "ogre"
     },
-    "echelle": 1.1
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "slann",
     "type": "planDeBestiaire",
     "label": "Slann",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "salamandre",
@@ -909,7 +1537,13 @@
     "label": "Salamandre",
     "corps": "salamandre",
     "famille": "quadrupede",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "terradon",
@@ -917,25 +1551,49 @@
     "label": "Terradon",
     "corps": "terradon",
     "famille": "quadrupede-aile",
-    "echelle": 1.1
+    "echelle": 1.1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "horreur-de-la-couvee",
     "type": "planDeBestiaire",
     "label": "Horreur de la couvée",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "abomination-de-malefosse",
     "type": "planDeBestiaire",
     "label": "Abomination de Malefosse",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "mere-rat",
     "type": "planDeBestiaire",
     "label": "Mère-rat",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "chauve-souris",
@@ -943,13 +1601,25 @@
     "label": "Chauve-souris",
     "corps": "chauve-souris",
     "famille": "oiseau",
-    "echelle": 0.5
+    "echelle": 0.5,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ronce-de-sang",
     "type": "planDeBestiaire",
     "label": "Ronce de sang",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "doppelganger",
@@ -958,7 +1628,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "tortue-dragon",
@@ -966,13 +1642,25 @@
     "label": "Tortue dragon",
     "corps": "tortue-dragon",
     "famille": "quadrupede",
-    "echelle": 1.2
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "elementaire",
     "type": "planDeBestiaire",
     "label": "Élémentaire",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "scarabee-geant",
@@ -980,7 +1668,9 @@
     "label": "Scarabée géant",
     "corps": "scarabee",
     "famille": "arthropode-a-pinces",
-    "echelle": 0.9
+    "echelle": 0.9,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "scorpion-geant",
@@ -988,7 +1678,9 @@
     "label": "Scorpion géant",
     "corps": "scorpion",
     "famille": "arthropode-a-pinces",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "harpie",
@@ -997,13 +1689,21 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.9
+    "echelle": 0.9,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "palourde-des-sables",
     "type": "planDeBestiaire",
     "label": "Palourde des sables",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "renard",
@@ -1011,7 +1711,13 @@
     "label": "Renard",
     "corps": "renard",
     "famille": "quadrupede",
-    "echelle": 0.6
+    "echelle": 0.6,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "loutre",
@@ -1019,7 +1725,13 @@
     "label": "Loutre",
     "corps": "loutre",
     "famille": "quadrupede",
-    "echelle": 0.5
+    "echelle": 0.5,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "lapin",
@@ -1027,7 +1739,13 @@
     "label": "Lapin",
     "corps": "lapin",
     "famille": "quadrupede",
-    "echelle": 0.45
+    "echelle": 0.45,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ecureuil",
@@ -1035,7 +1753,13 @@
     "label": "Écureuil",
     "corps": "ecureuil",
     "famille": "quadrupede",
-    "echelle": 0.4
+    "echelle": 0.4,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "hermine",
@@ -1043,13 +1767,25 @@
     "label": "Hermine",
     "corps": "hermine",
     "famille": "quadrupede",
-    "echelle": 0.45
+    "echelle": 0.45,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "nuee",
     "type": "planDeBestiaire",
     "label": "Nuée",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "homme-arbre",
@@ -1058,13 +1794,25 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1.4
+    "echelle": 1.4,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "zoat",
     "type": "planDeBestiaire",
     "label": "Zoat",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "juggernaute",
@@ -1072,37 +1820,61 @@
     "label": "Juggernaute",
     "corps": "juggernaute",
     "famille": "quadrupede",
-    "echelle": 1.2
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "bete-de-nurgle",
     "type": "planDeBestiaire",
     "label": "Bête de Nurgle",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "disque-de-tzeentch",
     "type": "planDeBestiaire",
     "label": "Disque de Tzeentch",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "bete-de-slaanesh",
     "type": "planDeBestiaire",
     "label": "Bête de Slaanesh",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "hurleur-de-tzeentch",
     "type": "planDeBestiaire",
     "label": "Hurleur de Tzeentch",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "oiseau",
+    "maison": "raie volante : ses ailes, seuls membres, sur les Bras, comme un oiseau (LDB 76 l.17)"
   },
   {
     "id": "monture-de-slaanesh",
     "type": "planDeBestiaire",
     "label": "Monture de Slaanesh",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "armure-animee",
@@ -1111,37 +1883,69 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ambull",
     "type": "planDeBestiaire",
     "label": "Ambull",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "charogneur",
     "type": "planDeBestiaire",
     "label": "Charogneur",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "taureau-centaure",
     "type": "planDeBestiaire",
     "label": "Taureau centaure",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "corail-des-cavernes",
     "type": "planDeBestiaire",
     "label": "Corail des cavernes",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "centigor",
     "type": "planDeBestiaire",
     "label": "Centigor",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "crocodile",
@@ -1149,13 +1953,25 @@
     "label": "Crocodile",
     "corps": "crocodile",
     "famille": "quadrupede",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "dragon-ogre",
     "type": "planDeBestiaire",
     "label": "Dragon ogre",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "gargouille",
@@ -1164,7 +1980,13 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.7
+    "echelle": 0.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "geckomandre",
@@ -1172,7 +1994,13 @@
     "label": "Geckomandre",
     "corps": "geckomandre",
     "famille": "quadrupede",
-    "echelle": 0.9
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "castor-geant",
@@ -1180,7 +2008,13 @@
     "label": "Castor géant",
     "corps": "castor",
     "famille": "quadrupede",
-    "echelle": 0.9
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "escargot-geant",
@@ -1188,13 +2022,21 @@
     "label": "Escargot géant",
     "corps": "escargot",
     "famille": "sans-membres",
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "grignoteur",
     "type": "planDeBestiaire",
     "label": "Grignoteur",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "ostrix",
@@ -1203,19 +2045,37 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 1
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "monstre-de-la-pourriture",
     "type": "planDeBestiaire",
     "label": "Monstre de la pourriture",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "gardien-runique",
     "type": "planDeBestiaire",
     "label": "Gardien runique",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche"
+    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "serpent-de-mer",
@@ -1223,7 +2083,13 @@
     "label": "Serpent de mer",
     "corps": "serpent-de-mer",
     "famille": "sans-membres",
-    "echelle": 1.3
+    "echelle": 1.3,
+    "localisations": "serpent",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "requin",
@@ -1231,7 +2097,9 @@
     "label": "Requin",
     "corps": "requin",
     "famille": "poisson",
-    "echelle": 1.2
+    "echelle": 1.2,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "farfadet",
@@ -1240,6 +2108,12 @@
     "race": {
       "id": "humain"
     },
-    "echelle": 0.4
+    "echelle": 0.4,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   }
 ]

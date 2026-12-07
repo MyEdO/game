@@ -16,6 +16,7 @@ import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/comm
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
@@ -108,7 +109,10 @@ export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
  * changent (quadrupède : membres antérieurs/postérieurs ; oiseau : ailes) et les Tableaux de Critiques
  * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312).
  */
-export type BodyShape = 'humanoide' | 'quadrupede' | 'oiseau' | 'serpent' | 'araignee' | 'vehicule' | 'structure' | 'engin' | 'army';
+export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee'] as const;
+/** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
+export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
+export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'army';
 
 /** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/defs-scenes/communs.ts`),
  *  import de TYPE seul : le moteur PUR ne dépend ni de l'état ni d'un module zod à l'exécution
@@ -1244,10 +1248,11 @@ export interface TerreurSubie {
   groupes: string[];
 }
 
-/** Une mention portée : sa nature, son libellé imprimé et son nombre. */
+/** Une mention portée : sa nature, son libellé imprimé, la sorte d'établissement d'un immeuble et son nombre. */
 export interface MentionDuPorteur {
   nature: NatureDeMention;
   label: string;
+  sorte?: DotationDeMention['sorte'];
   nombre: number;
 }
 
@@ -1262,7 +1267,30 @@ export type CauseDuDeces =
   | { genre: 'hemorragie' }
   | { genre: 'maladie'; maladieId: string }
   | { genre: 'effet'; source?: EffectSource }
-  | { genre: 'noyade' };
+  | { genre: 'noyade' }
+  /** LDB 18 l.346 */
+  | { genre: 'suffocation' }
+  /** LDB 85 l.98 */
+  | { genre: 'bannissement' }
+  /** LDB 85 l.199 */
+  | { genre: 'dissolution' };
+
+/** La raison d'une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
+export type RaisonDuRetrait =
+  /** #215 */
+  | 'reddition'
+  /** #237 */
+  | 'prise'
+  /** LDB 17 l.31 */
+  | 'destin'
+  /** MDG 13 l.674 ; #237 */
+  | 'naufrage'
+  /** NADJ 06 l.175-177 ; #471 */
+  | 'firstBlood'
+  /** MDG 15 l.143 ; #215 */
+  | 'repousse'
+  /** MSRC 14 l.163-165 ; LDB 13 l.19 */
+  | 'fuite';
 
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
@@ -1351,6 +1379,9 @@ export interface Combatant {
    *  Niveau dit si un Niveau s'atteint pour la première fois (`niveauNeuf`). Écrit par `changeCareer` et
    *  la création ; absent = `{ [career]: careerLevel }`. AA 12 l.5 ; EDOC 13 l.143 */
   careerHistory?: Record<string, number>;
+  /** L'offrande que le niveau courant d'une carrière d'ascension (`CareerData.ascension`) exige pour monter : posée par
+   *  `poserLOffrande` (`noyau/partyFlow.ts`), effacée par `changeCareer`. MSRC 17 l.303 */
+  offrandeAuNiveau?: true;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au
@@ -1669,15 +1700,10 @@ export interface Combatant {
   cadavresRencontres?: string[];
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
-  /** « Meurs un autre jour » (Destin) : éjecté de la rencontre — vivant mais hors de combat. */
+  /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
   outOfRencontre?: boolean;
-  /** MOTIF de sortie de rencontre (#237/#215/#471), pose le langage visuel de fin : `reddition` (seuil
-   *  de dommage franchi), `prise` (coque amenée à l'abordage) → lus « rendu » (pavillon amené) ;
-   *  `destin` (Meurs un autre jour), `naufrage` (passé par-dessus bord), `firstBlood` (Duel judiciaire,
-   *  premier sang, NADJ 06 l.175-177), `repousse` (créature repoussée au seuil de dommage, MDG 15 l.143),
-   *  `fuite` (bande en déroute, MSRC 14 l.163-165, LDB 13 l.19) → lus « hors-combat ». Absent = sortie générique
-   *  (hors-combat). Seul champ distinguant `rendu` de `hors-combat`. */
-  exitReason?: 'reddition' | 'prise' | 'destin' | 'naufrage' | 'firstBlood' | 'repousse' | 'fuite';
+  /** La raison de la sortie de rencontre (`outOfRencontre`). */
+  exitReason?: RaisonDuRetrait;
   /** Combattant INVOQUÉ par un Sort (champ `SpellSpec.summon` — Nécromancie, Hurlement du loup,
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
    *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre
@@ -1744,8 +1770,8 @@ export interface Combatant {
   /** Action Viser engagée : la rangée `viser` s'applique au PROCHAIN tir tant que la dernière action reste
    *  « viser » (LDB 14 l.61). */
   aiming?: boolean;
-  /** Météo du JOUR sous laquelle ce combattant agit (EDOC 8 l.82, #341) : posée à l'ouverture d'un combat
-   *  survenant un jour de voyage (`activeDayWeather`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
+  /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
+   *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
    *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */
   envWeather?: import('./travelStages').Weather;
   /** Précipitations du jour de mer sous lesquelles ce combattant agit (MDG 13 l.185, #1936) : posées à
@@ -1773,6 +1799,9 @@ export interface Combatant {
    *  *Empêtré* de l'Empoigné est une DONNÉE distincte (addCondition). Purgé sur sortie de combat par
    *  `clearEngagementOf` (qui lève engagement + contact + Empoignade d'un coup). */
   grapplingWith?: string[];
+  /** L'attaque naturelle (`attackKind`) par laquelle ce combattant TIENT chaque adversaire Empoigné, par id de l'adversaire (posée
+   *  par `setGrapple`, levée avec la prise) : un tentacule en Empoignade se résout par sa gratuite. LDB 85 l.405 */
+  prisesParMembre?: Partial<Record<string, string>>;
   /** Apparence visuelle RÉSOLUE (cosmétique, ignorée par le moteur ; lue directement par le rendu pour
    *  un PJ rendu depuis son propre inventaire). Référence de TYPE seulement → élidée à la compilation. */
   appearance?: import('./authoringAppearance').Appearance;
@@ -1818,8 +1847,9 @@ export const DIFFICULTY_MODIFIERS: Record<Difficulty, number> = {
   impossible: -50,
 };
 
-/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 18 `kind` réellement
- *  émis : 7 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`), 8 construits par le flux de nuit,
+/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 20 `kind` réellement
+ *  émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
+ *  `soin-des-animaux`, `upkeep.ts`), 8 construits par le flux de nuit,
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`).
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en
@@ -1827,7 +1857,7 @@ export const DIFFICULTY_MODIFIERS: Record<Difficulty, number> = {
 export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
-  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance',
+  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
 ] as const;
 /** `kind` d'une étape de la cascade de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
 export type NightTestKind = (typeof NIGHT_TEST_KINDS)[number];
@@ -1854,13 +1884,13 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
  *  jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
 export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string }
 
-/** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.46-50 */
+/** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';
 
 /** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique ; `activite` : les seuls
  *  Tests de cette Activité) ; `illimite` : jamais consommé (ACE 12 l.60 « tout Test »). Sans `sens`, l'inversion est
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
- *  jets applique d'office (CRB 024 l.46-50). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
+ *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
 export interface JetonDInversion extends SujetDuJet {
   contexte?: ContexteDeTest;
   illimite?: true;

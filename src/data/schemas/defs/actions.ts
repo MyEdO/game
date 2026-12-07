@@ -41,14 +41,14 @@ const surfaceSchema = z.enum([
 
 /** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/actionRegistry.ts`). */
 export const GATES_D_ACTION = [
-  'toujours', 'hors-verrou-d-etat', 'peut-agir', 'action-libre', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
+  'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
   'course-possible', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte',
   'remede-atteignable', 'etat-recuperable-par-test', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'coop', 'equipage-suffisant', 'navire-action',
   'arme-a-recharger', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
-  'a-la-barre', 'navire', 'vehicule', 'pause-de-round',
+  'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
@@ -71,7 +71,7 @@ export const RUNS_D_ACTION = [
   'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
-  'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'resterSurPlace',
+  'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'resterSurPlace', 'quitterLaFocalisation',
 ] as const;
 export type RunDAction = (typeof RUNS_D_ACTION)[number];
 

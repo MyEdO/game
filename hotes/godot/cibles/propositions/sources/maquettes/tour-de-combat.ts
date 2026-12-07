@@ -7,7 +7,7 @@
  */
 import { COMBATTANTS, DIT, RESERVES, TOUR_DE_BERTA, TOUR_DE_L_ORC, TOUR_D_ILYANWE } from './dome.ts';
 import { PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
-import type { ActionDuTour, BarreDeLActif, Combat, Combattant, Ecran, FamilleDActions, FicheDeSort } from './maquette.ts';
+import type { ActionDuTour, BarreDeLActif, Combat, Combattant, Ecran, FamilleDActions, FicheDeSort, Rapides } from './maquette.ts';
 
 /** Les actions qui coûtent l'Action ; `attaque`, armée par la cible survolée ; `course`, fermée de sa raison. */
 const action = ({ armee = false, course = null as string | null } = {}): FamilleDActions => ({
@@ -21,7 +21,6 @@ const geste = (id: string, libelle: string, o: Partial<ActionDuTour> = {}): Acti
 /** Les gestes qui ouvrent un choix. */
 const gestes = (actions: ActionDuTour[]): FamilleDActions => ({ id: 'gestes', nom: 'Gestes', actions });
 const situation = (actions: ActionDuTour[]): FamilleDActions => ({ id: 'situation', nom: 'Situation', actions });
-const rapides = (sorts: (string | null)[], arme: number | null = null): FamilleDActions => ({ id: 'rapides', nom: 'Rapides', sorts, arme });
 /** Les outils du tour, fermés tant que rien n'est à annuler ni à suspendre. */
 const OUTILS: ActionDuTour[] = [geste('annulation-deplacement', 'Annuler le déplacement', { fermee: true }), geste('pause', 'Pause au prochain Round', { fermee: true })];
 const COMMUNS = [geste('avantage', 'Compétence'), geste('usage-objet', 'Objet'), geste('depot', 'Poser au sol'), geste('panoplie', 'Armes')];
@@ -32,13 +31,15 @@ const FLECHETTE: FicheDeSort = { nom: 'Fléchette', ni: 0, portee: { metres: PRO
 
 /** La barre d'Ilyanwe, la famille `ouverte` ; `sort`, la liste des Sorts ouverte ; `arme`, l'emplacement armé. */
 const barreDIlyanwe = (ouverte: FamilleDActions['id'], { armee = false, sort = false, arme = null as number | null } = {}): BarreDeLActif => ({
-  qui: 'ilyanwe', arme: 'Bâton de combat', mouvement: { reste: 4, sur: 4 }, action: true, avantage: 0, ouverte, outils: OUTILS,
-  familles: [action({ armee }), gestes([geste('incantation', 'Sort', sort ? { ouverte: true } : {}), geste('focalisation', 'Focaliser'), geste('avantage', 'Compétence'), geste('depot', 'Poser au sol'), geste('panoplie', 'Armes')]), rapides(SORTS, arme)],
+  qui: 'ilyanwe', arme: 'Bâton de combat', mouvement: { reste: 4, sur: 4 }, action: true, avantage: 0, ouverte, outils: OUTILS, rapides: { sorts: SORTS, arme },
+  familles: [action({ armee }), gestes([geste('incantation', 'Sort', sort ? { ouverte: true } : {}), geste('focalisation', 'Focaliser'), geste('avantage', 'Compétence'), geste('depot', 'Poser au sol'), geste('panoplie', 'Armes')])],
 });
+/** Les emplacements de Berta, tous libres. */
+const LIBRES: Rapides = { sorts: Array(6).fill(null), arme: null };
 /** La barre de Berta, son arme, ses pas, ce que sa situation ouvre, ses gestes, la famille `ouverte`. */
 const barreDeBerta = (arme: string, pas: number, familles: FamilleDActions[], ouverte: FamilleDActions['id']): BarreDeLActif => ({
   qui: 'berta', arme, mouvement: { reste: pas, sur: pas }, action: true, avantage: 0, determination: RESERVES.berta.determination, ouverte, outils: OUTILS,
-  familles: [...familles, rapides(Array(6).fill(null))],
+  rapides: LIBRES, familles,
 });
 
 const ILYANWE = TOUR_D_ILYANWE([{ round: 1, commence: true }, DIT.gobelin, DIT.orc]);
@@ -56,7 +57,7 @@ export default {
   etats: [
     {
       nom: 'combat-rapides', gabarit: 'combat', cour: { etat: 'combat-rapides' }, combattants: COMBATTANTS, combat: ILYANWE,
-      barre: barreDIlyanwe('rapides', { arme: 0 }), pose: { role: 'sort', sort: FLECHETTE, depuis: 'rapide' },
+      barre: barreDIlyanwe('action', { arme: 0 }), pose: { role: 'sort', sort: FLECHETTE, depuis: 'rapide' },
     },
     {
       nom: 'combat-liste', gabarit: 'combat', cour: { etat: 'combat-liste' }, combattants: COMBATTANTS, combat: ILYANWE,

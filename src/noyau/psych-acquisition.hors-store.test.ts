@@ -116,7 +116,7 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
   const frolerLaMort = (foe: Combatant, p: Partial<Combatant> = {}) => {
     const h = hero({ label: 'Hardi', groups: ['humain'], ...p });
     setBattle([h, foe], null);
-    finalizeHeroDeath(banc.getState, banc.setState, h, instantaneAvantLeCoup(h), foe);
+    finalizeHeroDeath(banc.getState, banc.setState, h, instantaneAvantLeCoup(h), [], foe);
     seedBattleRng(1); // Calme (FM 30) échoue
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
   };

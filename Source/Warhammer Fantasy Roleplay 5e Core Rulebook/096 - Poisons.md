@@ -19,4 +19,4 @@ Recreational drugs, although not illegal in most parts of the Empire, are freque
 | Spider spittle       | 3/–   | 0   | Rare         |
 | Weirdroot            | 4/–   | 0   | Rare         |
 
-The effects of poisons is provided in **Chapter 5: Rules** (see page 183).
+The effects of poisons are provided in **Chapter 5: Rules** (see page 155).

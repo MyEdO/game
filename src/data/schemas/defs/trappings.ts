@@ -279,6 +279,8 @@ const doc = document(
     consumableDuration: consumableDurationSchema.optional(),
     /** LDB 72 l.22-30 ; #4839 */
     dose: periodeDeDoseSchema.optional(),
+    /** LDB 67 l.13 ; MSR 08 l.70 */
+    reutilisable: z.literal(true).optional(),
     container: contenantSchema.optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
@@ -369,6 +371,7 @@ const doc = document(
       hint: 'Durée (minutes/heures/jours) de l’effet une fois l’objet consommé',
     },
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
+    reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
       label: 'NI par gramme',

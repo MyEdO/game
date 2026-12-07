@@ -1,15 +1,17 @@
 // LA PASSE DES MAQUETTES (#4585) : chaque état de chaque écran `maquettes/<écran>.ts` rendu par `rendre.mjs` au
 // format 16:9, sous un `RELEVE_CONTENUS` neuf, puis l'agrégat de `contenus.mjs` sur ce dossier, et chaque planche du kit
 // (`kit/planche-*.html`) rendue en page. Sort en code 1 si un écran ou une planche sort en erreur (code de `rendre.mjs` :
-// erreur de page, relevé bloquant non vide, défilement de la page) ou si l'agrégat sort en 1 ; rend le bilan (écrans,
+// erreur de page, relevé bloquant non vide, défilement de la page), si un état validé (`MAQUETTES_VALIDEES`) n'a plus son
+// empreinte, ou si l'agrégat sort en 1 ; rend le bilan (écrans,
 // états, planches, rouges) et laisse sous `<dossier>` les captures (`png/`, les planches sous `png/kit/`), le journal de
 // chaque écran et de chaque planche (`log/`), le relevé (`contenus/`) et l'agrégat (`contenus.txt`) :
 //   node passe.mjs [<dossier>]     `<dossier>` absent ou vide ; par défaut `dist/maquettes-passe`, vidé avant la passe
 // Chaque `rendre.mjs` tourne sous les options de node de la passe (`process.execArgv`).
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { MAQUETTES_VALIDEES, ecartsAuxValidees, empreinte } from '../../../planches.mjs'
 
 const ICI = fileURLToPath(new URL('.', import.meta.url))
 const DEFAUT = fileURLToPath(new URL('../../../../../dist/maquettes-passe', import.meta.url))
@@ -42,6 +44,13 @@ for (const f of planches) {
   writeFileSync(join(dossier, 'log', `kit-${nom}.log`), `${r.stdout ?? ''}${r.stderr ?? ''}`)
   if (r.status !== 0) rouges.push(`kit/${nom} (code ${r.status ?? r.signal})`)
 }
+const validees = JSON.parse(readFileSync(MAQUETTES_VALIDEES, 'utf8'))
+const rendu = (nom) => {
+  const png = join(dossier, 'png', `${nom}.png`)
+  return existsSync(png) ? empreinte(readFileSync(png)) : undefined
+}
+const ecartes = ecartsAuxValidees(validees, rendu)
+if (ecartes.length) rouges.push(`écart aux maquettes validées (${ecartes.length}) : ${ecartes.join(', ')}`)
 const agregat = spawnSync(process.execPath, [join(ICI, 'contenus.mjs'), contenus], { encoding: 'utf8' })
 writeFileSync(join(dossier, 'contenus.txt'), `${agregat.stdout}${agregat.stderr}`)
 console.log(`passe : ${ecrans.length} écrans, ${etats} états, ${planches.length} planches, ${rouges.length} rouges${rouges.length ? ` : ${rouges.join(', ')}` : ''}`)

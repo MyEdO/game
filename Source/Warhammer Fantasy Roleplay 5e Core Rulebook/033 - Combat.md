@@ -12,7 +12,7 @@ In combat, the exact timing of actions matters more, so time is organised into:
 
 - **Rounds:** A Round is enough time for all Characters to attempt a Test and move into position. It is normally just a few seconds, the GM can decide exactly how long if necessary.
 - **Turns:** During a Round, each combatant has a Turn to perform an Action and a Move.
-- **Initiative Order:** Each combatant usually takes their Turn in order of their *Initiative* Characteristic, from highest to lowest.
+- **Initiative Order:** Each combatant usually takes their Turn in Combat Initiative order, from highest to lowest.
 
 # **Combat Summary**
 

@@ -5,8 +5,8 @@
  */
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { ENTREES_DU_BANC } from './banc.testkit';
+import { BANNI_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testkit';
 import { creerPartie } from './partie';
-import { texteDe } from '../engine/journal.testkit';
 import { resolveRecoverTest } from './combat/recover';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { heroDuDuel } from './combatDeTest.testkit';
@@ -14,13 +14,13 @@ import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
-import { ligneDeTexte } from '../engine/journal';
-import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+poserLesTraitsDuBannissement();
 
 describe('émissions du coup encaissé hors bataille (#3984)', () => {
   it('arme Immobilisante (Fouet) : la touche pose Empêtré (`onHit`) : LDB 62 l.258', () => {
@@ -46,12 +46,12 @@ describe('émissions du coup encaissé hors bataille (#3984)', () => {
     expect(hasCondition(H, 'empoisonne')).toBe(true);
   });
 
-  it('Démoniaque réduit à 0 PB et Inconscient par un verbe de la partie : banni (`onSlain`) : LDB 85 l.98', () => {
+  it('porteur d’un retrait du jeu réduit à 0 PB et Inconscient par un verbe de la partie : banni (`onSlain`) : LDB 85 l.98', () => {
     const { banc, H } = horsBataille(testScene());
     const demon = heroDuDuel();
     demon.id = 'demon';
     demon.label = 'Démon';
-    demon.traits = [...(demon.traits ?? []), { id: 'demoniaque', value: 8 }];
+    demon.traits = [...(demon.traits ?? []), { id: BANNI_A_ZERO }];
     banc.setState({ party: [H, demon] });
     const partie = creerPartie(banc.getState(), ENTREES_DU_BANC);
     onTestFinished(() => partie.fermer());
@@ -60,7 +60,9 @@ describe('émissions du coup encaissé hors bataille (#3984)', () => {
     expect(refus).toBeUndefined();
     const s = partie.etat();
     expect(s.battle).toBeNull();
-    expect(s.party.find((c) => c.id === demon.id)!.dead).toBe(true);
-    expect(journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []))).toContain(texteDe(ligneDeTexte(tr('op.bannissement', { name: nomDe(demon) }))));
+    expect(s.party.find((c) => c.id === demon.id)).toMatchObject({ dead: true, deces: { genre: 'bannissement' } });
+    expect(journal.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'fait' && l.entree.fait.genre === 'mort' ? [l.entree] : []))).toEqual([
+      { sorte: 'fait', nom: 'Démon', fait: { genre: 'mort', cible: 'demon', camp: 'groupe', cause: 'bannissement', valeur: -1 } },
+    ]);
   });
 });

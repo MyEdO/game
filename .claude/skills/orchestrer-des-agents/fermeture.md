@@ -22,6 +22,11 @@ que le blocage n'existe pas », étage `verif-mecanique`) et MES PROPRES COMMITS
   bloque ; « LIVRÉ » exige des restes soldés ou GELÉS par arbitrage utilisateur daté. Le poison hors
   périmètre relevé en route garde sa voie (credo) : ce n'est pas un reste
   (`user-doctrine-fini-sans-reste`).
+- **Un fil ne se dit terminé qu'après avoir relu sur GitHub chaque ticket de son lot et chaque ticket
+  qu'il a ouvert en route.** Chacun est fermé par son solde (PR fusionnée, `fermetures.yml` passé : une PR
+  encore en file ne ferme rien), ou ouvert avec, en dernier commentaire, la raison écrite qui le garde : ce
+  qu'il attend, et de qui. Un seul ticket ouvert sans raison écrite et le fil n'est pas terminé
+  (`user-doctrine-fini-sans-reste`).
 - **Le stock se pilote au solde.** Une vague ferme au moins autant qu'elle ouvre, et un commit fait
   naître au plus un ticket. Une petite dette relevée en route se corrige dans le lot ; hors sujet, elle
   devient une ligne d'inventaire ou une sous-issue d'un sujet global existant, jamais un ticket isolé.

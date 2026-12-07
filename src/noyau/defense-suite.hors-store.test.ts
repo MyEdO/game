@@ -59,7 +59,7 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
     it(`Attaque caudale du héros surfacé : À Terre à la fermeture, Action rendue (acted=${acted})`, () => {
       const { enemy, hero } = setup(acted);
       enemy.traits = [{ id: 'attaque-caudale', value: 14 }]; enemy.advantage = 1;
-      expect(aiCreatureFreeAttacks(banc.getState, banc.setState, enemy), 'la frappe SUSPEND sur la fenêtre du héros').toBe(true);
+      expect(aiCreatureFreeAttacks(banc.getState, enemy), 'la frappe SUSPEND sur la fenêtre du héros').toBe(true);
       expect(banc.getState().pendingDefense!.defenderId).toBe(hero.id);
       banc.getState().jetLancer('defense');
       banc.getState().jetValider('defense');
@@ -78,7 +78,7 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
     enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 4;
     (enemy.psychState ??= []).push({ type: 'frenesie' }); // Frénésie : attaque d'Arme gratuite DISPONIBLE
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de la FERMETURE
-    expect(aiCreatureFreeAttacks(banc.getState, banc.setState, enemy)).toBe(true);
+    expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(true);
     expect(banc.getState().pendingDefense!.defenderId).toBe(hero.id);
     banc.getState().jetLancer('defense');
     banc.getState().jetValider('defense');
@@ -113,7 +113,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K1 gratuite de créature : le geste du joueur, sa nature portée par l’attaque pilotée', () => {
     const { enemy } = setup(true);
     enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, enemy);
+    aiCreatureFreeAttacks(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
     expect(suite.mode === 'pilotee' && suite.pa.freeKind).toBe('morsure');
   });
@@ -145,7 +145,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K4 la fenêtre d’une gratuite porte sa seule attaque pilotée, celle d’un maillon d’Action AUCUNE gratuite', () => {
     const { enemy } = setup(false, 2);
     enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, enemy);
+    aiCreatureFreeAttacks(banc.getState, enemy);
     const gratuite = suiteDeLaFenetre();
     expect(gratuite.mode === 'pilotee' && gratuite.pa.freeKind).toBe('morsure');
     const { enemy: e2, heros } = setup(false, 2);
@@ -162,7 +162,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     heros[0].aiControlled = true; // la Morsure s'applique sans fenêtre ; le maillon s'ouvre sur h2
     enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
-    expect(aiCreatureFreeAttacks(banc.getState, banc.setState, enemy), 'le maillon tient la main : la file s’arrête').toBe(true);
+    expect(aiCreatureFreeAttacks(banc.getState, enemy), 'le maillon tient la main : la file s’arrête').toBe(true);
     expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
     const maillon = suiteDeLaFenetre();
     expect(maillon.mode === 'machine' && maillon.coup.enchainement && maillon.coup.enchainement.mode).toBe('chaine');
@@ -267,7 +267,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
     for (const h of heros) h.aiControlled = true; // aucune fenêtre : la chaîne se joue d'un trait
     enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
-    expect(aiCreatureFreeAttacks(banc.getState, banc.setState, enemy)).toBe(false);
+    expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(false);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === heros[1].id)!.wounds.current, 'le maillon a frappé h2').toBeLessThan(200);
     expect(st.battle!.acted, 'gratuite : l’Action d’avant, maillons compris').toBe(false);
@@ -278,7 +278,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
     heros[0].aiControlled = true;
     enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
-    expect(aiCreatureFreeAttacks(banc.getState, banc.setState, enemy)).toBe(true);
+    expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(true);
     expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
     const maillon = suiteDeLaFenetre();
     expect(maillon.mode === 'machine' && maillon.coup.enchainement && maillon.coup.enchainement.mode, 'la fenêtre est celle du maillon').toBe('chaine');

@@ -5,7 +5,7 @@
  * `ecran.css`.
  */
 import { cartouche } from './figures';
-import { cadre, croix, esc } from './kit';
+import { cadre, croix, esc, type DessinDIcone } from './kit';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
 export type Rect = [number, number, number, number];
@@ -55,7 +55,7 @@ export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: 
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '' })}</div>`;
 
 /** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
-export const cartoucheAuTitre = (o: { icone: string; nom: string; sous: string | string[]; cle?: string }) =>
+export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string }) =>
   `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Le socle au pied de l'écran : ses `cartes`, déjà rendues (`carte`), en rangée ; `consigne` : l'écran attend qu'on y
@@ -65,7 +65,7 @@ interface Socle { cartes: string[]; consigne?: string; vide?: string }
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle et, si l'écran se ferme,
  *  la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même d'un lieu, posée sur
  *  son décor, sans croix ni dialogue. */
-export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: Socle; fermer?: string }): string {
+export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: Socle; fermer?: DessinDIcone }): string {
   const { cartes, consigne, vide } = o.socle;
   const lieu = o.classe === 'lieu';
   const rangee = cartes.length

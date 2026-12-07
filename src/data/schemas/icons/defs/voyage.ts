@@ -45,62 +45,32 @@ export const icons: IconFamily = [
   {
     id: 'voyage/charrette',
     label: 'Charrette',
-    // Plateau ouvert à ridelles sur une roue, brancard de trait vers l'avant.
-    svg:
-      `<path ${K} d="M5 9.4 H16.2 L15 14.2 H5 Z"/>` +
-      `<path ${KF} d="M5.9 9.6 V13.9 M8.7 9.6 L8.2 13.9 M11.5 9.6 L11.5 13.9 M14.3 9.6 L13.7 13.9"/>` +
-      `<path ${K} d="M16.2 9.4 L20.6 7.8"/>` +
-      `<circle ${K} cx="9.6" cy="17.3" r="2.6"/>` +
-      `<path ${KF} d="M9.6 14.9 V19.7 M7.2 17.3 H12"/>`,
+    trace: '<path d="M3 7h13v8H3zM16 10h4l1 5h-5"/><circle cx="8" cy="17.500" r="2.500"/><circle cx="17.500" cy="17.500" r="2"/>',
   },
   {
     id: 'voyage/navire-a-voile',
     label: 'Navire à voile',
-    // Coque de haute mer, mât et grande voile gonflée, fanion en tête de mât.
-    svg:
-      `<path ${K} d="M3.2 15.5 C4.3 18.3 7.3 20 12 20 C16.7 20 19.7 18.3 20.8 15.5 Z"/>` +
-      `<path ${K} d="M12 4 V15"/>` +
-      `<path ${F} d="M12.9 4.7 C15.1 5.3 16.9 6.5 18.3 8.2 L12.9 8.2 Z"/>` +
-      `<path ${F} d="M11.1 5.2 C8.6 6.3 6.9 8.2 6.1 10.9 C7.7 11.6 9.4 11.9 11.1 11.9 Z"/>` +
-      `<path ${KF} d="M12 4 L15.4 4.6 L12 5.4"/>`,
+    trace: '<path d="M3 15h18l-2.500 5h-13zM12 15V3M12 4l6 8h-6M12 6l-5 6h5"/>',
   },
   {
     id: 'voyage/a-pied',
     label: 'À pied',
-    // Empreinte de pied nu : plante et cinq orteils (marche du groupe).
-    svg:
-      `<path ${F} d="M9.4 5.6 C11.9 5.6 13.6 7.8 13.6 11 C13.6 13.4 12.9 15.4 11.3 16.6 C10 17.6 8.6 17.9 7.3 17.4 C6 16.9 5.3 15.7 5.3 14 C5.3 12.6 5.6 11 6 9.3 C6.5 7 7.6 5.6 9.4 5.6 Z"/>` +
-      `<circle ${F} cx="15.7" cy="8" r="1.5"/>` +
-      `<circle ${F} cx="17.4" cy="10.9" r="1.35"/>` +
-      `<circle ${F} cx="17.7" cy="14" r="1.25"/>` +
-      `<circle ${F} cx="16.6" cy="16.7" r="1.15"/>`,
+    trace: '<path d="M9 3v9.500l-4 3.500v4h14v-2.500c0-2-2.500-3-6-3.500V3zM9 7h4M9 10.500h4M5 17.500h14"/>',
   },
   {
     id: 'voyage/en-selle',
     label: 'En selle',
-    // Tête et encolure de cheval en « cavalier d'échecs » : oreille dressée, chanfrein concave, museau
-    // saillant, encolure arquée et crinière, posée sur un socle. Silhouette monochrome NON ambiguë avec
-    // un sanglier (dont la tête basse groin-en-avant piégeait l'ancien dessin).
-    svg:
-      `<path ${F} d="M10 3 C10.6 4.4 10.7 5.7 10.3 7 C11.7 6.6 12.9 7.1 13.7 8.1 C14.7 9.4 15.1 11.2 15.1 13.4 L15.1 16.5 C15.1 17.4 15.6 18.1 16.5 18.5 L16.5 19.7 L6.4 19.7 L6.4 18.5 C7.3 18.1 7.8 17.4 7.8 16.5 L7.8 13.4 C6.3 14.2 4.8 14.2 3.4 13.4 C4.3 11.5 5.5 9.9 7.2 8.8 L5 8.1 C5.7 7 6.7 6.3 8 6.1 C8 4.9 8.3 3.9 8.9 3 Z"/>`,
+    trace: '<path d="M7 20V11a5 5 0 0 1 10 0v9M5 20h4M15 20h4"/>',
   },
   {
     id: 'voyage/ancre',
     label: 'En mer',
-    // Ancre de marine : jas, tige et pattes recourbées, anneau en tête (traversée maritime).
-    svg:
-      `<circle ${K} cx="12" cy="5" r="1.9"/>` +
-      `<path ${K} d="M12 6.9 V18.8"/>` +
-      `<path ${K} d="M8.6 9.4 H15.4"/>` +
-      `<path ${K} d="M5 12.4 C5 16.2 8.1 18.9 12 18.9 C15.9 18.9 19 16.2 19 12.4"/>` +
-      `<path ${K} d="M5 12.4 L3.3 13.6 M5 12.4 L6.9 13.3 M19 12.4 L20.7 13.6 M19 12.4 L17.1 13.3"/>`,
+    trace: '<circle cx="12" cy="5.500" r="2"/><path d="M12 7.500V20M5 13c0 4 3 7 7 7s7-3 7-7M8.500 11h7"/>',
   },
   {
     id: 'voyage/reparer',
     label: 'Réparer',
-    // Clé plate posée en diagonale (chantier naval).
-    svg:
-      `<path ${K} d="M7.3 16.7 C5.4 16.7 3.9 15.1 3.9 13.3 C3.9 12.7 4.1 12.1 4.4 11.6 L8 15.1 L9.4 13.7 L5.9 10.2 C6.4 9.9 7 9.7 7.6 9.7 C9.4 9.7 11 11.2 11 13.1 C11 13.5 10.9 13.9 10.8 14.3 L16.9 20.4 L19.7 17.6 L13.6 11.5 C13.8 11.1 13.9 10.7 13.9 10.3 C13.9 8.4 12.3 6.9 10.4 6.9 C10.1 6.9 9.8 6.9 9.6 7 L12.4 9.7 L11 11.1 L8.2 8.3 C8 8.6 7.9 8.9 7.9 9.3"/>`,
+    trace: '<path d="M3 8h18v3H3zM3 13h18v3H3zM7 8v3M15 13v3"/>',
   },
   {
     id: 'voyage/carener',
@@ -166,16 +136,21 @@ export const icons: IconFamily = [
   {
     id: 'voyage/roue',
     label: 'Roue',
-    svg: `<g ${K}><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 3.500v6.500M12 14v6.500M3.500 12H10M14 12h6.500M6 6l4.500 4.500M13.500 13.500L18 18M6 18l4.500-4.500M13.500 10.500L18 6"/></g>`,
+    trace: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 3.500v6.500M12 14v6.500M3.500 12H10M14 12h6.500M6 6l4.500 4.500M13.500 13.500L18 18M6 18l4.500-4.500M13.500 10.500L18 6"/>',
   },
   {
     id: 'voyage/dresse',
     label: 'Dressé',
-    svg: `<g ${K}><path d="M4 17h13l3-4M6 17a2 2 0 1 0 .1 0M15 17a2 2 0 1 0 .1 0M4 13V8h9v5M13 10h4l3 3"/></g>`,
+    trace: '<path d="M4 17h13l3-4M6 17a2 2 0 1 0 .1 0M15 17a2 2 0 1 0 .1 0M4 13V8h9v5M13 10h4l3 3"/>',
   },
   {
     id: 'voyage/nerveux',
     label: 'Nerveux',
-    svg: `<g ${K}><path d="M12 3l2 5 5-2-3 5 5 2-5 2 2 5-5-3-3 4-1-5-5 1 4-4-4-3 5-1z"/></g>`,
+    trace: '<path d="M12 3l2 5 5-2-3 5 5 2-5 2 2 5-5-3-3 4-1-5-5 1 4-4-4-3 5-1z"/>',
+  },
+  {
+    id: 'voyage/fer-a-cheval',
+    label: 'Fer à cheval',
+    trace: '<path d="M7 4.500v7a5 5 0 0 0 10 0v-7M5.500 4.500h3M15.500 4.500h3"/><path d="M8.300 9h.01M8.600 13h.01M15.700 9h.01M15.400 13h.01" stroke-width="2.200"/>',
   },
 ];

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
-import { entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDePrivation, type FaitApplique, type IssueDePrivation } from '../engine/faits';
+import { campDuJet, entreeDeDonnee } from '../engine/journal';
+import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -39,9 +39,11 @@ import type {
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDuRetrait } from '../engine/types';
+import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -126,8 +128,10 @@ describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
 });
 
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
-const campDe = (characteristic: CharKey, extra: Partial<CampDuJet> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
-  ({ nom: fixtureText('Brawn'), sujet: { teste: { characteristic }, difficulte }, roll: 45, cible: 60, dr: 2, ...extra });
+const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
+  ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });
+/** Un camp sans DR : `libelle`, son dé `roll` sous `cible`. */
+const campSansDr = (libelle: string, roll: number, cible: number): CampDuJet => campDuJet(null, { libelle: fixtureText(libelle) }, { roll, target: cible });
 
 const jet = (camp: CampDuJet, reussi: boolean, contexte?: ContexteDuJet): EntreeDuJournal => ({ sorte: 'jet', camp, reussi, ...(contexte ? { contexte } : {}) });
 
@@ -143,14 +147,14 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
   });
 
   it('sans porteur et sans DR : le libellé seul', () => {
-    expect(redigerLEntree(jet({ nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 30, cible: 25 }, false, { id: 'seuil', verdict: fixtureText('la route cède') })))
+    expect(redigerLEntree(jet(campSansDr('Péril', 30, 25), false, { id: 'seuil', verdict: fixtureText('la route cède') })))
       .toBe('Péril : 30/25, la route cède.');
     expect(redigerLEntree(jet({ ...campDe('endurance'), nom: null }, true))).toBe('Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
   });
 
   it('une opposition : les deux jets sur une ligne, l’issue vue du défenseur sur les trois verdicts (LDB 12 l.160)', () => {
-    const attaquant = { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 };
-    const defenseur = { nom: fixtureText('Brawn'), sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Étreinte') } }, roll: 21, cible: 55, dr: 3 } as const;
+    const attaquant = { ...campDe('force', { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 }), nom: fixtureText('Gobelin'), dr: 0 };
+    const defenseur = { ...campDe('endurance', { sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Étreinte') } }, roll: 21, cible: 55, dr: 3 }), nom: fixtureText('Brawn'), dr: 3 };
     const opposition = (vainqueur: VainqueurOppose, drAccorde?: number): EntreeDuJournal =>
       ({ sorte: 'opposition', attaquant, defenseur: { ...defenseur, ...(drAccorde ? { drAccorde } : {}) }, vainqueur });
     expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — résiste.');
@@ -182,10 +186,8 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
       [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Rochers') } } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
       [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
       [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
-      [{ id: 'ragot', cargaison: 'cargaison-de-test' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en produit) (DR +2).'],
-      [{ id: 'ragot', cargaison: 'cargaison-de-test', relation: 'surplus' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en regorge) (DR +2).'],
-      [{ id: 'disponibilite', quantite: 3 }, { nom: null, sujet: { libelle: fixtureText('Corde') }, roll: 33, cible: 70 }, 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
-      [{ id: 'seuil', verdict: fixtureText('verdict') }, { nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 33, cible: 70 }, 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
+      [{ id: 'disponibilite', quantite: 3 }, campSansDr('Corde', 33, 70), 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
+      [{ id: 'seuil', verdict: fixtureText('verdict') }, campSansDr('Péril', 33, 70), 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
     ];
     for (const [contexte, camp, reussi, rate] of cas) {
       expect(redigerLEntree(jet(camp, true, contexte)), `${contexte.id} réussi`).toBe(reussi);
@@ -557,10 +559,11 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
   });
 
-  it('chaque « de {lieu} » élide devant une voyelle', () => {
+  it('chaque « de {lieu} » élide devant une voyelle ; la rencontre en route se date du jour de son croisement (MyEdO/game#5898)', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, camps }))).toBe('Sur la route d’Altdorf à Onling, Les Loups rencontre Les Ours.');
+    const minute = 2 * 1440 + 300;
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0] }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
@@ -574,5 +577,44 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
     const psych = refLabel('psychologies', { id: 'frenesie' });
     expect(tombe({ entite: geste })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: '' }));
     expect(tombe({ entite: geste, libelle: fixtureText('Source de la fixture') })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: ' (Source de la fixture)' }));
+  });
+});
+
+describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true } as const satisfies Record<RaisonDuRetrait, true>;
+  for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
+    it(`${raison} : \`sortirDeLaRencontre\` émet exactement le fait de retrait, que le journal dit`, () => {
+      const c = heros();
+      const a: Applique = [];
+      sortirDeLaRencontre(c, raison, null, a);
+      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
+      expect(c).toMatchObject({ outOfRencontre: true, exitReason: raison });
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.retrait.${raison}`, { name: 'Cobaye' }));
+    });
+  }
+});
+
+describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.92)', () => {
+  const CAUSES = {
+    coup: { genre: 'coup', assaillantId: 'e' }, agonie: { genre: 'agonie' }, hemorragie: { genre: 'hemorragie' },
+    maladie: { genre: 'maladie', maladieId: 'mal-du-banc' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'sort-du-banc' } },
+    noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' }, bannissement: { genre: 'bannissement' }, dissolution: { genre: 'dissolution' },
+  } as const satisfies { [G in CauseDuDeces['genre']]: Extract<CauseDuDeces, { genre: G }> };
+  for (const [genre, cause] of Object.entries(CAUSES) as [CauseDuDeces['genre'], CauseDuDeces][]) {
+    it(`${genre} : \`constaterDeces\` émet exactement le fait de mort, sourcé à l’entité de la cause, que le journal dit`, () => {
+      const c = heros();
+      const a: Applique = [];
+      constaterDeces(c, cause, null, a);
+      const entite = entiteDeLaCause(cause);
+      expect(a).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'mort', cible: 'h', camp: 'groupe', cause: genre, valeur: -1 }, ...(entite ? { source: { entite } } : {}) }]);
+      expect(c).toMatchObject({ dead: true, deces: cause });
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.mort.${genre}`, { name: 'Cobaye', src: entite ? libelleDeLEntite(entite) : t('op.nature.effet') }));
+    });
+  }
+
+  it('l’entité de la cause : la maladie, la source de l’effet, rien d’autre', () => {
+    expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
+      undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined,
+    ]);
   });
 });

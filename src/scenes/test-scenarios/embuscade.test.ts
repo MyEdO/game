@@ -147,7 +147,7 @@ describe('embuscade — Scene produite par buildScene', () => {
         expect(trapping?.categorie).toBe(t.id === 'a-distance' ? 'distance' : 'melee');
       }
       const melee = traits.find((t) => t.id === 'arme');
-      expect(weaponFromTrait(traitsDuPorteur([melee!], porteurDuProfil(m.entityId.id, e?.statblock?.char ?? {}))[0])?.label).toBe(attendus[m.entityId.id]);
+      expect(weaponFromTrait(traitsDuPorteur([melee!], porteurDuProfil(m.entityId.id, e?.statblock?.char ?? {}))[0], undefined, CAT)?.label).toBe(attendus[m.entityId.id]);
     }
   });
 });

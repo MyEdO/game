@@ -62,7 +62,7 @@ describe('Gratuites de créature et Déviation (LDB 63 l.30, #1858)', () => {
       banc.getState().ensemencerLeTirage(41); // la Morsure porte un Critique : la file garde Piétinement
       const { H, E } = monte();
       const tour = { round: banc.getState().battle!.round, turn: banc.getState().battle!.turn };
-      expect(aiCreatureFreeAttacks(banc.getState, banc.setState, E), 'la Morsure, frappe pilotée du geste, suspend le tour').toBe(true);
+      expect(aiCreatureFreeAttacks(banc.getState, E), 'la Morsure, frappe pilotée du geste, suspend le tour').toBe(true);
       banc.jusquA(() => etapesDeDeviation().length > 0);
       expect(etapesDeDeviation(), 'une étape de Blessure critique est ouverte').toHaveLength(1);
       expect(reluDans(banc.getState, E).pendingFreeAttacks, 'Piétinement reste en tête de file pendant l’étape').toEqual(['pietinement']);

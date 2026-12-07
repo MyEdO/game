@@ -5,10 +5,11 @@
  *  - Opérations bancaires : LDB 23 l.164-176
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
-import { RNG, roll, rollDice } from './dice';
+import { RNG, rollDice } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
-import type { GameOp } from './ops';
+import type { Formula, GameOp } from './ops';
+import type { Prix } from '../data/schemas/grammaire/mecanique';
 import { walkFlow } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
@@ -72,24 +73,11 @@ export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'fi
 export type BattleMeasure = 'armyMight';
 export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
-/** Issue de PORTÉE ÉTAPE (Activité de voyage EDOC 8 OU Rencontre EDOC) — effet qui ne porte PAS sur
- *  un seul Combatant (donc pas un `GameOp`) mais sur l'Étape/le groupe : interprété par la boucle de
- *  voyage. Vocabulaire ÉTENDU (≠ codé en dur par id). Activités (l.139-180) :
- *   - `suppressExposure` (Plein air, l.141) : pas de Test d'Exposition pour le groupe cette Étape ;
- *   - `gatherInfo` (Recueillir des informations, l.153) : DR questions au MJ (récit) ;
- *   - `noSurprise` (Rester aux aguets, l.157) : le groupe ne peut être surpris cette Étape ;
- *   - `mapMade` (Établir des cartes, l.161) : carte d'itinéraire → Orientation/Savoir Accessible ;
- *   - `reverseToken` (Pratiquer une Compétence, l.172) : un jeton d'inversion d'un Test futur de la Compétence ;
- *   - `countsAsRest` (Récupérer, l.176) : l'Étape compte comme un repos (guérison) ;
- *   - `campCare` (Monter un camp, l.180) : chaque DR retire un Exténué OU guérit un Personnage.
- *  Rencontres (l.186-233) :
- *   - `extraActivity` (Temps libre) : une Activité de voyage supplémentaire ;
- *   - `skipStage` (Raccourci) : sauter l'Étape suivante ;
- *   - `fullRecovery` (Voyage tranquille) : guérir toutes les Blessures + retirer tous les Exténué ;
- *   - `worsenWeather` (Très mauvais temps) : +40 au prochain jet de Météo. */
+/** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
+ *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
+ *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180. */
 export type StageOutcome =
-  | 'suppressExposure' | 'gatherInfo' | 'noSurprise' | 'mapMade' | 'reverseToken' | 'countsAsRest' | 'campCare'
-  | 'extraActivity' | 'skipStage' | 'fullRecovery' | 'worsenWeather';
+  | 'suppressExposure' | 'gatherInfo' | 'noSurprise' | 'mapMade' | 'reverseToken' | 'countsAsRest' | 'campCare';
 
 /**
  * VOCABULAIRE FERMÉ des résolveurs BESPOKE d'Activité. Chaque membre a un PROPRIÉTAIRE déclaré
@@ -480,10 +468,8 @@ export function applyTravelActivityResult(
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185). */
 export type StageOutcomeAgg = 'gate' | 'spend' | 'self' | 'extended';
 
-/** Classification (DONNÉE) des issues d'ACTIVITÉ par mode d'agrégation. Les issues de RENCONTRE
- *  (`extraActivity`/`skipStage`/`fullRecovery`/`worsenWeather`) sont de portée Étape (appliquées une
- *  fois), hors de cette agrégation par héros. */
-export const STAGE_OUTCOME_AGG: Partial<Record<StageOutcome, StageOutcomeAgg>> = {
+/** Mode d'agrégation de chaque issue d'Activité. */
+export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
   campCare: 'spend',
@@ -594,27 +580,29 @@ export function craftTarget(tier: StatusTier, avail: Availability, atouts: numbe
   return { dr: Math.max(1, dr), difficulty: CRAFT_DIFFICULTY[avail] };
 }
 
-/** Tranches du tuteur d'Apprentissage de `hero` pour un Talent à `talentXpCost` PX. LDB 23 l.72 ; CRB 048 l.226 */
-function tranchesDuTuteur(hero: Combatant, talentXpCost: number): number {
-  const { parTranche } = modeleDe(hero).apprentissage.tuteur;
-  return parTranche === null ? 1 : Math.max(1, Math.ceil(talentXpCost / parTranche));
+/** Ce qu'enseigne un tuteur : un Talent à `talent` PX, ou une Augmentation d'Entraînement. */
+type DemandeAuTuteur = { talent: number } | { entrainement: Pick<EntrainementOption, 'advanced' | 'xpCost'> };
+
+/** Le nom de la valeur liée que définit le prix d'un tuteur (`prixDuTuteur`). */
+const VALEUR_DU_TUTEUR = 'tuteur';
+
+/** Le prix du tuteur de `hero` pour `demande`, en sous de cuivre, payé par le héros : une valeur liée que son dé définit,
+ *  tirée à la porte. LDB 23 l.72, l.136 ; CRB 048 l.216, l.226 */
+export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
+  const { apprentissage, entrainement } = modeleDe(hero);
+  const de: Formula = 'talent' in demande
+    ? { times: { of: { dice: { n: apprentissage.tuteur.des * tranchesDuTuteur(apprentissage.tuteur.parTranche, demande.talent), sides: apprentissage.tuteur.faces } }, factor: PA_PER_SC } }
+    : {
+      times: {
+        of: { sum: [demande.entrainement.xpCost, ...(entrainement.tuteur.des > 0 ? [{ dice: { n: entrainement.tuteur.des, sides: entrainement.tuteur.faces } }] : [])] },
+        factor: demande.entrainement.advanced ? entrainement.avancee : 1,
+      },
+    };
+  return { montant: { brass: { tire: VALEUR_DU_TUTEUR, de } }, payeur: 'heros' };
 }
 
-/** Prix tiré du tuteur d'Apprentissage de `hero`, en pistoles d'argent par tranche. LDB 23 l.72 ; CRB 048 l.226 */
-export function apprenticeshipTutorCost(hero: Combatant, talentXpCost: number, rng: RNG): Money {
-  const { des, faces } = modeleDe(hero).apprentissage.tuteur;
-  let pa = 0;
-  for (let i = 0; i < tranchesDuTuteur(hero, talentXpCost); i++) pa += roll(des, faces, rng);
-  return fromBrass(pa * PA_PER_SC);
-}
-
-/** Prix du tuteur d'Entraînement de `hero` pour l'option `opt` : celui du modèle (`TuteurDEntrainement`), multiplié pour
- *  une Compétence avancée ; `rng` ne sert qu'à un tuteur tiré. LDB 23 l.136 ; CRB 048 l.216 */
-export function entrainementTutorCost(hero: Combatant, opt: Pick<EntrainementOption, 'advanced' | 'xpCost'>, rng: RNG): Money {
-  const { tuteur, avancee } = modeleDe(hero).entrainement;
-  const sc = tuteur.type === 'tirage' ? roll(tuteur.des, tuteur.faces, rng) : opt.xpCost;
-  return fromBrass(sc * (opt.advanced ? avancee : 1));
-}
+/** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.72 ; CRB 048 l.226 */
+const tranchesDuTuteur = (parTranche: number | null, xpCost: number): number => (parTranche === null ? 1 : Math.max(1, Math.ceil(xpCost / parTranche)));
 
 /** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les qualités d'Objet de la donnée (`qualities.json`), par
  *  polarité. LDB 60 l.9-62, LDB 23 l.78 */
@@ -626,31 +614,21 @@ export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => {
   };
 });
 
-/** Fourchette du prix du tuteur d'Entraînement (`entrainementTutorCost`), pour afficher le risque AVANT de s'engager.
- *  LDB 23 l.136 ; CRB 048 l.216 */
-export function entrainementTutorRange(hero: Combatant, opt: Pick<EntrainementOption, 'advanced' | 'xpCost'>): { minBrass: number; maxBrass: number } {
-  const { tuteur, avancee } = modeleDe(hero).entrainement;
-  const k = opt.advanced ? avancee : 1;
-  return tuteur.type === 'tirage'
-    ? { minBrass: tuteur.des * k, maxBrass: tuteur.des * tuteur.faces * k }
-    : { minBrass: opt.xpCost * k, maxBrass: opt.xpCost * k };
-}
-
 export type EntrainementOption = EntrainementCommun & (
   | { kind: 'caracteristique'; id: CharKey; spec?: undefined }
   | { kind: 'competence'; id: string; spec?: string }
 );
 interface EntrainementCommun {
   label: string;
-  /** Compétence Avancée, que le tuteur fait payer davantage (`entrainementTutorCost`) — toujours false pour une
+  /** Compétence Avancée, que le tuteur fait payer davantage (`prixDuTuteur`) — toujours false pour une
    *  Caractéristique. LDB 23 l.136 ; CRB 048 l.216 */
   advanced: boolean;
   /** Augmentations déjà acquises (0 si la Compétence n'est pas encore connue). */
   advances: number;
   /** Coût en PX de la PROCHAINE Augmentation, coût hors carrière (`coutDeLAugmentation`). */
   xpCost: number;
-  tutorMinBrass: number;
-  tutorMaxBrass: number;
+  /** Le prix du tuteur (`prixDuTuteur`). */
+  tuteur: Prix;
 }
 
 /** La clé d'une option d'Entraînement : l'id de la Compétence et sa spécialisation, ou la Caractéristique, que nul id de
@@ -677,8 +655,7 @@ export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueD
   const chiffree = (cible: CibleDAugmentation, advanced: boolean, advances: number) => {
     const c = coutDeLAugmentation(hero, cible, false, undefined, cat);
     if (!c.ok) return [];
-    const range = entrainementTutorRange(hero, { advanced, xpCost: c.cout });
-    return [{ advanced, advances, xpCost: c.cout, tutorMinBrass: range.minBrass, tutorMaxBrass: range.maxBrass }];
+    return [{ advanced, advances, xpCost: c.cout, tuteur: prixDuTuteur(hero, { entrainement: { advanced, xpCost: c.cout } }) }];
   };
 
   const chars: EntrainementOption[] = CHAR_KEYS
@@ -789,22 +766,14 @@ export function craftCatalog(cat: Catalogue = catalogueDuProcessus()): CraftOpti
     .sort((a, b) => (a.categorie === b.categorie ? a.priceBrass - b.priceBrass : parLibelle(a.categorie, b.categorie)));
 }
 
-/** Fourchette du prix du tuteur d'Apprentissage de `hero` (`apprenticeshipTutorCost`), pour afficher le risque AVANT de
- *  s'engager. LDB 23 l.72 ; CRB 048 l.226 */
-export function tutorCostRange(hero: Combatant, talentXpCost: number): { minBrass: number; maxBrass: number } {
-  const { des, faces } = modeleDe(hero).apprentissage.tuteur;
-  const n = tranchesDuTuteur(hero, talentXpCost) * des * PA_PER_SC;
-  return { minBrass: n, maxBrass: n * faces };
-}
-
 export interface LearnOption {
   /** `id` STABLE du Talent — clé de `learnFails` et du choix `interlude.talent`. */
   id: string;
   label: string;
   /** Coût PX de la PROCHAINE acquisition (`coutDuTalent`). */
   xpCost: number;
-  tutorMinBrass: number;
-  tutorMaxBrass: number;
+  /** Le prix du tuteur (`prixDuTuteur`). */
+  tuteur: Prix;
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
@@ -833,8 +802,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
     if (talentMaxReached(hero, t.id, undefined, cat)) return undefined;
     if (modeleDe(hero).apprentissage.premierNiveauSeul && talentAcquisitions(hero, t.id, undefined, cat) > 0) return undefined;
     const xpCost = coutDuTalent(hero, t.id, undefined, cat);
-    const { minBrass, maxBrass } = tutorCostRange(hero, xpCost);
-    return { id: t.id, label: t.label, xpCost, tutorMinBrass: minBrass, tutorMaxBrass: maxBrass };
+    return { id: t.id, label: t.label, xpCost, tuteur: prixDuTuteur(hero, { talent: xpCost }) };
   };
 }
 

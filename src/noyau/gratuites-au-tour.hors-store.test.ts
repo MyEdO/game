@@ -89,7 +89,7 @@ describe('Gratuites de créature : une file épuisée ne repart pas dans le mêm
     imposerLesD100(...Array(30).fill(0).flatMap(() => [5, 90]));
     const souffles = () => (g().battle?.log ?? []).filter((l) => /Souffle/.test(texteDe(l.entree))).length;
     const creature = () => g().battle!.combatants.find((c) => c.id === E.id)!;
-    expect(drainerLesGratuites(g, banc.setState, creature()), 'le Souffle ne suspend pas : défenseur non tenu').toBe(false);
+    expect(drainerLesGratuites(g, creature()), 'le Souffle ne suspend pas : défenseur non tenu').toBe(false);
     const apresLaFile = { souffles: souffles(), avantage: creature().advantage };
     expect(apresLaFile.souffles, 'le Souffle du tour est déclaré').toBeGreaterThan(0);
     resumeSuspendedAI(g, banc.setState);
@@ -97,7 +97,7 @@ describe('Gratuites de créature : une file épuisée ne repart pas dans le mêm
     // Au tour suivant de la créature, sa file se repose : le Souffle repart.
     advanceTurn(g, banc.setState);
     banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id), acted: true } });
-    expect(drainerLesGratuites(g, banc.setState, creature()), 'le Souffle du tour suivant ne suspend pas').toBe(false);
+    expect(drainerLesGratuites(g, creature()), 'le Souffle du tour suivant ne suspend pas').toBe(false);
     expect(souffles(), 'le Souffle du tour suivant est déclaré').toBeGreaterThan(apresLaFile.souffles);
   });
 });

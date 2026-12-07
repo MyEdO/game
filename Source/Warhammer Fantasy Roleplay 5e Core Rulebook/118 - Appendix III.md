@@ -1,4 +1,4 @@
-*Pages PDF 365-367*
+*Pages PDF 365-368*
 
 # <span id="page-364-0" data-folio="365"></span>**APPENDIX III**
 
@@ -29,7 +29,32 @@
 | 131–135        | Sliced Tendons          | 5      | The blow leaves your arm useless — Amputation (Very Hard -3 SL). Gain 3 Bleeding and 1 Stunned Condition.                                                                                                                                                                                    |
 | 136 or more | Brutal Dismemberment | Death  | Your arm is severed or torn away. You expire from shock and blood loss almost instantly.                                                                                                                                                                                                     |
 
-<span id="page-365-0" data-folio="366"></span>**BODY CRITICAL WOUNDS**
+<span id="page-365-0" data-folio="366"></span>**HEAD CRITICAL WOUNDS**
+
+| d100           | Description             | Wounds | Additional Effects                                                                                                                                                                                                      |
+|----------------|-------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 03 or less     | Dramatic Injury         | 0      | A scratch to the cheek leaving you with an impressive duelling scar. Gain 1 Bleeding Condition. Once healed, the scar gives a +1 SL bonus to appropriate social Tests. You can only gain this benefit once.             |
+| 04–09          | Ear Bash                | 1      | Your ear is left ringing. Gain 1 Deafened Condition.                                                                                                                                                                    |
+| 10–12          | Poked Eye               | 1      | The blow glances across your eye socket. Gain 1 Blinded Condition.                                                                                                                                                      |
+| 13–17          | Minor Cut               | 1      | The strike pierces your cheek. Gain 1 Bleeding Condition.                                                                                                                                                               |
+| 18–20          | Rattling Blow           | 1      | The blow floods your vision with flashing lights. Gain 1 Stunned Condition.                                                                                                                                             |
+| 21–25          | Black Eye               | 2      | A blow glances your eye. Gain 2 Blinded Conditions.                                                                                                                                                                     |
+| 26–30          | Sliced Ear              | 2      | A blow cuts into your ear. Gain 1 Bleeding and 2 Deafened Conditions.                                                                                                                                                   |
+| 31–35          | Struck Forehead         | 2      | A solid blow strikes your forehead. Gain 2 Bleeding Conditions and a Blinded Condition that cannot be removed until all Bleeding Conditions are removed.                                                                |
+| 36–40          | Fractured Jaw           | 2      | The blow fractures your jaw. Gain 1 Stunned Condition. Suffer a Broken Bone (Minor) Injury.                                                                                                                             |
+| 41–45          | Broken Nose             | 3      | A solid blow to the nose. Gain 1 Bleeding Condition. Make a Challenging (+0 SL) Endurance Test or also gain a Stunned Condition.                                                                                        |
+| 46–50          | Major Eye Wound         | 3      | A blow strikes your eye socket. Gain 1 Bleeding Condition. Also gain 1 Blinded Condition that cannot be removed until you receive Medical Attention (see page 172).                                                     |
+| 51–55          | Broken Jaw              | 3      | The blow breaks your jaw. Gain 2 Stunned Conditions. Suffer a Broken Bone (Major) Injury.                                                                                                                               |
+| 56–60          | Major Ear Wound         | 3      | The blow destroys the hearing in one ear permanently. Gain 4 Deafened Conditions. If you suffer this result again, your hearing is permanently lost.                                                                    |
+| 61–65          | Concussive Blow         | 4      | A solid thump to the skull. Take 1 Deafened and 1d10 Stunned Conditions. Gain a Fatigued Condition that lasts for 1d10 days.                                                                                            |
+| 66–75          | Smashed Teeth           | 4      | The blow knocks out several teeth. Gain 2 Bleeding Conditions. Lose 1d10 teeth — Amputation (Easy +4 SL).                                                                                                               |
+| 76–80          | Mangled Ear             | 4      | A blow tears your ear apart. Gain 2 Bleeding and 3 Deafened Conditions. Lose your ear — Amputation (Average +2 SL).                                                                                                     |
+| 81–85          | Devastated Eye          | 5      | A strike to your eye bursts it. Gain 2 Bleeding and 1 Stunned Condition. Lose your eye — Amputation (Difficult -1 SL).                                                                                                  |
+| 86–94          | Disfiguring Blow        | 5      | The blow destroys your eye and nose. Gain 3 Bleeding and 2 Stunned Conditions. Lose your eye and nose — Amputation (Hard -2 SL).                                                                                        |
+| 95–99          | Mangled Jaw             | 5      | The blow shatters your jaw and destroys your tongue, sending teeth flying. Gain 4 Bleeding and 3 Stunned Conditions. Suffer a Broken Bone (Major) Injury and lose your tongue and 1d10 teeth — Amputation (Hard -2 SL). |
+| 00 or more     | Shattered Skull         | Death  | Your head is caved in and you collapse, instantly dead. A suitably bladed weapon may decapitate you instead, your severed head landing 1d10 yards away in a random direction.                                           |
+
+<span id="page-366-0" data-folio="367"></span>**BODY CRITICAL WOUNDS**
 
 | d100           | Description                   | Wounds | Additional Effects                                                                                                                                                                                                                                                       |
 |----------------|-------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -54,7 +79,7 @@
 | 111–115        | Internal Bleeding             | 5      | Gain a Bleeding Condition that can only be removed through Surgery. Contract Blood Rot (see Disease and Infection, page 179).                                                                                                                                         |
 | 116 or more | Torn Apart                    | Death  | You are hacked in two. The top half lands in a random direction, and all creatures within 2 yards are showered in blood.                                                                                                                                              |
 
-<span id="page-366-0" data-folio="367"></span>**LEG CRITICAL WOUNDS**
+<span id="page-367-0" data-folio="368"></span>**LEG CRITICAL WOUNDS**
 
 | d100           | Description           | Wounds | Additional Effects                                                                                                                                                                                                                                                                       |
 |----------------|-----------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

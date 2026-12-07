@@ -27,7 +27,7 @@ import {
   type PerteSansEquipe,
   type ActiveEffect,
 } from './types';
-import { bonus, bonusDeForce, baseWithTraits, blessuresReconciliees } from './characteristics';
+import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
@@ -79,7 +79,7 @@ import type { TraitInstance } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
-import { removeActiveEffects } from './conditions';
+import { reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet, type ObjetTenu } from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
@@ -1006,7 +1006,7 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
     testModChar: tenue.type === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat',
     testModHand: main, source,
   } satisfies ActiveEffect;
-  applyActiveEffect(c, retenue, cat);
+  applyActiveEffect(c, retenue, a, cat);
   a.push(entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'testMod', amount: retenue.testMod, characteristic: retenue.testModChar, weaponHand: main }, valeur: 1 }, { entite: source }));
   return true;
 }
@@ -1371,8 +1371,8 @@ function ajouterLesArmesSansObjet(c: Combatant, weapons: Weapon[], profil: reado
 /** `changer` attache ou détache des mutations de `c`, qui se rapproche ensuite de ce qu'elles dérivent : son loadout
  *  s'il porte des objets (`recomputeLoadout`), sinon ses armes sans objet (`ajouterLesArmesSansObjet`, les mains nues
  *  s'il n'en a aucune) et son armure plate à l'écart de PA de mutation (`mutationArmourBonus`) ; puis ses Blessures
- *  (`blessuresReconciliees`). Rend ce que rend `changer`. LDB 85 l.245 */
-export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, cat: Catalogue = catalogueDuProcessus()): T {
+ *  (`reconcilierLesBlessures`, dans `a`). Rend ce que rend `changer`. LDB 85 l.245 */
+export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: Applique, cat: Catalogue = catalogueDuProcessus()): T {
   const paAvant = LOCALISATIONS_DE_COUP.map((loc) => mutationArmourBonus(c, loc));
   const change = changer();
   if (c.items?.length || armureDerivee(c)) recomputeLoadout(c, cat);
@@ -1384,14 +1384,14 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, cat: C
       c.armour[loc] = Math.max(0, (c.armour[loc] ?? 0) + mutationArmourBonus(c, loc) - paAvant[i]);
     });
   }
-  c.wounds = blessuresReconciliees(c, cat);
+  reconcilierLesBlessures(c, a, cat);
   return change;
 }
 
 /** `c` porte la mutation `m` (`attachMutation`) et s'y rapproche (`rapprocherDesMutations`). Rend l'instance
  *  attachée. LDB 85 l.245 */
-export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus(), cibles?: readonly string[]): Mutation {
-  return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat, cibles), cat);
+export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(), cibles?: readonly string[]): Mutation {
+  return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat, cibles), a, cat);
 }
 
 /** Traits d'arme de fiche de `c` dont l'objet est porté, par uid d'objet. PUR. */

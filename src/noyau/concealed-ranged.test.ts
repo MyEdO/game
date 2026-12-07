@@ -1,74 +1,107 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv } from './combatFlow';
+import { attackEnv, modificateursDeVisibiliteDuTir } from './combatFlow';
 import type { Get } from './flowTypes';
 import { attackModifiers, combineMods } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { ligneDe } from '../engine/modLine.testkit';
-import { refDeRegle } from '../engine/reglesChiffrees';
+import { modDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { RULE_REF } from '../engine/ruleRefs';
+import { weatherRef } from '../engine/travelStages';
+import { visibilityDRPenalty } from '../engine/seaWeather';
+import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
- * Cible dissimulée par le brouillard / la brume / l'obscurité : la rangée vit dans le bloc −20 de la
- * table des Difficultés de Combat — `LDB 14 l.75`, marqueur de bloc `l.73`, libellé « Difficile » `l.76`
- * (échelle des noms : `LDB 12 l.149-151`). La prose `LDB 14 l.95` le chiffre : brouillard + Localisation
- * précise vaudraient « une pénalité de -40 » avant plafond, soit −20 chacun.
+ * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : l'obscurité (LDB 14 l.75), le temps
+ * (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76) et la visibilité (MDG 13 l.234-243), sommés sous le plafond (LDB 14 l.95).
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
+const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const mk = (id: string, kind: 'heros' | 'ennemi', x: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, kind, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: 0,
      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
      wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
-const fogScene = (): Scene =>
-  ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'jour', weather: 'brouillard', metresPerTile: 2,
-     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
+const scene = (over: Partial<Scene> = {}): Scene =>
+  ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'exterieur', metresPerTile: 2,
+     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], ...over }) as unknown as Scene;
+const CAT = catalogueSousLesTempsDeTest();
+const OBSCURITE = modDeRegle('cible-dissimulee', 'obscurite', CAT);
+const MIDI = 12 * 60;
+const MINUIT = 23 * 60;
 
-describe('attackEnv (tir) — cible dissimulée par le brouillard = −20 (Difficile, LDB 14 l.75)', () => {
-  it('brouillard, tireur sans vision nocturne → −20', () => {
-    const attacker = mk('att', 'heros', 5);
-    const target = mk('tgt', 'ennemi', 8);
-    const get = (() => ({ scene: fogScene(), battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: 12 * 60 })) as unknown as Get;
-    const env = attackEnv(get, attacker, target, bow).env;
-    const conceal = ligneDe(env, RULE_REF['cible-dissimulee']);
-    expect(conceal).toBeTruthy();
-    expect(conceal!.value).toBe(-20);
+const envDe = (o: { scene: Scene; gameTime?: number; travelPlan?: unknown; weapon?: Weapon; cibleX?: number }) => {
+  const attacker = mk('att', 'heros', 5);
+  const target = mk('tgt', 'ennemi', o.weapon === sword ? 6 : o.cibleX ?? 8);
+  const get = (() => ({ scene: o.scene, travelPlan: o.travelPlan ?? null, battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: o.gameTime ?? MIDI, catalogue: CAT })) as unknown as Get;
+  const weapon = o.weapon ?? bow;
+  const res = attackEnv(get, attacker, target, weapon, { tirImmobile: true });
+  return { ...res, get };
+};
+const negatives = (env: { ref?: unknown; value: number }[]) => env.filter((m) => m.value < 0).map((m) => [m.ref, m.value]);
+
+describe('Obscurité (LDB 14 l.75) : la cible du tir est dissimulée, −20', () => {
+  it('de nuit dehors, tireur sans vision nocturne → la ligne de la règle chiffrée', () => {
+    expect(negatives(envDe({ scene: scene(), gameTime: MINUIT }).env)).toEqual([[refDeRegle('cible-dissimulee'), OBSCURITE]]);
+  });
+  it('de jour → aucune', () => {
+    expect(negatives(envDe({ scene: scene() }).env)).toEqual([]);
   });
 });
 
 describe('Exemple RAW LDB 14 l.95 — « le Test devient simplement Très Difficile (-30) au lieu de recevoir une pénalité de -40 »', () => {
-  it('brouillard PRODUIT par la scène + Localisation visée : somme brute −40, plafonnée à −30', () => {
+  it('cible dissimulée PRODUITE par la scène + Localisation visée : somme brute −40, plafonnée à −30', () => {
     const attacker = mk('att', 'heros', 5);
     const target = mk('tgt', 'ennemi', 8);
-    const get = (() => ({ scene: fogScene(), battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: 12 * 60 })) as unknown as Get;
-    // `tirImmobile` : le tireur déclare tirer IMMOBILE — isole les deux facteurs de l'exemple du livre
-    // (sans quoi la production ajoute aussi « Tir en bougeant » −10, LDB 14 l.70).
-    const env = attackEnv(get, attacker, target, bow, { tirImmobile: true }).env; // production RÉELLE, aucune valeur en dur
-    const mods = attackModifiers(attacker, target, bow, { kind: 'distance', location: 'tete', env });
-    expect(ligneDe(env, RULE_REF['cible-dissimulee'])?.value).toBe(-20);
+    const get = (() => ({ scene: scene(), travelPlan: null, battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: MINUIT, catalogue: CAT })) as unknown as Get;
+    const env = attackEnv(get, attacker, target, bow, { tirImmobile: true }).env;
+    const mods = attackModifiers(attacker, target, bow, { kind: 'distance', location: 'tete', env }, CAT);
+    expect(ligneDe(env, refDeRegle('cible-dissimulee'))?.value).toBe(-20);
     expect(ligneDe(mods, refDeRegle('viser-une-localisation'))?.value).toBe(-20);
-    expect(mods.filter((m) => m.value < 0).reduce((s, m) => s + m.value, 0)).toBe(-40); // somme BRUTE
-    expect(combineMods(mods)).toBe(-30); // le plafond mord réellement
+    expect(mods.filter((m) => m.value < 0).reduce((s, m) => s + m.value, 0)).toBe(-40);
+    expect(combineMods(mods, CAT)).toBe(-30);
   });
 });
 
-describe('Obscurité (LDB 14 l.75) et météo (l.76, l.82) : sommées sous le plafond Très Difficile −30 (LDB 14 l.95)', () => {
-  const nightScene = (weather: 'tempete' | 'neige'): Scene => ({ ...fogScene(), ambiance: 'exterieur', weather }) as unknown as Scene;
-  const lignes = (weather: 'tempete' | 'neige') => {
-    const attacker = mk('att', 'heros', 5);
-    const target = mk('tgt', 'ennemi', 8);
-    const get = (() => ({ scene: nightScene(weather), battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: 23 * 60 })) as unknown as Get;
-    const env = attackEnv(get, attacker, target, bow, { tirImmobile: true }).env;
-    return { env, total: combineMods(attackModifiers(attacker, target, bow, { kind: 'distance', env })) };
-  };
-  it('nuit + tempête : deux lignes (−20, −20), plafonnées à −30', () => {
-    const { env, total } = lignes('tempete');
-    expect(env.filter((m) => m.value < 0).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['cible-dissimulee'], -20], [refDeRegle('climat-extreme'), -20]]);
-    expect(total).toBe(-30);
+describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76)', () => {
+  it('une scène de pluie sous un jour de pluie diluvienne ne compte qu’UN temps au tir : celui du jour', () => {
+    const { env } = envDe({ scene: scene({ weather: { id: 'pluie' } }), travelPlan: voyageSous('pluie-diluvienne') });
+    expect(negatives(env)).toEqual([[weatherRef('pluie-diluvienne'), -15]]);
   });
-  it('nuit + neige : deux lignes (−20, −30), plafonnées à −30', () => {
-    const { env, total } = lignes('neige');
-    expect(env.filter((m) => m.value < 0).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['cible-dissimulee'], -20], [refDeRegle('neige-eau-terrain-difficile'), -30]]);
-    expect(total).toBe(-30);
+  it('pluie authorée hors voyage → son modificateur de tir', () => {
+    expect(negatives(envDe({ scene: scene({ weather: { id: 'pluie' } }) }).env)).toEqual([[weatherRef('pluie'), -5]]);
+  });
+  it('pluie diluvienne : aucune ligne en mêlée (EDOC 08 l.82 ne règle que le tir)', () => {
+    expect(negatives(envDe({ scene: scene({ weather: { id: 'pluie-diluvienne' } }), weapon: sword }).env)).toEqual([]);
+  });
+  it('blizzard : tir impossible (l.127), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
+    const blizzard = scene({ weather: { id: 'blizzard' } });
+    expect(envDe({ scene: blizzard }).blocked).toBe(true);
+    expect(negatives(envDe({ scene: blizzard, weapon: sword }).env)).toEqual([[refDeRegle('climat-extreme'), modDeRegle('climat-extreme', 'climat-extreme', CAT)]]);
+  });
+  it('un temps sans règle d’attaque ni modificateur de tir : aucune ligne de combat', () => {
+    expect(negatives(envDe({ scene: scene({ weather: { id: 'neige' } }), weapon: sword }).env)).toEqual([]);
+  });
+  it('en intérieur, le lieu n’a pas de temps : le jour de pluie diluvienne ne pèse pas', () => {
+    expect(negatives(envDe({ scene: scene({ ambiance: 'interieur' }), travelPlan: voyageSous('pluie-diluvienne') }).env)).toEqual([]);
+  });
+});
+
+describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.234-243, jamais la cible dissimulée', () => {
+  const brouillard = scene({ visibilite: { id: 'brouillard' } });
+  it('brouillard authoré : aucune ligne à l’environnement, son malus de DR au-delà de sa distance', () => {
+    const { env, get } = envDe({ scene: brouillard, cibleX: 20 });
+    expect(negatives(env)).toEqual([]);
+    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['meteo-maritime'], visibilityDRPenalty('brouillard', 100, CAT)]]);
+    expect(modificateursDeVisibiliteDuTir(get, 0)).toEqual([]);
+  });
+  it('en mer, la visibilité du jour l’emporte sur celle de la scène', () => {
+    const { get } = envDe({ scene: brouillard, travelPlan: { sea: { weather: { visibilite: 'puree-de-pois' } } } });
+    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.value)).toEqual([visibilityDRPenalty('puree-de-pois', 100, CAT)]);
+  });
+  it('la nuit et la visibilité sont deux conditions qui se somment (LDB 14 l.95)', () => {
+    const { env, get } = envDe({ scene: brouillard, gameTime: MINUIT, cibleX: 20 });
+    expect(negatives(env)).toEqual([[refDeRegle('cible-dissimulee'), OBSCURITE]]);
+    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.value)).toEqual([visibilityDRPenalty('brouillard', 100, CAT)]);
   });
 });

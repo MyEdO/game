@@ -40,7 +40,7 @@ it('Auto-combat : Fléchette connue, le Sorcier focalise Grands feux d’U’Zhu
     order: b.order.filter((id) => id === w.id || id === cible),
   } });
   jouerJusquALIssue(banc, 400);
-  const gestes = aiTurnLog().filter((r) => r.id === w.id).map((r) => r.action);
+  const gestes = aiTurnLog().filter((r) => r.id === w.id && !r.redecision).map((r) => r.action); // les ouvertures de ses tours
   const lance = gestes.indexOf(`incantation grands-feux-d-u-zhul→${cible}`);
   expect(lance, `le sort de voie est lancé : ${gestes.join(' · ')}`).toBeGreaterThan(0);
   expect(gestes.slice(0, lance), 'il est d’abord focalisé, sans Fléchette').toEqual(Array(lance).fill('focalisation grands-feux-d-u-zhul'));

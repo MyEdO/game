@@ -11,6 +11,8 @@ import { REACH_IDS, reachIdOf, reachRankOf } from './items';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`metresPerTile`).
@@ -48,18 +50,18 @@ export function meleeReachTiles(weapons: Weapon[], metresPerTile: number): numbe
 /** Les combattants de `roster` avec qui `c` est Engagé et qui sont encore en action : un lien vers un combattant
  *  hors de combat ne se lit pas, quel que soit le chemin qui l'a mis hors de combat (LDB 13 l.169-171). La liste
  *  nue ne se lit ailleurs que pour lever des liens, ou là où les deux parties sont en action (`agressifEnvers`). */
-export function engagesDe(c: Combatant, roster: readonly Combatant[]): Combatant[] {
+export function engagesDe(c: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const ids = c.engagedWith ?? [];
-  return ids.length ? roster.filter((o) => ids.includes(o.id) && !isOutOfAction(o)) : [];
+  return ids.length ? roster.filter((o) => ids.includes(o.id) && !isOutOfAction(o, cat)) : [];
 }
 
-export function isEngaged(c: Combatant, roster: readonly Combatant[]): boolean {
-  return engagesDe(c, roster).length > 0;
+export function isEngaged(c: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return engagesDe(c, roster, cat).length > 0;
 }
 
 /** `a` est-il Engagé avec `b`, encore en action ? LDB 13 l.169-171 */
-export function isEngagedWith(a: Combatant, b: Combatant): boolean {
-  return !!a.engagedWith?.includes(b.id) && !isOutOfAction(b);
+export function isEngagedWith(a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !!a.engagedWith?.includes(b.id) && !isOutOfAction(b, cat);
 }
 
 /** `a` quitte-t-il ses Engagés `engages` sans se Désengager : Nuée, ou plus grand que chacun. LDB 85 l.253,
@@ -70,8 +72,8 @@ export function departSansDesengagement(a: Combatant, engages: readonly Combatan
 
 /** `a` peut-il frapper `cible` au Corps à corps : il n'est Engagé avec personne, il l'est avec elle, ou il quitte ses
  *  Engagés sans se Désengager (`departSansDesengagement`). LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
-export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: readonly Combatant[]): boolean {
-  const engages = engagesDe(a, roster);
+export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  const engages = engagesDe(a, roster, cat);
   return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages);
 }
 

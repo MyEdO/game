@@ -26,7 +26,7 @@ import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
-import { encounterDie, encounterTable, type TravelTableEntry } from '../engine/travelTables';
+import { encounterDie, encounterTable, type RencontreDEtape } from '../engine/travelTables';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { documentDeProjet, parseProject, type MapRouteTrace, type RoutePeril, type WorldMap } from './worldMap';
@@ -66,7 +66,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
@@ -146,7 +146,7 @@ function passerLaMeteo(): void {
 describe('cascade du JOUR terrestre — les jets d’Étape sont influençables (purpose travelDay)', () => {
   beforeEach(() => reglerLaPartie('voyage-etapes', true));
 
-  it('la Météo d’Étape déclare la table de SA SAISON, SANS modificateur (#1426)', () => {
+  it('la Météo d’Étape déclare la table de SA SAISON, SANS modificateur hors d’une région décalée (#1426)', () => {
     seedBattleRng(1);
     setup(map({ km: 12, perilDie: 0 }), [hero({ travelRole: { activityId: 'approvisionnement' }, items: [] })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -158,6 +158,25 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     const saison = currentSeason(get().gameTime);
     expect(meteo.table!.tableId).toBe(`stage-weather-${saison}`);
     expect(meteo.table!.mod ?? 0).toBe(0);
+  });
+
+  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 08 l.62-66)', () => {
+    seedBattleRng(1);
+    const carte: WorldMap = {
+      ...map({ km: 12, perilDie: 0, region: { id: regionDeTest('fief') } }),
+      regions: [
+        { id: regionDeTest('nord'), label: 'Nord', decalageMeteo: 20, provenanceDuDecalage: { maison: 'fixture' } },
+        { id: regionDeTest('fief'), label: 'Fief', parent: { id: regionDeTest('nord') } },
+      ],
+    };
+    setup(carte, [hero({ travelRole: { activityId: 'approvisionnement' }, items: [] })]);
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    const meteo = get().pendingCascade!.participants.find((st) => st.kind === 'etape-meteo')!;
+    expect(meteo.table).toMatchObject({ mod: 20, clamp: 'plage' });
+    const saison = currentSeason(get().gameTime);
+    const rng = makeRNG(1);
+    expect(rollTableStep({ tableId: `stage-weather-${saison}`, mod: 30, clamp: 'plage', forcedRoll: 95 }, rng).id).toBe(weatherFromRoll(100, saison));
+    expect(rollTableStep({ tableId: `stage-weather-${saison}`, mod: -30, clamp: 'plage', forcedRoll: 5 }, rng).id).toBe(weatherFromRoll(1, saison));
   });
 
   it('la rangée APPLIQUÉE est celle que la ligne AFFICHÉE annonce — 100 jets × 4 saisons (#1463 L4)', () => {
@@ -351,11 +370,11 @@ describe('GOLDEN — issues figées à graine égale', () => {
 describe('Rencontre du bilan sous le catalogue du trajet', () => {
   const source = { book: 'livre-des-rencontres', page: 1 };
   const libre = { id: 'temps-libre', label: 'Halte au moulin', desc: 'Le meunier offre le gîte.', min: 1, max: 6, stageOutcome: 'fullRecovery' } as const;
-  const tranquille = { id: 'voyage-tranquille', label: 'Le gué', desc: 'Le groupe franchit le gué.', min: 2, max: 8, stageOutcome: 'extraActivity' } as const;
+  const tranquille = { id: 'voyage-tranquille', label: 'Le gué', desc: 'Le groupe franchit le gué.', min: 2, max: 8 } as const;
   let ambiant: Banc;
   beforeEach(() => { ambiant = ouvrirLeBanc(); });
 
-  function livre(positives: TravelTableEntry[], die = { n: 1, sides: 6 }) {
+  function livre(positives: RencontreDEtape[], die = { n: 1, sides: 6 }) {
     const fond = ambiant.getState().catalogue;
     const autre = { min: die.n, max: die.n * die.sides, id: 'passage', label: 'Passage', desc: 'La route continue.' };
     return catalogueDeTest({
@@ -406,7 +425,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     return rencontre;
   }
 
-  function lancer(faces: number[], sides: number, entree: TravelTableEntry) {
+  function lancer(faces: number[], sides: number, entree: RencontreDEtape) {
     verifierLeRepli();
     const rencontre = rencontreCourante();
     expect(rencontre.table?.result ?? null).toBeNull();
@@ -417,7 +436,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
       get().jetLancer('cascadeTirage', rencontre.id);
       expect(des.mock.calls).toEqual(faces.map(() => [1, sides]));
       expect(rencontreCourante().table?.result).toEqual({
-        roll: 5, die: 5, id: entree.id, lines: [t('out.travelEncounter', { label: entree.label, text: entree.desc })],
+        roll: 5, die: 5, id: entree.id, lines: [entree.label],
       });
     } finally {
       des.mockRestore();
@@ -434,7 +453,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     }
   }
 
-  function valider(entree: TravelTableEntry, repos: boolean) {
+  function valider(entree: RencontreDEtape, repos: boolean) {
     verifierLeRepli();
     sansTirage(() => get().jetValider('cascade'));
     expect(get().travelPlan?.evenements).toEqual([{
@@ -452,7 +471,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
   it('le bilan ouvre la table du trajet et le jet validé en applique une fois la rangée', () => {
     const a = livre([libre]);
     const b = livre([tranquille], { n: 2, sides: 4 });
-    const jouer = (cat: Catalogue, faces: number[], sides: number, entree: TravelTableEntry, repos: boolean) => {
+    const jouer = (cat: Catalogue, faces: number[], sides: number, entree: RencontreDEtape, repos: boolean) => {
       sansTirage(() => jouerLeBilan(cat));
       lancer(faces, sides, entree);
       valider(entree, repos);
@@ -465,7 +484,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
   it('la validation relit l’id joué après le déplacement de sa bande et la modification de son issue', () => {
     jouerLeBilan(livre([libre]));
     lancer([5], 6, libre);
-    const deplacee = { ...libre, min: 1, max: 4, desc: 'Le moulin est fermé.', stageOutcome: 'extraActivity' } as const;
+    const deplacee = { id: libre.id, label: libre.label, min: 1, max: 4, desc: 'Le moulin est fermé.' } as const;
     banc.recomposer(livre([deplacee, { ...tranquille, min: 5, max: 6, stageOutcome: 'fullRecovery' }]));
     valider(deplacee, false);
   });
