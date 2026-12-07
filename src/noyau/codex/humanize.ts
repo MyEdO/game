@@ -489,10 +489,10 @@ export function humanizeResolveWindow(w: ResolveWindow | undefined, cat: Catalog
   return `${t('codex.fenetre.suspend', { valeur, unite: plural(w.minutes, t('codex.unite.minute'), t('codex.unite.minutes')) })}${note}`;
 }
 
-/** Un montant d'op en sous de cuivre : la monnaie s'il est fixe, sa formule sinon. */
 /** Ce qu'un tour perdu ôte : la ressource `what`, sinon l'Action et le Mouvement. */
 const quoiDuTourPerdu = (o: { what?: 'action' | 'movement' }): string => (o.what ? libelleDeValeur(loseTurnWhatSchema, o.what) : t('codex.op.tourPerdu.tout'));
 
+/** Un montant d'op en sous de cuivre : la monnaie s'il est fixe, sa formule sinon. */
 const montantEnSous = (brass: Formula, cat: Catalogue): string =>
   typeof brass === 'number' ? formatMoney(fromBrass(brass)) : t('codex.op.argent.enSous', { valeur: humanizeQuantite(brass, cat).valeur });
 
