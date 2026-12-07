@@ -154,8 +154,8 @@ describe('porteeDeComposition', () => {
     ] as const;
     const catalogue = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': gardeRobe });
     const chemise = (c: Composition) => porteeDeComposition(c, catalogue).portees.find((p) => p.par?.id === TENUE)?.cle;
-    expect(chemise(composition)).toEqual({ champ: 'piece', id: BRODEE });
-    expect(chemise({ ...composition, variantesPieces: { [CHEMISE]: { id: RAPIECEE } } })).toEqual({ champ: 'piece', id: RAPIECEE });
+    expect(chemise(composition)).toEqual({ champ: 'piece', id: BRODEE, racine: CHEMISE });
+    expect(chemise({ ...composition, variantesPieces: { [CHEMISE]: { id: RAPIECEE } } })).toEqual({ champ: 'piece', id: RAPIECEE, racine: CHEMISE });
   });
 
   it('lit la coiffure et les couleurs de la tenue entre les valeurs de la race et celles de la composition', () => {
@@ -203,9 +203,9 @@ describe('porteeDeComposition', () => {
     expect(lue.portees.filter((p) => p.par?.id === LAME)).toEqual([]);
   });
 
-  it('garde la catégorie et le point de la pièce dont la variante apporte son libellé (#3446)', () => {
+  it('garde la catégorie, le point et la racine de la pièce dont la variante apporte son libellé (#3446)', () => {
     const lue = porteeDeComposition({ ...composition, variantesPieces: { [CEINTURE]: { id: VARIANTE } } }, cat);
-    expect(lue.portees).toContainEqual({ cle: { champ: 'piece', id: VARIANTE }, label: 'Ceinture brodée', point: FLANC });
+    expect(lue.portees).toContainEqual({ cle: { champ: 'piece', id: VARIANTE, racine: CEINTURE }, label: 'Ceinture brodée', point: FLANC });
     expect(lue.portees).toContainEqual({
       cle: { champ: 'piece', id: CHEMISE }, label: 'Chemise de test', par: { type: 'tenue', id: TENUE, label: 'Uniforme de test' },
     });

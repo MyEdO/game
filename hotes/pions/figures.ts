@@ -57,6 +57,15 @@ const COIFFES: Readonly<Partial<Record<string, Coiffe>>> = {
   tiare: 'tiare', 'couronne-de-feuilles': 'feuilles', ramure: 'ramure', 'tete-de-loup': 'tete-de-loup',
 };
 
+const SIGNES_DES_PIECES: Readonly<Partial<Record<string, Signe>>> = {
+  cape: 'cape', 'col-de-fourrure': 'pelisse', tablier: 'tablier', 'masque-de-cuir': 'masque',
+};
+
+/** La pièce que dessine le pion pour la chose portée : la sienne si elle a un dessin (`COIFFES`, `SIGNES_DES_PIECES`), à
+ *  défaut sa pièce `racine` (#3446). */
+const pieceDuPion = ({ cle }: Portee): string =>
+  cle.champ === 'piece' && cle.racine !== undefined && !COIFFES[cle.id] && !SIGNES_DES_PIECES[cle.id] ? cle.racine : cle.id;
+
 const MUSEAU_DE_LA_TETE: Readonly<Partial<Record<string, Museau>>> = {
   gobelin: 'vert', orc: 'vert', snotling: 'vert', 'homme-bete': 'bouc', minotaure: 'bouc',
   squelette: 'crane', troll: 'troll', goule: 'mort', zombie: 'mort',
@@ -79,16 +88,17 @@ const POIDS_D_ARMURE: Readonly<Partial<Record<string, PoidsDArmure>>> = {
   plate: 'armure-lourde', 'armure-du-chaos': 'armure-lourde',
 };
 
-const ARMURE_DU_BRAS = new Set(['epaulieres', 'brassards', 'brassards-d-acier', 'brassards-cloutes']);
+const ARMURE_DU_BRAS = new Set(['epaulieres', 'brassards']);
 
 function armureDuPion(portees: Portee[]): Gabarit['armure'] {
   const armure: Gabarit['armure'] = {};
-  for (const { cle, groupeDArmure } of portees) {
-    if (cle.champ !== 'piece' || !groupeDArmure) continue;
-    const poids = POIDS_D_ARMURE[groupeDArmure];
-    if (cle.id === 'plastron') armure.torse ??= poids;
-    if (ARMURE_DU_BRAS.has(cle.id)) armure.bras ??= poids;
-    if (cle.id === 'tassettes') armure.jambes ??= poids;
+  for (const p of portees) {
+    if (p.cle.champ !== 'piece' || !p.groupeDArmure) continue;
+    const poids = POIDS_D_ARMURE[p.groupeDArmure];
+    const piece = pieceDuPion(p);
+    if (piece === 'plastron') armure.torse ??= poids;
+    if (ARMURE_DU_BRAS.has(piece)) armure.bras ??= poids;
+    if (piece === 'tassettes') armure.jambes ??= poids;
   }
   return armure;
 }
@@ -97,8 +107,8 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
   const portees = portee?.portees ?? [];
   const tete = portees.find(({ cle }) => cle.champ === 'tete')?.cle.id;
   const coiffure = portees.find(({ cle }) => cle.champ === 'coiffure')?.cle.id;
-  const pieces = new Set(portees.filter(({ cle }) => cle.champ === 'piece').map(({ cle }) => cle.id));
-  const chapeau = portees.find(({ cle }) => cle.champ === 'piece' && COIFFES[cle.id]);
+  const pieces = new Set(portees.filter(({ cle }) => cle.champ === 'piece').map(pieceDuPion));
+  const chapeau = [...pieces].find((piece) => COIFFES[piece]);
   const armes = portees.filter(({ cle }) => cle.champ === 'apparence');
   const main = armes.find(({ point }) => point === 'main');
   const secondaire = armes.find(({ point }) => point === 'secondaire');
@@ -115,18 +125,14 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
   const museau = tete ? MUSEAU_DE_LA_TETE[tete] : undefined;
   const chaos = tete === 'guerrier-du-chaos';
   const armure = armureDuPion(portees);
-  const signes = new Set<Signe>();
-  if (pieces.has('cape') || pieces.has('cape-en-lambeaux')) signes.add('cape');
-  if (pieces.has('col-de-fourrure')) signes.add('pelisse');
-  if (pieces.has('tablier')) signes.add('tablier');
-  if (pieces.has('masque-de-cuir')) signes.add('masque');
+  const signes = new Set([...pieces].flatMap((piece) => SIGNES_DES_PIECES[piece] ?? []));
 
   return {
     taille: forme?.echelle ?? 1, carrure: portee?.facteurs.st ?? 1, chef: portee?.facteurs.head ?? 1,
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau: palette?.peau ?? '#d6b596',
     yeux: palette?.yeux, cheveux: coiffure === 'crane-rase' || coiffure === 'calvitie-et-barbe-rase' ? undefined : palette?.cheveux, accent: palette?.accent,
     barbe: portee?.sex === 'M' && (tete === 'nain' || coiffure === 'barbe-courte'),
-    coiffe: chaos ? 'casque-a-cornes' : chapeau ? COIFFES[chapeau.cle.id]
+    coiffe: chaos ? 'casque-a-cornes' : chapeau ? COIFFES[chapeau]
       : coiffure === 'crete' || coiffure === 'tonsure' ? coiffure : museau === 'bouc' ? 'cornes' : undefined,
     corps: museau === 'crane' ? 'os' : museau === 'mort' ? 'voute' : museau === 'troll' || tete === 'minotaure' ? 'brute'
       : pieces.has('robe') || pieces.has('bure') ? 'robe' : museau === 'bouc' && !pieces.has('chemise') && !pieces.has('pourpoint') ? 'torse-nu' : 'tunique',

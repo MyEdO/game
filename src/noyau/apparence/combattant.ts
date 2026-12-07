@@ -119,12 +119,12 @@ function armuresDuCombattant(c: Combatant, armes: ReadonlySet<string>, cat: Cata
   return (equipees.length ? equipees : armureDeStatbloc(c, cat)).sort((a, b) => b.couche - a.couche).map((a) => a.objet);
 }
 
-/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `pieceRacine`). */
-function uneFoisParPiece(portees: readonly Portee[], cat: Catalogue): Portee[] {
+/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `cle.racine`). */
+function uneFoisParPiece(portees: readonly Portee[]): Portee[] {
   const vues = new Set<string>();
   return portees.filter(({ cle }) => {
     if (cle.champ !== 'piece') return true;
-    const racine = pieceRacine(cle.id, cat)?.id ?? cle.id;
+    const racine = cle.racine ?? cle.id;
     if (vues.has(racine)) return false;
     vues.add(racine);
     return true;
@@ -197,7 +197,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       ...(coiffure ? [coiffure] : []),
       ...portees,
       ...piecesDeTenue.filter((p) => !occupeLaTete || couvreChefDeLaPiece(p, cat) === undefined),
-    ], cat),
+    ]),
     rapport,
     ...(embleme ? { embleme } : {}),
     ...paletteDuCombattant(c, race, tenue, cat),

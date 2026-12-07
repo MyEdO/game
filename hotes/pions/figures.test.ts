@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CombattantProjete } from '../../src/hote/projection';
+import { apparenceDuCombattant, type CombattantProjete } from '../../src/hote/projection';
+import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { buste, figurine } from './figures';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
@@ -64,6 +65,14 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const casque = figurine(humain([groupe('casque', 'plate')]), 'heros');
     expect(casque).toContain(traceDuCasque);
     expect(casque).not.toContain(traceDeLaPlate);
+  });
+
+  it('une pièce variante sans dessin garde celui de sa pièce racine (#3446) : le milicien coiffé d’un heaume garde son casque', () => {
+    const traceDuCasque = 'M-7,-2.6C-7.4,-12.6 7.4,-12.6 7,-2.6Z';
+    const heaume = { uid: 'h', label: 'Heaume', trappingId: 'heaume', kind: 'armor' as const, enc: 1, qualities: [], equipped: true, locs: ['tete' as const] };
+    const milicien = apparenceDuCombattant(combattantDeTest({ kind: 'heros', species: 'humain', career: 'milicien', items: [heaume] }));
+    expect(milicien.portee?.portees.map(({ cle }) => cle)).toContainEqual({ champ: 'piece', id: 'chapel-de-fer', racine: 'casque' });
+    expect(figurine(milicien, 'heros')).toContain(traceDuCasque);
   });
 
   it('peint la tenue et la barbe selon la portée, sous la coiffe du buste', () => {

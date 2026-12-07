@@ -1038,17 +1038,6 @@
     "categorie": "vetement"
   },
   {
-    "id": "greves",
-    "type": "garde-robe",
-    "label": "Grèves",
-    "kind": "piece",
-    "categorie": "armure",
-    "localisations": [
-      "jambeG",
-      "jambeD"
-    ]
-  },
-  {
     "id": "fraise",
     "type": "garde-robe",
     "label": "Fraise",

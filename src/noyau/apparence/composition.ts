@@ -41,7 +41,7 @@ import { t } from '../../i18n';
 import { tableTotale } from '../../lib/tableTotale';
 import type { ChampDeCleResolu } from './cleDElement';
 import { gabaritResolu, type GabaritResolu, type RaceDuGabarit, type TrouverGabarit } from './gabarit';
-import { emplacementDePiece, pieceOuVariante, piecesDEnsemble, emblemeDuPorteur, ligneDeGardeRobe, type EmblemeResolu } from './gardeRobe';
+import { emplacementDePiece, pieceOuVariante, pieceRacine, piecesDEnsemble, emblemeDuPorteur, ligneDeGardeRobe, type EmblemeResolu } from './gardeRobe';
 
 /** `hotes/godot/pont/CONTRAT.md`, « Composition d'un personnage ». */
 export function facteursDeComposition(
@@ -97,8 +97,9 @@ export type SurchargesDEmblemes = typeof surchargesDEmblemesSchema._output;
 export const lireSurchargesDEmblemes = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<SurchargesDEmblemes> => lireAuSchema(surchargesDEmblemesSchema, brut, cat);
 
 /** La clé de l'élément qui monte une chose portée : son champ et son id ; une apparence variante porte aussi sa forme
- *  `racine` (`racineDesCandidats`), dont l'élément la monte à défaut du sien. */
-type CleDePortee = { champ: Exclude<ChampDeCleResolu, 'apparence'>; id: string } | { champ: 'apparence'; id: string; racine?: string };
+ *  `racine` (`racineDesCandidats`), une pièce variante sa pièce (`pieceRacine`, #3446), dont l'élément la monte à défaut
+ *  du sien. */
+type CleDePortee = { champ: Exclude<ChampDeCleResolu, 'apparence' | 'piece'>; id: string } | { champ: 'apparence' | 'piece'; id: string; racine?: string };
 
 /** Une chose portée : la clé de l'élément qui la monte, son libellé, son point d'accroche (la prise ou le rangement
  *  d'un objet, l'emplacement d'une pièce d'accessoire), ce qui l'apporte (la tenue ou l'objet que son ensemble
@@ -153,13 +154,15 @@ const par = (habille: { type: 'tenue'; id: TenueId } | { type: 'trapping'; id: s
 /** Par pièce portée, la variante que choisit une composition (`variantesPieces`, #3446). */
 type VariantesDePieces = Readonly<Partial<Record<string, { id: string }>>> | undefined;
 
-/** Les pièces de `pieces`, chacune sous sa variante de `variantes` (#3446), à défaut elle-même, à l'emplacement de sa pièce
- *  d'accessoire (`emplacementDePiece`), à la `teinte` de l'objet qui les apporte. */
+/** Les pièces de `pieces`, chacune sous sa variante de `variantes` (#3446), à défaut elle-même, avec sa pièce `racine` si
+ *  elle en est une variante (`pieceRacine`), à l'emplacement de sa pièce d'accessoire (`emplacementDePiece`), à la
+ *  `teinte` de l'objet qui les apporte. */
 const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport: Portee['par'], teinte: string | undefined, cat: Catalogue, groupeDArmure?: string): Portee[] =>
   pieces.map((piece) => {
     const id = variantes?.[piece]?.id ?? piece;
+    const racine = pieceRacine(id, cat)?.id ?? id;
     const point = emplacementDePiece(piece, cat);
-    return { cle: { champ: 'piece', id }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}), ...(groupeDArmure ? { groupeDArmure } : {}) };
+    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}), ...(groupeDArmure ? { groupeDArmure } : {}) };
   });
 
 /** Les pièces de l'ensemble qui habille la tenue `tenue`, chacune sous sa variante de `variantes`, apportées par elle. */

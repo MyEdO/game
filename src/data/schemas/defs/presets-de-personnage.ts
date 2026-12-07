@@ -16,8 +16,8 @@
  *   de palette ; chaque surface d'un élément monté prend celle de son emplacement.
  * - `formesDeTete` : par forme de la tête (`NOMS_DES_FORMES_DE_TETE`, #4413), son poids, que l'hôte pose sur la shape key
  *   de ce nom de chaque élément monté qui la porte.
- * - `variantesPieces` : l'apparence d'une pièce portée, une de ses variantes de la garde-robe (#3446) ; absente, la pièce
- *   elle-même ; une des pièces portées, variante de cette pièce (`varierSesPieces`, `defs/garde-robe.ts`), par-dessus celle de la tenue.
+ * - `variantesPieces` : l'apparence d'une pièce portée, une de ses variantes de la garde-robe (#3446) ; absente, celle de la
+ *   tenue, à défaut la pièce elle-même ; une des pièces portées, variante de cette pièce (`varierSesPieces`, `defs/garde-robe.ts`), par-dessus celle de la tenue.
  * - Rien n'est porté deux fois, ni une pièce ni un objet tenu ; un objet porté peut l'être en plusieurs exemplaires, rangés
  *   chacun à son rang du point (`refuserLesPortesDeuxFois`, #3844).
  *
@@ -71,7 +71,7 @@ const metaDesChampsDuPreset = {
   pieces: { label: 'Pièces', hint: 'Pièces ajoutées à celles de l’ensemble de la tenue' },
   objets: { label: 'Objets portés', hint: 'Objets hors des mains : revêtus de leurs pièces, sinon à leur emplacement de rangement' },
   rangementsObjets: { label: 'Rangements des objets', hint: 'Emplacement où se range un objet porté ; absent, son rangement' },
-  variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée ; absente, la pièce elle-même' },
+  variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée ; absente, celle de la tenue, à défaut la pièce elle-même' },
   prises: { label: 'Objets tenus', hint: 'Objet tenu par chaque main' },
   apparencesObjets: { label: 'Apparences des objets', hint: 'Apparence d’un objet porté ; absente, sa forme' },
   couleurs: { label: 'Couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la race de rendu, sinon la matière du modèle' },
