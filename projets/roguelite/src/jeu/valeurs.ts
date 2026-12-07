@@ -211,8 +211,8 @@ export interface Destination {
 }
 /** Les bords du fond du plateau, où pousse la lisière d'une destination. */
 const AU_FOND = ['nord', 'ouest'] as const;
-/** L'orée d'une lisière de 5 cases : ses deux rangées du dehors, pleines. */
-const oree = (decors: BandeDeLaLisiere['decors']): BandeDeLaLisiere => ({ de: 4, a: 5, densite: 1, decors });
+/** L'orée d'une lisière de 5 cases : ses deux rangées du dehors, pleines ou semées à `densite`. */
+const oree = (decors: BandeDeLaLisiere['decors'], densite = 1): BandeDeLaLisiere => ({ de: 4, a: 5, densite, decors });
 /** Le bord d'une lisière de 5 cases : la rangée sous son orée, pleine ; les deux rangées contre l'arène ne portent que
  *  les repères. */
 const bord = (decors: BandeDeLaLisiere['decors']): BandeDeLaLisiere => ({ de: 3, a: 3, densite: 1, decors });
@@ -226,7 +226,7 @@ export const DESTINATIONS: readonly Destination[] = [
     elites: [['orc'], ['brigand', 'loup']], boss: ['loup-funeste'] },
   { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule', terrain: 'dalle',
     lisiere: { largeur: 5, bords: AU_FOND,
-      bandes: [oree([{ decor: 'tertre', poids: 2 }, { decor: 'arbre-mort', poids: 1 }]), bord([{ decor: 'muret', poids: 42 }, { decor: 'tombe', poids: 30 }, { decor: 'arbre-mort', poids: 14 }, { decor: 'rocher', poids: 14 }])],
+      bandes: [oree([{ decor: 'arbre-mort', poids: 2 }, { decor: 'rocher', poids: 1 }], 0.35), bord([{ decor: 'muret', poids: 42 }, { decor: 'tombe', poids: 30 }, { decor: 'arbre-mort', poids: 14 }, { decor: 'rocher', poids: 14 }])],
       reperes: [{ decor: 'tertre', x: 1, y: -3 }, { decor: 'tertre', x: -3, y: 3 }, { decor: 'colonne-brisee', x: -2, y: 5 }, { decor: 'colonne-brisee', x: 4, y: -2 },
         { decor: 'brasero', x: -1, y: 3 }, { decor: 'brasero', x: 3, y: -1 }] },
     recit: 'Les morts ne reposent plus sous les vieux tertres. Quelqu’un les réveille.',
