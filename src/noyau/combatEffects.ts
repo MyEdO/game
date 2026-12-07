@@ -3013,7 +3013,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!preneur) return;
       const herbes = herbesARecolter(env.get(), zonesDeRecolte(env.get()));
       if (!ouvrirLaRecolte(env.get, env.set, preneur.id, { dr: env.sl ?? 0, herbes, coutEnDR: e.coutEnDR })) {
-        env.get().ecrireAuJournal(ligneDeTexte(t('recolte.rien', { name: nomDe(preneur) })));
+        env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) });
       }
     },
   },
@@ -3405,7 +3405,7 @@ export const TABLES = {
     [RECOLTE]: (get, set, step) => {
       const r = step.meta?.recolte;
       if (!r || !step.chosen || step.chosen === TERMINER || !step.actorId) return;
-      applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: step.chosen }, heroId: step.actorId }]);
+      nePeutPasDifferer(applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: step.chosen }, heroId: step.actorId }]), 'combatEffects.recolte');
       ouvrirLaRecolte(get, set, step.actorId, apresLaPrise(get(), r, step.chosen));
       return { applique: [] };
     },

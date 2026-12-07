@@ -21,7 +21,8 @@ import { carteEcrite } from './worldMap';
 import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import type { Combatant } from '../engine/types';
+import { AVAILABILITIES, type Combatant } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 
 const source = { book: 'mort-sur-le-reik-compagnon', page: 9 };
 const milieu = (id: string) => idDeFixtureSousCatalogue('milieu', id, undefined, catalogueDeTest({}));
@@ -29,6 +30,8 @@ const MARAIS = milieu('marais-de-fixture');
 const MONTAGNE = milieu('montagne-de-fixture');
 
 const ACTIVITE = 'recolte-de-fixture';
+/** Le coût de fixture d'une dose : un DR de plus par cran de Disponibilité, de 1 à 4. */
+const COUT_EN_DR = tableTotale(AVAILABILITIES, (_d, i) => i + 1);
 const DES_PINS = 'herbe-des-pins-de-fixture';
 const DES_PRES = 'herbe-des-pres-de-fixture';
 const DU_MARAIS = 'herbe-du-marais-de-fixture';
@@ -56,7 +59,7 @@ const AJOUTS = {
     type: 'activities', id: ACTIVITE, label: 'Récolte de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
     flow: {
       kind: 'test', test: { skill: { id: 'savoir', spec: 'herbes' }, difficulty: 'accessible' },
-      reussite: { kind: 'effet', effet: { type: 'recolter', coutEnDR: { commune: 1, limitee: 2, rare: 3, exotique: 4 } } },
+      reussite: { kind: 'effet', effet: { type: 'recolter', coutEnDR: COUT_EN_DR } },
       echec: { kind: 'sequence', etapes: [] },
     },
   }],
