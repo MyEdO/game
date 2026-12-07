@@ -122,7 +122,7 @@ function choisirLaLigne(banc: Pick<Banc, 'getState'>, uid: string, heroId: strin
 const attribution = (etat: Jeu) => lignesOffertes(etat, 'fenetreChoisir@victoire#ligne', 'valeur');
 const inventaires = (banc: Pick<Banc, 'getState'>) => banc.getState().party.map((h) => (h.items ?? []).map((o) => o.trappingId));
 
-it('en coop, un geste de victoire conserve sa ligne quand l’hôte retire la précédente', async () => {
+it('en coop, l’invité destine une ligne de la victoire à son seul héros ; la ligne reste et son destinataire change', async () => {
   const { banc: hote, hero, ally, lignes } = victoire();
   const { invite, appliquer, refusRecus, destinatairesDesRefus } = await relierLesSalons(hote);
   hote.getState().affecterLeHerosAuSiege(ally.id, 1);
@@ -131,55 +131,49 @@ it('en coop, un geste de victoire conserve sa ligne quand l’hôte retire la pr
   const [premiere, seconde] = attribution(invite.getState());
   expect([premiere, seconde]).toEqual(lignes.map((ligne) => ligne.uid));
 
-  choisirLaLigne(hote, attribution(hote.getState())[0], hero.id);
-  expect(hote.getState().pendingVictory?.gear?.map((ligne) => ligne.uid)).toEqual([seconde]);
-  expect(attribution(invite.getState())).toEqual([premiere, seconde]);
-  expect(inventaires(hote)).toEqual([['dague'], []]);
+  choisirLaLigne(hote, premiere, hero.id);
+  expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: hero.id });
 
-  choisirLaLigne(invite, premiere, ally.id);
+  Reflect.apply(invite.getState().fenetreChoisir, undefined, ['victoire', 'ligne', premiere, hero.id]);
   Reflect.apply(invite.getState().fenetreChoisir, undefined, ['victoire', 'ligne', 0, ally.id]);
   await vi.advanceTimersByTimeAsync(0);
   expect(refusRecus).toEqual([t('coop.intentRefused'), t('coop.intentRefused')]);
-  expect(appliquer).not.toHaveBeenCalled();
-  expect(inventaires(hote)).toEqual([['dague'], []]);
+  expect(appliquer.mock.calls, 'le héros d’un autre siège : refusé par l’hôte').toEqual([['fenetreChoisir', ['victoire', 'ligne', premiere, hero.id], 1]]);
+  expect(appliquer.mock.results.map((r) => r.value)).toEqual([expect.any(String)]);
+  expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: hero.id });
 
-  choisirLaLigne(invite, seconde, ally.id);
+  choisirLaLigne(invite, premiere, ally.id);
   await vi.advanceTimersByTimeAsync(0);
-  expect(appliquer.mock.calls).toEqual([['fenetreChoisir', ['victoire', 'ligne', seconde, ally.id], 1]]);
-  expect(inventaires(hote)).toEqual([['dague'], ['bouclier']]);
-  expect(hote.getState().pendingVictory?.gear).toEqual([]);
-
-  choisirLaLigne(invite, seconde, ally.id);
-  await vi.advanceTimersByTimeAsync(0);
-  expect(appliquer).toHaveBeenCalledTimes(1);
-  expect(inventaires(hote)).toEqual([['dague'], ['bouclier']]);
-  expect(refusRecus).toEqual(Array(3).fill(t('coop.intentRefused')));
-  expect(destinatairesDesRefus()).toEqual([1, 1, 1]);
+  expect(appliquer.mock.calls.slice(1)).toEqual([['fenetreChoisir', ['victoire', 'ligne', premiere, ally.id], 1]]);
+  expect(appliquer.mock.results[1].value).toBeUndefined();
+  expect(hote.getState().pendingVictory?.destinataires).toEqual({ [premiere]: ally.id });
+  expect(hote.getState().pendingVictory?.gear?.map((ligne) => ligne.uid)).toEqual([premiere, seconde]);
+  expect(inventaires(hote)).toEqual([[], []]);
+  expect(destinatairesDesRefus()).toEqual([1, 1]);
   expect(hote.getState().refus).toBeNull();
 
   await vi.advanceTimersToNextTimerAsync();
-  expect(inventaires(invite)).toEqual([['dague'], ['bouclier']]);
+  expect(invite.getState().pendingVictory?.destinataires).toEqual({ [premiere]: ally.id });
 });
 
-it('l’évaluation de victoire identifie la ligne encore offerte après l’attribution', () => {
-  const { banc, hero, lignes } = victoire();
-  choisirLaLigne(banc, attribution(banc.getState())[0], hero.id);
+it('l’évaluation de victoire offre la ligne destinée comme les autres ; la fermeture livre chacune, son identification gardée', () => {
+  const { banc, hero, ally, lignes } = victoire();
+  choisirLaLigne(banc, lignes[0].uid, ally.id);
   const etat = banc.getState();
   const options = lignesOffertes(etat, 'evaluerLObjet', 'aEvaluer');
-  expect(options).toEqual([lignes[1].uid]);
-  const geste = gesteDuVerbe(etat, { type: 'evaluerLObjet', args: options }, SANS_PISTE);
+  expect(options).toEqual(lignes.map((ligne) => ligne.uid));
+  const geste = gesteDuVerbe(etat, { type: 'evaluerLObjet', args: [lignes[1].uid] }, SANS_PISTE);
   Reflect.apply(etat.evaluerLObjet, undefined, geste.args);
   expect(banc.getState().pendingAppraise).toMatchObject({ gear: { scope: 'victoire', uid: lignes[1].uid }, itemName: lignes[1].label });
-  expect(banc.getState().pendingVictory!.gear![0].effect!.identified).toBe(false);
 
   banc.getState().jetImposerLeResultat('evaluation', 1);
   expect(banc.getState().pendingAppraise).toMatchObject({ roll: 1, success: true });
   banc.getState().jetValider('evaluation');
-  const [bouclier] = banc.getState().pendingVictory!.gear!;
-  expect(bouclier.uid).toBe(lignes[1].uid);
-  expect(bouclier.effect!.identified).toBeUndefined();
-  const dague = banc.getState().party.find((h) => h.id === hero.id)!.items!.find((o) => o.trappingId === 'dague');
-  expect(dague?.identified).toBe(false);
+  expect(banc.getState().pendingVictory!.gear!.map((ligne) => [ligne.uid, ligne.effect!.identified])).toEqual([[lignes[0].uid, false], [lignes[1].uid, undefined]]);
+
+  banc.getState().fenetreFermer('victoire');
+  const objets = (id: string) => banc.getState().party.find((h) => h.id === id)!.items!.map((o) => [o.trappingId, o.identified]);
+  expect([objets(hero.id), objets(ally.id)]).toEqual([[['bouclier', undefined]], [['dague', false]]]);
 });
 
 function patient(id: string, localisations: [SequelleNeuve['location'], SequelleNeuve['location']]) {

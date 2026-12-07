@@ -7,7 +7,7 @@
  * portait de `label` (stock des structures, rôle « libellé », motif « clé absente », 21 entrées).
  * L'id passe au slug canonique et le libellé d'affichage prend le champ qui lui revient.
  *
- * SLUG : mécanique RECOPIÉE de `slugId` (`src/data/schemas/slug.ts:7-15`) — NFD + retrait des diacritiques,
+ * SLUG : mécanique RECOPIÉE de `slugId` (`src/data/schemas/slug.ts`) — NFD + retrait des diacritiques,
  * minuscules, œ/æ, `[^a-z0-9]+` → `-`, tirets de bord retirés. Recopiée et non importée : une
  * migration ne dépend d'aucun module du jeu (le TS n'est pas exécutable ici).
  *
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-/** `slugId` de `src/data/schemas/slug.ts:7-15`, recopié à l'identique (mécanique, pas paraphrase). */
+/** `slugId` de `src/data/schemas/slug.ts`, recopié à l'identique (mécanique, pas paraphrase). */
 const slugId = (label) =>
   label
     .normalize('NFD').replace(/[̀-ͯ]/g, '')

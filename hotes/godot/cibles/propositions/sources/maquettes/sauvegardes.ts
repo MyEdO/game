@@ -1,6 +1,6 @@
 /**
  * Les sauvegardes (#4411) : les feuillets du carnet de route posés sur la table, l'automatique d'abord ; un feuillet dit
- * ce que la sauvegarde porte (`src/noyau/persistance/save.ts:26-34`) (`../../accueil-et-systeme.md`, section
+ * ce que la sauvegarde porte (`SaveGame`, `src/noyau/persistance/save.ts`) (`../../accueil-et-systeme.md`, section
  * `sauvegardes`). États : `sauvegardes` ; `combat`, « Sauvegarder » fermé en plein combat, la raison au survol
  * (`MESSAGE_DU_REFUS`, `src/hote/sauvegardes.ts`).
  */

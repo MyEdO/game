@@ -23,6 +23,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'sort', champ: /^(\.variants\[\d+\])?\.effects[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.onNextCritWhileCondition\.test)[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^\.effets[.[]/, fichier: 'breath-types.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json' },
   { racine: 'offre', champ: /^\.flow[.[]/, fichier: 'activities.json' },

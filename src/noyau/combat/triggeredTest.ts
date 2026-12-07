@@ -463,8 +463,8 @@ function playAfter(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, 
 }
 
 /** `playAfter` d'un applier de cascade, puis le drain de la file différée (`drainPendingLog`,
- *  combatEffects.ts:123) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
- *  journalise après l'applier (cascade.ts:1339). */
+ *  `combatEffects.ts`) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
+ *  (`cascade.ts`) journalise après l'applier. */
 function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc?: ExecCtx['opsCtx']): EntreeDuJournal[] {
   playAfter(get, set, c, after, label, oc);
   return drainPendingLog(get, set).map((e) => e.entree);
@@ -489,8 +489,10 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     ? lierLaSuite(ctx.get, ctx.set, suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, oc.auteurId ?? undefined, 'porteur du Flow'), oc, structuredClone(flow)))
     : { flow: structuredClone(flow) }; // #2097
   if (lie === MAIN_RENDUE) return;
+  // Les Conditions et les Tests lisent le contexte que les feuilles précédentes ont écrit (`woundsDealt`, `blessuresRecues`).
+  const vivant: ExecCtx = { ...ctx, opsCtx: oc };
   executerFlow<Effect, void>(lie.flow, {
-    conditions: () => conditionsDuFlow(ctx),
+    conditions: () => conditionsDuFlow(vivant),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const unit = node.effet.on === 'caster' ? ctx.caster : ctx.target;
@@ -535,11 +537,11 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       return undefined;
     },
     test: (node, reste) => {
-      resolveFlowTest(ctx, node, reste());
+      resolveFlowTest(vivant, node, reste());
       return FIN_DU_FLOW;
     },
     choix: (node, reste) => {
-      resolveFlowChoice(ctx, node, reste());
+      resolveFlowChoice(vivant, node, reste());
       return FIN_DU_FLOW;
     },
     fin: () => undefined,

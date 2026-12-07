@@ -75,7 +75,7 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
 /** Distance d'une route : une route `sea` (mode `'mer'`) porte ses MILLES dans le même champ `km`
- *  (MDG 13/15 l.57-78, `src/noyau/seaVoyageFlow.ts:7`). Source UNIQUE de l'unité. */
+ *  (MDG 13/15 l.57-78, en-tête de `src/noyau/seaVoyageFlow.ts`). Source UNIQUE de l'unité. */
 export function distanceDeRoute(km: number, sea: boolean | undefined): Distance {
   return { valeur: km, unite: sea ? 'milles' : 'km' };
 }
@@ -211,14 +211,11 @@ export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?:
   return Math.ceil((prix * (100 - (issue.negotiator ? NEGOTIATOR_PCT : 0))) / 100);
 }
 
-/** Places payées d'un passage : une par passager, au moins une. */
-export function placesPayees(passengers: number): number {
-  return Math.max(1, passengers);
-}
-
-/** Coût d'un passage payant : prix par passager × places payées (`placesPayees`). */
-export function transportCost(tarif: TarifDePassage, classeId: string, passengers: number, issue?: BargainOutcome): Money {
-  return fromBrass(prixParPassager(tarif, classeId, issue) * placesPayees(passengers));
+/** Coût d'un passage payant : le prix par passager (`prixParPassager`) × la somme des `parts` de place, en pour cent,
+ *  de chaque passager, arrondi au sou supérieur ; sans passager, une place pleine. LDB 51 l.172, l.178 */
+export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], issue?: BargainOutcome): Money {
+  const pourCent = parts.length ? parts.reduce((a, b) => a + b, 0) : 100;
+  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue) * pourCent) / 100));
 }
 
 /** Résultat STRUCTURÉ de la marche forcée : le jet s'affiche en RollLine (recap de voyage),

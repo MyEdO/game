@@ -35,10 +35,6 @@
 .plaques{display:flex;gap:8px}
 .pastilles{display:flex;justify-content:space-between;margin-top:10px;padding:0 2px}
 
-/* la fin du tour */
-#fin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
-#fin span{font-size:14.5px;color:#f0e2c2;white-space:nowrap}
-#fin.ferme span{color:var(--eteint)}
 #tour-outils{position:absolute;left:1474px;top:648px;display:flex;flex-direction:column;gap:10px}
 #systeme{position:absolute}
 #fiche-lue .croix{top:76px}
@@ -173,16 +169,4 @@
 
 /* une suite de frappe : la consigne tient la place du meuble, le champ reste à cliquer */
 .glose.consigne{margin:14px 0 0;height:70px}
-
-/* la fin du combat : la conséquence sous le cartouche ; la victoire rend ses gains dans le bandeau du bas */
-.gains{display:flex;align-items:flex-start;gap:22px;padding-top:6px}
-.argent span{font-size:12px;line-height:17px;color:#2a1d12}
-.argent{display:flex;flex-direction:column;align-items:center}
-.argent b{height:46px;line-height:46px;font-size:30px;color:#3a1a10}
-.vaincus,.lignes-b{padding-left:22px;border-left:1px solid rgba(60,40,20,.4);height:108px}
-.vaincus .rub,.lignes-b .rub{margin-bottom:3px}
-#jet .vaincus .options .plaque{min-width:0}
-.ligne-b{display:flex;align-items:center;gap:9px;height:28px;font-size:14.5px;color:#2a1d12;border-bottom:1px solid rgba(60,40,20,.25)}
-.ligne-b span{flex:1}
-.ligne-b i{font-style:normal;font-size:13px;color:var(--rouille)}
 

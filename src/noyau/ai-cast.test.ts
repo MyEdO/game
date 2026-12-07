@@ -241,7 +241,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
   it('surplus de 4 DR au-dessus du NI → 2 cibles supplémentaires, les plus proches À PORTÉE', () => {
     const c = eusapia();
     const foes = [foeAt('h1', 1, 0), foeAt('h2', 3, 0), foeAt('h3', 5, 0), foeAt('h4', 90, 0)]; // h4 hors portée
-    const plan = aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(true, 8), foes); // 8 − NI 4 = +4 DR
+    const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 8), foes); // 8 − NI 4 = +4 DR
     expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0 });
     expect(plan.extraTargetIds).toEqual(['h2', 'h3']); // h1 = cible principale, exclue ; h4 trop loin
   });
@@ -249,13 +249,13 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
   it('DR juste au NI (pas de surplus) ou sort raté → aucun plan', () => {
     const c = eusapia();
     const foes = [foeAt('h1', 1, 0), foeAt('h2', 3, 0)];
-    expect(aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(true, 5), foes)).toEqual({}); // surplus 1 < 2
-    expect(aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(false, 9), foes)).toEqual({});
+    expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 5), foes)).toEqual({}); // surplus 1 < 2
+    expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(false, 9), foes)).toEqual({});
   });
 
   it('budget plafonné par les adversaires disponibles', () => {
     const c = eusapia();
-    const plan = aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(true, 12), [foeAt('h1', 1, 0), foeAt('h2', 2, 0)]);
+    const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 12), [foeAt('h1', 1, 0), foeAt('h2', 2, 0)]);
     expect(plan.extraTargetIds).toEqual(['h2']); // budget 4 mais une seule cible en plus
   });
 });
@@ -271,21 +271,21 @@ describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incan
   it('option ON, aucune cible neuve à portée → le reliquat ENTIER rejoint l’axe Dégâts (jamais gaspillé)', () => {
     reglerLaPartie('magie-vdm-incantation', true);
     const c = eusapia();
-    const plan = aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]); // 8 − NI 4 = +4 DR, budget VDM = 4
+    const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]); // 8 − NI 4 = +4 DR, budget VDM = 4
     expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 4 });
     expect(plan.extraTargetIds).toEqual([]);
   });
 
   it('option OFF (LDB) → aucun axe Dégâts, même sans cible neuve (aucun plan)', () => {
     const c = eusapia();
-    expect(aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)])).toEqual({});
+    expect(aiOvercastPlan(null, c, { targetId: 'h1' }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)])).toEqual({});
   });
 
-  it('sort NON-missile (`missile=false`) : l’axe Dégâts n’est JAMAIS proposé, même option ON', () => {
+  it('sort NON-missile (`missile` absent) : l’axe Dégâts n’est JAMAIS proposé, même option ON', () => {
     reglerLaPartie('magie-vdm-incantation', true);
     const c = eusapia();
-    const plan = aiOvercastPlan(null, c, { targetId: 'h1', missile: false }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]);
-    expect(plan).toEqual({}); // aucune cible neuve, et l'axe Dégâts fermé par `missile=false` → rien à allouer
+    const plan = aiOvercastPlan(null, c, { targetId: 'h1' }, { ...carreau, missile: undefined }, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]);
+    expect(plan).toEqual({}); // aucune cible neuve, et l'axe Dégâts fermé hors Projectile → rien à allouer
   });
 });
 
@@ -302,7 +302,7 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
   };
   const pretre = () => pose('p', 'heros', 0, 0, 0);
   const planDe = (spell: SpellData, sl: number, pool: Combatant[], lanceur = pretre(), targetId = 'a1') =>
-    aiOvercastPlan(null, lanceur, { targetId, missile: false }, spell, jet(sl), [lanceur, ...pool]);
+    aiOvercastPlan(null, lanceur, { targetId }, spell, jet(sl), [lanceur, ...pool]);
 
   it('Guérison à +4 DR, trois alliés blessés et un ennemi au contact → trois soignés, jamais l’ennemi (LDB 41 l.27)', () => {
     const plan = planDe(guerison, 4, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 0, 1), pose('e1', 'ennemi', -1)]);
@@ -348,6 +348,6 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
     const lanceur = pretre();
     const pool = [lanceur, pose('e1', 'ennemi', 1), pose('e2', 'ennemi', 1, 1), pose('a1', 'heros', 0, 1)];
     expect(overcastTargetCandidates(null, pool, lanceur, 'e1', choc, 'arcane', 0).map((c) => c.id)).toEqual(['e2']);
-    expect(aiOvercastPlan(null, lanceur, { targetId: 'e1', missile: false }, choc, jet(2), pool).extraTargetIds).toEqual(['e2']);
+    expect(aiOvercastPlan(null, lanceur, { targetId: 'e1' }, choc, jet(2), pool).extraTargetIds).toEqual(['e2']);
   });
 });

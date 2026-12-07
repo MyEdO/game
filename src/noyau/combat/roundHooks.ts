@@ -54,7 +54,7 @@ import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
-import { entreeDeFait } from '../../engine/faits';
+import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
@@ -128,9 +128,9 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   //    (`simpleTriggeredTestStep`). Les DÉGÂTS périodiques ont DÉJÀ été appliqués par le dispatcher (hook
   //    `end-of-round`) ; seul le TEST passe en cascade. En TÊTE (physiologique).
   steps.push(...collectRoundEndTestSteps(get, c));
-  // (Mâchoires d'acier n'est PLUS un Test de fin de Round : c'est un effet `onGainCondition` data-driven,
+  // (Mâchoires d'acier n'est PAS un Test de fin de Round : c'est un effet `onGainCondition` data-driven,
   //  déclenché à l'acquisition du Sonné — cf. talents.json + brique `combat/triggeredTest`.)
-  // (Récupération du Brisé : MIGRÉE en DONNÉES — son retrait « caché » + Exténué SANS-Test sont appliqués
+  // (Récupération du Brisé : en DONNÉES — son retrait « caché » + Exténué SANS-Test sont appliqués
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
   // 3) Se-fatiguer (règle optionnelle) — l'incrément du compteur a déjà eu lieu dans le hook ; ici on
   //    n'émet l'étape que si le seuil est atteint (Test de Résistance différé).
@@ -286,7 +286,7 @@ export const TABLES = {
           // Dispatch UNIQUE des effets `onRoundEnd` (États : dégâts/dissipation ; Traits/Talents : réactions) —
           // fireTriggers réunit toutes les sources, aucun chemin par-kind. Inerte sans donnée. Pas de réaction
           // de fin de Round pour un combattant HORS COMBAT (un cadavre ne brûle/saigne plus — le dispatcher
-          // autorise désormais les effets `on:'self'` sur une cible hors-combat, on filtre donc ici).
+          // autorise les effets `on:'self'` sur une cible hors-combat, on filtre donc ici).
           // Le porteur hors d'action est SAUTÉ ici comme dans `openRoundEndCascade` (prédicat MIROIR) —
           // ÉCART AU RAW suivi par #1265 (Test d'entretien de fin de Round : LDB 16 l.68-78).
           // `deferInteractiveTest` : un Test de RÉCUPÉRATION d'État en DONNÉES (Empoisonné Résistance…) routé
@@ -344,15 +344,19 @@ export const TABLES = {
         }
       },
     },
-    // --- Migration ISO-COMPORTEMENT des derniers blocs du franchissement de Round (corps copiés tel quel,
-    //     `ctx.sink` remplace `tickLine`). Pas de hook suspensif (aucun pending). ---
+    // --- Derniers blocs du franchissement de Round : leurs lignes passent par `ctx.sink`. Pas de hook
+    //     suspensif (aucun pending). ---
     {
       id: 'tick-death', // LDB 18 l.15, dans les deux modes : #1595 c.6219559935
       phase: 'onRoundEnd',
       order: 76,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
-        for (const c of battle.combatants) tickDeath(c, catalogue).forEach((e) => sink(e, c));
+        for (const c of battle.combatants) {
+          const a: Applique = [];
+          tickDeath(c, a, catalogue);
+          a.forEach((e) => sink(e, c));
+        }
       },
     },
     {

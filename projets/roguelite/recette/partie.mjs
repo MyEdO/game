@@ -6,6 +6,7 @@ import {
   enSous,
   erreurs,
   geste,
+  GESTE_DU_RECIT,
   jouerLeCombat,
   lancer,
   page,
@@ -16,13 +17,14 @@ import {
   surLaPartieFixe,
   contenu,
   membres,
+  poserLesNiveaux,
   poserLesTrophees,
 } from './commun.mjs';
 
 /** Le refus du noyau d'un acte de soin de 20 CO que les bourses de la compagnie ne couvrent pas (`bourse.montantRefuse`). */
 const TROP_CHER = 'Pas assez d’argent : il faut 20 CO.';
-/** Les bâtiments d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
-const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)) contenu(e).batiments[k] = 0; };
+/** Les établissements d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
+const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, salle: 0, forge: 0, cartographe: 0 });
 
 (async () => {
   const b = await lancer();
@@ -30,12 +32,12 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   const constater = (ok, quoi) => { if (!ok) echecs.push(quoi); console.log(`${ok ? '✓' : '✗'} ${quoi}`); };
   // En expédition, sur une partie neuve : la Chronique s'ouvre sur la salle, sans le rail du hameau, et se ferme
   // (croix, Échap) en rendant la salle.
-  const q = await page(b, [1366, 768], surLaPartieFixe(SANS_BATIMENT));
+  const q = await page(b, [1366, 768], surLaPartieFixe(SANS_ETABLISSEMENT));
   await geste(q, 'ouvrir-depart'); await q.click('[data-a="preparer"]'); await q.click('[data-a="partir"]');
   for (const fermer of [() => q.click('[data-a="fermer-panneau"]'), () => q.keyboard.press('Escape')]) {
     await q.click('[data-a="chronique"]');
     const ouverte = await q.isVisible('.chronique');
-    constater(ouverte && !(await q.$('.rail-batiments')), 'la Chronique s’ouvre en expédition, sans le rail du hameau');
+    constater(ouverte && !(await q.$('.rail-etablissements')), 'la Chronique s’ouvre en expédition, sans le rail du hameau');
     if (!ouverte) break;
     await q.screenshot({ path: `${CAPTURES}/partie-chronique-expedition.png` });
     await fermer();
@@ -43,7 +45,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   }
   await q.context().close();
   let p = await page(b, [1366, 768], surLaPartieFixe((e) => {
-    SANS_BATIMENT(e);
+    SANS_ETABLISSEMENT(e);
     poserLesTrophees(e, 4);
     // Le pas, puis le plan suivi en partie, laissent au héros servi de quoi prendre une Compétence à la fiche.
     for (const h of membres(e)) h.xp = 630;
@@ -60,7 +62,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   // L'hospice au palier 1, un héros aux déchirures à soigner : le refus se dit avant le clic ; au clic, le refus comme le
   // soin joué se lisent en toast par-dessus le panneau.
   const plaies = (e, or) => {
-    poserLaBourse(e, or); contenu(e).batiments.temple = 1;
+    poserLaBourse(e, or); poserLesNiveaux(e, { hospice: 1 });
     membres(e)[0].traumas = [
       { uid: 't1', label: 'Déchirure musculaire (Mineure)', traumaId: 'dechirure-autre-mineure', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 },
       { uid: 't2', label: 'Fracture (Mineure)', traumaId: 'fracture-jambe-mineure', location: 'jambeD', kind: 'fracture', severity: 'mineur', recoveryDays: 37, recoveryTotal: 40 },
@@ -68,7 +70,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   };
   for (const bourse of [6, 20]) {
     const h = await page(b, [1829, 1029], surLaPartieFixe((e) => plaies(e, bourse)));
-    await geste(h, 'batiment', 'temple'); await geste(h, 'client', membres(await sauvegarde(h))[0].id);
+    await geste(h, 'batiment', 'hospice'); await geste(h, 'client', membres(await sauvegarde(h))[0].id);
     const panser = '[data-a="hospice"][data-k="traumatisme"]';
     if (bourse === 6) {
       const ferme = await h.$eval(panser, (x) => [x.disabled, x.dataset.bulle, x.textContent.trim()]);
@@ -128,7 +130,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   const orAvantRenvoi = await or();
   await p.click(`[data-a="congedier"][data-id="${blesse}"]`); await p.click(`[data-a="congedier-ok"][data-id="${blesse}"]`);
   constater((await or()) === orAvantRenvoi && !(await p.$(`.socle-compagnie [data-id="${blesse}"]`)), 'le relais renvoie le héros, confirmé, sans rien rapporter');
-  await geste(p, 'fermer-panneau'); await geste(p, 'batiment', 'temple'); await p.click('.tete-service [data-a="ameliorer"]');
+  await geste(p, 'fermer-panneau'); await geste(p, 'batiment', 'hospice'); await p.click('.tete-service [data-a="ameliorer"]');
   const orAvantRemede = await or();
   await p.click('.remedes [data-a="provision"]');
   constater((await or()) < orAvantRemede, 'l’hospice vend une potion au héros servi');
@@ -196,7 +198,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
         revu = true;
         await p.click('.carton [data-a="revoir"]');
         constater(await p.isVisible('#combat') && !(await p.$('#combat .main')), '« Revoir le combat » rouvre l’écran du combat en source figée');
-        await p.waitForTimeout(400); await p.click('#combat [data-v="0"]'); await p.click('#combat-fin');
+        await p.waitForTimeout(400); await p.click('#combat [data-v="0"]'); await p.click(GESTE_DU_RECIT);
         constater(await p.isVisible('.carton [data-a="fermer"]'), 'revoir le combat rend le carton');
       }
     }

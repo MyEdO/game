@@ -167,7 +167,7 @@ describe('possession réseau (netOwnership)', () => {
   });
 
   it('modale ouverte : seul son CONCERNÉ agit (défense du héros de l’invité)', () => {
-    // La défense est désormais une étape `jet:'defense'` de la cascade `combat` (pendingDefense = porteur de
+    // La défense est une étape `jet:'defense'` de la cascade `combat` (pendingDefense = porteur de
     // données) ; l'owner de la modale `cascade` = l'actorId de l'étape (le défenseur h2).
     const s = base({
       pendingDefense: { attackerId: 'e1', defenderId: 'h2' } as Jeu['pendingDefense'],

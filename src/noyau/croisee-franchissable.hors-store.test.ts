@@ -23,11 +23,9 @@ import { texteDe } from '../engine/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/**
- * Croisée FRANCHISSABLE (#700) : sauter par une fenêtre d'étage EST la chute volontaire (LDB 15 l.82,
- * EDO 01 l.229) ; l'enjamber de plain-pied est un geste sans Test (LDB 15 l.55) qui paie l'allège de
- * CETTE croisée (`WallSeg.allege`, arbitrage #700 du 2026-10-04). L'atterrissage d'exploration est un PAS du groupe (`deplacerLeGroupe`).
- */
+// Croisée FRANCHISSABLE (#700) : sauter par une fenêtre d'étage EST la chute volontaire (LDB 15 l.82,
+// EDO 01 l.229) ; l'enjamber de plain-pied est un geste sans Test (LDB 15 l.55) qui paie l'allège de
+// CETTE croisée (`WallSeg.allege`, arbitrage #700 du 2026-10-04). L'atterrissage d'exploration est un PAS du groupe (`deplacerLeGroupe`).
 
 /** Déclencheur `once` sur la case (x,y) au rez : son drapeau prouve que `checkTriggers` a joué. */
 const piege = (x: number, y: number): Scene['triggers'][number] =>

@@ -75,7 +75,7 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
     return adjacentWalkable(sc, ent.pos, partyPos, cat);
   }
   // Déplacement simple : on renvoie la case cliquée telle quelle. Le franchissement vertical s'auto-dérive
-  // du relief le long du chemin (`pathTo` via `surfaceLink` — rampe/falaise), plus aucun escalier explicite.
+  // du relief le long du chemin (`pathTo` via `surfaceLink` — rampe/falaise), sans escalier explicite.
   return tile;
 }
 

@@ -27,6 +27,8 @@ import type {
   ScheduledEffect,
   Suite,
   RevealEntry,
+  Perte,
+  PertesDuMembre,
 } from './pendings';
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
@@ -110,7 +112,8 @@ import {
 } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
-import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
+import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { developper, refusDeDevelopper } from './developpement';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -124,7 +127,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
-import { avecSequelles, traumaById, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
+import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
@@ -193,7 +196,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert } from '../data/schemas/catalogue/semences';
 import { designeGaranti } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { loseWounds, inDeathCondition, isOutOfAction } from '../engine/conditions';
+import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { avecLeLot, ecrireLesPorteurs, lotDeLObjet, sansLeLot } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -230,13 +233,12 @@ import { nomDe } from '../engine/nom';
 import { compagnieParId, effectifDeLaCompagnie, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
-/**
- * Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
- * (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
- * (`gearFromEffects`/`applyEffectsLoot`/`attribuerLaLigne`), les déclencheurs de zone
- * (`checkTriggers`) et l'empilement des révélations en étapes d'affichage (`pushReveal`).
- * Module FEUILLE — n'importe RIEN de combatFlow.
- */
+// Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
+// (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
+// (`gearFromEffects`/`applyEffectsLoot`/`attribuerLaLigne`), les déclencheurs de zone
+// (`checkTriggers`) et l'empilement des révélations en étapes d'affichage (`pushReveal`).
+// Module FEUILLE — n'importe RIEN de combatFlow.
+
 /**
  * SÉQUENCE D'ACCUEIL d'une révélation (#942 L8) — évaluée sur l'état qui reçoit l'étape :
  *  - `own` : la révélation ouvre SA séquence, quoi qu'il y ait en vol. La séquence en vol d'un AUTRE
@@ -426,13 +428,43 @@ export function butinDesVaincus(
   });
 }
 
-/** Livre les lignes `lignes` au héros `heroId` (défaut : le premier du groupe, `choisirHeros`). Une ligne `transfert`
- *  change son lot de porteur par le cœur de `transmettreLObjet` (`sansLeLot`, `avecLeLot`, `ecrireLesPorteurs`), son
- *  porteur écrit s'il est encore en jeu ; une ligne `effect` joue son `giveTrapping`. */
-export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], heroId?: string): SignalDeSuite {
-  const transferts = lignes.flatMap((g) => (g.transfert ? [g.transfert] : []));
-  const receveur = transferts.length ? choisirHeros(get(), heroId) : null;
-  if (receveur) {
+/** Ce que portaient les héros avant la réécriture de fin de combat (`finalizeBattle`), par id : le nombre de leurs
+ *  critiques subis, les `uid` de leurs séquelles. */
+export type AvantLesPertes = ReadonlyMap<string, { critiques: number; sequelles: ReadonlySet<string> }>;
+
+/** L'instantané `AvantLesPertes` des héros `heros`. */
+export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
+  new Map(heros.map((h) => [h.id, { critiques: h.critEntriesSuffered?.length ?? 0, sequelles: new Set((h.traumas ?? []).map((t) => t.uid)) }]));
+
+/** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
+ *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
+ *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée. #5742 */
+export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
+  return heros.flatMap((h) => {
+    const c = combattants.find((x) => x.id === h.id);
+    const deja = avant.get(h.id);
+    const pertes: Perte[] = [
+      ...(h.dead ? [{ genre: 'mort' } as const] : []),
+      ...(c?.exitReason ? [{ genre: 'sortie', raison: c.exitReason } as const] : []),
+      ...(c && !h.dead && !c.exitReason && hasCondition(c, COND.inconscient, cat) ? [{ genre: 'horsDeCombat' } as const] : []),
+      ...(h.critEntriesSuffered ?? []).slice(deja?.critiques ?? 0).map((critId) => ({ genre: 'critique', critId }) as const),
+      ...(h.traumas ?? []).filter((t) => !deja?.sequelles.has(t.uid)).map((t) => ({ genre: 'sequelle', traumaUid: t.uid }) as const),
+    ];
+    return pertes.length ? [{ heroId: h.id, pertes }] : [];
+  });
+}
+
+/** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
+ *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
+ *  `transmettreLObjet` (`sansLeLot`, `avecLeLot`, `ecrireLesPorteurs`), son porteur écrit s'il est encore en jeu ; une
+ *  ligne `effect` joue son `giveTrapping`. */
+export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): SignalDeSuite {
+  const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
+  for (const g of lignes) {
+    const receveur = g.transfert ? choisirHeros(get(), destinataires[g.uid]) : null;
+    if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
+  }
+  for (const { receveur, transferts } of parReceveur.values()) {
     const lotsDe = (porteur: string) => transferts.filter((u) => u.porteur === porteur).flatMap((u) => u.lot);
     set((s: Jeu) => ecrireLesPorteurs(s, {
       ...Object.fromEntries(transferts.map((u) => [u.porteur, (items: ItemInstance[]) => sansLeLot(items, lotsDe(u.porteur))])),
@@ -442,7 +474,7 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
       get().ecrireAuJournal(entreeDeFait(receveur, faitDAcquisition(receveur, objetRecu(objet), 1)));
     }
   }
-  const effets = lignes.flatMap((g) => (g.effect ? [heroId ? { ...g.effect, heroId } : g.effect] : []));
+  const effets = lignes.flatMap((g) => (g.effect ? [destinataires[g.uid] ? { ...g.effect, heroId: destinataires[g.uid] } : g.effect] : []));
   return effets.length ? applyEffects(get, set, effets) : undefined;
 }
 
@@ -481,17 +513,23 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
   return undefined;
 }
 
-/** Attribue la ligne `uid` du butin (`pendingLoot` ou `pendingVictory`) au héros choisi (`livrerLeButin` : qualités,
- *  teinte et identification conservées), la ligne quitte la fenêtre. Source unique de l'attribution (victoire ET
- *  fenêtre de loot), corps des choix `butin.ligne` et `victoire.ligne`. */
-export function attribuerLaLigne(get: Get, set: SetFn, key: 'pendingLoot' | 'pendingVictory', uid: IdDeLigneDeButin, heroId: string) {
-  const bucket = garanti(get()[key], key, 'butin ouvert');
+/** Attribue la ligne `uid` du butin hors combat (`pendingLoot`) au héros choisi (`livrerLeButin` : qualités, teinte et
+ *  identification conservées), la ligne quitte la fenêtre. Corps du choix `butin.ligne`. */
+export function attribuerLaLigne(get: Get, set: SetFn, uid: IdDeLigneDeButin, heroId: string) {
+  const bucket = garanti(get().pendingLoot, 'pendingLoot', 'butin ouvert');
   const ligne = garanti(bucket.gear?.find((g) => g.uid === uid), uid, 'ligne de butin');
   // Une ligne de butin est un `giveTrapping` ou un transfert par construction (`gearFromEffects`, `butinDesVaincus`) :
   // elle ne porte aucun canal de dés, donc le retrait qui suit ne peut pas passer devant un dé (#1508).
-  nePeutPasDifferer(livrerLeButin(get, set, [ligne], heroId), 'attribuerLaLigne');
-  const retrait: PatchDeFlux = { [key]: { ...bucket, gear: (bucket.gear ?? []).filter((g) => g.uid !== uid) } };
+  nePeutPasDifferer(livrerLeButin(get, set, [ligne], { [uid]: heroId }), 'attribuerLaLigne');
+  const retrait: PatchDeFlux = { pendingLoot: { ...bucket, gear: (bucket.gear ?? []).filter((g) => g.uid !== uid) } };
   set(retrait);
+}
+
+/** Destine la ligne `uid` du butin de la victoire au héros `heroId`, reprenable : la ligne reste à la fenêtre, et sa
+ *  fermeture la livre à son destinataire (`livrerLeButin`). Corps du choix `victoire.ligne`. */
+export function destinerLaLigne(get: Get, set: SetFn, uid: IdDeLigneDeButin, heroId: string) {
+  const pv = garanti(get().pendingVictory, 'pendingVictory', 'victoire ouverte');
+  set({ pendingVictory: { ...pv, destinataires: { ...pv.destinataires, [uid]: heroId } } });
 }
 
 /** Les créatures que le choix `victoire.depecer` offre : les vaincues de `pendingVictory` à profil de récolte. ZI 13 */
@@ -708,6 +746,9 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   }
   const avant = comptePorteursDeSuite(get());
   const lignes = applyOps(c, rest, ctx);
+  // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
+  base.woundsDealt = ctx.woundsDealt;
+  base.blessuresRecues = ctx.blessuresRecues;
   if (!get().battle) lignes.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (comptePorteursDeSuite(get()) <= avant) return lignes;
   set(touchActors(get()));
@@ -855,10 +896,10 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   return { applique: journal };
 }
 
-/** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 /** Le Test d'Exposition (Résistance). LDB 18 l.327-334 */
 const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
+/** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
 
 /** Les dés TOMBÉS de la grappe de `step`, par clé (`opsDeCle`), relus sur les étapes sœurs jusqu'à elle : rien n'est
@@ -1417,7 +1458,7 @@ function preparerLeTestDeScene(
     return {
       id: actor.id, label: nomDe(actor), value,
       // La LIGNE MONTÉE voyage avec le candidat : base NUE + lignes nommées telles que le monteur les
-      // a émises (famille et fiche comprises). L'affichage n'a plus rien à recomposer.
+      // a émises (famille et fiche comprises). L'affichage n'a rien à recomposer.
       base: line.base, ...(line.mods ? { mods: line.mods } : {}),
       target: line.target, ...(line.clamped != null ? { clamped: line.clamped } : {}),
       psychMod: psychMod || undefined,
@@ -1696,7 +1737,7 @@ export interface EffectEnv {
   set: SetFn;
   pushReveal(entry: RevealEntry): void;
   /** DR (SL) du Test résolu qui a produit ce lot d'Effets (`jetValider('test')`/`pt.sl`, symétrique de
-   *  `opsCtx.sl` en combat, `testDeclenche.ts:159`) — absent hors Test (déclencheur de scène, etc.). */
+   *  `opsCtx.sl` en combat, `applyTriggeredTestBranch`, `combat/triggeredTest.ts`) — absent hors Test (déclencheur de scène, etc.). */
   sl?: number;
   /** Libellé du Flow qui applique ce lot (`runFlow`) : la SOURCE d'un effet durable ou d'un état du navire
    *  qu'une feuille ne nomme pas (`EffectOp.label`). */
@@ -2606,7 +2647,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: '' }),
     refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
     apply: (e, env) => {
-      // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaById`
+      // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaAvecConvalescence`
       // (fiche `traumas.json` résolue par `dechirureFractureFicheId`, effets en-combat + convalescence),
       // amputation via les séquelles permanentes (`permanentAmputations`). criticalWounds suit (compteur LDB 18).
       const cible = env.hero(e.heroId);
@@ -2619,7 +2660,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const ampSequel = e.location === 'tete' ? 'oeil-perdu' : e.location === 'brasG' || e.location === 'brasD' ? 'main-bras-ampute' : 'membre-inferieur-ampute';
       const traumas = e.kind === 'amputation'
         ? permanentAmputations([ampSequel], e.location, undefined, cat)
-        : [traumaById(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
+        : [traumaAvecConvalescence(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
       const labels = traumas.map((tr) => tr.label);
       const who = env.mutateHero(whoId, (h) => ({ ...h, traumas: avecSequelles(h.traumas, structuredClone(traumas)), criticalWounds: (h.criticalWounds ?? 0) + 1 }));
       if (who) {
@@ -2922,6 +2963,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
     refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : t('eff.etablissementAbsent')),
     apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
+  },
+  developper: {
+    group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
+    make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
+    refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
+    apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',

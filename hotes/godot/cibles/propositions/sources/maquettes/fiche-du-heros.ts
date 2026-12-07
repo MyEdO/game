@@ -1,8 +1,9 @@
 /**
  * La fiche du héros (#4411), ouverte sur ses possessions (`../../heros.md`, section `fiche-possessions`), au gabarit de
  * la fiche jugée (`../../../maquettes/fiche-du-heros.jpg`) : les sets d'armes et la ligne pressée, dont les gestes sont
- * ceux de `src/noyau/gestesDeLObjet.ts` ; sets `src/noyau/partyFlow.ts:264-309` (LDB 14 l.138), composant
- * `partyFlow.ts:580-647` (LDB 46 l.107-113), prothèse `partyFlow.ts:718-745` (LDB 73 l.19, l.23), Faveur
+ * ceux de `src/noyau/gestesDeLObjet.ts` ; sets `creerLaPanoplie`, `supprimerLaPanoplie`, `garnirLaPanoplie`
+ * (`src/noyau/partyFlow.ts`, LDB 14 l.138), composant `acheterLaComposante` (LDB 46 l.107-113), prothèse
+ * `entrainerLaProthese` (LDB 73 l.19, l.23), Faveur
  * `src/noyau/favorFlow.ts` (LDB 23 l.141-151).
  */
 import type { Carac, Ecran, FicheDuHeros, HerosDuGroupe, IdentiteDuHeros, ObjetDuHeros, ObjetOuvert, Reserve } from './maquette.ts';

@@ -1,6 +1,3 @@
-import type { MarcheDAuteur } from '../../noyau/worldMap';
-import type { IdsParEspace } from '../../data/schemas/_ids.generated';
-
 /**
  * INDEX GÉOGRAPHIQUE DE LA GRANDE PRINCIPAUTÉ DU REIKLAND (2512 CI) — transcription VERBATIM du Compagnon
  * de « Mort sur le Reik » ch.11 « Règles du commerce », l.183-270 (les trois sous-index : Reikland
@@ -19,6 +16,8 @@ import type { IdsParEspace } from '../../data/schemas/_ids.generated';
  * (pourtant « Commerce » en Produits) NE PAS inverser (l.166-168) → indice ambigu, on n'invente pas.
  * `wineBonusEchelons` n'est posé que là où le livre le CITE explicitement (Kemperbad, +2 échelons, l.95).
  */
+import type { MarcheDAuteur } from '../../noyau/worldMap';
+import type { IdsParEspace } from '../../data/schemas/_ids.generated';
 
 /** Colonne « Produits » du livre → id de cargaison, l'espace `cargoes.json?voie=terre` de
  *  `IdsParEspace`. `commerce-terre`/`subsistance` sont des MARQUEURS (pas des biens) portés tels quels ;

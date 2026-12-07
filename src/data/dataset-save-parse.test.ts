@@ -1,12 +1,3 @@
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { DATASET_KEYS, datasetEditable, datasetFile, datasetObject, datasetObjectSerializeRoot, datasetSerializeRoot, resetData } from './overrides';
-import { validateDataset } from './schemas/validate';
-import { serializeDataset } from './schemas/serialize';
-import { versDisque } from './schemas/grammaire/prose';
-import { catalogueDuProcessus } from './catalogueDuProcessus';
-
 /**
  * Garde STRUCTURELLE « la SAUVEGARDE de l'éditeur passe » (#1467 L1b V-FLIP-TABLE, soldée #1530).
  *
@@ -17,6 +8,14 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
  * Le stock de refus est VIDE et le reste : une clé neuve mal câblée (fichier non dérivable, racine
  * sérialisée nue par-dessus l'enveloppe de son document) est ROUGE, nominativement.
  */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATASET_KEYS, datasetEditable, datasetFile, datasetObject, datasetObjectSerializeRoot, datasetSerializeRoot, resetData } from './overrides';
+import { validateDataset } from './schemas/validate';
+import { serializeDataset } from './schemas/serialize';
+import { versDisque } from './schemas/grammaire/prose';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Un dataset qu'AUCUN def ne route vers l'édition ne se sauvegarde pas : il est hors du contrat
  *  de save PAR DÉCLARATION (`exposition.edit` = `none`), jamais par une liste en dur. */

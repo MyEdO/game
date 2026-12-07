@@ -32,12 +32,15 @@ export function estOutillageDeQc(rel: string): boolean;
 export const TOMBSTONE_FAMILIES: { rx: RegExp; label: string }[];
 export function tombstonesIn(text: string): string[];
 export function scanTombstones(relPath: string, contenu: string): Finding[];
+/** JSDoc suivie, après des blancs seulement, d'une autre JSDoc, hors bloc d'en-tête du fichier et bloc libre `@contrat`. */
+export function scanJsdocOrphelines(relPath: string, contenu: string): Finding[];
+/** Fichier de code suivi d'un numéro de ligne, cité dans un commentaire. */
+export function scanRenvoisDeLigne(relPath: string, contenu: string): Finding[];
 
 export const LEGACY_VOCAB_FAMILIES: { rx: RegExp; label: string; domaine?: (rel: string) => boolean }[];
 export const LEGACY_VOCAB_EXCLUSIONS: { rx: RegExp; label: string }[];
 export function legacyVocabIn(text: string, relPath: string): string[];
 export function scanLegacyVocab(relPath: string, contenu: string): Finding[];
-export function scanLegacyVocabHorsStock(relPath: string, contenu: string): Finding[];
 
 export const EXCUSE_GUARD_ACTIVE: boolean;
 export const EXCUSE_RX: RegExp;
@@ -64,10 +67,10 @@ export interface PlacedFinding {
   detail: string;
   horsBaseline?: true;
 }
-export interface BaselineVerdict<E = BaselineEntry> {
+export interface BaselineVerdict {
   nouveaux: PlacedFinding[];
-  connus: { finding: PlacedFinding; entry: E }[];
-  perimees: E[];
+  connus: { finding: PlacedFinding; entry: BaselineEntry }[];
+  perimees: BaselineEntry[];
 }
 export const DECISIONS_BASELINE_PATH: string;
 export function loadDecisionsBaseline(path?: string): BaselineEntry[];
@@ -77,8 +80,4 @@ export function partitionBaseline(
   baseline: BaselineEntry[],
   textesScannes: ReadonlyMap<string, string>,
 ): BaselineVerdict;
-export function partitionVocabulaire(
-  findings: PlacedFinding[],
-  textesScannes: ReadonlyMap<string, string>,
-): BaselineVerdict<import('./legacyVocabStock.mjs').SiteVocab>;
 export function formatBaselineReport(verdict: BaselineVerdict): string[];

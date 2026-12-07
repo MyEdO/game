@@ -203,8 +203,8 @@ export function scanRollSeamExclusivity(relPath, contenu, opts = {}, sourceFile)
 //   (D) le roulage DÉLÉGUÉ AU MOTEUR — `rollSeamExcluded` exempte `src/engine/**` de principe (le
 //       moteur reçoit un rng, il ne décide pas du surfaçage) ; un export d'engine dont le corps
 //       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes
-//       (`engine/massBattle.ts:124 rollMightTest` → `rollTest`, atteint par
-//       `resolveClash` → `massBattleFlow.ts:845`).
+//       (`rollMightTest` (`src/engine/massBattle.ts`) → `rollTest`, atteint par
+//       `resolveClash` → `jouerLeTestSpectaculaire` (`src/noyau/massBattleFlow.ts`)).
 // Les listes (stocks + justifications) restent EN POLICY dans `rollSeamWhitelist.mjs`.
 // ===========================================================================================
 
@@ -282,7 +282,7 @@ export const DES_HORS_PORTE_RX = new RegExp(`\\b(?:${AMORCE_DES.join('|')}|int)\
 
 /**
  * CRITÈRE STRUCTUREL du `.int(` — un dé de RNG porte SA PLAGE (`rng.int(1, 10)`, `base.int(min, max)`,
- * `battleRng().int(0, l.length - 1)` : `RNG.int(min, max)`, `src/engine/dice.ts:7`). Un `.int()` de
+ * `battleRng().int(0, l.length - 1)` : `RNG.int(min, max)` (`src/engine/dice.ts`)). Un `.int()` de
  * schéma zod ne tire rien et n'a pas d'argument, ou n'en porte qu'un message. Sans ce critère, 18
  * sites de schéma de `src/data/schemas/**` comptaient comme des dés — mesure du 2026-09-05 :
  * `defs-scenes/worldmap.ts` 4, `defs/props.ts` 1, `defs/surincantation.ts` 6, `defs/vehicles.ts` 1,

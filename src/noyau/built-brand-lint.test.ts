@@ -63,9 +63,9 @@ describe('#1262 — le lint mure les ROUTES DE FORGE de la marque', () => {
    * LA ROUTE DE L'ALIAS (#1262 V3 Lf) — les sélecteurs de cast filtrent par NOM d'identifiant : une
    * seule ligne (`type A = BuiltCascadeStep`) suffisait à sortir du radar, et le cast passait alors tsc ET
    * eslint (mesuré EXIT 0 avant fermeture). L'alias est donc refusé À SA DÉCLARATION — mais seulement
-   * quand le type ALIASÉ EST la marque : « aucun alias légitime n'existe » est FAUX, mesuré (4 sites,
-   * `nightBands.ts` l.104/115/116 + `cascade.ts` l.57, types de CALLBACK qui exigent des étapes
-   * mintées). Employer la marque dans une signature n'est pas la déguiser — les deux cas sont ici.
+   * quand le type ALIASÉ EST la marque : « aucun alias légitime n'existe » est FAUX, mesuré (4 sites :
+   * `NightRowApplier` et `NightBandApplier` ×2 de `nightBands.ts`, `CascadeApplier` de `cascade.ts`, types de
+   * CALLBACK qui exigent des étapes mintées). Employer la marque dans une signature n'est pas la déguiser — les deux cas sont ici.
    */
   it('`type A = BuiltCascadeStep` — l’ALIAS est refusé à sa DÉCLARATION (sinon le cast repasse par un autre nom)', async () => {
     const code = [
@@ -250,9 +250,9 @@ describe('#1667 — le lint mure les ROUTES DE FORGE du dé d’une table tirée
   });
 });
 
-/** LA MARQUE DU MAXIMUM DES BLESSURES (`MaximumDesBlessures`, #1463) — sous le même verrou : ses fabriques sont
- *  `blessuresPosees` et `blessuresReconciliees` (`engine/characteristics.ts`), dont l'unique cast porte son
- *  exemption AU SITE. Ses TROIS LIMITES ASSUMÉES (JSDoc de la marque, `engine/types.ts`) sont ici en témoin. */
+// LA MARQUE DU MAXIMUM DES BLESSURES (`MaximumDesBlessures`, #1463) — sous le même verrou : ses fabriques sont
+// `blessuresPosees` et `blessuresReconciliees` (`engine/characteristics.ts`), dont l'unique cast porte son
+//  exemption AU SITE. Ses TROIS LIMITES ASSUMÉES (JSDoc de la marque, `engine/types.ts`) sont ici en témoin.
 /** Forme de `wounds` (`engine/types.ts`) : chaque directive doit être CONSOMMÉE, chaque limite compiler. */
 const SONDE_MAXIMUM = `
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
@@ -399,10 +399,9 @@ describe('#1262 V2 L6d — la sonde du murage de l’ENJEU des étapes MONO est 
 /**
  * UN CHOIX N'EST JAMAIS DE GROUPE — MURÉ AU TYPE (#1262 V4 M2). `groupOwner` fait rendre l'owner `'*'`
  * par l'arbitre ; le choix, lui, se pose au niveau de l'ÉTAPE (`setCascadeChoice`) et n'a pas de
- * porteur — n'importe quel siège trancherait la voie d'autrui. La garde RUNTIME qui le vérifiait
- * (`cascade.assertChoixJamaisPartage`) est morte avec son registre : mesuré, l'unique producteur
- * d'étape à `options` est `rollSeam.choiceStep`, et les deux poseurs de `groupOwner` (`bandStep`,
- * `hostStep`) n'exposent aucun champ `options`. Reste la déclaration — fermée par `groupOwner?: never`.
+ * porteur — n'importe quel siège trancherait la voie d'autrui. Mesuré : l'unique producteur d'étape
+ * à `options` est `rollSeam.choiceStep`, et les deux poseurs de `groupOwner` (`bandStep`, `hostStep`)
+ * n'exposent aucun champ `options`. La déclaration est fermée par `groupOwner?: never`.
  *
  * CE QUE LE `never` AJOUTE, mesuré ici : sur un LITTÉRAL frais, la propriété excédentaire suffisait
  * déjà (les deux signatures sont vertes) ; c'est l'objet ÉLARGI passé par variable ou épandage qui
@@ -564,7 +563,7 @@ describe('#1318 V8a₀ — les PORTES du seam refusent un littéral (le cast int
  * rien contre la cible) et `x as CascadeStep` sont donc murés par le lint, sur la config RÉELLE.
  *
  * Les TESTS sont hors de ce sélecteur, à dessein : leurs `as CascadeStep` sont GELÉS nominativement et
- * décroissants (`player-text-ratchet.test.ts`), là où le code de PRODUCTION n'en a plus aucun (mesuré).
+ * décroissants (`player-text-ratchet.test.ts`), là où le code de PRODUCTION n'en a aucun (mesuré).
  * Le dernier volet le prouve — sans lui, « les tests sont exclus » serait une affirmation, pas un fait.
  */
 describe('#1318 V8a₀ T1/T2 — le lint mure les CONTENEURS qui blanchissent le libellé', () => {

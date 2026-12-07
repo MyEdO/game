@@ -119,7 +119,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     // quel TABLEAU d'Imparfaite est joué (Mineure/Majeure). Ce tableau se tire au d100 (`applyMiscast`
     // → `rollMiscast`, `battleRng`) : sans graine, ce dé est AMBIANT (position du flux RNG partagé du
     // worker sous `isolate:false`) et une Mineure en 96-00 CASCADE sur la table Majeure
-    // (`engine/miscast.ts` l.437) — la prémisse fuyait alors dans l'assertion « pas de Majeure »
+    // (`rollMiscast`, `engine/miscast.ts`) — la prémisse fuyait alors dans l'assertion « pas de Majeure »
     // (#1014, sighting fondateur). Graine posée comme dans les helpers voisins : draw hors cascade.
     function focusCritConfirm(w: Combatant, travelPlan: unknown): string {
       freshCastState(w, travelPlan);

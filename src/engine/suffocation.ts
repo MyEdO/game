@@ -81,9 +81,10 @@ export function prepareBreathHold(c: Combatant): void {
   c.breathHoldSeconds = breathHoldSeconds(c);
 }
 
-/** L'Inconscient de la suffocation, émis avec sa ligne dans `a` : LDB 18 l.346. */
-function perdreConnaissance(c: Combatant, a: Applique): void {
+/** L'Inconscient de la suffocation, émis dans `a`, et le décompte de `be` Rounds qu'il ouvre : LDB 18 l.346. */
+function perdreConnaissance(c: Combatant, a: Applique, be: number): number {
   for (const f of faitsDesPoses(c, ['inconscient'], () => poserInconscient(c, null))) a.push(entreeDeFait(c, f));
+  return (c.suffocationCountdown = be);
 }
 
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. */
@@ -109,26 +110,13 @@ export function suffocationTick(c: Combatant): EntreeDuJournal[] {
       : t('suff.noAir', { name: nomDe(c) }))];
   }
   const lines: EntreeDuJournal[] = [];
-  const be = bonus(effectiveChar(c, 'endurance'));
-  const consequences: Applique = [];
   if (c.wounds.current > 0) {
-    loseWounds(c, 1, null, consequences, 'sans');
     lines.push(ligneDeTexte(t('suff.lose', { name: nomDe(c) })));
-    if (c.wounds.current <= 0) {
-      perdreConnaissance(c, consequences);
-      c.suffocationCountdown = be;
-      lines.push(...consequences, ligneDeTexte(t('suff.faints', { name: nomDe(c), n: be })));
-    } else lines.push(...consequences);
-    return lines;
+    loseWounds(c, 1, null, lines, 'sans');
+    if (c.wounds.current > 0) return lines;
   }
-  // Déjà à 0 PB : décompte vers la mort (BE Rounds après l'Inconscient, LDB 18 l.346).
-  if (c.suffocationCountdown == null) {
-    perdreConnaissance(c, consequences);
-    c.suffocationCountdown = be;
-    lines.push(...consequences, ligneDeTexte(t('suff.unconscious', { name: nomDe(c), n: be })));
-    return lines;
-  }
-  c.suffocationCountdown -= 1;
-  if (c.suffocationCountdown > 0) lines.push(ligneDeTexte(t('suff.countdown', { name: nomDe(c), n: c.suffocationCountdown })));
+  // LDB 18 l.346
+  const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance'))) : (c.suffocationCountdown -= 1);
+  if (reste > 0) lines.push(ligneDeTexte(t('suff.countdown', { name: nomDe(c), n: reste })));
   return lines;
 }

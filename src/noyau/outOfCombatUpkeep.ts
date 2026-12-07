@@ -34,6 +34,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { TIME_COST } from '../engine/timeCost';
 import type { EntreeDuJournal } from '../engine/journal';
+import type { Applique } from '../engine/faits';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -102,10 +103,9 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
 /** LDB 16 l.105 ; LDB 18 l.15, l.34 */
 function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
-  const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
-  if (!died && !inDeathCondition(c, catalogue)) return lignes;
-  const sortie: EntreeDuJournal[] = [...lignes];
-  fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
+  const sortie: Applique = [...log];
+  if (!died) tickDeath(c, sortie, catalogue);
+  if (died || inDeathCondition(c, catalogue)) fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
   return sortie;
 }
 

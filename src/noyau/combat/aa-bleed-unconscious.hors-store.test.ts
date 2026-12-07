@@ -1,15 +1,14 @@
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { advanceTurn } from '../combatFlow';
-import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { ev } from '../combatLog';
+import { isImportantEvent } from '../combatLog';
 import { hasCondition, COND, poserEtatAAuteur } from '../../engine/conditions';
 import { bonus, effectiveChar } from '../../engine/characteristics';
-import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
+import { emptyScene } from '../monde/scene';
+import type { BattleState } from '../etat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: false }); });
@@ -22,43 +21,28 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
 
   function setup(mode: 'aa' | 'ldb' = 'aa') {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': mode }));
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source vivante → RNG déterministe
+    const H = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 } });
     // Hors Mort Subite, donc en jeu à 0 PB : PNJ important (LDB 18 l.46), à Talent Chanceux (AA 07 l.67).
-    E.important = true;
-    E.talents = [...(E.talents ?? []), { talentId: 'chanceux', times: 1 }];
-    E.wounds = blessuresDeBase(20, 0, E);
-    banc.setState({
-      battle: { ...b, order: [E.id, H.id], turn: 0, acted: true },
-      pendingRoundStart: null, pendingCascade: null, pendingLogQueue: [],
-    });
-    return { E, H, round: b.round };
+    const E = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', pos: { x: 3, y: 0 }, important: true, talents: [{ talentId: 'chanceux', times: 1 }] });
+    E.wounds = { ...E.wounds, current: 0 };
+    const battle = {
+      combatants: [E, H], order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: true, log: [], over: null,
+    } as unknown as BattleState;
+    banc.setState({ party: [H], battle, mode: 'battle', scene: emptyScene('scene-test'), pendingRoundStart: null, pendingCascade: null, pendingLogQueue: [] });
+    return { E, H, round: battle.round };
   }
 
-  function roundEndHooksOnly() {
-    const battle = banc.getState().battle!;
-    const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('etat', entree, c?.id));
-    const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
-    runCombatHooks('onRoundEnd', ctx);
-    return battle;
-  }
-
-  it('une Résistance ratée met le combattant Inconscient avant le Tour suivant du même Round', () => {
+  it('une Résistance ratée, sans pilote : le jet puis le fait d’Inconscient, avant le Tour suivant du même Round', () => {
     const { E, H, round } = setup();
-    seedBattleRng(98); // d100 élevé → Test de Résistance raté
+    seedBattleRng(98); // Test de Résistance raté, 51 contre 30
     poserEtatAAuteur(E, COND.hemorragique, 1, null);
     advanceTurn(banc.getState, banc.setState);
-    expect(hasCondition(E, COND.inconscient)).toBe(true);
     const b = banc.getState().battle!;
+    expect(b.log.filter((e) => e.actorId === E.id).map((e) => ({ kind: e.kind, entree: donneeDe(e.entree) }))).toEqual([
+      { kind: 'detail', entree: { sorte: 'jet', camp: { nom: 'E', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, roll: 51, cible: 30, dr: -2 }, reussi: false } },
+      { kind: 'etat', entree: faitDEtat(E.id, COND.inconscient) },
+    ]);
     expect([b.round, b.order[b.turn]]).toEqual([round, H.id]);
   });
 
@@ -69,8 +53,9 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     advanceTurn(banc.getState, banc.setState);
     expect(hasCondition(E, COND.inconscient)).toBe(false);
     seedBattleRng(98);
-    roundEndHooksOnly();
-    expect(hasCondition(E, COND.inconscient)).toBe(false);
+    const { round } = banc.getState().battle!;
+    advanceTurn(banc.getState, banc.setState);
+    expect([banc.getState().battle!.round, hasCondition(E, COND.inconscient)]).toEqual([round + 1, false]);
   });
 
   it('mode AA : à 0 PB SANS Hémorragique, 1er Round à 0 → aucun Test, reste conscient', () => {
@@ -80,11 +65,15 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     expect(hasCondition(E, COND.inconscient)).toBe(false);
   });
 
-  it('mode AA : à 0 PB SANS Hémorragique depuis BE Rounds → Inconscient par `tick-death` (LDB 18 l.15 ; #1595 c.6219559935)', () => {
+  it('mode AA : à 0 PB SANS Hémorragique depuis BE Rounds → Inconscient par `tick-death`, dit par son fait, temps fort de l’entretien (LDB 18 l.15 ; #1595 c.6219559935)', () => {
     const { E } = setup();
     E.roundsAtZero = bonus(effectiveChar(E, 'endurance'));
-    roundEndHooksOnly();
-    expect(hasCondition(E, COND.inconscient)).toBe(true);
+    banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
+    advanceTurn(banc.getState, banc.setState);
+    const dits = banc.getState().battle!.log.filter((e) => e.actorId === E.id);
+    expect(dits.map((e) => ({ kind: e.kind, entree: donneeDe(e.entree), important: isImportantEvent(e) }))).toEqual([
+      { kind: 'etat', entree: faitDEtat(E.id, COND.inconscient), important: true },
+    ]);
   });
 
   it('le mode LDB ne demande pas le Test de Résistance de fin de Tour', () => {

@@ -4,14 +4,14 @@
  *   1. champ `trapping` → champ `trappingId` (catalogue `src/data/trappings.json`) ;
  *   2. éléments de `qualities: [...]` → ids de qualité (catalogue `src/data/qualities.json`).
  *
- * MOTIF MESURÉ : `giveTrappingSchema` (`src/data/schemas/defs-scenes/effets.ts:121`) est un
+ * MOTIF MESURÉ : `giveTrappingSchema` (`src/data/schemas/defs-scenes/effets.ts`) est un
  * `z.strictObject` dont les seuls canaux d'objet sont `trappingId` et `custom` ; AUCUN lecteur du
- * dépôt ne lit `.trapping` (`applyOps` case `giveTrapping`, `src/engine/ops.ts:1910` ;
- * `giveTrappingLabel`/`gearFromEffects`, `src/noyau/combatEffects.ts:146,175` ;
- * `createCombatSlice`, `src/noyau/combatSlice.ts:2246`). Les nœuds à `trapping` ne donnent donc
+ * dépôt ne lit `.trapping` (`applyOps` case `giveTrapping`, `src/engine/ops.ts` ;
+ * `giveTrappingLabel`, `src/engine/items.ts` ; `gearFromEffects`, `src/noyau/combatEffects.ts` ;
+ * `createCombatSlice`, `src/noyau/combatSlice.ts`). Les nœuds à `trapping` ne donnent donc
  * RIEN au runtime : demi-migration `7b4e7bbd4` restée en donnée, bug des 18 dons muets.
  *
- * MOTIF MESURÉ (volet 2) : `withGiveQualities` (`src/engine/items.ts:313`) fait
+ * MOTIF MESURÉ (volet 2) : `withGiveQualities` (`src/engine/items.ts`) fait
  * `give.qualities.map((id) => ({ id }))` — l'élément est posé TEL QUEL comme `QualityRef.id` sur
  * l'`ItemInstance`. Un élément en libellé produit un `{ id: 'Magique' }` absent du registre des
  * qualités : aucune mécanique ne s'applique, aucune erreur n'est levée.
@@ -48,8 +48,7 @@ const norm = (s) =>
     .toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
 
 // ── Catalogue ────────────────────────────────────────────────────────────────────────────────────
-// `src/data/trappings.json` EST le catalogue : `src/data/index.ts:2269` l'expose tel quel
-// (`export const trappings = trappingsJson as TrappingData[]`), sans transformation.
+// `src/data/trappings.json` EST le catalogue que `src/data/index.ts` expose (`trappingsEffectifs`).
 const catalogue = JSON.parse(fs.readFileSync(abs('src/data/trappings.json'), 'utf8'));
 const parLabel = new Map();
 for (const t of catalogue) {
@@ -58,8 +57,7 @@ for (const t of catalogue) {
   parLabel.set(k, [...(parLabel.get(k) ?? []), t.id]);
 }
 
-// `src/data/qualities.json` EST le registre des qualités : `src/data/index.ts:2227` l'expose tel
-// quel (`export const qualities = qualitiesJson as QualityData[]`), sans transformation.
+// `src/data/qualities.json` EST le registre des qualités que `src/data/index.ts` expose (`qualities`).
 const registreQualites = JSON.parse(fs.readFileSync(abs('src/data/qualities.json'), 'utf8'));
 const qualiteParLabel = new Map();
 const qualiteIds = new Set();

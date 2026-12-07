@@ -5,14 +5,12 @@ import {
 } from '../../scripts/guards/lib/weatherTestModQuarantine.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
-/**
- * QUARANTAINE des CANAUX météo (EDOC 8 l.82, #341 ; MDG 13 l.185, #1936). Le lecteur
- * `weatherTestMods` (qui produit la ligne « Météo : … ») n'est importable QUE par les étages de Test canoniques
- * (`combat.ts` : attack/defenseModifiers/baseTestMods ; `travelPostes.ts` : rangées d'Activité). Garde
- * STRUCTURELLE (doctrine « gardes structurelles, pas greps ») : pousser la météo dans une NOUVELLE surface
- * (une future modale, un nouvel écran) devient INEXPRIMABLE sans éditer la whitelist — c'est la garde qui
- * aurait attrapé le trou de la DÉFENSE avant l'audit. Whitelist FIXE, zéro violation tolérée.
- */
+// QUARANTAINE des CANAUX météo (EDOC 8 l.82, #341 ; MDG 13 l.185, #1936). Le lecteur
+// `weatherTestMods` (qui produit la ligne « Météo : … ») n'est importable QUE par les étages de Test canoniques
+// (`combat.ts` : attack/defenseModifiers/baseTestMods ; `travelPostes.ts` : rangées d'Activité). Garde
+// STRUCTURELLE (doctrine « gardes structurelles, pas greps ») : pousser la météo dans une NOUVELLE surface
+// (une future modale, un nouvel écran) est INEXPRIMABLE sans éditer la whitelist. Whitelist FIXE, zéro
+// violation tolérée.
 
 /** Les scripts de `src/` (hors tests) rendus par la primitive de marche `readCorpus` : chemin POSIX
  *  relatif à la racine repo + texte. */

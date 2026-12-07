@@ -1,3 +1,19 @@
+/**
+ * Garde-fou ISOLATION DE WORKTREE — tout chemin de fichier déclaré par la config de test
+ * (`test.setupFiles`, `test.globalSetup`) doit être ABSOLU, ancré sur `vitest.config.ts`, et ne
+ * traverser aucune racine de worktree imbriqué (#1679 L1c).
+ *
+ * Second volet : l’outillage conserve les ports propres à l’arbre de
+ * `scripts/port-dev.mjs`. Le principal (`.git` dossier) conserve 5173/4173 ; un
+ * worktree lié (`.git` fichier) dérive ses ports dans les plages suivantes.
+ *
+ * Vitest résout un chemin RELATIF de config par `resolveModule(path, { paths: [root] })`, dont la
+ * première base d'URL est le `root` SANS slash final : `new URL('./src/x', 'file:///…/Game/.wt')`
+ * écrase le dernier segment et rend `file:///…/Game/src/x`. Un worktree posé d'UN niveau sous la
+ * racine charge alors le fichier de l'arbre PARENT (graphes de modules dédoublés, singletons du
+ * store perdus). Patron d'ancrage du dépôt : la constante `REPO` de `scripts/typecheck-fast.mjs` et les scanners de
+ * `src/data/*.test.ts` (`fileURLToPath(new URL('../..', import.meta.url))`).
+ */
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -15,23 +31,6 @@ import {
   portPreview,
   // @ts-expect-error - module ESM JS (pas de types)
 } from '../scripts/port-dev.mjs';
-
-/**
- * Garde-fou ISOLATION DE WORKTREE — tout chemin de fichier déclaré par la config de test
- * (`test.setupFiles`, `test.globalSetup`) doit être ABSOLU, ancré sur `vitest.config.ts`, et ne
- * traverser aucune racine de worktree imbriqué (#1679 L1c).
- *
- * Second volet : l’outillage conserve les ports propres à l’arbre de
- * `scripts/port-dev.mjs`. Le principal (`.git` dossier) conserve 5173/4173 ; un
- * worktree lié (`.git` fichier) dérive ses ports dans les plages suivantes.
- *
- * Vitest résout un chemin RELATIF de config par `resolveModule(path, { paths: [root] })`, dont la
- * première base d'URL est le `root` SANS slash final : `new URL('./src/x', 'file:///…/Game/.wt')`
- * écrase le dernier segment et rend `file:///…/Game/src/x`. Un worktree posé d'UN niveau sous la
- * racine charge alors le fichier de l'arbre PARENT (graphes de modules dédoublés, singletons du
- * store perdus). Patron d'ancrage du dépôt : `scripts/typecheck-fast.mjs:10-12` et les scanners de
- * `src/data/*.test.ts` (`fileURLToPath(new URL('../..', import.meta.url))`).
- */
 
 /** Vue étroite de la config lue : `defineConfig` rend une union, seuls ces champs sont gardés. */
 type ConfigDeTest = { test?: { setupFiles?: string | string[]; globalSetup?: string | string[] } };

@@ -4,7 +4,7 @@
  * du catalogue `talents.json › sens-aiguise.specs`.
  *
  * DOCTRINE id/label (CLAUDE.md) : « au final ce qu'on manipule c'est des IDs » — le libellé se
- * RÉ-AFFICHE par résolution (`specLabel`, `src/data/index.ts:3323`, qui lit `specs[].label`), il ne
+ * RÉ-AFFICHE par résolution (`specLabel`, `src/data/index.ts`, qui lit `specs[].label`), il ne
  * se stocke pas dans la donnée. La résolution de ces 5 refs passe par `PairedSense`, pas par
  * `testValue` : l'axe est distinct de celui des Compétences (L2 #1548), la doctrine est la même.
  *

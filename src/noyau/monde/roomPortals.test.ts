@@ -418,14 +418,14 @@ describe('roomPortals — mémoïsé par scène, et rafraîchi dès qu’elle ch
 });
 
 /**
- * #1416 LOT 1 — l'accessibilité des sorties se lit désormais sur un ÉTIQUETAGE de composantes
- * marchables bâti PAR SCÈNE (`walkComponentAt`), là où chaque pas relançait une exploration en
- * largeur plein-carte. Deux contrats verrouillent l'échange : le résultat est le MÊME (équivalence
- * avec l'exploration, gardée ici comme ORACLE), et son coût ne vit plus dans le pas.
+ * #1416 LOT 1 — l'accessibilité des sorties se lit sur un ÉTIQUETAGE de composantes marchables bâti
+ * PAR SCÈNE (`walkComponentAt`), jamais par une exploration en largeur plein-carte à chaque pas. Deux
+ * contrats le verrouillent : le résultat est le MÊME que celui de l'exploration (gardée ici comme
+ * ORACLE), et son coût ne vit pas dans le pas.
  */
 const relais = relaisAEtage(CAT);
 
-/** L'ANCIENNE formulation, gardée comme oracle : une exploration en largeur par appel. */
+/** La formulation de RÉFÉRENCE, gardée comme oracle : une exploration en largeur par appel. */
 function parExplorationEnLargeur(scene: Scene, from: Pt, occupiedZoneIds: ReadonlySet<string>): RoomPortal[] {
   if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds);
   const start = { x: from.x, y: from.y, z: from.z ?? 0 };

@@ -134,7 +134,7 @@ describe('plan de l’Opéra — géométrie (relief unifié)', () => {
 
   it('CONNEXE par RAMPE : depuis le foyer on gagne la GALERIE (z1) — toute loge est atteignable, sans escalier', () => {
     // Départ : le seuil d'honneur (foyer, z0). `reachable` traverse portes ET rampes (surfaceLink), donc
-    // change de couche là où une rampe rejoint la galerie à hauteur ÉGALE — plus aucun escalier explicite.
+    // change de couche là où une rampe rejoint la galerie à hauteur ÉGALE — aucun escalier explicite.
     const start: Pt = { ...s.entryPoints!['entree-principale'], z: 0 };
     expect(isWalkable(s, start.x, start.y, 0), 'le seuil de départ est marchable').toBe(true);
     const R = reachable(s, start, 99999, { blocked: new Set<string>() });
@@ -406,7 +406,7 @@ describe('plan de l’Opéra — mobilier posé sur le plan (#1780)', () => {
   it('BALUSTRADES : elles ne retirent QUE les cases de rive, et n’enclavent aucune case de l’étage', () => {
     // La balustrade est un décor SOLIDE (`props.json` `balustrade-loge`) : elle MURE sa case pour la
     // marche (`isWalkable` → `entityBlockedAt`, `src/noyau/monde/scene.ts`). Connexité lue à la SOURCE
-    // UNIQUE (`walkComponentAt`, `src/noyau/monde/path.ts:175`) : 8-connexe et cross-couche, donc plus
+    // UNIQUE (`walkComponentAt`, `src/noyau/monde/path.ts`) : 8-connexe et cross-couche, donc plus
     // permissive qu'un flood 4-connexe — une case enclavée y reste une composante de plus.
     const meuble = operaPlanConstruit.scene; // la scène RÉELLE du scénario (plan + mobilier)
     const sansGardeCorps = { ...meuble, entities: meuble.entities.filter((e) => e.decor?.id !== 'balustrade-loge') };

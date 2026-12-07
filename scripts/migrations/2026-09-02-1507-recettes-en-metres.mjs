@@ -74,7 +74,7 @@ const DATASETS_OPS = ['trappings.json', 'spells.json', 'tables.json'];
 
 /**
  * PROVENANCES en MÈTRES — les 10 phrases de `maison` que le lot #1680 a écrites disaient leur étalon
- * en CASES (« 10 m = 5 cases », « 4 cases contre 5 »). L'unité de la donnée n'est plus la case : elles
+ * en CASES (« 10 m = 5 cases », « 4 cases contre 5 »). L'unité de la donnée est le mètre : elles
  * sont réécrites à l'identique, l'étalon en mètres. Le texte cible est CELUI QUE LE SCRIPT DE #1680
  * ÉCRIT (`RAISONS`) — les deux migrations convergent, dans n'importe quel ordre de rejeu.
  * @type {Record<string, string>}

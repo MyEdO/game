@@ -22,12 +22,10 @@ import { file as fichierDesCritiquesDeNavire } from './schemas/defs/ship-critica
 import { file as fichierDesCritiquesFluviaux } from './schemas/defs/river-criticals';
 import { file as fichierDesEvenementsDeMer } from './schemas/defs/sea-events';
 
-/**
- * POOLS DES TABLES TIRÉES (#3923) — chaque catégorie Codex des fichiers de tables tirées (Blessures
- * critiques, miscast, Critiques de structure, de navire et fluviaux, Incidents de Salve, Tests
- * d'équipage) et les deux tables d'événements de `sea-events.json` admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
- * ids de ses rangées, mesuré sur le chemin réel (`resolveStake` d'un `kind` sans catégorie déclarée).
- */
+// POOLS DES TABLES TIRÉES (#3923) — chaque catégorie Codex des fichiers de tables tirées (Blessures
+// critiques, miscast, Critiques de structure, de navire et fluviaux, Incidents de Salve, Tests
+// d'équipage) et les deux tables d'événements de `sea-events.json` admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
+// ids de ses rangées, mesuré sur le chemin réel (`resolveStake` d'un `kind` sans catégorie déclarée).
 
 /** `kind` de la porte (b) : sans `entryCategory` déclarée, la catégorie vient de la clé. */
 const KIND_DYNAMIQUE = { dataset: 'combat', kind: 'critique-ligne-test' } as const;

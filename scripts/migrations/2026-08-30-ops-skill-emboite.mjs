@@ -7,7 +7,7 @@
  *  - `skill: "metier", spec: "forgeron"` → `skill: { id: "metier", spec: "forgeron" }` (le frère meurt)
  *  - `skill: ["ramer", "voile"]`      → `skill: [{ id: "ramer" }, { id: "voile" }]` (liste de réfs)
  *  - op `castPenalty` `skill: "all"`  → le slot DISPARAÎT : l'ABSENCE dit « toute magie », idiome déjà
- *    posé par `grantReverseToken` (`src/engine/ops.ts:483` : « `skill` absent = tout »).
+ *    posé par `grantReverseToken` (`skill` absent = tout Test ; `tokenMatches`, `src/engine/reverseToken.ts`).
  *
  * HOMONYMES NON TOUCHÉS PAR CE GESTE (le champ `skill` n'y désigne pas une Compétence) : le coût en PX
  * d'une Augmentation (`advancementCosts[]`, un NOMBRE), l'effet de scène `{type, skill: 55, intBonus}`
