@@ -29,6 +29,7 @@ import { allureRefusee } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
+import { fauteDuNiveau, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
@@ -326,7 +327,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
- *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
+ *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), sa
  *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
@@ -341,6 +342,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const services = lieux.flatMap((p) => p.services ?? []);
   const repos = services.flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest]));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
+  if (services.some((sv) => sv.niveau !== undefined && (!niveauAtteintSchema.safeParse(sv.niveau).success || fauteDuNiveau(sv, cat) !== null))) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [
     ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),

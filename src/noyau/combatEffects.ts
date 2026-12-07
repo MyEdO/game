@@ -110,7 +110,8 @@ import {
 } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
-import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
+import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { developper, refusDeDevelopper } from './developpement';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -2914,6 +2915,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
     refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : t('eff.etablissementAbsent')),
     apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
+  },
+  developper: {
+    group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
+    make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
+    refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
+    apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',

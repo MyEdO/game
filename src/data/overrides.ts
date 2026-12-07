@@ -116,6 +116,7 @@ import {
   ACTIVITIES,
   rangeesDesSites,
   doctrines,
+  lieuxServices,
 } from './index';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
@@ -235,6 +236,8 @@ const ARRAYS = {
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien
   // qu'une entrée éditée au Codex se voit dans l'éditeur et au rendu sans rechargement.
   buildings,
+  // Sortes d'établissement de lieu, et leurs niveaux, que l'onglet Codex « Établissements » édite (MyEdO/game#5479).
+  lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
   pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,

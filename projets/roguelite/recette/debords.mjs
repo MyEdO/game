@@ -33,7 +33,7 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
       if (dehors.length) { defauts++; console.log(`${taille.join('x')} ${ecran} : hors de l'écran → ${dehors.join(', ')}`); }
     };
     await relever('hameau');
-    for (const id of ['relais', 'temple', 'salle', 'forge', 'cartographe']) {
+    for (const id of ['relais', 'hospice', 'salle', 'forge', 'cartographe']) {
       await geste(p, 'batiment', id); await relever(id);
       if (id === 'forge') for (const k of ['secondaire', 'tir', 'armure']) { await p.click(`.emplacement[data-k="${k}"]`); await relever(`forge ${k}`); }
       await geste(p, 'fermer-panneau');

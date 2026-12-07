@@ -51,7 +51,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
   merchantFamilies:
     'catalogue d’app — familles de PRÉSENTATION du stock marchand (onglets/colonnes du panneau du marchand), mise en page, aucune valeur mécanique',
   'lieux-services':
-    'catalogue d’app — id/label/icône de routage d’écran (hub de lieu) ; port et marché portent leur propre schéma sourcé',
+    'catalogue d’app — id/label/icône de routage d’écran (hub de lieu) ; port et marché portent leur propre schéma sourcé, et chaque niveau d’une sorte qui se développe porte sa provenance (`source` ou `maison`)',
   calendarPhases:
     'découpage horaire d’app (7 phases Aube→Nuit : minute de départ + icône, moteur de lumière/vision) — le Calendrier Impérial RAW vit dans calendarMonths/calendarWeekdays (EDO Annexe 3, folio 149-150, 12/12 et 8/8 sourcés) ; aucune table de phases n’y est imprimée',
 };

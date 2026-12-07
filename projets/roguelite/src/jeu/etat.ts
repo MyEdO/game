@@ -1,11 +1,11 @@
 /** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 ; MyEdO/game#5474 */
 import {
-  agirAuHameau, brouillonDeLaRecrue, carteDuHameau, dotationsDeCarriere, HAMEAU, idDObjet, LOGEMENT_DU_RELAIS, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
+  agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, LOGEMENT_DU_RELAIS, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
   ouvrirLaPartieDuRoguelite, PartieDuRoguelite, remiseDuPlanALaRecrue, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
   type Sejour,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
-import { CHAMBRE_DU_RELAIS, candidatsAuPalier, ESPECES_RECRUTEES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
+import { candidatsAuPalier, ESPECES_RECRUTEES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
 import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer } from './outils';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
@@ -17,7 +17,7 @@ export type Heros = HerosEnVue;
 export type { PartieDuRoguelite } from '../noyau';
 
 export function nouvellePartie(graine: number): PartieDuRoguelite {
-  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR, carte: carteDuHameau(CHAMBRE_DU_RELAIS[0]) }), SEMAINE_DE_REPOS);
+  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR }), SEMAINE_DE_REPOS);
   try {
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Candidats du relais'] });
     e.envoyer({ type: NOM_DE_VERBE.poserLeContenuDuProjet, args: [nouveauContenu(graine)] });
@@ -91,10 +91,10 @@ export const recrue = (e: PartieDuRoguelite, p: Profil): Heros => placerUneRecru
 /** Les candidats du relais, tirés en privilégiant les rôles encore absents des candidats. */
 export function renouvelerLesCandidats(e: PartieDuRoguelite): void {
   for (const h of e.candidats) e.envoyer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.c.id] });
-  const ouvertes = PROFILS.filter((p) => p.relais <= e.batiments.relais);
+  const ouvertes = PROFILS.filter((p) => p.relais <= e.niveaux.relais);
   const rng = tirer(e);
   const tires: Profil[] = [];
-  for (let i = 0; i < candidatsAuPalier(e.batiments.relais); i++) {
+  for (let i = 0; i < candidatsAuPalier(e.niveaux.relais); i++) {
     const neuves = ouvertes.filter((x) => !tires.some((t) => t.role === x.role));
     const p = choisir(rng, neuves.length ? neuves : ouvertes);
     tires.push(p);

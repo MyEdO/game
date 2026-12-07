@@ -495,15 +495,19 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-const metaDesChampsDuPrix = { montant: { label: 'montant' }, payeur: { label: 'payeur' } } as const;
-/** Le prix d'un service payé hors de la portée d'un Flow qui lie : son montant, sans tirage, et qui le paie.
- *  MyEdO/game#5468 */
-export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), metaDesChampsDuPrix);
+/** Des objets d'un prix : `count` unités du trapping `objet`. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+const objetsDuPrixSchema = listeSansCle(z.array(nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } })).min(1));
+
+const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'objets' }, payeur: { label: 'payeur' } } as const;
+/** Le prix d'un service payé hors de la portée d'un Flow qui lie : son montant, sans tirage, les objets qu'il prend s'il en
+ *  prend, et qui le paie. MyEdO/game#5468 */
+export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, objets: objetsDuPrixSchema.optional(), payeur: payeurSchema }), metaDesChampsDuPrix);
 export type PrixSansTirage = z.output<typeof prixSchema>;
 /** Le prix d'un nœud `choix` : son montant peut définir la valeur liée tirée au départ du Flow (`formuleLieeSchema`).
  *  MDG 15 l.245-247 ; MyEdO/game#5489 */
 export const prixDuChoixSchema = nommerChamps(z.strictObject({
   montant: nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant),
+  objets: objetsDuPrixSchema.optional(),
   payeur: payeurSchema,
 }), metaDesChampsDuPrix);
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`). */
