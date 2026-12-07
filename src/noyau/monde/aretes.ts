@@ -50,6 +50,7 @@ import { NEIGHBOURS } from './volume/floors';
 import { clearedSpace } from './volume/toits';
 import { blocDeLaCase, empreinteDesDecors, octetsDuRetrait, retraitDuMonde, toitsLeves, toutesLesNappes, type RetraitDuMonde } from './volume/volume';
 import { meteoDuRegard } from './meteo';
+import type { MeteoDuLieu } from '../meteoDuLieu';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../planDeNavire';
 import { outwardSide } from './volume/ornements';
 import { DIR8_DELTA } from '../../geometry/dir8';
@@ -413,14 +414,14 @@ const clesRetenues = memoByRefDeps<Scene, { deLaScene: number; parRegard: Map<Re
 /** La clé du monde de `scene` (`PlateauDeLaScene.cleDuMonde`) sous le regard `regard` : l'empreinte de ce qui ne tient
  *  qu'à la scène (ses décors, `empreinteDesDecors`, ses tuiles effondrées, `tuilesEffondreesSignature`, ses navires posés,
  *  `empreinteDesNavires`) et de la version des datasets (`versionDesDatasets` : le volume lit les catalogues), poursuivie
- *  par celle de la météo que le regard montre (`meteoDuRegard`). Retenue par scène et par cette version, chaque regard
- *  au premier appel. */
-function cleDuMonde(scene: Scene, regard: Regard, cat: Catalogue): string {
-  const { deLaScene, parRegard } = clesRetenues(scene, [cat], () => ({
+ *  par celle de la météo du lieu `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, par cette version et
+ *  par le temps et la visibilité du lieu, chaque regard au premier appel. */
+function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catalogue): string {
+  const { deLaScene, parRegard } = clesRetenues(scene, [cat, meteo.temps, meteo.visibilite], () => ({
     deLaScene: hash32(empreinteDesDecors(scene), tuilesEffondreesSignature(scene), empreinteDesNavires(scene, cat), String(versionDesDatasets())),
     parRegard: new Map(),
   }));
-  return parRegard.get(regard) ?? parRegard.set(regard, hash32(deLaScene, jsonCanonique(meteoDuRegard(scene, regard, cat))).toString(36)).get(regard)!;
+  return parRegard.get(regard) ?? parRegard.set(regard, hash32(deLaScene, jsonCanonique(meteoDuRegard(scene, meteo, regard, cat))).toString(36)).get(regard)!;
 }
 
 /** La hauteur de l'œil de chaque case marchable de `scene` où elle est plus basse que debout (`hauteurDeLOeil`), par
@@ -548,19 +549,19 @@ const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
  * (`rectJouable`), l'empreinte de ses arêtes
  * (`cleDesAretes`, `aretesDeLaScene`), son échelle métrique (`sceneMetresPerTile`), la hauteur de l'œil au-dessus du
  * sol debout (`EYE_H`) et sous le plafond de chaque case qui l'abaisse (`oeilsSousPlafond`), le regard et celui qui le
- * suit dans `REGARDS`, la clé du monde (`cleDuMonde` : météo que le regard montre, décors, tuiles effondrées, navires
+ * suit dans `REGARDS`, la clé du monde (`cleDuMonde` : météo du lieu `meteo` que le regard montre, décors, tuiles effondrées, navires
  * posés, version des datasets), celle du masque du retrait (`cleDuRetrait`, `masqueDuRegard`), ce que le regard retire pour le groupe posé sur `allies` : les nappes de toit (`toitsLeves`
  * : en tactique, celles qu'il dégage ; au plateau, toutes), les arêtes (`aretesDegagees` : en tactique, celles qu'il
  * dégage ; au plateau, celles des couches au-dessus de la sienne, sous tout cran) et le haut des navires
  * (`coupesDesNavires`, la hauteur de la coupe de chacun, `retraitDuRegard`) ; et les couronnes crénelées tombées
- * (`couronnesAbattues`). Retenu par scène, version des datasets, cases du groupe et regard
+ * (`couronnesAbattues`). Retenu par scène, version des datasets, météo du lieu, cases du groupe et regard
  * (`memoByRefDeps`) : une vue relue sans que le groupe, la scène ni un catalogue aient changé rend le même plateau.
  */
-export function plateauDeLaScene(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): PlateauDeLaScene {
-  return plateauRetenu(scene, [cat, regard, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => plateauDuRegard(scene, allies, regard, cat));
+export function plateauDeLaScene(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): PlateauDeLaScene {
+  return plateauRetenu(scene, [cat, meteo.temps, meteo.visibilite, regard, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => plateauDuRegard(scene, meteo, allies, regard, cat));
 }
 
-function plateauDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue): PlateauDeLaScene {
+function plateauDuRegard(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue): PlateauDeLaScene {
   const { w, h } = scene.dimensions;
   const { activeZ, couvercle, coupes } = retraitDuRegard(scene, allies, regard, cat);
   const dessinees = aretesHorsDesNavires(scene, cat);
@@ -571,7 +572,7 @@ function plateauDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
   };
   return {
     w, h, zoneJouable: rectJouable(scene), metresParCase: sceneMetresPerTile(scene), oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(scene, cat), regard, regardSuivant: REGARDS[(REGARDS.indexOf(regard) + 1) % REGARDS.length],
-    cleDuMonde: cleDuMonde(scene, regard, cat),
+    cleDuMonde: cleDuMonde(scene, meteo, regard, cat),
     cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle, cat)).toString(36),
     cleDesAretes: aretesEtEmpreinte(scene, cat).cle, aretesDegagees: aretesRetirees(),
     toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies, cat) : regard === 'plateau' ? toutesLesNappes(scene, cat) : [],

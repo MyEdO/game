@@ -2,15 +2,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { faitsDuJournal } from './combatLog.testkit';
 import { checkBattleOver } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { structureIsDown, structureDownKey } from './monde/scene';
 import type { Scene } from './monde/scene';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { t } from '../i18n';
-import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -120,7 +118,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       const resolved = banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!;
       expect(resolved.outOfRencontre).toBe(true);
       expect(resolved.exitReason).toBe('repousse');
-      expect(banc.getState().battle!.log.some((e) => texteDe(e.entree) === t('cf.repousse', { name: nomDe(resolved) }))).toBe(true);
+      expect(faitsDuJournal(banc.getState().battle!.log, 'retrait').filter((r) => r.fait.cible === enemy.id), 'la cible sortie, une fois').toEqual([{ kind: 'detail', fait: { genre: 'retrait', cible: enemy.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
     });
 
     it("seuil ATTEINT (Blessures = atOrBelowPercent%) → la cible sort (MDG 15 l.143 « tombe à la moitié »)", () => {

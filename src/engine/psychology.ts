@@ -36,7 +36,7 @@ import { traitsConferes, varierLaReserve } from './talentEffects';
 import { parsePsychTraits, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
-import type { FaitDeReserve } from './faits';
+import type { Applique, FaitDeReserve } from './faits';
 
 export { PSY } from './psych/registry';
 
@@ -461,11 +461,11 @@ const EFFET_IMMUNITE_PSY = 'determination-psych';
 /** Détermination (LDB 17 l.59) : immunité à la Psychologie jusqu'à la fin du prochain Round. Portée par un
  *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). Rend le fait du
  *  point dépensé, `null` sans point à dépenser. */
-export function spendResolveForPsychImmunity(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
+export function spendResolveForPsychImmunity(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const depense = varierLaReserve(c, 'determination', -1);
   if (!depense) return null;
-  removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY, undefined, cat);
-  applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true }, cat);
+  removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY, a, cat);
+  applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true }, a, cat);
   return depense;
 }
 

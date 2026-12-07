@@ -139,7 +139,7 @@ import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
-import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema, sceneWeatherSchema } from '../../data/schemas/defs-scenes/scene';
+import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs';
@@ -222,7 +222,7 @@ export const ACTIONS_D_ARCHITECTURE = ['selection', 'facade', 'exclusion'] as co
 export type ActionDArchitecture = (typeof ACTIONS_D_ARCHITECTURE)[number];
 
 /** Les outils que l'éditeur offre, dont celui qui pose un navire du type `ref` au cap `cap` (`poserUnNavire`), ceux
- *  du plan de la carte du monde qui posent un lieu, tirent une route et posent le décor à leur motif
+ *  du plan de la carte du monde qui posent un lieu, tirent une route, posent le décor à leur motif et tracent une région
  *  (`OUTILS_DE_LA_CARTE`, `OutilDuDecor`), et celui du plan d'un lieu
  *  qui pose un point d'intérêt (`OUTILS_DU_PLAN_DU_LIEU`). */
 export type OutilDeLEditeur =
@@ -232,6 +232,7 @@ export type OutilDeLEditeur =
   | { mode: 'lieu' }
   | { mode: 'chemin' }
   | OutilDuDecor
+  | { mode: 'region' }
   | { mode: 'epingler' };
 
 /** Ce que bâtit l'outil d'architecture : un corps ou une partie sur la case pointée, l'étage au-dessus du corps actif,
@@ -456,10 +457,9 @@ export interface PatchDArchitecture {
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
 export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
 
-/** Les météos d'une scène, chacune son libellé ; ses environnements ; ses ambiances. */
-export const METEOS = optionsDuNoeud(sceneWeatherSchema) as [NonNullable<Scene['weather']>, string][];
 /** Les qualités d'une offre de repos, chacune son libellé. */
 export const QUALITES_DE_REPOS = optionsDuNoeud(qualiteDeReposSchema) as [QualiteDeRepos, string][];
+/** Les environnements d'une scène ; ses ambiances. */
 export const ENVIRONNEMENTS = sceneSchema.shape.environment.unwrap().options;
 export const AMBIANCES = sceneSchema.shape.ambiance.unwrap().options;
 
@@ -775,8 +775,8 @@ export const projetDuDepot = (lu: unknown, cat: Catalogue = catalogueDuProcessus
 
 /** Le document du projet édité de la session `s` (`documentDeProjet`). */
 function documentEdite(s: SessionDEdition): ProjectDoc {
-  const { scenes, worldMap, activeAxes, regions, narratif, ...identite } = projetEdite(s);
-  return documentDeProjet(identite, scenes, { worldMap, activeAxes, regions, narratif });
+  const { scenes, worldMap, activeAxes, narratif, ...identite } = projetEdite(s);
+  return documentDeProjet(identite, scenes, { worldMap, activeAxes, narratif });
 }
 
 /** Le texte que l'enregistrement de la session `s` écrit au dépôt : son projet édité, passé par la porte, en forme
@@ -827,7 +827,7 @@ export const etageActif = (s: SessionDEdition): ArchitectureStorey | null => cor
 function contexte(s: SessionDEdition): ContexteDuPointeur {
   const outil = s.outil;
   const architecture = outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
-  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
+  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
 }
 
 /** Si le clic de la session `s` tire une exclusion de toiture du corps actif. */
@@ -968,7 +968,7 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
 /** Le pointeur sur le plan de la carte du monde (`appuyerSurLaCarte`, `glisserSurLaCarte`, `relacherSurLaCarte`), les
  *  lieux neufs liés à la première scène du projet. */
 const pointeurDeLaCarte = (): PointeurDuDocument => ({
-  appui: (s, point) => porterSurLaCarte(s, appuyerSurLaCarte(carteEditee(s), projetEdite(s).scenes, s.outil, s.geste, point, s.catalogue)),
+  appui: (s, point) => porterSurLaCarte(s, appuyerSurLaCarte(carteEditee(s), projetEdite(s).scenes, s.outil, s.geste, s.sel, point, s.catalogue)),
   glisse: (s, point) => porterSurLaCarte(s, glisserSurLaCarte(carteEditee(s), s.geste, point)),
   relache: (s, point) => porterSurLaCarte(s, relacherSurLaCarte(carteEditee(s), s.geste, point)),
 });

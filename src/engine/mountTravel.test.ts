@@ -72,7 +72,7 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
       id, type: 'creatures', label: 'Cheval du témoin', source, title: null, folder: null, char: {}, appearance: { species: 'cheval' },
       traits: [{ id: 'dresse-monture' }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     }],
-    'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.' }],
+    'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.', localisations: 'quadrupede', maison: 'fixture' }],
     'montures.json': [{ id, type: 'montures', label: 'Cheval du témoin', creatureIds: [id],
       m: mouvement, e: 45, trot: true, encPortee: 8, source }],
   });

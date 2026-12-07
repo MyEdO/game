@@ -115,10 +115,11 @@ const REVENUS_CONSEILLER = 'Conseiller ne peut pas tenter le Test de Savoir (Pol
 /** Le pré-jet rendu de la Planification soutenue : base et cible. */
 const PLANIF = { base: 46, cible: 56 };
 
-/** Le geste qui ouvre `def` : le retrait du dépôt de Mécénat (`retirerDeLaBanque`), sinon pratiquer sa composition. */
+/** Le geste qui ouvre `def` : le retrait du dépôt de Mécénat (`retirerDeLaBanque`), sinon pratiquer sa composition, le
+ *  dé du prix d'un tuteur posé à 2. */
 function geste(b: Banc, heroId: string, def: ActivityDef, cibles: CiblesChoisies): void {
   if (def.resolver === 'mecenat') b.actions.retirerDeLaBanque(cibles.depotId!);
-  else pratiquer(b.getState, heroId, def.id, cibles);
+  else pratiquer(b.getState, heroId, def.id, { ...cibles, tuteur: 2 });
 }
 
 /** Ouvre `id` par son geste : le pending posé et le pré-jet que le volet lit, sur le même état. */
@@ -234,7 +235,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     const talentId = learnableTalents(h)[0].id;
     expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
-    pratiquer(b.getState, h.id, 'learn', { talentId });
+    pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });
     const pa = b.getState().pendingActivity!;
     expect({ valeur: pa.skillValue, difficulte: pa.difficulty, mod: pa.mod, modLabel: pa.modLabel })
       .toEqual({ valeur: 37, difficulte: 'difficile', mod: 10, modLabel: 'Acharnement' });

@@ -1,7 +1,20 @@
 /* Le décor de la nouvelle partie (#3935) (`../rendu.js`, écran `nouvelle-partie`) : la salle commune d'une auberge-relais,
-   le groupe attablé devant une chaise libre. Peint à 1707 × 780, rogné à la vue (`toile`, `../lieux-et-nuit/commun.js`). */
+   le groupe attablé devant une chaise libre, les voyageurs à recruter debout dans la salle. Peint à 1707 × 780, rogné à
+   la vue (`toile`, `../lieux-et-nuit/commun.js`). */
 {
-  const peindreLaSalleCommune = () => {
+  const N = '#0d0806';
+  /* la silhouette de chaque voyageur, par son id : sa hauteur, sa coiffe, ce qu'il porte */
+  const SILHOUETTES = {
+    wanda: { h: 168, coiffe: 'capuche', extra: `<path d="M19,-66L23,-128" stroke="${N}" stroke-width="3.200" fill="none"/><path d="M23,-128l-5,-8l5,-6l5,6z"/>` },
+    kirsten: { h: 160, coiffe: 'bonnet', extra: '<path d="M-15,-70C-24,-50 -24,-20 -20,0L-10,0Z"/>' },
+    harbull: { h: 108, coiffe: '', extra: '<path d="M14,-52h14v22h-14z"/><path d="M-12,-98c4,-8 20,-8 24,0z"/>' },
+    sigrid: { h: 166, coiffe: 'chignon', extra: `<path d="M-19,-60L-19,-120" stroke="${N}" stroke-width="3" fill="none"/><path d="M-27,-122h16v10h-16z"/>` },
+    malmir: { h: 174, coiffe: 'chapeau', extra: '<path d="M2,-100l12,-26l3,22z"/>' },
+  };
+  /* l'échelle de la toile dans la vue et son décalage, pour poser un voyageur sous l'abscisse de la vue qui le nomme */
+  const ECHELLE = Math.max(W / 1707, H / 780), DECALAGE = (W - 1707 * ECHELLE) / 2;
+  /* `debout` : les voyageurs, chacun [abscisse dans la vue, id, visé] */
+  const peindreLaSalleCommune = (debout) => {
     const S = toile(), W = 1707;
     radial('mur', [[0, '#c98a4a'], [.3, '#8f5a2e'], [.65, '#4f301a'], [1, '#22140b']], { cx: .5, cy: .52, r: .62 });
     grad('sol', [[0, '#3a2414'], [1, '#0e0805']]);
@@ -64,6 +77,16 @@
       const g = el(S, 'g', { stroke: '#0a0503', 'stroke-width': 1.5, opacity: .7 });
       for (let i = -14; i <= 14; i++) el(g, 'path', { d: `M${880 + i * 70},470L${880 + i * 210},780` });
       el(S, 'ellipse', { cx: 880, cy: 500, rx: 420, ry: 60, fill: 'url(#lueur)', opacity: .55 });
+    }
+    // les voyageurs, debout dans la salle ; le visé dans un halo
+    {
+      const g = el(S, 'g');
+      for (const [x, id, vise] of debout) {
+        const cx = (x - DECALAGE) / ECHELLE, v = SILHOUETTES[id];
+        if (vise) { el(g, 'ellipse', { cx, cy: 470, rx: 58, ry: 12, fill: 'url(#halo)' }); el(g, 'ellipse', { cx, cy: 420, rx: 64, ry: 74, fill: 'url(#halo)', opacity: .7 }); }
+        el(g, 'ellipse', { cx, cy: 472, rx: 34, ry: 6, fill: '#000', opacity: .45 });
+        perso(g, cx, 472, v.h, { fill: N, coiffe: v.coiffe, extra: v.extra });
+      }
     }
     // la tablée : trois attablés, une place libre
     {

@@ -1032,7 +1032,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const choisie = spawnEnemy({ statblock: sb([]) }, 'choisie', at, { mutations: ['griffes'] }, cat);
     expect([choisie.items ?? [], deMutation(choisie)]).toEqual([[], ['griffes']]);
     const gagnee = spawnEnemy({ statblock: sb([]) }, 'gagnee', at, undefined, cat);
-    attacherLaMutation(gagnee, mutationById('griffes', cat)!, makeRNG(1), cat);
+    attacherLaMutation(gagnee, mutationById('griffes', cat)!, makeRNG(1), [], cat);
     expect([gagnee.items ?? [], deMutation(gagnee)]).toEqual([[], ['griffes']]);
   });
 

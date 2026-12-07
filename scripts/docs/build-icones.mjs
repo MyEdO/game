@@ -262,7 +262,12 @@ export const ${CHAMPS_ENTREE.exportName}: ${CHAMPS_ENTREE.type} = [
   {
     id: 'famille/nom',
     label: 'Libellé FR',           // tooltip par défaut, galerie QC
-    svg: \`<path \${F} d="…"/>\`,     // contenu INTERNE d'un viewBox 0 0 24 24
+    trace: '<path d="…"/>',        // tracé NU, contenu INTERNE d'un viewBox 0 0 24 24 : la primitive le peint
+  },
+  {
+    id: 'famille/piece',
+    label: 'Libellé FR',
+    svg: \`<path \${F} d="…"/>\`,     // pièce PEINTE : toute sa peinture sur chaque élément (K, KF, F ci-dessus)
   },
   // … reste de la famille
 ];
@@ -292,9 +297,11 @@ inventé côté TS ne compile pas.
 
 ## 4. Rendu Godot
 
-Le registre fournit le fragment SVG par identifiant. Dans Godot, \`IconeDuCatalogue\`
-(\`hotes/godot/projet/scripts/icone_du_catalogue.gd\`) le rend par le catalogue des dessins
-aux couleurs du thème. La donnée valide l’identifiant par \`idDIconeSchema\`
+Le registre fournit le dessin par identifiant : un tracé nu (\`trace\`) ou une pièce peinte (\`svg\`). Le kit web le
+rend par \`picto\` (\`hotes/kit/kit.ts\`), qui peint un tracé nu au trait de la primitive qui le porte. Dans Godot,
+\`Dessin\` (\`hotes/godot/projet/scripts/dessin.gd\`) et \`IconeDuCatalogue\`
+(\`hotes/godot/projet/scripts/icone_du_catalogue.gd\`) le rendent par le catalogue des dessins, un tracé nu à leur
+\`epaisseur\` exportée (0 : celle du catalogue), aux couleurs du thème. La donnée valide l’identifiant par \`idDIconeSchema\`
 (\`src/data/schemas/grammaire/valeurs.ts\`).
 
 ## 5. Icône portée par une DONNÉE (JSON)

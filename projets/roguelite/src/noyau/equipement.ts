@@ -31,6 +31,7 @@ import {
   consommableDe,
   isConsumable,
   attackTestOf,
+  catalogueDu,
   combatBaseValue,
   weaponGroupSkillMode,
   forceDuPorteur,
@@ -132,9 +133,10 @@ export interface Maniement { attaque: number; designe: TestDesigne; test: string
 export function maniement(c: Combatant, id: string): Maniement {
   const arme = profilDArmeDuGabarit(gabaritDObjet(id)!);
   const genre = arme.type === 'distance' ? 'distance' : 'melee';
-  const designe = attackTestOf(c, arme, genre);
+  const ctx = { cat: catalogueDu({}) };
+  const designe = attackTestOf(c, arme, genre, ctx);
   return {
-    attaque: combatBaseValue(c, genre, arme), designe, test: testSkillLabel(designe), maitrise: weaponGroupSkillMode(c, arme, genre),
+    attaque: combatBaseValue(c, genre, arme, ctx), designe, test: testSkillLabel(designe), maitrise: weaponGroupSkillMode(c, arme, genre),
     degats: effectiveWeaponDamage(arme, forceDuPorteur(c)), rangDAllonge: reachRankOf(arme.reach),
   };
 }

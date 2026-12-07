@@ -32,7 +32,7 @@ Scrawny, spiteful, nimble, and possessed of a degree of mean cunning, a goblin's
 
 **Optional Helmet:** +2 AP to Head
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -44,13 +44,13 @@ Dodge 35, Melee (Basic) 30, Perception 25, Ranged (Bow) 35, Stealth (Rural) 35, 
 
 **Animosity (Orcs and Goblins):** The creature dislikes orcs and goblins, see page 183
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
 #### **Optional Traits**
 
-*Dark Vision, Hatred (Dwarfs), Ranged (Shortbow and Arrows) +7 (20) (Impale), Striding Gait (Woodland), Venom*
+*Dark Vision, Hatred (Dwarfs), Striding Gait (Woodland), Venom*
 
 # <span id="page-336-0" data-folio="337"></span>**Orc**
 
@@ -60,7 +60,7 @@ Orcs are nasty, brutal, belligerent, and almost immune to pain. Muscular and bro
 
 | M   | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |-----|----|----|----|----|----|----|-----|-----|----|-----|----|
-| 4   | 25 | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |
+| 4   | 35 | 30 | 35 | 45 | 20 | 25 | 20  | 18  | 35 | 15  | 14 |
 
 #### **Attacks**
 
@@ -78,7 +78,7 @@ Orcs are nasty, brutal, belligerent, and almost immune to pain. Muscular and bro
 
 **Optional Helmet:** +2 AP to Head
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -88,9 +88,9 @@ Endurance 50, Melee (Basic) 40, Ranged (Bow) 35
 
 **Animosity (Orcs and Goblins):** The creature dislikes orcs and goblins, see page 183
 
-**Belligerent:** As long as they possess Advantage and their opponent does not, they are immune to *Fear*
+**Belligerent:** As long as they possess Momentum and their opponent does not, they are immune to *Fear*
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
@@ -126,7 +126,7 @@ Pea-brained creatures akin to enthusiastic, uncontrolled puppies, snotlings are 
 
 **Bestial:** Animal behaviour is simple and predictable, see page 356
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 

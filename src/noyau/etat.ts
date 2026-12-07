@@ -23,7 +23,6 @@ import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type { BattleZone } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
@@ -120,11 +119,12 @@ export interface ShootingStance {
 /** Champ de posture armable — l'id porté par le registre des actions (`ActionDef.stance`). */
 export type ShootingStanceKey = keyof ShootingStance;
 /** Un geste différé du tour en cours (#3058, #3059) : décidé par l'IA, ou la frappe du joueur après son approche
- *  (`frappePilotee`), qui porte en `reprise` le geste de l'IA qu'elle a devancé dans un tour décidé. */
+ *  (`frappePilotee`), qui porte en `reprise` le geste de l'IA qu'elle a devancé dans un tour décidé ; « poursuivre »,
+ *  la suite du tour sur son budget vivant (#5179). */
 export type GesteDeSuite =
   | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
-  | { kind: 'avancer' }
+  | { kind: 'poursuivre' }
   | { kind: 'sort'; spellId: string; cibleId: string }
   | { kind: 'zone'; spellId: string; centre: Pt }
   | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
@@ -162,6 +162,13 @@ export function cleDeTour(battle: Pick<BattleState, 'round' | 'turn'>, id: strin
 export function tourEnCoursDe(battle: BattleState, id: string): TourEnCours | undefined {
   const tour = battle.tourEnCours;
   return tour?.cle === cleDeTour(battle, id) ? tour : undefined;
+}
+
+/** Le pointeur du Round que l'écriture déplace sous le combattant actif `id` (une monture qui quitte ou rejoint l'ordre),
+ *  et son tour en cours, recléé sur ce pointeur. */
+export function pointeurDeplace(battle: BattleState, id: string, turn: number): Pick<BattleState, 'turn' | 'tourEnCours'> {
+  const tour = tourEnCoursDe(battle, id);
+  return { turn, ...(tour ? { tourEnCours: { ...tour, cle: cleDeTour({ round: battle.round, turn }, id) } } : {}) };
 }
 
 /** La série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`). `apresSuite` : la suite que le dé `nombre` faisait
@@ -225,6 +232,8 @@ export interface BattleState {
   /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
    *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
   balayagesDuTour?: string[];
+  /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue. VDM 02 l.139 */
+  reserveTenue?: true;
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de
    *  celle du tour courant = un enregistrement périmé. `armerLaSuite` est le seul armeur de sa suite, `jouerLaSuite`
@@ -333,7 +342,6 @@ export interface Objective {
 export interface CampaignDoc {
   scenes: Scene[];
   worldMap?: import('./worldMap').WorldMap | null;
-  regions?: RegionsDeProjet;
   narratif: NarratifBlock;
   startSceneId: string;
   /** Identité du document de projet chargé : l'`id` du `ProjectDoc` PARSÉ, jamais la clé d'une entrée
@@ -347,7 +355,6 @@ export interface PaquetALancer {
   scenes: Scene[];
   entryId: string;
   worldMap?: import('./worldMap').WorldMap | null;
-  regions?: RegionsDeProjet;
   narratif?: NarratifBlock;
   projet: CampaignDoc['projet'];
 }
@@ -390,7 +397,7 @@ export interface CampaignVessel {
    *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
   saboteurDR?: number;
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
-  cargo?: import('../engine/seaVoyage').CargoLot[];
+  cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */
   criticals?: string[];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.184-185, l.187-188 */
@@ -480,10 +487,13 @@ export interface NetState {
    *  rencontres. `undefined` = IA (défaut, solo ET coop). UNIQUE (zéro ou un siège). Sérialisable (voyage
    *  dans les snapshots coop). Cf. `pilotedByHuman`/`aiDriven`/`controlsCombatant` (netOwnership). */
   gmSeat?: number;
+  /** Le siège qui tient chaque compagnie autre que celle du groupe, posé par `attribuerLaCompagnie` (`sieges.ts`) ; une
+   *  compagnie absente est au siège du monde (`siegeDeLaCompagnie`). MyEdO/game#5221 */
+  siegesDesCompagnies: Partial<Record<IdDeCompagnie, number>>;
 }
 export const initialNet = (): NetState => ({
   mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, participantParSiege: {}, presence: {},
-  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
+  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {}, siegesDesCompagnies: {},
 });
 
 /** Une valeur JSON : ce qu'une donnée persistée porte sans forme connue du noyau. */
@@ -883,7 +893,7 @@ export interface EtatDeJeu {
   /** Sauvetage par le Destin en attente (LDB 17 l.29-32). */
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
-    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' }> }
+    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;
   /** Récompenses de victoire capturées (écran de fin de combat) ; null hors victoire. */
   pendingVictory: PendingVictory | null;
@@ -904,7 +914,7 @@ export interface EtatDeJeu {
    *  null = « Nouvelle partie » standard (campagne par défaut). `id` (#608) : plombé à la sélection
    *  (builtin/publié) pour que `PartyScreen` surligne par id, jamais par `label`. `projet` : l'id du
    *  DOCUMENT lancé (`CampaignDoc.projet`), distinct de `id` pour une entrée de bibliothèque (#2206). */
-  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap' | 'regions'> & {
+  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap'> & {
     id: string; label: string; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string };
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
@@ -936,7 +946,8 @@ export interface EtatDeJeu {
   // ── Voyage & nourriture (#T2) ──
   /** Carte du monde du projet courant (graphe de lieux/routes, éditable) — null si le projet n'en a pas. */
   worldMap: import('./worldMap').WorldMap | null;
-  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` ont posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
+  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` et les biens des héros (`poserLesBiensDuHeros`) ont
+   *  posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
    *  le reste se lit à la carte (`tenantDe`). #5473 */
   tenants: import('../engine/factions').TenantsPoses;
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au

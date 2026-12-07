@@ -3,12 +3,12 @@
 Images d'intention des écrans sans maquette validée, une par état, sous `propositions/<famille>/<état>.jpg`, le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
 `bureau`). Une proposition n'est pas une cible : elle le devient quand l'utilisateur la valide, son image entre alors
 dans `maquettes/` et `maquettes.json`. Les choix qu'aucune cible écrite ne tranchait sont listés avec l'état.
-Dessinées depuis les cibles écrites (`ecrites/`) et les maquettes validées, jamais depuis un écran existant
+Dessinées depuis les cibles écrites (`ecrites/`) et les images de `maquettes/`, jamais depuis un écran existant
 (fiche `user-doctrine-la-cible-prime-sur-l-ancien-ecran`).
 
-## Images cibles validées (2026-11-13 au 2026-11-15)
+## Images cibles (2026-11-13 au 2026-11-15)
 
-Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles d'une planche en PNG, déclarées dans
+Validées à titre provisoire le 2026-11-15, désavouées le 2026-11-19 (#4411) : des propositions, pas des maquettes validées. Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles d'une planche en PNG, déclarées dans
 `maquettes.json` ; les autres en JPEG, référence de leur famille. Légende de chacune :
 
 | Image | Ce qu'elle tranche |
@@ -17,7 +17,7 @@ Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles
 | `combat-tour-du-heros` | le tour d'un héros : ordre en colonne de portraits, panneau de l'actif, barre d'actions, aperçu de la cible survolée |
 | `attaque-jet-tombe` | le jet d'attaque dans un bandeau de parchemin en bas, les deux dés côte à côte, sans masquer le champ |
 | `combat-liste-ouverte` | variante A : la pastille « Sort » ouvre un panneau au-dessus du meuble qui ne liste que le disponible, fiche au survol, deux clics pour lancer |
-| `combat-barre-de-l-actif` | variante B (retenue) : six emplacements rapides au-dessus des actions, jouables d'un clic ou aux touches 1 à 6 ; les pastilles restent l'entrée de chaque famille |
+| `combat-barre-de-l-actif` | variante B (retenue le 2026-11-15) : six emplacements rapides au-dessus des actions, jouables d'un clic ou aux touches 1 à 6 ; les pastilles restent l'entrée de chaque famille. Leur place a changé le 2026-12-06 : la rangée va au pied de la partie gauche de la barre, les Blessures sous le portrait de l'ordre du tour (`tour-de-combat`, #6296) |
 | `lieu-steinbruck` | l'arrivée dans un bourg : la place, la rue jusqu'à la porte, les services portés par leurs bâtiments, le départ sur le poteau des routes |
 | `echoppe-panier` | le marchand à gauche, l'étal en lignes avec le prix en colonne, le panier et son compte, la vente héros par héros |
 | `lieu-enceintes` | l'enceinte est une donnée du lieu : aucun mur, palissade, rempart, sur le même écran |
@@ -76,9 +76,9 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | État | Intention | Choix à valider |
 |---|---|---|
 | `accueil` | la compagnie face à Altdorf, jeu en plaques, outils en pastilles | « Continuer » en premier, qui charge la dernière sauvegarde ; sur-titre et sous-titre ajoutés |
-| `nouvelle-partie` | l'écran du gabarit `gestion` du kit sur la salle d'une auberge-relais, le groupe attablé : les pré-tirés à leur rang, « Recruter » au bout, les campagnes à leur rang, « Lancer » au bout, le groupe en cartes au socle | cinq pré-tirés |
-| `nouvelle-partie-roster` | état : les héros du roster à leur rang, « Recruter », « Supprimer » et « Exporter » au bout | aucun |
-| `nouvelle-partie-coop` | état : le siège de chaque héros, de la place libre et du pilotage du monde, au socle | noms des sièges |
+| `nouvelle-partie` | la salle d'une auberge-relais, le groupe attablé, les voyageurs à recruter, les campagnes en avis cloués | cinq voyageurs visibles à la fois ; espèce absente de l'étiquette |
+| `nouvelle-partie-roster` | état : « Mes personnages », Exporter et Supprimer sur le personnage pointé, « Modifier » au bandeau | verbe d'ouverture de la création sur un héros à modifier |
+| `nouvelle-partie-coop` | état : le siège de la « Place libre » | noms des sièges |
 | `sauvegardes` | quatre feuillets sur la table, l'automatique d'abord, chacun ce que la sauvegarde porte | état sans partie non dessiné |
 | `sauvegardes-combat` | état : « Sauvegarder » fermé en combat, raison au survol | aucun |
 | `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; colonne à gauche |

@@ -44,7 +44,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
 
 /** Scène plate 10×8 (sol) : Ligne de Vue dégagée pour le Tir rapide. */
 const SCENE = () =>
-  ({ ambiance: 'exterieur', weather: 'clair', dimensions: { w: 10, h: 8 }, layers: [{ z: 0, tiles: Array(80).fill('sol') }], entities: [] }) as never;
+  ({ ambiance: 'exterieur', dimensions: { w: 10, h: 8 }, layers: [{ z: 0, tiles: Array(80).fill('sol') }], entities: [] }) as never;
 
 /**
  * Arène coop : `h2` (siège 1) est le TIREUR / la cible du Sort ; `h3` (siège 2) est un tiers ; `e1` est

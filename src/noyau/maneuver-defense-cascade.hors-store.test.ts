@@ -61,7 +61,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
   it('Souffle IA sur 2 héros : ouvre une cascade (1 étape influençable/héros), dégâts DIFFÉRÉS (pas de silence)', () => {
     const { E, h1, h2 } = setup();
     const before1 = h1.wounds.current, before2 = h2.wounds.current;
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
 
     // Tour SUSPENDU : une cascade de défense est ouverte (≠ résolution silencieuse au feed).
     expect(suspended).toBe(true);
@@ -104,7 +104,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     b.combatants.find((c) => c.id === h1.id)!.resilience = 3;
     (banc.getState().battle!.combatants.find((c) => c.label === 'H2'))!.pos = { x: 30, y: 30 };
     const before = h1.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const p = banc.getState().pendingCascade!;
     expect(p.participants.length).toBe(1);
     const cur = p.participants[0];

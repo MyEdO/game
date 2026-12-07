@@ -14,6 +14,7 @@ import { bonus } from './characteristics';
 import { qualityArmourBypasses } from './qualities/dispatch';
 import { applyEnchants, improvisedProfile } from './weaponDamage';
 import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Profil de créature de fixture : seuls son Endurance et son Trait Armure comptent ici. */
 const cible = (armure: TraitInstance): Combatant =>
@@ -29,7 +30,7 @@ const PEAU: TraitInstance = { id: 'armure', arg: 'Peau', value: 3, matiere: 'pea
 
 /** Blessures d'un coup de 100 Dégâts au Corps porté par l'arme du Trait `arme` d'argument `arg`. */
 const blessures = (arg: string, c: Combatant): number =>
-  woundsFromHit(weaponFromTrait({ id: 'arme', value: 8, arg }) ?? undefined, c, 'corps', 100, 0, 1, undefined);
+  woundsFromHit(weaponFromTrait({ id: 'arme', value: 8, arg }, undefined, catalogueDuProcessus()) ?? undefined, c, 'corps', 100, 0, 1, undefined);
 
 describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.536)', () => {
   it('ignore les PA d’une armure en métal', () => {
@@ -50,7 +51,7 @@ describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.536)', () => 
 
 /** Blessures d'un coup de 100 Dégâts au Corps porté par l'arme `w`. */
 const blessuresDe = (w: Weapon, c: Combatant): number => woundsFromHit(w, c, 'corps', 100, 0, 1, undefined);
-const malelameADeuxMains = (): Weapon => weaponFromTrait({ id: 'arme', value: 8, arg: 'malelame-a-deux-mains' })!;
+const malelameADeuxMains = (): Weapon => weaponFromTrait({ id: 'arme', value: 8, arg: 'malelame-a-deux-mains' }, undefined, catalogueDuProcessus())!;
 
 describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13 l.199)', () => {
   it('ignore les PA d’une armure en métal', () => {
@@ -69,10 +70,10 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
 
   it('usée jusqu’à l’Arme improvisée, elle perd sa décharge et ses effets à la touche (LDB 62 l.135)', () => {
     const c = cible(MAILLES);
-    const improvisee = improvisedProfile(malelameADeuxMains());
+    const improvisee = improvisedProfile(malelameADeuxMains(), undefined, catalogueDuProcessus());
     expect(improvisee.onHitEffects).toBeUndefined();
     // Même Blessures qu'une arme sans décharge usée de même : les PA de métal comptent (Atouts de l'improvisée).
-    const temoin = improvisedProfile(weaponFromTrait({ id: 'arme', value: 8, arg: 'Électro-Lame' })!);
+    const temoin = improvisedProfile(weaponFromTrait({ id: 'arme', value: 8, arg: 'Électro-Lame' }, undefined, catalogueDuProcessus())!, undefined, catalogueDuProcessus());
     expect(blessuresDe(improvisee, c)).toBe(blessuresDe(temoin, c));
     expect(blessuresDe(improvisee, c)).toBeLessThan(100 - bonus(c.characteristics.endurance));
   });
@@ -82,7 +83,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
 const decharge = (): Weapon => {
   const technomage = creatureToCombatant(findCreatureById('technomage-du-clan-skryre')!, 'technomage', { x: 0, y: 0 });
   const trait = technomage.traits!.find((t) => t.id === 'a-distance' && t.value === 7)!;
-  return weaponFromTrait(trait)!;
+  return weaponFromTrait(trait, undefined, catalogueDuProcessus())!;
 };
 const CUIR: TraitInstance = { id: 'armure', parLocalisation: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, matiere: 'leather' };
 

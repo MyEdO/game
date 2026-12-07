@@ -3,8 +3,7 @@
  *  - Artisanat (l.65-92) : Test étendu de Métier, DR cible par gamme de prix (Bronze 5 /
  *    Argent 10 / Or 15+), « chaque Défaut diminue de moitié le nombre de DR requis, et chaque
  *    Atout ajoute +5 (ajouté après avoir appliqué les Défauts) », Difficulté par Disponibilité.
- *  - Apprentissage particulier (l.58-63) : tuteur 2d10 pa par 100 PX du Talent ; Test −20,
- *    +10 par tentative ratée.
+ *  - Apprentissage particulier (l.58-63) : Test −20, +10 par tentative ratée ; le tuteur : `prix-du-tuteur.test.ts`.
  *  - Opérations bancaires (l.154-165) : invest — retirer rate 1d100 ≤ Indice → faillite ;
  *    planque — 1d100 ≤ 10 → perdue.
  *  - Revenus = « Gagner de l'argent grâce au Statut » (LDB 08 l.105-120) : Test Spectaculaire
@@ -16,10 +15,30 @@ import type { RNG } from './dice';
 import { toBrass, priceToMoney } from './money';
 import { AVAILABILITIES, type Combatant } from './types';
 import { parseRefKey } from './careerSlots';
-import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor,
-  aggregateActivityOutcomes, type TravelActivityResult,
-  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef,
-  craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, tutorCostRange, metierOf } from './activities';
+import {
+  craftTarget,
+  entrainementOptions,
+  cleDEntrainement,
+  libelleDEntrainement,
+  bankWithdrawOutcome,
+  seuilDePerteBancaire,
+  statusIncome,
+  activitiesFor,
+  aggregateActivityOutcomes,
+  type TravelActivityResult,
+  defaultTravelRole,
+  stageAssignmentFromRoles,
+  matchOutcomes,
+  activityAvailableAt,
+  type ActivityDef,
+  craftSpecOf,
+  craftCatalog,
+  learnableTalents,
+  learnOptionOf,
+  orderBlockOf,
+  orderCatalog,
+  metierOf,
+} from './activities';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -114,17 +133,6 @@ describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
   });
 });
 
-describe('apprenticeshipTutorCost — « 2D10 pistoles d’argent par 100PX » (LDB 23 l.72)', () => {
-  it('un Talent à 100 PX : un seul 2d10 en pa', () => {
-    const m = apprenticeshipTutorCost(heros(), 100, seq([4, 6])); // 10 pa
-    expect(toBrass(m)).toBe(10 * 12);
-  });
-  it('un Talent à 300 PX : trois tranches de 2d10', () => {
-    const m = apprenticeshipTutorCost(heros(), 300, seq([1, 2, 3, 4, 5, 6])); // 3+7+11 = 21 pa
-    expect(toBrass(m)).toBe(21 * 12);
-  });
-});
-
 describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.157-159)', () => {
   it('invest : d100 ≤ Indice → faillite ; sinon capital + intérêts', () => {
     expect(bankWithdrawOutcome('investir', 6, 6)).toBe('perdu');
@@ -215,13 +223,11 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
   it('offre exactement les Talents hors carrière, sans spécialisation, sous leur Maxi et de l’édition du héros', () => {
     expect(learnableTalents(hero, cat).map((t) => t.id).sort()).toEqual(['destinee-4e', 'talent-deja-pris', 'talent-libre']);
   });
-  it('coût PX de la prochaine acquisition + fourchette tuteur 2d10 pa/100 PX', () => {
+  it('coût PX de la prochaine acquisition', () => {
     const lt = learnableTalents(hero, cat);
     const fresh = lt.find((x) => x.id === 'talent-libre')!;
     expect(fresh.xpCost).toBe(100); // 1re acquisition
     expect(lt.find((x) => x.id === 'talent-deja-pris')!.xpCost).toBe(200); // 2e acquisition
-    expect(fresh.tutorMinBrass).toBe(tutorCostRange(hero, fresh.xpCost).minBrass);
-    expect(tutorCostRange(hero, 250)).toEqual({ minBrass: 3 * 2 * 12, maxBrass: 3 * 20 * 12 }); // 3 tranches
   });
   it('learnOptionOf : l’option d’UN Talent égale celle de la liste, apprenable ou non', () => {
     const liste = learnableTalents(hero, cat);
@@ -406,20 +412,6 @@ describe('activityAvailableAt — gate géographique `where`', () => {
   });
 });
 
-describe('entrainementTutorCost — « PX + 1D10 sous de cuivre » (LDB 23 l.132-136)', () => {
-  it('Compétence de Base / Caractéristique : 1d10 sc simple', () => {
-    expect(toBrass(entrainementTutorCost(heros(), { advanced: false, xpCost: 50 }, seq([7])))).toBe(7);
-  });
-  it('Compétence Avancée : le tutorat est DOUBLÉ (l.135)', () => {
-    expect(toBrass(entrainementTutorCost(heros(), { advanced: true, xpCost: 50 }, seq([7])))).toBe(14);
-  });
-  it('fourchette affichée AVANT engagement : [1,10] sc / [2,20] sc si Avancée', () => {
-    expect(entrainementTutorRange(heros(), { advanced: false, xpCost: 50 })).toEqual({ minBrass: 1, maxBrass: 10 });
-    expect(entrainementTutorRange(heros(), { advanced: true, xpCost: 50 })).toEqual({ minBrass: 2, maxBrass: 20 });
-  });
-});
-
-
 describe('entrainementOptions — Compétences/Caractéristiques HORS carrière seulement (LDB 23 l.130-136)', () => {
   it('exclut les Caractéristiques DE la carrière, inclut les autres, PX déjà doublé hors carrière (LDB 07 l.91)', () => {
     const chars = entrainementOptions(heros(), cat).filter((o) => o.kind === 'caracteristique');
@@ -434,10 +426,8 @@ describe('entrainementOptions — Compétences/Caractéristiques HORS carrière 
     expect(skillOpts.some((o) => o.id === 'competence-de-carriere')).toBe(false);
     const avancee = skillOpts.find((o) => o.id === 'competence-avancee')!;
     expect(avancee.advanced).toBe(true);
-    expect(avancee.tutorMaxBrass).toBe(20);
     const base = skillOpts.find((o) => o.id === 'perception')!;
     expect(base.advanced).toBe(false);
-    expect(base.tutorMaxBrass).toBe(10);
   });
   it('nomme chaque option de sa seule clé, Caractéristique comme Compétence spécialisée', () => {
     const opts = entrainementOptions(heros(), cat);

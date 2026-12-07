@@ -72,12 +72,13 @@ function finirLeTour(): ReturnType<typeof jouer> {
   return { suite: fin.suite, journal: [...arme.journal, ...fin.journal], lignes: [...arme.lignes, ...fin.lignes], effets: [...arme.effets, ...fin.effets] };
 }
 
-/** Le meuble de l'actif de `s` (`combat.actif`) : son portrait, chaque élément de son Mouvement à son ton, le ton de son
- *  Action. */
+/** Le meuble de l'actif de `s` (`combat.actif`) : ses éléments hors États, son portrait, chaque élément de son Mouvement
+ *  à son ton, le ton de son Action. */
 function meubleDe(s: Suite) {
   const [actif] = s.vue.zones['combat.actif'];
   const mouvement = actif.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'mouvement');
   return {
+    elements: actif.elements.map((e) => e.id).filter((id) => !id.startsWith('etat/')),
     portrait: actif.elements.find((e) => e.type === 'portrait'),
     jetons: (mouvement?.elements ?? []).map((e) => [e.id, 'ton' in e ? e.ton : null]),
     action: actif.elements.find((e): e is Puce => e.id === 'action' && e.type === 'puce')?.ton,
@@ -115,7 +116,8 @@ describe('un tour complet par le pont', () => {
     expect(action.map((v) => [v.id, v.icone]), 'chaque offre de l’Action porte le dessin de son action en donnée').toEqual(action.map((v) => [v.id, ACTIONS.find((a) => a.id === v.id)!.icon]));
     expect(action.every((v) => typeof v.icone === 'string'), 'chaque offre de l’Action a un dessin').toBe(true);
     expect(suite.vue.zones['combat.actif'][0]?.nom, 'le panneau nomme l’actif').toBe(heros.nom);
-    expect(meubleDe(suite), 'le meuble de l’actif : son portrait, son Mouvement en jetons, pleins tant qu’il en reste, son Action entière').toEqual({
+    expect(meubleDe(suite), 'le meuble de l’actif aux emplacements rapides : son portrait, son Mouvement en jetons, pleins tant qu’il en reste, son Avantage, son Action entière ; ses Blessures à son rang de l’ordre').toEqual({
+      elements: ['portrait', 'mouvement', 'avantage', 'action'],
       portrait: { type: 'portrait', id: 'portrait', combattant: heros.id }, jetons: jetonsAttendus(suite), action: 'reussite',
     });
     const ordre = rangsDeLOrdre(suite);

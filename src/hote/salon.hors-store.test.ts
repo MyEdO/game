@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { lireUnGesteDuSalon, zonesDuSalon, type OuvertureDuSalon, type ZonesDuSalon } from './salon';
 import { ErreurDeGeste } from './partie';
-import { initialNet, siegesOfferts, type Jeu as Partie } from '../noyau/index';
+import { initialNet, siegesOfferts, type Jeu as Partie, type TableDesSieges } from '../noyau/index';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../noyau/compagnies';
 import { TAILLE_DU_GROUPE_DE_TEST } from '../noyau/banc.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -17,8 +18,9 @@ const heros = (() => {
   return h;
 })();
 
-const partie = (net: Partial<Partie['net']>): Pick<Partie, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> => ({
+const partie = (net: Partial<Partie['net']>): TableDesSieges => ({
   net: { ...initialNet(), ...net }, party: [heros], tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [],
+  compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, possessions: [],
 });
 const hote = partie({ mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' } });
 const invite = (lien: Partial<Partie['net']>) => partie({ mode: 'invite', mySeat: 1, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' }, ...lien });
@@ -108,7 +110,7 @@ describe('zonesDuSalon — par état (Z4)', () => {
 
 describe('lireUnGesteDuSalon — un geste que les zones d’avant offrent (S-D3)', () => {
   const echec: OuvertureDuSalon = { echec: 'x' };
-  const etats: [string, Pick<Partie, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> | null, OuvertureDuSalon, boolean][] = [
+  const etats: [string, TableDesSieges | null, OuvertureDuSalon, boolean][] = [
     ['sans partie ni réseau', null, null, false], ['sans partie', null, null, true], ['partie locale', partie({}), null, true],
     ['ouverture héberger', partie({}), { enCours: 'heberger' }, true], ['ouverture rejoindre', null, { enCours: 'rejoindre' }, true],
     ['échec', partie({}), echec, true], ['hôte', hote, null, true],

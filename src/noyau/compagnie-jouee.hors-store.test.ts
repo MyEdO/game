@@ -22,6 +22,7 @@ import { compagnieParId, placeDuHeros, positionDuGroupe, reserveDuHeros } from '
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
 import { lieuEnVue } from './lieuEnVue';
 import { initialNet } from './etat';
+import { siegeDe } from './sieges';
 import { creerPartie } from './partie';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { texteDe } from '../engine/journal.testkit';
@@ -137,6 +138,15 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   it('refuse au siège qui ne tient pas le monde', () => {
     banc.setState({ net: { ...initialNet(), mode: 'invite', mySeat: 0, gmSeat: 1, seatNames: { 0: 'Invité', 1: 'Meneuse' }, roomCode: 'ABCDEF' } });
     expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)).toBe(refusAuSiegeDuMonde(g()));
+  });
+
+  it('refuse une compagnie tenue par un autre siège que celui du monde, le siège de ses membres inchangé (MyEdO/game#5221)', () => {
+    banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' } } });
+    g().affecterLaCompagnieAuSiege(C, 1);
+    const refus = t('pf.compagnieDUnSiege', { nom: 'Bande du hameau', siege: 'Anna' });
+    expect(reglageDuChoixDeFenetre(g(), 'ecranDuLieu', 'jouer').valeurs?.map((v) => [v.valeur, v.refus])).toEqual([[B, null], [C, refus]]);
+    g().fenetreChoisir('ecranDuLieu', 'jouer', C);
+    expect([g().compagnieDuGroupe, dernier(), siegeDe(g(), 'c1')]).toEqual([A, refus, 1]);
   });
 
   it('la sauvegarde garde la compagnie jouée et les positions', () => {

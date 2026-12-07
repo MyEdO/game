@@ -6,6 +6,10 @@ import {
   PURSUIT_ESCAPE_DISTANCE, type PursuitRunner,
 } from './pursuit';
 import { deFixe } from './dice.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+/** Les règles de Test que lit tout jet (`getTestPolicy`). */
+const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
 
 /** RNG d100 → `roll` (le reste des int() renvoie `roll` aussi ; escalade/chute n'utilisent qu'un d100). */
 const fixed = deFixe;
@@ -15,18 +19,18 @@ describe('Escalade (LDB 15 l.53-57)', () => {
     expect(ladderClimbReach(4)).toBe(4);
   });
   it('échelle rapide (Action + Escalade Accessible) : M + DR mètres (M4, réussite ample)', () => {
-    const r = resolveLadderClimb(JET_DE_TEST, 80, 4, fixed(1)); // 01 → réussite, DR élevé
+    const r = resolveLadderClimb(JET_DE_TEST, 80, 4, fixed(1), cat); // 01 → réussite, DR élevé
     expect(r.success).toBe(true);
     expect(r.metres).toBeGreaterThanOrEqual(4); // au moins M
   });
   it('surface à prises : (½M + DR) mètres sur réussite, 0 sur échec', () => {
-    const ok = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1)); // réussite
+    const ok = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1), undefined, cat); // réussite
     expect(ok.metres).toBeGreaterThanOrEqual(2); // ½M(=2) + DR
-    const ko = resolveSurfaceClimb(JET_DE_TEST, 20, 4, fixed(99)); // échec
+    const ko = resolveSurfaceClimb(JET_DE_TEST, 20, 4, fixed(99), undefined, cat); // échec
     expect(ko.metres).toBe(0);
   });
   it('surface exigeant Grimpeur, sans le Talent → escalade impossible', () => {
-    const r = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1), { requiresGrimpeur: true, hasGrimpeur: false });
+    const r = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1), { requiresGrimpeur: true, hasGrimpeur: false }, cat);
     expect(r.impossible).toBe(true);
     expect(r.metres).toBe(0);
   });
@@ -34,17 +38,24 @@ describe('Escalade (LDB 15 l.53-57)', () => {
 
 describe('Chute volontaire (LDB 15 l.82)', () => {
   it('réussite : −1 m de chute par DR', () => {
-    const r = resolveDeliberateFall(JET_DE_TEST, 80, 'accessible', 6, fixed(1)); // 01 → réussite, gros DR
+    const r = resolveDeliberateFall(JET_DE_TEST, 80, 'accessible', 6, fixed(1), cat); // 01 → réussite, gros DR
     expect(r.success).toBe(true);
     expect(r.effectiveMetres).toBeLessThan(6);
   });
   it('DR suffisant → chute ramenée à 0 (aucun Dégât)', () => {
-    const r = resolveDeliberateFall(JET_DE_TEST, 100, 'accessible', 2, fixed(1)); // DR ≥ 2 attendu
+    const r = resolveDeliberateFall(JET_DE_TEST, 100, 'accessible', 2, fixed(1), cat); // DR ≥ 2 attendu
     expect(r.effectiveMetres).toBe(0);
   });
   it('échec : aucune réduction (on ne tombe pas de plus haut)', () => {
-    const r = resolveDeliberateFall(JET_DE_TEST, 20, 'accessible', 6, fixed(99)); // échec
+    const r = resolveDeliberateFall(JET_DE_TEST, 20, 'accessible', 6, fixed(99), cat); // échec
     expect(r.effectiveMetres).toBe(6);
+  });
+  it('le Test se résout sous la politique du catalogue reçu : DR rapide = dizaines du jet (LDB 12 l.102)', () => {
+    const drRapide = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'test-dr-rapide': true } });
+    const rapide = resolveDeliberateFall(JET_DE_TEST, 60, 'accessible', 6, fixed(21), drRapide); // cible 80, jet 21
+    expect([rapide.dr, rapide.effectiveMetres]).toEqual([2, 4]);
+    const standard = resolveDeliberateFall(JET_DE_TEST, 60, 'accessible', 6, fixed(21), cat);
+    expect([standard.dr, standard.effectiveMetres]).toEqual([6, 0]);
   });
 });
 

@@ -172,7 +172,8 @@ import { VDM_OVERCAST } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import ventsJson from './vents-tourbillonnants.json';
 import type * as vents from './schemas/defs/vents-tourbillonnants';
-import { NAVAL_PROGRESSION } from '../engine/shipNavigation';
+import navalProgressionJson from './naval-progression.json';
+import type * as progressionDeNavire from './schemas/defs/naval-progression';
 import { estObjet } from '../lib/objet.mjs';
 
 /** Entrée d'une table de miscast (`entries` d'un document de `miscast.json`) : ses `ops` portent le terme de
@@ -285,7 +286,7 @@ const ARRAYS = {
   // #422 : Ports (MDG 15), Progression de navire (MDG 13), Construction navale (MDG 12) — les 4
   // derniers NICHÉS dans leur document, dont la racine vivante est réécrite au save.
   navalPorts,
-  navalProgression: NAVAL_PROGRESSION,
+  navalProgression: rangeesDe<typeof progressionDeNavire>(navalProgressionJson),
   shipHullSizes: shipConstruction.standard,
   shipSpeedTraits: shipConstruction.speedTraits,
   shipConstructionTraits: shipConstruction.constructionTraits,

@@ -34,10 +34,11 @@ const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
   skills: [], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 
-/** Allié entamé (pour les sorts de soin de cible). */
+/** Allié entamé, une Blessure critique soignable portée (pour les sorts de soin de cible). */
 const woundedAlly = (): Combatant => (blessuresSurLeProfil({
   id: 'ally', label: 'Allié', kind: 'ennemi', characteristics: { ...chars(35) },
   wounds: blessuresDeBase(14, 2), advantage: 0, conditions: [], weapons: [MELEE], armour: { ...ARM0 },
+  traumas: [{ uid: 't1', label: 'Fracture', location: 'brasG', kind: 'fracture' }],
   skills: [], talents: [], movement: 4, pos: { x: 1, y: 0 },
 }) as Combatant);
 

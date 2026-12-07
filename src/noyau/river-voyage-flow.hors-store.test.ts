@@ -1519,3 +1519,24 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
     expect(journees[journees.length - 1].jour.kmTo, 'la dernière journée finit à l’accostage').toBe(150);
   });
 });
+
+describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la main, puis la descente reprend', () => {
+  it('un héros Brisé : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
+    launch(false, 90);
+    set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
+    seedBattleRng(1);
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'commande' });
+    const tests: string[] = [];
+    for (let garde = 0; garde < 50 && get().travelPlan; garde++) {
+      if (get().pendingRest) { get().fenetreValider('repos'); continue; }
+      const p = get().pendingCascade;
+      expect(p, `la descente s’arrête à ${get().travelPlan?.kmDone} km sans fenêtre ouverte`).toBeTruthy();
+      const etape = p!.participants[p!.cursor];
+      if (etape) tests.push(`${etape.actorId}:${etape.label}`);
+      avanceEtapeCascade(get, () => 1);
+    }
+    expect(tests, 'le Test du Brisé s’est ouvert en fenêtre').toContain('r-otto:Récupération du Brisé');
+    expect(get().travelPlan, 'la descente est arrivée').toBeNull();
+    expect(get().travelRecap?.status).toBe('arrived');
+  });
+});

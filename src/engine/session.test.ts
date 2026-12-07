@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
 import { ambitionXp, heroSessionXp, regainDetermination } from './session';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 describe('Fin de séance — Ambitions (LDB 05) & Détermination (LDB 17)', () => {
   it('ambitionXp : +50 court terme, +500 long terme', () => {
@@ -19,8 +20,9 @@ describe('Fin de séance — Ambitions (LDB 05) & Détermination (LDB 17)', () =
 
   it('regainDetermination : +1 plafonné au max du héros (resolveMax)', () => {
     const hero = { kind: 'heros', resolve: 0, resilience: 2, talents: [], skills: [], activeEffects: [] } as unknown as Combatant;
-    expect(regainDetermination(hero, 1)).toBe(1);
+    const cat = catalogueDeTest({});
+    expect(regainDetermination(hero, 1, cat)).toBe(1);
     hero.resolve = 2; // resolveMax = resilience = 2 → déjà au max
-    expect(regainDetermination(hero, 1)).toBe(2);
+    expect(regainDetermination(hero, 1, cat)).toBe(2);
   });
 });
