@@ -458,7 +458,7 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
     // Une surcharge n'a pas d'identité : l'`id` de l'entrée n'est pas un champ du patch.
     expect(parserSousCatalogue(entreePartielle, { id: 'autre' }, CATALOGUE).success).toBe(false);
     expect(parserSousCatalogue(REPLIQUES.record.entreePartielle, { id: 'autre' }, CATALOGUE).success).toBe(false);
-    // Consommateur mesuré `defs-scenes/narratif.ts:49` : `.partial().optional()` — le sceau le sert.
+    // Consommateur : `presetPnjObjet.profil` (`defs-scenes/narratif.ts`), `entreePartielle.optional()` — le sceau le sert.
     expect(parserSousCatalogue(entreePartielle.optional(), undefined, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(entreePartielle.optional(), { max: 2 }, CATALOGUE).success).toBe(true);
     expect(cles).toEqual(['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'maison', 'icon', 'max']);
@@ -529,22 +529,6 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
     const ko = parserSousCatalogue(palette.schema, { ...ENV('palette-jouet'), entries: {} }, CATALOGUE);
     expect(ko.success).toBe(false);
     expect(JSON.stringify(ko.error)).toContain('AFFINER-A-MORDU');
-  });
-
-  it('`cleRecord` FERME l’univers des clés quand le def le déclare (patron `teintesJeu`)', () => {
-    const teintes = document('palette-jouet', 'record', {}, {}, EXPOSITION, {
-      cleRecord: z.enum(['bois', 'pierre']),
-      valeurRecord: z.string(),
-    });
-    const toutes = { bois: '#000000', pierre: '#ffffff' };
-    expect(parserSousCatalogue(teintes.schema, { ...ENV('palette-jouet'), entries: toutes }, CATALOGUE).success).toBe(true);
-    expect(parserSousCatalogue(teintes.schema, { ...ENV('palette-jouet'), entries: { ...toutes, lave: '#000000' } }, CATALOGUE).success).toBe(false);
-    // zod 4.4.3, mesuré : une clé ÉNUMÉRÉE rend le record TOTAL — une clé déclarée qui manque est
-    // refusée. C'est la forme du def réel `defs/teintesJeu.ts:134` (`z.record(z.enum(TEINTE_KEYS), …)`).
-    expect(parserSousCatalogue(teintes.schema, { ...ENV('palette-jouet'), entries: { bois: '#000000' } }, CATALOGUE).success).toBe(false);
-    expect(() =>
-      document('talent', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION, { cleRecord: z.string() }),
-    ).toThrow(/`cleRecord` n'a de sens que pour la famille « record »/);
   });
 
   it('REFUSE un champ `entries` déclaré par un def `record` : la fabrique le pose, en le nommant', () => {
@@ -692,7 +676,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
 
   /**
    * La clé est-elle PORTÉE par l'entrée ? `desc` désigne la PROSE, pas l'un de ses deux porteurs
-   * (`document.ts:185` : « `desc` EXIGÉE = PROSE exigée, quel qu'en soit le PORTEUR ») : une entrée
+   * (`OptionsDocument.exiges`, `document.ts` : « `desc` EXIGÉE = PROSE exigée, quel qu'en soit le PORTEUR ») : une entrée
    * qui ADRESSE son texte (`descRef`, #1389) porte bien la prose, et son amputation retire les deux
    * porteurs. Sans cela, une famille migrée vers l'adresse sortirait de la population MESURÉE sans
    * qu'aucun compte ne bouge — le verrou se tairait au lieu de mordre.

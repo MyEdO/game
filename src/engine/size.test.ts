@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   SIZE_ORDER,
-  SIZE_RANGED_MOD,
+  sizeRangedMod,
+  sizeShipboardEnc,
   effectiveSize,
   sizeGap,
   parseSizeLabel,
@@ -38,11 +40,19 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
     expect(SIZE_ORDER.moyenne).toBe(3);
     expect(SIZE_ORDER.monstrueuse).toBe(6);
   });
-  it("mod d'à-toucher au tir : -30 (Minuscule) .. +60 (Monstrueuse)", () => {
-    expect(SIZE_RANGED_MOD.minuscule).toBe(-30);
-    expect(SIZE_RANGED_MOD.moyenne).toBe(0);
-    expect(SIZE_RANGED_MOD.grande).toBe(20);
-    expect(SIZE_RANGED_MOD.monstrueuse).toBe(60);
+  it('le modificateur au tir et l’Enc à bord se lisent dans le catalogue reçu (LDB 14 l.118-131 ; MDG 12 l.25-33)', () => {
+    const barre = (base: number): Record<SizeCategory, number> =>
+      Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
+    const catalogueDesTailles = (tir: number, aBord: number) => catalogueDeTest({
+      'sizes.json': { id: 'sizes', type: 'sizes', label: 'Barèmes du témoin', source: { book: 'livre-de-base' },
+        rangedMod: barre(tir), shipboardEnc: barre(aBord), footprintSide: barre(1) },
+    });
+    for (const [tir, aBord] of [[-7, 2], [11, 40]] as const) {
+      const cat = catalogueDesTailles(tir, aBord);
+      expect(sizeRangedMod(cat).grande).toBe(tir + SIZE_ORDER.grande);
+      expect(sizeShipboardEnc(cat).petite).toBe(aBord + SIZE_ORDER.petite);
+    }
+    expect(() => sizeRangedMod(catalogueDeTest({}))).toThrow('sizes.json');
   });
   it('Taille effective par défaut = Moyenne (standard implicite, LDB 14 l.128)', () => {
     expect(effectiveSize(undefined)).toBe('moyenne');

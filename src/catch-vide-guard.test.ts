@@ -1,6 +1,3 @@
-import { describe, expect, it } from 'vitest';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-
 /**
  * CATCH VIDES du code de production — la question du garde : « quel fichier de `src/` a le droit
  * d'avaler un échec en silence, et combien de fois ? ». Un `catch` à corps vide (`catch {}` /
@@ -8,6 +5,8 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
  * Cliquet BIDIRECTIONNEL sur baseline fermée : tout nouveau site = rouge nominatif, tout site
  * soldé = plafond à abaisser. Les 2 sites UI de la baseline décroissent avec #1577.
  */
+import { describe, expect, it } from 'vitest';
+import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 /**
  * EN-TÊTE STRUCTURÉ de la garde (#1475).

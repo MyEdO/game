@@ -7,8 +7,8 @@
  *     EN PX, pas des références : `char` → `coutCarac`, `skill` → `coutCompetence` (DESIGN v2 §S2).
  *  2. `arene-projet.json` — l'effet `medicalAid` portait `skill: 55`, la VALEUR de Test de Guérison du
  *     PNJ soigneur : elle rejoint la référence, à la forme de statbloc `{ id, spec?, value }` déjà
- *     écrite par `creatures.json` (`defs/creatures.ts:40`) et par la racine scènes
- *     (`defs-scenes/communs.ts:21`) → `skill: { id: 'guerison', value: 55 }`.
+ *     écrite par `creatures.json` (`competenceChiffreeAEmplacementSchema`, `defs/creatures.ts`) et par la
+ *     racine scènes (`competenceChiffreeSchema`, `defs-scenes/communs.ts`) → `skill: { id: 'guerison', value: 55 }`.
  *  3. `tavernGames.json` — `skill: null` (« le jeu ne teste aucune Compétence ») devient l'ABSENCE du
  *     champ : l'idiome « absence dit non » posé par `castPenalty` au commit 3c.
  *  4. `talents.json` — `reverseFailed.skill` portait SOIT une réf SOIT une liste : le champ devient

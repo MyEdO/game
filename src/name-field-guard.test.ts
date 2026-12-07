@@ -3,31 +3,28 @@ import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/unstable/ast';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
-/**
- * GARDE — aucune NOUVELLE déclaration de champ `name` dans src/** (doctrine utilisateur 2026-07-19,
- * verbatim) : « .name doit être juste interdit, indépendamment de l'utilisation de label pour autre
- * chose que de l'affichage et authoring » — « J'aime pas avoir label ou name pour désigner le nom
- * d'un objet. Choisi l'un ou l'autre, mais un seul vocabulaire. » Les porteurs
- * Combatant/Weapon/ItemInstance/ConditionInstance/Disease/GameOp sont DÉJÀ migrés (name→label|id) ; ce
- * garde verrouille l'ACQUIS : aucune NOUVELLE déclaration hors ALLOWLIST.
- *
- * MÉCANIQUE — parseur AST réel (`typescript`, déjà une dépendance), pas un suivi de pile fait main :
- * Un champ `name` compte SEULEMENT si :
- *   - `ts.PropertySignatureDeclaration` (membre d'`interface`/`TypeLiteral`, où qu'il apparaisse — membre direct,
- *     type de retour, annotation de variable, type de propriété imbriqué) ;
- *   - `ts.PropertyDeclaration` d'une `class` ;
- *   - `ts.PropertyAssignment` d'un `ObjectLiteralExpression` dont la valeur est un appel `z.*` (schéma
- *     zod, ex. `name: z.string()`) OU qui est un membre direct de l'argument de `z.object(`/
- *     `z.strictObject(`.
- * EXCLUS PAR CONSTRUCTION (l'AST les distingue nativement, aucune heuristique fragile) :
- *   - `ts.Parameter` — un paramètre nommé `name` d'une signature de fonction/fonction-type
- *     (`(name: string) => T`) n'est jamais un champ ;
- *   - un `PropertyAssignment` `name` d'un littéral d'appel/i18n ordinaire (`{ name: x.label }`,
- *     `t('k', { name })`) — sa valeur n'est pas un appel `z.*`, il n'ouvre donc aucun cadre TYPE.
- * L'AST ignore nativement JSX/génériques imbriqués (contrairement à un suivi de pile fait main) : plus
- * aucun angle mort de ce type — `src/ui/gallery/registry.tsx` (3 sites, dont l'interface locale
- * `GallerySpecimen` que l'ancienne version à pile ratait) est désormais couvert.
- */
+// GARDE — aucune NOUVELLE déclaration de champ `name` dans src/** (doctrine utilisateur 2026-07-19,
+// verbatim) : « .name doit être juste interdit, indépendamment de l'utilisation de label pour autre
+// chose que de l'affichage et authoring » — « J'aime pas avoir label ou name pour désigner le nom
+// d'un objet. Choisi l'un ou l'autre, mais un seul vocabulaire. » Les porteurs
+// Combatant/Weapon/ItemInstance/ConditionInstance/Disease/GameOp portent label|id ; ce garde
+// verrouille l'ACQUIS : aucune NOUVELLE déclaration hors ALLOWLIST.
+//
+// MÉCANIQUE — parseur AST réel (`typescript`, déjà une dépendance), pas un suivi de pile fait main :
+// Un champ `name` compte SEULEMENT si :
+//   - `ts.PropertySignatureDeclaration` (membre d'`interface`/`TypeLiteral`, où qu'il apparaisse — membre direct,
+//     type de retour, annotation de variable, type de propriété imbriqué) ;
+//   - `ts.PropertyDeclaration` d'une `class` ;
+//   - `ts.PropertyAssignment` d'un `ObjectLiteralExpression` dont la valeur est un appel `z.*` (schéma
+//     zod, ex. `name: z.string()`) OU qui est un membre direct de l'argument de `z.object(`/
+//     `z.strictObject(`.
+// EXCLUS PAR CONSTRUCTION (l'AST les distingue nativement, aucune heuristique fragile) :
+//   - `ts.Parameter` — un paramètre nommé `name` d'une signature de fonction/fonction-type
+//     (`(name: string) => T`) n'est jamais un champ ;
+//   - un `PropertyAssignment` `name` d'un littéral d'appel/i18n ordinaire (`{ name: x.label }`,
+//     `t('k', { name })`) — sa valeur n'est pas un appel `z.*`, il n'ouvre donc aucun cadre TYPE.
+// L'AST ignore nativement JSX/génériques imbriqués (contrairement à un suivi de pile fait main) : aucun
+// angle mort de ce type.
 
 /** La valeur d'un `PropertyAssignment` désigne-t-elle un appel de schéma zod (`z.string()`,
  *  `z.string().optional()`, `z.object({...})`…) — en remontant la chaîne d'appels/accès jusqu'à

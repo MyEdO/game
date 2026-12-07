@@ -150,7 +150,7 @@ function texteDuTour(f: FaitDuTour): string {
       return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
     case 'depart': {
       const date = jourImperial(toDate(f.arrivee));
-      return t('tour.journal.depart', { compagnie: f.compagnie.nom, le: elision('le', date), date });
+      return t('tour.journal.depart', { compagnie: f.compagnie.nom, mode: f.mode.nom.toLowerCase(), le: elision('le', date), date });
     }
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
@@ -664,7 +664,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'effet': {
       const duree = f.duree && !('parRound' in f.duree) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(f.duree) }) : '';
-      return t('journal.effet', { name, effet: f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op), duree, src: nomDeSource({ label: source }) });
+      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op);
+      const src = nomDeSource({ label: source });
+      return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, duree, src });
     }
     default: return null;
   }

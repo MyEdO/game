@@ -13,7 +13,6 @@ import {
   caseObjet,
   coins,
   croix,
-  fondDeCarton,
   jauge,
   medaillon,
   moinsPlus,
@@ -56,7 +55,7 @@ import { colonne, defile, issue } from './pages';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
 import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
-import { ecran } from './ecran';
+import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { fiche } from './fiche';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
@@ -205,6 +204,12 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
       droite: { contenu: ligneDeListe({ marque: puce(D.fait), nom: 'Frénésie' }), onglets: onglets([['talents', 'Talents'], ['equipement', 'Équipement']], 'talents') },
     }),
     socle: { cartes: [carte({ nom: 'Bjorn', sous: 'Soldat', attrs: '', portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'grand' }), choisie: true })] },
+  })}</div></div>`, 640),
+  piece("ecran({ classe: 'lieu', cadres: issueAuxPlaces(…) + fenetreDuBas(…) + rondDeFin(…) })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Victoire', classe: 'lieu',
+    cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
+      + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
+      + rondDeFin(D.suivant, 'Reprendre'),
   })}</div></div>`, 640)));
 
 /** La teinte de chaque visuel, de chaque projectile et de chaque traînée sur la planche, celle d'un rendu qui le porte

@@ -8,11 +8,11 @@ import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * Le combat « complet » de référence (exploration → dialogue → 5 mutants, ch.2). Son groupe absorbe les
- * anciens micro-tests Critiques/Mort, Destin/Résilience et Guérison : dans une vraie bagarre dangereuse,
+ * Le combat « complet » de référence (exploration → dialogue → 5 mutants, ch.2). Son groupe couvre les
+ * Critiques/Mort, Destin/Résilience et Guérison : dans une vraie bagarre dangereuse,
  * chacun de ces mécanismes se déclenche naturellement — pas besoin d'un scénario dédié par mécanique.
  *  - Soldat garde Destin + Résilience → sauvetage par le Destin / réussite garantie.
- *  - Le Voleur (Voleur Halfling, peu de Blessures) n'a plus aucun Destin → 0 PB mène vraiment à
+ *  - Le Voleur (Voleur Halfling, peu de Blessures) n'a aucun Destin → 0 PB mène vraiment à
  *    À Terre → Inconscient → mort (cascade de Traumatisme).
  *  - Prêtre (Prêtre) sait Guérison → Action Soigner / arrêt d'Hémorragie sur un allié qui tombe.
  */

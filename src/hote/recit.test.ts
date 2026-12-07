@@ -1,0 +1,142 @@
+/**
+ * LES ZONES DU RÉCIT (#5742) : la fin d'un combat que le noyau tient (`recitDeLaFenetre`), titre et suite, pertes par
+ * membre touché, vaincus, butin à attribuer depuis le geste de la fenêtre, et le geste qui la ferme ; puis l'issue
+ * figée d'un combat joué sans fenêtre (`recitDeLIssue`).
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
+import { checkBattleOver } from '../noyau/combatFlow';
+import { emptyScene } from '../noyau/monde/scene';
+import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import { COND } from '../engine/conditions';
+import type { Combatant, Trauma } from '../engine/types';
+import { datasetArray, setDataset } from '../data/overrides';
+import { fixtureText } from '../i18n/fixtureText';
+import type { Jeu } from '../noyau/index';
+import type { IssueDuCombat } from './combat';
+import { recitDeLaFenetre, recitDeLIssue, type ZonesDuRecit } from './recit';
+import type { Element } from './elements';
+
+/** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
+const CRITIQUE = 'critique-de-test';
+const livre = datasetArray('criticalsTete').slice();
+beforeEach(() => setDataset('criticalsTete', [...livre, { ...livre[0], id: CRITIQUE, label: fixtureText('Nez cassé') }]));
+afterEach(() => setDataset('criticalsTete', livre));
+
+const sequelle = (uid: string, label: string): Trauma => ({ uid, label, location: 'tete' });
+const membre = (id: string, over: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'heros', ...over });
+const vaincu = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi', dead: true });
+const debout = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi' });
+
+/** La fin du combat du `groupe`, ses combattants en bataille `enBataille` (le groupe tel qu'il finit, puis ses
+ *  adversaires), jouée par `checkBattleOver` sur le banc rendu ; `victoire` repose ce que la victoire rapporte. */
+function finDuCombat(groupe: Combatant[], enBataille: Combatant[], victoire: Partial<NonNullable<Jeu['pendingVictory']>> = {}): Banc {
+  const banc = ouvrirLeBanc({ desFixes: true });
+  const ordre = enBataille.map((c) => c.id);
+  banc.setState({
+    scene: emptyScene('arene', 12, 12),
+    mode: 'battle',
+    party: groupe,
+    battle: { combatants: enBataille, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
+  });
+  expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+  const pv = banc.getState().pendingVictory;
+  if (pv) banc.setState({ pendingVictory: { ...pv, ...victoire } });
+  return banc;
+}
+
+/** Les vaincus tels que la vue du groupe les a nommés (`porteurEnVue`). */
+const VAINCUS = [{ nom: fixtureText('Orc'), count: 2, enVue: true }, { nom: fixtureText('Gobelin'), count: 1, enVue: true }];
+const SANS_ARGENT = { gold: 0, silver: 0, brass: 0 };
+const OBJETS = [
+  { uid: 'L0', label: fixtureText('Hache'), magic: false, effect: { type: 'giveTrapping', custom: 'Hache' } },
+  { uid: 'L1', label: fixtureText('Arc'), magic: false, effect: { type: 'giveTrapping', custom: 'Arc' } },
+] as never;
+
+/** Les textes d'une zone : une ligne, son texte ; une entité, son nom et ses lignes ; un bouton, son libellé. */
+const textes = (zone: Element[]) => zone.map((e) => (e.type === 'ligne' ? e.texte : e.type === 'entite' ? [e.nom, e.elements.map((x) => (x.type === 'ligne' ? [x.texte, x.ton] : x.type))] : e.type === 'bouton' ? e.libelle : e.type));
+const titreDe = (r: ZonesDuRecit) => r['recit.titre'].map((e) => [e.nom, e.ton, textes(e.elements)]);
+
+describe('recitDeLaFenetre : la victoire', () => {
+  /** Deux membres touchés (une mort ; une critique et une séquelle), un indemne, deux vaincus, deux objets. */
+  const victoire = (pose: Partial<NonNullable<Jeu['pendingVictory']>>) => {
+    const groupe = [membre('kurt'), membre('berta', { characteristics: { force: 40, endurance: 50 } }), membre('lotte')];
+    return finDuCombat(groupe, [
+      { ...structuredClone(groupe[0]), dead: true },
+      { ...structuredClone(groupe[1]), critEntriesSuffered: [CRITIQUE], traumas: [sequelle('t-neuve', fixtureText('Main amputée'))] },
+      structuredClone(groupe[2]),
+      vaincu('o1', 'Orc'), vaincu('o2', 'Orc'), vaincu('g1', 'Gobelin'),
+    ], { gear: OBJETS, defeated: VAINCUS, ...pose });
+  };
+
+  it('titre, pertes, vaincus, butin et geste : chaque zone contient exactement ce que la fenêtre offre', () => {
+    const banc = victoire({ xp: { kurt: 20, berta: 20, lotte: 20 }, gold: { gold: 0, silver: 14, brass: 6 } });
+    const r = recitDeLaFenetre(banc.getState())!;
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14/6 répartis entre les bourses']]]);
+    expect(textes(r['recit.pertes'])).toEqual([
+      ['kurt', [['Mort', 'echec']]],
+      ['berta', [['Nez cassé', 'echec'], ['Main amputée', 'echec']]],
+    ]);
+    expect(textes(r['recit.vaincus'])).toEqual(['Orc ×2', 'Gobelin ×1']);
+    expect(r['recit.butin'].map((e) => (e.type === 'choix' ? [e.id, e.libelle, e.valeurs.map((v) => [v.libelle, v.detail, v.jeu, v.presse])] : e.type))).toEqual(
+      ['L0', 'L1'].map((uid, i) => [`fenetreChoisir@victoire#ligne/"${uid}"`, ['Hache', 'Arc'][i], [
+        ['kurt', 'Enc 0 / 6', { type: 'fenetreChoisir', args: ['victoire', 'ligne', uid, 'kurt'] }, false],
+        ['berta', 'Enc 0 / 9', { type: 'fenetreChoisir', args: ['victoire', 'ligne', uid, 'berta'] }, false],
+        ['lotte', 'Enc 0 / 6', { type: 'fenetreChoisir', args: ['victoire', 'ligne', uid, 'lotte'] }, false],
+      ]]),
+    );
+    expect(r['recit.geste'].map((b) => [b.id, b.libelle, b.jeu])).toEqual([['fenetreFermer@victoire', 'Reprendre', { type: 'fenetreFermer', args: ['victoire'] }]]);
+  });
+
+  it('le destinataire choisi de chaque objet est la valeur pressée de son choix, reprenable', () => {
+    const banc = victoire({ xp: {}, gold: SANS_ARGENT });
+    banc.getState().fenetreChoisir('victoire', 'ligne', 'L0', 'berta');
+    banc.getState().fenetreChoisir('victoire', 'ligne', 'L1', 'kurt');
+    banc.getState().fenetreChoisir('victoire', 'ligne', 'L1', 'lotte');
+    const presses = recitDeLaFenetre(banc.getState())!['recit.butin'].map((e) => (e.type === 'choix' ? e.valeurs.filter((v) => v.presse).map((v) => v.libelle) : e.type));
+    expect(presses).toEqual([['berta'], ['lotte']]);
+  });
+
+  it('PX inégaux sans argent : un morceau par montant, du plus fort au plus faible, sans morceau d’argent', () => {
+    const r = recitDeLaFenetre(victoire({ xp: { kurt: 15, berta: 20, lotte: 20 }, gold: SANS_ARGENT }).getState())!;
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour 2 membres', '15 PX pour 1 membre']]]);
+  });
+
+  it('un seul montant qui ne touche pas tout l’effectif se dit par son nombre de membres', () => {
+    const r = recitDeLaFenetre(victoire({ xp: { berta: 20, lotte: 20 }, gold: SANS_ARGENT }).getState())!;
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour 2 membres']]]);
+  });
+
+  it('aucune perte, aucun gain : la zone des pertes est vide, le titre sans suite', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const r = recitDeLaFenetre(finDuCombat(groupe, [...groupe.map((h) => structuredClone(h)), vaincu('o1', 'Orc')], { xp: {}, gold: SANS_ARGENT, defeated: [VAINCUS[1]] }).getState())!;
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', []]]);
+    expect(r['recit.pertes']).toEqual([]);
+    expect(textes(r['recit.vaincus'])).toEqual(['Gobelin ×1']);
+  });
+});
+
+describe('recitDeLaFenetre : la défaite', () => {
+  it('le titre et sa suite, sans pertes, vaincus ni butin ; « Reprendre » ferme la fenêtre', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const etat = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), conditions: [{ id: COND.inconscient, value: 1 }] })), debout('o1', 'Orc')]).getState();
+    const r = recitDeLaFenetre(etat)!;
+    expect(titreDe(r)).toEqual([['Défaite', 'echec', ['Le combat est perdu, la compagnie reprend pied sur les lieux.']]]);
+    expect([r['recit.pertes'], r['recit.vaincus'], r['recit.butin']]).toEqual([[], [], []]);
+    expect(r['recit.geste'].map((b) => [b.libelle, b.jeu])).toEqual([['Reprendre', { type: 'fenetreFermer', args: ['defaite'] }]]);
+  });
+});
+
+describe('recitDeLIssue : l’issue figée', () => {
+  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [] });
+  it.each([
+    ['victoire', 'Victoire', 'reussite', 'La route est libre.'],
+    ['defaite', 'Défaite', 'echec', null],
+    ['impasse', 'Le combat s’enlise', 'neutre', null],
+  ] as const)('%s : le titre seul, sa suite, et « Reprendre »', (i, nom, ton, suite) => {
+    const r = recitDeLIssue(issue(i), suite);
+    expect(titreDe(r)).toEqual([[nom, ton, suite ? [suite] : []]]);
+    expect([r['recit.pertes'], r['recit.vaincus'], r['recit.butin']]).toEqual([[], [], []]);
+    expect(r['recit.geste'].map((b) => [b.libelle, b.jeu])).toEqual([['Reprendre', { finDuCombat: true }]]);
+  });
+});

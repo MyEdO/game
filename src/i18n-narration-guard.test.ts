@@ -63,8 +63,8 @@ const DEV_ONLY = new Set([
  *   - phrase FR sans accent, sans guillemets ET sans mot-outil : `reprend connaissance.`,
  *     `Vente : …`, la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interludeFlow`)
  *     restent hors du compte. MESURÉ sur deux d'entre eux (`isFrench` rendu `false` pour les deux) :
- *     `combatEffects.ts:1517` « incante … (rituel garanti). », `consumableFlow.ts:128` « utilise : … ». Conséquence à dire : le compte de
- *     `consumableFlow.ts` est 0, ce qui ne veut pas dire « aucun texte FR », seulement « aucun que ce
+ *     « incante … (rituel garanti). » (`eff.rituelGaranti`), « utilise : … » (`cs.useConsumable`).
+ *     Conséquence à dire : un compte de 0 ne veut pas dire « aucun texte FR », seulement « aucun que ce
  *     prédicat sache voir » ;
  *   - littéral d'UN SEUL mot FR (`Carreaux`, `Aucun`, `Standard`) : indiscernable d'un id/clé ASCII —
  *     écarté volontairement (l'espace est la condition de la marque 3) ;
@@ -220,9 +220,9 @@ function returnArrayLiterals(body: string): string[] {
 /**
  * 8ᵉ FORME (#1318 V8c₅) : littéral FR passé en PARAMÈTRE de `t()`/`tr()`. Un appel de catalogue n'est
  * pas un blanc-seing — `t('op.modificateurDAttribut', { attr: 'Blessures' })` INTERPOLE ce littéral et l'affiche tel
- * quel. Le commentaire des 6ᵉ/7ᵉ formes disait « un littéral sous appel imbriqué reste du catalogue » :
- * c'était faux, et cette forme le mesure. Ce que les formes 6/7 constatent vraiment, c'est que ce
- * littéral-là n'est PAS une ligne de journal ; il est désormais compté ICI, à sa place.
+ * quel : un littéral sous appel imbriqué n'est pas du catalogue, et cette forme le mesure. Ce que les
+ * formes 6/7 constatent, c'est que ce littéral-là n'est PAS une ligne de journal ; il est compté ICI,
+ * à sa place.
  *
  * Lecture : pour CHAQUE appel, le PREMIER littéral est la CLÉ (jamais du texte), les suivants à
  * profondeur ≤ 1 sont les paramètres (`{ … }` ouvre un niveau). La borne évite le double comptage d'un
@@ -512,7 +512,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
   });
 
   it('8ᵉ FORME : un littéral FR en PARAMÈTRE de `t()` compte (le catalogue l’interpole et l’AFFICHE)', () => {
-    // Le site réel (`engine/ops.ts:1847`) : le nom d'attribut passait en clair dans le gabarit — pris ici
+    // Un nom d'attribut passé en clair dans le gabarit — pris ici
     // sous une forme que le prédicat SAIT voir (accent), cf. la limite « littéral d'UN SEUL mot ».
     expect(narrationCount("lines.push(t('op.modificateurDAttribut', { name: c.label, attr: 'Détermination perdue' }));")).toBe(1);
     // La CLÉ (1er littéral) n'est jamais du texte : elle ne compte pas.

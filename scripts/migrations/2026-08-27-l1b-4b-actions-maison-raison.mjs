@@ -6,8 +6,8 @@
  * `maison` comme la RAISON EN CLAIR d'un arbitrage — jamais un booléen. `actions.json` en tenait la
  * forme dédoublée : un drapeau + une note à côté, liés par un `superRefine` bidirectionnel
  * (`defs/actions.ts`, « coût maison sans costNote » / « costNote sans maison »). Le texte de
- * `costNote` EST la raison ; il est déplacé VERBATIM dans `maison`, le drapeau et la note meurent, et
- * le contrat que le refine gardait est désormais porté par le TYPE seul (`z.string().min(1)`).
+ * `costNote` EST la raison : la migration le recopie tel quel dans `maison` et retire le drapeau et la
+ * note ; le contrat que le refine gardait est porté par le TYPE seul (`z.string().min(1)`).
  *
  * ENTRÉES : `src/data/actions.json` (la seule donnée lue et écrite).
  *

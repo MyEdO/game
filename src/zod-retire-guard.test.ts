@@ -1,5 +1,5 @@
 /**
- * GARDE — aucune API que `zod` étiquette comme retirée (`node_modules/zod/v4/classic/compat.d.ts:10`)
+ * GARDE — aucune API que `zod` étiquette comme retirée (`node_modules/zod/v4/classic/compat.d.ts`)
  * n'est employée sous `src/` ni `scripts/` (#1473 R1, décision 8). La liste des noms se lit dans la
  * déclaration de zod (`apisRetirees`, `scripts/guards/lib/zodRetire.mjs`).
  */

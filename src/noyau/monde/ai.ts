@@ -216,8 +216,8 @@ export interface EnemyTurnInput {
   /** Restriction d'armes à distance EFFECTIVE de la rencontre (#537, résolue par `banRangedActive(battle)`
    *  — SOURCE UNIQUE, `ai.ts` reste pur sans `battle`). Sous ban, l'IA ne considère PLUS ses armes à distance
    *  comme jouables (`hasRanged`) : elle bascule mêlée/approche au lieu de télégraphier un tir no-op
-   *  (`resolveAttack` le refuserait silencieusement, combatFlow.ts:620-623). Ne touche PAS aux sorts offensifs
-   *  (NADJ 06 l.181 : la restriction ne vise QUE les projectiles). ABSENT = comportement historique inchangé. */
+   *  (`resolveAttack` le refuserait silencieusement, refus `armeBannie` de `combatFlow.ts`). Ne touche PAS aux sorts offensifs
+   *  (NADJ 06 l.181 : la restriction ne vise QUE les projectiles). ABSENT = aucune restriction. */
   banRanged?: boolean;
   /** MÉMO de Ligne de Vue de la DÉCISION en cours (`makeLosMemo`, `lineOfSight.ts`). L'appelant impur
    *  (`buildAiInput`) en pose un par décision et `aiApproachPlan` le REPASSE à ses deux ré-énumérations
@@ -859,7 +859,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   /** Utilité tactique d'une ATTAQUE (mêlée/tir/sort) sur `target` : valeur de l'effet + menace de la cible
    *  + killSecure − overkill. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
-   *  fiabilité × opposition), passée précalculée ; le contrôle n'est PLUS ajouté à part (il est dedans).
+   *  fiabilité × opposition), passée précalculée ; le contrôle ne s'y ajoute pas à part (il est dedans).
    *  En MÊLÉE, le bonus de toucher de SURNOMBRE (feu concentré, Lot 4) est injecté dans l'espérance. */
   const threatOf = (target: Combatant): number => finite(targetThreat(resolveTrapping, enemy, target, mpt), 0);
   const attackUtility = (

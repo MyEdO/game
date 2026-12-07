@@ -40,7 +40,7 @@ import { journaliserLeHook } from './journal.mjs';
 
 const journal = import.meta.main ? journaliserLeHook('pre-commit') : null;
 const {
-  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocabHorsStock,
+  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
   estFichierScanne, DECISIONS_BASELINE_PATH, decisionsBaselineDe, partitionBaseline, formatBaselineReport,
 } = await import('../guards/lib/commentPoison.mjs');
 
@@ -49,6 +49,8 @@ const FORMES = Object.freeze({
   'pierre tombale': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   'excuse sans tag': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "vocabulaire de l'ancien état": 'suite (`npm test`) — src/comment-poison-guard.test.ts',
+  'JSDoc orpheline': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
+  'renvoi de ligne': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "emoji d'affordance": 'suite (`npm test`) — src/no-emoji-affordance.test.ts',
   'seam de jet contourné': 'suite (`npm test`) — src/noyau/roll-seam-exclusivity-guard.test.ts',
   'forme du stock permanent': 'types-hooks (`npm run test:hooks`) — scripts/guards/memoire-forme.test.mjs',
@@ -152,7 +154,9 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
     textesScannes.set(rel, text);
     for (const x of scanTombstones(rel, text)) avertir('pierre tombale', `${rel}:${x.line} ${x.detail}`);
     for (const x of scanExcuses(rel, text)) avertir('excuse sans tag', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanLegacyVocabHorsStock(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
+    for (const x of scanLegacyVocab(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
+    for (const x of scanJsdocOrphelines(rel, text)) avertir('JSDoc orpheline', `${rel}:${x.line} ${x.detail}`);
+    for (const x of scanRenvoisDeLigne(rel, text)) avertir('renvoi de ligne', `${rel}:${x.line} ${x.detail}`);
     for (const x of scanRawClaims(rel, text))
       warnings.push({ file: rel, line: x.line, detail: `[affirmation RAW non ancrée] ${x.detail}` });
     for (const x of scanDecisionClaims(rel, text))

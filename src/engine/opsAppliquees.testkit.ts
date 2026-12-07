@@ -9,11 +9,14 @@ import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest
 import { desEnSuite } from './dice.testkit';
 import { deitySkills } from './magic';
 import { cibleDeRef } from './psych/ciblage';
-import type { Applique, DureeDuFait, OpAppliquee } from './faits';
-import type { Combatant } from './types';
+import type { Applique, DureeDuFait, ObjetTenu, OpAppliquee } from './faits';
+import { objetTenu, weaponFromItem } from './items';
+import type { TriggeredEffect } from './flowCore';
+import type { Combatant, ItemInstance } from './types';
+import { dataLabel } from '../data/schemas/dataLabel';
 
-/** Un fait `effet` attendu : son op appliquée, son sens et sa durée. */
-interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait }
+/** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
+interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
 
 /** Un cas de la matrice : les ops jouées, le contexte et le porteur qu'elles supposent, et les faits `effet` attendus. */
 interface CasDOpPosee {
@@ -39,8 +42,24 @@ export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Appl
   return { porteur, sortie };
 }
 
-const unique = (op: OpAppliquee, duree?: DureeDuFait): EffetAttendu[] => [{ op, ...(duree ? { duree } : {}) }];
+const unique = (op: OpAppliquee, duree?: DureeDuFait, arme?: ObjetTenu): EffetAttendu[] => [{ op, ...(duree ? { duree } : {}), ...(arme ? { arme } : {}) }];
 const PENDANT_3_ROUNDS = { defaultDurationRounds: 3 } as const;
+
+/** L'épée que le porteur de la matrice tient en main, dans son set actif. */
+const EPEE: ItemInstance = { uid: 'epee-de-la-matrice', label: 'Épée de la matrice', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true };
+const ARME = { items: [EPEE], loadouts: [{ id: 'set', main: EPEE.uid }], activeLoadoutId: 'set', weapons: [weaponFromItem(EPEE)] } satisfies SurchargeDeCombattant;
+const EN_FLAMMES_A_LA_TOUCHE: TriggeredEffect[] = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } }];
+/** La forme d'arme que le lanceur choisit pour l'arme qu'il invoque, et son modèle. */
+const FORME = { weapon: 'rapiere-de-la-matrice', group: 'escrime' } as const;
+const ARME_DE_LA_MATRICE = 'Arme de la matrice';
+const RAPIERE_DE_LA_MATRICE = 'Rapière de la matrice';
+/** Le nom de l'arme invoquée sous la forme choisie, composé par `specDArmeInvoquee`. */
+const ARME_EN_RAPIERE = `${ARME_DE_LA_MATRICE} (${RAPIERE_DE_LA_MATRICE})`;
+const RAPIERE = { id: FORME.weapon, label: RAPIERE_DE_LA_MATRICE, reach: 'Longue', hands: 1 } as never;
+/** Le lanceur que la matrice tient à part de la cible. */
+export const LANCEUR_DE_LA_MATRICE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros' });
+/** La Zone d'Effet d'un Sort de garde. LDB 47 l.28 */
+const ZONE = { sourceSpell: { zde: { diametreM: 8, rayonM: 4 } } as never } as const;
 
 export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'charMod', ops: [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 }], attendus: () => unique({ op: 'charMod', characteristic: 'agilite', mod: -10 }, { rounds: 2 }) },
@@ -128,4 +147,32 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   },
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
+  {
+    nom: 'augmentWeapon', porteur: ARME, ctx: PENDANT_3_ROUNDS, ops: [{ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'force-mentale' } }],
+    attendus: () => unique({ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: 4 }, { rounds: 3 }, objetTenu(EPEE)),
+  },
+  {
+    nom: 'augmentWeapon à la touche et aux retraits', porteur: ARME, ctx: PENDANT_3_ROUNDS,
+    ops: [{ op: 'augmentWeapon', onHitEffects: EN_FLAMMES_A_LA_TOUCHE, removeQualities: ['pointue'], suppressEnchants: true, passive: [{ op: 'testMod', amount: -10 }] }],
+    attendus: () => unique({ op: 'augmentWeapon', onHitEffects: EN_FLAMMES_A_LA_TOUCHE, removeQualities: ['pointue'], suppressEnchants: true, passive: [{ op: 'testMod', amount: -10 }] }, { rounds: 3 }, objetTenu(EPEE)),
+  },
+  {
+    nom: 'grantWeapon', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: { bonusOf: 'force-mentale' }, damagePlus: 1, qualities: ['magique'] }],
+    attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 5, damagePlus: 1, qualities: ['magique'] }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_DE_LA_MATRICE) }),
+  },
+  {
+    nom: 'grantWeapon d’une forme choisie', ctx: { ...PENDANT_3_ROUNDS, conjureForm: FORME, resolveTrapping: (id) => (id === FORME.weapon ? RAPIERE : undefined) },
+    ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }],
+    attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_EN_RAPIERE) }),
+  },
+  { nom: 'arrowWard', ctx: { ...PENDANT_3_ROUNDS, ...ZONE }, ops: [{ op: 'arrowWard' }], attendus: () => unique({ op: 'arrowWard' }, { rounds: 3 }) },
+  {
+    nom: 'domeWard', ctx: { ...PENDANT_3_ROUNDS, ...ZONE, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'domeWard', trait: { id: 'protection', value: 6 } }],
+    attendus: () => unique({ op: 'domeWard', trait: { id: 'protection', value: 6 } }, { rounds: 3 }),
+  },
+  { nom: 'martyr', ctx: { ...PENDANT_3_ROUNDS, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'martyr' }], attendus: () => unique({ op: 'martyr' }, { rounds: 3 }) },
+  {
+    nom: 'deityBan', ctx: { caster: combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros', talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] }) },
+    ops: [{ op: 'deityBan', durationDays: 2 }], attendus: () => unique({ op: 'deityBan' }, { minutes: 2 * 24 * 60 }),
+  },
 ];

@@ -2,7 +2,7 @@
  * Le panorama du hameau de Grisefosse, en SVG : la nuit sur le Reikland, les toits pris par la lune, les fenêtres qui
  * luisent. Chaque bâtiment se dessine à son palier : en ruine, puis relevé, de plus en plus éclairé et pavoisé.
  */
-import { enRuine, type IdBatiment } from './jeu';
+import { enRuine, type IdEtablissement } from './jeu';
 
 export const LARGEUR = 1800;
 export const HAUTEUR = 720;
@@ -10,8 +10,8 @@ export const HAUTEUR = 720;
 /** La toile montre les 1600 unités du milieu de la scène : une ancre se donne au point de la scène qu'elle désigne. */
 const ancre = (x: number, y: number): [number, number] => [(x - 100) * (LARGEUR / 1600), y];
 /** Où poser l'enseigne de chaque bâtiment, en coordonnées de toile. */
-export const ANCRES: Record<IdBatiment, [number, number]> = {
-  temple: ancre(426, 402), relais: ancre(668, 350), forge: ancre(940, 430), salle: ancre(1168, 402), cartographe: ancre(1353, 236),
+export const ANCRES: Record<IdEtablissement, [number, number]> = {
+  hospice: ancre(426, 402), relais: ancre(668, 350), forge: ancre(940, 430), salle: ancre(1168, 402), cartographe: ancre(1353, 236),
 };
 
 const alea = (graine: number) => () => {
@@ -147,7 +147,7 @@ function cartographe(n: number): string {
 }
 
 /** La scène entière, bâtiments à leur palier. Chaque bâtiment est un groupe `data-batiment` cliquable. */
-export function sceneDuHameau(paliers: Record<IdBatiment, number>): string {
+export function sceneDuHameau(paliers: Record<IdEtablissement, number>): string {
   const al = alea(17);
   let ciel = '';
   for (let k = 0; k < 170; k++) { const x = al() * LARGEUR, y = al() * 300, t = al(); ciel += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.4 + t * t * 1.5).toFixed(2)}" fill="#f4ead2" opacity="${((0.2 + al() * 0.7) * (1 - y / 360)).toFixed(2)}"/>`; }
@@ -163,7 +163,7 @@ export function sceneDuHameau(paliers: Record<IdBatiment, number>): string {
   }
   let herbes = '';
   for (let k = 0; k < 170; k++) { const x = al() * LARGEUR, y = 614 + al() * 100; herbes += `M${x.toFixed(0)},${y.toFixed(0)}q2,-${(5 + al() * 8).toFixed(0)} 4,0`; }
-  const bat = (id: IdBatiment, dessin: string) => `<g class="bat${enRuine(paliers, id) ? ' ruine' : ''}" data-a="batiment" data-id="${id}">${dessin}</g>`;
+  const bat = (id: IdEtablissement, dessin: string) => `<g class="bat${enRuine(paliers, id) ? ' ruine' : ''}" data-a="batiment" data-id="${id}">${dessin}</g>`;
   return `<svg class="scene" viewBox="0 0 ${LARGEUR} ${HAUTEUR}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le hameau de Grisefosse">
   <defs>
     <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0b1e"/><stop offset=".38" stop-color="#231a40"/><stop offset=".62" stop-color="#553a62"/><stop offset=".78" stop-color="#a8604e"/><stop offset=".86" stop-color="#e3a25c"/></linearGradient>
@@ -183,7 +183,7 @@ export function sceneDuHameau(paliers: Record<IdBatiment, number>): string {
   ${foret}${maisons}
   <rect y="${SOL - 2}" width="${LARGEUR}" height="${HAUTEUR - SOL + 2}" fill="url(#sol)"/>
   ${p('M0,614C300,598 520,592 800,594C1080,596 1400,602 1800,614V650C1400,638 1080,632 800,630C520,628 300,634 0,650Z', '#30263a', 'opacity=".8"')}
-  ${bat('temple', chapelle(paliers.temple))}
+  ${bat('hospice', chapelle(paliers.hospice))}
   ${bat('relais', relais(paliers.relais))}
   ${bat('forge', forge(paliers.forge))}
   ${bat('salle', salleDArmes(paliers.salle))}

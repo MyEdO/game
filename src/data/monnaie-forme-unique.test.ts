@@ -3,7 +3,7 @@
  *
  * Le mode de panne fermé ici est la RÉAPPARITION SILENCIEUSE d'une 2ᵉ graphie : la bourse a vécu
  * quatre ans en `{gold, silver, bronze}` côté catalogues et en `{gold, silver, brass}` côté moteur
- * (`Money`, `src/engine/money.ts:10`), sans qu'aucun test ne voie les deux à la fois — chaque côté
+ * (`Money`, `src/engine/money.ts`), sans qu'aucun test ne voie les deux à la fois — chaque côté
  * était vert sur SA graphie, et `priceToMoney` traduisait au milieu.
  *
  * Les deux sondes marchent la DONNÉE des 2 racines authorées du commun (`src/data`, `src/scenes`), jamais le

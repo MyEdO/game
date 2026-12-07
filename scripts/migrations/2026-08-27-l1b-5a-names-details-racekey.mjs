@@ -6,11 +6,11 @@
  * de noms, clé racine) et les 5 `texts.*.bySpecies` de `details.json` (surcharges d'aide par espèce).
  * Le code y accédait par un pont id→libellé (`RACE_KEY_LABEL`, `src/data/index.ts`), consommé par
  * `engine/names.poolOf` et la section de race du Compendium. Le pont MEURT avec cette
- * migration : les deux records se manipulent par `RaceKey` (`schemas/grammaire/valeurs.ts:290`).
+ * migration : les deux records se manipulent par `RaceKey` (`raceKeySchema`, `schemas/grammaire/valeurs.ts` à 61ee08c48).
  * Les VALEURS (pools de noms, textes d'aide) ne changent pas — seules les clés sont réécrites.
  *
  * TABLE DE CONVERSION : l'INVERSE exact de `RACE_KEY_LABEL` tel qu'il vivait à
- * `src/data/index.ts:2689-2692` (7 paires), recopiée ici car la migration ne dépend d'aucun module
+ * `src/data/index.ts` à 61ee08c48 (7 paires), recopiée ici car la migration ne dépend d'aucun module
  * du jeu — et le module d'origine disparaît dans le même lot.
  *
  * PORTEURS ET COMPTES MESURÉS :
@@ -45,7 +45,7 @@ import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-/** Inverse de `RACE_KEY_LABEL` (src/data/index.ts:2689-2692 à 61ee08c48) : libellé → `RaceKey`. */
+/** Inverse de `RACE_KEY_LABEL` (`src/data/index.ts` à 61ee08c48) : libellé → `RaceKey`. */
 const RACE_KEY_PAR_LIBELLE = {
   Humain: 'humain',
   Halfling: 'halfling',
@@ -55,7 +55,7 @@ const RACE_KEY_PAR_LIBELLE = {
   'Haut Elfe': 'haut-elfe',
   'Elfe Sylvain': 'elfe-sylvain',
 };
-/** Les 7 ids de `raceKeySchema` (schemas/grammaire/valeurs.ts:290). */
+/** Les 7 ids de `raceKeySchema` (`schemas/grammaire/valeurs.ts` à 61ee08c48). */
 const RACE_KEYS = new Set(Object.values(RACE_KEY_PAR_LIBELLE));
 
 const echecs = [];

@@ -1,6 +1,7 @@
 /**
  * CONTRAT DU FAIT `effet` (#4574) : une op posée sur sa cible rend exactement ses faits `effet`, qui portent l'op
- * APPLIQUÉE (formules résolues, sans durée ni échelle de DR) et la durée de la pose, et aucune ligne de texte.
+ * APPLIQUÉE (formules résolues, sans durée ni échelle de DR), la durée de la pose et l'arme qu'elle vise, et aucune ligne de
+ * texte.
  */
 import { describe, expect, it } from 'vitest';
 import { faitsDe, type OpAppliquee } from './faits';
@@ -27,7 +28,7 @@ describe('le fait `effet` porte l’op appliquée', () => {
   it.each(MATRICE_DES_OPS_POSEES.map((cas) => [cas.nom, cas] as const))('%s', (_nom, cas) => {
     const { porteur, sortie } = jouerLeCas(cas);
     const effets = faitsDe(sortie).filter((f) => f.genre === 'effet');
-    expect(effets).toEqual(cas.attendus(porteur).map((a) => ({ genre: 'effet', cible: porteur.id, camp: 'groupe', op: a.op, valeur: a.valeur ?? 1, ...(a.duree ? { duree: a.duree } : {}) })));
+    expect(effets).toEqual(cas.attendus(porteur).map((a) => ({ genre: 'effet', cible: porteur.id, camp: 'groupe', op: a.op, valeur: a.valeur ?? 1, ...(a.duree ? { duree: a.duree } : {}), ...(a.arme ? { arme: a.arme } : {}) })));
     expect(effets.length).toBeGreaterThan(0);
     expect(sortie.filter((e) => e.sorte === 'ligne')).toEqual([]);
   });

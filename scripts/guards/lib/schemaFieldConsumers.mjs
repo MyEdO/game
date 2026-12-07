@@ -205,6 +205,12 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
     const champs = porte.champ === null ? [] : call.arguments.length > 1 ? ['[]', porte.champ] : [porte.champ]
     return { file: racine.file, path: [...racine.path, ...champs], rendJson: porte.rendJson === true }
   }
+  // `garanti` (`src/lib/garanti.ts`) rend la valeur qu'il reçoit, ou lève : le nœud lu est son premier argument.
+  const rendSonPremierArgument = call => {
+    if (!ts.isIdentifier(call.expression) || call.expression.text !== 'garanti') return false
+    const fn = resolvedSymbol(call.expression)?.declarations?.[0]?.resolve()
+    return !!fn && ts.isFunctionDeclaration(fn) && norm(resolve(fn.getSourceFile().fileName)) === norm(resolve(root, 'src/lib/garanti.ts'))
+  }
   const originCache = new Map()
   const origin = (node, seen = new Set()) => {
     if (originCache.has(node)) return originCache.get(node)
@@ -312,6 +318,7 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
     if (ts.isCallExpression(node)) {
       const porte = porteDuDocument(node)
       if (porte) return porte.rendJson ? { file: porte.file, path: porte.path } : null
+      if (rendSonPremierArgument(node)) return origin(node.arguments[0], seen)
       const fn = chargeurPossible(node.expression) ? functionOf(node.expression) : null
       if (rendJsonParse(fn)) {
         const load = renduDe(fn).arguments[0]

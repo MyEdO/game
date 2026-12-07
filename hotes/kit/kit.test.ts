@@ -1,8 +1,24 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bourse, carte, cartouche } from './figures';
-import { apercuDe, cadre, caseObjet, esc, fondDeCarton, jauge, medaillon, moinsPlus, onglets, outil, picto, plaque, portrait, rond, signets } from './kit';
+import {
+  apercuDe,
+  cadre,
+  caseObjet,
+  esc,
+  jauge,
+  medaillon,
+  moinsPlus,
+  onglets,
+  outil,
+  plaque,
+  portrait,
+  rond,
+  signets,
+  picto,
+} from './kit';
 import { ligneDeListe, puce } from './listes';
+import { fondDeCarton } from './ecran';
 import { colonne } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';

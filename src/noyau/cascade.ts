@@ -112,8 +112,8 @@ import { faitsDe } from '../engine/faits';
  *
  * `insert` est MURÉ (#1262 V2) : une étape insérée porte la marque `BuiltCascadeStep`, donc elle sort
  * d'un constructeur de la porte (`rollSeam`/`revealStep`) — un littéral d'étape monté à la main dans
- * une conséquence ne compile plus. C'est le second canal d'entrée d'étapes du moteur, après la file
- * (`openSequence`) : les deux sont désormais fermés par le type.
+ * une conséquence ne compile pas. C'est le second canal d'entrée d'étapes du moteur, après la file
+ * (`openSequence`) : les deux sont fermés par le type.
  *
  * `stopSequence` (#1426) — LE VERBE SYMÉTRIQUE D'`insert` : la conséquence a repris la main sur la
  * suite du monde (un péril d'auteur ouvre un combat, une transition de scène), et les étapes qui
@@ -1042,19 +1042,17 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
   return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
 }
 
-/**
- * DOCTRINE UNIQUE du slot `pendingCascade` — partagée par `pushStep` et `startCascade` (#942 L1) :
- * il porte UNE séquence, et **rien n'y est jamais écrasé**.
- *  - slot LIBRE → la séquence s'ouvre ;
- *  - slot de MÊME `purpose` (en cours OU en BILAN, curseur en fin) → les étapes sont APPENDUES : le
- *    mono est le cas N=1 d'une séquence, pas un cycle distinct. Appender sur un bilan le RÉOUVRE, donc
- *    son dénouement (`travelHalt`/`combatEndBoundary`/… → `dispatchCascadeDone`) se joue au « Terminer »
- *    de la séquence FUSIONNÉE, jamais perdu — c'est pourquoi les bornes des deux fragments sont RÉUNIES
- *    et pourquoi ce dispatch est CUMULATIF (combatSlice.ts) ;
- *  - slot d'un AUTRE `purpose` → il est SUSPENDU (pile LIFO `suspendedCascades`) avant que la nouvelle
- *    séquence n'ouvre ; sa reprise est portée par la couture de CLÔTURE de cascade (`dispatchCascadeDone`,
- *    slot libre et hors combat) et par le teardown de combat.
- */
+// DOCTRINE UNIQUE du slot `pendingCascade` — partagée par `pushStep` et `startCascade` (#942 L1) :
+// il porte UNE séquence, et **rien n'y est jamais écrasé**.
+//  - slot LIBRE → la séquence s'ouvre ;
+//  - slot de MÊME `purpose` (en cours OU en BILAN, curseur en fin) → les étapes sont APPENDUES : le
+//    mono est le cas N=1 d'une séquence, pas un cycle distinct. Appender sur un bilan le RÉOUVRE, donc
+//    son dénouement (`travelHalt`/`combatEndBoundary`/… → `dispatchCascadeDone`) se joue au « Terminer »
+//    de la séquence FUSIONNÉE, jamais perdu — c'est pourquoi les bornes des deux fragments sont RÉUNIES
+//    et pourquoi ce dispatch est CUMULATIF (combatSlice.ts) ;
+//  - slot d'un AUTRE `purpose` → il est SUSPENDU (pile LIFO `suspendedCascades`) avant que la nouvelle
+//    séquence n'ouvre ; sa reprise est portée par la couture de CLÔTURE de cascade (`dispatchCascadeDone`,
+//    slot libre et hors combat) et par le teardown de combat.
 
 /**
  * L'ÉTAPE COURANTE pendant qu'un applier (et sa continuation) tournent — `null` hors de ce temps.
@@ -1414,15 +1412,6 @@ function echecsDeLEtape(step: CascadeStep): Cloture[] {
   return echecs;
 }
 
-/** Applique la conséquence d'une étape + ses insertions ; renvoie le tableau d'étapes mis à jour, les
- *  lignes de journal, et `suspended` (l'applier a fait basculer le slot ACTIF vers un AUTRE contexte —
- *  `lancerLeCombat`, cf. `suspendActiveCascade` — PENDANT sa propre exécution), dont `parked` (la séquence du
- *  slot est en pile : l'applier l'a PARQUÉE, il n'a pas seulement vidé le slot). Partagé par les trois
- *  pilotes (interactif, « tout résoudre », immédiat).
- *
- *  `unwitnessed` : le pilote DÉCLARE qu'aucune fenêtre n'a montré le jet de cette étape (pilote
- *  immédiat) — le goulot en dérive alors la ligne de dé (`unwitnessedTraceLines`). `rowSurface` : le
- *  même pilote DÉCLARE où ses RANGÉES de bande se montrent, quand ce n'est pas le journal (#1291). */
 /** LA conséquence d'une RANGÉE de bande, posée sur elle (`outcome`, `faits`) : le pendant, rangée par rangée, de ce
  *  que `commitStep` pose sur l'étape. Rend les lignes posées, que l'appelant journalise. */
 export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[] {
@@ -1433,7 +1422,7 @@ export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[]
 }
 
 /**
- * CE QUE LE PILOTE DIT AU GOULOT (#1508) — `commitStep` ne devine plus rien de la séquence qu'il
+ * CE QUE LE PILOTE DIT AU GOULOT (#1508) — `commitStep` ne devine rien de la séquence qu'il
  * valide : le pilote la tient, il la nomme.
  *
  * `seq` est REQUIS, et c'est le geste : le compteur d'identité vit chez le pilote (il le reçoit de
@@ -1458,6 +1447,15 @@ interface PiloteDuCommit {
   suiteDeLHote?: () => void;
 }
 
+/** Applique la conséquence d'une étape + ses insertions ; renvoie le tableau d'étapes mis à jour, les
+ *  lignes de journal, et `suspended` (l'applier a fait basculer le slot ACTIF vers un AUTRE contexte —
+ *  `lancerLeCombat`, cf. `suspendActiveCascade` — PENDANT sa propre exécution), dont `parked` (la séquence du
+ *  slot est en pile : l'applier l'a PARQUÉE, il n'a pas seulement vidé le slot). Partagé par les trois
+ *  pilotes (interactif, « tout résoudre », immédiat).
+ *
+ *  `unwitnessed` : le pilote DÉCLARE qu'aucune fenêtre n'a montré le jet de cette étape (pilote
+ *  immédiat) — le goulot en dérive alors la ligne de dé (`unwitnessedTraceLines`). `rowSurface` : le
+ *  même pilote DÉCLARE où ses RANGÉES de bande se montrent, quand ce n'est pas le journal (#1291). */
 function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote: PiloteDuCommit): { steps: CascadeStep[]; suspended: boolean; parked: boolean; rangDeParcage: number; aOuvertOuEtendu: boolean; seq: number; bornes: BornesDuFragment | null } {
   const { liveMerge = false, unwitnessed = false, rowSurface } = pilote;
   const before = get().pendingCascade;
@@ -1537,7 +1535,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // étampe `committed` — les trois pilotes y passent.
   // La CONTINUATION (#1508) se rend au MÊME endroit et pour la MÊME raison : au commit, la suite que
   // l'étape faisait attendre vient d'être jouée — ou reportée sur le dé qu'elle a rouvert, qui en porte
-  // désormais sa propre copie. La garder ici la ferait rejouer au rechargement d'une sauvegarde.
+  // sa propre copie. La garder ici la ferait rejouer au rechargement d'une sauvegarde.
   const validees = out?.faitsDesEtapesValidees;
   let next = base.map((x, k) => {
     if (k !== i) return validees?.[x.id] && x.committed ? { ...x, faits: [...(x.faits ?? []), ...validees[x.id]] } : x;
@@ -1600,7 +1598,7 @@ function rangApresLesAnterieures(pile: PendingCascade[], pileDEntree: PendingCas
  *  JOUR dans `suspendedCascades` l'entrée poussée par `suspendActiveCascade` (référence `stale`, poussée
  *  DEPUIS le slot actif AVANT que l'applier n'y touche) — `patch` = ses étapes À JOUR (celles que
  *  `commitStep` vient de committer/insérer), `null` = on la RETIRE (séquence FINIE : plus aucune étape
- *  restante à préserver). Ne ressuscite JAMAIS le slot actif (propriété d'un AUTRE contexte désormais,
+ *  restante à préserver). Ne ressuscite JAMAIS le slot actif (propriété, à ce moment, d'un AUTRE contexte,
  *  ex. combat) : SEULE la pile est touchée. No-op si `stale` n'y est plus (déjà résumée entre-temps,
  *  cas extrême hors coop synchrone). */
 function reconcileSuspended(get: Get, set: Set, stale: PendingCascade, patch: Partial<PendingCascade> | null): void {

@@ -6,20 +6,20 @@
  */
 import { RNG, d10, rollDice } from './dice';
 import { findTableEntry } from './tables';
-import drivingMishapJson from '../data/driving-mishap.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as accidents from '../data/schemas/defs/driving-mishap';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
 
 /** Entrée du Tableau des accidents de Conduite d'attelage. */
 type MishapEntry = RangeeDe<typeof accidents>;
 export type DrivingMishapOutcome = MishapEntry['outcome'];
-/** Le Tableau VIVANT — la collection que le Codex édite (`drivingMishap`, `data/overrides.ts`). */
-export const MISHAP_TABLE = rangeesDe<typeof accidents>(drivingMishapJson);
-
-/** Tirage sur le Tableau des accidents de Conduite d'attelage (LDB 09 l.142). Renvoie l'entrée + le dé. */
-export function rollDrivingMishap(rng: RNG): { roll: number; entry: MishapEntry } {
-  const roll = rollDice(deDeTirageDe<typeof accidents>(drivingMishapJson), rng);
-  return { roll, entry: findTableEntry(MISHAP_TABLE, roll) };
+/** Tirage sur le Tableau des accidents de Conduite d'attelage (LDB 09 l.142) du catalogue `cat`. Renvoie l'entrée + le dé. */
+export function rollDrivingMishap(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; entry: MishapEntry } {
+  const tableau = garanti(cat['driving-mishap.json'], 'driving-mishap.json', 'document driving-mishap.json');
+  const roll = rollDice(deDeTirageDe<typeof accidents>(tableau), rng);
+  return { roll, entry: findTableEntry(rangeesDe<typeof accidents>(tableau), roll) };
 }
 
 /** Un véhicule ACCIDENTÉ (Essieu cassé 9-10, ou Roue brisée sur un 2-roues) inflige-t-il les Dégâts ?

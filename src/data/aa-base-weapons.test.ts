@@ -3,7 +3,7 @@
  * Pique d'armes. Stats VERBATIM du « TABLEAU DES ARMES DE BASE » (folio imprimé 91). Sabre et
  * Gantelets existaient déjà. Griffes de Tigre : PAS dans AA/ZI (le ticket mal-sourçait) — en réalité
  * dans NADJ « Le mariage de Nastassia » (folio 67) ; ajoutée comme arme de Bagarre au profil de Dague.
- * Cimeterre/Dague ballock (#563 Lot 2) : l'ancre porte désormais le folio de la PROSE (90, règle 5),
+ * Cimeterre/Dague ballock (#563 Lot 2) : l'ancre porte le folio de la PROSE (90, règle 5),
  * la ligne de stats (91) vit en `alsoIn`.
  */
 import { describe, it, expect } from 'vitest';

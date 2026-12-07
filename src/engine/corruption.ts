@@ -281,4 +281,4 @@ export function userLePADeMutation(c: Combatant, loc: HitLocation, protection: '
 }
 
 // Les mods de TEST des mutations (compétence nommée Groin poilu, ou char-qualifiés Visage inversé −20 Soc)
-// sont désormais émis par le collecteur passif unifié (`passiveSkillSum`/`passiveTestMod`, engine/trauma).
+// sont émis par le collecteur passif unifié (`passiveSkillSum`/`passiveTestMod`, engine/trauma).

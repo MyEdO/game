@@ -961,21 +961,6 @@ test('clickButtonByText : un `<summary>` de `<details>` se vise par son texte (�
   assert.equal(dom.window.document.querySelector('details').open, true)
 })
 
-// ------------------------------------------------- une fenêtre à CHOIX se tranche avant d'avancer
-
-/** Fenêtre qui ne peut avancer qu'une fois TRANCHÉE : « Lancer » fermé tant qu'aucune option n'est retenue. */
-
-/** Retenir une option ouvre « Lancer » (patron d'une fenêtre à choix obligatoire). */
-
-
-/** Défense avec la réaction Porte-Bouclier : groupe FACULTATIF sans défaut (Avantages à dépenser,
- *  aucune option retenue — `useDefenseJetProps`), la Défense elle-même déjà retenue, « Lancer » ouvert. */
-
-
-
-
-
-
 // ------------------------------------------------- `realKey` : les chiffres
 
 test('realKey : un chiffre se déduit en `DigitN` et son code virtuel (réponse de dialogue au clavier)', async () => {
@@ -1321,29 +1306,6 @@ test('attendreSelecteur : l’échéance se NOMME ; une évaluation cassée remo
   const cassee = { rpc: async () => { throw new Error('Internal error') } }
   await assert.rejects(() => attendreSelecteur(cassee, '.x', { timeoutMs: 30 }), /Internal error/)
 })
-
-// ------------------------------------------------- #2306 B : choisir n'est pas avancer
-
-/** Fenêtre de Blessure critique : les voies Dévier/Subir en grille (`OptionChooser layout="grid"`,
- *  `src/ui/CascadeModal.tsx` branche `choix`) et « Terminer » — patron `CascadeTableMode.test.tsx:655`. */
-
-
-
-
-// ------------------------------------------------- #2306 A : « Poser la zone », puis la case
-
-
-// ------------------------------------------------- avancerDeRounds, et l'arrêt sur une fenêtre nommée
-
-/** Combat factice : la plaque de fin de tour s'ARME au premier clic (« Finir quand même »), passe la
- *  main au second ; la pause de début de Round attend « Commencer le round N » (`debut-de-round`). */
-
-
-
-/** Une Défense ouverte en étape de cascade (`jet: 'defense'`, `combatFlow.ts`), élue par l'arbitre. */
-
-
-
 
 // ------------------------------------------------- molette réelle, `deplierVers`
 

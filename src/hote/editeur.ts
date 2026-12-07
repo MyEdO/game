@@ -290,9 +290,7 @@ import { tableTotale } from '../lib/tableTotale';
  * arrivé `null`, là où le champ ne l'admet pas, le champ requis dont la valeur est absente, ou la règle que l'entité
  * écrite enfreint ; la session reste telle quelle. Le schéma entier ne se vérifie qu'à l'enregistrement, à l'essai et
  * dans la validation : un objet ajouté vide y est une erreur jusqu'à ce qu'on le complète.
- * @contrat Éditeur
- */
-/**
+ *
  * La réponse porte la vue de l'éditeur : `zones` (`zonesDeLEditeur`, `src/hote/editeur.ts`), les zones de l'éditeur,
  * dans l'ordre où chacune montre ses éléments :
  * @contrat Éditeur
@@ -2223,6 +2221,7 @@ function refusDEnregistrer(s: SessionDEdition): string | null {
 }
 
 /**
+ * @contrat Éditeur
  * La réponse porte `zones`, ci-dessus, et `couche`, la couche éditée. `surcouche.cases` porte les cases `{ x, y, z }`
  * que trace le geste en cours (`surcoucheDeLEdition`) : le rectangle tiré, ou les cases que le pinceau a couvertes,
  * puis le tracé de la volée, dont chaque case appuyée ou glissée bascule ; `surcouche.arete`, l'arête sélectionnée
@@ -2268,7 +2267,6 @@ function refusDEnregistrer(s: SessionDEdition): string | null {
  * l'hôte garde (`{ version, scenes, carte }`), les chemins des planches des calques retirés, et ceux des planches de la
  * scène renommée, `{ de, vers }`, le chemin quitté et le chemin pris ; l'ouverture le rend aussi quand elle a retiré
  * des calques d'un autre format.
- * @contrat Éditeur
  */
 /** Les zones propres à la scène ouverte de la session `s`. Le terrain s'ouvre sur le premier terrain, ou garde celui de
  *  l'outil ; le navire, sur le premier type et le premier cap. Les couches et la case pointée se lisent sur la vue de

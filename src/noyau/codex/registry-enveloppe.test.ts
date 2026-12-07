@@ -59,6 +59,7 @@ const CLES: Record<string, string> = {
   "encumbranceTiers": '7ec365878940bd8f',
   "riverNavigation": 'c36032d40e3c6576',
   "landCargo": 'c36032d40e3c6576',
+  "lieuxServices": '8617635e65741ec9',
   "grapple": 'be7be9a901f0f010',
   "imparfaiteMineure": '73266016a0d1fdd2',
   "imparfaiteMajeure": '73266016a0d1fdd2',
@@ -211,6 +212,7 @@ const FORME: Record<string, string> = {
   "encumbranceTiers": 'id label meta source',
   "riverNavigation": 'id label meta sections source',
   "landCargo": 'id label meta sections source',
+  "lieuxServices": 'id label sections',
   "grapple": 'id label sections source',
   "imparfaiteMineure": 'id label meta sections source sub',
   "imparfaiteMajeure": 'id label meta sections source sub',
@@ -363,7 +365,7 @@ const PORTES_HORS_MAPPING: Record<string, readonly ('desc' | 'source')[]> = {
   cargoes: ['source'],
 };
 /** Cliquet POSITIF DÉCROISSANT : catégories dont ≥1 item DÉFAUSSE une `source`/`desc` que la donnée
- *  porte (#1472 T3). Plus AUCUN item apparié ne tait ce que sa donnée porte. Le gel à vide est l'assertion : une projection qui redroppe un champ
+ *  porte (#1472 T3). AUCUN item apparié ne tait ce que sa donnée porte. Le gel à vide est l'assertion : une projection qui redroppe un champ
  *  repeuple cette table et rougit, nominativement. Ne JAMAIS y réinscrire une catégorie. */
 const MUETS: Record<string, number> = {};
 

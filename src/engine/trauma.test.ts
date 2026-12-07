@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   traumaById,
+  traumaAvecConvalescence,
   dechirureFractureFicheId,
   traumaMovementHalved,
   traumaDodgePenalty,
@@ -12,6 +13,7 @@ import {
   avecSequelles,
   applyFractureEnd,
   type SequelleNeuve,
+  type Convalescence,
 } from './trauma';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
@@ -24,8 +26,8 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** Trauma de déchirure/fracture posé à `location` (raccourci data-driven : id de fiche → instance). */
-function tk(kind: 'dechirure' | 'fracture', severity: 'mineur' | 'majeur', location: HitLocation, opts?: { be?: number; d10?: number }): SequelleNeuve {
-  return traumaById(dechirureFractureFicheId(kind, severity, location), opts, location, cat);
+function tk(kind: 'dechirure' | 'fracture', severity: 'mineur' | 'majeur', location: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }): SequelleNeuve {
+  return traumaAvecConvalescence(dechirureFractureFicheId(kind, severity, location), convalescence, location, cat);
 }
 
 function c(traumas: SequelleNeuve[] | undefined): Combatant {
@@ -90,7 +92,7 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
     expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('jambe amputée + Cécité : les pénalités d’Esquive se SOMMENT (LDB 14 l.95, #1827)', () => {
-    const c = fullCombatant({ traumas: avecSequelles([], [legSequela, traumaById('cecite', undefined, 'tete', cat)]), items: [] });
+    const c = fullCombatant({ traumas: avecSequelles([], [legSequela, traumaById('cecite', 'tete', cat)]), items: [] });
     expect(traumaDodgePenalty(c, cat)).toBe(-50);
   });
   it('Fausse jambe portée (non entraînée) : le ÷2 SURVIT — le port de base ignore seulement 1 PM (l.23), pas tout le ÷2 ; l’Esquive reste pénalisée (LDB 73)', () => {
@@ -193,8 +195,8 @@ describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pén
 });
 
 describe('consolidateAmputations — escalade `ajoute` des organes pairés (LDB 18 l.273/277)', () => {
-  const eye = (): SequelleNeuve => traumaById('oeil-perdu', undefined, 'tete', cat);
-  const ear = (): SequelleNeuve => traumaById('oreille-perdue', undefined, 'tete', cat);
+  const eye = (): SequelleNeuve => traumaById('oeil-perdu', 'tete', cat);
+  const ear = (): SequelleNeuve => traumaById('oreille-perdue', 'tete', cat);
   it('un seul œil : pas de cécité, mais −5 Soc par orbite vide (l.273)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [eye()]) });
     expect(consolidateAmputations(c, cat)).toHaveLength(0);
@@ -257,7 +259,7 @@ describe('traumas — câblage moteur', () => {
 });
 
 describe('traumaSkillPenalty — Surdité restreinte aux Tests auditifs (LDB 18 : "Tests de Perception basés sur l’ouïe")', () => {
-  const deaf = (): Combatant => fullCombatant({ traumas: avecSequelles([], [traumaById('surdite', undefined, 'tete', cat)]) });
+  const deaf = (): Combatant => fullCombatant({ traumas: avecSequelles([], [traumaById('surdite', 'tete', cat)]) });
 
   it('sens du Test INCONNU (aucun appelant ne le précise encore) : la pénalité s’applique par défaut', () => {
     expect(traumaSkillPenalty(deaf(), 'perception', undefined, cat)).toBe(-20);
@@ -269,7 +271,7 @@ describe('traumaSkillPenalty — Surdité restreinte aux Tests auditifs (LDB 18 
     expect(traumaSkillPenalty(deaf(), 'perception', 'vue', cat)).toBe(0);
   });
   it('Cécité : −30 aux Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.273)', () => {
-    const c = fullCombatant({ traumas: avecSequelles([], [traumaById('cecite', undefined, 'tete', cat)]) });
+    const c = fullCombatant({ traumas: avecSequelles([], [traumaById('cecite', 'tete', cat)]) });
     expect(traumaCharPenalties(c, 'capacite-de-combat', cat)).toEqual([]);
     expect(passiveTestMod(c, 'capacite-de-combat', cat)).toBe(-30);
     expect(passiveTestMod(c, 'capacite-de-tir', cat)).toBe(-30);

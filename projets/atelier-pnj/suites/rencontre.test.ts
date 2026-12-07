@@ -20,6 +20,7 @@ import { isOutOfAction } from '../../../src/noyau';
 import { ecrireLeDocument } from '../mesPnj';
 import { cat, GRAINE, gardes, page, presser, recharger } from './page.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -126,10 +127,10 @@ describe('la rencontre composée et lancée depuis la page', () => {
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
     const debout = jouerLaRencontre(CAMPS, GRAINE).combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
     expect(debout.length, 'aucun ennemi debout à cette graine').toBeGreaterThan(0);
-    const suite = combat.querySelector('.suite-issue')!.textContent!;
+    const suite = combat.querySelector('.ecran-plein [data-place="issue/suite"]')!.textContent!;
     expect(suite.startsWith('Le camp allié est vaincu. Survivants alliés : aucun. Survivants ennemis : '), suite).toBe(true);
     for (const c of debout) expect(suite, c.label).toContain(`${c.label} (${Math.max(0, c.wounds.current)}/${c.wounds.max} Blessures`);
-    combat.querySelector<HTMLElement>('#combat-fin')!.click();
+    combat.querySelector<HTMLElement>(GESTE_DU_RECIT)!.click();
     expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, engages(racine, 'allies'), engages(racine, 'ennemis')]).toEqual([false, true, false, 2, 2]);
   }, 60_000);
 });

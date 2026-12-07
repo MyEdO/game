@@ -192,7 +192,7 @@ export const PLAGE_DE_CITATIONS = `${TRONC.suivi}..HEAD`
  * seule forme. Le SUJET tient la règle du dépôt (`scripts/guards/lib/sujetDeCommit.mjs`, mesurée ici
  * par `refusDeSujet`, jamais par un compte recopié) ; le MOTIF va au CORPS. Quand les `refs` d'une
  * plage chargée feraient déborder le sujet, elles descendent au corps : `numerosCites` lit le message
- * ENTIER (`scripts/guards/lib/fermetures.mjs:63`), corps compris.
+ * ENTIER (`scripts/guards/lib/fermetures.mjs`), corps compris.
  * @param {{portee:string, titre:string, numeros:string[], motif:string}} p
  */
 export const messageDuTrain = ({ portee, titre, numeros, motif }) => {

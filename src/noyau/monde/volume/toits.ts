@@ -1246,14 +1246,6 @@ function calculerLesPans(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<stri
   return out;
 }
 
-/** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment. Les corps se lisent par
- *  `effectiveArchitecture` (`noyau/sceneEdit.ts`) : les masses `derived` se RECALCULENT du plan à
- *  chaque construction — toute mutation de plan (pièce, case, étage, exclusion) fait suivre la
- *  toiture, sans qu'aucune mutation n'ait à la re-matérialiser ; les masses authorées passent
- *  intactes. Une nappe de toit ne prend pas le voile case par case (#818, enveloppe par nature) : pas de paramètre `visible` ici, `roofOccupied` porte SEUL son sort — à
- *  l'échelle de l'ESPACE HABITÉ couvert et de la MASSE vue, jamais de la travée de charpente (loi
- *  `cutawayForSection`, espace et vue résolus par `clearedSpace`), et c'est la SEULE vérité de vue
- *  portée par la règle de chaque pan (#808 : la géométrie, elle, ne bouge pas au pas). */
 /** Les pignons de chaque nappe de `scene`, par `nappeKey` : `gableEnds` de ses cellules sur le champ de son groupe, une
  *  extrémité jointive à un volume contigu de son niveau ou au bout de faîtage d'une nappe voisine de son groupe ne se
  *  fermant pas. SOURCE UNIQUE des pignons que dressent `buildRoofs` et que coiffent les ornements de faîte
@@ -1403,7 +1395,15 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
   return out;
 }
 
-/** Éléments `roof` de la scène. La GÉOMÉTRIE des nappes est mémoïsée (`viewedBuilder`) : un pas ne
+/** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment. Les corps se lisent par
+ *  `effectiveArchitecture` (`noyau/sceneEdit.ts`) : les masses `derived` se RECALCULENT du plan à
+ *  chaque construction — toute mutation de plan (pièce, case, étage, exclusion) fait suivre la
+ *  toiture, sans qu'aucune mutation n'ait à la re-matérialiser ; les masses authorées passent
+ *  intactes. Une nappe de toit ne prend pas le voile case par case (#818, enveloppe par nature) : pas de paramètre `visible` ici, `roofOccupied` porte SEUL son sort — à
+ *  l'échelle de l'ESPACE HABITÉ couvert et de la MASSE vue, jamais de la travée de charpente (loi
+ *  `cutawayForSection`, espace et vue résolus par `clearedSpace`), et c'est la SEULE vérité de vue
+ *  portée par la règle de chaque pan (#808 : la géométrie, elle, ne bouge pas au pas).
+ *  La GÉOMÉTRIE des nappes est mémoïsée (`viewedBuilder`) : un pas ne
  *  re-dérive AUCUNE masse — il ne rejoue que le DÉGAGEMENT, et rend le TABLEAU PRÉCÉDENT tant que
  *  l'espace dégagé ne change pas. Le dégagement est calculé UNE fois par masse et porté par TOUS ses
  *  pans : deux pans d'une même nappe ne se lèvent jamais l'un sans l'autre. */

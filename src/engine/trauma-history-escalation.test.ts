@@ -124,7 +124,7 @@ describe('#194 (2) — Commotion cérébrale : déclencheur « autre critique t�
     const noeud = crit.testFlow as Extract<typeof crit.testFlow, { kind: 'test' }>;
     expect(noeud.test.difficulty).toBe('accessible');
     expect(hasCondOp(spellOps(noeud.echec, 'target') as never, 'inconscient')).toBe(true);
-    expect(hasCondOp(crit.ops as never, 'inconscient')).toBe(false); // l'issue n'est plus tranchée dans le moteur
+    expect(hasCondOp(crit.ops as never, 'inconscient')).toBe(false); // l'issue n'est pas tranchée dans le moteur
   });
 });
 

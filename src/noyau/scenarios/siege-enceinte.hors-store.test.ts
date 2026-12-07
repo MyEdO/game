@@ -126,7 +126,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
 
   it('RAMPE au FLANC GAUCHE (cols 3-4) rejoint le chemin de ronde z1 (4 m) ; la PORTE (cols 14-15) n’a AUCUNE rampe derrière (zone de mort)', () => {
     const s = scenarioConstruit.scene;
-    expect((s as { stairs?: unknown }).stairs).toBeUndefined(); // plus AUCUN escalier explicite
+    expect((s as { stairs?: unknown }).stairs).toBeUndefined(); // AUCUN escalier explicite
     const h0 = s.layers.find((l) => l.z === 0)!.height!;
     const h1 = s.layers.find((l) => l.z === 1)!.height!;
     const idx = (x: number, y: number) => y * s.dimensions.w + x;

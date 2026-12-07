@@ -4,6 +4,10 @@ import { applyOps, type OpsCtx } from './ops';
 import { liveMorphRef } from './polymorph';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const cat = catalogueDeTest({});
+const forme = idDeFixtureSousCatalogue('creature', 'forme-de-test', undefined, cat);
 
 function combatant(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -20,9 +24,9 @@ function combatant(over: Partial<Combatant> = {}): Combatant {
 describe('#17 polymorph → apparence', () => {
   it('pose un morphRef temporisé sur la durée du sort', () => {
     const c = combatant();
-    applyOps(c, [{ op: 'polymorph', creature: { id: 'loup-blanc' } }], { idNeuf: idsDeTest, caster: c, defaultDurationRounds: 6 } as OpsCtx);
-    expect(liveMorphRef(c)).toBe('loup-blanc');
-    expect(c.activeEffects!.some((e) => e.morphRef === 'loup-blanc' && e.duration.scale === 'rounds')).toBe(true);
+    applyOps(c, [{ op: 'polymorph', creature: { id: forme } }], { idNeuf: idsDeTest, caster: c, defaultDurationRounds: 6, catalogue: cat } as OpsCtx);
+    expect(liveMorphRef(c)).toBe(forme);
+    expect(c.activeEffects!.some((e) => e.morphRef === forme && e.duration.scale === 'rounds')).toBe(true);
   });
 
   it('forme de base : liveMorphRef = undefined', () => {

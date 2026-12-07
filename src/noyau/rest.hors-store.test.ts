@@ -5,9 +5,9 @@ import { poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { applyRecoveryDay, restRecovery, dailyDiseaseUpkeep } from '../engine/rest';
-import { traumaById, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type Convalescence } from '../engine/trauma';
 import type { HitLocation } from '../engine/types';
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, s, loc), opts, loc);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { contractDisease } from '../engine/disease';
 import { hasCondition, stacks } from '../engine/conditions';
 import { dayPhase, MINUTES_PER_DAY } from '../engine/clock';
@@ -247,7 +247,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   });
 
   it('le repos fait avancer la convalescence des traumas (cascade #T3 — via l’entretien quotidien)', () => {
-    const c = hero({ id: 'a', traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28 })]) }); // 30−28 = 2 jours
+    const c = hero({ id: 'a', traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28, d10: 5 })]) }); // 30−28 = 2 jours
     banc.setState({ party: [c], gameTime: 12 * 60, lastUpkeepDay: 0 });
     banc.getState().reposerLeGroupe(3); // 3 jours franchis ≥ 2 → guéri
     expect(banc.getState().party[0].traumas!.length).toBe(0);

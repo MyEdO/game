@@ -520,10 +520,9 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     expect(banc.getState().pendingShipManeuver).toBeNull();
   });
 
-  // #351 : `navalTestTypeDR(traits,'manoeuvre')` (#221 skillDRBonus ciblé testType) était additionné DEUX fois
-  // (openCrewTestPending ET shipManeuverParams, consommé par deriveManeuverFromCrew) — site canonique désormais
-  // UNIQUE (openCrewTestPending, comme la bordée/le Test d'équipage générique) ; shipManeuverParams.extraDR ne
-  // porte plus JAMAIS de terme `testType`.
+  // #351 : `navalTestTypeDR(traits,'manoeuvre')` (#221 skillDRBonus ciblé testType) s'additionne UNE fois, au
+  // site canonique UNIQUE (openCrewTestPending, comme la bordée/le Test d'équipage générique) ;
+  // shipManeuverParams.extraDR (consommé par deriveManeuverFromCrew) ne porte JAMAIS de terme `testType`.
   it('shipManeuverParams n’ajoute JAMAIS le mod `testType:"manoeuvre"` (site canonique = openCrewTestPending seul)', () => {
     const shipC = ship();
     const baseline = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue).extraDR; // sans mod `testType`

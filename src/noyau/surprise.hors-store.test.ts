@@ -47,7 +47,7 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-
 
   // Surpris (LDB 16 l.135) : ni Mouvement ni Action ce tour. La Détermination reste ouverte, et le
   // RAW le dit pour CET État en propre (LDB 13 l.71). Elle se mesure sur son chemin RÉEL — le
-  // dispatcher DIRECT ; depuis #1411 P0-B lot 3 elle n'arme plus aucun mode (`battle.action`), c'est
+  // dispatcher DIRECT ; elle n'arme aucun mode (`battle.action`, #1411 P0-B lot 3), c'est
   // la pastille de l'État qui porte le retrait.
   it('un héros Surpris ne peut QUE puiser dans sa Détermination — et elle retire l’État (LDB 13 l.71)', () => {
     const hero = C({ id: 'h', kind: 'heros', conditions: [{ id: 'surpris', value: 1 }], pos: { x: 5, y: 5 }, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }] as never, resolve: 1 });

@@ -68,7 +68,7 @@ export const COUT_SCRIPT_MS = 2.5
 export const COUT_ENTREE_MS = 0.025
 /** Facteur de marge du budget : une machine deux fois plus lente, et les autres gardes du répartiteur en série. */
 export const MARGE_BUDGET = 4
-/** Le temps d'analyse qu'un appel s'accorde : le `timeout` du répartiteur (`.claude/settings.json:34`, 10 s),
+/** Le temps d'analyse qu'un appel s'accorde : le `timeout` du répartiteur (`.claude/settings.json`, 10 s),
  *  barrière (`ATTENTE_BARRIERE`) déduite, divisé par `MARGE_BUDGET`. Sessions, scripts, octets de JS et entrées parcourues
  *  s'y décomptent au modèle, et le temps mural écoulé depuis le début de l'analyse en BORNE DURE (disque froid, machine
  *  chargée) ; au-delà, un script, un tsconfig ou un dossier n'est pas jugé. */
@@ -76,7 +76,7 @@ export const BUDGET_ANALYSE_MS = 2125
 
 /**
  * La suite `suite` est-elle choisie par les `filtres` positionnels de `vitest` balayant `dossier`, lancé depuis `depuis` ?
- * Prédicat de `filterFiles` (`node_modules/vitest/dist/chunks/index.DpLw24bj.js:12276-12286`) : sous-chaîne, casse
+ * Prédicat de `filterFiles` (`node_modules/vitest/dist/chunks/index.DpLw24bj.js`) : sous-chaîne, casse
  * ignorée, du chemin relatif à `dossier`, ou préfixe absolu ; aucun filtre choisit tout, un filtre non constant (`null`)
  * ne choisit rien de PROUVÉ, ni un filtre relatif résolu depuis un `depuis` inconnu (`null`). PURE.
  * @param {string} suite @param {(string | null)[]} filtres @param {string} dossier @param {string | null} depuis @param {NodeJS.Platform} platform
@@ -97,8 +97,8 @@ export function choisieParVitest(suite, filtres, dossier, depuis, platform) {
 }
 
 /** Le dossier que `vitest` balaie selon le `vitest.config` de texte `texte`, relatif au cwd : son `dir` littéral, sinon sa
- *  `root` (`test.root` comprise) littérale (`node_modules/vitest/dist/chunks/index.DpLw24bj.js:9447`, `:12204` ;
- *  `node_modules/vite/dist/node/chunks/node.js:37371`) ; `undefined` sans eux ; `null` si l'une de ces clés n'a pas de
+ *  `root` (`test.root` comprise) littérale (`VitestCorePlugin` et `globTestFiles`,
+ *  `node_modules/vitest/dist/chunks/index.DpLw24bj.js` ; `resolveConfig`, `node_modules/vite/dist/node/chunks/node.js`) ; `undefined` sans eux ; `null` si l'une de ces clés n'a pas de
  *  valeur littérale, ou en a deux. */
 const balayeParConfig = (texte) => {
   const valeurs = { root: new Set(), dir: new Set() }

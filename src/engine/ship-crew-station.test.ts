@@ -14,7 +14,7 @@
  *  3. `superstructure-fluvial` (MSRC 07 l.94 « Si le bateau dispose d'une cale ») : sur une coque sans
  *     le Trait naval `cale`, la station est FERMÉE et personne n'est touché ; sur la barge qui le
  *     porte, seuls les occupants de la cale le sont ;
- *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) : plus aucun
+ *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) : aucun
  *     abandon silencieux — le coup retombe sur la Localisation AUTHORÉE par le jeu de tables.
  *
  * Le RNG est SEEDÉ (`makeRNG`) : ces contrats ne dépendent d'aucune horloge.

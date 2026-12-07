@@ -28,8 +28,8 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 
 describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1016-1020)', () => {
   it('spec couvrant la menace → disponible (comparaison stricte par id, plus de pont norm)', () => {
-    // La spec du talent ET le tag `menace` sont désormais TOUS DEUX des ids stables ('maladie') —
-    // `availableResistance` exige une égalité stricte (Phase 3 : plus de tag FR capitalisé résiduel).
+    // La spec du talent ET le tag `menace` sont TOUS DEUX des ids stables ('maladie') :
+    // `availableResistance` exige une égalité stricte.
     expect(availableResistance(hero(), 'maladie', cat)).toBe('maladie');
   });
 

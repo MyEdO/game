@@ -388,9 +388,6 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
 }
 const DEFENSE_LABEL_FALLBACK = 'Intimidation';
 
-/** Opposition FIGÉE de l'étape de cascade COURANTE (celle dont le flux `cascadeEnBande` lance les
- *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/cascade.ts) décide
- *  seul de ce qu'est un freeze. `undefined` hors cascade ou sur une étape non opposée. */
 /** +DR d'un Test de Compétence/Caractéristique RÉUSSI (LDB 10) — règle UNIVERSELLE `talentTestSLBonus`
  *  (matcher STRUCTURÉ `test.matches`, par id ; son contexte `when` évalué sur l'état : Round de combat,
  *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`,
@@ -441,6 +438,9 @@ const nomDeLActeur = (s: Jeu, id: string): PlayerText => garanti(nomEnVue(s, id)
 /** Le nom en vue du porteur `id`, ou son absence nommée quand il n'est plus au combat. */
 const nomDuPorteurOuAbsence = (s: Jeu, id: string): PlayerText => (actorIn(s, id) ? nomDeLActeur(s, id) : nomOuAbsence(undefined, 'combattant', id));
 
+/** Opposition FIGÉE de l'étape de cascade COURANTE (celle dont le flux `cascadeEnBande` lance les
+ *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/cascade.ts) décide
+ *  seul de ce qu'est un freeze. `undefined` hors cascade ou sur une étape non opposée. */
 function currentStepFreeze(s: Jeu) {
   const p = s.pendingCascade;
   return p ? stepOpposedFreeze(p.participants[p.cursor]) : undefined;

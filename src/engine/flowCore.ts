@@ -18,8 +18,8 @@
  *    pas de risque de boucle infinie.
  *  - Les Conditions sont PURES (lisent l'état, ne le mutent pas) ; les effets sont les feuilles `effet`.
  *
- * Ce module porte le MODÈLE, l'évaluation PURE des Conditions (remplace `condMet` +
- * `temporalConditionMet`) et la MARCHE d'exécution (`executerFlow` : `sequence` et `si`). Ce que la marche
+ * Ce module porte le MODÈLE, l'évaluation PURE des Conditions et la MARCHE d'exécution (`executerFlow` :
+ * `sequence` et `si`). Ce que la marche
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
@@ -115,9 +115,6 @@ export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string
   };
 }
 
-/** Algèbre CLOSE de Conditions (sérialisation-stable). `flag`/`time` reprennent la sémantique des
- *  anciens `condMet`/`temporalConditionMet` ; `all`/`any` composent ; `not` nie. Aucune condition
- *  qui MUTE l'état — purement interrogative. */
 /** Bourse (sous-ensemble de `Money`) — comparée en sous de cuivre (1 CO = 240 sc, 1 pistole = 12 sc). */
 export interface Purse { gold?: number; silver?: number; brass?: number }
 
@@ -129,8 +126,9 @@ const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
 
 /** Acteur d'un Flow visé par une comparaison : la CIBLE (l'unité affectée) ou le LANCEUR/porteur. */
 export type ActorRef = 'target' | 'caster';
-/** Donnée numérique fixe d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage';
+/** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage ; `blessuresRecues` =
+ *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -152,6 +150,8 @@ export interface ActorView {
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
   psych?: string[];
+  /** Blessures que l'acteur reçoit de la touche courante (`OpsCtx.blessuresRecues`). Absent hors touche. LDB 51 l.17 */
+  blessuresRecues?: number;
   /** Caractéristiques EFFECTIVES (toutes), lues par la Condition `compare` via `{who, characteristic}` (+ `bonus`). */
   chars: Record<CharKey, number>;
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`
