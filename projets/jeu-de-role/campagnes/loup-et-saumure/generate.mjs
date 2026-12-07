@@ -125,7 +125,7 @@ scenes.push(scene({
     "L'automne rend la Mer des Griffes mauvaise et le fret précieux. Le baron Ludolf Köhler attend sur le quai, " +
     "à côté du Grimm amarré. Frère Aldo bénit les départs ; Dame Kramer surveille le chargement de son fret ; " +
     "Griet accorde son luth.",
-  weather: 'brouillard',
+  visibilite: { id: 'brouillard' },
   base: 'sable',
   legend: { '~': 'eau', '=': 'planches' },
   rows: [
@@ -379,7 +379,7 @@ scenes.push(scene({
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
-  weather: 'brouillard',
+  visibilite: { id: 'brouillard' },
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case, MDG 13 l.362 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
@@ -455,7 +455,7 @@ scenes.push(scene({
   desc:
     "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où " +
     "le chat du bord tombe malade.",
-  weather: 'neige',
+  weather: { id: 'neige' },
   base: 'sable',
   legend: { '~': 'eau', '=': 'planches' },
   rows: [
@@ -558,7 +558,6 @@ scenes.push(scene({
   desc:
     "Au petit matin, le langskip d'Olg Blóðsalt fond sur le Grimm chargé de laine. Poursuite, feu de chasse, " +
     "collision, abordage — le morceau de bravoure de la traversée.",
-  weather: 'tempete',
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case) : duel de coques NAVIRE-UNITÉ. Le langskip d'Olg (rapide, M6 aux avirons) FOND sur le
@@ -680,9 +679,11 @@ scenes.push(scene({
 const worldMap = {
   id: 'carte-loup-et-saumure',
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
+  // MDG 15 l.452, l.461
+  regions: [{ id: 'nordland', label: 'Nordland' }, { id: 'kislev', label: 'Kislev' }],
   places: [
     {
-      id: 'salzenmund', label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
+      id: 'salzenmund', region: { id: 'nordland' }, label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
       backdrop: { id: 'port' }, // #371
       port: { ref: 'salzenmund' }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
       // `temple` : `naval-ports.json#salzenmund.desc` (MDG 15 l.452) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
@@ -701,7 +702,7 @@ const worldMap = {
       ],
     },
     {
-      id: 'erengrad', label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, motif: 'lieu/port',
+      id: 'erengrad', region: { id: 'kislev' }, label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, motif: 'lieu/port',
       backdrop: { id: 'port' },
       port: { ref: 'erengrad' }, // #217
       // `guilde` : la guilde marchande d'Erengrad (dlg-rumeur-olg, prime sur Olg Blóðsalt) ; `chantier` :
@@ -751,11 +752,6 @@ return projectDoc({
   identite: { id: 'loup-et-saumure', label: 'Le Loup et la Saumure', icon: 'scenario/naval', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
   scenes,
   worldMap,
-  // MDG 15 l.452, l.461
-  regions: {
-    nordland: ['Nordland', ['ls-quai-salzenmund', 'ls-epilogue-salzenmund']],
-    kislev: ['Kislev', ['ls-quai-erengrad']],
-  },
   narratif: { ...emptyNarratif(), documents: Object.values(DOCUMENTS) },
 });
 }

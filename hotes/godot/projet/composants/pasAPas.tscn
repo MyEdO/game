@@ -25,6 +25,7 @@ champ = "valeurs"
 script = ExtResource("3_dessin")
 nomme = "interface/precedent"
 champ = "icone"
+epaisseur = 2.0
 
 [node name="refus" type="Node" parent="."]
 script = ExtResource("1_liaison")

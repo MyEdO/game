@@ -337,7 +337,7 @@
     "min": 8,
     "max": 8,
     "coutCarac": 1800,
-    "coutCompetence": 850,
+    "coutCompetence": 1200,
     "source": {
       "book": "core-rulebook-5e",
       "page": 191,

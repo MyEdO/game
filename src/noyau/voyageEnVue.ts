@@ -12,7 +12,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { placeById } from './worldMap';
 import { ECRAN_DE_LA_CARTE_DU_VOYAGE, planDepuis, type PlanMisEnPage } from './carteEnVue';
-import { activeDayWeather } from './combatFlow';
+import { activeDayWeather } from './meteoDuLieu';
 import { distanceDeRoute, vehicleTravel, type Distance } from '../engine/travel';
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
@@ -79,7 +79,7 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   if (!plan || plan.interrupted || !s.worldMap) return null;
   const map = s.worldMap;
   const lieu = (id: IdDeLieu) => garanti(placeById(map, id), id, 'lieu du trajet');
-  const meteo = activeDayWeather(() => s);
+  const meteo = activeDayWeather(s);
   const milieu = vehicleTravel(plan.mode)?.medium;
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,

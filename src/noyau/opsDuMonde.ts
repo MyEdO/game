@@ -1,8 +1,8 @@
 /**
  * Ops du MONDE (`estOpDuMonde`, `engine/faitsDOp.ts`) : des ops que le noyau retire de la liste qui les porte, joue une
  * fois sur l'état du monde, ou sur les héros que la liste vise (`ContexteDuMonde.heros`), puis rend le reste à `applyOps`
- * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée du Tableau
- * des Événements (`noyau/interludeFlow.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
+ * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée d'une table
+ * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique.ts`). Celles de la tenue et du déplacement se jouent
  * sans référent.
  * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22 ; LDB 75 l.11
@@ -13,6 +13,7 @@ import type { Referent } from '../engine/formule';
 import type { RNG } from '../engine/dice';
 import {
   demandesDeDesDuMonde,
+  estOpDeLaBete,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -31,6 +32,7 @@ import { toBrass } from '../engine/money';
 import { mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede } from './opsDIntermede';
+import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
@@ -49,14 +51,16 @@ export const refusDOpDuMonde = (s: Jeu, o: GameOp): string | null =>
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s) : estOpDeDeplacement(o) ? refusDuDeplacement(o, s) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
- *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, et les dés déjà tombés à la
- *  porte pour ses ops (`des`, par `cleDeDe`). */
+ *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de l'étape qui la
+ *  joue (`bete`, UID de possession) que lisent les ops de la bête, et les dés déjà tombés à la porte pour ses ops (`des`,
+ *  par `cleDeDe`). */
 export interface ContexteDuMonde {
   label?: string;
   rng: RNG;
   referent: (op: GameOp) => Referent | Combatant | undefined;
   heros: () => readonly string[];
   source?: string;
+  bete?: string;
   des?: ReadonlyMap<string, number>;
 }
 
@@ -80,6 +84,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
 
 function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): LigneDuMonde[] {
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
+  if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), sourceDuLot({ label: ctx.label }));
   if (estOpDuMarche(o)) {

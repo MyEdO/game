@@ -7,7 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
 import {
-  actePanse, difficulteDuSoin, HEAL_MODES, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, porteDesBandages, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin, TESTS_DE_SOIN,
+  actePanse, difficulteDuSoin, HEAL_MODES, IDS_DU_TEST_DE_SOIN, porteDesBandages, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin, TESTS_DE_SOIN,
   type HealMode, type ParametresDeSoin, type TestDeSoin,
 } from '../engine/healing';
 import { t } from '../i18n';
@@ -17,11 +17,10 @@ import type { IdDeHeros } from './designations';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
-import { membreParId } from './compagnies';
 import { libelleDeTest } from './jetsEnVue';
 import { libelleDuReglage } from './libelles';
 import { garanti } from '../lib/garanti';
-import { refusDeLActeALInfirmerie } from './acteDeSoin';
+import { patientDuSoin, refusDeLActeALInfirmerie, TESTS_DE_L_INFIRMERIE, type EtatDesPatients } from './acteDeSoin';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 
 /** Les paramètres déclarés du soin `ph`, que l'annonce et le résolveur lisent tous deux. */
@@ -49,20 +48,20 @@ export function refusDesBandages(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party'
   return porteur && porteDesBandages(porteur) ? null : t('heal.bandagesAbsents', { name: nomOuAbsence(porteur, 'combattant', porteurId) });
 }
 
-/** Le patient du soin en cours. */
-const patientDuSoin = (s: Pick<Jeu, 'battle' | 'party' | 'compagnies'>, ph: PendingHeal): Combatant => garanti(membreParId(s as Jeu, ph.targetId), ph.targetId, 'patient du soin');
+/** Le patient du soin en cours (`patientDuSoin`). */
+const patientDuSoinEnCours = (s: EtatDesPatients, ph: PendingHeal): Combatant => garanti(patientDuSoin(s as Jeu, ph.targetId), ph.targetId, 'patient du soin');
 
 /** Pourquoi le Test `test` est refusé au soin en cours, `null` s'il s'offre. VERDICT UNIQUE du réglage `soins.test` et de la fenêtre. */
-export function refusDuTestDuSoin(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies'>, test: TestDeSoin): string | null {
+export function refusDuTestDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal'>, test: TestDeSoin): string | null {
   const ph = garanti(s.pendingHeal, test, 'soin du Test');
   if (ph.roll != null) return t('heal.testJetFait');
-  return refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, ph.mode, { test, bandages: ph.bandagesDe != null }, patientDuSoin(s, ph));
+  return refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, ph.mode, { test, bandages: ph.bandagesDe != null }, patientDuSoinEnCours(s, ph));
 }
 
 /** Pourquoi le héros `soigneurId` ne peut pas prendre le soin en cours, `null` s'il le peut : seuls les héros soignent
  *  à l'infirmerie, avant le jet, hors d'une opération armée (son chirurgien est figé) ; et il doit pouvoir tenter l'acte
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.soigneur` et de la fenêtre. */
-export function refusDuSoigneur(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic' | 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, soigneurId: IdDeHeros): string | null {
+export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, soigneurId: IdDeHeros): string | null {
   const ph = garanti(s.pendingHeal, soigneurId, 'soin du soigneur');
   if (ph.roll != null) return t('heal.testJetFait');
   if (s.battle || !s.medic) return t('heal.soigneurEnCombat');
@@ -74,24 +73,24 @@ export function refusDuSoigneur(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 
 /** Pourquoi l'acte `mode` est refusé au soin en cours, `null` s'il s'offre : en combat, le patient
  *  (`raisonDeModeDeSoinEnCombat`) puis le Test déclaré (`refusDuTestDeSoin`) ; hors combat, l'infirmerie
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.mode`, de son lancer et de la fenêtre. */
-export function refusDuModeDuSoin(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic' | 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, mode: HealMode): string | null {
+export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, mode: HealMode): string | null {
   const ph = garanti(s.pendingHeal, mode, 'soin de l’acte');
   if (ph.roll != null) return t('heal.testJetFait');
   if (!s.battle) return refusDeLActeALInfirmerie(s, mode);
-  const patient = patientDuSoin(s, ph);
+  const patient = patientDuSoinEnCours(s, ph);
   return raisonDeModeDeSoinEnCombat(patient, mode) ?? refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, mode, parametresDuSoin(ph), patient);
 }
 
 /** La fenêtre du soin en données : le patient, le soigneur, l'acte, le Test et les Bandages engagés (réglages
  *  `soins.soigneur`, `soins.mode`, `soins.test`, `soins.bandages`), chaque option avec sa raison de refus ; `null` sans
- *  soin en attente. Les soigneurs offerts : à l'infirmerie sans PNJ, les héros qui peuvent tenter la Guérison ; les
+ *  soin en attente. Les soigneurs offerts : à l’infirmerie sans PNJ, les héros qui peuvent tenter un des `TESTS_DE_L_INFIRMERIE` ; les
  *  porteurs offerts : les héros présents qui portent des Bandages. PUR. */
 export function fenetreDuSoin(s: Jeu): { patientId: string; soigneur: ChoixNomme<IdDeHeros> | null; mode: ChoixNomme<HealMode>; test: ChoixNomme<TestDeSoin>; bandages: ChoixNomme<string> | null } | null {
   const ph = s.pendingHeal;
   if (!ph) return null;
   const pool = (s.battle?.combatants ?? s.party).filter((c) => c.kind === 'heros');
   const porteurs = pool.filter((c) => porteDesBandages(c) || c.id === ph.bandagesDe);
-  const soigneurs = s.battle || !s.medic || s.medic.npc ? [] : s.party.filter((h) => peutTenter(h, { skill: { id: HEAL_SKILL } }));
+  const soigneurs = s.battle || !s.medic || s.medic.npc ? [] : s.party.filter((h) => TESTS_DE_L_INFIRMERIE.some((test) => peutTenter(h, IDS_DU_TEST_DE_SOIN[test])));
   return {
     patientId: ph.targetId,
     soigneur: soigneurs.length ? {

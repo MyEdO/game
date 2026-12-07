@@ -37,11 +37,9 @@
  *  - le nom `rawText` employé pour AUTRE CHOSE qu'un minteur (`noyau/codex/relations.ts` le prend comme
  *    nom de PARAMÈTRE) : le cliquet 1 compte des APPELS `rawText(`, donc un paramètre homonyme APPELÉ y
  *    rougirait à tort — angle mort inverse, dit ici et sans site actuel ;
- *  - la météo de Scène (`Scene['weather']`) : son libellé FR vit désormais SUR LE NŒUD
- *    (`sceneWeatherSchema`, `defs-scenes/scene.ts`, #1694) et le hub de ville le LIT — la carte FR hors
- *    catalogue a disparu du call-site, le gel de locale du module de schéma reste. L'axe VOYAGE, lui,
- *    n'a AUCUNE carte : le libellé d'une météo d'Étape vit dans `weather.json` seul, servi par l'unique
- *    porte `engine/travelStages.ts::weatherCondition` (#1580) ;
+ *  - la météo du lieu (`meteoDuLieu`, #5493) n'a AUCUNE carte : le libellé d'un temps vit dans
+ *    `weather.json` seul, servi par l'unique porte `engine/travelStages.ts::weatherCondition` (#1580),
+ *    celui d'une visibilité dans `sea-weather.json`, servi par `engine/seaWeather.ts::visibilityDef` ;
  *  - le GEL DE LOCALE au chargement des cartes dérivées du catalogue — `setLocale` les laisserait en FR
  *    en silence ; consigné sur `setLocale` lui-même (`i18n/index.ts`).
  */

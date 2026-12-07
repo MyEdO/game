@@ -265,7 +265,7 @@ describe('Piétinement en combat (store)', () => {
     banc.setState({ battle: { ...banc.getState().battle! } });
     const before = H.wounds.current;
     auTourDe(E.id);
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
     expect(suspended).toBe(false);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
   });
@@ -286,7 +286,7 @@ describe('Piétinement en combat (store)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     const before = H.wounds.current;
     auTourDe(E.id);
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
     expect(suspended).toBe(false);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
@@ -314,7 +314,7 @@ describe('Piétinement en combat (store)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, E, sceneMetresPerTile(banc.getState().scene)) } });
     const before = H.wounds.current;
     auTourDe(E.id);
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
     expect(suspended).toBe(false);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBe(before); // aucune attaque tentée
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0);
@@ -335,7 +335,7 @@ describe('Piétinement en combat (store)', () => {
     banc.setState({ battle: { ...banc.getState().battle! } });
     const before = H.wounds.current;
     auTourDe(E.id);
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBe(before); // aucune attaque tentée
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0);
   });
@@ -356,7 +356,7 @@ describe('Piétinement en combat (store)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: spent } });
     const before = H.wounds.current;
     auTourDe(E.id);
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(banc.getState().battle!.movementUsed, 'aucun Mouvement supplémentaire').toBe(spent);
   });
@@ -476,7 +476,7 @@ describe('Piétinement en combat (store)', () => {
     H.conditions = [{ id: 'surpris', value: 1 }];
     H.aiControlled = true; // porteur non tenu : ses Blessures critiques sans étape (LDB 63 l.30 ; #1858)
     auTourDe(E.id);
-    expect(aiCreatureFreeAttacks(banc.getState, banc.setState, E)).toBe(false);
+    expect(aiCreatureFreeAttacks(banc.getState, E)).toBe(false);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.freeAttacksThisTurn?.[kind], 'l’IA joue exactement le plafond').toBe(plafond);
     e.advantage = 5;

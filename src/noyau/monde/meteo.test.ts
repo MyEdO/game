@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sonDEffet } from '../../data/schemas/sons/registre';
-import { MAX_PRECIP, meteoDuRegard, meteoSurLesBandes, openSkyRuns, sceneGroundSpan, scenePrecip, sceneWeatherFx } from './meteo';
+import { MAX_PRECIP, fxDuLieu, meteoDuRegard, meteoSurLesBandes, openSkyRuns, sceneGroundSpan } from './meteo';
 import { emptyScene, type BuildingMass, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { isSheltered, shelterField } from './volume/toits';
@@ -22,47 +22,32 @@ const TOIT: BuildingMass = {
   material: { id: 'tuile' },
 };
 
-function sceneCouverte(weather?: Scene['weather']): Scene {
+function sceneCouverte(): Scene {
   const scene = emptyScene('scene-test', 12, 12, CAT);
   scene.architecture = [{ id: 'maison', label: 'Maison', style: { id: 'maison' }, storeys: [], facades: [], masses: [TOIT] }];
-  return { ...scene, weather };
+  return scene;
 }
 
 describe('porte de la météo : le registre décide', () => {
   it('le même regard montre la pluie du catalogue reçu', () => {
-    const scene = { ...emptyScene('pluie-privee', 4, 4, CAT), weather: 'pluie' as const };
+    const scene = emptyScene('pluie-privee', 4, 4, CAT);
     const pluie = ambiance.iso.weather.pluie!;
     const avec = catalogueDeTest({ 'ambiance.json': { ...ambiance, iso: {
       ...ambiance.iso, weather: { ...ambiance.iso.weather, pluie: { ...pluie, precip: { ...pluie.precip!, color: '#ff0000' } } },
     } } });
     const sans = catalogueDeTest({ 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, weather: {} } } });
-    expect(meteoDuRegard(scene, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
-    expect(meteoDuRegard(scene, 'tactique', sans)).toBeNull();
-    expect(meteoDuRegard(scene, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
+    expect(meteoDuRegard(scene, { temps: 'pluie' }, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
+    expect(meteoDuRegard(scene, { temps: 'pluie' }, 'tactique', sans)).toBeNull();
+    expect(meteoDuRegard(scene, { temps: 'pluie' }, 'tactique', avec)?.pluie?.couleur).toBe('#ff0000');
   });
 
-  it('un type présent au catalogue rend son entrée, telle quelle', () => {
-    expect(sceneWeatherFx({ weather: 'pluie' }, CAT)).toBe(ambiance.iso.weather.pluie);
-    expect(sceneWeatherFx({ weather: 'brouillard' }, CAT)).toBe(ambiance.iso.weather.brouillard);
+  it('le temps et la visibilité rendent chacun l’entrée de son registre, telle quelle', () => {
+    expect(fxDuLieu({ temps: 'pluie', visibilite: 'brouillard' }, CAT)).toEqual({ temps: ambiance.iso.weather.pluie, visibilite: ambiance.iso.visibilite.brouillard });
   });
 
-  it("un type sans entrée au catalogue ne montre rien, `clair` compris", () => {
-    expect(ambiance.iso.weather).not.toHaveProperty('clair');
-    expect(sceneWeatherFx({ weather: 'clair' }, CAT)).toBeNull();
-    expect(sceneWeatherFx({ weather: undefined }, CAT)).toBeNull();
-    expect(sceneWeatherFx({ weather: 'forge-de-neant' as unknown as 'pluie' }, CAT)).toBeNull();
-  });
-
-  it("l'intérieur ferme la porte avant le registre", () => {
-    expect(sceneWeatherFx({ weather: 'pluie', ambiance: 'interieur' }, CAT)).toBeNull();
-  });
-
-  it('ce qui tombe vient de la donnée, et rien ne tombe du brouillard ni dedans', () => {
-    expect(scenePrecip({ weather: 'pluie' }, CAT)).toBe(ambiance.iso.weather.pluie!.precip);
-    expect(scenePrecip({ weather: 'neige' }, CAT)!.fallMs).toBeLessThan(scenePrecip({ weather: 'pluie' }, CAT)!.fallMs);
-    expect(scenePrecip({ weather: 'tempete' }, CAT)!.density).toBeGreaterThan(scenePrecip({ weather: 'pluie' }, CAT)!.density);
-    expect(scenePrecip({ weather: 'brouillard' }, CAT)).toBeNull();
-    expect(scenePrecip({ weather: 'pluie', ambiance: 'interieur' }, CAT)).toBeNull();
+  it('un temps ou une visibilité sans entrée au registre ne montre rien', () => {
+    expect(fxDuLieu({ temps: 'sec', visibilite: 'degage' }, CAT)).toEqual({ temps: null, visibilite: null });
+    expect(fxDuLieu({}, CAT)).toEqual({ temps: null, visibilite: null });
   });
 });
 
@@ -90,13 +75,12 @@ describe('bandes à ciel ouvert', () => {
 
 describe('meteoDuRegard', () => {
   it('sans météo à montrer, rien', () => {
-    expect(meteoDuRegard(emptyScene('scene-test', 4, 4, CAT), 'tactique', CAT)).toBeNull();
-    expect(meteoDuRegard({ ...emptyScene('scene-test', 4, 4, CAT), weather: 'pluie', ambiance: 'interieur' }, 'tactique', CAT)).toBeNull();
+    expect(meteoDuRegard(emptyScene('scene-test', 4, 4, CAT), {}, 'tactique', CAT)).toBeNull();
   });
 
   it('la pluie tombe au-dessus des seules bandes à ciel ouvert, à la densité de la donnée', () => {
-    const scene = sceneCouverte('pluie');
-    const pluie = meteoDuRegard(scene, 'tactique', CAT)!.pluie!;
+    const scene = sceneCouverte();
+    const pluie = meteoDuRegard(scene, { temps: 'pluie' }, 'tactique', CAT)!.pluie!;
     const precip = ambiance.iso.weather.pluie!.precip!;
     const mpt = sceneMetresPerTile(scene);
     const ouvertes = openSkyRuns(scene, CAT).reduce((n, r) => n + r.x1 - r.x0 + 1, 0);
@@ -115,43 +99,49 @@ describe('meteoDuRegard', () => {
   });
 
   it('le nombre de particules est écrêté au plafond', () => {
-    const scene = { ...emptyScene('scene-test', 80, 80, CAT), weather: 'tempete' as const };
-    const total = meteoDuRegard(scene, 'tactique', CAT)!.pluie!.averses.reduce((n, a) => n + a.nombre, 0);
+    const scene = emptyScene('scene-test', 80, 80, CAT);
+    const total = meteoDuRegard(scene, { temps: 'pluie-diluvienne' }, 'tactique', CAT)!.pluie!.averses.reduce((n, a) => n + a.nombre, 0);
     expect(total).toBeLessThanOrEqual(MAX_PRECIP + 80);
     expect(total).toBeGreaterThan(MAX_PRECIP - 80);
   });
 
   it('au plateau, rien ne tombe ni ne se pose en nappe, mais l’orage s’entend', () => {
-    expect(meteoDuRegard({ ...emptyScene('scene-test', 4, 4, CAT), weather: 'tempete' }, 'plateau', CAT)).toEqual({ pluie: null, nappes: [], son: sonDEffet('orage') });
+    expect(meteoDuRegard(emptyScene('scene-test', 4, 4, CAT), { temps: 'pluie-diluvienne', visibilite: 'brouillard' }, 'plateau', CAT)).toEqual({ pluie: null, nappes: [], son: sonDEffet('orage') });
   });
 
-  it('la brume se pose en nappes en tactique, une par couche de la donnée, au-dessus du sol le plus bas', () => {
-    const scene = { ...emptyScene('scene-test', 6, 6, CAT), weather: 'brouillard' as const };
+  it('la brume de la visibilité se pose en nappes en tactique, une par couche de la donnée, au-dessus du sol le plus bas', () => {
+    const scene = emptyScene('scene-test', 6, 6, CAT);
     scene.layers[0].height = new Array(36).fill(3);
-    const brume = ambiance.iso.weather.brouillard!.brume!;
-    const { nappes, pluie } = meteoDuRegard(scene, 'tactique', CAT)!;
+    const brume = ambiance.iso.visibilite.brouillard!.brume!;
+    const { nappes, pluie } = meteoDuRegard(scene, { visibilite: 'brouillard' }, 'tactique', CAT)!;
     expect(pluie).toBeNull();
     expect(nappes.map((n) => n.alpha)).toEqual(brume.layers.map((c) => c.alpha));
     nappes.forEach((n, i) => {
       const cotes = new Set(n.positions.filter((_, k) => k % 3 === 1));
       expect([...cotes]).toEqual([3 + brume.layers[i].hM]);
     });
-    expect(meteoDuRegard(scene, 'immersion', CAT)!.nappes).toEqual([]);
+    expect(meteoDuRegard(scene, { visibilite: 'brouillard' }, 'immersion', CAT)!.nappes).toEqual([]);
+  });
+
+  it('sous la pluie et le brouillard, la pluie tombe et la brume se pose : les deux axes se montrent', () => {
+    const vu = meteoDuRegard(emptyScene('scene-test', 6, 6, CAT), { temps: 'pluie', visibilite: 'brouillard' }, 'tactique', CAT)!;
+    expect(vu.pluie).not.toBeNull();
+    expect(vu.nappes.map((n) => n.alpha)).toEqual(ambiance.iso.visibilite.brouillard!.brume!.layers.map((c) => c.alpha));
   });
 });
 
 describe('meteoSurLesBandes, sans scène (#4081)', () => {
   it('la pluie tombe sur la bande donnée, du plafond au-dessus du sol le plus haut jusqu’au plus bas', () => {
     const precip = ambiance.iso.weather.pluie!.precip!;
-    const pluie = meteoSurLesBandes(ambiance.iso.weather.pluie!, [{ y: 1, x0: 0, x1: 4 }], 2, { groundM: -1, topGroundM: 3 }, 'tactique').pluie!;
+    const pluie = meteoSurLesBandes({ temps: ambiance.iso.weather.pluie!, visibilite: null }, [{ y: 1, x0: 0, x1: 4 }], 2, { groundM: -1, topGroundM: 3 }, 'tactique').pluie!;
     expect(pluie.averses).toEqual([{ centre: [4, 3 + precip.ceilingM, 2], demiEtendue: [5, 0, 1], nombre: Math.round(precip.density * 5 * 4) }]);
     expect(pluie.dureeS).toBeCloseTo((4 + precip.ceilingM) / precip.fallMs, 9);
   });
 
   it('la météo d’une scène est celle de ses bandes, de ses cases et de son sol', () => {
-    const scene = { ...sceneCouverte('brouillard') };
-    expect(meteoDuRegard(scene, 'tactique', CAT)).toEqual(
-      meteoSurLesBandes(ambiance.iso.weather.brouillard!, openSkyRuns(scene, CAT), sceneMetresPerTile(scene), sceneGroundSpan(scene), 'tactique'),
+    const scene = sceneCouverte();
+    expect(meteoDuRegard(scene, { visibilite: 'brouillard' }, 'tactique', CAT)).toEqual(
+      meteoSurLesBandes({ temps: null, visibilite: ambiance.iso.visibilite.brouillard! }, openSkyRuns(scene, CAT), sceneMetresPerTile(scene), sceneGroundSpan(scene), 'tactique'),
     );
   });
 });

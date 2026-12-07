@@ -78,12 +78,12 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
   it('le Gardien qui FUIT n’est pas tué : aucune reconstitution (`onDeath`, pas `onSlain`) ; tué ensuite, il se reconstitue', () => {
     const c = guardian({ dead: false });
     const h = harness({ battle: battle([c]) });
-    sortirDeLaRencontre(c, 'fuite', null);
+    sortirDeLaRencontre(c, 'fuite', null, []);
     constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
     draineCascade(h.get as never);
     expect(c.slainNotified).toBe(true);
     expect(h.state().scheduledEffects).toHaveLength(0);
-    constaterDeces(c, { genre: 'coup' }, null);
+    constaterDeces(c, { genre: 'coup' }, null, []);
     constaterLesMisesHorsDeCombat(h.get as never, h.set as never);
     draineCascade(h.get as never);
     expect(h.state().scheduledEffects).toHaveLength(1);

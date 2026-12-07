@@ -119,12 +119,16 @@ describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 0
   it('un soin ne réveille pas le porteur tant qu’un État Hémorragique reste', () => {
     const c = ilyanweSaignee();
     loseWounds(c, 10, null, [], null, cat);
-    const log = applyHealWounds(c, 2, {}, cat);
+    const sur = { cible: c.id, camp: 'groupe' } as const;
+    const verrouille: Applique = [];
+    applyHealWounds(c, 2, verrouille, {}, cat);
     expect(c.wounds.current).toBe(2);
     expect(hasCondition(c, 'inconscient', cat), 'verrou : Hémorragique encore porté').toBe(true);
-    expect(log.map((e) => texteDe(e))).toEqual(['Ilyanwe : +2 PB (2/18).']);
+    expect(faitsDe(verrouille)).toEqual([{ genre: 'blessures', ...sur, valeur: 2 }]);
     removeCondition(c, 'hemorragique', 2, [], cat);
-    expect(applyHealWounds(c, 1, {}, cat).map((e) => texteDe(e))).toContain('Ilyanwe reprend connaissance.');
+    const reveil: Applique = [];
+    applyHealWounds(c, 1, reveil, {}, cat);
+    expect(faitsDe(reveil)).toEqual([{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: 'inconscient', valeur: -1 }, { genre: 'etat', ...sur, id: 'extenue', valeur: 1 }]);
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
   });
 
@@ -132,7 +136,7 @@ describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 0
   function soigneeA1PB(): Combatant {
     const c = ilyanweSaignee();
     loseWounds(c, 10, null, [], null, cat);
-    applyHealWounds(c, 1, {}, cat);
+    applyHealWounds(c, 1, [], {}, cat);
     expect(hasCondition(c, 'inconscient', cat)).toBe(true);
     return c;
   }

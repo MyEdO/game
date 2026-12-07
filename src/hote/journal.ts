@@ -7,7 +7,6 @@ import {
   CHAR_LABELS,
   conditionLabel,
   DIFFICULTY_LABELS,
-  findCargoById,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -53,9 +52,11 @@ import {
   type CritiqueDeStructure,
   type FaitDEtat,
   type FaitDuTour,
+  type CampDuJet,
   type RecapTone,
   type SujetDuCamp,
   type TirageDeFiasco,
+  type VerdictDuJet,
   type EffectSource,
   type MarqueDEtat,
   type SourceDuFait,
@@ -87,7 +88,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, reserve: true, peche: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, retrait: true, reserve: true, peche: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
 };
 
 /** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
@@ -154,7 +155,9 @@ function texteDuTour(f: FaitDuTour): string {
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
       const camps = { camp: noms(f.camps[0]), adverse: noms(f.camps[1]) };
-      return 'lieu' in f ? t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps }) : t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...camps });
+      if ('lieu' in f) return t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
+      const date = jourImperial(toDate(f.minute));
+      return t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs) };
@@ -172,8 +175,16 @@ function texteDuTour(f: FaitDuTour): string {
   }
 }
 
-/** DR affiché : signé, suivi du DR accordé quand il y en a un. */
-const drSigne = (dr: number, accorde?: number): string => `${dr >= 0 ? '+' : ''}${dr}${accorde ? `+${accorde}` : ''}`;
+const STUPEFIANT = { reussite: 'jet.succesStupefiant', echec: 'jet.echecStupefiant' } as const satisfies Record<VerdictDuJet, MsgKey>;
+
+/** Le palier Stupéfiant d'un Test tombé, à son verdict. LDB 12 l.104-114, l.127 */
+export const libelleDuStupefiant = (verdict: VerdictDuJet): string => t(STUPEFIANT[verdict]);
+
+/** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant. */
+function drDuCamp(c: CampDuJet, dr: number): string {
+  const signe = `${dr >= 0 ? '+' : ''}${dr}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
+  return c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
+}
 
 /** Ce que nomme un sujet : sa Compétence ou sa Caractéristique, ou le libellé de sa donnée. */
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
@@ -262,11 +273,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: c.net }),
     nomme: false, dr: true,
   }),
-  ragot: (c, e) => ({
-    label: t('port.gossipRow', { skill: nomDuSujet(e.camp.sujet), label: findCargoById(c.cargaison)?.label ?? c.cargaison }),
-    issue: e.reussi ? t('port.gossipOk') : t('port.gossipFail', { relation: c.relation === 'surplus' ? t('port.hasSurplus') : t('port.produces') }),
-    nomme: true, dr: true,
-  }),
   disponibilite: (c, e) => ({
     label: stepDetail(nomDuSujet(e.camp.sujet), t('mf.traceDeDisponibilite')),
     issue: t('mf.quantiteDisponible', { qty: c.quantite }),
@@ -293,7 +299,7 @@ function gabaritDuJet(e: Jet): GabaritDuJet {
 function texteDuJet(e: Jet): string {
   const g = gabaritDuJet(e);
   const nom = g.nomme ? e.camp.nom : null;
-  const dr = g.dr && e.camp.dr != null ? drSigne(e.camp.dr, e.camp.drAccorde) : null;
+  const dr = g.dr && e.camp.dr != null ? drDuCamp(e.camp, e.camp.dr) : null;
   const key = nom
     ? (dr != null ? 'casc.autoRowTrace' : 'casc.rowTraceNoDr')
     : (dr != null ? 'casc.rowTraceAnon' : 'casc.rowTraceAnonNoDr');
@@ -322,8 +328,8 @@ const libelleDuCampOppose = (s: SujetDuCamp): string =>
 function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {
   const { attaquant: a, defenseur: d } = e;
   return t('casc.opposedTrace', {
-    who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drSigne(a.dr, a.drAccorde),
-    who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drSigne(d.dr, d.drAccorde),
+    who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drDuCamp(a, a.dr),
+    who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drDuCamp(d, d.dr),
     issue: t(ISSUE_DE_L_OPPOSITION[e.vainqueur]),
   });
 }
@@ -369,6 +375,7 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
     case 'echec': return t('focalisation.echec', nom);
     case 'nonMaitrisee': return t('focalisation.nonMaitrisee', { name: e.lanceur, competence: testSkillLabel(i.competence) });
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
+    case 'evacuee': return t('focalisation.evacuee', { ...nom, dr: i.dr });
   }
 }
 
@@ -463,6 +470,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   }
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
   if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
+  if (detail?.nature === 'sequelleDeMonte') return t('mt.incident', { mount: detail.animal, label: libelle });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
     : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });
@@ -514,7 +522,8 @@ function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): str
 }
 
 function texteDesBlessures(f: FaitDeBlessures, name: string): string {
-  if (f.valeur >= 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
+  if (f.valeur === 0) return t('op.soinNul', { name });
+  if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
   const m = f.mitigation;
   const mitig = m == null ? '' : m === 'sans' ? t('op.frag.sansAttenuation')
     : ` (${m.pa === 'touches' ? t('op.frag.paTouches') : t('op.frag.paIgnores')}, ${m.be === 'deduit' ? t('op.frag.beDeduit') : t('op.frag.beIgnore')})`;
@@ -615,7 +624,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
-    case 'fuite': return t('deroute.fuite', { name });
+    case 'mort': return t(`journal.mort.${f.cause}`, { name, src: nomDeSource({ label: source }) });
+    case 'retrait': return t(`journal.retrait.${f.raison}`, { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
       const src = lot?.libelle ? ` (${lot.libelle})` : '';

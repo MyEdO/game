@@ -6,10 +6,11 @@
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
+import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fenetreSansTemoin, tickCombatAuto } from './combatAuto';
-import type { Jeu, BattleState, ShootingStanceKey } from './etat';
+import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
   actionGate,
@@ -20,7 +21,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { CounterParticipant, CounterDeclaration, IssueDEmpoignade, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { CounterParticipant, CounterDeclaration, IssueDEmpoignade, PendingGrapple, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -65,7 +66,6 @@ import {
   franchirLeTour,
   resolveRoundBoundary,
   enterRoundStartPause,
-  bornerLaSequenceOuverte,
   lancerLeRound,
   inFiringBand,
   maybeRunEnemyTurn,
@@ -118,8 +118,9 @@ import {
 } from './combatFlow';
 import {
   auContactEligible,
-  grappleActionEligible,
-  hasFreeWeaponAttack,
+  gratuiteDeLaPrise,
+  payerLaGratuiteDeLaPrise,
+  refusDEmpoignade,
   resolveManeuver,
   avantageDebite,
   availableAttacks,
@@ -144,7 +145,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
 import { pickActiveModalKey } from './modalArbiter';
 import { champAttendSaFenetre } from './targetingHolder';
-import { refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
+import { hasFreeWeaponAttack, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, mountOf, mountablesNear, isControlledMount, insertByInitiative } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -168,6 +169,9 @@ import {
   drainPendingLog,
   rencontreDeLaScene,
   refusDeLancerLeCombat,
+  jouerLesClotures,
+  gesteOuvert,
+  confierLaSuite,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
@@ -182,6 +186,8 @@ import { avantageDiffere, campGain, startAdvantagePools } from './combat/advanta
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   isArcaneSpell,
+  reserveDUnAutreVent,
+  reserveAEvacuer,
   isMagicMissile,
   castBlockedBy,
   spellTargetCount,
@@ -205,7 +211,7 @@ import { recomputeLoadout, chargerLesArmesDuCombattant, unloadWeapon, choisirLaM
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
-import { consommableDe } from '../engine/consumables';
+import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import {
   isOutOfAction,
@@ -240,7 +246,7 @@ import {
   IDS_DU_TEST_DE_SOIN,
 } from '../engine/healing';
 import { jetDuSoigneur, refusDesBandages, refusDuModeDuSoin, refusDuSoigneur, refusDuTestDuSoin } from './soin';
-import { soinDeLActe } from './acteDeSoin';
+import { patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
@@ -308,7 +314,7 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { compagnieParId, membreParId, type CampsDeLaRencontre } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -343,6 +349,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import {
   advanceCascade,
+  parqueeHorsDeSaScene,
   maladresseCourante,
   finalizeCascade,
   setCascadeChoice,
@@ -350,6 +357,9 @@ import {
   suspendActiveCascade,
   reprendreLaPile,
   sortirDeLHote,
+  confierLaHalte,
+  reprendreLePilote,
+  bornerLaSequenceOuverte,
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
@@ -360,7 +370,7 @@ import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
 import { varierLaReserve } from '../engine/talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -619,13 +629,13 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   journaliser(get, set, [
     ...(d ? [{
       sorte: 'jet' as const,
-      camp: { nom: nomDe(foe), sujet: { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, roll: d.roll, cible: d.target, dr: d.sl },
+      camp: campDuJet(nomDe(foe), { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, d),
       reussi: d.success,
       contexte: { id: 'dansLeDos' as const },
     }] : []),
     ...(slot && jet?.target != null ? [{
       sorte: 'jet' as const,
-      camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      camp: campDuJet(nomDe(mover), { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, { ...jet, target: jet.target }),
       reussi: jet.success,
     }] : []),
   ], 'information', { actorId: mover.id });
@@ -644,15 +654,23 @@ function applyAuContact(get: Get, set: Set, mover: Combatant, foe: Combatant, ch
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Applique le CHOIX du vainqueur d'un Test opposé d'Empoignade gagné (LDB 14 l.161) côté JOUEUR : délègue
- *  l'issue au cœur PARTAGÉ `resolveGrappleWin` (`degats` = BF+DR PA ignorés / `empetrer` / `liberer`, tout en
- *  DONNÉE) puis ferme le pending. Le Test opposé EST l'Action → `acted`. `dr` = DR net du Test (→ `ctx.sl`). */
+/** Applique le CHOIX du vainqueur d'un Test opposé d'Empoignade gagné (LDB 14 l.161) : l'issue en DONNÉE
+ *  (`resolveGrappleWin`), puis ferme le pending ; le prix du Test est payé à sa validation (`payerLEmpoignade`).
+ *  `dr` = DR net du Test (→ `ctx.sl`). */
 function applyGrapple(get: Get, set: Set, actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number): void {
-  // Application 100% en DONNÉE, PARTAGÉE avec le résolveur IA (`resolveGrappleWin`) : une SEULE voie d'issue,
-  // deux orchestrations (cette modale joueur / instantané IA). Le flux n'orchestre ICI que la fermeture du pending.
   const line = resolveGrappleWin(actor, foe, mode, dr, forceRoll, get().forgerUnId, get().catalogue);
-  set({ pendingGrapple: null, battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ev('attaque', line, actor.id, foe.id)] } });
+  set({ pendingGrapple: null, battle: { ...get().battle!, action: null, log: [...get().battle!.log, ev('attaque', line, actor.id, foe.id)] } });
   bus.emit(EVT.SCENE_DIRTY);
+  checkBattleOver(get, set); // les Dégâts ont pu mettre l'adversaire hors de combat
+}
+
+/** Paie le Test opposé d'Empoignade de `actor` : la gratuite de Tentacule qui le résout (`pd.membre`), sinon l'Action.
+ *  LDB 14 l.161 ; LDB 85 l.405 */
+function payerLEmpoignade(get: Get, set: Set, actor: Combatant, foe: Combatant, pd: PendingGrapple): BattleState {
+  if (!pd.membre) return markActed(get, set);
+  const a = gratuiteDeLaPrise(get().battle!, actor, foe, get().catalogue);
+  if (a) payerLaGratuiteDeLaPrise(get, actor, a);
+  return get().battle!;
 }
 
 /** Ce qu'un clic-sol REFUSÉ dit au joueur, par raison du résolveur (`resolveMovement`). Les raisons
@@ -684,11 +702,13 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
  * déclare (LDB 17 l.61), rendues AVANT le retrait — c'est ce soin qui lève le verrou d'À Terre
  * (LDB 18 l.15). La dépense est ATOMIQUE : retrait non acquis, le soin est repris.
  */
-function retireEtatParDetermination(c: Combatant, conditionName: string, now: number, a: Applique, cat: Catalogue): { retire: boolean; soigne: number } {
-  if (raisonRefusDetermination(c, conditionName, cat)) return { retire: false, soigne: 0 };
+function retireEtatParDetermination(c: Combatant, conditionName: string, now: number, a: Applique, cat: Catalogue): boolean {
+  if (raisonRefusDetermination(c, conditionName, cat)) return false;
   const avant = stacks(c, conditionName, cat);
   const soigne = soinDeDetermination(c, conditionName, cat);
-  if (soigne > 0) applyHealWounds(c, soigne, { wake: false, log: () => [] }, cat);
+  const soin: Applique = [];
+  const retrait: Applique = [];
+  if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
   const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
   if (src && fenetre) {
@@ -698,9 +718,9 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     // Le retrait du pion porté est dit par `cs.determinationRemove` : la réconciliation n'en verse que le fait.
     const r = syncDerivedConditions(c, cat);
     const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
-    a.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
+    retrait.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
   }
-  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, 1, a, cat); // « Retirez un État » (un pion), LDB 17 l.61
+  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, 1, retrait, cat); // « Retirez un État » (un pion), LDB 17 l.61
   const retire = stacks(c, conditionName, cat) < avant;
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
@@ -708,7 +728,8 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     c.wounds.current -= soigne;
     syncDerivedConditions(c, cat);
   }
-  return { retire, soigne: retire ? soigne : 0 };
+  if (retire) a.push(...soin, ...retrait);
+  return retire;
 }
 
 /** Les trois options de la dépense d'un Point de Détermination (LDB 17 l.59-61). */
@@ -719,20 +740,22 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
   switch (option) {
     case 'immuniserALaPsychologie': {
-      const depense = spendResolveForPsychImmunity(c);
-      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      const depense = spendResolveForPsychImmunity(c, sortie);
+      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
+      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
-      const { retire, soigne } = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
+      const retire = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
       if (!retire) return null;
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat), extra: soigne > 0 ? t('cs.fragGettingUp') : '' })), entreeDeFait(c, depense), ...sortie];
+      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat) })), entreeDeFait(c, depense), ...sortie];
     }
     default: return option satisfies never;
   }
@@ -752,6 +775,9 @@ export const determinationWindowId = (conditionId: string): string => `${DETERMI
  *  terrestre (marche forcée eager/nuit + halte/arrivée) : le domaine se lit sur le plan (`river`
  *  présent = descente fluviale), pas par deux chemins ad hoc. */
 export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof advanceCascade>): void {
+  // Un geste hors cascade (document, désignation) que la séquence a ouvert tient la main : son dénouement, toutes bornes
+  // comprises, se joue à sa fermeture, comme la suite d'un commit qui rend la main. #5640
+  if (done && gesteOuvert(get())) { confierLaSuite(set, [{ verbe: 'denouerLaSequence', done }]); return; }
   // Une cascade de NUIT/voyage (faim, exposition, maladie) a pu anéantir tout le groupe : défaite AVANT
   // de reprendre la route — no-op en combat (`combatEndBoundary` gère la défaite via `battle`).
   if (done && checkPartyWiped(get, set)) return;
@@ -763,12 +789,13 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   //      qu'UNE et affamait les autres (ex. `maneuverResume` mangé par `roundBoundary`).
   let handled = false;
   // Repos MULTI-JOURS (#347) : la nuit qui vient de se clore en enchaîne une AUTRE tant qu'il en
-  // reste — AVANT le routage 'travel'/'travelHalt' (une nuit INTERMÉDIAIRE d'un séjour ne porte
-  // jamais `travelHalt`, cf. `openRestNight` — seule la DERNIÈRE nuit peut le porter).
+  // reste (une nuit INTERMÉDIAIRE d'un séjour ne porte jamais `travelHalt`, cf. `openRestNight` — seule la
+  // DERNIÈRE nuit peut le porter).
   if (done?.purpose === 'night' && done.restNights && done.restNights.nightsLeft > 0) { continueRestNights(get, set, done.restNights); handled = true; }
-  else if (done?.purpose === 'travel' && done.travelHalt) { travelFlow.continueTravelAfterNight(get, set); handled = true; }
   else if (done?.purpose === 'travelDay') {
     handled = true;
+    // Une journée que l'effet d'un péril a menée hors de sa scène est un voyage interrompu, dans tout milieu. #4115
+    if (parqueeHorsDeSaScene(get(), done)) set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
     if (get().travelPlan?.river) continueRiverDayAfterCascade(get, set, done);
     else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
@@ -790,6 +817,16 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // (la CLASSE « séquence dont la fermeture finalise une transition ») : `pendingCascade` est DÉJÀ null.
   // INDÉPENDANTE des trois bornes de combat ci-dessous : elle se joue TOUJOURS si présente.
   if (done?.portArrival) { finalizePortArrival(get, set, done.portArrival); handled = true; }
+  // HALTE DE VOYAGE : la route reprend au matin, quel que soit le `purpose` de la séquence qui porte la borne — la nuit
+  // elle-même, ou la séquence qui tenait la main quand la nuit sans jet s'est close. Une séquence qui tient encore le
+  // slot la reçoit à son tour (`confierLaHalte`). #5167
+  if (done?.travelHalt) {
+    if (!confierLaHalte(get, set)) travelFlow.continueTravelAfterNight(get, set);
+    handled = true;
+  }
+  // La SUITE confiée à la séquence (#5904, `combatEffects.confierLaSuite`) : la continuation de l'appelant, pas un
+  // dénouement — elle ne retient pas la reprise de l'IA.
+  if (done?.apresSequence) jouerLesClotures(get, set, done.apresSequence);
   // Fin de combat : l'écran de victoire/défaite prend la main. EXCLUSION MÉTIER déclarée avec les deux
   // bornes suivantes (jamais un accident de chaîne) — combat TERMINÉ ⇒ ni tour à reprendre, ni Round
   // suivant à ouvrir.
@@ -825,6 +862,14 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // APRÈS le dénouement ci-dessus : s'il a ouvert la suite, le slot est tenu et elle passe d'abord.
   reprendreLaPile(get, set);
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  clotures: {
+    denouerLaSequence: (get, set, c) => dispatchCascadeDone(get, set, c.done),
+    reprendreLePilote: (get, set, c) => reprendreLePilote(get, set, c.sequence),
+  },
+} satisfies FragmentDeTables;
 
 /** « Terminer » : ferme la cascade et enchaîne la suite (reprise de voyage…). Le joueur ne la joue qu'au bilan
  *  (`fenetreFermer('cascade')`, `MODAL_DEFS.cascade.sortieFermee`) ; l'abandon d'une manche à son ouverture la joue
@@ -1017,7 +1062,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const mIdx = battle.order.indexOf(mount.id);
         orderPatch.order = battle.order.filter((id) => id !== mount.id);
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
-        if (mIdx >= 0 && mIdx < battle.turn) orderPatch.turn = battle.turn - 1;
+        if (mIdx >= 0 && mIdx < battle.turn) Object.assign(orderPatch, pointeurDeplace(battle, active.id, battle.turn - 1));
       }
       set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'mise-en-selle', ligneDeTexte(t('cs.mount', { name: nomDe(active), mount: nomDe(mount) })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -1036,7 +1081,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (wasControlled && mount) {
         orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
-        orderPatch.turn = orderPatch.order.indexOf(active.id); // garder le pointeur sur le cavalier qui descend
+        Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
       set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'pied-a-terre', ligneDeTexte(t('cs.dismount', { name: nomDe(active), mount: mountName })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -1067,16 +1112,16 @@ export function createCombatSlice(get: Get, set: Set) {
     },
     // ── Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés. Test opposé de FORCE OU
     //    « Briser » (Avantage supérieur, gratuit) ; le VAINQUEUR choisit Dégâts / Empêtrer / Se libérer. ──
-    ouvrirLEmpoignade: (targetId: string) => {
+    ouvrirLEmpoignade: (targetId: string, membre?: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
       const { active, battle } = barre;
-      // Le Test opposé coûte l'Action.
-      const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue);
-      if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
-      if (!foe || !grappleActionEligible(active, foe, get().catalogue)) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
-      startGrapple(get, set, active, foe);
+      if (!foe) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
+      // « Briser » ne coûte rien ; le Test opposé, son prix, que le jet redemande (`refusDuPrixDeLEmpoignade`). LDB 14 l.161
+      const refus = refusDEmpoignade(battle, active, foe, membre, get().catalogue);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      startGrapple(get, set, active, foe, membre);
     },
     cliquerLaCaseDuCombat: (pt: Pt, opts?: OptionsDuClic) => {
       const { battle, scene } = get();
@@ -1828,10 +1873,11 @@ export function createCombatSlice(get: Get, set: Set) {
         if (c.items?.length) recomputeLoadout(c, cat);
         return c;
       };
-      // Les héros engagés des compagnies `liste`, pris à leur réserve (#5252, D3 de #5199 ; MyEdO/game#5753).
+      // Les héros engagés des compagnies `liste`, pris à leur effectif (`effectifDeLaCompagnie`, `party` compris pour la
+      // compagnie du groupe) (#5252, D3 de #5199 ; MyEdO/game#5753 ; MyEdO/game#5221).
       const engages = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie, membres }) => {
-        const reserve = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie engagée').reserve;
-        return membres.map((id) => garanti(reserve.find((m) => m.heros.id === id)?.heros, id, 'membre engagé'));
+        const effectif = effectifDeLaCompagnie(get(), compagnie);
+        return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
       });
       // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
       // depuis `depart` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
@@ -2149,8 +2195,8 @@ export function createCombatSlice(get: Get, set: Set) {
       castSpell(get, set, lanceur, cible, spellId, fromGrimoire); // pose `pendingCast` (missile:false)
     },
 
-    /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage), Action gratuite
-     *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique), son Flow joué par la voie du contexte (`runConsumable` : un
+    /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), Action gratuite
+     *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
      *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string) => {
@@ -2166,10 +2212,11 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refus) return void refuserGesteDuSiege(get, set, refus);
       }
       const it = (porteur.items ?? []).find((i) => i.uid === uid)!;
-      const flow = consommableDe(it, objetDuNarratif(s.campaignNarratif, get().catalogue));
+      const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
+      const flow = consommableDe(it, resolveTrapping);
       if (!flow) return void refuserGesteDuSiege(get, set, t('cs.objetNonConsommable', { item: it.label }));
       if (refuseSi(get, set, (s) => refusDeConsommer(s, porteur, it, flow))) return;
-      porteur.items = (porteur.items ?? []).filter((i) => i.uid !== uid);
+      if (usageConsommeLObjet(it, resolveTrapping)) porteur.items = (porteur.items ?? []).filter((i) => i.uid !== uid);
       consignerLaDose(get(), porteur, it);
       porteur.aiming = false; // une autre action que le tir gâche la visée
       set(touchActors(get()));
@@ -2204,10 +2251,30 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!isArcaneSpell(spell)) return void refuserGeste(get, set, t('cs.cannotFocus'));
         const fblocked = castBlockedBy(lanceur, 'focalisation', get().catalogue);
         if (fblocked) return void refuserGeste(get, set, t('cs.focusBlocked', { name: nomDe(lanceur), reason: fblocked }));
+        const vent = reserveDUnAutreVent(lanceur, spell, get().catalogue);
+        if (vent) return void refuserGeste(get, set, t('agate.reserveDUnAutreVent', { wind: vent }));
       }
       const refus = refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       set({ pendingFocus: { casterId: lanceur.id, spellId: spell.id, result: null } });
+    },
+
+    /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
+     *  verdict de l'entrée `evacuation-de-l-energie` ; hors combat, un lanceur du groupe. */
+    quitterLaFocalisation: (lanceurId: string) => {
+      const s = get();
+      const battle = s.battle;
+      const lanceur = actorIn(s, lanceurId);
+      if (!lanceur) return;
+      if (battle) {
+        const refus = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
+        if (refus) return void refuserGesteDuSiege(get, set, refus);
+        if (refuseParSonEntree(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
+      } else if (!reserveAEvacuer(lanceur, s.catalogue)) return void refuserGeste(get, set, t('agate.noReserveToVent'));
+      const { spell, dr } = garanti(lanceur.focus, lanceur.id, 'réserve de Focalisation');
+      lanceur.focus = undefined;
+      const ligne: EntreeDuJournal = { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: spell }, issue: { id: 'evacuee', dr } };
+      finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
     },
 
     /** ÉLIT (ou oublie) le PORTEUR dont on va dissiper un Sort — porte UNIQUE de `dispelCarrierId` :
@@ -2327,7 +2394,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const sortie: Applique = [];
       if (!survivreParLeDestin(hero, auteurDeLaCause(p.cause), !!get().battle, sortie)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
-      journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) })), ...sortie], 'information', { actorId: hero.id });
+      journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');
@@ -2338,8 +2405,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (hero) {
-        constaterDeces(hero, p.cause, auteurDeLaCause(p.cause));
-        journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
+        const mort: Applique = [];
+        constaterDeces(hero, p.cause, auteurDeLaCause(p.cause), mort);
+        journaliser(get, set, mort, 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'accepter');
@@ -2977,7 +3045,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       applyAuContact(get, set, mover, foe, fr != null && mr != null && fr < mr ? 'contact' : 'normal');
     },
     // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
-    // « Appliquer » : le Test opposé EST l'Action. Succès → l'acteur choisit (phase 'options') ; échec →
+    // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
     // +1 Avantage au foe (l.161) ; égalité → statu quo.
     empoignade: () => {
       const { battle, pendingGrapple: pd } = get();
@@ -2985,10 +3053,10 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const actor = inBattleId(battle, pd.actorId);
       const foe = inBattleId(battle, pd.foeId);
       if (!actor || !foe) return set({ pendingGrapple: null });
-      if (pd.result === 'reussite') return set({ pendingGrapple: { ...pd, phase: 'options' }, battle: { ...markActed(get, set), action: null } }); // l'acteur tranche ; Action dépensée
+      if (pd.result === 'reussite') return set({ pendingGrapple: { ...pd, phase: 'options' }, battle: { ...payerLEmpoignade(get, set, actor, foe, pd), action: null } }); // l'acteur tranche ; prix payé
       if (pd.result === 'echec') campGain(get, foe, 1); // l'adversaire l'emporte → +1 Avantage
       const key = pd.result === 'echec' ? 'cs.grappleLose' : 'cs.grappleTie';
-      const b = markActed(get, set); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
+      const b = payerLEmpoignade(get, set, actor, foe, pd); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
       const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id)];
       set({ pendingGrapple: null, battle: { ...b, action: null, log } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -3286,7 +3354,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!ph) return;
       set({ pendingHeal: null });
       const st = get();
-      const target = membreParId(st, ph.targetId);
+      const target = patientDuSoin(st, ph.targetId);
       if (!target) return;
       const log: EntreeDuJournal[] = [];
       // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).
@@ -3441,6 +3509,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
       // LDB 46 l.140 ; VDM 02 l.149
       if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+      const enCombat = get().battle;
+      if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
       finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
       // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle

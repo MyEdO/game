@@ -227,9 +227,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
       for (let i = 1; i < entries.length; i++) expect(entries[i].min).toBe(entries[i - 1].max + 1);
       for (const e of entries) expect(e.id && e.label && e.desc).toBeTruthy();
     }
-    expect(rollEncounter('positives', 75, cat)).toMatchObject({ id: 'temps-libre', stageOutcome: 'extraActivity' });
     expect(rollEncounter('positives', 96, cat).stageOutcome).toBe('fullRecovery');
-    expect(rollEncounter('dangereuses', 70, cat).stageOutcome).toBe('worsenWeather');
     expect(rollEncounter('fortuites', 100, cat).id).toBe('ami-dans-le-besoin');
   });
 

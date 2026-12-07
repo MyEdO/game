@@ -11,6 +11,7 @@ import { listeCle } from './collection-cle';
 import { refuserSansProvenance } from './document';
 import { maisonSchema, plageEntiereSchema, sourceRefSchema, tirageSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
+import { ref } from './ref';
 
 const DU_DOCUMENT_DE_RACE = { raison: 'une sous-table du document de race, que seul le document de race compose', ticket: 5892 } as const;
 
@@ -26,16 +27,22 @@ export const jetDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...PROVENANCE,
 }), DU_DOCUMENT_DE_RACE);
 
-/** Rangée d'un tableau de couleur d'une race : LDB 05 l.744-768 ; NADJ 15 l.86-104 ; ADE II 02 l.286-311. */
+/** Rangée d'un tableau de couleur d'une race : LDB 05 l.744-768 ; NADJ 15 l.86-104 ; ADE II 02 l.286-311. Sa `couleur` du
+ *  nuancier peint la figurine de qui l'a tirée (#5415) ; une rangée au choix n'en a aucune. */
 export const rangeeDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...plageEntiereSchema.shape,
   id: z.string(),
   label: z.string().min(1),
+  couleur: ref('material', undefined, 'couleur').optional(),
   choixLibre: z.literal(true).optional(),
+}).superRefine((rangee, ctx) => {
+  if (rangee.couleur !== undefined && rangee.choixLibre)
+    ctx.addIssue({ code: 'custom', path: ['couleur'], message: `rangée de couleur « ${rangee.id} » : une rangée au choix n'a aucune couleur du nuancier.` });
 }), {
   ...metaDesChamps(plageEntiereSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'couleur', hint: 'Couleur affichée pour cette race' },
+  couleur: { label: 'Couleur du nuancier', hint: 'La couleur que porte la figurine de qui tire cette rangée' },
   choixLibre: { label: 'Couleur au choix', hint: 'La rangée laisse choisir la couleur' },
 }), DU_DOCUMENT_DE_RACE);
 

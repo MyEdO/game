@@ -30,46 +30,7 @@
           "id": "pluie"
         }
       },
-      "brouillard": {
-        "tint": "#aab4bd",
-        "alpha": 0.24,
-        "brume": {
-          "color": "#aab4bd",
-          "layers": [
-            {
-              "hM": 0.6,
-              "alpha": 0.3
-            },
-            {
-              "hM": 2.2,
-              "alpha": 0.22
-            },
-            {
-              "hM": 4.5,
-              "alpha": 0.14
-            }
-          ],
-          "povTightenK": 0.45
-        }
-      },
-      "neige": {
-        "tint": "#c6d4e6",
-        "alpha": 0.15,
-        "precip": {
-          "density": 0.22,
-          "fallMs": 1.3,
-          "windMs": {
-            "x": 0.45,
-            "z": 0.2
-          },
-          "widthM": 0.09,
-          "lengthM": 0.11,
-          "ceilingM": 9,
-          "color": "#eef4ff",
-          "opacity": 0.85
-        }
-      },
-      "tempete": {
+      "pluie-diluvienne": {
         "tint": "#232a35",
         "alpha": 0.3,
         "precip": {
@@ -101,6 +62,122 @@
         },
         "son": {
           "id": "orage"
+        }
+      },
+      "neige": {
+        "tint": "#c6d4e6",
+        "alpha": 0.15,
+        "precip": {
+          "density": 0.22,
+          "fallMs": 1.3,
+          "windMs": {
+            "x": 0.45,
+            "z": 0.2
+          },
+          "widthM": 0.09,
+          "lengthM": 0.11,
+          "ceilingM": 9,
+          "color": "#eef4ff",
+          "opacity": 0.85
+        }
+      },
+      "blizzard": {
+        "tint": "#d5dfeb",
+        "alpha": 0.32,
+        "precip": {
+          "density": 0.5,
+          "fallMs": 4,
+          "windMs": {
+            "x": 2.8,
+            "z": 1.2
+          },
+          "widthM": 0.08,
+          "lengthM": 0.2,
+          "ceilingM": 9,
+          "color": "#f2f6ff",
+          "opacity": 0.85
+        },
+        "brume": {
+          "color": "#dfe7f0",
+          "layers": [
+            {
+              "hM": 0.8,
+              "alpha": 0.2
+            },
+            {
+              "hM": 3,
+              "alpha": 0.14
+            }
+          ],
+          "povTightenK": 0.5
+        }
+      }
+    },
+    "visibilite": {
+      "brume": {
+        "tint": "#b4bdc5",
+        "alpha": 0.14,
+        "brume": {
+          "color": "#b4bdc5",
+          "layers": [
+            {
+              "hM": 0.8,
+              "alpha": 0.16
+            },
+            {
+              "hM": 3,
+              "alpha": 0.1
+            }
+          ],
+          "povTightenK": 0.7
+        }
+      },
+      "brouillard": {
+        "tint": "#aab4bd",
+        "alpha": 0.24,
+        "brume": {
+          "color": "#aab4bd",
+          "layers": [
+            {
+              "hM": 0.6,
+              "alpha": 0.3
+            },
+            {
+              "hM": 2.2,
+              "alpha": 0.22
+            },
+            {
+              "hM": 4.5,
+              "alpha": 0.14
+            }
+          ],
+          "povTightenK": 0.45
+        }
+      },
+      "puree-de-pois": {
+        "tint": "#a3acb3",
+        "alpha": 0.34,
+        "brume": {
+          "color": "#a3acb3",
+          "layers": [
+            {
+              "hM": 0.5,
+              "alpha": 0.4
+            },
+            {
+              "hM": 1.8,
+              "alpha": 0.3
+            },
+            {
+              "hM": 3.5,
+              "alpha": 0.22
+            },
+            {
+              "hM": 6,
+              "alpha": 0.14
+            }
+          ],
+          "povTightenK": 0.25
         }
       }
     }

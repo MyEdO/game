@@ -68,7 +68,7 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
 
   it('immunité post-guérison préservée (Vérole Urticante)', () => {
     const c = dummy({ diseases: [sick('verole-urticante')] });
-    cureDiseases(c, 1, catalogue);
+    cureDiseases(c, 1, undefined, catalogue);
     expect(c.diseaseImmunities).toContain('verole-urticante');
   });
 });
@@ -132,7 +132,7 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
 
   it('cureCriticalWound sur une amputation seule : sans objet (sa raison le dit), l’op ne produit rien', () => {
     const c = dummy({ traumas: [{ uid: 't2', label: 'Main/bras amputé (brasD)', location: 'brasD' }] });
-    expect(opSansObjet(c, { op: 'cureCriticalWound' })).toMatch(/amputations sont hors d'atteinte/);
+    expect(opSansObjet(c, { op: 'cureCriticalWound' }, contexte)).toMatch(/amputations sont hors d'atteinte/);
     const log = applyOps(c, [{ op: 'cureCriticalWound' }], contexte);
     expect(log.map((e) => texteDe(e))).toEqual([]);
     expect(c.traumas).toHaveLength(1);

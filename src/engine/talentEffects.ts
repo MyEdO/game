@@ -96,7 +96,7 @@ function maxDeLaReserve(hero: Combatant, champ: Reserve, cat: Catalogue): number
   const base = champ === 'fortune' ? (hero[modeleDe(hero).reserves.baseDeLaFortune] ?? 0) : resilienceDe(hero);
   return (['fortune', 'resolve'] as const)
     .filter((attr) => champDeLaReserve(hero, attr) === champ)
-    .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero) + activeAttrSum(hero, attr), base);
+    .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero, cat) + activeAttrSum(hero, attr), base);
 }
 
 /** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.160 ; CRB 116 l.35 */

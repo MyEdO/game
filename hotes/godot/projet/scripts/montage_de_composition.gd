@@ -1487,10 +1487,8 @@ func texture_de_l_embleme(id: String) -> ImageTexture:
 func _rasteriser_l_embleme(id: String) -> ImageTexture:
 	var svg: String = modeles.emblemes.filter(func(offert: Dictionary) -> bool: return offert.id == id)[0].svg
 	var image := Image.new()
-	var code := image.load_svg_from_string(svg)
-	if code == OK:
-		code = image.load_svg_from_string(svg, MiseEnPage.echelle_d_image(LARGEUR_D_EMBLEME, image.get_width()))
-	if code != OK or image.is_empty():
+	var code := Dessin.image_du_document(image, svg, LARGEUR_D_EMBLEME)
+	if code != OK:
 		erreurs.append("embleme-illisible : %s (%s)" % [id, error_string(code)])
 		return null
 	image.generate_mipmaps()

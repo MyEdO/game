@@ -74,10 +74,11 @@ const entrainement = (heroId: string) => [
 const prepaDe = (h: Combatant) => ['inspire', 'reperage', 'rassembler-des-forces'].find((id) => peutTenterAction(h, battleActivityById(id)!))!;
 
 describe('Interlude en coop : l’invité mène les Activités de SON héros', () => {
-  it('Entraînement : l’Activité de son héros est dépensée', () => {
+  it('Entraînement : le dé du tuteur tombé au monde, l’Activité de son héros est dépensée', () => {
     const { banc, guest, invite } = table();
     const avant = left(banc, invite.id);
     for (const args of entrainement(invite.id)) guest.sendIntent('fenetreChoisir', args);
+    expect(draineCascade(banc.getState), 'le dé du tuteur, à la porte des dés de monde').toEqual(['valeurLieeDe']);
     expect(left(banc, invite.id)).toBe(avant - 1);
   });
 

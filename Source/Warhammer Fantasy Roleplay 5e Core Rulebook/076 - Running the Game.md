@@ -108,7 +108,7 @@ Here's how it works:
 
 **Choose the Test:** The GM determines the Skill and Difficulty or other SL modifiers for each attempt. This is usually the same each time, but may change as the task progresses.
 
-**Track Progress:** After each Test, add or subtract your SL from the running total. A success always adds at least +1 SL, a failure always subtracts at least -1 SL, a Critical adds at least +6 SL, and a Fumble subtracts at least -6 SL.
+**Track Progress:** After each Test, add or subtract your SL from the running total. A success always adds at least +1 SL, a failure always subtracts at least -1 SL, a Critical adds at least +5 SL, and a Fumble subtracts at least -5 SL.
 
 You succeed when your total reaches the required SL. You fail if your total ever drops below 0 SL, or if you run out of attempts or time. The GM decides the consequences of failure and what, if anything, was accomplished.
 
@@ -147,7 +147,7 @@ It is up to you exactly how you wish to represent the potential dangers of trave
 
 ### <span id="page-267-0" data-folio="268"></span>**Roads & Rivers**
 
-The Empire's roads are crude and almost never paved, but the trade routes are especially well trod, and tend to boast the most road wardens, making them the safest by far. The further you travel from the well beaten routes though, the more likely the roads will turn to ill-kept muddy paths. You would think that the finer well-maintained roads would be the tolled ones, but tolling stations can and will turn up along even the shabbiest courses.
+The Empire's roads are crude and almost never paved, but the trade routes are especially well trod, and tend to boast the most roadwardens, making them the safest by far. The further you travel from the well beaten routes though, the more likely the roads will turn to ill-kept muddy paths. You would think that the finer well-maintained roads would be the tolled ones, but tolling stations can and will turn up along even the shabbiest courses.
 
 The various coaching companies keep networks throughout the Empire's provinces, with the routes between the major cities seeing numerous coaches throughout the day. The Four Seasons is the biggest coach company in the Reikland, and is represented along every major route.
 
@@ -160,7 +160,7 @@ River travel can be easy to secure, but dedicated passenger barges generally onl
 | d10 | Encounter                                                                                                                                                                                                                                                 |
 |-----|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1   | Roadside Shrine: A shrine to Rhya, Taal, or another deity stands beneath an ancient tree. Someone has recently left flowers, candles, or a small offering of food.                                                                                     |
-| 2   | Toll Gate: A pair of bored road wardens collect tolls beneath a faded sign bearing the local noble's coat of arms. One is asleep in his chair, while the other argues with a farmer in a cart about whether their pigs count as livestock or cargo. |
+| 2   | Toll Gate: A pair of bored roadwardens collect tolls beneath a faded sign bearing the local noble's coat of arms. One is asleep in his chair, while the other argues with a farmer in a cart about whether their pigs count as livestock or cargo. |
 | 3   | Funeral Procession: A sombre group led by a priest of Morr walks behind a cart carrying a shrouded corpse. The priest leads them in prayer while a raven croaks from a cage affixed to the cart.                                                       |
 | 4   | Gibbet: A weathered gibbet stands beside the road, its occupant long reduced to a pile of bones. Someone has hung a fresh notice from the post warning travellers about poaching, banditry, or some other crime.                                       |
 | 5   | Fellow Travellers: Roll on the Fellow Travellers Table to determine who shares the road.                                                                                                                                                                  |

@@ -245,11 +245,6 @@ describe('Famille — chaque ModLine ÉMISE dit si elle DÉTERMINE la Difficult�
   });
 });
 
-/** Stock DÉCROISSANT des magnitudes littérales à côté d'un renvoi : la Cible dissimulée, que la scène
- *  pose par météo (`noyau/monde/sceneRules.ts`), rejoint sa fiche avec le vocabulaire météo unique (#1173, lot
- *  « Météo » du plan de #2778). */
-const STOCK_LITTERALES: string[] = ['src/noyau/combatFlow.ts · sc.concealedLabel'];
-
 /**
  * RÈGLES CHIFFRÉES (#1173) — la valeur, la famille et le libellé d'une ligne de règle chiffrée sont ceux
  * de sa rangée en donnée : `ligneDeRegle` est la seule fabrique, et une règle chiffrée n'a pas d'entrée
@@ -259,7 +254,7 @@ const STOCK_LITTERALES: string[] = ['src/noyau/combatFlow.ts · sc.concealedLabe
 describe('Règles chiffrées — aucune valeur au site', () => {
   it('aucune ModLine n’écrit sa magnitude en nombre littéral à côté d’un renvoi (la valeur vit dans la donnée)', () => {
     const litterales = modLineSites().filter((s) => s.hasRef && s.valeurLitterale).map((s) => s.at).sort();
-    expect(litterales, 'valeur littérale au site : lis-la dans la fiche de la règle (`ligneDeRegle`) ou dans l’entité qui l’octroie').toEqual(STOCK_LITTERALES);
+    expect(litterales, 'valeur littérale au site : lis-la dans la fiche de la règle (`ligneDeRegle`) ou dans l’entité qui l’octroie').toEqual([]);
   });
 
   it('cas plantés : un littéral, son signe et une alternative de littéraux sont vus ; une valeur lue ne l’est pas', () => {

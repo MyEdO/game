@@ -39,6 +39,7 @@ import { coeurs, maxWorkersMono } from '../test/partition.mjs'
 import { gitDe, lancerGit } from '../test/gitDeBanc.mjs'
 import { prendreVerrouAsync } from '../test/verrou.mjs'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
+import { RACINES_CITANTES } from '../raw/lib/fichiersCitants.mjs'
 import { spawnBorne } from '../guards/lib/processusBorne.mjs'
 import { STATUS_DLL_INIT_FAILED } from '../guards/lib/spawnResilient.mjs'
 
@@ -1167,5 +1168,13 @@ test('sans --gates, TOUTES les gates de ci.yml sont à jouer', async () => {
     assert.match(sortie, /\[gates\] beta — à jouer : npm run beta/)
   } finally {
     rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('#5396 A : chaque gate qui balaie les citants LIT chaque racine citante (`RACINES_CITANTES`)', () => {
+  const couvre = (lit, racine) => lit.some((l) => l === racine || `${racine}/`.startsWith(l))
+  for (const gate of ['raw:check-code-refs', 'test']) {
+    const manquantes = RACINES_CITANTES.filter((r) => !couvre(ECRIT_LU[gate].lit, r))
+    assert.deepEqual(manquantes, [], `${gate} : racines citantes hors du \`lit\``)
   }
 })

@@ -16,6 +16,10 @@ import {
   couchagesDeLAubergeDeScene,
   produitsDuProfil,
   quaiDuGroupe,
+  carteEcrite,
+  dansLaRegion,
+  ouSeTient,
+  regionDe,
   type MapPlace,
 } from './worldMap';
 import { findCargoEntryById } from '../engine/cargo';
@@ -25,11 +29,11 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
-import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
+import { etatInitialDuJeu } from './etat';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
-import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { regionsDuPaquetSchema } from '../data/schemas/defs-scenes/projet';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const navalPorts = collectionDuCatalogue('navalPorts', CAT);
@@ -104,41 +108,43 @@ describe('parseProject — validation du format projet', () => {
     expect(parseProject(projet([scene('s1')]), CAT).worldMap).toBeUndefined();
   });
 
-  it('la région rattache les scènes d’un lieu cartographié et d’un lieu hors carte et survit à l’export', () => {
-    const scenes = [scene('s1'), scene('s2')];
-    const regions = { ouest: ['Ouest', ['s1', 's2']] };
-    const { scenes: lues, worldMap, narratif, regions: regionsLues, ...identite } = parseProject(projet(scenes, {
-      worldMap: { ...wm, places: [place('s1')] },
-      regions,
-    }), CAT);
-    expect(regionsLues).toEqual(regions);
-    const exporte = projetVersDepot(documentDeProjet(identite, lues, { worldMap, narratif, regions: regionsLues }), CAT);
-    expect(parseProject(JSON.parse(JSON.stringify(exporte)), CAT).regions).toEqual(regions);
-    expect(documentDeProjet(identite, lues, { worldMap, narratif })).not.toHaveProperty('regions');
+  /** Une carte à régions : l'Empire contient le Reikland, où se tient le lieu `s1` ; la route `liaison` traverse
+   *  l'Empire. `regions` remplace les régions. */
+  const carteARegions = (regions: Record<string, unknown>[] = [
+    { id: 'empire', label: 'Empire' },
+    { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, decalageMeteo: 10, provenanceDuDecalage: { maison: 'Valeur de test' } },
+  ]) => ({
+    ...wm, regions,
+    places: [{ ...place('s1'), region: { id: 'reikland' } }, place('s2')],
+    routes: [{ id: 'liaison', a: { id: 's1' }, b: { id: 's2' }, km: 2, modes: ['pied'], region: { id: 'empire' } }],
   });
 
-  it('une région refuse une scène inconnue et une scène déjà rattachée', () => {
-    const scenes = [scene('s1'), scene('s2')];
-    const ouest = ['Ouest', ['s1']];
-    expect(() => parseProject(projet(scenes, {
-      regions: { ouest, est: ['Est', ['s-inconnue']] },
-    }), CAT)).toThrow(/s-inconnue/);
-    expect(() => parseProject(projet(scenes, {
-      regions: { ouest, est: ['Est', ['s2', 's1']] },
-    }), CAT)).toThrow(/La scène « s1 » est déjà rattachée à la région « ouest »/);
+  it('les régions de la carte, leur parent et la région d’un lieu et d’une route survivent à l’export', () => {
+    const carte = carteARegions();
+    const { scenes, worldMap, narratif, ...identite } = parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    expect(worldMap).toEqual(carte);
+    const exporte = projetVersDepot(documentDeProjet(identite, scenes, { worldMap, narratif }), CAT);
+    expect(parseProject(JSON.parse(JSON.stringify(exporte)), CAT).worldMap).toEqual(carte);
   });
 
-  it.each(['constructor', 'prototype', 'avec espace'])('le projet refuse la clé de région « %s »', (id) => {
-    const regions = { [id]: ['Ouest', ['s1']] };
-    expect(() => parseProject(projet([scene('s1')], { regions }), CAT)).toThrow(`« ${id} »: Clé invalide dans record`);
+  it('refuse un parent de région inconnu, une région de lieu inconnue et une imbrication circulaire', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    expect(lire(carteARegions([{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', parent: { id: 'bretonnie' } }]))).toThrow(/bretonnie/);
+    expect(lire({ ...carteARegions(), places: [{ ...place('s1'), region: { id: 'kislev' } }, place('s2')] })).toThrow(/kislev/);
+    expect(lire(carteARegions([
+      { id: 'empire', label: 'Empire', parent: { id: 'reikland' } },
+      { id: 'reikland', label: 'Reikland', parent: { id: 'empire' } },
+    ]))).toThrow(/la région « empire » se contient elle-même par ses régions parentes/);
   });
 
-  it('le paquet refuse la clé __proto__ avant le filtrage des clés du record', () => {
-    const scenes = [scene('s1')];
-    const regions = { ['__proto__']: ['Ouest', ['s1']] };
-    expect(() => parseProject(projet(scenes, { regions }), CAT)).toThrow();
-    const res = parserSousCatalogue(regionsDuPaquetSchema, { scenes, regions }, CAT);
-    expect(res.error?.issues).toContainEqual(expect.objectContaining({ path: ['regions', '__proto__'], message: 'Clé de région « __proto__ » invalide.' }));
+  it.each([5, 31, -40])('refuse le décalage de météo %s, hors de 0 et de ±10 à ±30', (decalageMeteo) => {
+    const regions = [{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', decalageMeteo, provenanceDuDecalage: { maison: 'Valeur de test' } }];
+    expect(() => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carteARegions(regions) }), CAT)).toThrow(/décalage de météo vaut 0/);
+  });
+
+  it('refuse un décalage de météo sans sa provenance', () => {
+    const regions = [{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', decalageMeteo: 10 }];
+    expect(() => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carteARegions(regions) }), CAT)).toThrow(/provenance manquante/);
   });
 
   it('un numéro de forme `schema` (autre format) → refus EXPLICITE, nommé à la racine', () => {
@@ -467,6 +473,48 @@ describe('quaiDuGroupe', () => {
     const navire = { vehicleId: fiche.id };
     expect(quaiDuGroupe(s, navire, fluvial)).toEqual({ escale: lieu });
     expect(quaiDuGroupe(s, navire, maritime)).toEqual({});
+  });
+});
+
+describe('la région où se tient le groupe (`ouSeTient`, `regionDe`, `dansLaRegion`, MyEdO/game#5490)', () => {
+  const EMPIRE = regionDeTest('empire');
+  const REIKLAND = regionDeTest('reikland');
+  const AVERLAND = regionDeTest('averland');
+  /** L'Empire contient le Reikland et l'Averland ; le Bourg est au Reikland, le Hameau d'aucune région ; la route du
+   *  Bourg au Hameau traverse l'Empire. */
+  const carte = carteEcrite({
+    ...wm,
+    regions: [{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', parent: { id: 'empire' } }, { id: 'averland', label: 'Averland', parent: { id: 'empire' } }],
+    places: [{ ...place('bourg'), region: { id: 'reikland' } }, place('hameau')],
+    routes: [{ id: 'chemin', a: { id: 'bourg' }, b: { id: 'hameau' }, km: 12, modes: ['pied'], region: { id: 'empire' } }],
+  });
+  const region = (id: IdDeRegion) => carte.regions?.find((r) => r.id === id);
+  const enVoyage = {
+    routeId: 'chemin', fromPlaceId: lieuDeTest('bourg'), toPlaceId: lieuDeTest('hameau'), mode: 'pied',
+    hoursPerDay: 1, km: 12, kmDone: 6, interrupted: false,
+  } as const;
+
+  it('`ouSeTient` : le lieu de la position du groupe, la route de son trajet hors de tout lieu, rien hors carte', () => {
+    const etat = etatInitialDuJeu();
+    expect(ouSeTient({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('bourg') }), travelPlan: enVoyage })).toEqual({ lieu: lieuDeTest('bourg') });
+    expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: enVoyage })).toEqual({ route: 'chemin' });
+    expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: null })).toBeUndefined();
+  });
+
+  it('`regionDe` : la région la plus interne d’un lieu ou d’une route ; aucune pour un lieu sans région ni hors carte', () => {
+    expect(regionDe(carte, { lieu: lieuDeTest('bourg') })).toEqual(region(REIKLAND));
+    expect(regionDe(carte, { route: 'chemin' })).toEqual(region(EMPIRE));
+    expect(regionDe(carte, { lieu: lieuDeTest('hameau') })).toBeUndefined();
+    expect(regionDe(carte, undefined)).toBeUndefined();
+    expect(regionDe(null, { lieu: lieuDeTest('bourg') })).toBeUndefined();
+  });
+
+  it('`dansLaRegion` : une portée touche sa région et ses sous-régions, jamais une région sœur ni sa parente', () => {
+    expect(dansLaRegion(carte, REIKLAND, region(REIKLAND)), 'la région').toBe(true);
+    expect(dansLaRegion(carte, EMPIRE, region(REIKLAND)), 'une sous-région').toBe(true);
+    expect(dansLaRegion(carte, AVERLAND, region(REIKLAND)), 'une région sœur').toBe(false);
+    expect(dansLaRegion(carte, REIKLAND, region(EMPIRE)), 'la région parente').toBe(false);
+    expect(dansLaRegion(carte, REIKLAND, undefined), 'hors région').toBe(false);
   });
 });
 

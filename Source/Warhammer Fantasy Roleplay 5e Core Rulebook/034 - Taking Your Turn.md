@@ -28,7 +28,7 @@ For detailed rules on attacking, see **Attacking** (page 164). For prayers and m
 
 **Example:** *Molli watches nervously from behind a barrel as Salundra is beset by three pub brawlers determined to put the young captain in her place. On her Turn, Molli's Player asks whether the inn has an upper floor. The GM confirms there is a balcony overlooking the fight, and the Player declares that Molli will sprint upstairs and shove a table over the railing, using both her Move and Action.*
 
-*The balcony is close enough to reach in a single Turn, but heaving the table over the edge requires an Average (+2 SL) Athletics Test. Molli's Athletics is 34, so she needs 54 or less to succeed. She rolls 21, scoring +3 SL, and the table crashes down!*
+*The balcony is close enough to reach in a single Turn, but heaving the table over the edge requires an Average (+2 SL) Athletics Test. Molli's Athletics is 34 and she rolls a 21, giving -1 SL, but with the +2 SL from the Difficulty she succeeds by +1 SL and the table crashes down!*
 
 *'Stop fighting!' Molli shouts as it falls. The GM rules that everyone below must make an Opposed Dodge Test against +3 SL or be struck by the table. Unfortunately, the only combatant to fail is Salundra and the table lands squarely on her head...*
 
@@ -40,6 +40,6 @@ The GM decides what counts as a Free Action, but as a general rule, anything tha
 
 #### **On the Defensive**
 
-Sometimes it is better to prepare than act. As your Action, choose a Skil**l** to use defensively. Until the start of your next Turn, you gain +2 SL on defensive Tests using that Skill.
+Sometimes it is better to prepare than act. As your Action, choose a Skill to use defensively. Until the start of your next Turn, you gain +2 SL on defensive Tests using that Skill.
 
 This might mean preparing to dodge or parry incoming attacks, holding a doorway, readying Language (Magick) to counter hostile Spells, or anything else you can think of and the GM agrees to.

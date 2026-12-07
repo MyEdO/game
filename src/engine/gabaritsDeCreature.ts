@@ -25,7 +25,7 @@ import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLiv
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
 import type { OptionalSwap } from './statEntry';
-import type { TraitPose } from '../data/schemas/grammaire/reference';
+import { CLES_DE_VALEUR_DU_TRAIT, type TraitPose } from '../data/schemas/grammaire/reference';
 
 type Gabarit = EntreeDuDataset<'creatureTemplates'>;
 /** Une désignation concrète : un id, et sa spécialisation. */
@@ -193,6 +193,15 @@ export interface DepliageDuProfil {
   traits: TraitPose[];
 }
 
+/** Le Trait `imprime` que la pose d'un gabarit `pose` complète : les champs que `pose` porte l'emportent, ceux qu'elle
+ *  tait restent ceux d'`imprime` ; une valeur posée, sous l'une de ses clés, remplace toute la valeur imprimée.
+ *  TT 10 l.117-227 ; MyEdO/game#6109 */
+export function completerLaPose<T extends TraitPose>(imprime: T, pose: TraitPose): T | TraitPose {
+  const garde: Partial<TraitPose> = { ...imprime };
+  if (CLES_DE_VALEUR_DU_TRAIT.some((k) => pose[k] !== undefined)) for (const k of CLES_DE_VALEUR_DU_TRAIT) delete garde[k];
+  return { ...garde, ...pose };
+}
+
 /** Le dépliage des gabarits `gabarits` sur le profil `base` (celui où se lisent les avances des Compétences d'auteur),
  *  dont la créature imprime les Compétences `livre` (valeur de Test sur `baseDuLivre`) et les Talents `talentsDuLivre`,
  *  et l'auteur les Compétences `auteur`. Une Compétence reçoit max(ses avances, le bonus), un Talent max(son rang, celui du
@@ -250,7 +259,7 @@ export function deplierLeProfil(
     if (def.retireTraits) optionals.push({ note: 'swap', label: def.label, remove: [...def.retireTraits], grant: [] });
     for (const pose of def.ajouteTraits ?? []) {
       const i = traits.findIndex((x) => x.id === pose.id);
-      if (i >= 0) traits[i] = pose;
+      if (i >= 0) traits[i] = completerLaPose(traits[i], pose);
       else traits.push(pose);
     }
   }

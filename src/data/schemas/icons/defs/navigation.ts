@@ -42,20 +42,12 @@ export const icons: IconFamily = [
   {
     id: 'navigation/en-ligne',
     label: 'Jouer en ligne',
-    // Deux tours reliées par le vol d'un pigeon voyageur (pas de globe moderne).
-    svg:
-      `<path ${F} d="M3.8 20.4 V7.6 H5.1 V9.1 H6.4 V7.6 H7.7 V20.4 Z"/>` +
-      `<path ${F} d="M16.3 20.4 V7.6 H17.6 V9.1 H18.9 V7.6 H20.2 V20.4 Z"/>` +
-      `<path ${K} d="M8 11 C9.9 8.3 14.1 8.3 16 11"/>` +
-      `<path ${KF} d="M10.5 5.8 C11.1 5.2 11.6 5.2 11.9 5.7 M11.9 5.7 C12.2 5.2 12.7 5.2 13.3 5.8"/>`,
+    trace: '<circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.200 10.900l7.600-3.800M8.200 13.100l7.600 3.800"/>',
   },
   {
     id: 'navigation/atelier',
     label: 'Atelier',
-    // Enclume du forgeron sur son billot.
-    svg:
-      `<path ${K} d="M4 8 H17 C17 10 15.5 11.5 13 11.5 V15 H16 V19 H7 V15 H10 V11.5 C7 11.5 4 10.5 4 8 Z"/>` +
-      `<path ${K} d="M17 8 H20.5"/>`,
+    trace: '<path d="M4 8h13c0 2-1.500 3.500-4 3.500v3.500h3v4H7v-4h3v-3.500C7 11.500 4 10.500 4 8zM17 8h3.500"/>',
   },
   {
     id: 'navigation/regles-maison',
@@ -70,11 +62,7 @@ export const icons: IconFamily = [
   {
     id: 'navigation/compendium',
     label: 'Compendium',
-    // Grimoire ouvert, deux pages annotées.
-    svg:
-      `<path ${K} d="M12 6.3 C10.1 4.9 7.5 4.4 4.4 4.7 V17.8 C7.5 17.5 10.1 18 12 19.4 C13.9 18 16.5 17.5 19.6 17.8 V4.7 C16.5 4.4 13.9 4.9 12 6.3 Z"/>` +
-      `<path ${KF} d="M12 6.3 C12.1 10.7 12.1 15 12 19.4"/>` +
-      `<path ${KF} d="M6.6 8.1 C7.9 8.1 9.1 8.4 10.2 8.9 M6.6 11 C7.9 11 9.1 11.3 10.2 11.8 M13.8 8.9 C14.9 8.4 16.1 8.1 17.4 8.1 M13.8 11.8 C14.9 11.3 16.1 11 17.4 11"/>`,
+    trace: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/>',
   },
   {
     id: 'navigation/carnet',
@@ -151,10 +139,7 @@ export const icons: IconFamily = [
   {
     id: 'navigation/repos',
     label: 'Repos',
-    // Feu de camp : flamme sur bûches croisées.
-    svg:
-      `<path ${F} d="M12 4.6 C14.5 7.1 15.7 9.4 15.7 11.6 C15.7 14 14.2 15.6 12 15.6 C9.8 15.6 8.3 14 8.3 11.6 C8.3 10.3 8.9 9 9.9 7.8 C10 9.2 10.7 10.2 11.8 10.7 C11.3 8.7 11.4 6.7 12 4.6 Z"/>` +
-      `<path ${K} d="M5.6 20.5 L18.4 17.7 M5.6 17.7 L18.4 20.5"/>`,
+    trace: '<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500zM15 4h4l-4 4.500h4"/>',
   },
   {
     id: 'navigation/identifier',
@@ -183,8 +168,8 @@ export const icons: IconFamily = [
       `<path ${KF} d="M9.1 11.1 C10.9 10.9 12.7 10.9 14.5 11.1 M9.1 14 C10.7 13.8 12.3 13.8 13.9 14"/>`,
   },
   {
-    id: 'navigation/des',
-    label: 'Tirage',
+    id: 'navigation/d10-plein',
+    label: 'Dé à dix faces, plein',
     // Dé à dix faces (d100 du jeu), trapézoèdre pentagonal posé, pièce pleine à ses matières : face de devant claire et
     // large, faces en fuite et faces du bas à peine ombrées (jour en haut à gauche), arêtes fines à l'encre. Le chiffre
     // posé par le jeu va au centre de la face (12, 12.2).
@@ -204,5 +189,25 @@ export const icons: IconFamily = [
     svg:
       `<path ${K} d="M5 20.2 C5.3 14.4 7.5 9.6 11.6 5.8 C13.4 4.2 15.7 3 18.3 2.3 C17.4 4.5 16.3 6.7 15 8.7 C12.6 12.3 10 15.6 7.1 18.7 C6.4 19.3 5.7 19.8 5 20.2 Z"/>` +
       `<path ${KF} d="M6 16.6 C7.1 17 8.2 17 9.3 16.6 M8.4 12.6 C9.5 13 10.6 13 11.7 12.6 M11.2 8.9 C12.2 9.3 13.2 9.3 14.2 8.9"/>`,
+  },
+  {
+    id: 'navigation/journal',
+    label: 'Journal',
+    trace: '<path d="M4 5c3-1.200 5.500-1.200 8 0v14c-2.500-1.200-5-1.200-8 0zM20 5c-3-1.200-5.500-1.200-8 0v14c2.500-1.200 5-1.200 8 0z"/>',
+  },
+  {
+    id: 'navigation/des',
+    label: 'Tirage',
+    trace: '<rect x="4" y="4" width="16" height="16" rx="2.500"/><circle cx="8.500" cy="8.500" r=".8"/><circle cx="15.500" cy="15.500" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="15.500" cy="8.500" r=".8"/><circle cx="8.500" cy="15.500" r=".8"/>',
+  },
+  {
+    id: 'navigation/d20',
+    label: 'Dé à vingt faces',
+    trace: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 3v5.500M4 7.500l8 1 8-1M12 8.500l-5 8.500h10zM4 16.500l3 .500M20 16.500l-3 .500M12 21v-4"/>',
+  },
+  {
+    id: 'navigation/d10',
+    label: 'Dé à dix faces',
+    trace: '<path d="M12 3l8 6-3 11H7L4 9zM12 3l4 9-4 4-4-4zM4 9l4 3M20 9l-4 3M12 16v4"/>',
   },
 ];

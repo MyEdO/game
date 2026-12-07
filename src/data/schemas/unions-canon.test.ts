@@ -114,15 +114,10 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
    * en dérive `type Weather` (`engine/travelStages.ts`), l'éditeur ses `<option>`
    * (`CodexEdit.WeatherRangesField`) et les domaines de test leur énumération (`noyau/codex/codex-rule-refs.test.ts`).
    *
-   * SEUIL COMPLET (`complet: true`), et il est MESURÉ (2026-08-30, scan sur tout `src/`) : au seuil
-   * GÉNÉRIQUE de `recopieDeCanon` (≥2 membres) ce canon rapporte 14 sites dont AUCUN ne re-déclare l'alphabet.
-   * La raison est structurelle — il existe TROIS vocabulaires météo distincts dans l'arbre, et les deux
-   * autres chevauchent celui-ci par exactement deux noms (`pluie`, `neige`) :
-   *  - la météo de SCÈNE `'clair'|'pluie'|'brouillard'|'neige'|'tempete'` (`noyau/monde/scene.ts:322`,
-   *    `defs-scenes/scene.ts:417`, ses lecteurs `engine/exposure.ts:42`, `defs/ambiance.ts`,
-   *    `data/index.ts` (`WeatherFxId`), `gameIso/stage/weather-portes.test.tsx`) — AUTRE axe, migration
-   *    possédée par #1585 ; une garde de CE canon qui la rougirait accuserait un innocent ;
-   *  - les particules de RENDU `'pluie'|'averse'|'neige'` (`WeatherFxDef.particles`, `data/index.ts`).
+   * SEUIL COMPLET (`complet: true`) : un vocabulaire voisin qui ne partage que deux noms (`pluie`, `neige`),
+   * telles les clés d'un rendu, n'est pas une recopie de l'alphabet. La météo de SCÈNE y renvoie par
+   * `ref('weatherCondition')` (`defs-scenes/scene.ts`, #5493) : l'espace des conditions, que `npm run gen` émet aux
+   * deux `_ids.generated.ts`, dérivés de la donnée, donc du foyer.
    * Restent, sur le vrai axe : le FOYER (le `z.enum` lui-même, `defs/weather.ts`, déclaré `foyer` comme
    * `communs.ts` l'est pour l'arête) et les deux narrowings RAW de `stageExposureDifficulty` (EDOC 8 l.90, modéré
    * pluie/neige vs extrême diluvienne/blizzard) — un `case` sur une valeur DÉJÀ typée `Weather` n'est
@@ -133,14 +128,14 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
   it('l’alphabet météo de VOYAGE : les 6 ids ne sont re-tapés NULLE PART hors du canon', () => {
     const meteo = {
       ...recopieDeCanon({ nom: 'WEATHER_IDS', membres: weatherIdSchema.options, complet: true }),
-      foyer: ['src/data/schemas/defs/weather.ts', ICI],
+      foyer: ['src/data/schemas/defs/weather.ts', 'src/data/_ids.generated.ts', 'src/data/schemas/_ids.generated.ts', ICI],
     };
     expect(constructionsReserveesDuCorpus(corpusDesGardes(), [meteo])).toEqual([]);
     // DENTS : un vert ne prouve rien si la déclaration ne peut PAS mordre. Une recopie des 6, rejouée
     // en fixture, doit être vue ; le chevauchement à 2 noms de l'axe SCÈNE, non.
     const vu = (text: string) => scanConstructionsReservees(fixture(text), [meteo]);
     expect(vu(`const meteos: Weather[] = ['sec', 'beau', 'pluie', 'pluie-diluvienne', 'neige', 'blizzard'];`)).toHaveLength(1);
-    expect(vu(`weather?: 'clair' | 'pluie' | 'brouillard' | 'neige' | 'tempete';`), 'axe SCÈNE (#1585) : 2 noms partagés ne font pas une recopie').toEqual([]);
+    expect(vu(`type Precipitation = 'pluie' | 'averse' | 'neige';`), '2 noms partagés ne font pas une recopie').toEqual([]);
   });
 
   it('`TestedAvailability` et sa sélection zod nomment le MÊME couple (le sous-ensemble n’a qu’un site)', () => {

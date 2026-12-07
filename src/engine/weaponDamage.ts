@@ -111,7 +111,7 @@ export function isImprovised(
 /** LDB 62 l.31, l.58, l.135 ; ADE II 08 l.249 */
 export function improvisedProfile(
   w: Weapon,
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Weapon {
   const t = resolveTrapping === undefined
@@ -183,7 +183,7 @@ export function armeSansEquipe(w: Weapon): Weapon {
 
 /** LDB 62 l.58/135/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
  *  AA 10 l.148 ; ZI 13 l.193 */
-export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
   const w = ctx?.sansEquipe ? armeSansEquipe(profil) : profil;
   if (isImprovised(w, cat)) return improvisedProfile(w, undefined, cat); // LDB 62 l.135

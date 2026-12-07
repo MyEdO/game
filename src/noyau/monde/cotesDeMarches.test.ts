@@ -99,9 +99,9 @@ describe('cotesDeMarchesDeLaScene — les côtés d’une volée (#4471)', () =>
     expect(autre).toEqual(bois.map((c) => ({ ...c, famille: 'pierre' })));
     expect(cotesDeMarchesDeLaScene(s, pierre)).toBe(autre);
     expect(cotesDeMarchesDeLaScene(s, CAT)).toEqual(bois);
-    const cleBois = plateauDeLaScene(s, [], 'immersion', CAT).cleDesAretes;
-    expect(plateauDeLaScene(s, [], 'immersion', pierre).cleDesAretes).not.toBe(cleBois);
-    expect(plateauDeLaScene(s, [], 'immersion', CAT).cleDesAretes).toBe(cleBois);
+    const cleBois = plateauDeLaScene(s, {}, [], 'immersion', CAT).cleDesAretes;
+    expect(plateauDeLaScene(s, {}, [], 'immersion', pierre).cleDesAretes).not.toBe(cleBois);
+    expect(plateauDeLaScene(s, {}, [], 'immersion', CAT).cleDesAretes).toBe(cleBois);
   });
 
   it('les côtés d’une couche, ceux de cette couche seuls', () => {
@@ -114,7 +114,7 @@ describe('plateauDeLaScene — les côtés de marches au plateau (#4471)', () =>
   it('sous le regard du plateau, ceux d’une couche au-dessus du groupe tombent sous tout cran', () => {
     const base = volee();
     const etage: Scene = { ...base, layers: [...base.layers, { z: 1, tiles: base.layers[0].tiles, height: base.layers[0].height!.map((h) => h + METRES_PER_LEVEL) }] };
-    const degagees = plateauDeLaScene(etage, [{ x: 0, y: 5, z: 0 }], 'plateau', CAT).aretesDegagees;
+    const degagees = plateauDeLaScene(etage, {}, [{ x: 0, y: 5, z: 0 }], 'plateau', CAT).aretesDegagees;
     expect(degagees.filter((a) => a.cle.startsWith('marches|')).map((a) => [a.cle, a.abattueSous])).toEqual(
       cotesDeMarchesDeLaCouche(etage, 1, CAT).map((c) => [c.cle, [0, 1, 2, 3]]),
     );
@@ -122,7 +122,7 @@ describe('plateauDeLaScene — les côtés de marches au plateau (#4471)', () =>
   });
 
   it('la clé des arêtes change quand un côté de marches change', () => {
-    const cle = (s: Scene) => plateauDeLaScene(s, [], 'immersion', CAT).cleDesAretes;
+    const cle = (s: Scene) => plateauDeLaScene(s, {}, [], 'immersion', CAT).cleDesAretes;
     expect(cle(paintHeight(volee(), { x: 3, y: 2 }, 2, 1))).not.toBe(cle(volee()));
   });
 });
