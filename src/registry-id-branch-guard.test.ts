@@ -142,7 +142,7 @@ const RAW_KNOWN: Record<string, number> = {
   'src/hote/journal.ts': 1,
   'src/hote/projection.ts': 1,
   'hotes/pions/cadence.ts': 1,
-  'hotes/pions/figures.ts': 5,
+  'hotes/pions/figures.ts': 3,
   'hotes/pions/son.ts': 2,
   'projets/atelier-pnj/atelier.ts': 1,
   'projets/jeu-de-role/scenarios/arene.ts': 2,
