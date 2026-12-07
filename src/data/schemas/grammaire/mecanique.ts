@@ -15,6 +15,7 @@ import {
   favorLevelSchema,
   moneyPartialSchema,
   objetDonneSchema,
+  objetDonneSpecialisableSchema,
   OBJETS_DU_PROJET,
 } from './valeurs';
 import { proseNommee } from './prose';
@@ -1262,7 +1263,7 @@ const DECLARATIONS_D_OPS = {
   giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
-    objet: objetDonneSchema.optional(),
+    objet: objetDonneSpecialisableSchema.optional(),
     custom: z.string().optional(),
     count: formulaSchema.optional(),
     perSL: perSLSchema.optional(),

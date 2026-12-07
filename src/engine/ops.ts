@@ -2022,7 +2022,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
         for (let i = 0; i < n; i++) {
           const objet = itemFromGive(
-            { ...o, trappingId: o.objet?.id, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target, cat), cat,
+            { ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target, cat), cat,
           );
           recevoirLObjet(target, objet, cat);
         }

@@ -105,7 +105,11 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   weaponsRanged: 'specSrc.weapon',
   exposureLevels: 'specSrc.exposure',
   difficulties: 'specSrc.difficulty',
+  potions: 'specSrc.potion',
 };
+
+/** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
+export const nomDeLaSourceDeSpecs = (src: SpecsSource): string => t(SPEC_SOURCE_KEY[src]);
 
 /** Squelette d'ARGUMENT d'un Trait DÉRIVÉ de son schéma (sous-titre du Codex, remplace le champ figé
  *  `prefix`) : `(Indice)` (libellé de `indice`), puis le nom du pool `specsSource` (« (Type de dégâts) »),
@@ -114,7 +118,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
 export function traitArgSkeleton(def: Pick<TraitData, 'indice' | 'specsSource' | 'range'>): string | undefined {
   const parts: string[] = [];
   if (def.indice) parts.push(t('traitArg.paren', { what: def.indice.label }));
-  if (def.specsSource) parts.push(t('traitArg.paren', { what: t(SPEC_SOURCE_KEY[def.specsSource]) }));
+  if (def.specsSource) parts.push(t('traitArg.paren', { what: nomDeLaSourceDeSpecs(def.specsSource) }));
   if (def.range) parts.push(t('traitArg.paren', { what: t('traitArg.range') }));
   return parts.length ? parts.join(' ') : undefined;
 }
