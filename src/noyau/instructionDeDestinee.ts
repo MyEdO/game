@@ -1,5 +1,6 @@
 import { libelleOuAbsence, rangeesNommees } from '../data';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
+import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estUnHeros } from '../engine/relations';
 import { fortuneMax } from '../engine/talentEffects';
@@ -87,8 +88,8 @@ const talentDestinee = { category: 'talents', id: 'destinee-5e' };
 function entreeDeLaCause(s: Jeu, cause: CauseDuDeces) {
   const genre = cause.genre;
   const auteur = genre === 'coup' && cause.assaillantId && nomEnVue(s, cause.assaillantId);
-  const source = genre === 'maladie' ? { category: 'maladies', id: cause.maladieId }
-    : genre === 'effet' && cause.source ? { category: CATEGORY_BY_SOURCE_KIND[cause.source.kind], id: cause.source.id } : undefined;
+  const entite = entiteDeLaCause(cause);
+  const source = entite && { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id };
   return entreeDeDonnee(talentDestinee, { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
 }
 

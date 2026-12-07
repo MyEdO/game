@@ -399,7 +399,7 @@ function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue },
   for (const id of stage.livingIds) {
     const h = party.find((x) => x.id === id);
     if (!h || h.dead) continue;
-    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent);
+    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent, cat);
     if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
     pousseSi(out, etapeDExposition(h, stage, diff, `expo-${id}`, cat));
   }
@@ -550,10 +550,7 @@ const tablesDeRencontres = memoParIdentite((cat: Catalogue) => {
       label: t(ENCOUNTER_KEY[categorie]),
       die: encounterDie(cat),
       rows: rows.map(({ id, min, max, label }) => ({ id, min, max, label })),
-      lines: (roll) => {
-        const e = rollEncounter(categorie, roll, cat);
-        return [t('out.travelEncounter', { label: e.label, text: e.desc })];
-      },
+      lines: (roll) => [rollEncounter(categorie, roll, cat).label],
     });
   }
   return tables;
@@ -562,8 +559,8 @@ const tablesDeRencontres = memoParIdentite((cat: Catalogue) => {
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Poste SANS Test (Récupérer) : pas d'affichage — l'issue s'applique d'office (le journal annonce
-     *  seule l'exécution ; aucune rangée de jet). */
+    /** Poste SANS Test (Récupérer) : l'issue s'applique d'office, sous l'étape d'affichage qui nomme l'Activité et son
+     *  porteur ; aucune rangée de jet. */
     etapePoste: (get, set, step, hero) => {
       const posting = posteDuMeta(step.meta);
       const def = posting && activityById(posting.activityId, get().catalogue);

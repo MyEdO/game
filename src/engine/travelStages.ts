@@ -1,5 +1,4 @@
-import type { CharKey, Difficulty } from './types';
-import type { CodexTarget } from './ruleRefs';
+import type { CharKey, Difficulty, ModLine } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
@@ -9,6 +8,8 @@ import type { saisonSchema } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
 import { toDate } from './clock';
+import { ligneDeRegle } from './reglesChiffrees';
+import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
 
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
@@ -87,8 +88,8 @@ export function stageCount(
 }
 
 /** EDOC 08 l.90 */
-export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, hasTent: boolean): Difficulty | null {
-  const severity = stageWeatherExposure(weather);
+export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, hasTent: boolean, cat: Catalogue = catalogueDuProcessus()): Difficulty | null {
+  const severity = expositionDuTemps(weather, cat);
   if (severity === 'clement') return null;
   const missing = (hasCloak ? 0 : 1) + (hasTent ? 0 : 1);
   if (severity === 'difficile' && missing === 0) return null;
@@ -98,10 +99,8 @@ export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, has
 }
 
 /** EDOC 08 l.90 ; LDB 18 l.328 */
-export function stageWeatherExposure(weather: Weather): ExposureSeverity {
-  if (weather === 'pluie-diluvienne' || weather === 'blizzard') return 'extreme';
-  if (weather === 'pluie' || weather === 'neige') return 'difficile';
-  return 'clement';
+export function expositionDuTemps(w: Weather, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
+  return weatherCondition(w, cat).exposition ?? 'clement';
 }
 
 /** EDOC 08 l.92 */
@@ -149,6 +148,12 @@ export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
 /** EDOC 08 l.86, l.127 */
 export function weatherResistanceTest(w: Weather, cat: Catalogue = catalogueDuProcessus()): WeatherCondition['resistanceTest'] {
   return weatherCondition(w, cat).resistanceTest;
+}
+
+/** LDB 14 l.76 */
+export function weatherAttackLine(w: Weather, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+  const regle = weatherCondition(w, cat).attaque?.id;
+  return regle !== undefined && estRegleAUneRangee(regle) ? ligneDeRegle(regle, RANGEES_DE_REGLE[regle][0], undefined, cat) : null;
 }
 
 /** EDOC 08 l.82 */

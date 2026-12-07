@@ -37,7 +37,7 @@ const empetreOf = (c: Combatant) => c.conditions.find((x) => x.id === 'empetre')
 
 describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération à SEUIL', () => {
   it('l’arme JOUABLE du gobelin de la nuit (trait facultatif "a-distance" arg:filet) porte la qualité "filet", +0 (6)', () => {
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 });
+    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue);
     expect(w).not.toBeNull();
     expect(w!.type).toBe('distance');
     expect(w!.range).toBe(6);
@@ -49,7 +49,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 })!;
+    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue)!;
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 2, rng: battleRng() } as never);
     const cond = empetreOf(tgt);
     expect(cond?.escapeThreshold).toBe(3);
@@ -67,7 +67,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3 }] });
     const get = mountBattle([atk, tgt]);
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 })!;
+    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue)!;
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.value).toBe(1); // inchangé (unlessCondition)
   });
@@ -76,7 +76,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 })!;
+    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue)!;
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.entangleOnFail).toBe(true);
   });

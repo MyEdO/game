@@ -29,12 +29,15 @@ import { cleDuGeste } from './modalArbiter';
 import type { FermetureDuJet } from './rollFlowFactory';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { journaliser } from './combatLog';
-import { jouerLesClotures, pushReveal } from './combatEffects';
-import type { CascadeStep, BatchParticipant } from './pendings';
+import { confierLaSuite, jouerLesClotures, pushReveal } from './combatEffects';
+import type { CascadeStep, BatchParticipant, Suite } from './pendings';
 import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -347,6 +350,29 @@ describe('Cascade séquentielle influençable', () => {
     expect(done.participants.every((x) => x.committed)).toBe(true);
     expect(applied).toEqual(appliquesTemoin);
     expect(done.participants.map((x) => x.result?.roll)).toEqual(temoin.map((x) => x.result?.roll));
+  });
+
+  it('runCascadeImmediate : une étape mono OPPOSÉE qu’aucune fenêtre n’a montrée trace ses DEUX camps (LDB 12 l.160)', () => {
+    banc.getState().ensemencerLeTirage(7);
+    const h = hero();
+    const aT = { roll: 99, target: 5, success: false, sl: -9, isDouble: true, base: 5 }; // DR sous celui de tout défenseur à 55
+    const opposee: CascadeStep = { ...step('o1', h.id), meta: { opposed: { aT, attackerName: fixtureText('Le tricheur'), attackerLabel: fixtureText('Pari') } } };
+    const jet = runCascadeImmediate(banc.getState, banc.setState, [opposee])![0].result!;
+    expect(banc.getState().journal.filter((e) => e.sorte === 'opposition' || e.sorte === 'jet')).toEqual([{
+      sorte: 'opposition',
+      attaquant: { nom: 'Le tricheur', sujet: { libelle: 'Pari' }, roll: 99, cible: 5, dr: -9, stupefiant: 'echec' },
+      defenseur: { nom: h.label, sujet: { teste: TESTE_DE_TEST, difficulte: 'intermediaire' }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      vainqueur: 'defenseur',
+    }]);
+  });
+
+  it('runCascadeImmediate : le jet qu’aucune fenêtre n’a montré d’un PNJ de scène hors rencontre est tracé à son nom', () => {
+    const scene = emptyScene('salle', 4, 4);
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } }, { id: 'passant', kind: 'personnage', pos: { x: 2, y: 2 }, statblock: { type: 'statblock', label: 'Passant', char: { endurance: 30 } } });
+    banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'salle', projet: null });
+    banc.getState().ensemencerLeTirage(7);
+    runCascadeImmediate(banc.getState, banc.setState, [step('p1', 'passant')]);
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []))).toEqual([nomDe(ficheDuPnjDeScene(banc.getState(), 'passant')!)]);
   });
 
   it('runCascadeImmediate : CHOIX avec `defaultChoice` authoré → tranché sans surfacer (comportement inchangé)', () => {
@@ -766,6 +792,21 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     expect(resumeSuspendedCascade(g, s)).toBe(true);
     expect(desDeBrawnAuJournal(), 'la bande sans surface déclarée n’a pas tracé son dé').toHaveLength(1);
     expect(auProcesVerbal()).toEqual([]);
+  });
+
+  it('la suite confiée à la séquence parquée sur un choix (`apresSequence`) survit à sa reprise re-parquée sur un second choix, et la séquence close la rend (MyEdO/game#5904)', () => {
+    const second: CascadeStep = { ...choix(), id: 'decision-2' };
+    expect(runCascadeImmediate(g, s, [choix(), second], { title: 'Jour', purpose: 'test' })).toBeUndefined();
+    const suite: Suite = [{ verbe: 'avancerHorloge', minutes: 5 }];
+    confierLaSuite(s, suite);
+    expect(g().pendingCascade!.apresSequence, 'la suite confiée à la séquence parquée').toEqual(suite);
+
+    g().jetRegler('cascade', 'choix', 'a', 'decision');
+    expect(advanceCascade(g, s), 'prémisse : re-parquée sur le second choix').toBeNull();
+    expect([g().pendingCascade!.participants[g().pendingCascade!.cursor].id, g().pendingCascade!.apresSequence], 'la suite perdue au re-parcage').toEqual(['decision-2', suite]);
+
+    g().jetRegler('cascade', 'choix', 'a', 'decision-2');
+    expect(advanceCascade(g, s)?.apresSequence, 'la séquence close ne rend pas sa suite').toEqual(suite);
   });
 
   it('lancé SANS contexte : un combat ouvert en plein vol après la décision arrête la boucle sans rien empiler', () => {

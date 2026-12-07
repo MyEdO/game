@@ -443,7 +443,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
       get().jetLancer('cascadeTirage', rencontre.id);
       expect(des.mock.calls).toEqual(faces.map(() => [1, sides]));
       expect(rencontreCourante().table?.result).toEqual({
-        roll: 5, die: 5, id: entree.id, lines: [t('out.travelEncounter', { label: entree.label, text: entree.desc })],
+        roll: 5, die: 5, id: entree.id, lines: [entree.label],
       });
     } finally {
       des.mockRestore();
@@ -1624,7 +1624,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [
           ...(pluie ? [] : [{ min: 1, max: 60, weather: 'beau' as const }]), { min: pluie ? 1 : 61, max: null, weather: 'pluie' as const },
         ] })),
-        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}` })),
+        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
         physicalTestChars: [],
       },
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
@@ -2267,7 +2267,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'weather.json': {
         ...fond['weather.json'],
         seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [{ min: 1, max: null, weather: meteo }] })),
-        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}` })),
+        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
         physicalTestChars: [],
       },
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },

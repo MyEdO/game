@@ -42,7 +42,6 @@ import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
-import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
@@ -121,10 +120,6 @@ export function leafOpsCtx<C extends { defaultUntilTime?: number; label?: string
  *  qui MUTE l'état — purement interrogative. */
 /** Bourse (sous-ensemble de `Money`) — comparée en sous de cuivre (1 CO = 240 sc, 1 pistole = 12 sc). */
 export interface Purse { gold?: number; silver?: number; brass?: number }
-/** Le seuil d'une Condition `money` : un montant, ou le nom de la valeur liée qu'il relit. */
-export function seuilDeBourse(atLeast: Extract<Condition, { kind: 'money' }>['atLeast']): { montant: Purse } | { lie: string } {
-  return typeof atLeast.brass === 'object' ? { lie: atLeast.brass.tire } : { montant: atLeast as Purse };
-}
 
 const brassValue = (m: Purse): number => (m.gold ?? 0) * 240 + (m.silver ?? 0) * 12 + (m.brass ?? 0);
 
@@ -313,10 +308,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return unitesDuTrapping(porteurs ?? [], id) >= need;
     }
     case 'money': {
-      const seuil = seuilDeBourse(cond.atLeast);
-      if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
-      return bourse !== undefined && brassValue(bourse) >= brassValue(seuil.montant);
+      return bourse !== undefined && brassValue(bourse) >= brassValue(cond.atLeast);
     }
     case 'activitesDuGroupe': {
       const budget = ctx.activites ?? {};
@@ -667,13 +660,23 @@ function passeDuNoeud<E>(f: Flow<E>): 'target' | 'caster' {
   return cible || !lanceur ? 'target' : 'caster';
 }
 
-/** Visite toutes les fenêtres horaires d'une Condition (validation des bornes h/min). */
-export function walkConditionTimes(cond: Condition, cb: (w: TemporalCondition) => void): void {
+/** Visite les feuilles d'une Condition, sous ses `all`, `any` et `not`. */
+export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) => void): void {
   switch (cond.kind) {
-    case 'time': cb(cond.window); break;
-    case 'all': case 'any': cond.of.forEach((c) => walkConditionTimes(c, cb)); break;
-    case 'not': walkConditionTimes(cond.of, cb); break;
+    case 'all': case 'any': cond.of.forEach((c) => walkConditionLeaves(c, cb)); break;
+    case 'not': walkConditionLeaves(cond.of, cb); break;
+    default: cb(cond);
   }
+}
+
+/** Un `si` du Flow lit-il, à quelque profondeur, la Condition `roundDeCombat` ? */
+export function flowLitLeRoundDeCombat<E = EffectOp>(flow: Flow<E>): boolean {
+  let lu = false;
+  walkFlow(flow, (n) => {
+    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === 'roundDeCombat'; });
+    return lu ? 'stop' : undefined;
+  });
+  return lu;
 }
 
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son

@@ -13,6 +13,7 @@ import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { sellChance, type PortProfile } from '../engine/seaVoyage';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
+import { findCargoById } from '../engine/cargo';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,15 +68,17 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(get().vessel!.cargo).toHaveLength(1); // rien vendu
   });
 
-  it('port producteur, Ragot au plancher (skill 0) → le journal enchaîne exactement UN dénouement (succès ou échec du Ragot), jamais les deux', async () => {
+  it('port producteur, Ragot au plancher (skill 0) → l’échec du Ragot se dit, OU la recherche d’acheteur suit, jamais les deux', async () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero, 'ragot', 0);
     setup({ taille: 4, richesse: 4, production: ['bois-mer'] }, [hero]);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
-    const issues = get().journal.filter((e) => (e.sorte === 'jet' && e.contexte?.id === 'ragot') || /Ragot.*échoue/.test(texteDe(e)));
-    expect(issues, JSON.stringify(get().journal)).toHaveLength(1);
+    const lignes = get().journal.map((e) => texteDe(e));
+    const echecDuRagot = lignes.filter((l) => l === t('port.gossipFail', { label: findCargoById('bois-mer')!.label, relation: t('port.produces') }));
+    const rechercheDAcheteur = lignes.some((l) => /aucun marchand intéressé|trouve preneur|vendus/.test(l));
+    expect(echecDuRagot.length + Number(rechercheDAcheteur), JSON.stringify(lignes)).toBe(1);
   });
 
   it('port SANS relation au bien (gossip nul), acheteur GARANTI (Taille énorme → cible ≥ 100), groupe INCONSCIENT (aucun marchandeur) → vente conclue au prix d’offre', async () => {

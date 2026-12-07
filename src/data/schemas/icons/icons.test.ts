@@ -3,6 +3,8 @@ import { ICON_FAMILIES } from './_registry.generated';
 import { ICON_DEFS } from './index';
 
 const ALL = ICON_FAMILIES.flat();
+/** Le dessin d'une icône, tracé nu ou pièce peinte. */
+const dessin = (d: (typeof ALL)[number]) => d.trace ?? d.svg;
 
 describe('registre d’icônes (src/data/schemas/icons/defs)', () => {
   it('a des ids uniques', () => {
@@ -26,12 +28,16 @@ describe('registre d’icônes (src/data/schemas/icons/defs)', () => {
   it('ne contient AUCUNE couleur en dur : `fill`, `stroke` et `stop-color` nomment `currentColor`, `none` ou un jeton `var(--…)`', () => {
     const couleur = /^(?:currentColor|none|var\(--[a-z0-9-]+\))$/;
     for (const d of ALL) {
-      expect(d.svg, `${d.id} : couleur hex interdite`).not.toMatch(/#[0-9a-fA-F]{3,8}/);
-      for (const m of d.svg.matchAll(/(?:fill|stroke|stop-color)="([^"]+)"/g)) expect(m[1], `${d.id} : ${m[0]}`).toMatch(couleur);
+      expect(dessin(d), `${d.id} : couleur hex interdite`).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+      for (const m of dessin(d).matchAll(/(?:fill|stroke|stop-color)="([^"]+)"/g)) expect(m[1], `${d.id} : ${m[0]}`).toMatch(couleur);
     }
   });
 
   it('a un fragment svg non vide (paths dans le viewBox 24×24)', () => {
-    for (const d of ALL) expect(d.svg, d.id).toMatch(/<(path|circle|ellipse|rect|line|polyline|polygon|g)[\s>]/);
+    for (const d of ALL) expect(dessin(d), d.id).toMatch(/<(path|circle|ellipse|rect|line|polyline|polygon|g)[\s>]/);
+  });
+
+  it('laisse nu chaque tracé (`trace`) : ni peinture, ni bouts, ni style, que la primitive qui l’affiche pose', () => {
+    for (const d of ALL) if (d.trace !== undefined) expect(d.trace, d.id).not.toMatch(/\s(?:fill|stroke|stroke-linecap|stroke-linejoin|style|opacity)=/);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * LA LUMIÈRE D'UNE SCÈNE (#3476, lot B), que tout hôte du noyau pose telle quelle : le soleil de l'heure (`monde/soleil`),
  * l'ambiante du palier de lumière (`ambientScalar`, `lightLevels.json`), le ciel et la brume de profondeur du lieu
- * (`ambiance.json › pov`), la teinte de la météo (`sceneWeatherFx`) et les sources ponctuelles de la scène
+ * (`ambiance.json › pov`), la teinte de la météo du lieu (`fxDuLieu`) et les sources ponctuelles de la scène
  * (`sceneLightSources`, ton `lightTones.json`, un ton hors catalogue au repli visible `MISSING_TONE`), chacune avec la
  * flamme et le son en boucle de son ton (#3783). Les énergies et les teintes de nuit sont des choix de RENDU, aucune
  * règle ne les chiffre. Repère des builders : X = est, Y = haut, Z = sud, en cases.
@@ -13,7 +13,8 @@ import type { VisuelDeLumiere } from '../data/schemas/grammaire/marque';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { parseHex } from '../lib/couleurHex';
 import type { Regard } from './monde/aretes';
-import { sceneBrume, sceneWeatherFx } from './monde/meteo';
+import { fxDuLieu, voilesDuLieu } from './monde/meteo';
+import { meteoDuLieu } from './meteoDuLieu';
 import { heightAt, isIndoor, tileAt, type Scene } from './monde/scene';
 import { terrainOpaque, terrainWalkable } from './monde/terrain';
 import { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
@@ -159,20 +160,20 @@ function solDuPourtour(scene: Scene, cat: Catalogue): SolDuHorsCarte | null {
 }
 
 /** La lumière de la scène de `etat` à son heure, sous le regard `regard`, telle que le groupe la voit. */
-export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
+export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
   const { scene, gameTime } = etat;
   const vue = { ...etat, catalogue: cat };
   const interieur = isIndoor(scene);
   const palier = ambientScalar(scene, gameTime, etat.lightLevel, cat);
-  const meteo = sceneWeatherFx(scene, cat);
-  const sousLaMeteo = (c: string): string => (meteo ? melange(c, meteo.tint, meteo.alpha) : c);
+  const voiles = voilesDuLieu(fxDuLieu(meteoDuLieu(etat), cat));
+  const sousLaMeteo = (c: string): string => voiles.reduce((teinte, v) => melange(teinte, v.tint, v.alpha), c);
   const deNuit = (c: string): string => sousLaMeteo(melange(NUIT, c, palier));
   const course = sceneSun(scene, gameTime, cat);
   const soleil = course && course.elevationDeg > 0
     ? {
         vers: course.dir,
         couleur: sousLaMeteo(melange(SOLEIL_RASANT, SOLEIL_HAUT, Math.min(1, course.elevationDeg / TEINTE_DE_JOUR_DEG))),
-        energie: ENERGIE_DU_SOLEIL * palier * Math.min(1, course.elevationDeg / FONDU_DU_SOLEIL_DEG) * (1 - (meteo?.alpha ?? 0)),
+        energie: ENERGIE_DU_SOLEIL * palier * Math.min(1, course.elevationDeg / FONDU_DU_SOLEIL_DEG) * voiles.reduce((part, v) => part * (1 - v.alpha), 1),
       }
     : null;
   const ambiance = cat['ambiance.json'];
@@ -180,7 +181,7 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaiss
   const depuisLOeil = regard === 'immersion';
   const dedans = interieur || (depuisLOeil && shelterSectionAt(shelterField(scene, cat), etat.partyPos.x, etat.partyPos.y) !== null);
   const profondeur = dedans ? pov.depth.indoor : pov.depth.outdoor;
-  const resserrement = depuisLOeil && !dedans ? sceneBrume(scene, cat)?.povTightenK ?? 1 : 1;
+  const resserrement = depuisLOeil && !dedans ? Math.min(1, ...voiles.map((v) => v.brume?.povTightenK ?? 1)) : 1;
   const sol = solDuPourtour(scene, cat);
   return {
     soleil,

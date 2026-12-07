@@ -3,7 +3,7 @@
  * l'ouverture que l'hôte tient et de la présence d'un réseau. Le noyau offre chaque attribution de siège
  * (`siegesOfferts`) ; ce module n'en nomme aucun verbe.
  */
-import { siegesDeLaTable, siegesOfferts, type Jeu as Partie } from '../noyau/index';
+import { siegesDeLaTable, siegesOfferts, type TableDesSieges } from '../noyau/index';
 import { t } from '../i18n';
 import { estObjet } from '../lib/objet.mjs';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -42,7 +42,7 @@ const champ = (verbe: string, nom: string, libelle: string): Saisie => ({ type: 
 const formulaire = (verbe: string, libelle: string, refus: string | null, champs: Saisie[]): Formulaire => ({ type: 'formulaire', id: verbe, libelle, verbe, focus: false, refus, champs });
 
 /** L'état du lien d'un invité. */
-function lienDeLInvite(net: Partie['net']): Ligne {
+function lienDeLInvite(net: TableDesSieges['net']): Ligne {
   if (net.hoteAbsent) return ligne('lien', t('coop.invite.attente.hoteAbsent'), 'alerte');
   if (net.connection === 'reconnexion') return ligne('lien', t('coop.invite.attente.reconnexion'), 'alerte');
   return ligne('lien', t('coop.invite.attente.defaut'));
@@ -50,7 +50,7 @@ function lienDeLInvite(net: Partie['net']): Ligne {
 
 /** Les zones du salon de la partie `etat` (`null` : aucune partie ouverte), pendant l'ouverture `ouverture`, l'hôte
  *  ayant un réseau ou non (`reseau`). */
-export function zonesDuSalon(etat: Pick<Partie, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
+export function zonesDuSalon(etat: TableDesSieges | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
   const net = etat?.net ?? null;
   const enSession = net !== null && net.mode !== 'local';
   const enCours = ouverture !== null && 'enCours' in ouverture;

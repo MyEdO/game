@@ -39,10 +39,7 @@ export const icons: IconFamily = [
   {
     id: 'etat/a-terre',
     label: 'À Terre',
-    svg:
-      `<path ${KF} d="M3.6 20.6 C9 20.2 15 20.2 20.4 20.6"/>` +
-      `<circle ${F} cx="5.8" cy="16.5" r="2.1"/>` +
-      `<path ${F} d="M8.3 15.6 C10.9 14.8 13.3 14.9 15.5 15.5 L19.8 17.4 C20.3 17.7 20.2 18.4 19.7 18.4 L8.7 18.2 C7.7 18.1 7.6 16.1 8.3 15.6 Z"/>`,
+    trace: '<path d="M3.500 18.500h17M6 14.500h8.500l3.500-3.500"/><circle cx="19.500" cy="9" r="1.800"/>',
   },
   {
     id: 'etat/brise',
@@ -89,9 +86,7 @@ export const icons: IconFamily = [
   {
     id: 'etat/hemorragique',
     label: 'Hémorragique',
-    svg:
-      `<path ${F} d="M4.9 6.2 C9.4 4.7 14.6 4.7 19.1 6.2 C14.6 7.8 9.4 7.8 4.9 6.2 Z"/>` +
-      `<path ${F} d="M12 9.9 C14.2 13.1 15.3 15.3 15.3 17.1 C15.3 19.2 13.9 20.7 12 20.7 C10.1 20.7 8.7 19.2 8.7 17.1 C8.7 15.3 9.8 13.1 12 9.9 Z"/>`,
+    trace: '<path d="M12 4c3 4 5 6.500 5 9.500a5 5 0 0 1-10 0C7 10.500 9 8 12 4z"/>',
   },
   {
     id: 'etat/surpris',

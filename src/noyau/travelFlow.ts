@@ -80,7 +80,7 @@ import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { deDeLaTableTiree, facesDuDe, tableOuverte, type BandeOuverte, type PorteurDeDe } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, type Season, type Weather } from '../engine/travelStages';
+import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type Season, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
 import { buildStageSteps, buildWeatherResistanceSteps, groupeAuxAguets, type StageContext } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
@@ -113,7 +113,12 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import {
+  entreeDeDonnee,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  campDuJet,
+} from '../engine/journal';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -846,7 +851,7 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
     label: t('step.stageWeather'),
     die: weatherDie(saison.id, cat),
     rows: stageWeatherRows(saison.entries),
-    lines: (die) => [t('out.stageWeather', { weather: weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label })],
+    lines: (die) => [weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label],
   }]),
 ));
 
@@ -1474,15 +1479,10 @@ export const TABLES = {
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
       const jours = get().travelPlan?.recap?.days ?? [];
       const recapDay = jours.length ? jours[jours.length - 1] : undefined;
-      if (recapDay) {
-        recapDay.weather = { id: w, roll: tiree.roll };
-        recapDay.lines.push({ entree: ligneDeTexte(t('out.stageWeather', { weather: weatherCondition(w, get().catalogue).label })) });
-      }
-      // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe.
-      // La ligne de météo vient de la TABLE (source unique de son libellé) et rejoint le journal comme
-      // toute conséquence — le dé, lui, reste sur la rangée : la prose ne le répète pas.
+      if (recapDay) recapDay.weather = { id: w, roll: tiree.roll };
+      // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe. #3534 ; #5790
       return {
-        applique: tiree.lines.map((x) => ligneDeTexte(x)),
+        applique: [entreeDeDonnee(weatherRef(w))],
         insert: [...buildWeatherResistanceSteps(get, w), ...buildStageSteps(get, set, w, season)],
       };
     },

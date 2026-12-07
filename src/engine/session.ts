@@ -8,6 +8,8 @@
  */
 import { Combatant } from './types';
 import { determinationDe, resolveMax } from './talentEffects';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** PX d'une Ambition accomplie (LDB 05) : +50 (court terme, l.795) ou +500 (long terme, l.799). */
 export function ambitionXp(scope: 'short' | 'long'): number {
@@ -40,6 +42,6 @@ export function heroSessionXp(personal: SessionAmbition, group: SessionAmbition)
  * Points de Détermination »). +`points` Points, plafonnés au maximum du héros (`resolveMax`). Renvoie le
  * nouveau total de Détermination.
  */
-export function regainDetermination(hero: Combatant, points = 1): number {
-  return Math.min(resolveMax(hero), determinationDe(hero) + Math.max(0, points));
+export function regainDetermination(hero: Combatant, points = 1, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.min(resolveMax(hero, cat), determinationDe(hero) + Math.max(0, points));
 }

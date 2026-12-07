@@ -1,21 +1,9 @@
-[gd_resource type="Theme" load_steps=11 format=3]
+[gd_resource type="Theme" load_steps=8 format=3]
 
 [ext_resource type="FontVariation" path="res://art/police_des_titres.tres" id="1_titres"]
 [ext_resource type="FontVariation" path="res://art/police_des_rubriques.tres" id="2_rubriques"]
 [ext_resource type="FontVariation" path="res://art/police_penchee.tres" id="3_penchee"]
 [ext_resource type="Script" path="res://scripts/cadre.gd" id="4_cadre"]
-[ext_resource type="StyleBox" path="res://art/ombre_de_panneau.tres" id="5_ombre"]
-
-[sub_resource type="StyleBox" script_class="CadreDeMatiere" id="Tablette"]
-content_margin_left = 16.0
-content_margin_top = 14.0
-content_margin_right = 16.0
-content_margin_bottom = 9.0
-script = ExtResource("4_cadre")
-cadre = "chene-ferre"
-matiere = "prop--bois-chene"
-teinte = Color(0.62, 0.55, 0.48, 1)
-ombre = ExtResource("5_ombre")
 
 [sub_resource type="StyleBox" script_class="CadreDeMatiere" id="Ruban"]
 content_margin_left = 29.0
@@ -38,12 +26,6 @@ script = ExtResource("4_cadre")
 cadre = "pastille"
 
 [resource]
-PileDuPoste/base_type = &"VBoxContainer"
-PileDuPoste/constants/separation = -29
-PosteDeLaTablette/base_type = &"MarginContainer"
-PosteDeLaTablette/constants/margin_right = 10
-Tablette/base_type = &"PanelContainer"
-Tablette/styles/panel = SubResource("Tablette")
 RangeeDeCases/base_type = &"HBoxContainer"
 RangeeDeCases/constants/separation = 0
 SaillieDuMeuble/base_type = &"MarginContainer"
@@ -55,11 +37,13 @@ GarniDuMeuble/constants/margin_bottom = 7
 RangeeDuMeuble/base_type = &"HBoxContainer"
 RangeeDuMeuble/constants/separation = 22
 GaucheDuMeuble/base_type = &"MarginContainer"
-GaucheDuMeuble/constants/margin_top = 64
+GaucheDuMeuble/constants/margin_top = 42
 DroiteDuMeuble/base_type = &"MarginContainer"
 DroiteDuMeuble/constants/margin_top = 24
 RangsDuMeuble/base_type = &"VBoxContainer"
-RangsDuMeuble/constants/separation = 20
+RangsDuMeuble/constants/separation = 0
+LigneDuMeuble/base_type = &"HBoxContainer"
+LigneDuMeuble/constants/separation = 22
 PileDeMesure/base_type = &"VBoxContainer"
 PileDeMesure/constants/separation = 3
 PileDOffre/base_type = &"VBoxContainer"

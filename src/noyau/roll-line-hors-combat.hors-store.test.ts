@@ -275,7 +275,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
       skills: [{ id: 'survie-en-exterieur', advances: 5, characteristic: 'agilite' }] as never,
     });
     fresh([meneur, aide]);
-    set({ scene: { ...scene, weather: 'neige' } } as never);
+    set({ scene: { ...scene, weather: { id: 'neige' } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: true });
     const st = jetDe(steps.find((s) => s.kind === 'abri-de-fortune')!);
 
@@ -288,13 +288,13 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     expect(inexplique(st)).toBe(0);
   });
 
-  it('Exposition : la pénalité « sans manteau » est SUR LA CIBLE et nommée (tente + tempête)', () => {
+  it('Exposition : la pénalité « sans manteau » est SUR LA CIBLE et nommée (tente + blizzard)', () => {
     const transi = campeur({
       id: 'tra', label: 'Transi',
       items: [{ ...itemFromTrappingById('tente', idsDeTest)!, uid: 't', enc: 2, equipped: false }] as never,
     });
     fresh([transi]);
-    set({ scene: { ...scene, weather: 'tempete' } } as never);
+    set({ scene: { ...scene, weather: { id: 'blizzard' } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: true });
     const expo = steps.filter((s) => s.kind === 'exposition-nocturne');
     expect(expo.length, 'une nuit extrême SOUS TENTE garde le rythme difficile').toBeGreaterThan(0);

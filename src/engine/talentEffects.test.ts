@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Combatant } from './types';
+import { CHAR_KEYS, Combatant } from './types';
 import {
   talentCharBonusById,
   applyTalentAcquisition,
@@ -9,13 +9,31 @@ import {
   careerTalentAdditions,
   baseWithTalents,
 } from './talentEffects';
-import { effectiveMovement } from './encumbrance';
 import { blessuresPosees } from './characteristics';
+import { passiveMods } from './trauma';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+type Talent = NonNullable<LivreDeTest['talents.json']>[number];
+const source = { book: 'livre-de-base', page: 132 } as const;
+const talent = (id: string, passive?: Talent['passive']): Talent => ({ id, type: 'talents', label: `Talent ${id}`, source, max: 1, test: null, passive });
+/** Le Talent de fixture qui donne +5 à la Caractéristique `k`. */
+const plusCinq = (k: string) => `plus-cinq-${k}`;
+const cat = catalogueDeTest({
+  'talents.json': [
+    ...CHAR_KEYS.map((k) => talent(plusCinq(k), [{ op: 'charMod', characteristic: k, mod: 5 }])),
+    talent('sans-passif'),
+    talent('mouvement', [{ op: 'moveMod', mod: 1 }]),
+    talent('blessures-par-be', [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'endurance' } }]),
+    talent('chance', [{ op: 'attrMod', attr: 'fortune', mod: 1 }]),
+    talent('determination', [{ op: 'attrMod', attr: 'resolve', mod: 1 }]),
+    talent('artisan', [{ op: 'grantCareerSkill', skill: { id: 'metier', choix: true } }]),
+    talent('langue-magick', [{ op: 'grantCareerSkill', skill: { id: 'langue', spec: 'magick' } }]),
+    talent('chant', [{ op: 'grantCareerSkill', skill: { id: 'divertissement', spec: 'chant' } }]),
+    talent('frenesie-en-carriere', [{ op: 'grantCareerTalent', talent: { id: 'frenesie' } }]),
+  ],
+});
+
 const hero = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
@@ -37,82 +55,70 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
   })) as unknown as Combatant;
 
 describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pas comme Augmentation)', () => {
-  it('mapping addCharacteristic → clé courte pour les 10 talents', () => {
-    expect(talentCharBonusById('guerrier-ne', cat)).toBe('capacite-de-combat');
-    expect(talentCharBonusById('tireur-de-precision', cat)).toBe('capacite-de-tir');
-    expect(talentCharBonusById('tres-fort', cat)).toBe('force');
-    expect(talentCharBonusById('tres-resistant', cat)).toBe('endurance');
-    expect(talentCharBonusById('vivacite', cat)).toBe('initiative');
-    expect(talentCharBonusById('reflexes-foudroyants', cat)).toBe('agilite');
-    expect(talentCharBonusById('doigts-de-fee', cat)).toBe('dexterite');
-    expect(talentCharBonusById('perspicace', cat)).toBe('intelligence');
-    expect(talentCharBonusById('imperturbable', cat)).toBe('force-mentale');
-    expect(talentCharBonusById('affable', cat)).toBe('sociabilite');
-    expect(talentCharBonusById('baratiner', cat)).toBe(null);
-    // addCharacteristic non-Caractéristique (Blessure, Chance…) → pas de +5.
-    expect(talentCharBonusById('dur-a-cuire', cat)).toBe(null);
-    expect(talentCharBonusById('chanceux', cat)).toBe(null);
+  it('la Caractéristique du premier `charMod` du Talent ; sans `charMod`, null', () => {
+    for (const k of CHAR_KEYS) expect(talentCharBonusById(plusCinq(k), cat)).toBe(k);
+    expect(talentCharBonusById('sans-passif', cat)).toBe(null);
+    // attrMod (Blessures, Chance) n'est pas une Caractéristique → pas de +5.
+    expect(talentCharBonusById('blessures-par-be', cat)).toBe(null);
+    expect(talentCharBonusById('chance', cat)).toBe(null);
   });
   it('applyTalentAcquisition : +5 passif, valeur effective = 35, AUCUNE Augmentation comptée', () => {
-    const h = hero({ talents: [{ talentId: 'tres-fort', times: 1 }] });
-    applyTalentAcquisition(h, 'tres-fort', undefined, cat); // id stable du Talent — le talent est déjà dans la liste
+    const h = hero({ talents: [{ talentId: plusCinq('force'), times: 1 }] });
+    applyTalentAcquisition(h, plusCinq('force'), undefined, cat); // le talent est déjà dans la liste
     // La valeur brute reste 30 (non cuite) ; le passif charMod la porte — baseWithTalents = 35.
-    expect(h.characteristics.force).toBe(30); // base INCHANGÉE (passif, plus cuit)
-    expect(baseWithTalents(h, 'force', cat)).toBe(35); // base + passif talent = 35
+    expect(h.characteristics.force).toBe(30);
+    expect(baseWithTalents(h, 'force', cat)).toBe(35);
     expect(h.charAdvances?.force ?? 0).toBe(0);
   });
-  it('Véloce : +1 Mouvement via passif moveMod (LDB 10)', () => {
-    const h = hero({ talents: [{ talentId: 'veloce', times: 1 }] });
-    applyTalentAcquisition(h, 'veloce', undefined, cat); // id stable du Talent
-    // Le Mouvement brut reste 4 ; le passif moveMod le porte — effectiveMovement = 5.
-    expect(h.movement).toBe(4); // base INCHANGÉE (passif, plus muté)
-    expect(effectiveMovement(h)).toBe(5); // base + passif moveMod = 5
+  it('+1 Mouvement : passif moveMod, le Mouvement brut reste inchangé (LDB 10)', () => {
+    const h = hero({ talents: [{ talentId: 'mouvement', times: 1 }] });
+    applyTalentAcquisition(h, 'mouvement', undefined, cat);
+    expect(h.movement).toBe(4);
+    expect(passiveMods(h, cat).map((m) => m.op)).toEqual([{ op: 'moveMod', mod: 1 }]);
   });
 });
 
 describe('attributs dérivés des talents', () => {
-  it('Dur à cuire : +BE Points de Blessure par acquisition, qui suivent le BE (LDB 10 l.384)', () => {
-    const h = hero({ talents: [{ talentId: 'dur-a-cuire', times: 1 }] });
-    expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 3 + 3 + 3); // BF+2BE+BFM + Dur à cuire
+  it('+BE Points de Blessure par acquisition, qui suivent le BE (LDB 10 l.384)', () => {
+    const h = hero({ talents: [{ talentId: 'blessures-par-be', times: 1 }] });
+    expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 3 + 3 + 3); // BF+2BE+BFM + talent
     h.talents[0].times = 2;
     expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 3 + 3 + 6);
     h.characteristics.endurance = 40;
     expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 4 + 3 + 8);
   });
-  it('Chanceux : Chance max = Destin + niveaux (LDB 10)', () => {
+  it('Chance max = Destin + niveaux (LDB 10)', () => {
     expect(fortuneMax(hero(), cat)).toBe(2);
-    expect(fortuneMax(hero({ talents: [{ talentId: 'chanceux', times: 2 }] }), cat)).toBe(4);
+    expect(fortuneMax(hero({ talents: [{ talentId: 'chance', times: 2 }] }), cat)).toBe(4);
   });
-  it('Obstiné : Détermination max = Résilience + niveaux (LDB 10)', () => {
+  it('Détermination max = Résilience + niveaux (LDB 10)', () => {
     expect(resolveMax(hero(), cat)).toBe(1);
-    expect(resolveMax(hero({ talents: [{ talentId: 'obstine', times: 1 }] }), cat)).toBe(2);
+    expect(resolveMax(hero({ talents: [{ talentId: 'determination', times: 1 }] }), cat)).toBe(2);
   });
 });
 
 describe('« Ajoutez la Compétence X à n\'importe quelle Carrière que vous entamez » (LDB 10)', () => {
-  it('Maître artisan (Forgeron) → Métier (Forgeron) ; Sorcier ! → Langue (Magick)', () => {
+  it('la spec du talent comble l’emplacement « Au choix » ; une spec fixe passe telle quelle ; sans op, rien', () => {
     const h = hero({
       talents: [
-        { talentId: 'maitre-artisan', spec: 'forgeron', times: 1 },
-        { talentId: 'sorcier', times: 1 },
-        { talentId: 'oreille-absolue', times: 1 },
-        { talentId: 'voyageur-aguerri', times: 1 },
-        { talentId: 'baratiner', times: 1 }, // sans addSkill → rien
+        { talentId: 'artisan', spec: 'forgeron', times: 1 },
+        { talentId: 'langue-magick', times: 1 },
+        { talentId: 'chant', times: 1 },
+        { talentId: 'sans-passif', times: 1 },
       ],
     });
     // Refs STRUCTURÉES (id, spec) — l'affichage (refLabel/specLabel) se fait au point d'usage, pas ici.
-    const adds = careerSkillAdditions(h, cat);
-    expect(adds).toContainEqual({ id: 'metier', spec: 'forgeron' }); // spec « Au choix » reportée sur celle du talent
-    expect(adds).toContainEqual({ id: 'langue', spec: 'magick' });
-    expect(adds).toContainEqual({ id: 'divertissement', spec: 'chant' });
-    expect(adds).toContainEqual({ id: 'savoir', spec: 'region' });
-    expect(adds).toHaveLength(4);
+    expect(careerSkillAdditions(h, cat)).toEqual([
+      { id: 'metier', spec: 'forgeron' },
+      { id: 'langue', spec: 'magick' },
+      { id: 'divertissement', spec: 'chant' },
+    ]);
   });
 });
 
 describe('« Le Talent X est ajouté à la liste des Talents de vos Carrières » (LDB 10, op grantCareerTalent)', () => {
-  it('Flagellant → Frénésie ajoutée aux carrières ; un talent sans op → rien', () => {
-    expect(careerTalentAdditions(hero({ talents: [{ talentId: 'flagellant', times: 1 }] }), cat)).toEqual([{ id: 'frenesie' }]);
-    expect(careerTalentAdditions(hero({ talents: [{ talentId: 'baratiner', times: 1 }] }), cat)).toEqual([]);
+  it('l’op grantCareerTalent ajoute son Talent aux carrières ; un talent sans op → rien', () => {
+    expect(careerTalentAdditions(hero({ talents: [{ talentId: 'frenesie-en-carriere', times: 1 }] }), cat)).toEqual([{ id: 'frenesie' }]);
+    expect(careerTalentAdditions(hero({ talents: [{ talentId: 'sans-passif', times: 1 }] }), cat)).toEqual([]);
   });
 });

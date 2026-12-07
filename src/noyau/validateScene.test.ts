@@ -52,7 +52,7 @@ const CAT = catalogueDeTest({
   }],
   'planDeBestiaire.json': [
     ...LIVRE_DU_PERSONNAGE['planDeBestiaire.json'],
-    ...['amibe', 'goule', 'sangsue-geante'].map((id) => ({ id, type: 'planDeBestiaire' as const, label: id, omis: 'Pas de rendu attendu.' })),
+    ...['amibe', 'goule', 'sangsue-geante'].map((id) => ({ id, type: 'planDeBestiaire' as const, label: id, omis: 'Pas de rendu attendu.', localisations: 'humanoide' as const, maison: 'fixture' })),
   ],
   'traits.json': [{ id: 'corruption', type: 'traits', label: 'Corruption', specsSource: 'exposureLevels', source }],
   'props.json': [
@@ -898,7 +898,7 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     ['retirer l’entité', (s) => deleteSel(s, { type: 'entity', id: 'pnj-sonde' }, CAT)],
     ['renommer la scène', (s) => setSceneLabel(s, `${s.label} (retouchée)`)],
     ['décrire', (s) => setSceneScalaires(s, { desc: 'Une description retouchée.' })],
-    ['changer la météo', (s) => setSceneScalaires(s, { weather: 'brouillard' })],
+    ['changer la météo', (s) => setSceneScalaires(s, { weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } })],
     ['poser un drapeau', (s) => setSceneFlags(s, { sonde: true })],
   ];
 

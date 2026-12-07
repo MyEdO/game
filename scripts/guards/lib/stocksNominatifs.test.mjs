@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   apportDeFusion,
+  bilanDeFusion,
   entreesNominatives,
   croissanceDesStocks,
   bilanDesStocks,
@@ -72,6 +73,51 @@ test('les mêmes formes sont classées par structure dans chaque dialecte et hor
     assert.equal(compter("const stock = Object.freeze(['src/a.ts'])", chemin), 1);
     assert.equal(compter("test('fixture', () => { const fichiers = ['src/a.ts'] })", chemin), 0);
   }
+});
+test('#5144 : lire un document par son nom dans une expression ne déclare aucune entrée', () => {
+  const suite = 'src/data/x.test.ts';
+  assert.equal(compter("const base = f();\nconst e = { ...copie(base['species.json'], 'gnomes', 'x'), g: 1 };\n", suite), 0);
+  assert.equal(compter("const base = f();\nfunction e() {\n  return { ...copie(base['species.json'], 'gnomes', 'x'), g: 1 };\n}\n", suite), 0);
+  assert.equal(compter("const base = f();\nconst e = { ...copie(base['species.json'], g), g: 1 };\n", suite), 0);
+  assert.equal(compter("const e = { lu: base['species.json'], declare: 'species.json' };\n", suite), 1);
+  assert.equal(compter("function stock() {\n  return ['src/a.ts'];\n}\n", suite), 1);
+});
+test('#5615 : une fusion qui réunit une entrée déplacée par le tronc et une entrée née au chantier sous le même fichier ne croît pas', () => {
+  const STOCK = 'scripts/raw/temoin-stock.json';
+  const entree = (fichier, ref) => `    {\n      "fichier": "Source/${fichier}.md",\n      "ref": "${ref}",\n      "occurrence": 1\n    }`;
+  const stock = (...entrees) => `{\n  "sites": [\n${entrees.join(',\n')}\n  ]\n}\n`;
+  const [a, b] = [entree('A', 'r1'), entree('A', 'r2')];
+  const deplacee = entree('B', 'r3');
+  const arrivee = entree('A', 'r3');
+  const neeAuChantier = entree('A', 'r4');
+  const croissance = (fusion) => croissanceDesCles(bilanDeFusion({
+    fichiers: [STOCK],
+    lire: { commune: () => stock(a, b, deplacee), parents: [() => stock(a, b, deplacee, neeAuChantier), () => stock(a, b, arrivee)], fusion: () => fusion },
+    tronc: 1,
+  })[0].parCle);
+  assert.equal(croissance(stock(a, b, arrivee, neeAuChantier)), 0);
+  assert.equal(croissance(stock(a, b, arrivee, neeAuChantier, entree('A', 'r5'))), 1);
+});
+test('#5615 : des entrées déplacées d\'un stock disparu ne croissent pas chez le receveur, même quand la dernière gagne sa virgule', () => {
+  const [A, B] = ['scripts/raw/a-stock.json', 'scripts/raw/b-stock.json'];
+  const entree = (fichier, ref) => `    {\n      "fichier": "Source/${fichier}.md",\n      "ref": "${ref}",\n      "occurrence": 1\n    }`;
+  const stock = (...entrees) => `{\n  "sites": [\n${entrees.join(',\n')}\n  ]\n}\n`;
+  const [x, y, z] = [entree('X', 'r1'), entree('Y', 'r2'), entree('Z', 'r3')];
+  const lignes = (texte) => texte.slice(0, -1).split('\n');
+  const avantA = stock(x, y);
+  const apresB = stock(x, y, z);
+  const diff = `diff --git a/${A} b/${A}\ndeleted file mode 100644\n--- a/${A}\n+++ /dev/null\n@@ -1,${lignes(avantA).length} +0,0 @@\n`
+    + lignes(avantA).map((l) => `-${l}`).join('\n')
+    + `\ndiff --git a/${B} b/${B}\n--- a/${B}\n+++ b/${B}\n@@ -2,0 +3,10 @@\n`
+    + lignes(apresB).slice(2, 12).map((l) => `+${l}`).join('\n') + '\n';
+  const images = {
+    lirePreImage: (f) => (f === A ? avantA : f === B ? stock(z) : null),
+    lirePostImage: (f) => (f === B ? apresB : null),
+  };
+  assert.deepEqual(croissanceDesStocks(diff, images), []);
+  const images2 = { ...images, lirePostImage: (f) => (f === B ? stock(x, y, entree('W', 'r4'), z) : null) };
+  const diff2 = diff.replace('@@ -2,0 +3,10 @@', '@@ -2,0 +3,15 @@').replace(/\n$/, '\n' + lignes(stock(x, y, entree('W', 'r4'), z)).slice(12, 17).map((l) => `+${l}`).join('\n') + '\n');
+  assert.deepEqual(croissanceDesStocks(diff2, images2).map((c) => [c.fichier, c.net]), [[B, 1]]);
 });
 test('un foyer est canonique et une déclaration attendue supplémentaire reste une croissance', () => {
   assert.equal(compter("const registre = { foyer: 'src/a.ts' }"), 0);

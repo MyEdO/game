@@ -20,7 +20,7 @@ const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filte
 
 describe('la planche du kit', () => {
   const page = document.createElement('div');
-  page.innerHTML = planche();
+  page.innerHTML = planche(() => ({ trace: '<path d="M4 4h16"/>' }));
 
   it.each(primitives)('montre la primitive %s', (n) => {
     expect(page.querySelector(`[data-primitive="${n}"]`)).not.toBeNull();
