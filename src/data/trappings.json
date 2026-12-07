@@ -18144,6 +18144,25 @@
     "difficulteDesIngredients": -10
   },
   {
+    "id": "ingredients-de-potion",
+    "type": "trappings",
+    "label": "Ingrédients de potion",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 160,
+      "note": "VDM 12 l.364"
+    },
+    "specsSource": "potions"
+  },
+  {
     "id": "les-ecrits-de-sedelmann",
     "type": "trappings",
     "label": "Les Écrits de Sedelmann",

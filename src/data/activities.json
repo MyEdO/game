@@ -3846,10 +3846,10 @@
       "activites": 1
     },
     "desc": "La création de potions peut être un procédé laborieux et les Personnages souhaiteront peut-être s'y atteler entre deux aventures. Un Personnage peut s'y essayer sur une potion précise en suivant le procédé décrit à la page 160. Ceci suppose qu'il a tous les ingrédients sous la main ou qu'il réussit à les trouver en choisissant l'Activité *Passer commande* ou *Réunir des ingrédients*.\n\nIl doit également avoir accès à un laboratoire, sauf s'il a le Talent *Concocter* (page 161).",
-    "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; aucun catalogue de potions n'existe en donnée — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
+    "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
     "blocked": {
-      "ticket": "#890",
-      "raison": "14 potions VDM existent en donnée (trappings.json) mais restent en PROSE : Instabilité, Difficulté des ingrédients, Difficulté et coût de création, cuvée ne sont pas des champs consommables, et la table Conditions/Test de brassage (folio 160) manque ; le gate de laboratoire ou Talent Concocter (VDM 12 l.351-354, l.421) n'a pas de champ sur ActivityDef."
+      "ticket": "#2999",
+      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 12 l.368) ; le gate de laboratoire ou Talent Concocter (VDM 12 l.351-354, l.421) n'a pas de champ sur ActivityDef."
     },
     "stake": "Maladresse : un tirage sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec.",
     "stakeForm": "descripteur"
@@ -3872,8 +3872,19 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "ingredients-de-potion"
+              }
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -3888,11 +3899,7 @@
       "page": 34
     },
     "desc": "Réunir des ingrédients pour des potions suppose qu'un Personnage passe une semaine dans un lieu adéquat comme expliqué à la page 155. Si le MJ pense qu'un tel endroit est suffisamment proche, le Personnage peut dépenser une Activité à réunir des ingrédients. S'il échoue au premier essai, il peut réessayer en réalisant une deuxième Activité.",
-    "maison": "La récolte est un Test de Savoir (Herbes) « modifié par la Difficulté des ingrédients », propre à chaque potion (VDM 12 folio 160) : sans catalogue de potions en donnée, Intermédiaire (+0) par défaut.",
-    "blocked": {
-      "ticket": "#890",
-      "raison": "Les potions existent en donnée (trappings.json) mais leur Difficulté des ingrédients et leur Emplacement restent en PROSE, pas des champs consommables par la récolte : la Difficulté de ce Test dépend de la potion visée sans pouvoir être lue."
-    },
+    "maison": "Le lieu « suffisamment proche » (VDM 02 l.800) est l’arbitrage maison de la règle optionnelle `ingredients-a-proximite`.",
     "stake": "Réussite : les ingrédients de la potion sont réunis. Échec : une deuxième Activité permet de réessayer.",
     "stakeForm": "descripteur"
   },
