@@ -90,6 +90,21 @@ it.each([
   ]);
 });
 
+it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la table du catalogue reçu', (genre) => {
+  const documents = livreDe(cat);
+  const toutALaTete = catalogueDeTest({
+    ...documents,
+    'localisation.json': { ...documents['localisation.json']!, personnage: { shapes: { humanoide: [{ min: 1, max: 100, loc: 'tete' }] } } },
+  });
+  const jouer = (sous: typeof cat) => (genre === 'melee'
+    ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desEnSuite([24, 96], { boucle: true }), { defense: 'parade' }, sous)
+    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, sous));
+  const touche = jouer(toutALaTete);
+  expect(touche.defenderDetail, 'le coup est défendu').toBeDefined();
+  expect(touche.location).toBe('tete');
+  expect(jouer(cat).location).not.toBe('tete');
+});
+
 describe('rollMeleeDefender : pénalité de main secondaire APPLIQUÉE au jet de parade (pas que l’affichage)', () => {
   const main: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'main', hands: 1, uid: 'm' };
   const off: Weapon = { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'secondaire', hands: 1, uid: 'o' };
@@ -476,11 +491,9 @@ describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14
  * choisi, Résilience, touche déviée), `attackerDetail` s'explique intégralement (`inexplique === 0`)
  * ET annonce la MÊME `difficulty`/`difficultyParts` que la résolution d'ORIGINE de la même attaque.
  *
- * Le défaut mesuré : le détail recomposait la Difficulté depuis des modificateurs RECONSTRUITS, alors
- * que la cible venait d'un jet fait ailleurs. Un re-jet ne connaît ni la distance, ni l'`env` de
- * scène, ni le flanc/dos — la ligne annonçait « Intermédiaire (+0) » sur une attaque à −30 et l'écart
- * partait en chip « autres ». La Difficulté est désormais COMPOSÉE une fois par qui roule le jet, puis
- * TRANSPORTÉE (`frozenDifficulty`) : dépenser un point de Chance ne rejoue pas les circonstances.
+ * Un re-jet ne connaît ni la distance, ni l'`env` de scène, ni le flanc/dos : la Difficulté est COMPOSÉE
+ * une fois par qui roule le jet, puis TRANSPORTÉE (`frozenDifficulty`) ; dépenser un point de Chance ne
+ * rejoue pas les circonstances.
  */
 /** L'arithmétique EXACTE de l'écran (`reconciled`) — reste ≠ 0 ⇒ chip « autres ». */
 const inexplique = (d: RollBreakdown): number =>

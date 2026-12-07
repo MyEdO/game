@@ -16,7 +16,7 @@ const ARBRE: Branche = {
 let choix: string[] = [];
 /** La page : la liste, choisie `la`, dans un hôte qui écoute les clics comme une page. */
 function monter(la = '', o: { libre?: boolean } = {}): HTMLElement {
-  document.body.innerHTML = `<main>${listeAChoisir(ARBRE, la, 'data-a="objet"', { libelle: 'Objet', coche: '<path/>', ...o })}</main><button id="ailleurs">ailleurs</button>`;
+  document.body.innerHTML = `<main>${listeAChoisir(ARBRE, la, 'data-a="objet"', { libelle: 'Objet', coche: { trace: '<path/>' }, ...o })}</main><button id="ailleurs">ailleurs</button>`;
   choix = [];
   document.querySelector('main')!.addEventListener('click', (ev) => {
     const b = (ev.target as Element).closest<HTMLElement>('button[data-a]');
@@ -118,7 +118,7 @@ describe('la liste à choisir', () => {
   });
 
   it('une liste plate est un arbre d’un seul niveau', () => {
-    document.body.innerHTML = listeAChoisir({ entrees: [{ cle: '1', nom: 'Un' }, { cle: '2', nom: 'Deux' }] }, '2', 'data-a="niveau"', { coche: '<path/>' });
+    document.body.innerHTML = listeAChoisir({ entrees: [{ cle: '1', nom: 'Un' }, { cle: '2', nom: 'Deux' }] }, '2', 'data-a="niveau"', { coche: { trace: '<path/>' } });
     champ().click();
     expect(colonnes()).toEqual([['Un', 'Deux']]);
     expect(deroulant().querySelector('.fiche-de-liste')!.textContent).toBe('2');
@@ -142,7 +142,7 @@ describe('la liste à choisir', () => {
 
   it('la case à cocher porte ses attributs sur la case native, cochée ou non, avec son libellé', () => {
     const hote = document.createElement('div');
-    hote.innerHTML = caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: '<path/>' }) + caseACocher('Mutant', 'data-a="mutant"', { coche: '<path/>' });
+    hote.innerHTML = caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: { trace: '<path/>' } }) + caseACocher('Mutant', 'data-a="mutant"', { coche: { trace: '<path/>' } });
     const cases = [...hote.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(cases.map((c) => [c.dataset.a, c.checked])).toEqual([['lanceur', true], ['mutant', false]]);
     expect(cases[0].closest('label')!.textContent).toBe('Lanceur');

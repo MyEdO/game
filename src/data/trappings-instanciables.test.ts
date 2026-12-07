@@ -21,6 +21,7 @@ import {
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
 import { isMagicWeapon } from '../engine/qualities/dispatch';
+import { isConsumable } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { weaponFromItem } from '../engine/items';
 import type { RNG } from '../engine/dice';
@@ -245,5 +246,15 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
       const attendues = siennes.filter((a) => groupe === undefined || a.groupe === groupe).map((a) => a.id);
       expect(new Set(reservees(valeursDeLEmplacement(e, skaven))), e.adresse).toEqual(new Set(attendues));
     }
+  });
+});
+
+describe('consommables du catalogue livré', () => {
+  it('chaque objet à `consumable` offre un usage (Flow non vide)', () => {
+    const vides = trappings
+      .filter((t) => t.consumable)
+      .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById))
+      .map((t) => t.id);
+    expect(vides).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import { plaque } from './kit';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
-  icone: () => '',
+  icone: () => ({ trace: '' }),
   fond: () => '',
   paysage: () => '',
   portrait: () => '',

@@ -125,7 +125,7 @@ scenes.push(scene({
     "L'automne rend la Mer des Griffes mauvaise et le fret précieux. Le baron Ludolf Köhler attend sur le quai, " +
     "à côté du Grimm amarré. Frère Aldo bénit les départs ; Dame Kramer surveille le chargement de son fret ; " +
     "Griet accorde son luth.",
-  weather: 'brouillard',
+  visibilite: { id: 'brouillard' },
   base: 'sable',
   legend: { '~': 'eau', '=': 'planches' },
   rows: [
@@ -379,7 +379,7 @@ scenes.push(scene({
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
-  weather: 'brouillard',
+  visibilite: { id: 'brouillard' },
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case, MDG 13 l.362 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
@@ -455,7 +455,7 @@ scenes.push(scene({
   desc:
     "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où " +
     "le chat du bord tombe malade.",
-  weather: 'neige',
+  weather: { id: 'neige' },
   base: 'sable',
   legend: { '~': 'eau', '=': 'planches' },
   rows: [
@@ -558,7 +558,6 @@ scenes.push(scene({
   desc:
     "Au petit matin, le langskip d'Olg Blóðsalt fond sur le Grimm chargé de laine. Poursuite, feu de chasse, " +
     "collision, abordage — le morceau de bravoure de la traversée.",
-  weather: 'tempete',
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case) : duel de coques NAVIRE-UNITÉ. Le langskip d'Olg (rapide, M6 aux avirons) FOND sur le

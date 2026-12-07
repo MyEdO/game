@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import type { Weather } from '../engine/travelStages';
 import * as fiches from '../noyau/ficheDuPorteur';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { lignesDuJournal, TETE_DU_ROUND_SUIVANT, zonesDeLEcran } from './ecran';
@@ -424,13 +425,13 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
 describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
   /** La nuit d'Anna au campement (sauf `places`), sous le temps `weather`, et ce que l'écran en dit : la tête de la
    *  scène, le temps, la note, et les alertes de sa carte. */
-  const nuit = (o: { places?: Record<string, boolean>; weather?: string; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
+  const nuit = (o: { places?: Record<string, boolean>; weather?: Weather; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
     const anna = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Anna', seed: 11 }), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
     anna.items = [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])];
     if (o.hemorragique) poserEtatAAuteur(anna, 'hemorragique', 1, null);
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
-      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: o.weather } } : {}) } as Partial<Jeu> });
+      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: { id: o.weather } } } : {}) } as Partial<Jeu> });
       banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.days ? { days: o.days } : {}), ...(o.quality ? { quality: o.quality } : {}) });
       if (o.rien) banc.actions.fenetreChoisir('repos', 'pitance', 'rien', anna.id);
       const etat = banc.getState();
@@ -445,8 +446,8 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     }
   };
 
-  it('la tempête au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
-    expect(nuit({ weather: 'tempete', hemorragique: true, rien: true })).toEqual({
+  it('le blizzard au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
+    expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Temps de chien', 'alerte']],
       alertes: ['à stabiliser (pas de repos réparateur)', 'Ventre vide', 'Exposition ×4'],
     });

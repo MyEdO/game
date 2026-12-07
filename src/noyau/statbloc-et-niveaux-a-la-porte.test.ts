@@ -10,7 +10,6 @@ import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { SPECIES_BODY_SHAPE } from '../engine/bodyForm';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { locationLabel } from '../engine/types';
 import type { CreatureData } from '../data';
@@ -20,7 +19,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 const source = { book: 'livre-de-base' as const, page: 1 };
 const espece = (id: string) => idDeFixtureSousCatalogue('species', id, undefined, catalogueDeTest({}));
 const RACE = espece('espece-humanoide-de-la-fixture-niveaux');
-const QUADRUPEDE = espece(Object.keys(SPECIES_BODY_SHAPE).find((k) => SPECIES_BODY_SHAPE[k] === 'quadrupede')!);
+const QUADRUPEDE = espece('espece-quadrupede-de-la-fixture-niveaux');
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-la-fixture-niveaux', undefined, catalogueDeTest({}));
 
 const niveau = (level: number) => ({
@@ -66,6 +65,9 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
       specs: [{ id: 'specialite-a', label: 'Spécialité A' }, { id: 'specialite-b', label: 'Spécialité B' }, { id: 'specialite-c', label: 'Spécialité C' }] }]);
   poserLeDataset('trappings', (livre) => [...livre,
     { id: ARME, type: 'trappings', label: 'Arme de la fixture', categorie: 'melee', subType: null, availability: null, price: null, source, damage: { plusBF: true, flat: 3 }, reach: null, qualities: [] }]);
+  poserLeDataset('planDeBestiaire', (livre) => [...livre,
+    { id: RACE, type: 'planDeBestiaire', label: 'Espèce humanoïde de la fixture', omis: 'fixture', localisations: 'humanoide', source },
+    { id: QUADRUPEDE, type: 'planDeBestiaire', label: 'Espèce quadrupède de la fixture', omis: 'fixture', localisations: 'quadrupede', source }]);
   poserLeDataset('creatures', (livre) => [...livre,
     profil('profil-de-la-fixture', traitsImprimes, 14, RACE),
     profil('nuee-de-la-fixture', [...traitsImprimes, { id: 'nuee-de-la-fixture' }], 70, RACE),

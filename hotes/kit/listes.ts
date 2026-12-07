@@ -1,13 +1,13 @@
 /**
  * Les listes du kit (#5220) : la puce, la ligne de liste, le séparateur et le filet. Chaînes HTML que dessine `lignes.css`.
  */
-import { apercuDe, picto, type Apercu } from './kit';
+import { apercuDe, picto, type Apercu, type DessinDIcone } from './kit';
 import { releve } from './textes';
 
 /** La puce d'une ligne, de la teinte de son texte : le losange, ou la coche de la ligne choisie, son dessin
  *  (`interface/fait`) passé. */
-export const puce = (coche = '') =>
-  (coche ? `<i class="coche" data-primitive="puce">${picto(coche, 15)}</i>` : '<i class="losange" data-primitive="puce"></i>');
+export const puce = (coche?: DessinDIcone) =>
+  (coche ? `<i class="coche" data-primitive="puce">${picto(coche, 15, '', 2)}</i>` : '<i class="losange" data-primitive="puce"></i>');
 
 /** La ligne d'une liste, 28 de haut : sa `marque` devant le nom (une `puce`, un pictogramme, un portrait, un sceau) ; sa
  *  `precision`, sous le nom, la porte à 44 ; `fin` au bout (chiffres, étiquette, plaques) ; `choisie` : bordure de laiton ;

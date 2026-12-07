@@ -175,6 +175,10 @@ const ATTENDU = {
     // `git status --short --ignored` identique avant et après, sur ce worktree et sur l'arbre principal.
     'scripts/git-hooks/pre-commit.test.mjs',
     'scripts/git-hooks/pre-push.test.mjs',
+    // +1 le 2026-12-06 (#5396 B) : le banc de la porte de réécriture forge son dépôt JETABLE (`instanceDeDepot`) et
+    // son dossier de hooks (`mkdtempSync` + `writeFileSync` sous os.tmpdir(), `rmSync` en finally) : un `git commit
+    // --amend` sous le vrai hook ne se joue pas autrement, et l'arbre du dépôt n'est jamais écrit.
+    'scripts/git-hooks/reference-transaction.test.mjs',
     'scripts/git-hooks/three-way.mjs',
     // +1 le 2026-10-07 (#2071) : le banc de `cheminDEcriture` pose ses fichiers sous un `mkdtempSync`
     // de os.tmpdir() (`rmSync` en finally) — un chemin RÉEL ne se résout pas autrement ; l'arbre

@@ -25,7 +25,7 @@ import { campagneDuJeu } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
 import { applyEffects } from './combatEffects';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { arriverAuLieu } from './lieuFlow';
+import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { positionDuGroupe } from './compagnies';
 import { draineCascade } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -120,6 +120,7 @@ describe('#766 — save de campagne auto-suffisante et rejouable', () => {
         worldMap: { ...worldMap, places: [...worldMap.places, ville] },
         projet: { id: 'snap-projet' },
       });
+      banc.setState(quitterLeLieu(banc.getState()));
       arriverAuLieu(banc.getState, banc.setState, ville);
     };
 

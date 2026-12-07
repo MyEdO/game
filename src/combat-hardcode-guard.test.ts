@@ -58,7 +58,7 @@ const BASELINES: Record<string, number> = {
   'src/engine/weaponGroup.ts': 1,
   'src/engine/wearPenalty.ts': 2,
   'src/engine/woundsCalc.ts': 1,
-  'src/noyau/combatFlow.ts': 5,
+  'src/noyau/combatFlow.ts': 4,
   'src/noyau/testsDeScene.ts': 1,
   'projets/roguelite/src/noyau/soins.ts': 2,
 };

@@ -7,7 +7,13 @@
  * `ecran.css`.
  */
 import { cartouche } from './figures';
-import { cadre, croix, esc, rond } from './kit';
+import {
+  cadre,
+  croix,
+  esc,
+  rond,
+  type DessinDIcone,
+} from './kit';
 import { clouer } from './marques';
 import { issue } from './pages';
 import { releve } from './textes';
@@ -122,7 +128,7 @@ export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: 
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '' })}</div>`;
 
 /** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
-export const cartoucheAuTitre = (o: { icone: string; nom: string; sous: string | string[]; cle?: string }) =>
+export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string }) =>
   `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */
@@ -180,7 +186,7 @@ export const issueAuxPlaces = (texte: string, { suite = '', geste = '' } = {}): 
 
 /** Le geste qui fait avancer le combat ou le clôt : le rond maître de son dessin `trace` sous son libellé `texte`, posé
  *  au rôle `fin-du-tour` ; `ferme` : éteint, il ne se presse pas ; `attrs`, ceux du rond. */
-export const rondDeFin = (trace: string, texte: string, { ferme = false, attrs = '' } = {}): string =>
+export const rondDeFin = (trace: DessinDIcone, texte: string, { ferme = false, attrs = '' } = {}): string =>
   `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour" ${place(CADRES['fin-du-tour'])} data-primitive="rondDeFin">${rond(trace, texte, attrs, 'maitre', { ferme })}<span class="rubrique ombre">${texte}</span></div>`;
 
 /** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
@@ -213,7 +219,7 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
  *  d'un lieu, posée sur son décor, sans croix ni dialogue. */
-export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle?: Socle; fermer?: string }): string {
+export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
     ${o.cadres}

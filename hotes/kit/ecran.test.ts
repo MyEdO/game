@@ -17,7 +17,7 @@ describe('le gabarit d’écran du kit', () => {
   });
 
   it('l’écran est un dialogue nommé : ses cadres à leur rôle, le socle en rangée avec sa consigne, la croix', () => {
-    const page = poser(ecran({ nom: 'Fiche de Bjorn', fermer: '', cadres: cadreA(CADRES.identite, 'identité'), socle: { cartes: ['<button class="carte">A</button>', '<button class="carte">B</button>'], consigne: 'Qui tente ?' } }));
+    const page = poser(ecran({ nom: 'Fiche de Bjorn', fermer: { trace: '<path/>' }, cadres: cadreA(CADRES.identite, 'identité'), socle: { cartes: ['<button class="carte">A</button>', '<button class="carte">B</button>'], consigne: 'Qui tente ?' } }));
     const dialogue = page.querySelector('[role="dialog"]')!;
     expect(dialogue.getAttribute('aria-label')).toBe('Fiche de Bjorn');
     expect(page.querySelector<HTMLElement>('.place-cadre')!.dataset.rect).toBe(CADRES.identite.join(' '));
@@ -30,7 +30,7 @@ describe('le gabarit d’écran du kit', () => {
   });
 
   it('un lieu n’est ni dialogue ni fermable ; un socle sans carte dit son vide', () => {
-    const page = poser(ecran({ nom: 'Hameau', classe: 'lieu', fermer: '', cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
+    const page = poser(ecran({ nom: 'Hameau', classe: 'lieu', fermer: { trace: '<path/>' }, cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
     expect(page.querySelector('[role="dialog"]')).toBeNull();
     expect(page.querySelector('.croix')).toBeNull();
     expect(page.querySelector('.socle-compagnie .vide')!.textContent).toBe('Personne.');
@@ -38,7 +38,7 @@ describe('le gabarit d’écran du kit', () => {
 
   it('la scène se réduit à la hauteur de vue demandée et ancre ses cadres : le socle au bas de la vue', () => {
     vue(1366, 768);
-    const page = poser(ecran({ nom: 'Fiche', fermer: '', cadres: cadreA(CADRES.identite, ''), socle: { cartes: [] } }));
+    const page = poser(ecran({ nom: 'Fiche', fermer: { trace: '<path/>' }, cadres: cadreA(CADRES.identite, ''), socle: { cartes: [] } }));
     ajusterLaScene(960);
     const scene = page.querySelector<HTMLElement>('.scene-fixe')!;
     expect(scene.style.transform).toBe('scale(0.8)');

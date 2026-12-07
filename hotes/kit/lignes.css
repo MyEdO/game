@@ -11,11 +11,7 @@ div.libelle-valeur>.valeur{font-family:"Fell",serif;font-size:15px;line-height:2
 .parchemin div.libelle-valeur>.valeur{color:var(--encre)}
 div.libelle-valeur>.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px;letter-spacing:.2px}
 div.libelle-valeur.empilee{grid-template-columns:minmax(0,1fr)}
-/* la mesure : libellé Fell SC 12 interlettré 0,6, chiffres 12, sa jauge collée dessous */
-div.libelle-valeur.mesure{row-gap:2px}
-div.libelle-valeur.mesure>.rub{font-size:12px;line-height:15px;letter-spacing:.6px}
-div.libelle-valeur.mesure>.valeur{font-size:12px;line-height:15px}
-div.libelle-valeur.mesure>.pas{margin-top:4px}
+div.libelle-valeur.mesure{row-gap:6px}
 div.libelle-valeur.empilee>.valeur{text-align:left}
 div.libelle-valeur>:nth-child(n+3){grid-column:1/-1}
 table:has(tr.libelle-valeur){border-collapse:collapse;width:100%}

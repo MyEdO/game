@@ -32,13 +32,21 @@ function holds(e: Combatant, hId: string): void {
 }
 
 describe('IA — Tentacules/Langue : l’Empoignade tenue ne VERROUILLE pas la créature (LDB 85 l.405/213)', () => {
-  it('Tentacules + grapplingWith → action NORMALE (pas { grapple }) : le membre tient pendant que le corps agit', () => {
+  it('prise tenue par un Tentacule → action NORMALE (pas { grapple }) : le membre tient pendant que le corps agit', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { traits: [{ id: 'tentacules', value: 9, count: 2 }] });
     holds(e, 'h');
+    e.prisesParMembre = { h: 'tentacules' };
     const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: 0 }); // adjacent → la créature attaque normalement
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a.kind).not.toBe('empoignade'); // PAS verrouillée sur la lutte
     expect(a.kind).not.toBe('liberation'); // ni reléguée à « se libérer » : elle prend une vraie Action
+  });
+
+  it('porteur de Tentacules qui tient sa prise d’autre chose qu’un tentacule → VERROUILLÉ sur le Test opposé', () => {
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { traits: [{ id: 'tentacules', value: 9, count: 2 }] });
+    holds(e, 'h');
+    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: 0 });
+    expect(chooseEnemyAction(input(e, [h], { movement: 0 }))).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });
 
   it('Langue préhensile + grapplingWith → VERROUILLÉE sur le Test opposé (pas de dérogation p.343, règle générale p.163)', () => {

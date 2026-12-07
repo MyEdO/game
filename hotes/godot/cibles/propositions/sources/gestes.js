@@ -30,7 +30,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     attaque: 'action/attaquer', defensive: 'drapeau/posture-defensive', sort: 'action/incanter',
     focaliser: 'drapeau/focalisation', competence: 'action/tester', poser: 'action/poser',
     armes: 'action/changer-d-arme', fin: 'interface/fin-du-tour', annuler: 'interface/revenir',
-    pause: 'interface/pause', journal: 'navigation/compendium', systeme: 'interface/reglages', epee: 'objet/arme',
+    pause: 'interface/pause', journal: 'navigation/journal', systeme: 'interface/reglages', epee: 'objet/arme',
     croix: 'interface/fermer', munition: 'objet/munition', objet: 'objet/divers', monter: 'action/monter-en-selle',
     servir: 'action/servir-l-engin', pousser: 'melee/pousser', aTerre: 'etat/a-terre', sortie: 'interface/sortir',
     route: 'scenario/voyage', lit: 'repos/lit', chope: 'repos/chope', bulle: 'journal/dialogue',
@@ -41,37 +41,37 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     balance: 'interface/balance', bouclier: 'objet/bouclier', enclume: 'navigation/atelier',
     livre: 'navigation/compendium', pieces: 'marchand/pieces', cible: 'action/viser', poing: 'melee/poing',
     plus: 'interface/ajouter', moins: 'interface/retirer', ancre: 'voyage/ancre', sablier: 'temps/heure',
-    noeud: 'ressource/destin', lune: 'temps/nuit', ville: 'scenario/ville', fer: 'voyage/en-selle',
+    noeud: 'ressource/destin', lune: 'temps/nuit', ville: 'scenario/ville', fer: 'voyage/fer-a-cheval',
     cle: 'interface/cle', coche: 'interface/fait', goutte: 'etat/hemorragique', botte: 'voyage/a-pied',
     reseau: 'navigation/en-ligne', roue: 'voyage/roue', soleil: 'meteo/beau', pluie: 'meteo/pluie',
     brume: 'meteo/brume', vent: 'nautique/vent', barre: 'action/tenir-la-barre', canon: 'objet/canon',
-    voile: 'voyage/navire-a-voile', etoile: 'interface/etoile', couronne: 'objet/couronne',
+    etoile: 'interface/etoile', couronne: 'objet/couronne',
     cordage: 'nautique/cordage', marmite: 'repos/marmite', chant: 'son/musique', coque: 'nautique/coque',
     dresse: 'voyage/dresse', nerveux: 'voyage/nerveux', tonneau: 'objet/tonneau', loupe: 'interface/rechercher',
     plume: 'interface/editer', fuite: 'melee/fuir', coeur: 'ressource/resilience', gauche: 'interface/precedent',
     droite: 'interface/suivant', disque: 'fichier/enregistrer', jouer: 'interface/jouer', note: 'fichier/note',
-    palette: 'outil-de-carte/peindre', epi: 'marchand/grain', masque: 'objet/masque', chevron_d: 'interface/suivant',
-    chevron_g: 'interface/precedent', de20: 'navigation/des', cadenas: 'interface/verrou', panier: 'marchand/panier',
+    palette: 'objet/palette', epi: 'marchand/grain', masque: 'objet/masque', chevron_d: 'interface/chevron-droit',
+    chevron_g: 'interface/chevron-gauche', de20: 'navigation/d20', cadenas: 'interface/verrou', panier: 'marchand/panier',
     ballot: 'marchand/ballot', charrette: 'voyage/charrette', navire: 'voyage/navire-a-voile',
     deplacer: 'ressource/mouvement', marteau: 'objet/marteau', equipage: 'nautique/equipage',
     planches: 'voyage/reparer', joyau: 'scenario/tresor', moitie: 'interface/partiel', main: 'objet/main',
-    sac: 'objet/sac', habit: 'objet/cape', lettre: 'fichier/lettre', de: 'navigation/des', baton: 'objet/baton',
+    sac: 'objet/sac', habit: 'objet/cape', lettre: 'fichier/lettre', de: 'navigation/d10', baton: 'objet/baton',
     dague: 'objet/dague', fiole: 'objet/consommable', jambe: 'medical/jambe', parchemin: 'fichier/document',
     selection: 'outil-de-carte/selection', terrain: 'outil-de-carte/peindre', hauteur: 'outil-de-carte/hauteur',
     murs: 'outil-de-carte/mur', volee: 'outil-de-carte/volee', crenelage: 'outil-de-carte/crenelage',
-    decor: 'outil-de-carte/decor', personnage: 'outil-de-carte/personnage', baliste: 'action/servir-l-engin',
+    decor: 'outil-de-carte/decor', personnage: 'outil-de-carte/personnage', baliste: 'objet/baliste',
     depart: 'outil-de-carte/depart', zone: 'outil-de-carte/zone', gomme: 'outil-de-carte/gomme',
     epingle: 'outil-de-carte/epingle', chemin: 'outil-de-carte/chemin', copier: 'fichier/copier',
     coller: 'fichier/coller', dupliquer: 'fichier/dupliquer', refaire: 'interface/refaire',
     couches: 'outil-de-carte/couches',
   };
   /* le dessin du catalogue d'un pictogramme des maquettes, que `Kit.picto` trace */
-  const dessin = (nom) => Kit.ICON_DEFS[ICONE[nom]].svg;
+  const dessin = (nom) => Kit.ICON_DEFS[ICONE[nom]];
 
   /* le camp d'un buste du kit (`Kit.BUSTES`) quand l'appel n'en passe pas : `heros` hors de cette table */
   const CAMP = { hote: 'pnj', docteur: 'pnj', brasseur: 'pnj', batelier: 'pnj', cocher: 'pnj', drapier: 'pnj', gustav: 'pnj', esquisse: 'esquisse' };
   /* `Kit.portrait` du buste nommé `nom`, à son camp ; sans `nom`, la place libre (`taille`, `choisi`, `classe` : ceux de `Kit.portrait`) */
-  const portraitDuBuste = (nom, { camp = CAMP[nom] ?? 'heros', ...options } = {}) => (nom ? Kit.portrait(Kit.BUSTES[nom], camp, options) : Kit.portrait(Kit.picto(dessin('plus'), 26), 'libre', options));
+  const portraitDuBuste = (nom, { camp = CAMP[nom] ?? 'heros', ...options } = {}) => (nom ? Kit.portrait(Kit.BUSTES[nom], camp, options) : Kit.portrait(Kit.picto(dessin('plus'), 26, '', 1.4), 'libre', options));
 
   /* une rangée de cartes se lit en liste à partir de quatre, paginée, ou quand ses cartes n'y tiennent pas à 200 de large */
   const ranger = () => document.querySelectorAll('.cartes').forEach((r) => {

@@ -6,7 +6,9 @@
  * pilotée ; la sauvegarde du tour révélé se rouvre à l'identique ; la même graine rejoue les mêmes ordres. Une partie neuve
  * pose les compagnies de départ de sa carte ; le temps ne passe qu'au tour (plan § 3.12). Deux compagnies hostiles qui se
  * croisent sur une route s'y rencontrent à la minute du croisement selon la marche réelle, une rencontre par route et
- * par croisement ; le vaincu rebrousse chemin, sans prise ; une compagnie sans route à pied marche par la barge (plan § 3.13, § 3.14).
+ * par croisement ; le vaincu rebrousse chemin, sans prise ; une compagnie sans route à pied marche par la barge (plan § 3.13, § 3.14). Le
+ * groupe en scène attend l'écran de son lieu pour résoudre le tour, part par son ordre et arrive à l'écran de son lieu
+ * (MyEdO/game#5221, plan du lot B).
  *
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2), ou
@@ -23,7 +25,7 @@ import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
 import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
@@ -42,7 +44,10 @@ import { encumbrancePenalties } from '../engine/encumbrance';
 import { garanti } from '../lib/garanti';
 import { gesteDeLaisserPasserLeTemps } from './horloge';
 import { tenantDe } from '../engine/factions';
-import { intentAllowedFor } from './netOwnership';
+import { aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
+import { jetSurfaced, nomDuSiege, seatOwns, siegeDe } from './sieges';
+import { initialNet } from './etat';
+import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -51,9 +56,11 @@ import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
 import {
   ordreDeLIA,
+  ordresDuSiege,
   partieDeLaRencontre,
   rapportDeLaRencontre,
   rencontresDuMonde,
+  siegesEnAttente,
   type OrdreDeCampagne,
   type RapportDeRencontre,
   type ReglageDuTour,
@@ -259,7 +266,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('`resoudreLeTour` est refusé sans tour déclaré, et tant que la compagnie du groupe est sur la carte avec un membre vivant ; `partirEnVoyage` est refusé sous tour', () => {
+  it('`resoudreLeTour` est refusé sans tour déclaré ; `partirEnVoyage` est refusé sous tour', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const sansTour = ouvrirLeLancement(ENTREES, jeu(null), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     try {
@@ -270,8 +277,30 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
     const { o } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
     try {
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.groupeSurLaCarte'));
       expect(refusAuSiege(o, 'partirEnVoyage', ['route-0', 'pied'])).toBe(t('tour.refus.voyage'));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le groupe en scène : l’ordre se donne, `resoudreLeTour` est refusé ; à l’écran de son lieu, le tour se résout ; le groupe part par son ordre, l’écran du lieu fermé et hors scène, et arrive, l’écran du lieu ouvert (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) », test 7)', () => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-0' ? { ...r, km: 80 } : r)) };
+    const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: longue, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
+    try {
+      const groupe = o.partie.etat().compagnieDuGroupe;
+      expect([ou(o, groupe), o.partie.etat().scene?.id, o.partie.etat().lieuOuvert], 'en scène à A').toEqual([A, `scene-${A}`, false]);
+      expect(ordonnerAuSiege(o, groupe, marche(0, B)).issue, 'l’ordre se donne en scène').toBe('appliquee');
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.groupeEnScene'));
+      o.partie.etat().ouvrirLeLieu();
+      expect(refusAuSiege(o, 'resoudreLeTour'), 'à l’écran du lieu').toBeNull();
+      const parti = o.partie.etat();
+      expect([parti.tourDeCampagne!.numero, ou(o, groupe), parti.lieuOuvert, parti.enSceneDepuis], 'parti : en route, l’écran du lieu fermé, hors scène').toEqual([2, null, false, null]);
+      for (let tour = 0; tour < 10 && ou(o, groupe) === null; tour++) {
+        draineCascade(() => o.partie.etat());
+        expect(refusAuSiege(o, 'resoudreLeTour'), 'en route, le tour se résout').toBeNull();
+      }
+      expect([ou(o, groupe), o.partie.etat().lieuOuvert], 'arrivé en B, l’écran du lieu ouvert').toEqual([B, true]);
     } finally {
       o.partie.fermer();
     }
@@ -803,6 +832,47 @@ const ligneDeMarche = (h: Combatant, n: number | null): string => (n === null ? 
 /** Les verbes de la suite confiée aux étapes de la cascade en cours de `o`. */
 const suiteConfiee = (o: PartieAuGroupe): string[] =>
   o.partie.etat().pendingCascade?.participants.flatMap((p) => p.meta?.apresSuite ?? []).map((s) => s.verbe) ?? [];
+/** Les verbes de la suite confiée aux séquences de `o`, celle du slot puis les parquées (`PendingCascade.apresSequence`). */
+const suiteDesSequences = (o: PartieAuGroupe): string[] => {
+  const s = o.partie.etat();
+  return [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.apresSequence ?? []).map((c) => c.verbe);
+};
+/** Un tour de 24 h d'un groupe vivant hors de la carte dont le `meneur` est ivre (`drunk`), cadence `manuel`, lancé sur
+ *  la scène de route ; les conquérants `ma`, nourris, en X ; un Test de Force programmé à `minutes` (`delayedEffect`),
+ *  sinon aucun. MyEdO/game#5904 */
+function tourDUnGroupeIvre(minutes: number | null): PartieAuGroupe {
+  const carte = carteDeBase(40);
+  const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
+  const ivre = { ...heros('meneur', 40, []), drunk: { failedTests: 1 } };
+  const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
+    () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [ivre], scenes[scenes.length - 1].id, null), () => {});
+  poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
+  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  if (minutes !== null) {
+    const issue = (desc: string) => ({ kind: 'effet', effet: { type: 'journal', desc } }) as const;
+    const test = { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: issue('réussi'), echec: issue('raté') } as const;
+    r.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: minutes, flow: test } } });
+  }
+  return r;
+}
+/** Vide la cascade de `o` étape par étape (`avanceEtapeCascade`), le tour tenu au premier tant qu'une séquence est
+ *  ouverte, puis clos au second : rend les `kind` des étapes jouées. MyEdO/game#5904 */
+function videEnTenantLeTour(o: PartieAuGroupe): string[] {
+  const jouees: string[] = [];
+  for (let i = 0; i < 20 && o.partie.etat().pendingCascade; i++) {
+    expect(o.partie.etat().tourDeCampagne?.numero, 'le tour tenu sous une séquence ouverte').toBe(1);
+    const p = o.partie.etat().pendingCascade!;
+    const cur = p.participants[p.cursor];
+    if (cur) jouees.push(cur.kind);
+    avanceEtapeCascade(() => o.partie.etat());
+  }
+  expect([o.partie.etat().pendingCascade, o.partie.etat().suspendedCascades], 'les séquences vidées').toEqual([null, []]);
+  expect(o.partie.etat().tourDeCampagne?.numero, 'le tour clos une fois').toBe(2);
+  return jouees;
+}
+/** Les issues du Test de Force de `tourDUnGroupeIvre` au journal de `o`. */
+const issuesDuTest = (o: PartieAuGroupe): string[] =>
+  o.partie.etat().journal.flatMap((e) => (e.sorte === 'ligne' && (e.texte === 'réussi' || e.texte === 'raté') ? [e.texte] : []));
 /** Un tour de 24 h dont le pas rencontre un Test (MyEdO/game#5803) : le groupe vivant hors de la carte, lancé sur la scène
  *  de route ; les conquérants `ma`, Encombré, frais et nourri, en X ; un Test de Force programmé à +2 h (`delayedEffect`) ;
  *  le tour résolu, suspendu au Test, la suite de son pas confiée. */
@@ -1017,6 +1087,56 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       reprisApresLeTest(rouverte, c, fatigue);
     } finally {
       r.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe ivre hors de la carte : le dessoûlage de l’entretien suspend le pas, la suite confiée à sa séquence ; le tour reste au premier tant qu’elle n’est pas vidée, puis se clôt (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(null);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().pendingCascade?.purpose, 'le dessoûlage au slot').toBe('upkeep');
+      expect(suiteDesSequences(o), 'la suite du pas confiée à la séquence').toEqual(['reprendreLeTour']);
+      expect(videEnTenantLeTour(o), 'le dessoûlage, puis la gueule de bois').toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe ivre hors de la carte, un Test programmé après l’aube : le Test puis le dessoûlage se jouent une fois chacun, le tour au premier jusqu’à leur vidange (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(1300);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe ivre hors de la carte, un Test programmé avant l’aube : le Test puis le dessoûlage se jouent une fois chacun, le tour au premier jusqu’à leur vidange (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(120);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h suspendu au dessoûlage du groupe ivre, la sauvegarde prise pendant la suspension, rouverte et vidée, clôt le tour une fois (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(null);
+    let rouverte: PartieAuGroupe | undefined;
+    try {
+      auSiege(o, 'resoudreLeTour');
+      const lue = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z')), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
+      expect(suiteDesSequences(rouverte), 'la suite du pas, sauvegardée avec sa séquence').toEqual(['reprendreLeTour']);
+      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+    } finally {
+      o.partie.fermer();
       rouverte?.partie.fermer();
     }
   });
@@ -1867,6 +1987,145 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
       expect(typeof lire((c) => ({ ...c, vaincue: true })), 'vaincue à son lieu').toBe('object');
       expect(lire((c) => ({ ...c, vaincue: true, position: null })), 'hors de toute position').toBe('sceneInvalide');
       expect(lire((c) => ({ ...c, vaincue: false })), 'autre valeur').toBe('sceneInvalide');
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => {
+  /** La table de trois sièges de l'hôte, le siège 2 au rôle MJ si `gmSeat` est posé, par le verbe de l'hôte. */
+  function asseoir(o: PartieAuGroupe, gmSeat: 2 | null): void {
+    o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } });
+    if (gmSeat !== null) o.partie.etat().affecterLeSiegeMJ(gmSeat);
+  }
+  /** Le siège `siege` joue le verbe `type` par la porte des intentions d'un siège. */
+  const auSiegeN = (o: PartieAuGroupe, siege: number, type: string, args: unknown[] = []) => o.partie.envoyer({ type, args, siege } as never);
+
+  type Kind = Combatant['kind'];
+  /** La matrice de tenue : `kind` du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
+   *  membre ou sa possession. La ligne `ennemi` × attribuée est le refus du camp adverse (lot B2). */
+  const MATRICE = (['heros', 'ennemi'] as const).flatMap((kind) => [false, true].flatMap((attribuee) => (kind === 'ennemi' && attribuee ? []
+    : ([null, 2] as const).flatMap((gmSeat) => (['membre', 'possession'] as const).map((porteur) =>
+      [`${kind}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, kind, attribuee, gmSeat, porteur] as const)))));
+
+  it.each(MATRICE)('tenue : %s', (_cas, kind: Kind, attribuee, gmSeat, porteur) => {
+    const { o, h } = partieDuTour();
+    try {
+      const rivaux = poser(o, 'Rivaux', 'r1', D, null, false);
+      asseoir(o, gmSeat);
+      if (attribuee) o.partie.etat().affecterLaCompagnieAuSiege(h, 1);
+      const monture = o.partie.etat().ajouterLaPossession({ ownerId: 'h1', nature: 'vehicule', vehicleId: 'vehicule-de-test', location: { kind: 'avec-son-proprietaire' }, items: [] });
+      const errants = { compagnie: h, membres: ['h1'] };
+      const autres = { compagnie: rivaux, membres: ['r1'] };
+      o.partie.entrer({ scene: sceneDu(D), combat: { rencontre: REGLAGE.rencontre, camps: kind === 'heros' ? { groupe: [errants], adverses: [autres] } : { groupe: [autres], adverses: [errants] } } });
+      const s = o.partie.etat();
+      const membre = garanti(actorIn(s, 'h1'), 'h1', 'membre au combat');
+      const id = porteur === 'membre' ? 'h1' : monture;
+      const attendu = attribuee ? 1 : gmSeat ?? 0;
+      expect({ kind: membre.kind, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
+        kind, siegeDe: attendu, seatOwns: [attendu], ownsLocal: attendu === s.net.mySeat,
+        jetSurfaced: kind === 'heros' || gmSeat !== null, aiDriven: kind === 'heros' || gmSeat === null,
+      });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('gmSeat posé : une compagnie non attribuée tient le siège du monde, seul le siège 2 l’ordonne, et elle ne bloque pas la résolution', () => {
+    const { o, h } = partieDuTour();
+    try {
+      asseoir(o, 2);
+      expect(siegesEnAttente(o.partie.etat())).toEqual([]);
+      expect([0, 1].map((siege) => auSiegeN(o, siege, 'ordonner', [h, { verbe: 'tenir' }]).issue)).toEqual(['refusee', 'refusee']);
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toBeUndefined();
+      expect(auSiegeN(o, 2, 'resoudreLeTour').issue).toBe('appliquee');
+      expect([o.partie.etat().tourDeCampagne!.numero, ou(o, h)], 'le tour clos, les Errants tiennent sans ordre').toEqual([2, D]);
+      expect(auSiegeN(o, 2, 'ordonner', [h, { verbe: 'tenir' }]).issue).toBe('appliquee');
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une recrue engagée dans une compagnie du siège 1 est tenue par le siège 1, sans attribution de héros', () => {
+    const { o, h } = partieDuTour();
+    try {
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(h, 1);
+      o.partie.etat().recruterLeHeros(engage('recrue'), h);
+      expect(siegeDe(o.partie.etat(), 'recrue')).toBe(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le siège 1 ordonne sa compagnie et se voit refuser celle du siège du monde ; le tour attend le siège 1, nommé, jusqu’à son ordre', () => {
+    const { o, h } = partieDuTour();
+    try {
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, null, false);
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      expect(siegesEnAttente(o.partie.etat())).toEqual([1]);
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.ordresAttendus', { sieges: nomDuSiege(o.partie.etat().net, 1) }));
+      expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
+      expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
+      const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'tenir' ? null : x.vers.lieu))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect(siegesEnAttente(o.partie.etat())).toEqual([]);
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
+      expect(ou(o, anna)).toBe(B);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une compagnie du siège 1 hostile à une compagnie de l’IA au même lieu tient le premier camp, même venue après (lot B2, test 5)', () => {
+    const { o } = partieDuTour();
+    try {
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false);
+      asseoir(o, null);
+      expect(rencontresDuMonde(o.partie.etat()), 'non attribuée, la bande d’Anna est au monde et suit l’ordre des compagnies').toEqual([{ lieu: { lieu: C }, camps: [[ia], [anna]] }]);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('deux compagnies de sièges hostiles au même lieu n’ont aucune rencontre, la seconde attend ; `lancerLeCombat` refuse une compagnie de siège au camp adverse (lot B2, test 6)', () => {
+    const { o } = partieDuTour();
+    try {
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false);
+      const bruno = poser(o, 'Bande de Bruno', 'b1', C, RIVALE, false);
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      o.partie.etat().affecterLaCompagnieAuSiege(bruno, 2);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([]);
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      expect(rencontresDuMonde(o.partie.etat()), 'la bande de Bruno attend la rencontre d’Anna et de l’IA').toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
+      const avant = o.partie.etat();
+      const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: ia, membres: ['r1'] }], adverses: [{ compagnie: anna, membres: ['a1'] }] } };
+      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(t('combat.refus.compagnieTenueParUnSiege', { nom: 'Bande d’Anna' }));
+      expect(o.partie.etat()).toBe(avant);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('`ordonner` et `resoudreLeTour` sont refusés sous une fenêtre autre que l’écran du lieu ; sous l’écran du lieu seul, l’ordre se donne (plan du lot B, G11)', () => {
+    const { o, h } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
+    try {
+      o.partie.etat().ouvrirLeLieu();
+      o.partie.etat().ouvrirLaCarte();
+      expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu sous la carte').toEqual([true, true]);
+      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBe(t('tour.refus.mainTenue'));
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.mainTenue'));
+      auSiege(o, 'fenetreFermer', ['carteDuMonde']);
+      expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu seul').toEqual([true, false]);
+      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBeNull();
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
     } finally {
       o.partie.fermer();
     }

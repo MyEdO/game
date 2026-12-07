@@ -11,12 +11,7 @@ export const icons: IconFamily = [
   {
     id: 'repos/lit',
     label: 'Auberge (lit)',
-    // Lit une place, tête de lit et oreiller.
-    svg:
-      `<path ${K} d="M3.6 19.6 V10.3 H20.4 V19.6"/>` +
-      `<path ${K} d="M3.6 15.4 H20.4"/>` +
-      `<path ${F} d="M5.1 11.4 H9.7 C10.2 11.4 10.6 11.8 10.6 12.3 V15.4 H5.1 Z"/>` +
-      `<path ${K} d="M3.6 10.3 V6.9 M20.4 10.3 V6.9"/>`,
+    trace: '<path d="M3 18V7M3 15h18v3M21 15v-3a2 2 0 0 0-2-2h-8v5M5 12.500a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0"/>',
   },
   {
     id: 'repos/canape',
@@ -39,20 +34,12 @@ export const icons: IconFamily = [
   {
     id: 'repos/campement',
     label: 'Campement (tente)',
-    // Tente triangulaire, entrée ouverte.
-    svg:
-      `<path ${F} d="M12 4.1 L20.1 19.6 H15.6 L12 12.6 L8.4 19.6 H3.9 Z"/>` +
-      `<path ${KF} d="M12 12.6 L10 19.6 M12 12.6 L14 19.6"/>`,
+    trace: '<path d="M12 4L3 20h18zM12 4v-1.500M12 11l-3.500 9M12 11l3.500 9"/>',
   },
   {
     id: 'repos/ragout',
     label: 'Repas (ragoût)',
-    // Marmite sur trépied, vapeur montante.
-    svg:
-      `<path ${F} d="M6 12.1 H18 C17.8 15.9 17.1 18.4 15.7 19.9 H8.3 C6.9 18.4 6.2 15.9 6 12.1 Z"/>` +
-      `<path ${K} d="M4.7 11.2 H19.3"/>` +
-      `<path ${K} d="M6.6 12.1 L4.6 8.3 M17.4 12.1 L19.4 8.3"/>` +
-      `<path ${KF} d="M9.8 9.1 C9.6 7.9 10.1 7 11 6.1 C10.4 7.9 10.8 8.9 12 9.7"/>`,
+    trace: '<path d="M3.500 11h17c0 5-3.500 8.500-8.500 8.500S3.500 16 3.500 11zM9 8c0-1.500 1.500-1.500 1.500-3M13.500 8c0-1.500 1.500-1.500 1.500-3"/>',
   },
   {
     id: 'repos/repas-fait-maison',
@@ -90,15 +77,11 @@ export const icons: IconFamily = [
   {
     id: 'repos/chope',
     label: 'Chope',
-    // Chope pleine coiffée de mousse, anse à droite.
-    svg:
-      `<path ${F} d="M4.9 8.3 C3.6 6.5 5.4 4.2 7.6 4.9 C8.6 2.7 11.9 2.7 12.9 4.9 C15 4 16.9 6 16.2 8.3 Z"/>` +
-      `<path ${F} d="M5.7 9.8 H15.5 C15.6 12.8 15.6 15.7 15.5 18.6 C15.5 19.8 14.7 20.6 13.5 20.6 H7.7 C6.5 20.6 5.7 19.8 5.7 18.6 C5.6 15.7 5.6 12.8 5.7 9.8 Z"/>` +
-      `<path ${K} d="M16.3 11.7 H17.3 C18.8 11.7 19.8 12.7 19.8 14.1 V14.6 C19.8 16 18.8 17 17.3 17 H16.3"/>`,
+    trace: '<path d="M6 7h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 10h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M6 7c0-2 2-3 3.500-2C10.500 3.500 13 3.500 13.500 5c1.500-.5 2.500.5 2.500 2"/>',
   },
   {
     id: 'repos/marmite',
     label: 'Marmite',
-    svg: `<g ${K}><path d="M4 10h16v5a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM2 10h20M9 6c0-2 2-2 2-4M14 6c0-2 2-2 2-4"/></g>`,
+    trace: '<path d="M4 10h16v5a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM2 10h20M9 6c0-2 2-2 2-4M14 6c0-2 2-2 2-4"/>',
   },
 ];

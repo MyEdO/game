@@ -78,7 +78,7 @@ const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
 /** Les graines où chaque cas de l'après-bataille se cherche. */
-const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 30 }, (_, i) => i + 1);
+const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 60 }, (_, i) => i + 1);
 /** Le cas de chaque graine déjà jouée de l'après-bataille ; `null` : pas une victoire. */
 const casDesGraines = new Map<number, Omit<ApresLaBataille, 'pxDuSolde'> | null>();
 const memeCas = (a: Omit<ApresLaBataille, 'pxDuSolde'> | null | undefined, b: ApresLaBataille) =>
@@ -393,6 +393,6 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 180_000); // banc : jusqu’à trente batailles cherchées par `batailleGagneeDuCas` avant le cas
+    }, 300_000); // banc : jusqu’à soixante batailles cherchées par `batailleGagneeDuCas` avant le cas
   }
 });

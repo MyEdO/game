@@ -17,7 +17,7 @@ import { partieDuScenario, type Variante } from './partie.testkit';
 
 /** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
 const DESSINS: DessinsDeLHote = {
-  icone: () => '', fond: () => '', paysage: () => '', portrait: (id) => `<i data-combattant="${id}"></i>`,
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-combattant="${id}"></i>`,
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
 

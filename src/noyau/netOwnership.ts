@@ -18,7 +18,7 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
-import { porteurDeLaCreation, nomDuSiege, seatOwns, jetSurfaced, siegeDuHeros, worldSeat } from './sieges';
+import { porteurDeLaCreation, nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, worldSeat } from './sieges';
 import { t } from '../i18n';
 import { compagnieTenante, premiereCompagnieTenante } from './compagnies';
 import { targetingHolder } from './targetingHolder';
@@ -199,7 +199,7 @@ export function decidingSeat(s: Pick<Jeu, 'net'>): number {
  * Pendant l'application d'un intent, « local » = le siège AGISSANT (cf. `withActingSeat`) — c'est ce
  * qui permet aux gardes d'action de `combatSlice` de servir l'invité sans une ligne de code par flux.
  */
-export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, combatantId: string | undefined): boolean {
+export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, combatantId: string | undefined): boolean {
   const { mode, mySeat } = state.net;
   if (mode === 'local') return true;
   return seatOwns(state, actionDuSiege?.siege ?? mySeat, combatantId);
@@ -213,13 +213,13 @@ export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagn
  * refus local (`refusDeLIntention`) et l'intention routée (`ROUTE_DU_MONDE`) répondent par la même table de vérité.
  * SOLO : toujours vrai.
  */
-export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>): boolean {
+export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): boolean {
   return ownsLocal(s, WORLD_STEP_OWNER);
 }
 
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
-export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>): string | null {
+export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): string | null {
   return ownsGroupDecision(s) ? null : t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });
 }
 
@@ -714,7 +714,6 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLesJeux: null,
   ouvrirLeRepos: null,
   laisserPasserLeTemps: null,
-  ordonner: (_s, args) => [idArg(args[0])],
   resoudreLeTour: null,
   restaurerLaFortune: null,
 };
@@ -749,6 +748,15 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
+    // L'ordre d'une compagnie au tour de campagne : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // (MyEdO/game#5221).
+    ['ordonner', {
+      rule: (s, seat, [c]) => {
+        const compagnie = idArg(c);
+        return compagnie !== undefined && seat === siegeDeLaCompagnie(s, compagnie);
+      },
+      sujets: (_s, [c]) => [idArg(c)],
+    }],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRoleDeMarche', PAR_ARG0],

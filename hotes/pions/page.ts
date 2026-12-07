@@ -7,7 +7,8 @@
  * posée à l'écran.
  */
 import { apparenceDuCombattant, combattantDeLEcran } from '../../src/hote/projection';
-import { motifsDesPlans, traceDeLIcone } from '../../src/hote/elements';
+import { motifsDesPlans } from '../../src/hote/elements';
+import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { garanti } from '../../src/lib/garanti';
@@ -17,11 +18,11 @@ import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { buste } from './figures';
 
-/** Les dessins des éléments d'une page : l'icône du catalogue (`traceDeLIcone`), ni fond ni paysage, le portrait du
+/** Les dessins des éléments d'une page : l'icône du catalogue (`dessinDeLIcone`), ni fond ni paysage, le portrait du
  *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
  *  (`motifsDesPlans`) et le cadre de leur décor. */
 export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0]): DessinsDeLHote => ({
-  icone: traceDeLIcone,
+  icone: dessinDeLIcone,
   fond: () => '',
   paysage: () => '',
   portrait: (id) => {

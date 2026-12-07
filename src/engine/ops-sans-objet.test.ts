@@ -122,10 +122,10 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
   });
 
   it('une pose qui porte une résolution n’est jamais sans objet ; une pose nue l’est sur l’état déjà subi (LDB 21 l.39)', () => {
-    expect(opSansObjet(FICHES.enHaine(), RETEST_DE_HAINE), 'le re-test raté met à jour son Round').toBeNull();
-    expect(opSansObjet(FICHES.enHaine(), opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }))).not.toBeNull();
-    expect(opSansObjet(FICHES.haineFinie(), opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') })), 'le marqueur inerte reprend vie').toBeNull();
-    expect(opSansObjet(FICHES.enFrenesie(), opPsy.pose('frenesie'))).not.toBeNull();
+    expect(opSansObjet(FICHES.enHaine(), RETEST_DE_HAINE, ctx()), 'le re-test raté met à jour son Round').toBeNull();
+    expect(opSansObjet(FICHES.enHaine(), opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), ctx())).not.toBeNull();
+    expect(opSansObjet(FICHES.haineFinie(), opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), ctx()), 'le marqueur inerte reprend vie').toBeNull();
+    expect(opSansObjet(FICHES.enFrenesie(), opPsy.pose('frenesie'), ctx())).not.toBeNull();
   });
 
   it('une affliction ciblée qui entre en vigueur prend le Round de l’application, hors combat aucun (LDB 21 l.39)', () => {

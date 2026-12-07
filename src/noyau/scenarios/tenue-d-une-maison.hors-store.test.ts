@@ -2,7 +2,8 @@
  * Scénario « Tenue d'une maison » (MyEdO/game#5212) : le scénario lancé par le lanceur unique (`lancerLeScenario`), la
  * voisine abordée, ses réponses offertes selon le tenant de la demeure du bourg (Condition `tenant`, lue sur la carte de
  * l'état), une fois close la séquence qu'ouvre l'arrivée en scène. Prendre la maison, une réponse jouée par le verbe (le choix `dialogue.reponse`), pose la compagnie du groupe
- * en tenant (`changerDeTenant`) : la voisine, abordée de nouveau, offre les seules réponses de ce tenant.
+ * en tenant (`changerDeTenant`) : la voisine, abordée de nouveau, offre les seules réponses de ce tenant. Le premier héros
+ * tient la maison que le bourg réserve au bien d'un héros (MyEdO/game#5484).
  */
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -32,6 +33,13 @@ beforeEach(() => {
   lancerLeScenario(get, banc.setState, lancementDuScenario(scenario, idsDeTest, get().catalogue));
   draineCascade(get);
   parlerALaVoisine();
+});
+
+describe('tenue-d-une-maison — la maison réservée au bien d’un héros (#5484)', () => {
+  it('le premier héros, dont une mention désigne une demeure, la tient dès le lancement', () => {
+    expect(tenantDe(get(), { lieu: lieuDeTest('p-bourg-tenu'), etablissement: etablissementDeTest('maison-du-heros') }))
+      .toEqual({ heros: { id: get().party[0].id } });
+  });
 });
 
 describe('tenue-d-une-maison — la Condition `tenant` lit le tenant de la demeure', () => {
