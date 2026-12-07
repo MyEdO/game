@@ -8,7 +8,7 @@ import { opsSurUnMembre, sauvegarderLaPartieDuRoguelite, TROPHEE } from '../src/
 import { CLE_DE_LA_SAUVEGARDE } from '../src/sauvegarde';
 
 function partieFixe() {
-  const e = J.nouvellePartie(42);
+  const e = J.nouvellePartie(2);
   try {
     poserLaBourse(e, 900);
     auComptoir(e, opsSurUnMembre(e.roster[0].c.id, [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: 5 }]));
