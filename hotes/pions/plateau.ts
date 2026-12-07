@@ -1,8 +1,9 @@
 /**
  * LE PLATEAU DES PIONS (#5200) : la carte tactique d'une scène telle que le groupe la connaît (`TerrainEnVue`,
  * `src/hote/projection.ts`), dessinée en cases isométriques (`src/geometry/iso.ts`) : les cases connues teintes de
- * leur terrain, voilées si elles ne sont qu'explorées, les arêtes par leur pièce, les décors en volumes. Le projet
- * qui l'affiche l'habille (`Habillage`) : le décor hors des cases.
+ * leur terrain, voilées si elles ne sont qu'explorées, les arêtes par leur pièce, les décors en volumes, et au-delà
+ * des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`). Le projet qui l'affiche l'habille
+ * (`Habillage`) : son décor hors des cases.
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import type { FaceEnVue, TerrainEnVue } from '../../src/hote/projection';
@@ -18,8 +19,8 @@ export interface CadreDuPlateau {
   boite: Boite;
 }
 
-/** Le décor d'un projet : hors des cases, dessiné sous elles (`autour`) ; sa lumière, posée sur le sol des cases et sous
- *  ce qui s'y dresse (`lumiere`). */
+/** Le décor d'un projet : hors des cases, dessiné sur le hors-carte et sous elles (`autour`) ; sa lumière, posée sur
+ *  le sol des cases et sous ce qui s'y dresse (`lumiere`). */
 export interface Habillage {
   autour?(cadre: CadreDuPlateau): string;
   lumiere?(cadre: CadreDuPlateau): string;
@@ -46,6 +47,9 @@ const TETE = 150 * ECHELLE_DES_FIGURINES;
 export const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
 /** Le flou des ombres portées (`ombrePortee`), défini dans le `<svg>` du plateau. */
 const FLOU = 'plateau-flou';
+
+/** L'opacité d'une case explorée hors de vue. */
+const VOILE_DE_L_EXPLORE = 0.45;
 
 /** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
 export const PIED_DU_PION = [50, 130] as const;
@@ -198,16 +202,16 @@ const verdure = (hex: string) => {
   return Math.max(0, Math.min(1, (g - Math.max(r, b)) / 40));
 };
 
-/** Le sol de la case `c` au centre (cx, cy), tiré de sa place (x, y) : sa teinte entre les deux tons de son terrain, son
- *  joint, et ses marques à l'échelle `k` de la case, le tout dans `brins` pour les touffes : un sol bâti se fend et se
- *  partage en dalles, un sol naturel se marque de traces et de cailloux, et se couvre d'herbe d'autant plus qu'il est
- *  vert, fleuri s'il l'est tout à fait. */
-function solDeLaCase(c: NonNullable<TerrainEnVue['cases'][number]>, x: number, y: number, cx: number, cy: number, k: number, d: string, voile: string): { sol: string; brins: string } {
+/** Le sol `c` de la case au centre (cx, cy), tiré de sa place (x, y), son contour `d` aux attributs `attributs` : sa
+ *  teinte entre les deux tons de son terrain, son joint, et ses marques à l'échelle `k` de la case, le tout dans
+ *  `brins` pour les touffes : un sol bâti se fend et se partage en dalles, un sol naturel se marque de traces et de
+ *  cailloux, et se couvre d'herbe d'autant plus qu'il est vert, fleuri s'il l'est tout à fait. */
+function solDeLaCase(c: SolDessine, x: number, y: number, cx: number, cy: number, k: number, d: string, attributs: string, voile: string): { sol: string; brins: string } {
   const r = hasard(((x + 1) * 73856093) ^ ((y + 1) * 19349663));
   const [clair, sombre] = c.teintes;
   const joint = melange(sombre, '#000000', 0.45);
   const q = (dx: number, dy: number) => `${(cx + dx * k).toFixed(1)},${(cy + dy * k).toFixed(1)}`;
-  let sol = `<path class="case" data-cle="${x},${y}" d="${d}" fill="${melange(clair, sombre, r())}" stroke="${joint}" stroke-width="${c.bati ? 1.1 : 0.7}" stroke-linejoin="round"/>`;
+  let sol = `<path${attributs} d="${d}" fill="${melange(clair, sombre, r())}" stroke="${joint}" stroke-width="${c.bati ? 1.1 : 0.7}" stroke-linejoin="round"/>`;
   const marque = r(), [dx, dy] = [(r() - 0.5) * 40, (r() - 0.5) * 16], herbe = verdure(clair);
   let brins = '';
   const trace = (chemin: string, o: number) => `<path d="${chemin}" fill="none" stroke="${joint}" stroke-width="${0.9 * k}" opacity="${o}"/>`;
@@ -225,7 +229,38 @@ function solDeLaCase(c: NonNullable<TerrainEnVue['cases'][number]>, x: number, y
   return { sol: `<g${voile}>${sol}</g>`, brins: brins && `<path d="${brins}" fill="none" stroke="${melange(clair, '#c8d48a', 0.3)}" stroke-width="${1.2 * k}" stroke-linecap="round" opacity=".85"${voile}/>` };
 }
 
-/** Le plateau du terrain `terrain`, habillé de `habillage` (son décor hors des cases). */
+/** Un sol à dessiner : ses deux tons et s'il est bâti (`solDuTerrain`). */
+type SolDessine = Pick<NonNullable<TerrainEnVue['cases'][number]>, 'teintes' | 'bati'>;
+
+/** La part de `ecart` parcourue de 0 à `fin`, adoucie aux deux bouts (le `smoothstep` des shaders). */
+const adoucie = (ecart: number, fin: number) => {
+  const t = Math.max(0, Math.min(1, ecart / fin));
+  return t * t * (3 - 2 * t);
+};
+
+/** Le hors-carte de `terrain` (`TerrainEnVue.horsCarte`), comme Godot le pose (`art/hors-carte.gdshader`) : la pénombre
+ *  sur toute la boîte `boite`, puis, s'il a un sol, ses cases autour de la carte, aux tons et aux marques du sol des
+ *  cases, chacune voilée comme la case du bord la plus proche (absente si elle est inconnue, voilée si elle n'est
+ *  qu'explorée) et perdue dans la pénombre à mesure que son centre s'éloigne de la carte, jusqu'à `fonduCases` cases. */
+function dessinDuHorsCarte({ w, h, cases, horsCarte: { sol, fonduCases, penombre } }: TerrainEnVue, point: (x: number, y: number) => [number, number], boite: Boite): string {
+  let s = `<rect class="penombre" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${penombre}"/>`;
+  if (!sol) return s;
+  const dims: Dims = { w, h };
+  let brins = '';
+  for (let x = -fonduCases; x < w + fonduCases; x++) for (let y = -fonduCases; y < h + fonduCases; y++) {
+    const [bx, by] = [Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y))];
+    const bord = cases[by * w + bx];
+    const perdu = adoucie(Math.hypot(Math.max(0, Math.abs(x - bx) - 0.5), Math.max(0, Math.abs(y - by) - 0.5)), fonduCases);
+    if ((x === bx && y === by) || !bord || perdu >= 1) continue;
+    const voile = ` opacity="${+((1 - perdu) * (bord.vue === 1 ? VOILE_DE_L_EXPLORE : 1)).toFixed(3)}"`;
+    const c = solDeLaCase(sol, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="hors-carte" data-cle="${x},${y}"`, voile);
+    s += c.sol;
+    brins += c.brins;
+  }
+  return s + brins;
+}
+
+/** Le plateau du terrain `terrain`, sur son hors-carte, habillé de `habillage` (son décor hors des cases). */
 export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage): Plateau {
   const { w, h } = terrain;
   const dims: Dims = { w, h };
@@ -234,7 +269,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
   const [haut, bas] = [point(-0.5 - MARGE, -0.5 - MARGE)[1] - 160, point(w - 0.5 + MARGE, h - 0.5 + MARGE)[1] + 20];
   const boite = { x: gauche, y: haut, largeur: droite - gauche, hauteur: bas - haut };
   const cadre = { w, h, point, boite };
-  let s = habillage?.autour?.(cadre) ?? '';
+  let s = dessinDuHorsCarte(terrain, point, boite) + (habillage?.autour?.(cadre) ?? '');
   const pixelsParMetre = HAUTEUR_D_ARETE / terrain.metresParCase;
   const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
   const blocs: [number, string][] = [];
@@ -242,8 +277,8 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
   terrain.cases.forEach((c, i) => {
     if (!c) return;
     const x = i % w, y = Math.floor(i / w);
-    const voile = c.vue === 1 ? ' opacity=".45"' : '';
-    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), voile);
+    const voile = c.vue === 1 ? ` opacity="${VOILE_DE_L_EXPLORE}"` : '';
+    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="case" data-cle="${x},${y}"`, voile);
     s += sol.sol;
     brins += sol.brins;
     if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.teintes[0], c.bati)}</g>`]);

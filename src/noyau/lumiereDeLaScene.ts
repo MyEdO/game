@@ -99,7 +99,7 @@ export interface LumiereDeLaScene {
   /** Dégradé du ciel d'un extérieur en immersion ; null en intérieur et hors de l'immersion, dont le fond est la
    *  brume. */
   ciel: { zenith: string; horizon: string } | null;
-  /** Ce que la caméra voit au-delà des bords de la carte (#4392) : le sol de son pourtour (`solDuPourtour`), sa matière
+  /** Ce que la caméra voit au-delà des bords de la carte (#4392) : le sol de son pourtour (`terrainDuPourtour`), sa matière
    *  et sa couleur de base, perdu dans la brume en `fonduCases` cases depuis le bord, hors de l'immersion ; `null` en
    *  immersion, où seule la brume de profondeur le voile. */
   horsCarte: { sol: SolDuHorsCarte | null; fonduCases: number | null };
@@ -141,10 +141,10 @@ function melange(a: string, b: string, t: number): string {
  * sans `visuel` ni `son`.
  */
 
-/** Le sol du pourtour de `scene`, que le hors-carte prolonge : le terrain le plus fréquent parmi les cases de sol du
- *  bord de sa couche 0 (marchables, sans le vantail opaque d'une porte), le premier rencontré à égalité ; `null` en
- *  intérieur ou sans case de sol au bord. */
-function solDuPourtour(scene: Scene, cat: Catalogue): SolDuHorsCarte | null {
+/** Le terrain du pourtour de `scene`, que le hors-carte prolonge : le plus fréquent parmi les cases de sol du bord de
+ *  sa couche 0 (marchables, sans le vantail opaque d'une porte), le premier rencontré à égalité ; `null` en intérieur
+ *  ou sans case de sol au bord. */
+export function terrainDuPourtour(scene: Scene, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (isIndoor(scene)) return null;
   const { w, h } = scene.dimensions;
   const comptes = new Map<string, number>();
@@ -154,9 +154,13 @@ function solDuPourtour(scene: Scene, cat: Catalogue): SolDuHorsCarte | null {
     if (terrainWalkable(terrain, cat) && !terrainOpaque(terrain, cat)) comptes.set(terrain, (comptes.get(terrain) ?? 0) + 1);
   }
   const [premier] = [...comptes].sort(([, a], [, b]) => b - a);
-  if (!premier) return null;
-  const ref = { domain: 'terrain', id: premier[0] } as const;
-  return { matiere: nomDeMatiere(ref), couleur: couleurDeMatiere(ref, cat) };
+  return premier ? premier[0] : null;
+}
+
+/** Le hors-carte vu de haut, hors de l'immersion : la largeur en cases du fondu où le sol du pourtour
+ *  (`terrainDuPourtour`) se perd, et la pénombre où il se perd (`ambiance.json › iso.stageBg`). */
+export function horsCarteVuDeHaut(cat: Catalogue = catalogueDuProcessus()): { fonduCases: number; penombre: string } {
+  return { fonduCases: FONDU_DU_HORS_CARTE_CASES, penombre: cat['ambiance.json'].iso.stageBg };
 }
 
 /** La lumière de la scène de `etat` à son heure, sous le regard `regard`, telle que le groupe la voit. */
@@ -182,7 +186,9 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & Entr
   const dedans = interieur || (depuisLOeil && shelterSectionAt(shelterField(scene, cat), etat.partyPos.x, etat.partyPos.y) !== null);
   const profondeur = dedans ? pov.depth.indoor : pov.depth.outdoor;
   const resserrement = depuisLOeil && !dedans ? Math.min(1, ...voiles.map((v) => v.brume?.povTightenK ?? 1)) : 1;
-  const sol = solDuPourtour(scene, cat);
+  const deHaut = horsCarteVuDeHaut(cat);
+  const pourtour = terrainDuPourtour(scene, cat);
+  const ref = pourtour === null ? null : { domain: 'terrain', id: pourtour } as const;
   return {
     soleil,
     ambiante: {
@@ -191,9 +197,9 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & Entr
     },
     blanc: ENERGIE_DU_SOLEIL + AMBIANTE_PLEINE,
     ciel: interieur || !depuisLOeil ? null : { zenith: deNuit(pov.skyTop), horizon: deNuit(pov.fogOutdoor) },
-    horsCarte: { sol, fonduCases: depuisLOeil ? null : FONDU_DU_HORS_CARTE_CASES },
+    horsCarte: { sol: ref && { matiere: nomDeMatiere(ref), couleur: couleurDeMatiere(ref, cat) }, fonduCases: depuisLOeil ? null : deHaut.fonduCases },
     brume: {
-      couleur: !depuisLOeil ? ambiance.iso.stageBg : dedans ? pov.fogIndoor : deNuit(pov.fogOutdoor),
+      couleur: !depuisLOeil ? deHaut.penombre : dedans ? pov.fogIndoor : deNuit(pov.fogOutdoor),
       debutCases: profondeur.fogStartT * resserrement,
       finCases: profondeur.farTiles * resserrement,
       courbe: profondeur.fogGamma,

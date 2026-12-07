@@ -1,24 +1,17 @@
 /**
- * L'habillage des destinations sur le plateau des pions (`hotes/pions/plateau.ts`) : autour des cases, le décor de la
- * destination (lisière, tertres, pierres levées des hardes, autel).
+ * L'habillage des destinations sur le plateau des pions (`hotes/pions/plateau.ts`) : sur le hors-carte, autour des
+ * cases, le décor de la destination (`Destination.decor` : lisière, tertres, pierres levées des hardes, autel).
  */
+import { garanti } from '../../../../src/lib/garanti';
 import { hasard, melange } from '../../../../hotes/kit/peinture';
 import { boiteIsometrique, DEMI_CASE_DESSINEE, ombrePortee, TRAIT, type CadreDuPlateau, type Habillage } from '../../../../hotes/pions/plateau';
+import { DESTINATIONS, type DecorDeDestination } from '../jeu';
 
 const [A, B] = DEMI_CASE_DESSINEE;
 
 const p = (d: string, fill: string, extra = '') => `<path d="${d}" fill="${fill}"${extra ? ` ${extra}` : ''}/>`;
 
-type Lisiere = 'sapins' | 'buttes' | 'pics' | 'hardes';
 type Pierre = readonly string[];
-/** Le décor d'une destination : sa lisière, le sol hors des cases, ses pierres, sa nuit, ses arbres, son feu. */
-interface Palette { lisiere: Lisiere; sol: [string, string]; pierre: [string, string, string]; nuit: [string, string]; arbres: [string, string]; feu: boolean }
-const PALETTES: Record<string, Palette> = {
-  reikwald: { lisiere: 'sapins', sol: ['#3f5230', '#4c6238'], pierre: ['#868a78', '#5c6052', '#34382e'], nuit: ['#0a1014', '#142018'], arbres: ['#0b130e', '#182619'], feu: false },
-  tertres: { lisiere: 'buttes', sol: ['#474552', '#5f5c69'], pierre: ['#8e8a98', '#5e5b68', '#34323d'], nuit: ['#0a0c18', '#17152a'], arbres: ['#0c0e18', '#1a1d2b'], feu: true },
-  hardes: { lisiere: 'hardes', sol: ['#4f4330', '#62543a'], pierre: ['#8a8470', '#5e5946', '#36322a'], nuit: ['#0e0c0a', '#1c1712'], arbres: ['#100e0a', '#201a12'], feu: true },
-  autel: { lisiere: 'pics', sol: ['#3d3238', '#4e3f44'], pierre: ['#75666a', '#4c3d42', '#291f24'], nuit: ['#14080a', '#220e12'], arbres: ['#12080a', '#201014'], feu: true },
-};
 function brasero(x: number, y: number): string {
   return ombrePortee(x, y + 3, 20, 9, 0.5)
     + `<path d="M${x - 13},${y + 2}L${x - 5},${y - 30}M${x + 13},${y + 2}L${x + 5},${y - 30}M${x},${y + 7}L${x},${y - 30}" stroke="#141214" stroke-width="3.2" stroke-linecap="round"/>`
@@ -114,23 +107,21 @@ function banniere(x: number, y: number): string {
 /** Les cases de décor autour de la carte. */
 const MARGE = 3;
 
-/** Le décor de la destination `destination` autour d'un plateau : la nuit, la lisière derrière le bord du fond, le sol
- *  hors des cases, la lumière, et les accessoires de l'anneau, du fond vers l'avant. */
-function decorAutour(destination: string, { w, h, point, boite: cadre }: CadreDuPlateau): string {
-  const pal = PALETTES[destination];
+/** Le décor `pal` de la destination `destination` autour d'un plateau : la lisière derrière le bord du fond, puis les
+ *  accessoires de l'anneau, du fond vers l'avant. */
+function decorAutour(destination: string, pal: DecorDeDestination, { w, h, point }: CadreDuPlateau): string {
   const k = (point(1, 0)[0] - point(0, 0)[0]) / A;
   /** Le dessin `dessin`, fait à l'échelle de la case de 92 px autour de (0, 0), posé en (x, y). */
   const pose = (x: number, y: number, dessin: string) => `<g transform="translate(${x},${y}) scale(${k})">${dessin}</g>`;
   const r = hasard(destination.length * 31 + w * 7 + h);
   let s = `<defs>
-    <linearGradient id="c-nuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.nuit[0]}"/><stop offset="1" stop-color="${pal.nuit[1]}"/></linearGradient>
     <radialGradient id="c-feu"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".8"/><stop offset=".16" stop-color="#ffb65a" stop-opacity=".5"/><stop offset=".45" stop-color="#e07a2c" stop-opacity=".18"/><stop offset="1" stop-color="#e07a2c" stop-opacity="0"/></radialGradient>
     <radialGradient id="c-lune"><stop offset="0" stop-color="#cfe0c8" stop-opacity=".3"/><stop offset=".5" stop-color="#9ab8a8" stop-opacity=".1"/><stop offset="1" stop-color="#9ab8a8" stop-opacity="0"/></radialGradient>
     <radialGradient id="c-sang"><stop offset="0" stop-color="#ff7a4a" stop-opacity=".7"/><stop offset=".4" stop-color="#c8281a" stop-opacity=".3"/><stop offset="1" stop-color="#c8281a" stop-opacity="0"/></radialGradient>
     <radialGradient id="c-coeur"><stop offset="0" stop-color="#fff3c8" stop-opacity=".95"/><stop offset=".3" stop-color="#ffc76e" stop-opacity=".6"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
     <radialGradient id="c-froid"><stop offset="0" stop-color="#2a3a6a" stop-opacity="0"/><stop offset="1" stop-color="#2a3a6a" stop-opacity=".55"/></radialGradient>
     <linearGradient id="c-bois" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a44"/><stop offset=".55" stop-color="#3f2c1a"/><stop offset="1" stop-color="#291c11"/></linearGradient>
-  </defs><rect x="${cadre.x}" y="${cadre.y}" width="${cadre.largeur}" height="${cadre.hauteur}" fill="url(#c-nuit)"/>`;
+  </defs>`;
   // la lisière : des silhouettes de sapins, de buttes ou de pics derrière le bord du fond
   const fond: [number, number, number, number][] = [];
   for (let n = 0; n < 150; n++) {
@@ -144,14 +135,6 @@ function decorAutour(destination: string, { w, h, point, boite: cadre }: CadreDu
       : pal.lisiere === 'pics' ? p(`M${-l},0L${-l * 0.3},${-ht * 0.6}L0,${-ht}L${l * 0.5},${-ht * 0.4}L${l},0Z`, teinte)
         : p(`M0,${-ht}L${l},${-ht * 0.5}L${l * 0.5},${-ht * 0.52}L${l * 1.5},0H${-l * 1.5}L${-l * 0.5},${-ht * 0.52}L${-l},${-ht * 0.5}Z`, teinte));
   }
-  // le sol hors des cases : l'anneau qui borde la carte, assombri
-  let sol = '<g stroke="#00000055" stroke-width=".9" stroke-linejoin="round">';
-  for (let i = -MARGE; i < w + MARGE; i++) for (let j = -MARGE; j < h + MARGE; j++) {
-    if (i >= 0 && j >= 0 && i < w && j < h) continue;
-    const coins = [point(i - 0.5, j - 0.5), point(i + 0.5, j - 0.5), point(i + 0.5, j + 0.5), point(i - 0.5, j + 0.5)];
-    sol += `<path d="M${coins.join('L')}Z" fill="${melange(melange(pal.sol[0], pal.sol[1], r()), '#000000', 0.34)}"/>`;
-  }
-  s += `${sol}</g>`;
   // le bord du fond et les accessoires de l'anneau, du fond vers l'avant
   const objets: [number, string][] = [];
   const poser = (i: number, j: number, f: (x: number, y: number) => string) => { const [x, y] = point(i, j); objets.push([i + j, pose(x, y, f(0, 0))]); };
@@ -187,18 +170,17 @@ function decorAutour(destination: string, { w, h, point, boite: cadre }: CadreDu
   return s;
 }
 
-/** La lumière de la destination `destination` sur le sol : le brasero ou la lune sur la clairière, puis le froid de la
+/** La lumière du décor `pal` sur le sol : le brasero ou la lune sur la clairière, puis le froid de la
  *  nuit qui gagne les bords. */
-function lumiere(destination: string, { w, h, point, boite: cadre }: CadreDuPlateau): string {
-  const pal = PALETTES[destination];
+function lumiere(pal: DecorDeDestination, { w, h, point, boite: cadre }: CadreDuPlateau): string {
   const k = (point(1, 0)[0] - point(0, 0)[0]) / A;
   const milieu = point(w / 2, h / 2), feu = pal.feu ? point(-1, Math.floor(h / 2)) : milieu;
   return `<ellipse cx="${feu[0]}" cy="${feu[1] + 40 * k}" rx="${(pal.feu ? 560 : 700) * k}" ry="${(pal.feu ? 300 : 360) * k}" fill="url(#c-${pal.feu ? 'feu' : 'lune'})" style="mix-blend-mode:screen"/>`
     + `<ellipse cx="${milieu[0]}" cy="${milieu[1] + 80 * k}" rx="${cadre.largeur}" ry="${cadre.hauteur * 0.7}" fill="url(#c-froid)" style="mix-blend-mode:soft-light"/>`;
 }
 
-/** Le décor de la destination, autour des cases, et sa lumière sur elles. */
-export const habillageDe = (destination: string): Habillage => ({
-  autour: (cadre) => decorAutour(destination, cadre),
-  lumiere: (cadre) => lumiere(destination, cadre),
-});
+/** Le décor de la destination `destination` (`Destination.decor`), autour des cases, et sa lumière sur elles. */
+export function habillageDe(destination: string): Habillage {
+  const { decor } = garanti(DESTINATIONS.find((d) => d.id === destination), destination, 'destination de l’habillage');
+  return { autour: (cadre) => decorAutour(destination, decor, cadre), lumiere: (cadre) => lumiere(decor, cadre) };
+}
