@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CombattantProjete } from '../../src/hote/projection';
+import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
+import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, figurine } from './figures';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
@@ -85,5 +87,59 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(nain).toContain(barbe);
     expect(nain.indexOf(barbe)).toBeLessThan(nain.indexOf(coiffe));
     expect(naine).not.toContain(barbe);
+  });
+
+  describe('les pièces que la tenue porte (#6427)', () => {
+    const piece = (id: string, point?: string): Element => ({ cle: { champ: 'piece', id }, label: 'Pièce', ...(point ? { point } : {}) });
+    const peau = '#d6b596';
+    const torse = 'M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z';
+
+    it('va torse nu quand sa tenue ne couvre pas le torse, tatoué s’il porte ses tatouages', () => {
+      const tatouages = 'M-6.6,-51q3.4,2.6 .4,6';
+      const deLaTenue = (id: string): Element => ({ ...piece(id), par: { type: 'tenue', id: 'tenue-de-test', label: 'Tenue' } });
+      const tueur = figurine(humain([piece('tatouages'), deLaTenue('haut-de-chausses'), deLaTenue('bottes')], { palette: { peau } }), 'heros');
+      expect(tueur).toContain(`d="${torse}" fill="${peau}"`);
+      expect(tueur).toContain(tatouages);
+      const vetu = figurine(humain([deLaTenue('chemise'), deLaTenue('haut-de-chausses')], { palette: { peau } }), 'heros');
+      expect(vetu).not.toContain(`d="${torse}" fill="${peau}"`);
+      expect(figurine(humain([piece('cape')], { palette: { peau } }), 'heros'), 'sans tenue, les objets portés gardent la tunique').not.toContain(`d="${torse}" fill="${peau}"`);
+    });
+
+    it.each([
+      ['pourpoint', 'M-9,-56C-17,-57 -19,-48 -15.6,-43L-8.6,-47Z'],
+      ['baudrier', 'M-9.6,-54L10,-36.4'],
+      ['foulard', 'M-7.4,-57Q0,-51.6 7.4,-57'],
+    ])('montre son %s', (id, trace) => {
+      expect(figurine(humain([piece('chemise'), piece(id)]), 'heros')).toContain(trace);
+      expect(figurine(humain([piece('chemise')]), 'heros')).not.toContain(trace);
+    });
+
+    describe('par sa pièce, une variante', () => {
+      poserLeDataset('gardeRobe', (livre) => [...livre, { type: 'garde-robe', id: 'variante-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante de test', piece: { id: 'baudrier' as Id<'gardeRobe', 'piece'> } }]);
+      it('se montre comme sa pièce', () => {
+        expect(figurine(humain([piece('chemise'), piece('variante-des-figures')]), 'heros')).toContain('M-9.6,-54L10,-36.4');
+      });
+    });
+
+    it('plante le plumet au cimier d’un casque, pas sur une coiffe qui a sa plume', () => {
+      const plume = 'M-4,-8.6C-13,-10 -19.6,-17 -16.4,-26.4';
+      expect(figurine(humain([piece('casque', 'tete'), piece('plumet')]), 'heros')).toContain(plume);
+      expect(figurine(humain([piece('casque', 'tete')]), 'heros')).not.toContain(plume);
+      expect(figurine(humain([piece('capuche'), piece('plumet')]), 'heros')).not.toContain(plume);
+    });
+
+    describe('l’emblème du porteur', () => {
+      const trace = 'M1 2 L3 4';
+      const id = 'embleme-des-figures' as Id<'gardeRobe', 'embleme'>;
+      poserLeDataset('gardeRobe', (livre) => [...livre, { type: 'garde-robe', id, kind: 'embleme', label: 'Emblème de test', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="${trace}"/></svg>` }]);
+
+      it('se peint sur son insigne et son bouclier', () => {
+        const rondache: Element = { cle: { champ: 'apparence', id: 'rond' }, label: 'Rondache', point: 'secondaire' };
+        const pretre = figurine(humain([piece('robe'), piece('insigne', 'poitrine'), rondache], { embleme: { id } }), 'heros');
+        expect(pretre).toContain(`<svg x="-7.4" y="-49.6" width="5.6" height="5.6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="${trace}"/></svg>`);
+        expect(pretre.split(trace)).toHaveLength(3);
+        expect(figurine(humain([piece('robe'), piece('insigne', 'poitrine')]), 'heros'), 'sans emblème, l’insigne reste').toContain('cx="-4.6" cy="-46.8" r="3.4"');
+      });
+    });
   });
 });
