@@ -102,11 +102,11 @@ describe('l’ascension vers le pouvoir (MSRC 17 l.301)', () => {
     expect(heros(banc).careerLevel).toBe(2);
   });
 
-  it('un changement de carrière n’y est pas soumis', () => {
-    const banc = bancDuHeros(ASCENSION);
-    expect(verdict(banc, 1, AUTRE)).toBeNull();
-    banc.getState().changerDeCarriere('h', AUTRE, 1);
-    expect(heros(banc).career).toBe(AUTRE);
+  it('un changement de carrière n’y est pas soumis : l’entrée au Niveau 1 d’une carrière d’ascension passe sans offrande', () => {
+    const banc = bancDuHeros(AUTRE);
+    expect(verdict(banc, 1, ASCENSION)).toBeNull();
+    banc.getState().changerDeCarriere('h', ASCENSION, 1);
+    expect([heros(banc).career, heros(banc).careerLevel]).toEqual([ASCENSION, 1]);
   });
 
   it('la création au Niveau 2 d’une carrière d’ascension n’attend aucune offrande, et la recrue ne s’offre pas la sienne', () => {
