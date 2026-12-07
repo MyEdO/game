@@ -204,7 +204,7 @@ describe('simulerAchatsDeProgression', () => {
     });
   });
 
-  it('rend les effets d’acquisition, les Blessures et les cases du Soldat 5e, puis le refus du Maxi. CRB 021 l.726-728 ; CRB 045 l.54, l.62', () => {
+  it('rend les effets d’acquisition, les Blessures et les cases du Soldat 5e, puis le refus du Maxi. CRB 021 l.722-724 ; CRB 045 l.54, l.62', () => {
     const soldat = heros('soldat-5e', { careerLevel: 3, progression: '5e', xp: 1000, talents: [], charAdvances: {}, casesDeCarriere: {} });
     soldat.characteristics = { ...soldat.characteristics, endurance: 29 };
     const blessures = blessuresReconciliees(soldat);

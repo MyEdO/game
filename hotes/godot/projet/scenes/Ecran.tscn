@@ -221,26 +221,6 @@ visible = false
 size_flags_horizontal = 4
 mouse_filter = 2
 theme = ExtResource("t_meuble")
-theme_type_variation = &"PileDuPoste"
-
-[node name="Rapides" type="MarginContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste"]
-visible = false
-size_flags_horizontal = 8
-mouse_filter = 2
-theme_type_variation = &"PosteDeLaTablette"
-
-[node name="Tablette" type="PanelContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Rapides"]
-theme_type_variation = &"Tablette"
-
-[node name="Cases" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Rapides/Tablette"]
-mouse_filter = 2
-theme_type_variation = &"RangeeDeCases"
-
-[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Rapides/Tablette/Cases" node_paths=PackedStringArray("masque")]
-script = ExtResource("1_zone")
-source = "combat.rapides"
-masque = NodePath("../../..")
-formes = PackedStringArray("bouton:case", "ligne:caseLibre")
 
 [node name="Meuble" type="MarginContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste"]
 mouse_filter = 2
@@ -295,6 +275,17 @@ theme_type_variation = &"RangeeTassee"
 script = ExtResource("1_zone")
 source = "combat.offres"
 formes = PackedStringArray("choix:pastilleDeChoix", "liste:pastilleDeChoix")
+
+[node name="Rapides" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni"]
+size_flags_horizontal = 0
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"RangeeDeCases"
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rapides"]
+script = ExtResource("1_zone")
+source = "combat.rapides"
+formes = PackedStringArray("bouton:case", "ligne:caseLibre")
 
 [node name="Tour" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene"]
 visible = false

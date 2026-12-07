@@ -44,7 +44,7 @@ Dwarfs usually identify with their clan but, particularly in the case of those w
 
 **Dwarf Forenames:** Alaeric, Bori, Bardlin, Belorn, Ergrim, Fenna, Galazil (Golden Haired), Gnoldok (Wise Eyes), Grufbad, Gottri, Gudrin, Kargrim, Okri (Crafter), Thymbrin, Ulfar
 
-**Dwarf Surnames:** Alriksniz or Alriksnev, Anvilhalm, Bardinsniz or Bardinsnev, Gnoldoksniz or Gnoldoksnev, Goreksson or Goreksdottir, Gottrisson or Gottrisdottir, Gudrunsniz or Gudrunsnev, Okrisniz or Okrisnev, Orc-render, Snorrisson or Snorrisdottir, Stoutbelly, Sturnfast, Ulfarsson or Ulfarsdottir
+**Dwarf Surnames:** Alriksniz or Alriksnev, Anvilhalm, Bardiniz or Bardinev, Gnoldoksniz or Gnoldoksnev, Goreksson or Goreksdottir, Gottrisson or Gottrisdottir, Gudrunsniz or Gudrunsnev, Okrisniz or Okrisnev, Orc-render, Snorrisson or Snorrisdottir, Stoutbelly, Sturnfast, Ulfarsson or Ulfarsdottir
 
 **Clan Names:** Ardrungan (Reikland), Dokkintroll (Grey Mountains), Ganvalgger (Grey Mountains), Gromheld (Reikland), Gunnisson (Silver Mountain), Harrazlings (Reikland), Helhein (Ekrund), Svengeln (World's Edge Mountains), Threkkson (Dragonback Mountains), Thrungtak (Grey Mountains), Unboki (Reikland), Wyrgrinti (Grey Mountains)
 
@@ -60,11 +60,11 @@ Dwarfs usually identify with their clan but, particularly in the case of those w
 
 ### **Fluent Languages**
 
-Take six Advances (+30) in both the Language (Khazalid) and Language (Reikspiel) Skills
+Take six Advances (+30) in both the Language (Khazalid) and Language (Reikspiel) Skills.
 
 ### **Starting Skills**
 
-Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (any one)
+Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (Any One)
 
 ### **Starting Talents**
 

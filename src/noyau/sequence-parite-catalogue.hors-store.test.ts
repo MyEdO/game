@@ -206,8 +206,8 @@ const V8C1: Site[] = [
   },
   {
     site: 'interludeFlow.ts — ligne d’Événement du héros',
-    avant: `${HEROS3} — Événement (${47}) : Un vieil ami.`,
-    apres: t('if.eventLine', { name: HEROS3, roll: 47, label: 'Un vieil ami' }),
+    avant: `${HEROS3} — Événement : Un vieil ami.`,
+    apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
   },
   {
     site: 'interludeFlow.ts — ouvrage achevé (fragments Atouts/Défauts optionnels)',
@@ -221,8 +221,8 @@ const V8C1: Site[] = [
   },
   {
     site: 'interludeFlow.ts — dépôt perdu (issue composée d’une 2ᵉ clé)',
-    avant: `${HEROS3} — ${3} ≤ ${4} : ${'la banque a fait faillite'} — ${ARGENT} perdus !`,
-    apres: t('if.bankLost', { name: HEROS3, roll: 3, threshold: 4, what: t('if.bankFailBank'), money: ARGENT }),
+    avant: `${HEROS3} — ${'la banque a fait faillite'} : ${ARGENT} perdus !`,
+    apres: t('if.bankLost', { name: HEROS3, what: t('if.bankFailBank'), money: ARGENT }),
   },
   {
     site: 'massBattleFlow.ts — libellé d’issue chiffrée (camp composé, signe porté par l’appelant)',
@@ -424,11 +424,6 @@ const V8C3: Site[] = [
     site: 'trauma.ts — diagnostic de déchirure (localisation + jours restants)',
     avant: `${HEROS3} : la Guérison diagnostique la déchirure (Jambe droite) — ${12} jour(s) avant de pouvoir réutiliser ce membre.`,
     apres: t('tra.tornDiagnosed', { name: HEROS3, loc: locationLabel('jambeD'), days: 12 }),
-  },
-  {
-    site: 'healing.ts — PB rendus (fraction courante/max)',
-    avant: `${HEROS3} : +${3} PB (${7}/${10}).`,
-    apres: t('heal.gain', { name: HEROS3, n: 3, cur: 7, max: 10 }),
   },
   {
     // L'apostrophe est DROITE au site (U+0027) : le catalogue la reprend telle quelle.
@@ -682,7 +677,7 @@ const V8C5: Site[] = [
   },
   {
     // La Compétence (Natation) vient de `skills.json`, la difficulté de la policy : le gabarit ne bake ni l'une ni l'autre.
-    site: 'shipwreck.ts — issue de Natation d’un naufragé (applier de cascade)',
+    site: 'hote/document.ts — issue de Natation d’un naufragé (document de naufrage)',
     avant: `${HEROS5} — Natation (${'Complexe (−10)'}) : ${'emporté par les flots (noyé)'}.`,
     apres: t('wreck.applierLine', {
       name: HEROS5,
@@ -735,10 +730,10 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(6);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(14);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(17);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(16);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
-    expect(TOUS.length).toBe(113);
+    expect(TOUS.length).toBe(112);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

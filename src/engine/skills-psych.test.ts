@@ -2,13 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { socialPsychMod, socialPsychLabel, isSocialTest, partyBest, socialPsychLines } from './skills';
 import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
-const documents = livreDe(catalogueDuBanc());
-const cat = catalogueDeTest(documents);
+const source = { book: 'livre-de-base', page: 190 } as const;
+/** Trait psychologique ciblé dont le malus social « contenu » vaut `containedSocialMod`. */
+type Psychologie = NonNullable<LivreDeTest['psychology.json']>[number];
+const psy = (id: string, label: string, containedSocialMod: number): Psychologie =>
+  ({ id, type: 'psychology', marqueCouleur: '#c86a30', rendu: null, label, cibles: ['groupe', 'individu'], source, containedSocialMod });
+const sous = (animosite: Psychologie) => catalogueDeTest({
+  ...LIVRE_DES_COMPETENCES,
+  'psychology.json': [animosite, psy('prejuge', 'Préjugé', -10)],
+});
+const cat = sous(psy('animosite', 'Animosité', -20));
 
 function mk(opts: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({ id: 'c', label: 'c', kind: 'ennemi', advantage: 0, conditions: [], characteristics: { sociabilite: 40 } as never, psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts }) as Combatant;
@@ -49,9 +56,9 @@ describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () =
     expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(-20);
   });
   it('socialPsychLabel : libellé lisible du malus (ou undefined)', () => {
-    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), ['elfe'])).toBe('Animosité −20');
-    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }] }), ['peau-verte'])).toBe('Animosité −20 · Préjugé −10');
-    expect(socialPsychLabel(mk({}), ['elfe'])).toBeUndefined();
+    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), ['elfe'], cat)).toBe('Animosité −20');
+    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }] }), ['peau-verte'], cat)).toBe('Animosité −20 · Préjugé −10');
+    expect(socialPsychLabel(mk({}), ['elfe'], cat)).toBeUndefined();
   });
 });
 
@@ -79,9 +86,8 @@ describe('partyBest — modificateur par acteur (sélection avec malus psy inté
 });
 
 it('nomme et applique le malus social que déclare le catalogue reçu', () => {
-  const trait = entreeDe('psychologies', 'animosite', cat)!;
-  const a = catalogueDeTest({ ...documents, 'psychology.json': [{ ...trait, label: 'Animosité du Nord', containedSocialMod: -7 }] });
-  const b = catalogueDeTest({ ...documents, 'psychology.json': [{ ...trait, label: 'Animosité du Sud', containedSocialMod: -13 }] });
+  const a = sous(psy('animosite', 'Animosité du Nord', -7));
+  const b = sous(psy('animosite', 'Animosité du Sud', -13));
   const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
 
   expect([a, b, a].map((sous) => {

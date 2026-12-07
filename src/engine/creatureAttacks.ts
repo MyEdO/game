@@ -30,10 +30,13 @@ export type AttackKind = ManeuverDef['kind'];
 /** Déclenchement RAW : action normale, gratuite (coût en Avantage), ou gratuite à la Charge. */
 export type AttackTrigger = ManeuverDef['activation'];
 
-/** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue (`souffleDuType`) : les valeurs
- *  des trous de son enjeu (`stake`). Aucune entrée de `maneuvers.json` ne le porte. */
+/** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue : les valeurs des trous de son
+ *  enjeu (`stake`, `souffleDuType`) et les Traits que l'instance confère à ses touches. Aucune entrée de
+ *  `maneuvers.json` ne le porte. */
 export interface EtatDeComposition {
   enjeu?: Record<string, string>;
+  /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
+  confere?: TraitInstance[];
 }
 
 /** Une manœuvre telle que la joue le résolveur : son entrée de catalogue, et l'état de sa composition. */
@@ -74,8 +77,6 @@ export interface CreatureAttack {
   type?: string;
   /** La MANŒUVRE de 1ʳᵉ classe résolue (profil + effets AUTHORÉS) — source de TOUTE la résolution. */
   def: ManoeuvreComposee;
-  /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
-  confere?: TraitInstance[];
 }
 
 /** Les Types dont un Type de Souffle applique les règles : lui-même, ou ceux qu'il nomme. EDOC 13 l.237 */
@@ -159,10 +160,12 @@ export function souffleDuType(
 }
 
 /** La manœuvre que l'instance tire d'un octroi : composée avec son Type quand le Trait prend un Type de
- *  Souffle pour argument. LDB 85 l.322 */
+ *  Souffle pour argument, et avec les Traits que l'instance confère. LDB 85 l.322 ; ZI 03 l.75, l.77 */
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
-  return def && trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
+  if (!def) return undefined;
+  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
+  return inst.confere?.length ? { ...typee, confere: inst.confere } : typee;
 }
 
 /** Attaques naturelles d'une créature à partir de ses traits : chaque trait d'attaque OCTROIE sa/ses
@@ -186,7 +189,6 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
-        ...(inst.confere?.length ? { confere: inst.confere } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
       });
     }

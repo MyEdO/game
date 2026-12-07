@@ -28,7 +28,7 @@ import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from './trappings';
 import { critTableSchema } from './criticals';
 import { favorLevelSchema } from '../grammaire/valeurs';
-import { entityKindSchema, roofProfileSchema, sceneWeatherSchema } from '../defs-scenes/scene';
+import { entityKindSchema, roofProfileSchema } from '../defs-scenes/scene';
 import { windDirectionSchema } from '../defs-scenes/worldmap';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */
@@ -104,9 +104,6 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['scene.architecture[].masses[].profile', roofProfileSchema, {
     hip: 'Croupe (hip) — 4 pans', gable: 'Pignon (gable) — 2 pans + faîte',
     shed: 'Appentis (shed) — 1 pan', flat: 'Terrasse (flat) — plat',
-  }],
-  ['scene.weather', sceneWeatherSchema, {
-    clair: 'Ciel clair', pluie: 'Pluie', brouillard: 'Brouillard', neige: 'Haute épaisseur de neige', tempete: 'Tempête',
   }],
   ['worldmap.routes[].windFrom (WindDirection)', windDirectionSchema, {
     nord: 'Nord', sud: 'Sud', est: 'Est', ouest: 'Ouest',

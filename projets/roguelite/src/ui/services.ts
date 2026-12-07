@@ -319,7 +319,7 @@ const PAGES: Record<Service, (l: Lecture) => Page> = {
 
 /** Le rail des établissements : on passe de l'un à l'autre sans revenir au village ; l'ouvert est armé. */
 const railDesEtablissements = (e: J.PartieDuRoguelite, actif: Service) => `<nav class="rail-etablissements">${[...J.ETABLISSEMENTS.map((b) => plaque(esc(b.nom), `data-a="batiment" data-id="${b.id}"`, { icone: icone(b.icone), armee: b.id === actif, taille: 'petite', fermee: false, titre: J.enRuine(e.niveaux, b.id) ? 'En ruine' : '' })),
-  plaque('Chronique', 'data-a="chronique"', { icone: icone('navigation/compendium'), armee: actif === 'chronique', taille: 'petite' })].join('')}</nav>`;
+  plaque('Chronique', 'data-a="chronique"', { icone: icone('navigation/journal'), armee: actif === 'chronique', taille: 'petite' })].join('')}</nav>`;
 
 /** Le panneau d'un service, et le socle qui le sert. */
 export interface PanneauDeService { cadre: string; socle: Socle }
@@ -338,7 +338,7 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
   const tete = b ? teteDeLEtablissement(e, b)
     : destination ? `<div class="enseigne-service">${cartouche({ icone: icone('scenario/voyage'), nom: `${destination.salles} salles`, sous: `maître : ${esc(maitres(destination))}` })}</div>
       <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: icone('expedition/cartographie') })}`
-    : `<div class="enseigne-service">${cartouche({ icone: icone('navigation/compendium'), nom: `Jour ${e.jour}`, sous: 'ce que la compagnie a vécu' })}</div><div class="paliers"></div>`;
+    : `<div class="enseigne-service">${cartouche({ icone: icone('navigation/journal'), nom: `Jour ${e.jour}`, sous: 'ce que la compagnie a vécu' })}</div><div class="paliers"></div>`;
   return {
     cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
       ${croix(icone('interface/fermer'), 'data-a="fermer-panneau"', 'petit')}</div>

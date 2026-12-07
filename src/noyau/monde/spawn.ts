@@ -76,9 +76,11 @@ import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
+import { reposerLesEffetsActifs } from '../../engine/conditions';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
+import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import type { Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -86,10 +88,11 @@ import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEc
 import { groupsFor } from '../../engine/groups';
 import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
-import { bodyShapeForSpecies } from '../../engine/bodyForm';
+import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
+import { garanti } from '../../lib/garanti';
 import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
-import { deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
+import { completerLaPose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
 /** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`heightAt`). `z` omis quand nul, `h` à 0 m
  *  et sans scène. PUR. */
@@ -128,9 +131,11 @@ function tileAt2(scene: Scene | null, x: number, y: number, z: number, cat: Cata
 }
 
 /** Forme du corps d'un Combattant aux Traits `traits` (Tableau de Localisation, LDB 76 l.15-29), lue de même par le spawn
- *  d'une créature et celui d'un statbloc : celle de son espèce (`bodyShapeForSpecies`), la table par défaut pour une Nuée. */
+ *  d'une créature et celui d'un statbloc : celle que déclare le plan de son espèce (`planDeLEspece`), la table par défaut
+ *  pour une Nuée (LDB 85 l.253) ou un statbloc sans espèce. */
 function formeDuCorps(traits: TraitsDesignes, species: string | undefined, cat: Catalogue): BodyShape {
-  return isSwarm(traits, cat) ? 'humanoide' : bodyShapeForSpecies(species);
+  if (species === undefined || isSwarm(traits, cat)) return 'humanoide';
+  return garanti(planDeLEspece(species, cat), species, 'espèce du plan de bestiaire').localisations;
 }
 
 function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): Characteristics {
@@ -151,14 +156,18 @@ function applySwarmBuild(chars: Characteristics): Characteristics {
   return chars;
 }
 
-/** Mutation / Corruption mentale (LDB 85 l.92/245) : les mutations d'un statbloc, tirées sur les Tableaux
- *  des Corruptions avec le `rng` SEEDÉ du porteur ; seul l'arg ABSENT tire. Un `arg` irrésolu LÈVE : le
- *  schéma d'instance le refuse (`refusDArgHorsRegistre`, `data/schemas/grammaire/reference.ts`) — #1853. */
+/** Mutation / Corruption mentale (LDB 85 l.92/245 ; EDOC 12 l.58, l.63) : les mutations d'un statbloc, tirées sur les
+ *  Tableaux des Corruptions, à la colonne de l'alignement du Trait quand la règle met les tables d'EDOC en jeu, avec le
+ *  `rng` SEEDÉ du porteur ; seul l'arg ABSENT tire. Un `arg` irrésolu LÈVE : le schéma d'instance le refuse
+ *  (`refusDArgHorsRegistre`, `data/schemas/grammaire/reference.ts`) — #1853. */
 function spawnMutations(traits: TraitList | undefined, rng: RNG, cat: Catalogue): Mutation[] {
   const specs = mutationsAtSpawn(traits, cat);
   const mark = markMutationsAtSpawn(traits, cat);
   const mutations = specs.map((s) => {
-    if (!s.mutationId) return rollMutation(s.kind, rng, undefined, cat);
+    if (!s.mutationId) {
+      const table = s.alignement && alignementDesTablesEdoc(cat) ? mutationTableIdFor(s.kind, s.alignement, cat) : s.kind;
+      return rollMutation(table, rng, undefined, cat);
+    }
     const m = mutationById(s.mutationId, cat);
     if (!m) throw new Error(`spawn : la mutation « ${s.mutationId} » d'un trait de statbloc ne résout aucune entrée (#1853).`);
     return m;
@@ -197,7 +206,7 @@ function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], cat: C
 
 /** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), sur `rng`. */
 function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: RNG, cat: Catalogue): void {
-  for (const m of mutations) attacherLaMutation(c, m, rng, cat);
+  for (const m of mutations) attacherLaMutation(c, m, rng, [], cat);
 }
 
 /** Compétences d'un statbloc au FORMAT LIVRE (« Langue (Magick) 63 », « Focalisation 65 ») : la
@@ -309,19 +318,23 @@ export interface SpawnExtras {
   charAdvances?: Partial<Record<CharKey, number>>;
   /** Gabarits de créature appliqués, dépliés dans les canaux ci-dessus (`auteurAvecLesGabarits`). CRB 113 ; MyEdO/game#6005 */
   gabarits?: GabaritApplique[];
-  /** Traits que posent les gabarits : chacun remplace son homonyme imprimé, et la Taille qu'il pose ne change pas le
-   *  profil. TT 10 l.117-227 ; MyEdO/game#6016 */
+  /** Traits que posent les gabarits : chacun complète son homonyme imprimé (`completerLaPose`), et la Taille qu'il pose
+   *  ne change pas le profil. TT 10 l.117-227 ; MyEdO/game#6016 */
   traitsDesGabarits?: TraitPose[];
   /** Mouvement ajouté par les gabarits. TT 10 l.179, l.193, l.205 ; MyEdO/game#6016 */
   mouvement?: number;
 }
 
-/** Les Traits imprimés `imprimes` que gardent les Traits des gabarits de `extras`, et ceux-ci : un Trait de gabarit
- *  remplace son homonyme imprimé. TT 10 l.117-227 ; MyEdO/game#6016 */
-function traitsSousLesGabarits<T extends { id: string }>(imprimes: readonly T[], extras: SpawnExtras | undefined): { gardes: T[]; poses: (T | TraitPose)[] } {
+/** Les Traits imprimés `imprimes` que les Traits des gabarits de `extras` ne posent pas, et ceux-ci, chacun complétant
+ *  son homonyme imprimé (`completerLaPose`). TT 10 l.117-227 ; MyEdO/game#6016 */
+function traitsSousLesGabarits<T extends TraitPose>(imprimes: readonly T[], extras: SpawnExtras | undefined): { gardes: T[]; poses: (T | TraitPose)[] } {
   const desGabarits = extras?.traitsDesGabarits ?? [];
   const gardes = imprimes.filter((t) => !desGabarits.some((x) => x.id === t.id));
-  return { gardes, poses: [...gardes, ...desGabarits] };
+  const completes = desGabarits.map((pose) => {
+    const imprime = imprimes.find((t) => t.id === pose.id);
+    return imprime ? completerLaPose(imprime, pose) : pose;
+  });
+  return { gardes, poses: [...gardes, ...completes] };
 }
 
 /** Traits d'un individu : ses poses tirées pour lui (`traitsDuPorteur`), puis ses Traits APPRIS (dresse-*
@@ -765,13 +778,17 @@ export function spawnEnemy(
 }
 
 /** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé, ses Traits
- *  appris, ses Blessures courantes bornées au maximum du profil. Source unique de la rencontre et du repos. #4804 */
+ *  appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`). Source unique de la
+ *  rencontre et du repos. #4804 #6143 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
-  if (p.blessures !== undefined) c.wounds.current = Math.min(p.blessures, c.wounds.max);
-  return c;
+  const { activeEffects, ...corps } = structuredClone(p.corps ?? {});
+  const b: Combatant = { ...c, ...corps };
+  if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
+  if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
+  return b;
 }
 
 const projectionHorsRencontre = memoParIdentite((cat: Catalogue) =>

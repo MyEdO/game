@@ -23,7 +23,9 @@ import { withBourseMoney } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { emptyScene, type Dialogue } from './monde/scene';
-import { emptyNarratif } from './monde/campaignNarratif';
+import { carteEcrite } from './worldMap';
+import { avecLaPosition } from './compagnies';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { flowFromEffects } from './monde/flow';
 import type { Jeu } from './etat';
 
@@ -115,18 +117,26 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
     ] }],
   };
 
-  function installerLeMenu(id: string, fonds = 12) {
-    const scene = emptyScene(id, 2, 2);
+  /** Le bourg au Reikland, ailleurs en Ostland ; l'inconnu n'est d'aucune région. */
+  const carte = carteEcrite({
+    id: 'carte-des-menus', label: 'Carte', routes: [],
+    regions: [{ id: 'reikland', label: 'Reikland' }, { id: 'ostland', label: 'Ostland' }],
+    places: [
+      { id: 'bourg', label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, region: { id: 'reikland' } },
+      { id: 'ailleurs', label: 'Ailleurs', pos: { x: 10, y: 0 }, scene: { id: 'ailleurs' }, region: { id: 'ostland' } },
+      { id: 'inconnu', label: 'Inconnu', pos: { x: 20, y: 0 }, scene: { id: 'inconnu' } },
+    ],
+  });
+
+  /** Le menu ouvert au lieu `lieu`, où se tient le groupe. */
+  function installerLeMenu(lieu: string, fonds = 12) {
     monter({
-      scene,
-      campaignDoc: {
-        scenes: [scene], regions: { reikland: ['Reikland', ['bourg']], ostland: ['Ostland', ['ailleurs']] },
-        startSceneId: id, narratif: emptyNarratif(), projet: null,
-      },
-      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+      scene: emptyScene(lieu, 2, 2), worldMap: carte,
+      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: regionDeTest('reikland'), prixDesAlimentsPct: 100 }],
       party: [{ ...hero(fonds), hunger: { days: 2, tests: 0, failures: 0 } }],
       dialogue: { dialogue: menu, nodeId: 'n1', session: 1 },
     });
+    banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest(lieu) }));
   }
 
   function boutonDeReponse(id: string) {

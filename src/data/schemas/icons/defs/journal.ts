@@ -21,9 +21,7 @@ export const icons: IconFamily = [
   {
     id: 'journal/soin',
     label: 'Soin',
-    svg:
-      `<path ${F} d="M10.8 3.6 H13.2 V6.9 H16.5 V9.3 H13.2 V12.6 H10.8 V9.3 H7.5 V6.9 H10.8 Z"/>` +
-      `<path ${K} d="M4.6 14.4 C4.9 17.3 7 19.4 10.1 20.1 C11.4 20.4 12.6 20.4 13.9 20.1 C17 19.4 19.1 17.3 19.4 14.4"/>`,
+    trace: '<path d="M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z"/>',
   },
   {
     id: 'journal/mouvement',
@@ -120,9 +118,7 @@ export const icons: IconFamily = [
   {
     id: 'journal/dialogue',
     label: 'Dialogue',
-    // Bulle de parole rectangulaire, pointe vers l'interlocuteur.
-    svg:
-      `<path ${F} d="M4 5.6 H20 C20.9 5.6 21.6 6.3 21.6 7.2 V14.4 C21.6 15.3 20.9 16 20 16 H10.4 L6.4 19.6 V16 H4 C3.1 16 2.4 15.3 2.4 14.4 V7.2 C2.4 6.3 3.1 5.6 4 5.6 Z"/>`,
+    trace: '<path d="M4 5h16v11h-9l-4 3.500V16H4zM8 9h8M8 12h5"/>',
   },
   {
     id: 'journal/chute',

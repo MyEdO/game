@@ -23,7 +23,6 @@ import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
 import type { PerilInterruptHandler } from './authorPerils';
 import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
-import type * as activityWorldRolls from './activityWorldRolls';
 import type * as sites from './sites';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
@@ -82,7 +81,6 @@ export interface EntreeDEtal {
  *  sa part de table TOTALE sur sa liste (`PartDeTable`). Un producteur de production est typé par elle ;
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
-  | (typeof activityWorldRolls.GENRES_D_ETAPE)[number]
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
@@ -170,7 +168,7 @@ export type PartDeTable<T extends keyof EntreesDesTables, L extends readonly str
 export interface TablesDuJeu {
   /** Conséquence d'une étape de cascade, par `kind`. */
   readonly appliers: Readonly<Record<string, CascadeApplier>>;
-  /** Ce qu'une étape d'affichage annonce à l'arrivée du curseur, par `kind`. */
+  /** Ce qu'une étape dira en se validant, prévu sans dé (`AnnonceDEtape`), par `kind`. */
   readonly annonces: Readonly<Record<string, AnnonceDEtape>>;
   /** Pli « après le dé » d'une étape à table, par `kind`. */
   readonly plis: Readonly<Record<string, CascadeTableFold>>;

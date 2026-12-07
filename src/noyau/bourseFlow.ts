@@ -16,7 +16,7 @@ import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { compagnieParId, effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix } from '../data/schemas/grammaire/mecanique';
-import { valeurSansTirage } from '../engine/formule';
+import { valeurLiee } from '../engine/formule';
 import { referentDeScene } from './navireOps';
 import { garanti } from '../lib/garanti';
 import { t, type MsgKey } from '../i18n';
@@ -109,14 +109,15 @@ export interface ObjetsDuPrix { objet: string; nombre: number }
 export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
 
 /** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
- *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`), et ses objets, regroupés par objet.
- *  Sans héros payeur `heros`, son montant est nul et son refus le dit (`refusDuPrix`). MyEdO/game#5468 */
+ *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
+ *  (`valeurLiee`) ; et ses objets, regroupés par objet. Sans héros qui le paie, son montant est nul et son refus le dit
+ *  (`refusDuPrix`). MyEdO/game#5468 */
 export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation)[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
-  const montant = referent ? fromBrass(Math.max(0, Math.round(valeurSansTirage(prix.montant.brass, referent)))) : ZERO_MONEY;
+  const montant = referent ? fromBrass(Math.max(0, Math.round(valeurLiee(prix.montant.brass, referent)))) : ZERO_MONEY;
   const objets = new Map<string, number>();
   for (const o of prix.objets ?? []) objets.set(o.objet.id, (objets.get(o.objet.id) ?? 0) + o.count);
   return { montant, objets: [...objets].map(([objet, nombre]) => ({ objet, nombre })), payeur: prix.payeur, cotisation };
@@ -145,7 +146,7 @@ export function payerLePrix(get: Get, set: Set, prix: PrixResolu): string | null
 }
 
 /** Ce que l'étape d'un nœud `choix` porte de son prix, sérialisable. */
-type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly ObjetsDuPrix[]; payeurDuChoix?: Prix['payeur'] };
+export type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly ObjetsDuPrix[]; payeurDuChoix?: Prix['payeur'] };
 export const metaDuPrix = (prix: PrixResolu): MetaDuPrix =>
   ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), payeurDuChoix: prix.payeur });
 /** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` pour un payeur `heros`. */

@@ -278,7 +278,7 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cat: Catalogue): num
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
  *  cette arme (LDB 62 l.296), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 13 l.193). 0 si la
  *  qualité est absente des deux. */
-export function protectriceAP(parryWeapon: QualityCarrier | undefined, bouclierDuBinome?: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): number {
+export function protectriceAP(parryWeapon: QualityCarrier | undefined, bouclierDuBinome: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.max(indiceDeProtectrice(parryWeapon, cat), indiceDeProtectrice(bouclierDuBinome, cat));
 }
 

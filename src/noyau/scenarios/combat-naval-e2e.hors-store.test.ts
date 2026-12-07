@@ -21,7 +21,6 @@ import type { BattleState } from '../../noyau/etat';
 import type { TestResult } from '../../engine/tests';
 import { makeRNG } from '../../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -113,15 +112,16 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(a.outOfRencontre).toBe(true);
     expect(b.outOfRencontre).toBe(true);
-    expect(lines.map((x) => texteDe(x)).join(' ')).toMatch(/sombre/);
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e)), 'un retrait par marin').toEqual(['a', 'b'].map((cible) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'naufrage', valeur: -1 })));
   });
 
   it('équipage TOUT vaincu → la coque intacte est prise et quitte le combat (outOfRencontre)', () => {
     const hull = mk('h', { bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', wounds: blessuresDeBase(50), crewIds: ['a', 'b'] });
     const a = mk('a', { dead: true }); const b = mk('b', { wounds: blessuresDeBase(10, 0), dead: true });
-    resolveShipUnits([hull, a, b]);
+    const lines = resolveShipUnits([hull, a, b]);
     expect(hull.outOfRencontre).toBe(true);
     expect(isOutOfAction(hull)).toBe(true);
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'hostile', raison: 'prise', valeur: -1 }]);
   });
 
   it('coque SANS équipage déclaré → jamais « prise » d\'office (résolue par ses seules Blessures)', () => {

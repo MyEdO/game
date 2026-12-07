@@ -109,7 +109,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
 
   it('un Sort = (sort, lanceur) : deux lanceurs du même sort sur un porteur → deux offres, issues indépendantes', () => {
     const c = dummy();
-    for (const casterId of ['mage-a', 'mage-b']) applyActiveEffect(c, sortDe(casterId, 'force'), catalogueDesDurees);
+    for (const casterId of ['mage-a', 'mage-b']) applyActiveEffect(c, sortDe(casterId, 'force'), [], catalogueDesDurees);
     endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
     const offres = pendingPlusExtensions(c);
     expect(offres.map((o) => o.casterId)).toEqual(['mage-a', 'mage-b']);
@@ -120,8 +120,8 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
 
   it('deux effets d’un même (sort, lanceur) → UNE offre qui les règle tous deux', () => {
     const c = dummy();
-    applyActiveEffect(c, sortDe('mage-a', 'force'), catalogueDesDurees);
-    applyActiveEffect(c, sortDe('mage-a', 'agilite'), catalogueDesDurees);
+    applyActiveEffect(c, sortDe('mage-a', 'force'), [], catalogueDesDurees);
+    applyActiveEffect(c, sortDe('mage-a', 'agilite'), [], catalogueDesDurees);
     endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
     const offres = pendingPlusExtensions(c);
     expect(offres.map((o) => [o.casterId, o.effets.length])).toEqual([['mage-a', 2]]);

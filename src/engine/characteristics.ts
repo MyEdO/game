@@ -1,7 +1,7 @@
 /**
  * Calculs dérivés des Caractéristiques — Livre de base, chapitre Personnage.
  */
-import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
+import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
-import { armourPhysiqueAt } from './armourBypass';
+import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
 
 /** Bonus de Caractéristique = chiffre des dizaines (ex. 37 → 3). */
 export function bonus(value: number): number {
@@ -26,8 +26,8 @@ export function bonus(value: number): number {
  * qui lisaient `c.characteristics[key]` et attendaient « base + traits » (roll d'Initiative, capacité
  * d'Encombrement, polymorphe, affichage). Les lecteurs qui veulent l'effectif TOTAL prennent `effectiveChar`.
  */
-export function baseWithTraits(c: Combatant, key: CharKey): number {
-  return c.characteristics[key] + (traitCharMods(c.liveTraits)[key] ?? 0);
+export function baseWithTraits(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0);
 }
 
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :
@@ -149,12 +149,13 @@ export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalo
   return [...passiveCharLines(c, key, cat), ...volatileCharLines(c, key, cat)];
 }
 
-/** LDB 47 ; VDM 05 ; LDB 85 l.39. */
+/** `attaque` : le type de l'attaque mitigée, qui retient les PA d'effet réservés à ce type (`apContre`) ; absent, hors
+ *  attaque d'arme, ils ne comptent pas. LDB 47 ; VDM 05 ; LDB 85 l.39 ; LDB 48 l.134. */
 export function effectiveArmourAt(
-  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: Weapon['type'],
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
-  for (const e of c.activeEffects ?? []) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
+  for (const e of effetsDArmureContre(c, attaque)) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
   // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 05) érode l'armure portée
   // sans jamais la rendre négative.
   return Math.max(0, ap);
@@ -162,15 +163,17 @@ export function effectiveArmourAt(
 
 /** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.393-401 ; `traits` : LDB 85 l.142
  *  (Fabriqué), LDB 85 l.130 (Endurant). */
-export function maxWounds(chars: Characteristics, size: SizeCategory = 'moyenne', traits?: TraitList): number {
-  return blessuresDesBonus((k) => bonus(chars[k]), size, traits);
+export function maxWounds(
+  chars: Characteristics, size: SizeCategory = 'moyenne', traits: TraitList | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return blessuresDesBonus((k) => bonus(chars[k]), size, traits, cat);
 }
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
-function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits?: TraitList): number {
+function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
   const be = b('endurance');
-  const bfm = traitCapability(traits, 'woundsUseForce') ? b('force') : b('force-mentale');
-  return woundsForSize(b('force'), be, bfm, size, traitCapability(traits, 'bonusWoundsBE') ? be : 0);
+  const bfm = traitCapability(traits, 'woundsUseForce', cat) ? b('force') : b('force-mentale');
+  return woundsForSize(b('force'), be, bfm, size, traitCapability(traits, 'bonusWoundsBE', cat) ? be : 0);
 }
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
@@ -182,8 +185,8 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
   const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
   const effets = (c.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
-    derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits),
-    facteur: isSwarm(c.traits) ? 5 : 1,
+    derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),
+    facteur: isSwarm(c.traits, cat) ? 5 : 1,
     plats: sommeAttrMods(mods, 'wounds', { carac: lire, bonusDe: bonusDuPorteur }, cat) + effets,
   };
 }
@@ -205,8 +208,9 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
  * Les Points perdus se conservent, plancher 0 (LDB 48 l.27) : la part perdue sous 0 par une baisse du
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.
- * Coutures : fin d'`applyOps`, `applyActiveEffect`, `removeActiveEffects`, spawn d'un porteur né mutant
- * (`noyau/monde/spawn.ts`), et toute écriture de l'état (`noyau/transitionDuJeu.ts`).
+ * En jeu, la seule porte est `reconcilierLesBlessures` (`engine/conditions.ts`), qui dit la baisse du courant ;
+ * hors jeu, la naissance et l'achat d'une progression (`pnjDeCarriere.ts`, `noyau/partyFlow.ts`, `noyau/monde/spawn.ts`)
+ * et toute écriture de l'état (`noyau/transitionDuJeu.ts`).
  */
 export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant['wounds'] {
   const w = c.wounds;

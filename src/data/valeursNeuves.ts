@@ -46,6 +46,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
+    case 'maladresse': return { kind: 'maladresse' };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
     case 'armeAdverse': return { kind: 'armeAdverse', is: cond.kind === 'armeAdverse' ? cond.is : armeAdverseSchema.options[0] };
@@ -59,6 +60,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'navire': return cond.kind === 'navire' ? cond : { kind: 'navire', who: ACTEUR };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
     case 'engaged': return { kind: 'engaged' };
+    case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
+    case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'crewTest': return { kind: 'crewTest' };
     case 'roundDeCombat': return { kind: 'roundDeCombat' };

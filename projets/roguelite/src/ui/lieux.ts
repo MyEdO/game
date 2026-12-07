@@ -126,7 +126,7 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: Pa
     nom: 'Grisefosse', classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
       <div class="recit-lieu" ${place(CADRES_DE_L_HOTE['carnet-du-hameau'])}>${ressources(formatMoney(J.bourseDe(e.roster)), `${e.trophees} trophée${e.trophees > 1 ? 's' : ''}`)}${maitres(e)}<p>${esc(e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '')}</p></div>
-      <div class="coins haut" ${place(CADRES_DE_L_HOTE['coins-du-hameau'])}>${rond(icone('navigation/compendium'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
+      <div class="coins haut" ${place(CADRES_DE_L_HOTE['coins-du-hameau'])}>${rond(icone('navigation/journal'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
       ${noteDeQuete(e)}
       ${actionDuHameau(e)}`,
     socle: !carte && service ? service.socle : socleDuHameau,
@@ -294,7 +294,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
         ${valides && valides < groupe.length ? glose({ texte: `${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.`, variante: 'avertissement' }) : ''}
         <div class="gestes colonne pied-salle">${plaque(appel, 'data-a="avancer"', { icone: icone(PICTO_DE_SALLE[salle.type]), armee: !!valides, fermee: !valides, taille: 'appel', titre: valides ? '' : 'Tout le groupe est hors de combat.' })}${plaque('Rentrer au hameau', 'data-a="rentrer"', { icone: icone('scenario/voyage') })}${relire ? plaque('Relire la dernière salle', 'data-a="relire"', { icone: icone('navigation/compendium') }) : ''}</div>`, { classe: 'carte-salle' })}
       ${noteDeQuete(e)}
-      <div class="coins" ${place(CADRES.coins)}>${rond(icone('navigation/compendium'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
+      <div class="coins" ${place(CADRES.coins)}>${rond(icone('navigation/journal'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
       <ol class="frise-route" ${place(CADRES.frise)}>${x.salles.map((s, i) => `<li class="${s.faite ? 'faite' : ''}${i === x.index ? ' ici' : ''}" data-bulle="${NOM_DE_SALLE[s.type]}">${medaillon(icone(PICTO_DE_SALLE[s.type]), { taille: 'petit', ferme: s.faite })}</li>`).join('')}</ol>`,
     socle,
     vide: 'Personne.',

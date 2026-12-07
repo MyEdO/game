@@ -18,7 +18,7 @@ import { nomDe } from '../engine/nom';
 /** Applique à `hero` l'issue de l'Activité `def` dont la spec et le jet (déjà résolu, sans jet, ou `null`
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation
  *  d'Étape relit) et ce qu'elle a appliqué (`Applique`, #295, #4574) :
- *   - Activité sans Test → `out.activityDone` ; spec FERMÉE sans Test → son refus nommé (#2588) ;
+ *   - spec FERMÉE sans Test → son refus nommé (#2588) ;
  *   - `onSuccess` et ops des bandes `outcomes` du jet → appliqués par `applyOps` ;
  *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 8 l.133) ;
  *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 8 l.172 ; décision de règle
@@ -35,7 +35,6 @@ export function appliquerIssueActivite(
   const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: get().gameTime, source: { kind: 'activite', id: def.id } };
   const applique: Applique = [];
   if (roll == null && spec.refus != null) applique.push(ligneDeTexte(spec.refus));
-  else if (roll == null) applique.push(ligneDeTexte(t('out.activityDone', { name: nomDe(hero), activity: def.label })));
   const jetonDePratique: GameOp[] = r.success && r.stageOutcome === 'reverseToken' && spec.target != null && spec.test.skill
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];

@@ -6,7 +6,7 @@
 
 You can cast Spells you have memorised or those you can read from a grimoire (see page 237). To cast a Spell, make a **Challenging (+0 SL) Language (Magick)** Test.
 
-If the Casting Test is successful, calculate the SL and compare it to the CN of the Spell. If the SL is equal to or greater than the CN, you cast the Spell as explained in the Spell description. If not, the Spell fails.
+If the Casting Test is successful, compare the SL to the Casting Number (CN) of the Spell. If the SL is equal to or greater than the CN, you cast the Spell as explained in the Spell description. If not, the Spell fails.
 
 ## **Critical Casting**
 
@@ -20,7 +20,7 @@ Petty Spells do not cause Critical Casting or a Minor Miscast on a Critical.
 
 ### **Fumbled Casting**
 
-If you roll doubles on a failed Casting Test, you Fumble the cast. Roll on the Minor Miscast Table.
+If you roll doubles on a failed Casting Test, you Fumble the cast. Roll on the Minor Miscast Table. SL gained by channelling may not be used to prevent a fumble.
 
 ### **Duration**
 
@@ -42,11 +42,11 @@ You may channel your magic through an appropriate ingredient before unleashing y
 
 To use an ingredient while casting, declare that you are doing so before making the Casting Test. Ingredients reduce Miscast level by one step: reducing a Major Miscast to a Minor one, or reducing a Minor Miscast to no effect.
 
-The ingredient is consumed by the process, even if no Miscast was rolled. Ingredients must be bought for a single Spell and normally cost half the Spell's CN in silver shillings.
+The ingredient is consumed by the process, even if no Miscast was rolled. Ingredients must be bought for a single Spell and normally cost half the Spell's CN in silver shillings. Ingredients for CN 0 Spells, including Petty Magic Spells, cost 10 pennies.
 
 ### **Spellcasting Limitations**
 
-You must speak or sing to cast Spells. If your voice is inhibited, the GM should increase the Difficulty of Casting Tests by one step.
+You must speak or sing to cast Spells. If your voice is inhibited, such as by a gag or coughing fit, the GM should increase the Difficulty of Casting Tests by one step.
 
 When Spells provide bonuses or impose penalties, the best bonus and worst penalty is applied from all Spells that affect the target. They do not stack.
 
@@ -56,11 +56,11 @@ Unless otherwise stated, you must have line of sight to your target.
 
 You can gather the magical energy needed to cast powerful Spells by channelling. To channel magic, you must decide which Wind of Magic you wish to channel and use your Action to make a **Challenging (+0 SL) Channelling** Test.
 
-Each SL gathered through channelling adds to a pool of power. When you make a Casting Test for a spell of the appropriate Lore, you may add the SL gathered through channelling to the SL of your Casting Test. After making a Casting Test, all gathered power is lost. If you stop Channelling for any reason, you may make an **Average (+2 SL) Endurance** Test — if you fail, the power is lost.
+Each SL gathered through channelling adds to a pool of power. When you make a Casting Test for a spell of the appropriate Lore, you may add the SL gathered through channelling to the SL of your Casting Test. After making a Casting Test, all gathered power is lost. If you pause Channelling for any reason, you may make an **Average (+2 SL) Endurance** Test each Turn to retain the power — if you fail, the power is lost.
 
 #### **Critical and Fumbled Channelling**
 
-Rolling a double on a successful Channelling Test adds an additional Willpower Bonus SL to your pool of power. If you fail and roll doubles, lose 1d10 SL and then roll on the Minor Miscast Table, adding +10 to the result for each SL of power lost.
+Rolling a double on a successful Channelling Test adds an additional Willpower Bonus SL to your pool of power. If you fail and roll doubles, you lose 1d10 SL and then roll on the Minor Miscast Table, adding +10 to the result for each SL of power lost.
 
 If you take damage or suffer a Condition while channelling, you must make a Hard (-2 SL) Cool Test or lose 1d10 SL and roll on the Minor Miscast table, adding +10 per SL as above.
 
@@ -104,7 +104,7 @@ If a Casting Test generates SL beyond those required to cast a spell, you can sp
 | Magick                          | Hedge witches, witches                                                        | Diffused throughout the world, not concentrated                         |
 | Qhaysh                          | High elf mages, Slann mage-priests                                            | Where all eight Winds combine                                           |
 | Shyish                          | Spellcasters who study the Lore of Death                                      | Battlefields, graveyards, cairns, and barrows                           |
-| Skaven                          | Skaven and harbingers of mutation                                             | Within warpstone, and in places corrupted by it                         |
+| Skaven                          | Skaven grey seers and other spellcasters                                      | Within warpstone, and in places corrupted by it                         |
 | Ulgu                            | Spellcasters who study the Lore of Shadows                                    | Mist shrouded moors, shadowy forests, caves                             |
 | Waaagh!                         | Orc and goblin shamans                                                        | Wherever enough orcs and goblins gather                                 |
 
@@ -132,7 +132,7 @@ Spellcasters do not count as Malignant Influences in regard to their own Casting
 
 Some spellcasters prize warpstone as it can be used as a magical fuel. If you have a piece of warpstone, double any SL you generate on Casting Tests or Channelling Tests. Warpstone counts as a Malignant Influence as explained above.
 
-When warpstone is used as a magical fuel, it is gradually consumed. Keep track of how many CN a particular piece of warpstone has provided. One gram of warpstone is consumed for every 20 CN of magical energy it provides.
+When warpstone is used as a magical fuel, it is gradually consumed. Keep track of how many SL a particular piece of warpstone has provided. One gram of warpstone is consumed for every 20 SL of magical energy it provides.
 
 In the Empire, the cults and various secular authorities take an extremely dim view of the use of warpstone, and those who possess or use it will be considered to be undertaking acts of Witchcraft even if they are licensed by a College of Magic. There is a thriving black market for the stuff if you possess the right contacts, though it is expensive.
 
@@ -187,7 +187,7 @@ An elf spellcaster may learn a number of Arcane Lores equal to their Willpower B
 
 | d100       | Effect                                                                                                                                                                                                                                                                                                                                                                   |
 |------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 05 or less | Jibbering: You gabble unintelligibly for 1d10 Rounds. During this time, you cannot communicate verbally or use the Language Skill, although you may otherwise act normally.                                                                                                                                                                                              |
+| 05 or less | Gibbering: You gabble unintelligibly for 1d10 Rounds. During this time, you cannot communicate verbally or use the Language Skill, although you may otherwise act normally.                                                                                                                                                                                              |
 | 06–10      | Hellish Stench: You now smell really bad! You gain the Distracting Creature Trait (see page 358), and probably the enmity of anyone with a sense of smell. This lasts for 1d10 hours.                                                                                                                                                                                    |
 | 11–15      | Ragdoll: You are flung 1d10 yards through the air in a random direction, taking 1d10 Damage on landing, ignoring Armour Points, and receiving the Prone Condition.                                                                                                                                                                                                       |
 | 16–20      | Power Drain: You are unable to use the Talent used to cast the Spell (usually Arcane Magic, though it could be Chaos Magic, or a similar Talent), for 1d10 minutes.                                                                                                                                                                                                      |
@@ -199,7 +199,7 @@ An elf spellcaster may learn a number of Arcane Lores equal to their Willpower B
 | 46–50      | Death Walker: Your footsteps leave death in their wake. For the next 1d10 hours, any plant life you tread upon withers and dies.                                                                                                                                                                                                                                         |
 | 51–55      | Aethyric Repulsion: You send the Winds around you into a turmoil, swirling about you and refusing to coalesce. It becomes difficult to gather and control magical energy. Suffer -3 SL to all Casting and Channelling Tests for 2d10 hours.                                                                                                                              |
 | 56–60      | Magefire: Gain an Ablaze Condition as you are wreathed in unholy flames with a colour associated with your Lore.                                                                                                                                                                                                                                                         |
-| 61–65      | Swarmed: You are Engaged by a swarm of aethyric Rats, Giant Spiders, Snakes, or similar (GM's choice). Use the standard profiles for the relevant creature type, adding the Swarm Creature Trait. After 1d10 Rounds, if not yet destroyed, the swarm retreats.                                                                                                           |
+| 61–65      | Swarmed: You are Engaged by a swarm of aethyric Rats, Giant Spiders, or similar (GM's choice). Use the standard profiles for the relevant creature type, adding the Swarm Creature Trait. After 1d10 Rounds, if not yet destroyed, the swarm retreats.                                                                                                                   |
 | 66–70      | Chaotic Foresight: For the rest of the session, gain 1 Fortune Point, but every time you spend a Fortune Point, gain 1 Corruption Point.                                                                                                                                                                                                                                 |
 | 71–75      | Blight: Willpower Bonus fields within Willpower Bonus miles suffer a blight, and all crops rot overnight.                                                                                                                                                                                                                                                                |
 | 76–80      | Foul Enfeeblement: Gain 1 Corruption Point, a Fatigued Condition, the Prone Condition.                                                                                                                                                                                                                                                                                   |
@@ -344,7 +344,7 @@ You cause a roughly fist-sized volume of organic material to immediately rot. Fo
 
 **CN:** 0 **Range:** Touch **Target:** 1 **Duration:** Instant
 
-Your target receives 1 *Stunned* Condition.
+You touch the target, shocking them with a magical spark. Your target receives 1 *Stunned* Condition, which lasts until the end of your next Turn.
 
 #### **Sleep**
 
@@ -368,7 +368,7 @@ You teleport a small object — no bigger than your fist — from about your per
 
 **Target:** Special **Duration:** Willpower Bonus Rounds
 
-You create small noises nearby. You can create quiet, indistinct noises that sound as if they come from a specific location within range, regardless of line of sight. The noises can evoke something specific, such as footsteps, whispers, or the howl of an animal, but nothing so distinct that it might convey a message. While the Spell is active, you may control the sounds by passing an **Average (+2 SL) Willpower** Test. A success allows you to move the sounds to another point within range, or to increase or decrease their volume.
+You create quiet, indistinct noises that sound as if they come from a specific location within range, regardless of line of sight. The noises can evoke something specific, such as footsteps, whispers, or the howl of an animal, but nothing so distinct that it might convey a message. While the Spell is active, you may control the sounds by passing an **Average (+2 SL) Willpower** Test. A success allows you to move the sounds to another point within range, or to increase or decrease their volume.
 
 # **Spring**
 
@@ -420,7 +420,7 @@ You conjure a *Magical* melee weapon of your choice from among the weapons in pa
 
 **Target:** AoE (Willpower Bonus yards) **Duration:** Willpower Bonus Rounds
 
-Any missiles containing organic matter, such as arrows with wooden shafts, are automatically destroyed if they pass within the Area of Effect, causing no damage to their target. Missiles comprising only inorganic matter, such as throwing knives and pistol shots, are unaffected.
+Any missiles containing organic matter, such as arrows with wooden shafts, are automatically destroyed if they pass into the Area of Effect, causing no damage to their target. Missiles comprising only inorganic matter, such as throwing knives and pistol shots, are unaffected.
 
 # **Blast**
 
@@ -445,7 +445,7 @@ Choose a target within 20 + Willpower Bonus yards and make a **Challenging (+0 S
 Breath inflicts Willpower Bonus Damage. The effects of this spell vary depending on the Lore used to cast it.
 
 - **Acid** *(Metal):* Damage is increased by 4. Weapons and armour carried by affected targets each suffer 1 Damage.
-- **Cold** *(Beasts, Light, Necromancy):* Damage is increased by 2. Targets gain a *Fatigued* Condition. Until it is removed, their weapons gain the *Slow* Flaw.
+- **Cold** *(Beasts, Light, Necromancy):* Damage is increased by 2. Targets gain a *Fatigued* Condition. Until it is removed, Targets strike last in a Round, regardless of Combat Initiative and their opponents gain +1 SL to defend against their attacks.
 - **Electricity** *(Heavens):* Damage is increased by 2. Damage ignores metal armour. Targets gain a *Stunned* Condition.
 - **Fire** *(Fire, Daemonology, Waaagh!, and Tzeentch Chaos Lores):* Damage is increased by 5. Targets gain an *Ablaze*  Condition.
 

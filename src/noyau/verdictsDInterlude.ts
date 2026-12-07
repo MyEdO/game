@@ -23,10 +23,12 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
-import { poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
+import { lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
-import { valeurSansTirage } from '../engine/formule';
+import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
+import { totalDuDe } from '../engine/dice';
+import type { Prix } from '../data/schemas/grammaire/mecanique';
 import { refusDeLOffre } from './interactionsDExploration';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
@@ -51,7 +53,7 @@ import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney, priceToMoney, formatMoney, enPieces, gainDeStatut } from '../engine/money';
 import {
   RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, classGatedDifficulty, cleDEntrainement, craftSpecOf, entrainementOptions, learnOptionOf, metierOf, orderBlockOf, statusIncomeMax, travelActivitySpec,
-  type ActivityDef, type EntrainementOption, type GenreDeDepot, type ResolverOf, type TravelActivitySpec, type VoieDActivite,
+  type ActivityDef, type EntrainementOption, type GenreDeDepot, type LearnOption, type ResolverOf, type TravelActivitySpec, type VoieDActivite,
 } from '../engine/activities';
 import { outOfTradeReason } from '../engine/disponibilite';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -60,7 +62,7 @@ import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ciblesDeDressage, type EtatDesBetesDInterlude } from './dressageDInterlude';
-import { refusDeBourse } from './bourseFlow';
+import { prixDeLEtape, refusDeBourse, refusDuPrix, resoudreLePrix, type MetaDuPrix } from './bourseFlow';
 import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
@@ -112,11 +114,23 @@ export function activiteDuChangement(hero: Combatant, newCareer: string, newLeve
  *  simulée hors d'une partie (création au niveau N), où aucune Activité ne se dépense. CRB 045 l.66 */
 export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie> & { readonly horsPartie?: true };
 
-/** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'Activité qui porte le changement
- *  (`activiteDuChangement`) : hors de l'interlude, ou faute d'Activité restante à son coût. Verdict UNIQUE du geste
- *  `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ; CRB 048 l.45, l.72 */
+/** Refus d'un changement admis (`refusDeChangerDeCarriere`) de `hero` vers un niveau `newLevel` supérieur au sien, que
+ *  seule sa carrière courante ouvre (`validateCareerChange`), quand elle porte l'ascension (`CareerData.ascension`), sous
+ *  la règle `ascension-vers-le-pouvoir`, sans l'offrande de son niveau courant (`Combatant.offrandeAuNiveau`).
+ *  MSRC 17 l.303 */
+function refusDOffrande(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number): string | null {
+  const cat = catalogueDu(s);
+  const exigee = newLevel > (hero.careerLevel ?? 1) && !hero.offrandeAuNiveau
+    && regle('ascension-vers-le-pouvoir', cat) && entreeDe('careers', newCareer, cat)?.ascension === true;
+  return exigee ? t('pf.careerRefused', { name: nomDe(hero), reason: t('adv.offrandeExigee') }) : null;
+}
+
+/** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension
+ *  (`refusDOffrande`) et de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
+ *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
+ *  CRB 048 l.45, l.72 ; MSRC 17 l.303 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): string | null {
-  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed);
+  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel));
   const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (!activite) return refus;
   return s.interlude?.perHero[hero.id]
@@ -246,6 +260,20 @@ export function pctDuTuteur(s: EtatDInterlude, heroId: string, activiteId: strin
     .reduce((n, m) => n + (m.pctDuTuteur ?? 0), 0);
 }
 
+/** Le prix du tuteur de l'option `opt` de l'Activité `activiteId` du héros `heroId`, ajusté du pourcentage de la période
+ *  (`pctDuTuteur`, d'une Compétence seule pour l'Entraînement) et arrondi à l'inférieur. CRB 046 l.13 ; LDB 22 l.135 */
+export function prixDuTuteurALaPeriode(s: EtatDInterlude, heroId: string, activiteId: string, opt: LearnOption | EntrainementOption): Prix {
+  const cible = !('kind' in opt) ? { talent: opt.id } : opt.kind === 'competence' ? { skill: opt.id } : undefined;
+  const pct = cible ? pctDuTuteur(s, heroId, activiteId, cible) : 0;
+  return { ...opt.tuteur, montant: { brass: { parTranche: 100, of: { times: { of: opt.tuteur.montant.brass, factor: 100 + pct } } } } };
+}
+
+/** Refus du prix du tuteur `prix` que paie `h`, jugé avant son tirage à son plus bas, chaque dé à son minimum. */
+function refusDuTuteurAuPlusBas(s: EtatDeComposition, h: Combatant, prix: Prix): string | null {
+  const auPlusBas = lierLesTirages(prix, (de) => Math.round(valeurAuxDes(de, h, (spec) => totalDuDe(spec, spec.n), catalogueDu(s))));
+  return refusDuPrix(s, resoudreLePrix(s, auPlusBas, h.id));
+}
+
 /** Les seuls genres de dépôt que la période permet au héros pour sa Classe ; `undefined` sans restriction. CRB 046 l.81 ;
  *  LDB 22 l.32 */
 function depotsPermis(s: EtatDInterlude, heroId: string): readonly GenreDeDepot[] | undefined {
@@ -353,17 +381,17 @@ function refusDuTalentAApprendre(h: Combatant, talentId: string, cat: Catalogue)
   return learnOptionOf(h, talentId, cat) ? null : t('if.talentNonApprenable', { name: nomDe(h), label: refLabel('talents', { id: talentId }, undefined, cat) });
 }
 
-/** Refus d'un Apprentissage particulier AVANT le tirage du tuteur : Activité, Talent à apprendre, PX, puis
- *  une bourse sous le tuteur le MOINS cher (fourchette de l'option). Le tirage se juge après, au même
- *  message près. Verdict UNIQUE du geste et du volet. LDB 23 l.66-72 */
-export function refusDApprentissage(s: EtatDInterlude, heroId: string, talentId: string): string | null {
+/** Refus de l'Apprentissage particulier `activiteId` AVANT le tirage du tuteur : Activité, Talent à apprendre, PX, puis
+ *  une bourse sous le tuteur le MOINS cher (`refusDuTuteurAuPlusBas`). Le tirage se juge après. Verdict UNIQUE du geste
+ *  et du volet. LDB 23 l.66-72 */
+export function refusDApprentissage(s: EtatDeComposition, heroId: string, activiteId: string, talentId: string): string | null {
   const refus = refusDActivite(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
   const opt = learnOptionOf(h, talentId, cat);
   if (!opt) return refusDuTalentAApprendre(h, talentId, cat);
-  return refusDePx(h, opt.xpCost) ?? refusDeBourse(h, fromBrass(opt.tutorMinBrass), 'if.tuteurMinKo');
+  return refusDePx(h, opt.xpCost) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
 }
 
 /** L'option d'Entraînement (`entrainementOptions`) de clé `cle` (`cleDEntrainement`), ou `undefined` : hors carrière
@@ -381,16 +409,16 @@ function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef | undefi
   return dispense ? null : t('if.expertRequis', { name: nomDe(h), label: def.label });
 }
 
-/** Refus d'un Entraînement AVANT le tirage du tuteur : Activité, option hors carrière, expert, PX, puis une bourse
- *  sous le tuteur le MOINS cher (`entrainementTutorRange`). Verdict UNIQUE du geste et du volet. LDB 23 l.132-136 */
-export function refusDEntrainement(s: EtatDInterlude, heroId: string, cle: IdDEntrainement): string | null {
+/** Refus de l'Entraînement `activiteId` AVANT le tirage du tuteur : Activité, option hors carrière, expert, PX, puis une
+ *  bourse sous le tuteur le MOINS cher (`refusDuTuteurAuPlusBas`). Verdict UNIQUE du geste et du volet. LDB 23 l.132-136 */
+export function refusDEntrainement(s: EtatDeComposition, heroId: string, activiteId: string, cle: IdDEntrainement): string | null {
   const refus = refusDActivite(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   const opt = optionDEntrainement(h, cle, catalogueDu(s));
   if (!opt) return t('if.entrainementUnknown', { name: nomDe(h) });
   return refusDExpert(s, h, activiteDuVerbe(h, 'entrainement', catalogueDu(s)), opt.advanced)
-    ?? refusDePx(h, opt.xpCost) ?? refusDeBourse(h, fromBrass(opt.tutorMinBrass), 'if.tuteurMinKo');
+    ?? refusDePx(h, opt.xpCost) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
 }
 
 /** Refus de Passer commande `trappingId` : Activité (celle de l'édition du héros, `activiteDuVerbe`), expert, puis le
@@ -644,7 +672,7 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
  *  des volets : une Activité que le verdict ouvre, le geste l'ouvre. LDB 09 l.30, LDB 23 l.5, ACE 12, ADE II 4,
  *  ADE II 09 l.33 */
 export function refusDOuvertureDActivite(s: EtatDeComposition, heroId: string, def: ActivityDef, opts: CiblesChoisies = {}, choisie = true): string | null {
-  const refus = refusDeLActivite(s, heroId, def) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, opts.talentId ?? '') : null);
+  const refus = refusDeLActivite(s, heroId, def) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, def.id, opts.talentId ?? '') : null);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   if (!choisie && cibleAChoisir(h, def, opts, catalogueDu(s))) return refusDeCibleDActivite(s, h, def, opts, choisie);
@@ -695,16 +723,21 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
 
 /** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand l'Artisanat n'en a pas en cours
  *  (`refusDArtisanat`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
- *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`). Brouillon en cours (`conclue` faux), ce qu'un choix à
- *  venir tranche (ouvrage, option, Talent, cible) ne le ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur
- *  offerte à la composition, et des volets. LDB 23 l.5 */
+ *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`), puis un dé en vol à la porte (le prix d'un tuteur pris,
+ *  #5489). Brouillon en cours (`conclue` faux), ce qu'un choix à venir tranche (ouvrage, option, Talent, cible) ne le
+ *  ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur offerte à la composition, et des volets. LDB 23 l.5 */
 export function refusDeLaComposition(s: EtatDeComposition, heroId: string, c: CompositionDActivite, conclue = true): string | null {
+  return refusDeComposer(s, heroId, c, conclue) ?? (s.pendingCascade ? t('if.deEnAttente', { name: nomDuHeros(s, heroId) }) : null);
+}
+
+/** Refus de l'Activité composée `c` hors du dé en vol (`refusDeLaComposition`). */
+function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDActivite, conclue: boolean): string | null {
   const def = garanti(activityById(c.activite, catalogueDu(s)), c.activite, 'Activité composée');
   const aChoisir = (cle: MsgKey) => (conclue ? t(cle) : null);
   if (def.resolver === 'craftExtended' && !herosDe(s, heroId)?.craft) return refusDArtisanat(s, heroId, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
   if (def.resolver === 'craftExtended' && herosDe(s, heroId)?.craft?.etape) return refusDeConstruction(s, heroId);
   if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
-  if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.entrainement') : refusDEntrainement(s, heroId, c.entrainement);
+  if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement);
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.talent');
   return refusDOuvertureDActivite(s, heroId, def, c.cibles, conclue);
 }
@@ -734,19 +767,18 @@ export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorI
 /** Ce que lit le verdict de confirmation dans le jet d'Activité en attente. */
 export interface CibleDeDressage { animalUid: IdDePossession; disciplineId: IdDeDisciplineDeDressage }
 
-export interface ConfirmationDActivite {
+export interface ConfirmationDActivite extends MetaDuPrix {
   heroId: string;
   activityId?: string;
   success?: boolean;
   talent?: string;
-  tutorBrass?: number;
   costBrass?: number;
   dressage?: CibleDeDressage;
 }
 
 /** Refus d'appliquer le jet d'Activité confirmé : Activité, Talent à apprendre (et, sur un succès, les PX
  *  de son achat : avec la liste du volet, les deux refus d'`acheterLeTalent`), puis ce que la confirmation
- *  débite (tuteur d'Apprentissage, dépense de Réputation) hors de la bourse. Verdict UNIQUE de
+ *  débite (prix du tuteur d'Apprentissage, `prixDeLEtape` ; dépense de Réputation) hors de la bourse. Verdict UNIQUE de
  *  `jetValider('activite')`, avant tout débit. LDB 23 l.66-72, l.228-234 */
 export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: ConfirmationDActivite): string | null {
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, catalogueDu(s));
@@ -758,8 +790,14 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
   return (def?.resolver === 'dressageAnimal' ? refusDeDressage(s, h, pa.dressage ?? {}, true) : null)
     ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent, cat) : null)
     ?? (opt && pa.success ? refusDePx(h, opt.xpCost) : null)
-    ?? (pa.tutorBrass ? refusDeBourse(h, fromBrass(pa.tutorBrass), 'if.tuteurKo') : null)
+    ?? refusDuPrixDeLEtape(s, pa)
     ?? (pa.costBrass ? refusDeBourse(h, fromBrass(pa.costBrass), 'if.reputationPurseKo') : null);
+}
+
+/** Refus du prix que porte le jet d'Activité confirmé (`prixDeLEtape`), payé par son héros ; `null` sans prix. */
+function refusDuPrixDeLEtape(s: EtatDeComposition, pa: ConfirmationDActivite): string | null {
+  const prix = prixDeLEtape(pa, pa.heroId);
+  return prix ? refusDuPrix(s, prix) : null;
 }
 
 /** Les voies du Test de gain du héros : la Compétence de gain de sa carrière (`competenceDeGain`) que désigne son

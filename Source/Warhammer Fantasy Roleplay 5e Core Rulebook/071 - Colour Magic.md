@@ -24,7 +24,7 @@ Your nails grow into wickedly sharp talons of crystal amber. Your unarmed attack
 
 **Target:** You **Duration:** Toughness minutes
 
-You infuse your very bones and flesh with *Ghur*, warping your body into that of an animal. When cast, select a new form from any in the **Beasts of the Reikland** section of the **Bestiary** (see pages 325-327). You gain all the creature's standard Traits except the *Bestial* and *Skittish* Traits. Furthermore, replace your Movement, Strength, Toughness, Agility, and Dexterity with the creature's. Recalculate your Wounds. For every +2 SL, you may include 1 of the creature's Optional Creature Traits except *Size (Enormous)*.
+You infuse your very bones and flesh with *Ghur*, warping your body into that of an animal. When cast, select a new form from any in the **Beasts of the Reikland** section of the **Bestiary** (see pages 325-327). You gain all the creature's standard Traits except the *Bestial* and *Skittish* Traits. Furthermore, replace your Movement, Strength, Toughness, Agility, and Dexterity with the creature's. Recalculate your Wounds. For every +2 SL, you may include 1 of the creature's Optional Creature Traits except *Size (Enormous)* or *Swarm*.
 
  While transformed, you look like a normal version of the animal, with amber and brown colouring. You cannot speak, cast Spells, or dispel. Critical Wounds and lost Wounds carry over when you revert to your true form, but you cannot be reduced below 0 Wounds in this way.
 
@@ -60,9 +60,9 @@ You cloak yourself in a shimmering mantle of *Ghur*. You gain +20 Toughness, the
 
 # **The Amber Spear**
 
-**CN:** 8 **Range:** Strength yards **Target:** 1 (maximum) **Duration:** Instant
+**CN:** 10 **Range:** Strength yards **Target:** 1 (maximum) **Duration:** Instant
 
-You hurl a great spear of pure *Ghur* with uncanny accuracy. This is a *magic missile* with a Damage of +12, ignoring AP from armour made of leather, fur, scales, and similar. You may choose its Hit Location, and it also inflicts +1 *Bleeding* Condition.
+You hurl a great spear of pure *Ghur* with uncanny accuracy. This is a *magic missile* with a Damage of +8, ignoring AP from armour made of leather, fur, scales, and similar. You may choose its Hit Location, and it also inflicts +1 *Bleeding* Condition.
 
 # **Wyssan's Wildform**
 
@@ -120,11 +120,11 @@ You conjure a magical scythe. It acts like a *Magical* Halberd with a Damage of 
 
 #### **Soul Vortex**
 
-**CN:** 8 **Range:** Willpower yards **Target:** AoE (Willpower Bonus yards)
+**CN:** 10 **Range:** Willpower yards **Target:** AoE (Willpower Bonus yards)
 
 **Duration:** Instant
 
-You hurl a shimmering ball of *Shyish* which erupts into purple flames, swirling with ghostly faces, mouths agape in silent terror. Targets within the Area of Effect receive +1 *Broken* Condition. Targets with the *Undead* Creature Trait take a *magic missile* hit with a Damage of +10 that ignores Toughness Bonus and Armour Points.
+You hurl a shimmering ball of *Shyish* which erupts into purple flames, swirling with ghostly faces, mouths agape in silent terror. Targets within the Area of Effect receive +1 *Broken* Condition. Targets with the *Undead* Creature Trait take a *magic missile* hit with a Damage of +8 that ignores Toughness Bonus and Armour Points.
 
 #### **Steal Life**
 
@@ -174,7 +174,7 @@ You channel *Aqshy* into a majestic crown of inspiring fire about your brow. You
 
 **Duration:** Willpower Bonus Rounds
 
-You channel a streak of *Aqshy*, creating a wall of flame. The firewall is Willpower Bonus yards long, 1 yard high, and 1 yard deep. Anyone crossing the firewall gains 1 *Ablaze* Condition and suffers a *magic missile* hit with a Damage of +WPB. You can add extra Area of Effect with Overcasting to multiply its length.
+You channel a streak of *Aqshy*, creating a wall of flame. The firewall is Willpower Bonus yards long, 1 yard high, and 1 yard deep. Anyone crossing the firewall gains 1 *Ablaze* Condition and suffers a *magic missile* hit with a Damage of +4. You can add extra Area of Effect with Overcasting to multiply its length.
 
 # **Flaming Hearts**
 
@@ -196,7 +196,7 @@ You wreathe a sword in magical flames. The weapon has Damage SB + 6 and the *Dam
 
 # **Great Fires of U'Zhul**
 
-**CN:** 10 **Range:** Willpower yards
+**CN:** 12 **Range:** Willpower yards
 
 **Target:** 1 (maximum) + AoE (Willpower Bonus yards)
 
@@ -230,7 +230,7 @@ You encase yourself in a crackling cage of sparking electricity and *Azyr*. For 
 
 # **Comet of Casandora**
 
-**CN:** 16 **Range:** Initiative yards **Target:** AoE (2 x Willpower Bonus yards)
+**CN:** 18 **Range:** Initiative yards **Target:** AoE (2 x Willpower Bonus yards)
 
 **Duration:** Special
 
@@ -266,7 +266,7 @@ You can spend Fortune Points to force the target to reroll Tests.
 
 **Target:** You **Duration:** Initiative Bonus Rounds
 
-You read signs about what the future holds. For the duration of the spell you gain +1 Fortune Point. For every +2 SL, you may gain +1 more.
+You read signs about what the future holds. For the duration of the spell you gain +1 Fortune Point. For every +2 SL, you may gain +1 additional Fortune Point.
 
 #### <span id="page-249-0" data-folio="250"></span>**The Second Portent of Amul**
 
@@ -274,7 +274,7 @@ You read signs about what the future holds. For the duration of the spell you ga
 
 **Target:** You **Duration:** Initiative Bonus Rounds
 
-You divine clues as to forthcoming events. For the duration of the spell you gain 1 + SL Fortune Points. For every +2 SL, you may gain +1 additional Fortune Point.
+You divine clues as to forthcoming events. For the duration of the spell you gain 3 Fortune Points. For every +2 SL, you may gain +1 additional Fortune Point.
 
 # **The Third Portent of Amul**
 
@@ -441,7 +441,7 @@ A lattice of *Hysh* overlays your mind, allowing you to think rapidly. Gain +20 
 
 **Target:** 1 object **Duration:** Instant
 
-You channel *Chamon* into a single non-magical, metallic object, such as a weapon or piece of armour covering a single body part. The item melts, dripping to the floor as molten metal, cooling almost immediately. If held, the item is dropped. If worn, the wearer takes a hit like a *magic missile* with Damage +WPB that ignores Armour Points. While the object is destroyed, the metal retains its base value, and may be used by a smith as raw material.
+You channel *Chamon* into a single non-magical, metallic object, such as a weapon or piece of armour covering a single body part. The item melts, dripping to the floor as molten metal, cooling almost immediately. If held, the item is dropped. If worn, the wearer takes a hit like a *magic missile* with Damage +6 that ignores Armour Points. While the object is destroyed, the metal retains its base value, and may be used by a smith as raw material.
 
 # **Enchant Weapon**
 
@@ -500,7 +500,7 @@ You touch a non-magical object made of metal, which instantly becomes warm to th
 
 **CN:** 12 **Range:** Willpower yards **Target:** AoE (Willpower Bonus yards) **Duration:** Willpower Bonus Rounds
 
-You wrench *Chamon* from the metals worn by your foes, and the earth itself, briefly transforming the flesh of your enemies into metal. This is a Damage +WPB *magic missile* affecting all in the Area of Effect; the Spell ignores TB and AP and inflicts +1 *Blinded*, *Deafened*, and *Stunned* Condition, all of which last for the duration. All affected targets gain +1 AP from the gold wrapped about their bodies, but also endure Suffocation (see page 169). If targets die while the Spell is in effect, they are permanently encased in a shell of base metals, a macabre reminder of the risks of sorcery.
+You wrench *Chamon* from the metals worn by your foes, and the earth itself, briefly transforming the flesh of your enemies into metal. This is a Damage +9 *magic missile* affecting all in the Area of Effect; the Spell ignores TB and AP and inflicts +1 *Blinded*, *Deafened*, and *Stunned* Condition, all of which last for the duration. All affected targets gain +1 AP from the gold wrapped about their bodies, but also endure Suffocation (see page 169). If targets die while the Spell is in effect, they are permanently encased in a shell of base metals, a macabre reminder of the risks of sorcery.
 
 # <span id="page-253-0" data-folio="254"></span>**Lore of Shadows**
 

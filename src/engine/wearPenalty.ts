@@ -10,6 +10,8 @@ import type { GameOp, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { hasQuality, qualitySocMods } from './qualities/dispatch';
 import type { GabaritDObjet } from './items';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Préfixe d'id des pseudo-qualités de pénalité de port : `en-<skillId>` (`en-discretion`, `en-perception`). */
 const WEAR_PREFIX = 'en-';
@@ -17,7 +19,7 @@ type PorteurDePieces = { items?: readonly GabaritDObjet[] };
 
 /** Pénalités de port (skillId stable, valeur ≤ 0) des armures ÉQUIPÉES, modulées par l'artisanat
  *  (Pratique +10 plancher 0, Peu Fiable ×2). SOURCE UNIQUE : `wornArmourPenalty` + le collecteur passif. */
-function wearEntries(c: PorteurDePieces): { skill: string; value: number; src?: CodexTarget; label: string }[] {
+function wearEntries(c: PorteurDePieces, cat: Catalogue): { skill: string; value: number; src?: CodexTarget; label: string }[] {
   const out: { skill: string; value: number; src?: CodexTarget; label: string }[] = [];
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor') continue;
@@ -25,8 +27,8 @@ function wearEntries(c: PorteurDePieces): { skill: string; value: number; src?: 
       if (!q.id.startsWith(WEAR_PREFIX) || q.value == null) continue;
       const skill = q.id.slice(WEAR_PREFIX.length); // `en-discretion` → skillId `discretion` (stable)
       let v = q.value; // négatif (magnitude LDB 63)
-      if (hasQuality(piece, 'pratique')) v = Math.min(0, v + 10); // Atout : -1 niveau (LDB 60 l.22)
-      if (hasQuality(piece, 'peu-fiable')) v = v * 2; // Défaut : doublée (LDB 60 l.58)
+      if (hasQuality(piece, 'pratique', cat)) v = Math.min(0, v + 10); // Atout : -1 niveau (LDB 60 l.22)
+      if (hasQuality(piece, 'peu-fiable', cat)) v = v * 2; // Défaut : doublée (LDB 60 l.58)
       // `src` = LA PIÈCE portée : c'est elle qui NOMME la chip du jet (« −10 Cotte de mailles »), pas la
       // pseudo-qualité `en-<skill>` dont le libellé de catalogue (« % en discretion ») est un gabarit.
       // Pièce CUSTOM (forgée à la main, sans `trappingId`) : aucune fiche à ouvrir — son `label` propre
@@ -38,29 +40,29 @@ function wearEntries(c: PorteurDePieces): { skill: string; value: number; src?: 
 }
 
 /** Somme des pénalités de port (≤ 0) des armures ÉQUIPÉES de `c` pour la compétence `skillId` stable. */
-export function wornArmourPenalty(c: PorteurDePieces, skillId: string): number {
-  return wearEntries(c).filter((e) => e.skill === skillId).reduce((s, e) => s + e.value, 0);
+export function wornArmourPenalty(c: PorteurDePieces, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return wearEntries(c, cat).filter((e) => e.skill === skillId).reduce((s, e) => s + e.value, 0);
 }
 
 /** Pénalités de port → ops `skillMod` skill-qualifiées (kind `intrinseque`, Σ) pour le collecteur passif
  *  unifié, chacune ATTRIBUÉE à la pièce qui la porte (`src`) pour que le détail de jet la NOMME. */
-export function qualityWearMods(c: PorteurDePieces): PassiveMod[] {
-  return wearEntries(c).map((e) => ({ op: { op: 'skillMod' as const, skill: { id: e.skill }, mod: e.value }, kind: 'intrinseque' as const, label: e.label, ...(e.src ? { src: e.src } : {}) }));
+export function qualityWearMods(c: PorteurDePieces, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  return wearEntries(c, cat).map((e) => ({ op: { op: 'skillMod' as const, skill: { id: e.skill }, mod: e.value }, kind: 'intrinseque' as const, label: e.label, ...(e.src ? { src: e.src } : {}) }));
 }
 
 /** Modificateurs de Sociabilité (≤ 0) des objets ÉQUIPÉS de `c` (objet Laid −10, LDB 60 l.54), UN PAR
  *  QUALITÉ émettrice : le `src` porte la qualité, donc le détail de jet la NOMME (« −10 Laid ») au lieu
  *  d'un total anonyme. SOURCE UNIQUE — `wornSocialMod` n'en est que la somme. */
-export function wornSocialMods(c: Combatant): PassiveMod[] {
+export function wornSocialMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const piece of c.items ?? []) {
     if (!piece.equipped) continue;
-    for (const q of qualitySocMods(piece)) out.push({ op: { op: 'testMod', amount: q.amount, characteristic: 'sociabilite' }, kind: 'intrinseque', src: { category: 'qualities', id: q.id } });
+    for (const q of qualitySocMods(piece, cat)) out.push({ op: { op: 'testMod', amount: q.amount, characteristic: 'sociabilite' }, kind: 'intrinseque', src: { category: 'qualities', id: q.id } });
   }
   return out;
 }
 
 /** Somme de `wornSocialMods` — pour les sites qui n'ont qu'un nombre à porter. */
-export function wornSocialMod(c: Combatant): number {
-  return wornSocialMods(c).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
+export function wornSocialMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return wornSocialMods(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }

@@ -2,6 +2,7 @@
  *  bilan d'un Round. Lus par le résolveur (`FLOWS.enfoncerLaPorte`), par la clôture du Round (`jetValider('enfoncerLaPorte')`),
  *  par le choix de l'arme (réglage `enfoncerLaPorte.arme`) et par la fenêtre (`ForceDoorModal`). PUR. */
 import type { Combatant, Weapon } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { attackTestOf } from '../engine/combat';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -22,14 +23,14 @@ export function armeDEnfoncement(actor: Combatant, part: Pick<ForceDoorParticipa
   return part.armeUid ? armesDEnfoncement(actor).find((w) => w.uid === part.armeUid) : undefined;
 }
 
-export function testDEnfoncement(actor: Combatant, arme: Weapon | undefined): TestDesigne {
-  return arme ? attackTestOf(actor, arme, 'melee') : TEST_A_MAINS_NUES;
+export function testDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat: Catalogue): TestDesigne {
+  return arme ? attackTestOf(actor, arme, 'melee', { cat }) : TEST_A_MAINS_NUES;
 }
 
 /** Valeur du Test d'enfoncement — EDO 11 l.93. */
-export function valeurDEnfoncement(actor: Combatant, arme: Weapon | undefined): number {
-  const t = testDEnfoncement(actor, arme);
-  return testValue(actor, t);
+export function valeurDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat: Catalogue): number {
+  const t = testDEnfoncement(actor, arme, cat);
+  return testValue(actor, t, undefined, cat);
 }
 
 /** Dégâts infligés à la porte au DR `sl` — EDO 11 l.93-95 ; décision de l'orchestrateur (2026-11-03,

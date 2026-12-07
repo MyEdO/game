@@ -1,6 +1,6 @@
 # Propositions : création et progression (2026-11-16, #3935 ; maquettes JSON #4411)
 
-Compte rendu des écrans dessinés à la suite des maquettes jugées `creation-carriere` et `fiche-du-heros`
+Compte rendu des écrans dessinés à la suite des images proposées `creation-carriere` et `fiche-du-heros`
 (`../maquettes/`), depuis la cible écrite `../ecrites/heros.md`. Sources au dépôt : quatre écrans de
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node sources/rendre.mjs <écran> <sortie.png>

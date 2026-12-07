@@ -52,7 +52,8 @@ import { battleRng } from './battleRng';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { touchActors } from './combatOrParty';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -96,12 +97,13 @@ function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee, c
  * défaut soit BON : on remplit d'abord le rôle ESSENTIEL puis les autres rôles SPÉCIFIQUES avec le MEILLEUR marin
  * FORMÉ encore libre (un titulaire par poste → on ÉTALE l'équipage au lieu d'entasser 2 PJ sur le même) ; le reste
  * tombe **Mousse** (rôle par défaut, l.15) s'il sait Voile/Ramer. Les rôles ÉPINGLÉS (`shipRole`) sont respectés —
- * et un poste épinglé PEUT avoir plusieurs titulaires (l.9). Renvoie `crewId → roleId`. PUR. */
+ * et un poste épinglé PEUT avoir plusieurs titulaires (l.9). Seul l'équipage APTE (`equipageApte`) tient un rôle, à 0
+ * Blessure compris (LDB 18 l.15). Renvoie `crewId → roleId`. PUR. */
 export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): Map<string, string> {
   const out = new Map<string, string>();
   const testType = entreeDe('crewTestTypes', testTypeId, cat);
   if (!testType) return out;
-  const apte = exposedCrew(crew);
+  const apte = equipageApte(crew);
   const free = new Set<string>();
   for (const c of apte) { if (c.shipRole) out.set(c.id, c.shipRole); else free.add(c.id); } // épinglés respectés (dont 'repos')
   const parDefaut = roleParDefaut(cat)?.id;
@@ -157,7 +159,7 @@ export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], te
   // Filtré aux rôles de CE Test (exclut 'repos' et les rôles d'un autre Test). MULTI possible si épinglé (MDG 14 l.9).
   const roles = shipDefaultRoles(crew, testTypeId, navigation, cat);
   const out: CrewAssignment[] = [];
-  for (const c of exposedCrew(crew)) {
+  for (const c of crew) {
     const roleId = roles.get(c.id);
     if (roleId && roleSet.has(roleId)) out.push({ crew: c, roleId });
   }
@@ -257,8 +259,8 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
-/** Le héros vivant `h` en porteur de maladies : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
-const porteurDuHeros = (h: Combatant, ecrire: () => void, cat: Catalogue): PorteurABord => ({
+/** Le porteur vivant `h` à sa propre fiche (héros, bête) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): PorteurABord => ({
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
@@ -266,12 +268,21 @@ const porteurDuHeros = (h: Combatant, ecrire: () => void, cat: Catalogue): Porte
   ecrire,
 });
 
-/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`). LDB 66 l.5 ; MyEdO/game#5302 */
+/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), les bêtes qui suivent le groupe
+ *  (`porteursDesBetes`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`).
+ *  LDB 66 l.5 ; MyEdO/game#5302 ; #6306 */
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
   const reserve = reserveSoumiseALEntretien(s).filter((m) => !m.heros.dead)
-    .map((m) => porteurDuHeros(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h)), s.catalogue));
-  return [...porteursABord(get, set), ...reserve];
+    .map((m) => porteurAFiche(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h)), s.catalogue));
+  return [...porteursABord(get, set), ...porteursDesBetes(get, set), ...reserve];
+}
+
+/** Les bêtes hors rencontre (`betesHorsRencontre`) en porteurs de maladies, chacune écrite dans sa possession par
+ *  `touchActors`. LDB 20 l.206 ; #6306 */
+export function porteursDesBetes(get: Get, set: SetFn): PorteurABord[] {
+  const s = get();
+  return betesHorsRencontre(s).map((b) => porteurAFiche(b, () => set(touchActors(get())), s.catalogue));
 }
 
 /**
@@ -286,7 +297,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurDuHeros(h, ecrire(), s.catalogue));
+  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
@@ -437,8 +448,8 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
  * (sinon elle serait « prise » d'emblée, l'ensemble vide étant vacuément vaincu). Mute EN PLACE, renvoie le
  * journal ; idempotent (une unité déjà résolue reste `outOfRencontre`). Appelé par `checkBattleOver`.
  */
-export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
+export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Applique {
+  const lines: Applique = [];
   for (const hull of combatants) {
     if (!estNavire(hull, cat) || !hull.crewIds?.length || !hull.wounds) continue;
     const crew = hull.crewIds
@@ -446,15 +457,10 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
       .filter((c): c is Combatant => !!c);
     if (isOutOfAction(hull)) {
       // Naufrage : l'équipage encore en état sombre avec le navire (sort de la rencontre).
-      const aboard = exposedCrew(crew).filter((c) => !isOutOfAction(c));
-      if (aboard.length) {
-        for (const c of aboard) sortirDeLaRencontre(c, 'naufrage', null); // #237 : éjecté vivant, lu « hors-combat »
-        lines.push(ligneDeTexte(t('crew.sinks', { ship: nomDe(hull), crew: aboard.map(nomDe).join(', ') })));
-      }
+      for (const c of exposedCrew(crew).filter((m) => !isOutOfAction(m))) sortirDeLaRencontre(c, 'naufrage', null, lines, cat);
     } else if (crew.length && crew.every((c) => isOutOfAction(c))) {
       // Plus personne à bord : la coque, sans équipage pour la défendre ni la manœuvrer, quitte le combat.
-      sortirDeLaRencontre(hull, 'prise', null); // #237 : coque amenée, lue « rendu » (pavillon baissé) au token de coque
-      lines.push(ligneDeTexte(t('crew.taken', { ship: nomDe(hull) })));
+      sortirDeLaRencontre(hull, 'prise', null, lines, cat);
     }
   }
   return lines;

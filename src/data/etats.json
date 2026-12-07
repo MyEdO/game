@@ -611,6 +611,7 @@
       "book": "livre-de-base",
       "page": 169
     },
+    "maison": "hors combat, chaque Round écoulé retire 1 État Sonné, sans Test : arbitrage de Clément du 2026-12-06 (#6156), calque de Brisé caché (LDB 16 l.56) et d'Exténué retiré par Round de repos (LDB 16 l.101).",
     "passive": [
       {
         "op": "testMod",
@@ -628,13 +629,45 @@
         "trigger": "onRoundEnd",
         "on": "soi",
         "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "roundDeCombat"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
           "kind": "test",
           "test": {
             "skill": {
               "id": "resistance"
             },
             "difficulty": "intermediaire",
-            "label": "Résistance au Sonné"
+            "label": "Résistance au Sonné",
+            "gate": {
+              "kind": "roundDeCombat"
+            }
           },
           "reussite": {
             "kind": "effet",

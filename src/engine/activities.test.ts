@@ -3,8 +3,7 @@
  *  - Artisanat (l.65-92) : Test étendu de Métier, DR cible par gamme de prix (Bronze 5 /
  *    Argent 10 / Or 15+), « chaque Défaut diminue de moitié le nombre de DR requis, et chaque
  *    Atout ajoute +5 (ajouté après avoir appliqué les Défauts) », Difficulté par Disponibilité.
- *  - Apprentissage particulier (l.58-63) : tuteur 2d10 pa par 100 PX du Talent ; Test −20,
- *    +10 par tentative ratée.
+ *  - Apprentissage particulier (l.58-63) : Test −20, +10 par tentative ratée ; le tuteur : `prix-du-tuteur.test.ts`.
  *  - Opérations bancaires (l.154-165) : invest — retirer rate 1d100 ≤ Indice → faillite ;
  *    planque — 1d100 ≤ 10 → perdue.
  *  - Revenus = « Gagner de l'argent grâce au Statut » (LDB 08 l.105-120) : Test Spectaculaire
@@ -18,9 +17,24 @@ import { toBrass } from './money';
 import { AVAILABILITIES } from './types';
 import { parseRefKey } from './careerSlots';
 import { ACTIVITIES, rangeesDesSites } from '../data';
-import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor, activityById,
-  aggregateActivityOutcomes, STAGE_OUTCOME_AGG, type TravelActivityResult,
-  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef } from './activities';
+import {
+  craftTarget,
+  entrainementOptions,
+  cleDEntrainement,
+  libelleDEntrainement,
+  bankWithdrawOutcome,
+  seuilDePerteBancaire,
+  statusIncome,
+  activitiesFor,
+  activityById,
+  aggregateActivityOutcomes,
+  type TravelActivityResult,
+  defaultTravelRole,
+  stageAssignmentFromRoles,
+  matchOutcomes,
+  activityAvailableAt,
+  type ActivityDef,
+} from './activities';
 import { byId } from '../data';
 import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
@@ -32,9 +46,6 @@ import { resetRule, setRule } from './policy';
 function seq(values: number[]): RNG {
   return desEnSuite(values, { ensuite: 1 });
 }
-
-/** Héros au modèle de progression par défaut (`'4e'`). */
-const heros4e = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H4', seed: 1 });
 
 describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
   it('gammes de prix : Bronze 5 / Argent 10 / Or 15 DR', () => {
@@ -53,17 +64,6 @@ describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
     expect(craftTarget('bronze', 'limitee', 0, 0).difficulty).toBe('intermediaire');
     expect(craftTarget('bronze', 'rare', 0, 0).difficulty).toBe('complexe');
     expect(craftTarget('bronze', 'exotique', 0, 0).difficulty).toBe('tresDifficile');
-  });
-});
-
-describe('apprenticeshipTutorCost — « 2D10 pistoles d’argent par 100PX » (LDB 23 l.72)', () => {
-  it('un Talent à 100 PX : un seul 2d10 en pa', () => {
-    const m = apprenticeshipTutorCost(heros4e(), 100, seq([4, 6])); // 10 pa
-    expect(toBrass(m)).toBe(10 * 12);
-  });
-  it('un Talent à 300 PX : trois tranches de 2d10', () => {
-    const m = apprenticeshipTutorCost(heros4e(), 300, seq([1, 2, 3, 4, 5, 6])); // 3+7+11 = 21 pa
-    expect(toBrass(m)).toBe(21 * 12);
   });
 });
 
@@ -109,7 +109,7 @@ describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l
 });
 
 // ── Catalogues UI (sélecteurs alimentés par la donnée — audit POC→produit) ──────────────────
-import { craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, tutorCostRange, metierOf } from './activities';
+import { craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, metierOf } from './activities';
 import { createHero } from './character';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { findTrappingById, skillInstanceLabel, talentConcrete, talents, trappings } from '../data';
@@ -199,7 +199,7 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     const labels = learnableTalents(hero).map((t) => t.label);
     expect(labels).not.toContain('Magie des Arcanes');
   });
-  it('coût PX de la prochaine acquisition + fourchette tuteur 2d10 pa/100 PX', () => {
+  it('coût PX de la prochaine acquisition', () => {
     const lt = learnableTalents(hero);
     const fresh = lt.find((x) => !hero.talents.some((t) => talentConcrete(t) === x.label))!;
     expect(fresh.xpCost).toBe(100); // 1re acquisition
@@ -207,8 +207,6 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     const deja = lt.find((x) => hero.talents.some((t) => talentConcrete(t) === x.label && t.times === 1));
     expect(deja, 'prémisse : un Talent acquis une fois à la création reste apprenable').toBeDefined();
     expect(deja!.xpCost).toBe(200);
-    expect(fresh.tutorMinBrass).toBe(tutorCostRange(hero, fresh.xpCost).minBrass);
-    expect(tutorCostRange(hero, 250)).toEqual({ minBrass: 3 * 2 * 12, maxBrass: 3 * 20 * 12 }); // 3 tranches
   });
   it('learnOptionOf : l’option d’UN Talent égale celle de la liste, apprenable ou non', () => {
     const liste = learnableTalents(hero);
@@ -278,12 +276,6 @@ describe('catalogue d’Activités data-driven (activities.json)', () => {
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('toute issue d’ACTIVITÉ de voyage a une classification d’agrégation', () => {
-    for (const a of activitiesFor('voyage')) {
-      if (a.stageOutcome) expect(STAGE_OUTCOME_AGG[a.stageOutcome], `${a.id} → ${a.stageOutcome}`).toBeDefined();
-    }
-  });
-
   it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
@@ -452,33 +444,6 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
   });
 });
 
-describe('Augure (VDM 03 l.466-514) — tire réellement le Tableau des Symboles', () => {
-  const aug = activityById('augure')!;
-
-  it('Succès Minime (+0 à +1 DR) : un lancer sur `vdm-symboles-augure`', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 0 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([{ op: 'rollTable', table: { id: 'vdm-symboles-augure' } }]);
-  });
-
-  it('Succès Impressionnant (+4 à +5 DR) : deux lancers', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 4 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([
-      { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
-      { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
-    ]);
-  });
-
-  it('Échec Stupéfiant (−6 DR ou moins) : trois lancers, symboles inversés', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -6 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toHaveLength(3);
-  });
-
-  it('Échec Minime (−0 à −1 DR) : aucun lancer (« Aucune information n’est reçue »)', () => {
-    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -1 }).flatMap((b) => b.ops ?? []);
-    expect(ops).toEqual([]);
-  });
-});
-
 describe('activityAvailableAt — gate géographique `where` (ACE = « à Altdorf »)', () => {
   it('les 5 Activités d’ACE sont gatées sur le lieu `altdorf` ; la Convalescence est partout', () => {
     for (const id of ['penitence', 'entrainement-arme-inhabituelle', 'tester-objets-magiques', 'mecenat', 'recherche-universitaire']) {
@@ -502,19 +467,6 @@ describe('activityAvailableAt — gate géographique `where` (ACE = « à Altdor
   });
 });
 
-describe('entrainementTutorCost — « PX + 1D10 sous de cuivre » (LDB 23 l.132-136)', () => {
-  it('Compétence de Base / Caractéristique : 1d10 sc simple', () => {
-    expect(toBrass(entrainementTutorCost(heros4e(), { advanced: false, xpCost: 50 }, seq([7])))).toBe(7);
-  });
-  it('Compétence Avancée : le tutorat est DOUBLÉ (l.135)', () => {
-    expect(toBrass(entrainementTutorCost(heros4e(), { advanced: true, xpCost: 50 }, seq([7])))).toBe(14);
-  });
-  it('fourchette affichée AVANT engagement : [1,10] sc / [2,20] sc si Avancée', () => {
-    expect(entrainementTutorRange(heros4e(), { advanced: false, xpCost: 50 })).toEqual({ minBrass: 1, maxBrass: 10 });
-    expect(entrainementTutorRange(heros4e(), { advanced: true, xpCost: 50 })).toEqual({ minBrass: 2, maxBrass: 20 });
-  });
-});
-
 describe('entrainementOptions — Compétences/Caractéristiques HORS carrière seulement (LDB 23 l.130-136)', () => {
   it('exclut les Caractéristiques DE la carrière (Soldat : CC/End/FM), inclut les autres, PX déjà doublé hors carrière (LDB 07 l.91)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
@@ -535,11 +487,8 @@ describe('entrainementOptions — Compétences/Caractéristiques HORS carrière 
     const opts = entrainementOptions(h);
     const skillOpts = opts.filter((o) => o.kind === 'competence');
     expect(skillOpts.length).toBeGreaterThan(0);
-    const advanced = skillOpts.find((o) => o.advanced);
-    expect(advanced).toBeTruthy();
-    expect(advanced!.tutorMaxBrass).toBe(20);
-    const base = skillOpts.find((o) => !o.advanced);
-    expect(base!.tutorMaxBrass).toBe(10);
+    expect(skillOpts.some((o) => o.advanced)).toBe(true);
+    expect(skillOpts.some((o) => !o.advanced)).toBe(true);
   });
   it('nomme chaque option de sa seule clé, Caractéristique comme Compétence spécialisée', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });

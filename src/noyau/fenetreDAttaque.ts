@@ -20,7 +20,7 @@ import {
   surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
-import { defenseDodgeMods } from './mount';
+import { mountedDodgeMods } from './mount';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
@@ -203,7 +203,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  const esquive = defenseDodgeMods(s, cible);
+  const esquive = mountedDodgeMods(cible);
   const annonce = res
     ? undefined
     : tir

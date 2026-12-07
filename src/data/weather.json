@@ -192,6 +192,7 @@
       "desc": "La pluie réduit la visibilité à 25 mètres ou moins. De plus, les armes à distance subissent une pénalité de -10 à cause du vent et de la pluie.",
       "visibiliteM": 25,
       "rangedMod": -10,
+      "exposition": "difficile",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -207,6 +208,7 @@
       "rangedMod": -20,
       "powderUseless": true,
       "lightningNervous": true,
+      "exposition": "extreme",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -224,6 +226,7 @@
         "onFail": "extenue",
         "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*."
       },
+      "exposition": "difficile",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -241,6 +244,10 @@
         "difficulty": "intermediaire",
         "onFail": "extenue",
         "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*"
+      },
+      "exposition": "extreme",
+      "attaque": {
+        "id": "climat-extreme"
       },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",

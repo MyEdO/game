@@ -1,13 +1,14 @@
 # Propositions : combat (2026-11-16, #3935)
 
 Compte rendu des trente et un états dessinés (onze le 2026-11-16, vingt écrans neufs le 2026-11-17, #4411) depuis la cible écrite `../ecrites/combat.md`, le contrat `../combat.md` et les
-maquettes validées (`../maquettes/`). Sources au dépôt : un écran par fichier de `sources/maquettes/`, la liste de ses
+images proposées de `../maquettes/`. Sources au dépôt : un écran par fichier de `sources/maquettes/`, la liste de ses
 états, chacun une donnée écrite au format de `sources/maquettes/maquette.ts`, dessinée par
 `sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `jet-avant-le-de`,
 `defense`, `jet-d-attaque`, `coup-critique`, `debut-du-round`, `determination`, `fin-du-combat` (dont `fin-victoire`,
 la bannière d'issue et la fenêtre du butin) et `tour-de-combat`, premières maquettes du tour de l'actif : la barre de
-l'actif (960 × 138, centrée, à 8 du bas : Blessures, Mouvement, Action, Avantage, Détermination, États ; le portrait
-au centre ; les actions rangées par familles en onglets, « Action », « Situation », « Gestes », « Rapides ») et ses
+l'actif (960 × 138, centrée, à 8 du bas : à gauche du portrait, Action, Avantage, Détermination, Mouvement, États, et
+au pied les six emplacements rapides, toujours visibles (#6296) ; le portrait au centre ; les actions rangées par familles
+en onglets, « Action », « Situation », « Gestes ») et ses
 états `combat-rapides`, `combat-liste`, `cible-survolee`, `tour-adverse`, `journal-ouvert`, `fiche-au-clic`,
 `meuble-engage-a-terre`, `meuble-tireur`, `meuble-chef-de-piece`, `cible-montee`, `visee-de-siege`.
 `sources/combat/` garde les socles de la cour (`cour.js`, `socle.js`, `jet.js` et leurs feuilles).
@@ -184,7 +185,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - À valider : la fiche ne prend pas tout l'écran, les ancrages restent visibles ; montrée sur Berta (un héros qui
   n'est pas l'actif) ; réserves sur une colonne ; chiffres en Open Sans SemiBold, ceux des disques en Grenze ; pas d'onglet « Sorts » (Berta n'est pas
   lanceuse).
-- « M 2 » de la maquette de fiche contre 4 / 4 au meuble : sans objet. La fiche validée montre Ilyanwe À Terre
+- « M 2 » de la maquette de fiche contre 4 / 4 au meuble : sans objet. L'image proposée de la fiche montre Ilyanwe À Terre
   (0 / 17), son Mouvement effectif est la moitié de 4 (`src/engine/encumbrance.ts:53-66`) ; debout, le meuble dit 4.
 
 ## cible-survolee (T14, T15, T16)
@@ -246,7 +247,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Retirer un État » déjà choisie et le sceau cerné dans l'ordre.
 - Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques')`,
   `depenserLaDetermination(id, 'retirerUnEtat', etat)`.
-- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est `cs.fragGettingUp` (`src/i18n/messages/fr.ts:2087`).
+- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combatSlice.ts`).
 - À valider : le noyau dépense au geste, l'hôte tient donc la carte choisie jusqu'à « Dépenser », et « Annuler »
   ferme sans rien dépenser ; un héros qui porte plusieurs États aurait une carte par État ; ruban « Détermination »
   (`verbe.depenserLaDetermination`).

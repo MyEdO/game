@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { repairCostBrass, repairWeaponCostBrass, isRepairable, itemRepairCostBrass } from './repair';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const cat = catalogueDeTest({});
 
 describe('repair — réparation armure (LDB 63 l.64)', () => {
   it('10 % du prix de base par PA perdu', () => {
@@ -29,24 +32,24 @@ describe('repair — réparation arme (LDB 62 l.135)', () => {
   const sword = (dt: number) => ({ kind: 'melee', damage: { plusBF: true, flat: 4 }, damageTaken: dt } as any);
   it('Solide (N) absorbe les N premiers Dégâts : une épée +4 Solide 1 à 4 Dégâts reste réparable (LDB 60 l.30)', () => {
     const solide = { ...sword(4), qualities: [{ id: 'solide', value: 1 }] };
-    expect(isRepairable(solide)).toBe(true);
-    expect(repairWeaponCostBrass(solide, 200)).toBe(80);
+    expect(isRepairable(solide, cat)).toBe(true);
+    expect(repairWeaponCostBrass(solide, 200, cat)).toBe(80);
   });
   it('10 % du prix de base par point de Dégâts subi', () => {
-    expect(repairWeaponCostBrass(sword(1), 200)).toBe(20); // 1 point × 10 % de 200
-    expect(repairWeaponCostBrass(sword(3), 200)).toBe(60); // 3 points × 10 %
+    expect(repairWeaponCostBrass(sword(1), 200, cat)).toBe(20); // 1 point × 10 % de 200
+    expect(repairWeaponCostBrass(sword(3), 200, cat)).toBe(60); // 3 points × 10 %
   });
   it('arme réduite à l’état improvisé (Dégâts +0) : irréparable → 0', () => {
-    expect(repairWeaponCostBrass(sword(4), 200)).toBe(0); // flat 4 − 4 = 0 → improvisée
-    expect(isRepairable(sword(4))).toBe(false);
-    expect(isRepairable(sword(2))).toBe(true);
+    expect(repairWeaponCostBrass(sword(4), 200, cat)).toBe(0); // flat 4 − 4 = 0 → improvisée
+    expect(isRepairable(sword(4), cat)).toBe(false);
+    expect(isRepairable(sword(2), cat)).toBe(true);
   });
   it('non endommagée → 0 / non réparable', () => {
-    expect(repairWeaponCostBrass(sword(0), 200)).toBe(0);
-    expect(isRepairable(sword(0))).toBe(false);
+    expect(repairWeaponCostBrass(sword(0), 200, cat)).toBe(0);
+    expect(isRepairable(sword(0), cat)).toBe(false);
   });
   it('itemRepairCostBrass : dispatch par kind (arme vs armure)', () => {
-    expect(itemRepairCostBrass(sword(2), 200)).toBe(40); // arme : 2 × 10 %
-    expect(itemRepairCostBrass({ kind: 'armor', pa: 3, usure: { corps: 2 } } as any, 120)).toBe(24); // armure : 2 PA × 10 %
+    expect(itemRepairCostBrass(sword(2), 200, cat)).toBe(40); // arme : 2 × 10 %
+    expect(itemRepairCostBrass({ kind: 'armor', pa: 3, usure: { corps: 2 } } as any, 120, cat)).toBe(24); // armure : 2 PA × 10 %
   });
 });

@@ -60,7 +60,7 @@ You are always on the edge of self-control, ready to slip into a violent *Frenzy
 
 ### **Beat Blade**
 
-You are trained to make sharp, controlled blows to your opponent's weapon, creating an opening for an attack. Upon a successful Melee Attack, you may choose to forgo inflicting any Damage. If you do so, your opponent may not Oppose further Melee Tests with any Melee Skill until the end of their next Turn, and Melee Attacks made against them gain the benefit of Advantage. They may continue to oppose attacks with the Dodge Skill. This Talent is of no use if your opponent has a larger Size than you (see page 360).
+You are trained to make sharp, controlled blows to your opponent's weapon, creating an opening for an attack. Upon a successful Melee Attack, you may choose to forgo inflicting any Damage. If you do so, your opponent may not Oppose further Melee Tests with any Melee Skill until the end of your next Turn, and Melee Attacks made against them gain the benefit of Advantage until the end of your next turn. They may continue to oppose attacks with the Dodge Skill. This Talent is of no use if your opponent has a larger Size than you (see page 360).
 
 ### **Beneath Notice**
 
@@ -192,11 +192,11 @@ You have been taught all the dirty tricks of unarmed combat. If you make a Calle
 
 ### **Disarm**
 
-You are able to disarm an opponent with a careful flick of the wrist or a well-aimed blow to the hand. Upon a successful melee strike as the attacker, you may choose to sacrifice the Damage. If you do so, your opponent loses a held weapon, which flies 1d10 feet in a random direction. If you wish, you may lose Momentum to pluck the weapon from the air with a flourish. This Talent is of no use if your opponent fights unarmed, is securely attached to their weapon, or has a larger Size than you (see page 360).
+You are able to disarm an opponent with a careful flick of the wrist or a well-aimed blow to the hand. Upon a melee strike as the attacker, provided you score +4 SL or more, you may choose to sacrifice the Damage. If you do so, your opponent loses a held weapon, which flies 1d10 feet in a random direction. If you wish, you may lose Momentum to pluck the weapon from the air with a flourish. This Talent is of no use if your opponent fights unarmed, is securely attached to their weapon, or has a larger Size than you (see page 360).
 
 ### **Distract**
 
-You are trained in simple movements to distract or startle your opponent, drawing eyes from your true intent. Upon a successful Melee Attack, you may choose to sacrifice the Damage. If you do so, your opponent loses Momentum and cannot regain it, or make any Test with Advantage for any other reason, until the end of your next Turn.
+You are trained in simple movements to distract or startle your opponent, drawing eyes from your true intent. You can use your Move to make an Opposed Athletics, Perform, or Sleight of Hand/Perception Test against a target within 2 yards. If you win, your opponent loses Momentum and cannot regain it, or make any Test with Advantage for any other reason, until the end of your next Turn.
 
 ### **Doomed**
 
@@ -210,13 +210,13 @@ At the age of 10, you underwent the Dooming, a coming-of-age ritual observed by 
 | 04–06 | Beware the sign of the crimson sun.                                                | 53–55 | Be thou circumspect when carousing with dwarfs.                                   |
 | 07–09 | Thine mind lingers overlong in the land of dreams.                                 | 56–58 | Plague and dark disease shall bring thee quickly to thy knees.                    |
 | 10–12 | Tread not upon the tender roots of sleeping trees.                                 | 59–62 | The sword shalt deliver no justice, only thine end.                               |
-| 13–15 | Trust not the signs of Ranald.                                                     | 63–65 | The sticky bun! The pork pasty! The eel and leek pie! Lo, they are Morr's dishes! |
-| 16–18 | Hold thine breath under Morrslieb's light, lest darkness take root in thine soul.  | 66–68 | Strain thou not the patience of the weary Shallyan.                               |
+| 13–15 | Hold thine breath under Morrslieb's light, lest darkness take root in thine soul.  | 63–65 | The sticky bun! The pork pasty! The eel and leek pie! Lo, they are Morr's dishes! |
+| 16–18 | Trust not the signs of Ranald.                                                     | 66–68 | Strain thou not the patience of the weary Shallyan.                               |
 | 19–21 | Fear the land bereft of the seagull's cry.                                         | 69–71 | A lurker in goblin shape waits to waylay every treasure seeker.                   |
 | 22–24 | Be thou impious upon a Mondstille night and thou wilt never see another.           | 72–74 | Recall Baron Trister and honour thy debts.                                        |
 | 25–28 | Trust not in the strength of bridges if the day be a Festag.                       | 75–78 | Keep the relic of a crow's skull upon thee, lest thee drink poison and perish.    |
 | 29–31 | The children of Ulric call, with haste thou wilt fall.                             | 79–81 | When thou wager with elves, win thou may, lose thou may, but cheat thou not.      |
-| 32–34 | A night without song precedes a morning without waking.                            | 82–84 | Laugh not in the face of the flatulent lest thine own guts fester.                |
+| 32–34 | A night without song precedes a morning without waking.                            | 82–84 | Laugh not in the face of the flatulent lest thine own guts rot and fester.        |
 | 35–38 | For the want of a key, that's the ending of thee.                                  | 85–87 | Never was there one such as thee, who drowned on land and not at sea.             |
 | 39–41 | An ogre may name you his most valuable boon and yet remain an ogre.                | 88–91 | As new life cries out, Father Morr shall welcome thee.                            |
 | 42–44 | It ringeth once: peace. It ringeth twice: pleasure. It ringeth thrice: death.      | 92–94 | Heed the siren's trilling, or soon your heart lies still.                         |
@@ -259,7 +259,7 @@ You are either brave or crazy enough that fear of certain enemies has become a d
 
 ### **Feint**
 
-You have trained how to make false attacks in close combat to fool your opponent. When attacking in melee, if you have Advantage and your opponent does not, you can force them to defend with Intuition instead of any other Skill or Characteristic.
+You have trained how to make false attacks in close combat to fool your opponent. When attacking in melee, if you have Momentum and your opponent does not, you can force them to defend with Intuition instead of any other Skill or Characteristic.
 
 ### **Field Dressing**
 
@@ -333,7 +333,7 @@ It takes a lot to finish you off. Any time you would gain one or more *Bleeding*
 
 #### **In-fighter**
 
-You are skilled at drawing in close to an opponent and making better use of a shorter weapon. As your Action, you can perform an Opposed Melee Test to attempt to step inside your opponent's weapon length. The winner chooses if combat continues as normal or as 'in-fighting'. During in-fighting, any weapon longer than Short counts as an Improvised Weapon. At the start of their Turn, an opponent may choose to lose Momentum in order to end in-fighting.
+You are skilled at drawing in close to an opponent and making better use of a shorter weapon. Opponents receive no bonus for defending against you with a longer weapon (see page 300). As your Action, you can perform an Opposed Melee Test to attempt to step inside your opponent's weapon length. The winner chooses if combat continues as normal or as 'in-fighting'. During in-fighting, any weapon longer than Short counts as an Improvised Weapon. At the start of their Turn, an opponent may choose to lose Momentum in order to end in-fighting.
 
 #### **Inspiring**
 
@@ -465,7 +465,7 @@ You have perfect pitch, able to replicate notes perfectly. You can learn a piece
 
 #### **Petty Magic**
 
-You have the spark to cast magic within you and have mastered techniques to control it at a basic level. Upon learning the Talent, you manifest a number of Spells equal to your Willpower Bonus. You can learn additional Petty Magic Spells for the following cost in XP.
+You have the spark to cast magic within you and have mastered techniques to control it at a basic level. Upon learning the Talent, you manifest three Petty Magic Spells of your choice. You can learn additional Petty Magic Spells for the following cost in XP.
 
 Full rules for learning new Spells are provided in **Chapter 8: Magic**. You can unlearn this Talent at a cost of 100 XP, but immediately lose all Spells linked to the Talent if you do so.
 
@@ -589,7 +589,7 @@ You can make shots of exceptional accuracy. Ranged Tests you make do not incur a
 
 #### **Shieldsman**
 
-You are skilled at using your shield to control the flow of battle. Once per Round, while carrying a shield, you may lose Momentum to either grant your shield's AP bonus to an adjacent ally who is not carrying a shield, or, if you win an Opposed Melee Test while attacking or defending, push your opponent up to 2 yards directly away and no longer count as Engaged.
+You are skilled at using your shield to control the flow of battle. Once per Round, while carrying a shield, you may lose Momentum to either grant your shield's AP bonus to an adjacent ally who is not carrying a shield, or, if you win an Opposed Melee Test while attacking or defending, you may forgo damage to push your opponent up to 2 yards directly away and no longer count as Engaged.
 
 #### <span id="page-125-0" data-folio="126"></span>**Sixth Sense**
 
@@ -597,11 +597,7 @@ You get a strange feeling whenever danger is near. If you are about to trigger a
 
 #### **Slayer**
 
-You are undaunted by large enemies and attack them with great gusto. If you Charge a creature whose Size is larger than you, you automatically gain Momentum.
-
-#### **Small**
-
-You are much shorter than most folk in the Old World. Gain *Size (Small)*. The full rules for different Sizes are found in **Chapter 12: Bestiary** on page 360.
+You are undaunted by large enemies and fight them with great gusto. If you are Charged by a creature whose Size is larger than you, you automatically gain Momentum.
 
 #### **Sniper**
 
@@ -729,7 +725,7 @@ Gain +5 Weapon Skill. This does not count toward Advances.
 
 #### **War Wizard**
 
-You are trained to cast magic while in the thick of combat. On your Turn, you may cast one Spell with a Casting Number of 5 or less for free without using your Action. If you do this, you may not cast another Spell this Turn.
+You are trained to cast magic while in the thick of combat. As a Free Action, you may lose Momentum to attempt to cast one Spell with a Casting Number of 5 or less. If you do this, you may not perform any other Test related to spellcasting this Turn, including Channelling Tests.
 
 #### **Waterman**
 
@@ -745,6 +741,6 @@ You are used to anticipating the needs of others, and yourself. Once per session
 
 #### **Witch!**
 
-You have learned magic through trial and error. Gain one Spell of your choice from any Colour Lore or the Lore of Witchcraft, even if you lack the appropriate *Arcane Magic* Talent. Further, treat that Spell's Channelling Skill as a Basic Skill. You can memorise an additional such Spell (and treat its Channelling Skill as Basic) for 150 XP; further Spells cost 50 XP more each time.
+You have learned magic through trial and error. Gain one Spell of your choice from any Colour Lore or the Lore of Witchcraft, even if you lack the appropriate *Arcane Magic* Talent. Further, treat that Spell's Channelling Skill and Language (Magick) Skill as a Basic Skills. You can memorise an additional such Spell, and treat its Channelling and Language (Magick) Skills as Basic, for 200 XP; further Spells cost 100 XP more each time.
 
 Possession of this Talent may attract the attention of witch hunters, and complicate matters should you wish to join an established magical tradition. You can spend 100 XP to lose this Talent and all associated Spells.

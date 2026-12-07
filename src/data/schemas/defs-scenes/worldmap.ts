@@ -15,10 +15,18 @@ import { effectSchema, refuserLeTesteurHorsDuTest, waterExposureModeSchema } fro
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
+import { regionSchema } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
-import { LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, routeBilletSchema, provenancesDeRouteSchema, travelModeSchema } from '../grammaire/route';
+import {
+  LIEUX_DE_LA_CARTE,
+  REGIONS_DE_LA_CARTE,
+  ROUTES_DE_LA_CARTE,
+  routeBilletSchema,
+  provenancesDeRouteSchema,
+  travelModeSchema,
+} from '../grammaire/route';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
@@ -103,7 +111,9 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
  *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
  *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ;
- *  `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
+ *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
+ *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
+ *  MyEdO/game#5484 */
 export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
@@ -112,16 +122,20 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
+  bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
   ...champsDAcces,
-}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), (lire) => {
+}).superRefine((service, ctx) => {
+  refuserLAccesMuet(service, ctx, 'un établissement');
+  if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
+}), (lire) => {
   const cat = lire.catalogueLu('serviceDeLieu');
   return (service, ctx) => {
     const faute = fauteDuNiveau(service, cat());
     if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -197,7 +211,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
   compagnies: z.array(compagnieDeDepartSchema).optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+  /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
+  region: ref(REGIONS_DE_LA_CARTE).optional(),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)
@@ -272,7 +288,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     .optional(),
   /** Relais d'auberges en bord de route : la halte de NUIT propose l'auberge. */
   inns: z.boolean().optional(),
-  ancreRegionaleDesHaltes: ref(SCENES_DU_PROJET).optional(),
+  /** La région la plus interne que traverse la route : celle de ses haltes et de sa météo (`regionDe`). MyEdO/game#5490 */
+  region: ref(REGIONS_DE_LA_CARTE).optional(),
   /** Route MARITIME (`MDG 13-15`) : se voyage sur le navire de campagne, `km` en MILLES. */
   sea: z.boolean().optional(),
   seaHeading: windDirectionSchema.optional(),
@@ -310,7 +327,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, ancreRegionaleDesHaltes: { label: "scène repère des haltes", hint: "La région de cette scène s’applique aux haltes de cette route.", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({
@@ -355,6 +372,19 @@ function parcoursDuBillet(
   return { fautes, troncons };
 }
 
+/** Les fautes d'imbrication des régions `regions` : une région qui se contient elle-même par ses parents. */
+export function fautesDImbrication(regions: readonly { id: string; parent?: { id: string } }[]): { index: number; message: string }[] {
+  const parentDe = new Map(regions.map((r) => [r.id, r.parent?.id]));
+  return regions.flatMap((region, index) => {
+    const vus = new Set<string>([region.id]);
+    for (let p = region.parent?.id; p !== undefined; p = parentDe.get(p)) {
+      if (vus.has(p)) return [{ index, message: `la région « ${region.id} » se contient elle-même par ses régions parentes.` }];
+      vus.add(p);
+    }
+    return [];
+  });
+}
+
 /** `WorldMap` — graphe de LIEUX et de ROUTES au niveau PROJET, qui ouvre leurs portées. Un POI est unique
  *  dans son lieu (`listeCle`) ET sur la carte : le `superRefine` en pied refuse l'id qu'un AUTRE lieu porte déjà. */
 export const worldMapSchema = nommerChamps(ouvrirPortees(z
@@ -364,6 +394,9 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
     params: worldMapParamsSchema.optional(),
     places: listeCle(mapPlaceSchema, 'id'),
     routes: listeCle(mapRouteSchema, 'id'),
+    regions: listeCle(regionSchema, 'id').optional(),
+    /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
+    depart: ref(LIEUX_DE_LA_CARTE).optional(),
     decor: decorSchema.optional(),
   })
   .superRefine((carte, ctx) => {
@@ -393,4 +426,5 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
         else lieuDuPoi.set(poi.id, lieu.id);
       });
     });
-  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, decor: { label: "décor" } });
+    for (const { index, message } of fautesDImbrication(carte.regions ?? [])) ctx.addIssue({ code: 'custom', path: ['regions', index, 'parent'], message });
+  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" } });

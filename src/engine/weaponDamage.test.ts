@@ -32,6 +32,10 @@ const cat = catalogueDeTest({
       availability: null, price: null,
     },
     {
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null, unarmed: true,
+      damage: { plusBF: true, flat: 0 }, qualities: [], availability: null, price: null, source: sourceLdb,
+    },
+    {
       ...cavalerie, id: 'lance-de-cavalerie', label: 'Lance de cavalerie', damage: { plusBF: true, flat: 6 },
       qualities: [{ id: 'empaleuse' }, { id: 'percutante' }], reach: 'Très longue', enc: 3, source: sourceLdb,
     },
@@ -59,8 +63,8 @@ const bow = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Arc', type: 'dist
 /** LDB 62 l.58 ; AA 08 l.212 */
 describe('profil hors Charge des armes nées au catalogue', () => {
   it.each(['lance-de-cavalerie', 'demi-lance-de-cavalerie'])('%s déclare sa capacité et la projette', (id) => {
-    const item = itemFromTrappingById(id, idsDeTest, trapping)!;
-    const arme = weaponFromItem(item);
+    const item = itemFromTrappingById(id, idsDeTest, trapping, undefined, cat)!;
+    const arme = weaponFromItem(item, undefined, undefined, undefined, cat);
     expect(item.capabilities?.improvisedWithoutCharge).toBe(true);
     expect(arme.capabilities?.improvisedWithoutCharge).toBe(true);
     expect(effectiveWeapon(arme, { charged: false }, cat).damage).toEqual({ plusBF: true, flat: 1 });
@@ -122,7 +126,7 @@ describe('applyAmmoMod + effectiveWeaponRange (LDB 62) — la munition modifie l
 describe('recomputeLoadout — Portée = SPEC COPIÉE (résolue à l’usage, pas au loadout)', () => {
   it('une arme de jet conserve sa spec {bf} sur le Weapon actif (non pré-résolue)', () => {
     const c = hero([{ uid: 'jav', label: 'Javelot', kind: 'distance', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], enc: 1, equipped: true, range: { bf: 3 } }]);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     const jav = c.weapons.find((w) => w.label === 'Javelot');
     expect(jav?.range).toEqual({ bf: 3 }); // copiée telle quelle ; effectiveRange la résout au tir/affichage
   });
@@ -177,13 +181,13 @@ function hero(items: Combatant['items']): Combatant {
 describe("recomputeLoadout — propagation des Dégâts d'arme", () => {
   it("propage damageTaken de l'ItemInstance vers le Weapon actif", () => {
     const c = hero([{ uid: 'w1', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], enc: 1, equipped: true, damageTaken: 2 }]);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     const s = c.weapons.find((w) => w.label === 'Épée');
     expect(s?.damageTaken).toBe(2);
   });
   it("une arme détruite n'est pas équipée (repli mains nues)", () => {
     const c = hero([{ uid: 'w1', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], enc: 1, equipped: true, destroyed: true }]);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     expect(c.weapons.some((w) => w.label === 'Épée')).toBe(false);
     expect(c.weapons.some((w) => w.label === 'Mains nues')).toBe(true);
   });
@@ -240,7 +244,7 @@ describe('improvisedProfile — profil de l’Arme improvisée', () => {
   it('les 4 branches improvisées d’`effectiveWeapon` rendent TOUTES ce même profil de donnée', () => {
     const ref = improvisedProfile(sword(), undefined, cat);
     const usure = effectiveWeapon(sword({ damageTaken: 9 }), undefined, cat);                                   // l.178
-    const lance = effectiveWeapon(weaponFromItem(itemFromTrappingById('lance-de-cavalerie', idsDeTest, trapping)!), { charged: false }, cat); // l.59
+    const lance = effectiveWeapon(weaponFromItem(itemFromTrappingById('lance-de-cavalerie', idsDeTest, trapping, undefined, cat)!, undefined, undefined, undefined, cat), { charged: false }, cat); // l.59
     const contact = effectiveWeapon(sword({ reach: 'Longue' }), { auContact: true }, cat);            // l.176
     const funnel = effectiveWeapon(sword(), { improvised: true }, cat);                               // ADE II 8 l.249
     for (const eff of [usure, lance, contact, funnel]) {

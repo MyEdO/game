@@ -33,8 +33,17 @@ const estPostHook = (hook) => hook.startsWith('post-')
 const POST_TRANSPARENTS = new Set(['post-merge'])
 
 /** githooks(5) : les arguments que git passe au hook dans le geste qui le fait AGIR — `post-checkout`
- *  un changement de BRANCHE (`$3` = 1), `post-rewrite` un `rebase`. Les autres refusent avant de les lire. */
-const ARGUMENTS_D_UN_GESTE = { 'post-checkout': ['0'.repeat(40), 'f'.repeat(40), '1'], 'post-rewrite': ['rebase'] }
+ *  un changement de BRANCHE (`$3` = 1), `post-rewrite` un `rebase`, `reference-transaction` l'état
+ *  `prepared`. Les autres refusent avant de les lire. */
+const ARGUMENTS_D_UN_GESTE = {
+  'post-checkout': ['0'.repeat(40), 'f'.repeat(40), '1'],
+  'post-rewrite': ['rebase'],
+  'reference-transaction': ['prepared'],
+}
+
+/** L'environnement que git exporte au hook dans ce geste : `git commit` pose `GIT_AUTHOR_DATE`, sans
+ *  laquelle `reference-transaction` ne juge rien (#5396). */
+const ENVIRONNEMENT_D_UN_GESTE = { 'reference-transaction': { GIT_AUTHOR_DATE: '@0 +0000' } }
 
 const EXIGENCE_INTENABLE = '>=999.0.0'
 
@@ -130,7 +139,7 @@ test('câblage des hooks shell de `scripts/git-hooks/` : chacun lance un `.mjs` 
     for (const hook of HOOKS_SHELL) {
       const r = spawnSync('sh', [join('scripts', 'git-hooks', hook), ...(ARGUMENTS_D_UN_GESTE[hook] ?? [])], {
         cwd: racine,
-        env: { ...envNu(), NODE_OPTIONS: '--no-experimental-strip-types' },
+        env: { ...envNu(), ...ENVIRONNEMENT_D_UN_GESTE[hook], NODE_OPTIONS: '--no-experimental-strip-types' },
         encoding: 'utf8',
       })
       assert.equal(r.status, estPostHook(hook) && !POST_TRANSPARENTS.has(hook) ? 0 : CODE_DE_REFUS, `${hook} : ${r.stdout}${r.stderr}`)
