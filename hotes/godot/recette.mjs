@@ -2193,10 +2193,14 @@ async function appelerLePont(methode, entree) {
 }
 
 /** Un héros créé et engagé par le pont, sans l'écran, dans une partie ouverte au groupe puis quittée : chaque page
- *  jouée par ses boutons (ses tirages, puis chaque choix ouvert tranché par sa première valeur libre). Rend son nom. */
+ *  jouée par ses boutons (ses tirages, chaque fenêtre de jet qu'ils ouvrent jouée par son geste au focus, puis chaque
+ *  choix ouvert tranché par sa première valeur libre). Rend son nom. */
 async function creerUnHerosParLePont() {
   let v = (await appelerLePont('ouvrir', { graine: Number(o.graine) })).vue
-  const jouer = async (b) => { v = (await appelerLePont('creation', b.jeu)).vue }
+  const jouer = async (b) => {
+    v = (await appelerLePont('creation', b.jeu)).vue
+    while (v.projection.fenetre) v = (await appelerLePont('jouer', zone(v, 'fenetre.gestes').find((g) => g.type === 'bouton' && g.focus).jeu)).vue
+  }
   const corps = (id) => element(v, 'creation.corps', id)
   const suivante = () => element(v, 'creation.gestes', 'suivante')
   const ouverts = () => zone(v, 'creation.corps').filter((e) => (e.type === 'choix' || e.type === 'liste') && !e.valeurs.some((b) => b.presse))
@@ -3712,6 +3716,7 @@ async function parcoursCreation() {
   noter(`création ouverte : ${zone(v, 'creation.corps').map((e) => e.libelle).join(' · ')}`)
   await capturer('3328-creation-1-race')
   v = await presser('creation.corps', 'tirage')
+  v = await fermerLesFenetres()
   const d100 = element(v, 'creation.corps', 'tirage')
   assert.equal(d100.type, 'jet', 'le d100 tombé se dit')
   const espece = element(v, 'creation.corps', 'espece').libelle
@@ -3723,12 +3728,14 @@ async function parcoursCreation() {
   v = await vue()
   assert.equal(pageOuverte(v), 'Carrière · 2/10', 'la race choisie, l’Entrée joue la suivante')
   v = await presser('creation.corps', 'tirage')
+  v = await fermerLesFenetres()
   const carriere = element(v, 'creation.corps', 'tirees').valeurs.find((b) => b.presse).libelle
   noter(`carrière tirée : ${carriere}`)
   await capturer('3328-creation-3-carriere-tiree')
   if (element(v, 'creation.corps', 'variante/0')) {
     noter(`second lancer offert : ${element(v, 'creation.corps', 'variante/0').libelle}`)
     v = await presser('creation.corps', 'variante/0')
+    v = await fermerLesFenetres()
     const tirage = element(v, 'creation.corps', 'tirage').resultat
     assert.match(tirage, /^\d+ → \d+$/, 'le tirage dit le d100 et le second')
     assert.equal(element(v, 'creation.corps', 'variante/0'), undefined, 'fait, le second lancer ne s’offre plus')
@@ -3738,6 +3745,7 @@ async function parcoursCreation() {
   v = await presser('creation.gestes', 'suivante')
   assert.equal(pageOuverte(v), 'Caractéristiques · 3/10')
   v = await presser('creation.corps', 'tirage')
+  v = await fermerLesFenetres()
   const caracs = zone(v, 'creation.corps').filter((e) => e.type === 'puce' && e.id.startsWith('carac/'))
   assert.ok(caracs.length === 10 && caracs.every((p) => /^\d+$/.test(p.valeur)), 'les dix Caractéristiques tirées se disent')
   noter(`Caractéristiques : ${caracs.map((p) => `${p.libelle} ${p.valeur}`).join(' · ')}`)
