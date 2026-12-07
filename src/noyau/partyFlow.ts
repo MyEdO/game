@@ -153,6 +153,7 @@ import {
   type PlaceDuHeros,
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
+import { poserLesBiensDuHeros } from './tenueFlow';
 import {
   aRecuLeDestinDeLaSuccession,
   etatDuHerosRetire,
@@ -1005,7 +1006,7 @@ function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'successionDeDesti
 /** Raison du refus de RETIRER, REMPLACER ou MODIFIER le héros `heroId` pour `seat` : composition close
  *  (`refusComposition`), héros d'un autre siège (`seatOwns`) ; `null` s'il se compose. Verdict UNIQUE de
  *  `renvoyerLeHeros`, `remplacerLeHeros`, de l'engagement en édition (`refusDEngagement`) et de l'écran d'équipe. */
-export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, heroId: string, seat: number): string | null {
+export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, heroId: string, seat: number): string | null {
   return refusComposition(s) ?? (seatOwns(s, seat, heroId) ? null : t('pf.heroOfAnotherSeat'));
 }
 
@@ -1061,7 +1062,7 @@ export function refusDEntree(s: EtatDeLEntree, heroId: string | undefined, compa
 
 /** Raison du refus de RENVOYER le héros `heroId` pour le siège qui décide (`refusDeComposerLeHeros`) ; `null` s'il se
  *  renvoie. Verdict UNIQUE de `renvoyerLeHeros` et des écrans qui l'offrent. */
-export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, heroId: string): string | null {
+export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, heroId: string): string | null {
   return refusDeComposerLeHeros(s, heroId, decidingSeat(s));
 }
 
@@ -1087,7 +1088,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
  *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202) ; sa compagnie en reçoit
- *  l'offrande (`poserLOffrande`). Rend `true` s'il est recruté. */
+ *  l'offrande (`poserLOffrande`), et ses biens tiennent les établissements que la carte leur réserve
+ *  (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est recruté. */
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1118,6 +1120,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
       net: { ...s.net, ownership },
     });
   }
+  poserLesBiensDuHeros(get, set, recrute);
   creditBourse(get, set, recrute.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
@@ -1342,7 +1345,7 @@ export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
 /** Raison du refus de METTRE EN RÉSERVE le héros engagé `heroId`, pour le siège qui décide : composition close, jeu
  *  sans réserve (`tientUneReserve`), héros hors du groupe ou d'un autre siège (`refusDeComposerLeHeros`) ; `null` s'il
  *  y passe. MyEdO/game#5251 ; MyEdO/game#5474 */
-export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions' | 'tientUneReserve'>, heroId: string): string | null {
+export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'tientUneReserve'>, heroId: string): string | null {
   return refusComposition(s)
     ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
     ?? (s.party.some((h) => h.id === heroId) ? null : t('pf.horsDuGroupe'))
@@ -1450,7 +1453,8 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
  *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
  *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle. Un id
- *  déjà placé est refusé et dit (`refusDejaPlace`). Rend `true` s'il est remplacé. */
+ *  déjà placé est refusé et dit (`refusDejaPlace`). Les biens du remplaçant tiennent les établissements que la carte leur
+ *  réserve (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est remplacé. */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): boolean {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const verdict = verdictDEngagement(get(), heros);
@@ -1489,6 +1493,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     party: s.party.map((h, i) => i === idx ? premierJeu?.heros ?? remplace : h),
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
+  poserLesBiensDuHeros(get, set, remplace);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;
 }

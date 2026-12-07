@@ -34,7 +34,7 @@ describe('les effets par le pont', () => {
     const vitrine = r as unknown as VitrineDesEffets;
     expect(Object.keys(vitrine.attaques).sort()).toEqual(siegeEngines().map((t) => t.id).sort());
     expect(vitrine.attaques['trebuchet-ade2']).toMatchObject({ quoi: 'coup', de: vitrine.de, vers: vitrine.vers, trajet: { projectile: 'pierre' } });
-    expect(vitrine.meteos.map((m) => m.id), 'chaque météo du catalogue (#4081)').toEqual(Object.keys(ambiance.iso.weather));
+    expect(vitrine.meteos.map((m) => m.id), 'chaque temps puis chaque visibilité du catalogue (#4081)').toEqual([...Object.keys(ambiance.iso.weather), ...Object.keys(ambiance.iso.visibilite)]);
     expect(vitrine.meteos.find((m) => m.id === 'pluie')?.meteo).toMatchObject({ pluie: { averses: [{ nombre: expect.any(Number) }] }, nappes: [], son: { id: 'pluie' } });
   });
 

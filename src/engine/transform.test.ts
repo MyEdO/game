@@ -7,6 +7,7 @@ import { endOfRound } from './conditions';
 import { liveMorphRef } from './polymorph';
 import { hasTraitKey } from './traits/dispatch';
 import { findManeuverById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { desDuTest } from './dice.testkit';
@@ -113,19 +114,20 @@ describe('transform / endTransform — Métamorphose Enfant d’Ulric (delta RAW
   });
 
   it('`opSansObjet` : prendre la forme est sans objet dans la forme, la quitter hors d’elle, par l’effectId (pas le libellé)', () => {
+    const retrait = { catalogue: catalogueDuProcessus() };
     const prendre: GameOp = { op: 'transform', tag: TAG, ops: HYBRIDE_ULRIC, creature: { id: 'enfant-d-ulric' } };
     const quitter: GameOp = { op: 'endTransform', tag: TAG };
     const c = human();
-    expect(opSansObjet(c, prendre)).toBeNull();
-    expect(opSansObjet(c, quitter)).not.toBeNull();
+    expect(opSansObjet(c, prendre, retrait)).toBeNull();
+    expect(opSansObjet(c, quitter, retrait)).not.toBeNull();
 
     applyOps(c, [prendre], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(opSansObjet(c, prendre)).not.toBeNull();
-    expect(opSansObjet(c, quitter)).toBeNull();
+    expect(opSansObjet(c, prendre, retrait)).not.toBeNull();
+    expect(opSansObjet(c, quitter, retrait)).toBeNull();
 
     // DÉCOY : un activeEffect au LIBELLÉ collisionnant avec le tag mais SANS effectId n'est pas la forme.
     const d = human();
     d.activeEffects = [{ label: TAG, bonus: 0, duration: { scale: 'permanent' } }] as never;
-    expect(opSansObjet(d, quitter)).not.toBeNull();
+    expect(opSansObjet(d, quitter, retrait)).not.toBeNull();
   });
 });

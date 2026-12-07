@@ -5,7 +5,6 @@ import type { IconFamily } from '../types';
    (gîte/météo). Charte : voir defs/action.ts. */
 
 const K = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
-const KF = 'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor" stroke="none"';
 
 export const icons: IconFamily = [
@@ -28,11 +27,7 @@ export const icons: IconFamily = [
   {
     id: 'expedition/cartographie',
     label: 'Cartographie',
-    // Carte pliée à trois panneaux, itinéraire en pointillés.
-    svg:
-      `<path ${K} d="M4 6 L9 4 L15 6 L20 4 V18 L15 20 L9 18 L4 20 Z"/>` +
-      `<path ${K} d="M9 4 V18 M15 6 V20"/>` +
-      `<path ${KF} d="M6 14 L11 10 L14 12 L18 8"/>`,
+    trace: '<path d="M3.500 6l5.500-2 6 2 5.500-2v14l-5.500 2-6-2-5.500 2zM9 4v14M15 6v14"/>',
   },
   {
     id: 'expedition/entrainement',

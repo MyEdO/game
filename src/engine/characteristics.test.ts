@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { charModLines, effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
 import { testValue } from './skills';
 import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
@@ -126,7 +124,7 @@ describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique 
     }],
   };
   const sansFicheDeFaim = catalogueDeTest(donnees);
-  const ficheDeFaim = entreeDe('regles', RULE_REF['faim-et-soif'].id, catalogueDuBanc())!;
+  const ficheDeFaim = { id: RULE_REF['faim-et-soif'].id, type: 'regles', label: 'Faim et soif', desc: '', source: { book: 'livre-de-base', page: 181 } } as const;
   const catalogue = catalogueDeTest({ ...donnees, 'regles.json': [ficheDeFaim] });
   const fievreux = () => mk([], 40, { diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
   it('la Force effective (donc BF, dégâts, Blessures) reste intacte', () => {

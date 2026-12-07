@@ -11,7 +11,16 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLaPosition, compagnieDeLOp, compagnieParId, compagnieTenante, refusDeLaCompagnieDeLOp, refusDeLaTenue, refusEnRoute } from './compagnies';
+import {
+  avecLaPosition,
+  compagnieDeLOp,
+  compagnieParId,
+  compagnieTenante,
+  positionDuGroupe,
+  refusDeLaCompagnieDeLOp,
+  refusDeLaTenue,
+  refusEnRoute,
+} from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
@@ -40,36 +49,44 @@ import { prendreUneOffre, refusDeLOffre } from './interactionsDExploration';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
+import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
 
-/** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient (`avecLaPosition`), son écran tient la main. */
+/** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
+ *  pose (`apresLeDeplacement`), et son écran tient la main. */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
-  set({ ...avecLaPosition(get(), { lieu: to.id }), lieuOuvert: true });
+  set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
 }
 
-/** Le patch du groupe qui quitte son lieu et sa scène pour la route. */
-export const quitterLeLieu = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>) =>
-  ({ ...avecLaPosition(s, null), lieuOuvert: false, enSceneDepuis: null });
+/** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
+ *  des lieux (`apresLeDeplacement`). */
+export const quitterLeLieu = (s: EtatDuDeplacement) => apresLeDeplacement({ op: 'deplacerCompagnie', vers: null }, s);
 
-type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert'>;
+type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'enSceneDepuis'>;
 
 /** Le refus pur de l'op `o` sur l'état `s` : une compagnie que la partie n'a pas, la compagnie du groupe en route (son
  *  trajet, `travelPlan`), ou un nœud absent de la carte de l'état ; `null` : elle se joue. */
-export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert'>): string | null {
+export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert' | 'enSceneDepuis'>): string | null {
   const compagnie = compagnieDeLOp(o, s);
   return refusDeLaCompagnieDeLOp(s, compagnie)
     ?? (compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
     ?? (o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
 }
 
-/** L'état où l'op `o` s'est jouée : la position de la compagnie qu'elle désigne (`avecLaPosition`), l'écran du lieu fermé
- *  quand la compagnie du groupe sort des lieux ; une op refusée (`refusDuDeplacement`) le laisse tel quel. PUR. */
-function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert'> {
-  if (refusDuDeplacement(o, s) !== null) return { compagnies: s.compagnies, lieuOuvert: s.lieuOuvert };
+/** L'état où l'op `o` s'est jouée, seul état après d'un déplacement : la position de la compagnie qu'elle désigne
+ *  (`avecLaPosition`) ; pour la compagnie du groupe, sa sortie des lieux ferme l'écran du lieu et la sort de sa scène
+ *  (`enSceneDepuis`), son arrivée d'une route (`positionDuGroupe` nulle) ouvre l'écran du lieu ; une op refusée
+ *  (`refusDuDeplacement`) le laisse tel quel. PUR. MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) » */
+function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert' | 'enSceneDepuis'> {
+  const { compagnies, lieuOuvert, enSceneDepuis } = s;
+  if (refusDuDeplacement(o, s) !== null) return { compagnies, lieuOuvert, enSceneDepuis };
   const compagnie = compagnieDeLOp(o, s);
-  const sortDuGroupe = o.vers === null && compagnie === s.compagnieDuGroupe;
-  return { ...avecLaPosition(s, o.vers === null ? null : refDeLieuDe(o.vers), compagnie), lieuOuvert: sortDuGroupe ? false : s.lieuOuvert };
+  const vers = o.vers === null ? null : refDeLieuDe(o.vers);
+  const apres = avecLaPosition(s, vers, compagnie);
+  if (compagnie !== s.compagnieDuGroupe) return { ...apres, lieuOuvert, enSceneDepuis };
+  if (vers === null) return { ...apres, lieuOuvert: false, enSceneDepuis: null };
+  return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
 /** Joue l'op `o` sur l'état de la partie. */
@@ -130,13 +147,16 @@ export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaParti
 const refusHorsDeLEcran = (s: Jeu): string | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : t('lieu.horsDeLEcran'));
 
 /** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
- *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`), entretien dû (`refusDEntretienDu`), compagnie
- *  à aucun lieu de la carte ; `null` si elle se joue. MyEdO/game#5474 ; MyEdO/game#5214 */
+ *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
+ *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
+ *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): string | null {
   const c = compagnieParId(s, compagnie);
+  const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
+    ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
     ?? refusDEntretienDu(s)
     ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
 }

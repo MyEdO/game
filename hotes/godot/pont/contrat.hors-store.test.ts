@@ -11,7 +11,7 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { afterAll, describe, it, expect, vi } from 'vitest';
 import { drainer, erreurDe, fautesDeLaFenetre, suiteDe, table } from './pont.testkit';
 import type { VueDuPont } from './pont';
-import { CLIC_DU_CHAMP, PREFERENCES, cleDuGeste, plateauDeLaScene, preferenceDef } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, PREFERENCES, cleDuGeste, meteoDuLieu, plateauDeLaScene, preferenceDef } from '../../../src/noyau/index';
 import { SONS_DE_LA_PARTIE } from '../../../src/noyau/effetsDeLAppel';
 import { VERBES } from '../../../src/hote/verbes.generated';
 import { scenario } from '../../../src/scenes/test-scenarios/22-dome';
@@ -115,8 +115,8 @@ describe('le pont et sa partie', () => {
   it('la vue porte le plateau de la scène, chaque verbe de sa fenêtre en geste, et les clics du champ', () => {
     const v = vue();
     const depart = scenario.construire(idsDeTest, CAT);
-    expect(v.plateau, 'le plateau de la scène du scénario, sans toit à lever').toEqual(plateauDeLaScene(depart.scene, [], 'tactique'));
-    expect(plateauDeLaScene({ ...depart.scene, metresPerTile: 1.5 }, [], 'tactique').metresParCase, 'l’échelle que la scène déclare').toBe(1.5);
+    expect(v.plateau, 'le plateau de la scène du scénario, sans toit à lever').toEqual(plateauDeLaScene(depart.scene, meteoDuLieu({ scene: depart.scene, travelPlan: null }), [], 'tactique'));
+    expect(plateauDeLaScene({ ...depart.scene, metresPerTile: 1.5 }, {}, [], 'tactique').metresParCase, 'l’échelle que la scène déclare').toBe(1.5);
     expect(fautesDeLaFenetre(v), 'chaque verbe de la fenêtre ouverte, dessinable').toEqual([]);
     expect(v.champ, 'l’ouverture du round tient la main : le champ ne se clique pas').toBeNull();
     expect(VERBES[CLIC_DU_CHAMP], CLIC_DU_CHAMP).toBeDefined();

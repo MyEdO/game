@@ -99,7 +99,7 @@ export function testValue(
   const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease }, cat);
   const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0; // charge : couche d'ÉTAT orthogonale (≠ passif d'élément)
-  const traumaSkill = traumaSkillPenalty(c, skill, sense); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
+  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
@@ -108,7 +108,7 @@ export function testValue(
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
-  const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill) });
+  const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
   return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
@@ -161,10 +161,10 @@ export function testValueParts(
   // nommer (la charge est un état du sac, pas un élément), d'où la règle elle-même en renvoi Codex.
   const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0;
   if (enc) out.push({ label: 'Encombrement', value: enc, famille: 'jet', ref: RULE_REF.encombrement });
-  for (const m of traumaSkillPenaltyParts(c, skill, sense)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
-  out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill) }));
+  out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
   // la fiche de la Compétence elle-même, qui porte la règle.
@@ -411,7 +411,7 @@ export interface SupportDetail {
  *  La provenance ne porte QUE des ids : le moteur est pur, et le NOM se résout au RENDU (couture
  *  unique) — un résolveur à fournir par appelant s'oublie, et l'écran affiche
  *  alors l'id brut (recette B3a). */
-export function soutienMod(support?: SupportDetail, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
+export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
   if (!support || support.count <= 0) return undefined;
   return {
     label: refLabel('regles', RULE_REF.soutien, undefined, cat),

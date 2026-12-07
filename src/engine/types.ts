@@ -16,6 +16,7 @@ import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/comm
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
@@ -108,7 +109,10 @@ export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
  * changent (quadrupède : membres antérieurs/postérieurs ; oiseau : ailes) et les Tableaux de Critiques
  * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312).
  */
-export type BodyShape = 'humanoide' | 'quadrupede' | 'oiseau' | 'serpent' | 'araignee' | 'vehicule' | 'structure' | 'engin' | 'army';
+export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee'] as const;
+/** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
+export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
+export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'army';
 
 /** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/defs-scenes/communs.ts`),
  *  import de TYPE seul : le moteur PUR ne dépend ni de l'état ni d'un module zod à l'exécution
@@ -1244,10 +1248,11 @@ export interface TerreurSubie {
   groupes: string[];
 }
 
-/** Une mention portée : sa nature, son libellé imprimé et son nombre. */
+/** Une mention portée : sa nature, son libellé imprimé, la sorte d'établissement d'un immeuble et son nombre. */
 export interface MentionDuPorteur {
   nature: NatureDeMention;
   label: string;
+  sorte?: DotationDeMention['sorte'];
   nombre: number;
 }
 
@@ -1765,8 +1770,8 @@ export interface Combatant {
   /** Action Viser engagée : la rangée `viser` s'applique au PROCHAIN tir tant que la dernière action reste
    *  « viser » (LDB 14 l.61). */
   aiming?: boolean;
-  /** Météo du JOUR sous laquelle ce combattant agit (EDOC 8 l.82, #341) : posée à l'ouverture d'un combat
-   *  survenant un jour de voyage (`activeDayWeather`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
+  /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
+   *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
    *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */
   envWeather?: import('./travelStages').Weather;
   /** Précipitations du jour de mer sous lesquelles ce combattant agit (MDG 13 l.185, #1936) : posées à
@@ -1794,6 +1799,9 @@ export interface Combatant {
    *  *Empêtré* de l'Empoigné est une DONNÉE distincte (addCondition). Purgé sur sortie de combat par
    *  `clearEngagementOf` (qui lève engagement + contact + Empoignade d'un coup). */
   grapplingWith?: string[];
+  /** L'attaque naturelle (`attackKind`) par laquelle ce combattant TIENT chaque adversaire Empoigné, par id de l'adversaire (posée
+   *  par `setGrapple`, levée avec la prise) : un tentacule en Empoignade se résout par sa gratuite. LDB 85 l.405 */
+  prisesParMembre?: Partial<Record<string, string>>;
   /** Apparence visuelle RÉSOLUE (cosmétique, ignorée par le moteur ; lue directement par le rendu pour
    *  un PJ rendu depuis son propre inventaire). Référence de TYPE seulement → élidée à la compilation. */
   appearance?: import('./authoringAppearance').Appearance;

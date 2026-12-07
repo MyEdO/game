@@ -214,7 +214,7 @@ const blanchitLesMots = (code: string, mots: Set<string>) =>
  *    `vocabulaireDeclare`, et la ligne reste comptée ;
  *  - UNE entrée par CHAMP dont le vocabulaire n'est pas celui des sols (`neutraliseursDeChamp`, la
  *    même fabrique que le bras des matières) — `key` (clé de récap / d'IU), `kind` (type de
- *    SÉLECTION d'un éditeur, `route`), `weather` (météo, `neige`) :
+ *    SÉLECTION d'un éditeur, `route`) :
  *    chacun a un homonyme au registre des terrains, et chacun rougit SEUL quand son site meurt.
  */
 const NEUTRALISEURS_TERRAIN: readonly {
@@ -232,7 +232,6 @@ const NEUTRALISEURS_TERRAIN: readonly {
   ...neutraliseursDeChamp({
     key: 'clé de récap / d’IU',
     kind: 'type de sélection d’un éditeur',
-    weather: 'météo',
   }),
 ];
 

@@ -1,7 +1,8 @@
 ## Le dessin d'un élément (#3935, `Icone`, `Fond` et `Paysage` de `src/hote/elements.ts`) : celui que l'élément nomme par
 ## son id, ou ceux qu'il nomme en liste, ou celui
 ## que la scène nomme elle-même (`nomme`, le dé d'un jet), tracés l'un sur l'autre dans l'ordre (les couches d'un paysage),
-## lu au catalogue des dessins (`CATALOGUE`, déposé à la construction, `hotes/godot/asset/dessins.ts`), tracé aux
+## lu au catalogue des dessins (`CATALOGUE`, déposé à la construction, `hotes/godot/asset/dessins.ts`) : une pièce peinte
+## telle quelle, un tracé nu d'icône (`traces`) peint de la peinture de sa famille à son épaisseur (`epaisseur`), tracé aux
 ## teintes de sa famille quand elle en porte (`teintes` : la couleur de chaque jeton `var(--<jeton>)`, #5626), puis aux
 ## couleurs du thème (`Dessin` : `encre` pour `currentColor`, puis la couleur du nom de chaque jeton `var(--<jeton>)`,
 ## ses tirets en soulignés) et posé en texture sur l'image qui le porte, son parent, à la finesse de sa taille
@@ -22,6 +23,8 @@ static var _traces := {}
 @export var champ := ""
 ## Le dessin de cette famille que la scène nomme, quel que soit l'élément ; vide : celui que l'élément nomme.
 @export var nomme := ""
+## L'épaisseur du trait d'un tracé nu d'icône, celle de la primitive des maquettes que la scène porte ; 0 : celle de la famille.
+@export var epaisseur := 0.0
 
 
 func poser(element: Dictionary) -> void:
@@ -34,20 +37,30 @@ func poser(element: Dictionary) -> void:
 		var cote := float(cible.get_theme_constant(&"icon_max_width"))
 		var taille := cible.custom_minimum_size if cible is TextureRect else Vector2(cote, cote)
 		var couches: Array = nommes if nommes is Array else [nommes]
-		texture = trace(type, couches, MiseEnPage.echelle_de_dessin(taille.x, taille.y, famille.largeur, famille.hauteur))
+		texture = trace(type, couches, MiseEnPage.echelle_de_dessin(taille.x, taille.y, famille.largeur, famille.hauteur), epaisseur)
 	if cible is Button:
 		(cible as Button).icon = texture
 	else:
 		(cible as TextureRect).texture = texture
 
 
-## Les dessins `couches` de la famille `type` tracés l'un sur l'autre à `echelle`, tracés une fois.
-static func trace(type: String, couches: Array, echelle: float) -> ImageTexture:
-	var cle := "%s/%s@%s" % [type, "+".join(couches), echelle]
+## Les dessins `couches` de la famille `type` tracés l'un sur l'autre à `echelle`, un tracé nu à `epaisseur` (0 : celui
+## de la famille), tracés une fois.
+static func trace(type: String, couches: Array, echelle: float, epaisseur := 0.0) -> ImageTexture:
+	var cle := "%s/%s@%s~%s" % [type, "+".join(couches), echelle, epaisseur]
 	if not _traces.has(cle):
 		var famille := famille_du_catalogue(type)
-		_traces[cle] = tracer(famille, "".join(couches.map(func(couche: Variant) -> String: return str(famille.dessins[couche]))), echelle)
+		_traces[cle] = tracer(famille, "".join(couches.map(func(couche: Variant) -> String: return fragment(famille, couche, epaisseur))), echelle)
 	return _traces[cle]
+
+
+## Le dessin `id` de la `famille` : sa pièce peinte telle quelle, ou son tracé nu (`traces`) enveloppé de la peinture de
+## la famille à `epaisseur`, celle de la famille quand elle vaut 0 (`picto` de `hotes/kit/kit.ts`).
+static func fragment(famille: Dictionary, id: Variant, epaisseur: float) -> String:
+	var traces: Dictionary = famille.get("traces", {})
+	if not traces.has(id):
+		return str(famille.dessins[id])
+	return '<g %s stroke-width="%s">%s</g>' % [famille.peinture, epaisseur if epaisseur else float(famille.trait), traces[id]]
 
 
 ## L'emblème `id` de la famille `embleme` du catalogue (un document SVG complet, couleurs comprises, à `viewBox`

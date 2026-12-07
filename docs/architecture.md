@@ -732,7 +732,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             kit), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
-                            et les symboles des plans (`traceDeLIcone`, `motifsDesPlans` de `src/hote/elements.ts`),
+                            et les symboles des plans (`dessinDeLIcone` de `src/hote/icones.ts`, `motifsDesPlans` de `src/hote/elements.ts`),
                             le portrait d'un combattant au buste de son pion, trouvé par son id dans la partie que
                             le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
@@ -771,12 +771,14 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le
-                            dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que l'hôte passe, leur
+                            dessin d'une icône de `src/data/schemas/icons` (`DessinDIcone`), que l'hôte passe et que
+                            `picto` peint au trait de la primitive quand c'est un tracé nu, leur
                             buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
                             des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
-                            primitive à ses tailles et ses états, sur bois et sur parchemin (sa page `index.html`,
-                            construite par `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web le déclare en affichage, recolle `kit.css` et
+                            primitive à ses tailles et ses états, sur bois et sur parchemin, aux icônes que l'appelant lui
+                            donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web le déclare en affichage, recolle `kit.css` et
                             `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`

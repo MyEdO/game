@@ -446,6 +446,8 @@ describe('Facultatifs proposés au profil (#6006)', () => {
   poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
     id: COLONNE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la fixture', source, die: { n: 1, sides: 1 }, entries: [],
   }]);
+  poserLeDataset('planDeBestiaire', (livre) => [...livre,
+    { id: RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
     id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
