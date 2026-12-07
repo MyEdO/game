@@ -51,6 +51,10 @@ export function emplacementDePiece(id: string, cat: Catalogue = catalogueDuProce
 
 export type EmblemeResolu = Pick<LigneDeGardeRobe<'embleme'>, 'id'>;
 
+/** Le dessin de l'emblème `embleme` : son document SVG (`svg`), que l'hôte peint. MyEdO/game#6427 */
+export const dessinDeLEmbleme = ({ id }: EmblemeResolu, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
+  ligneDeGardeRobe('embleme', id, cat)?.svg;
+
 export function emblemeDuPorteur(
   reference: { id: string } | null | undefined,
   cat: Catalogue = catalogueDuProcessus(),
