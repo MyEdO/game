@@ -1014,11 +1014,7 @@ export function confierLaSuite(set: SetFn, suite: Suite): void {
   const enFenetre = pousse ? etapesDeLaFenetre().find((x) => x.id === pousse) : undefined;
   if (enFenetre && annoterEtapeDeLaFenetre(enFenetre.id, ajoute(enFenetre.meta))) return;
   set((s: Jeu) => {
-    const geste = gesteOuvert(s);
-    if (geste) {
-      const ouvert = garanti(s[geste], geste, 'geste ouvert');
-      return { [geste]: { ...ouvert, suite: [...(ouvert.suite ?? []), ...suite] } } as Partial<Pick<Jeu, typeof geste>>;
-    }
+    if (gesteOuvert(s)) return suiteDuGeste(s, suite);
     const p = s.pendingCascade;
     const i = p ? indexDeLEtapeQuiAttend(p) : -1;
     if (p && i >= 0) return { pendingCascade: annote(p, i) };
@@ -1032,6 +1028,19 @@ export function confierLaSuite(set: SetFn, suite: Suite): void {
     }
     throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
   });
+}
+
+/** La suite confiée au geste hors cascade ouvert, rejouée à sa fermeture. */
+function suiteDuGeste(s: Jeu, suite: Suite): PatchDeFlux {
+  const geste = garanti(gesteOuvert(s), 'geste', 'geste ouvert');
+  const ouvert = garanti(s[geste], geste, 'geste ouvert');
+  return { [geste]: { ...ouvert, suite: [...(ouvert.suite ?? []), ...suite] } } as PatchDeFlux;
+}
+
+/** Confie `suite` au geste hors cascade ouvert, même pendant l'application d'une étape qui en a poussé une autre :
+ *  c'est ce geste qui tient la main. #6173 */
+export function confierAuGeste(set: SetFn, suite: Suite): void {
+  set((s: Jeu) => suiteDuGeste(s, suite));
 }
 
 /**

@@ -48,6 +48,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
   it('« Meurs un autre jour » (l.31) : mis KO, Inconscient, vivant, un Destin de moins, aucune rencontre à quitter', () => {
     const { banc, H, avant } = coupLetalHorsBataille();
     const groupe = banc.getState().party;
+    const dit = banc.getState().journal.length;
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const s = banc.getState();
     expect(s.party).not.toBe(groupe);
@@ -58,13 +59,16 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H).not.toHaveProperty('deces');
     expect(H.outOfRencontre).toBeFalsy();
     expect(H.exitReason).toBeUndefined();
-    expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.fateFlee', { name: nomDe(H) }));
-    expect(faitsDe(s.journal).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }]);
+    expect(faitsDe(s.journal.slice(dit))).toEqual([
+      { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.inconscient, valeur: 1 },
+    ]);
   });
 
   it('accepter le sort (l.29) : cause du décès conservée, le Destin intact', () => {
     const { banc, H, assaillantId, avant } = coupLetalHorsBataille();
     const groupe = banc.getState().party;
+    const dit = banc.getState().journal.length;
     banc.getState().fenetreChoisir('destin', 'issue', 'accepter');
     const s = banc.getState();
     expect(s.party).not.toBe(groupe);
@@ -75,6 +79,6 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
       deces: { genre: 'coup', assaillantId },
     });
     expect(H.outOfRencontre).toBeFalsy();
-    expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.succumb', { name: nomDe(H) }));
+    expect(faitsDe(s.journal.slice(dit)), 'EXACTEMENT la mort, par le coup').toEqual([{ genre: 'mort', cible: H.id, camp: 'groupe', cause: 'coup', valeur: -1 }]);
   });
 });

@@ -35,7 +35,7 @@ describe('les survols du kit', () => {
     survoler(`<button data-bulle="Trop cher"${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4' })}>Acheter</button>`);
     expect([apercu.hidden, bulle.hidden]).toEqual([false, true]);
     expect(apercu.querySelector('.tete .nom-propre')?.textContent).toBe('Épée');
-    expect(apercu.querySelector(':scope > .sous-titre')?.textContent).toBe('Arme');
+    expect(apercu.querySelector('.tete .sous-titre')?.textContent).toBe('Arme');
     expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts +4');
     expect(apercu.querySelector('.pied')?.textContent).toBe('Trop cher');
   });

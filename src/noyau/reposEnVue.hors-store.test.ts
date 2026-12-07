@@ -97,14 +97,14 @@ describe('le repos en vue', () => {
     const campeur = heros('Anna', 11);
     campeur.items = [...(campeur.items ?? []), itemFromTrappingById('tente', idsDeTest)!];
     setRule('exposition-tente-annule', true);
-    const { vue } = campement([campeur], { scene: { ...emptyScene('pluie', 4, 4), weather: 'pluie' } });
+    const { vue } = campement([campeur], { scene: { ...emptyScene('pluie', 4, 4), weather: { id: 'pluie' } } });
     expect(vue().temps, 'la pluie, et la tente qui abrite').toEqual({ severite: 'difficile', pleinAir: false, abrite: true });
   });
 
   it('ce qui attend un dormeur, dans l’ordre : le repos qui ne soigne pas et son motif, le ventre vide, les Expositions', () => {
     const blesse = heros('Anna', 11);
     poserEtatAAuteur(blesse, 'hemorragique', 1, null);
-    const { banc, vue } = campement([blesse], { scene: { ...emptyScene('tempete', 4, 4), weather: 'tempete' } });
+    const { banc, vue } = campement([blesse], { scene: { ...emptyScene('blizzard', 4, 4), weather: { id: 'blizzard' } } });
     banc.actions.fenetreChoisir('repos', 'pitance', 'rien', blesse.id);
     expect(vue().dormeurs[0].alertes).toEqual([{ genre: 'refusDeRecuperation', motif: 'instable' }, { genre: 'ventreVide' }, { genre: 'expositions', n: Number(rule('exposition-tests-nuit-extreme')) }]);
   });

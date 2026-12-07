@@ -90,7 +90,6 @@ export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-export { findCargoById } from '../engine/cargo';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
@@ -412,7 +411,6 @@ export {
   BORNES_DE_LA_TROUPE,
   ENVIRONNEMENTS,
   HAUTEURS,
-  METEOS,
   OUVRAGES,
   PINCEAUX,
   PROFILS_DE_TOIT,
@@ -554,6 +552,7 @@ export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, po
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
+export { meteoDuLieu } from './meteoDuLieu';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';

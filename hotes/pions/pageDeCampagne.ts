@@ -14,7 +14,8 @@ import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, type Pa
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee, TourJoue } from '../../src/hote/tour';
-import { motifsDesPlans, traceDeLIcone } from '../../src/hote/elements';
+import { motifsDesPlans } from '../../src/hote/elements';
+import { dessinDeLIcone } from '../../src/hote/icones';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
 interface RencontreDuTour { numero: number; jouee: RencontreJouee }
@@ -62,17 +63,17 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, { ouvrir, jouerLeTou
     const p = projeterLaPartie(o);
     const numero = o.partie.etat().tourDeCampagne!.numero;
     return {
-      titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: traceDeLIcone('expedition/cartographie') },
+      titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
       monde: p.monde!,
       motifs: motifsDesPlans(),
       rencontres: rencontres.flatMap((r, i) => (r.numero === numero - 1 ? [rencontreDeLaCarte(o, r, i)] : [])),
       panneaux: [
-        { id: 'chronique', nom: 'Chronique', icone: traceDeLIcone('navigation/compendium'), contenu: chronique(tours) },
-        { id: 'rencontres', nom: 'Rencontres', icone: traceDeLIcone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
+        { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
+        { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
       ],
-      appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: traceDeLIcone('interface/fin-du-tour') },
+      appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour') },
       avertissement: refus,
-      icones: { fermer: traceDeLIcone('interface/fermer'), zoomAvant: traceDeLIcone('interface/zoom-avant'), zoomArriere: traceDeLIcone('interface/zoom-arriere'), centrer: traceDeLIcone('interface/oeil') },
+      icones: { fermer: dessinDeLIcone('interface/fermer'), zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere'), centrer: dessinDeLIcone('interface/oeil') },
     };
   };
   const ecran = ouvrirLEcranDeLaCarte(racine, modele);

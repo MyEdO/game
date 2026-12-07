@@ -184,6 +184,9 @@ const causeDuDecesSchema = z.discriminatedUnion('genre', [
     source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
   }),
   z.strictObject({ genre: z.literal('noyade') }),
+  z.strictObject({ genre: z.literal('suffocation') }),
+  z.strictObject({ genre: z.literal('bannissement') }),
+  z.strictObject({ genre: z.literal('dissolution') }),
 ]);
 
 const dossiersDeDestineeSchema = z.record(idHerosDeSuccession, z.strictObject({

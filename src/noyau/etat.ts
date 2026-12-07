@@ -119,11 +119,12 @@ export interface ShootingStance {
 /** Champ de posture armable — l'id porté par le registre des actions (`ActionDef.stance`). */
 export type ShootingStanceKey = keyof ShootingStance;
 /** Un geste différé du tour en cours (#3058, #3059) : décidé par l'IA, ou la frappe du joueur après son approche
- *  (`frappePilotee`), qui porte en `reprise` le geste de l'IA qu'elle a devancé dans un tour décidé. */
+ *  (`frappePilotee`), qui porte en `reprise` le geste de l'IA qu'elle a devancé dans un tour décidé ; « poursuivre »,
+ *  la suite du tour sur son budget vivant (#5179). */
 export type GesteDeSuite =
   | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
-  | { kind: 'avancer' }
+  | { kind: 'poursuivre' }
   | { kind: 'sort'; spellId: string; cibleId: string }
   | { kind: 'zone'; spellId: string; centre: Pt }
   | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
@@ -161,6 +162,13 @@ export function cleDeTour(battle: Pick<BattleState, 'round' | 'turn'>, id: strin
 export function tourEnCoursDe(battle: BattleState, id: string): TourEnCours | undefined {
   const tour = battle.tourEnCours;
   return tour?.cle === cleDeTour(battle, id) ? tour : undefined;
+}
+
+/** Le pointeur du Round que l'écriture déplace sous le combattant actif `id` (une monture qui quitte ou rejoint l'ordre),
+ *  et son tour en cours, recléé sur ce pointeur. */
+export function pointeurDeplace(battle: BattleState, id: string, turn: number): Pick<BattleState, 'turn' | 'tourEnCours'> {
+  const tour = tourEnCoursDe(battle, id);
+  return { turn, ...(tour ? { tourEnCours: { ...tour, cle: cleDeTour({ round: battle.round, turn }, id) } } : {}) };
 }
 
 /** La série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`). `apresSuite` : la suite que le dé `nombre` faisait
@@ -885,7 +893,7 @@ export interface EtatDeJeu {
   /** Sauvetage par le Destin en attente (LDB 17 l.29-32). */
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
-    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' }> }
+    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;
   /** Récompenses de victoire capturées (écran de fin de combat) ; null hors victoire. */
   pendingVictory: PendingVictory | null;
@@ -938,7 +946,8 @@ export interface EtatDeJeu {
   // ── Voyage & nourriture (#T2) ──
   /** Carte du monde du projet courant (graphe de lieux/routes, éditable) — null si le projet n'en a pas. */
   worldMap: import('./worldMap').WorldMap | null;
-  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` ont posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
+  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` et les biens des héros (`poserLesBiensDuHeros`) ont
+   *  posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
    *  le reste se lit à la carte (`tenantDe`). #5473 */
   tenants: import('../engine/factions').TenantsPoses;
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au

@@ -439,7 +439,7 @@ describe('l’antagoniste mis hors de combat par le groupe, crédité à chaque 
     const acheve = lie();
     expect(victoireSurE(acheve, (E) => {
       assomme(acheve, 'a', E);
-      constaterDeces(E, { genre: 'coup', assaillantId: 'b' }, 'b');
+      constaterDeces(E, { genre: 'coup', assaillantId: 'b' }, 'b', []);
       constater(acheve);
     })).toEqual({ a: 15, b: 7, c: 15, r: 0 });
   });

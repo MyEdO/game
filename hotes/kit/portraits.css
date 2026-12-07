@@ -27,11 +27,11 @@
 .portrait.esquisse .repere{stroke-dasharray:2 3;stroke-width:.7}
 .portrait.vide>div{display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 28%,#2a2420,#14110e 70%);box-shadow:inset 0 0 0 1px var(--ombre)}
 .portrait.vide svg{width:36%;height:auto;fill:none;color:var(--creme-2)}
-/* le rang d'un personnage : le nom sur une ligne, tronqué par points de suspension */
-.rang{display:flex;align-items:center;gap:10px;min-width:0}
-.rang .qui{flex:1;min-width:0}
-.rang .nom{font-size:13.5px;color:#eadfc4}
-.rang :is(.nom,.nom-propre){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* le rang d'un personnage : le nom sur une ligne */
+.rang{display:flex;align-items:center;gap:10px}
+.rang .qui{min-width:0}
+.rang .nom{font-size:13.5px;color:#eadfc4;white-space:nowrap}
+.rang .nom-propre{white-space:nowrap}
 .rang.ennemi .nom{color:#f0a48e}
 .rang .sous-titre{white-space:nowrap}
 .parchemin .rang .nom{color:var(--sepia);text-shadow:none}

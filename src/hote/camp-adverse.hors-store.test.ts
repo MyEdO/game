@@ -6,6 +6,9 @@
  * refus du verdict (`refusDeLancerLeCombat`) n'écrit rien. Un membre reste un Personnage (arbitrage du 2026-11-29 au
  * ticket) : il dépense son Destin et passe ses Tests de fin de combat.
  */
+import type { EntreeDuJournal } from '../engine/journal';
+import { stepPrecision } from '../noyau/rollSeam';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { describe, it, expect } from 'vitest';
 import { compagnieParId } from '../noyau/compagnies';
 import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
@@ -135,16 +138,18 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const destinAvant = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!.fate!;
       expect(destinAvant, 'le membre n’a pas de Destin à dépenser').toBeGreaterThan(0);
       const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'souillee', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2'] }] } } });
-      const issue = jouerLaRencontre(rouverte, [entree]);
+      // Le journal de combat, seule surface de la bande de fin de combat jouée d'office, se lit tant que le combat est ouvert.
+      const journalDeCombat = new Map<string, EntreeDuJournal>();
+      const issue = jouerLaRencontre(rouverte, [entree], { ecouter: () => { for (const e of partie.etat().battle?.log ?? []) journalDeCombat.set(JSON.stringify(e.entree), e.entree); } });
       expect(issue.issue, 'la rencontre ne va pas à son issue').not.toBe('impasse');
       const c1 = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!;
       expect([c1.fate, !!c1.dead], 'le membre mourant n’a pas joué son Destin').toEqual([destinAvant - 1, false]);
       // LDB 19 l.29 : chaque membre, Personnage, passe le Test d'exposition au mutant corrompu.
-      const textes = partie.etat().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null));
       const label = SPEC_SOURCES.exposureLevels.label('mineure');
+      const tests = [...journalDeCombat.values()].flatMap((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.precision?.libelle === stepPrecision(t('step.expoCorruption'), dataLabel(label)) ? [e.camp.nom] : []));
       for (const id of ['c1', 'c2']) {
         const name = nomDe(effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === id)!);
-        expect(textes.filter((x) => x === t('out.corruptExposureResist', { name, label }) || x === t('out.corruptExposureFail', { name, label })), `${id} ne passe pas son Test de fin de combat`).toHaveLength(1);
+        expect(tests.filter((x) => x === name), `${id} ne passe pas son Test d’exposition de fin de combat`).toHaveLength(1);
       }
     } finally {
       partie.fermer();

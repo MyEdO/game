@@ -6,7 +6,7 @@
  */
 import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -33,6 +33,37 @@ export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>):
 /** Le porteur ne peut pas effectuer d'Action (`canTakeAction`, LDB 16 l.125). */
 export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
   return canTakeAction(c, cat) ? null : t('agate.unableToAct');
+}
+
+/** Plafonds /Round des sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`)
+ *  sur SON tour : les États PSY (1), seuls passifs que la grammaire ouvre à l'attaque gratuite (`defs/psychology.ts`).
+ *  L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME donnée ; le frappeur la
+ *  joue par l'offre `arme`. */
+function plafondsDesGratuitesDArme(c: Combatant, cat: Catalogue): number[] {
+  const out: number[] = [];
+  for (const p of c.psychState ?? [])
+    for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
+      if (op.op === 'grantFreeAttack' && op.when === 'available')
+        out.push(1);
+  return out;
+}
+
+/** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
+ *  ['arme']` < plafond de la source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
+export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => {
+  const used = c.freeAttacksThisTurn?.['arme'] ?? 0;
+  return plafondsDesGratuitesDArme(c, cat).some((cap) => used < cap);
+};
+
+/** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
+ *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
+export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat);
+}
+
+/** L'Action du Tour n'est pas à prendre : dépensée, ou le porteur hors d'état d'agir. LDB 13 l.14 ; LDB 16 l.125 */
+export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return refusActionDepensee(battle) ?? refusHorsDEtatDAgir(c, cat);
 }
 
 /** Le porteur doit effectuer des Tests de Prière pour son Action (`prayerForActionBy`) : un geste qui
@@ -92,7 +123,7 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les

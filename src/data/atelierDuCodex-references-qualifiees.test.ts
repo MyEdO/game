@@ -171,7 +171,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
       emplacement.id, nouvelleRace, {
         creation: true,
         verifierEdition: (candidat) => {
-          const plan = [{ ...fiche('planDeBestiaire', 'plan'), race: { id: nouvelleRace.id }, echelle: 1 }];
+          const plan = [{ ...fiche('planDeBestiaire', 'plan'), race: { id: nouvelleRace.id }, echelle: 1, localisations: 'humanoide', maison: 'fixture' }];
           expect(validateDataset('planDeBestiaire.json', plan, candidat))
             .toContain(`aucune tête dans la garde-robe pour la race de rendu « ${nouvelleRace.id} »`);
 

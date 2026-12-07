@@ -26,7 +26,6 @@ import {
   sourceDeLEtat,
   removeCondition,
   loseWounds,
-  basculerHorsDeCombat,
   hasCondition,
   releaseConditionLocks,
   aUnVerrouLevePar,
@@ -80,8 +79,8 @@ import {
 import { dataLabel } from '../data/schemas/dataLabel';
 // cycle runtime (grapple→structures→…→conditions→ops) : appelés à l'application, jamais à l'init du module
 import {
+  empoigner,
   peutEtreEmpoigne,
-  setGrapple,
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
 import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir, maladiesAGuerir } from './rest';
@@ -100,7 +99,7 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
-import { fateSaveOrDie } from './fortune';
+import { constaterDeces, fateSaveOrDie } from './fortune';
 import { acquerirTalent } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
@@ -287,7 +286,7 @@ export type FormuleDe<J> =
    *  VDM 05 — Contact doré) s'écrit `{times:{of:{charOf:'force-mentale'}, factor:{dice:{n:1,sides:10}}}}`. */
   | { times: { of: FormuleDe<J>; factor: FormuleDe<J> } }
   /** VALEUR d'une RÈGLE OPTIONNELLE du registre (`src/data/reglesOptionnelles.json`, lue par
-   *  `rule(id)`) — terme GÉNÉRAL : toute quantité qu'un livre ne chiffre pas (`maison`) reste ÉDITABLE
+   *  `regle(id, cat)`, `formule.ts`) — terme GÉNÉRAL : toute quantité qu'un livre ne chiffre pas (`maison`) reste ÉDITABLE
    *  au panneau in-game au lieu d'être figée dans le moteur. Une règle non numérique (ou inconnue) vaut
    *  0, comme toute formule malformée. */
   | { rule: RegleOptionnelleId }
@@ -1066,7 +1065,7 @@ function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
  *  l'op de POSE rien à poser (état psychologique déjà subi, forme déjà prise ou déjà quittée), ou `null` : l'op
  *  changerait la fiche. Prédicat
  *  UNIQUE : `applyOps` saute sans un mot l'op sans objet, les verdicts des gestes délibérés disent sa raison. */
-export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait = {}): string | null {
+export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): string | null {
   const cat = catalogueDu(ctx);
   switch (o.op) {
     case 'removeCondition': {
@@ -1118,7 +1117,7 @@ export function ligneDExposition(c: Combatant, level: ExposureLevel): string {
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
  *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
-export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait = {}): string | null {
+export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): string | null {
   if (!ops.length) return null;
   const raisons = ops.map((o) => opSansObjet(c, o, ctx));
   return raisons.every((r) => r != null) ? raisons[0] : null;
@@ -1362,7 +1361,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (avantageAvant > 0 && !target.advantage) emettre(target, { genre: 'avantage', ...sur(target), valeur: -avantageAvant, total: 0 }); // LDB 16 l.7
         // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
         // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
-        if (o.grapple && ctx.caster && ctx.caster.id !== target.id) setGrapple(ctx.caster, target);
+        if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);
         break;
       }
       case 'removeCondition': {
@@ -1700,9 +1699,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const cause = source?.kind === 'maladie' && source.id
           ? { genre: 'maladie' as const, maladieId: source.id }
           : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
-        const sortie: Applique = [];
-        const message = fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie) ? 'op.mort.sauveParLeDestin' : 'op.mort';
-        lines.push(ligneDeTexte(t(message, { name: nomDe(target) })), ...sortie);
+        fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat);
         break;
       }
       case 'cureCriticalWound': {
@@ -1720,7 +1717,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t, cat) && t.location === loc);
         const poses: SequelleNeuve[] = [
           ...(dejaPlaie ? [] : [plaieDAmputation(loc, cat)]),
-          ...permanentAmputations(o.sequels, loc, units),
+          ...permanentAmputations(o.sequels, loc, units, cat),
         ];
         // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
         lines.push(...poserLesSequelles(target, poses), ...consolidateAmputations(target, cat));
@@ -1783,12 +1780,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'banish': {
-        if (!groupGate(o.onlyGroups)) break; // Fauche-démon : ne bannit qu'une cible Démoniaque
-        // Retrait du jeu — pas de corps/Inconscient/Critique. Émet TOUJOURS la narration (la cible peut être
-        // déjà `dead` d'un Critique létal : le retrait est l'issue NARRÉE de SA mort). L'unicité est garantie
-        // en amont (déclencheur `onSlain` pour le Démoniaque, `if woundsCurrent<=0` pour l'Instable).
-        basculerHorsDeCombat(target, auteur, () => { target.dead = true; }, cat);
-        lines.push(ligneDeTexte(t(o.narration === 'unravel' ? 'op.bannissement.dissolution' : 'op.bannissement', { name: nomDe(target) })));
+        if (!groupGate(o.onlyGroups)) break;
+        // LDB 85 l.98, l.199
+        constaterDeces(target, { genre: o.narration === 'unravel' ? 'dissolution' : 'bannissement' }, auteur, sortie);
         break;
       }
       case 'removeShipPoste': {

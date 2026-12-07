@@ -369,7 +369,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
       if (p.battle?.acted === true && s.battle?.acted === false) restitutions++;
     });
     try {
-      const suspendu = aiCreatureFreeAttacks(g, banc.setState, g().battle!.combatants.find((c) => c.id === 'e')!);
+      const suspendu = aiCreatureFreeAttacks(g, g().battle!.combatants.find((c) => c.id === 'e')!);
       expect(suspendu, 'le retour suspendu de l’attaque gratuite est rendu à l’IA').toBe(true);
       expect(etape()?.kind, 'une étape de sauvegarde tient la main').toBe('sauvegarde');
       expect(etape()?.de, 'son dé n’est pas tombé').toBeTruthy();

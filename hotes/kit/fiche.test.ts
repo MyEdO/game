@@ -9,7 +9,7 @@ const poser = (html: string) => {
   hote.innerHTML = html;
   return hote;
 };
-const reglage = { dessins: { moins: '', plus: '' }, attrsMoins: 'data-a="moins" data-k="F"', attrsPlus: 'data-a="plus" data-k="F"', plus: false };
+const reglage = { dessins: { moins: { trace: '' }, plus: { trace: '' } }, attrsMoins: 'data-a="moins" data-k="F"', attrsPlus: 'data-a="plus" data-k="F"', plus: false };
 
 describe('la fiche d’un personnage du kit', () => {
   const page = poser(fiche({

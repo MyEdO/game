@@ -1060,12 +1060,12 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
- *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
+ *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
- *  par son écrivain (`ciblerPoi`). #3606 #4277 MyEdO/game#5474 */
+ *  par son écrivain (`ciblerPoi`). #3606 #4277 MyEdO/game#5474 MyEdO/game#5484 */
 const CHAMPS_DE_LA_CALE_SECHE = ['constructeurDeBateaux', 'materiauxCaleSeche'] as const;
 const CHAMPS_DU_LIEU = champsSauf(mapPlaceSchema, ['id', 'pos', 'services', 'poi', ...CHAMPS_DE_LA_CALE_SECHE]);
 const CHAMPS_DU_COUCHAGE = champsSauf(couchageDAubergeSchema, ['id']);
@@ -1081,6 +1081,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'when'],
     ['services', i, 'refus'],
     ['services', i, 'tenant'],
+    ['services', i, 'bienDeHeros'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
     ['services', i, 'offres'],

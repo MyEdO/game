@@ -69,7 +69,7 @@ describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
       .toEqual(PRECIP_BON);
   });
 
-  it('un type SANS précipitation reste valide — le brouillard ne tombe pas', () => {
+  it('un temps SANS précipitation reste valide', () => {
     expect(parserSousCatalogue(schema, avecPrecip(undefined), catalogueDuProcessus()).success).toBe(true);
   });
 
@@ -102,7 +102,7 @@ describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
 });
 
 /**
- * `weather[].brume` (#1247) — les NAPPES de brume volumique. Le schéma doit refuser au CHARGEMENT ce
+ * `visibilite[].brume` (#1247) — les NAPPES de brume volumique. Le schéma doit refuser au CHARGEMENT ce
  * qui ne se trie pas (deux nappes à la même cote), ce qui ne se voit pas (alpha nul), ce qui noie la
  * frame (plus de quatre nappes) et ce qui ferme le POV (resserrement nul ou > 1).
  */
@@ -110,7 +110,7 @@ const avecBrume = (brume: unknown) => {
   const base = ambianceJson;
   return {
     ...base,
-    iso: { ...base.iso, weather: { ...base.iso.weather, brouillard: { ...base.iso.weather.brouillard, brume } } },
+    iso: { ...base.iso, visibilite: { ...base.iso.visibilite, brouillard: { ...base.iso.visibilite.brouillard, brume } } },
   };
 };
 const BRUME_BONNE = {
@@ -119,15 +119,11 @@ const BRUME_BONNE = {
   povTightenK: 0.45,
 };
 
-describe('ambiance.json — `weather[].brume` est bornée (#1247)', () => {
+describe('ambiance.json — `visibilite[].brume` est bornée (#1247)', () => {
   it('la donnée réelle passe, et le témoin de ce fichier EST la donnée réelle', () => {
     expect(parserSousCatalogue(schema, ambianceJson, catalogueDuProcessus()).success).toBe(true);
-    expect(ambianceJson.iso.weather.brouillard.brume)
+    expect(ambianceJson.iso.visibilite.brouillard.brume)
       .toEqual(BRUME_BONNE);
-  });
-
-  it('un type SANS brume reste valide — la pluie n’en pose aucune', () => {
-    expect(parserSousCatalogue(schema, avecBrume(undefined), catalogueDuProcessus()).success).toBe(true);
   });
 
   const refuses: [string, Record<string, unknown>][] = [

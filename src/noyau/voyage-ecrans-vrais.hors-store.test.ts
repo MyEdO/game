@@ -15,7 +15,9 @@ import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
 import { currentSeason } from '../engine/travelStages';
 import { t } from '../i18n';
-import { activeDayWeather, activeExposureSeverity } from './combatFlow';
+import { activeExposureSeverity, modificateursDeVisibiliteDuTir } from './combatFlow';
+import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
+import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
 import { draineCascade, type PoseDe } from './cascade.testkit';
 import { creditBourse } from './bourseFlow';
@@ -46,11 +48,12 @@ const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 
 /** Les SCÈNES portent un autre nom que les LIEUX de la carte : la halte ne doit nommer aucune scène. */
-function scene(id: string, label: string, weather?: Scene['weather']): Scene {
+function scene(id: string, label: string, weather?: Scene['weather'], visibilite?: Scene['visibilite']): Scene {
   const s = emptyScene('scene-test', 10, 10);
   s.id = id;
   s.label = label;
   if (weather) s.weather = weather;
+  if (visibilite) s.visibilite = visibilite;
   return avecRencontres(s, [{
     id: 'enc-brigands',
     enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
@@ -66,9 +69,9 @@ function map(route: Partial<MapRouteTrace> = {}): WorldMap {
     routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'], perilDie: 0, ...route }],
   };
 }
-function setup(worldMap: WorldMap, departWeather?: Scene['weather'], party: Combatant[] = [hero()]): void {
+function setup(worldMap: WorldMap, departWeather?: Scene['weather'], party: Combatant[] = [hero()], departVisibilite?: Scene['visibilite']): void {
   set({ party, travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], battle: null });
-  get().chargerLeProjet({ scenes: [scene('scene-depart', 'Cour du relais de départ', departWeather), scene('scene-arrivee', 'Place de Federholz')], entryId: 'scene-depart', worldMap, projet: null });
+  get().chargerLeProjet({ scenes: [scene('scene-depart', 'Cour du relais de départ', departWeather, departVisibilite), scene('scene-arrivee', 'Place de Federholz')], entryId: 'scene-depart', worldMap, projet: null });
   set({ gameTime: campaignStart() });
 }
 
@@ -124,7 +127,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
   it('Étapes allumées : la nuit joue l’Exposition sous la météo POSÉE du jour, pas sous celle de la scène de départ', () => {
     reglerLaPartie('voyage-etapes', true);
     setDesFixes(true);
-    setup(map(), 'clair');
+    setup(map());
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('pluie-diluvienne');
     draineCascade(get);
@@ -133,10 +136,10 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     expect(etapesDeLaNuit(), 'abri de fortune sous l’averse du jour').toContain('abri-de-fortune');
   });
 
-  it('test opposé, Étapes allumées : beau temps posé sur la route, tempête sur la scène de départ — aucune Exposition', () => {
+  it('test opposé, Étapes allumées : beau temps posé sur la route, blizzard sur la scène de départ — aucune Exposition', () => {
     reglerLaPartie('voyage-etapes', true);
     setDesFixes(true);
-    setup(map(), 'tempete');
+    setup(map(), { id: 'blizzard' });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('beau');
     draineCascade(get);
@@ -145,7 +148,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
   });
 
   it('Étapes éteintes (défaut) : la route n’a pas de météo, la nuit lit la scène de départ (#2533 c.6071899887)', () => {
-    setup(map(), 'tempete');
+    setup(map(), { id: 'blizzard' });
     get().partirEnVoyage('r1', 'pied');
     expect(regle('voyage-etapes', get().catalogue)).toBe(false);
     expect(get().pendingRest?.travelHalt).toBe(true);
@@ -158,12 +161,12 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
   it('l’embuscade se joue sous la météo du jour ; la reprise clôt ce jour au log, puis la halte du soir', () => {
     reglerLaPartie('voyage-etapes', true);
     setDesFixes(true);
-    setup(map({ km: 60, ...embuscadeDeRoute }), 'clair');
+    setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('pluie-diluvienne');
     draineCascade(get, 200, poseEmbuscade);
     expect(get().travelPlan?.interrupted).toBe(true);
-    expect(activeDayWeather(get), 'le jour interrompu garde sa météo').toBe('pluie-diluvienne');
+    expect(activeDayWeather(get()), 'le jour interrompu garde sa météo').toBe('pluie-diluvienne');
     get().fenetreFermer('recitDeVoyage'); // « Faire face » : le combat s'ouvre
     expect(get().battle!.combatants.every((c) => c.envWeather === 'pluie-diluvienne'), 'l’embuscade lit la météo du jour').toBe(true);
 
@@ -181,12 +184,36 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
   });
 });
 
+describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, repliée axe par axe', () => {
+  it('scène de pluie sous un jour de pluie diluvienne : un seul temps, celui du jour ; la visibilité authorée tient', () => {
+    reglerLaPartie('voyage-etapes', true);
+    setDesFixes(true);
+    setup(map({ km: 60, ...embuscadeDeRoute }), { id: 'pluie' }, [hero()], { id: 'brouillard' });
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    poseMeteo('pluie-diluvienne');
+    draineCascade(get, 200, poseEmbuscade);
+    get().fenetreFermer('recitDeVoyage');
+    expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
+    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
+    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.value)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
+  });
+
+  it('Étapes éteintes : le jour n’a pas de temps, l’embuscade se joue sous celui de la scène', () => {
+    setup(map({ km: 60, ...embuscadeDeRoute }), { id: 'pluie' });
+    setDesFixes(true);
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineCascade(get, 200, poseEmbuscade);
+    get().fenetreFermer('recitDeVoyage');
+    expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie'));
+  });
+});
+
 describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halte (2026-10-09 01:51)', () => {
   /** Interruption à pied sous l'averse (6 h marchées), victoire simulée : rend le jour interrompu. */
   function jourInterrompu(): unknown {
     reglerLaPartie('voyage-etapes', true);
     setDesFixes(true);
-    setup(map({ km: 60, ...embuscadeDeRoute }), 'clair');
+    setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('pluie-diluvienne');
     draineCascade(get, 200, poseEmbuscade);
@@ -272,7 +299,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     reglerLaPartie('voyage-etapes', true);
     reglerLaPartie('voyage-attraper-froid', true);
     setDesFixes(true);
-    setup(map(), 'clair', [hero({ travelRole: { activityId: 'plein-air' } })]);
+    setup(map(), undefined, [hero({ travelRole: { activityId: 'plein-air' } })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('pluie-diluvienne');
     const jour: string[] = [];

@@ -25,7 +25,7 @@ function envFor(attackerH: number, targetH: number) {
   const target = mk('tgt', 'ennemi', targetH);
   target.pos = { x: 6, y: 5, ...(targetH ? { h: targetH } : {}) }; // adjacent, sur sa propre case
   const get = (() => ({
-    scene: { ...emptyScene('scene-test'), weather: 'clair' },
+    scene: emptyScene('scene-test'),
     battle: { combatants: [attacker, target] },
     gameTime: 12 * 60,
     facing: {},
