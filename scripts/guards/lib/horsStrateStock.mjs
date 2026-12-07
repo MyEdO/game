@@ -386,7 +386,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/scenes#projet', ref: '.worldMap.places[].market', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap.places[].poi[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap.places[].port', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.worldMap.places[].pos', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap.places[].services[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap.places[].services[].rest', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap.routes[]', occurrence: 1 },
