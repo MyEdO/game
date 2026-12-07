@@ -15,11 +15,14 @@ import { effectiveChar } from '../../engine/characteristics';
 import { findSpellById } from '../../data';
 import type { Scene } from '../monde/scene';
 import type { Weapon } from '../../engine/types';
+import { PROJECTILE_DE_ZONE, poserLesSorts } from '../sortDeTest.testkit';
 
 /**
  * #4127 : les mesures du combat lisent l'échelle de la scène (`sceneMetresPerTile`). LDB 15 l.12 ; LDB 46 l.156 ; LDB 62 l.163.
  * Scène de fixture du jeu, relief peint par la fabrique de l'éditeur (`paintHeight`), échelle déclarée par la scène.
  */
+poserLesSorts(PROJECTILE_DE_ZONE);
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -108,20 +111,20 @@ describe('#4127 — une scène à 10 m par case', () => {
     expect(castTargetBlock(banc.getState, H, findSpellById('flechette')!, E)).toBeNull();
   });
 
-  /** L'Explosion connue de E (FM 40 : Portée 40 m, ZdE de 4 m de diamètre), telle que l'IA la lit sur la scène `scene`. */
-  const explosionDeLIA = (scene: Scene) => {
+  /** Le Projectile de zone connu de E (FM 40 : Portée 40 m, ZdE de 4 m de diamètre), telle que l'IA la lit sur la scène `scene`. */
+  const projectileDeLIA = (scene: Scene) => {
     const { E } = duel(scene);
     E.characteristics['force-mentale'] = 40;
-    E.spells = ['explosion'];
-    return buildAiInput(E, banc.getState).spells.find((x) => x.id === 'explosion');
+    E.spells = [PROJECTILE_DE_ZONE.id];
+    return buildAiInput(E, banc.getState).spells.find((x) => x.id === PROJECTILE_DE_ZONE.id);
   };
 
-  it('Explosion : 40 m → 4 cases de portée, un rayon de 2 m ne couvre que la case du centre', () => {
-    expect(explosionDeLIA(sceneA(10))).toMatchObject({ range: 4, shape: { area: { radius: 0 } } });
+  it('Projectile de zone : 40 m → 4 cases de portée, un rayon de 2 m ne couvre que la case du centre', () => {
+    expect(projectileDeLIA(sceneA(10))).toMatchObject({ range: 4, shape: { area: { kind: 'disque', rayon: 0 } } });
   });
 
   it('témoin à 2 m par case : 20 cases de portée, rayon d’une case', () => {
-    expect(explosionDeLIA(sceneA(2))).toMatchObject({ range: 20, shape: { area: { radius: 1 } } });
+    expect(projectileDeLIA(sceneA(2))).toMatchObject({ range: 20, shape: { area: { kind: 'disque', rayon: 1 } } });
   });
 
   /** H, une pique d'Allonge Très longue (4 m), face à E à `ecart` cases sur la scène `scene`. */

@@ -21,7 +21,6 @@ import {
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
-  avecSigne,
   emplacementsRapides,
   etatDeLaBarre,
   batailleEnVue,
@@ -112,6 +111,7 @@ import {
   opRow,
   type Renvoyable,
 } from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
@@ -464,7 +464,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', t('ecran.incantation.sort', { sort: f.sort, cible })),
-    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), t('ecran.incantation.cote', { cote: f.zone.cote }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
+    f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), f.zone.forme.kind === 'disque' ? t('ecran.incantation.cote', { cote: f.zone.forme.cote }) : t('ecran.incantation.ligne', { largeur: f.zone.forme.largeur, longueur: f.zone.forme.longueur }), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
@@ -1159,12 +1159,13 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), avecSigne(penaliteDIvresse(f.total)), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
-    case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
+    case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), avecSigne(f.valeur, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'gages': return puce(`${cle}/gages/${i}`, t('ecran.gages'), f.depart ? t('ecran.gages.depart') : formatMoney(fromBrass(f.valeur)), null, ton);
     case 'logement': return puce(`${cle}/logement/${i}`, t('ecran.logement'), f.depart ? t('ecran.logement.depart') : `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'mort': return puce(`${cle}/mort/${i}`, t('ecran.mort'), null, null, ton);
+    case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
     case 'retrait': return puce(`${cle}/retrait/${f.raison}/${i}`, t(`ecran.retrait.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(LIBELLE_DE_RESERVE[f.champ]), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);

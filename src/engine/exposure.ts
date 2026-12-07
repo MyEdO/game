@@ -34,7 +34,9 @@ import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
 import { t } from '../i18n';
-import { rule } from './policy';
+import { getTestPolicy } from './testPolicy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { nomDe } from './nom';
@@ -59,8 +61,8 @@ export function partyHasTent(party: Combatant[]): boolean {
  *  Règle optionnelle `exposition-tente-annule` (LDB 74 — silence, valeur maison : le RAW ne prête à la
  *  Tente AUCUN effet sur l'Exposition, seul le Sac de couchage a un bonus chiffré au Froid,
  *  LDB 74 l.60). Désactivée, une Tente ne compte plus comme abri automatique (repli sur l'abri de fortune). */
-export function exposureShelterFromTent(party: Combatant[]): boolean {
-  return rule('exposition-tente-annule') !== false && partyHasTent(party);
+export function exposureShelterFromTent(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return regle('exposition-tente-annule', cat) !== false && partyHasTent(party);
 }
 
 /** Peau de phoque (MDG 14 l.277-279) : « +1 DR sur les Tests de Résistance effectués pour supporter
@@ -100,10 +102,10 @@ export function exposureFailureRank(posed: number, kind: ExposureKind = 'froid')
 /** Nombre de Tests d'une nuit dehors selon sévérité et abri — cadence RAW (LDB 18 l.328 : 4h/2h),
  *  application « nuit ~8h » maison via `exposition-tests-nuit-difficile`/`exposition-tests-nuit-extreme`
  *  (policy.ts). Un abri (Tente) ramène une nuit extrême au rythme difficile. */
-export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean): number {
+export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   if (severity === 'clement') return 0;
-  const difficile = Number(rule('exposition-tests-nuit-difficile'));
-  const extreme = Number(rule('exposition-tests-nuit-extreme'));
+  const difficile = Number(regle('exposition-tests-nuit-difficile', cat));
+  const extreme = Number(regle('exposition-tests-nuit-extreme', cat));
   if (severity === 'extreme') return sheltered ? difficile : extreme;
   return sheltered ? 0 : difficile;
 }
@@ -115,8 +117,8 @@ export function isWeatherWarded(c: Combatant): boolean {
 
 /** Cible (et base) d'UN Test d'Exposition au froid : Résistance +0, pénalité maison sans manteau ni
  *  cape (LDB 65 l.44 — « des pénalités », non chiffrées ; valeur `exposition-sans-manteau`). */
-export function exposureTarget(c: Combatant, resVal: number): number {
-  return Math.max(0, resVal - (hasCoat(c) ? 0 : Number(rule('exposition-sans-manteau'))));
+export function exposureTarget(c: Combatant, resVal: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(0, resVal - (hasCoat(c) ? 0 : Number(regle('exposition-sans-manteau', cat))));
 }
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`FIRST_FAIL`), en libellés du catalogue — SOURCE
@@ -129,9 +131,9 @@ export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
 /** Modificateur NOMMÉ compris dans `exposureTarget` : la pénalité maison « sans Manteau ni cape »
  *  (`exposition-sans-manteau`) se LIT sur la ligne de jet au lieu d'être un −N anonyme dans la cible
  *  (#1112). Renvoie `{}` quand rien ne s'applique (le porteur est couvert). */
-export function exposureCoatMods(c: Combatant): { mods?: ModLine[] } {
+export function exposureCoatMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { mods?: ModLine[] } {
   if (hasCoat(c)) return {};
-  const pen = Number(rule('exposition-sans-manteau'));
+  const pen = Number(regle('exposition-sans-manteau', cat));
   return pen ? { mods: [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: RULE_REF.exposition }] } : {};
 }
 
@@ -160,7 +162,9 @@ export function dropHeaviestPossession(c: Combatant): string | undefined {
  * renvoie le journal et les Blessures infligées. Partagé par `exposureNight` (eager), l'applicateur de
  * cascade « exposition-nocturne » et la Température en mer (MDG 13 l.203-225).
  */
-export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, kind: ExposureKind = 'froid'): { log: EntreeDuJournal[]; wounds: number } {
+export function applyExposureFailure(
+  c: Combatant, failures: number, rng: RNG, kind: ExposureKind = 'froid', cat: Catalogue = catalogueDuProcessus(),
+): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
   const effectId = kind === 'froid' ? 'exposition-froid' : 'exposition-chaleur';
@@ -169,21 +173,21 @@ export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, k
   if (failures <= 2) {
     const pertes: Applique = [];
     for (const k of (failures === 1 ? FIRST_FAIL : SECOND_FAIL)[kind]) {
-      applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes);
+      applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
-    if (kind === 'chaleur') addCondition(c, 'extenue'); // « vous gagnez un État Exténué » (1ᵉʳ ET 2ᵉ échec, l.330)
+    if (kind === 'chaleur') addCondition(c, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat); // « vous gagnez un État Exténué » (1ᵉʳ ET 2ᵉ échec, l.330)
     log.push(ligneDeTexte(kind === 'froid'
       ? (failures === 1 ? t('exp.shivers', { name: nomDe(c) }) : t('exp.frozen', { name: nomDe(c) }))
       : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }))), ...pertes);
   } else {
-    wounds = Math.max(1, rng.int(1, 10) - bonusDe(c, 'endurance')); // LDB 18 l.330, l.334
+    wounds = Math.max(1, rng.int(1, 10) - bonusDe(c, 'endurance', undefined, cat)); // LDB 18 l.330, l.334
     const consequences: Applique = [];
-    loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' });
+    loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat);
     log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat') })), ...consequences);
   }
   if (kind === 'froid' && avant > 0 && c.wounds.current <= 0) { // LDB 18 l.334
-    const deja = hasCondition(c, 'inconscient');
-    poserInconscient(c, null);
+    const deja = hasCondition(c, 'inconscient', cat);
+    poserInconscient(c, null, undefined, cat);
     if (!deja) log.push(ligneDeTexte(t('exp.sinksFrozen', { name: nomDe(c) })));
   }
   return { log, wounds };
@@ -199,6 +203,7 @@ export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, k
 export function exposureNight(
   c: Combatant, count: number, resVal: number, rng: RNG,
   opts: { kind?: ExposureKind; difficulty?: Difficulty } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): { rolls: ExposureRoll[]; log: EntreeDuJournal[]; failures: number; wounds: number } {
   const kind = opts.kind ?? 'froid';
   if (isWeatherWarded(c)) {
@@ -208,11 +213,11 @@ export function exposureNight(
   const log: EntreeDuJournal[] = [];
   let failures = 0;
   let wounds = 0;
-  const target = kind === 'froid' ? exposureTarget(c, resVal) : Math.max(0, resVal);
+  const target = kind === 'froid' ? exposureTarget(c, resVal, cat) : Math.max(0, resVal);
   const skin = kind === 'froid' ? sealskinDR(c) : 0;
   const jet: JetDeTest = { porteur: c.id, teste: { skill: { id: 'resistance' } } }; // LDB 18 l.326-334
   for (let i = 0; i < count; i++) {
-    const res = rollTest(jet, target, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
+    const res = rollTest(jet, target, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng, 0, getTestPolicy(cat));
     // Peau de phoque : « +1 DR … pour supporter l'exposition au froid » (MDG 14 l.277) — sur un Test
     // binaire, l'échec dont le DR remonte à ≥ +1 est TENU (lecture déclarée, cf. en-tête).
     const held = !res.success && skin > 0 && res.sl + skin >= 1;
@@ -220,11 +225,11 @@ export function exposureNight(
     if (res.success) continue;
     if (held) { log.push(ligneDeTexte(t('exp.sealskinHeld', { name: nomDe(c) }))); continue; }
     failures++;
-    const f = applyExposureFailure(c, failures, rng, kind);
+    const f = applyExposureFailure(c, failures, rng, kind, cat);
     log.push(...f.log);
     wounds += f.wounds;
   }
-  if (kind === 'froid' && !hasCoat(c) && count > 0) log.push(ligneDeTexte(t('exp.noCoat', { name: nomDe(c), pen: Number(rule('exposition-sans-manteau')) })));
+  if (kind === 'froid' && !hasCoat(c) && count > 0) log.push(ligneDeTexte(t('exp.noCoat', { name: nomDe(c), pen: Number(regle('exposition-sans-manteau', cat)) })));
   return { rolls, log, failures, wounds };
 }
 

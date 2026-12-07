@@ -15,6 +15,7 @@
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { locationLabel } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
@@ -72,7 +73,7 @@ export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: Medic
   if (enCombat) return enCombat;
   if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = patientsDeLInfirmerie(s).find(isHealable);
+  const blesse = patientsDeLInfirmerie(s).find((c) => isHealable(c));
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
@@ -120,7 +121,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const recovery = sg.kind === 'reeducation';
   const verb = recovery ? t('medic.verbRecovery') : t('medic.verbSurgery');
   const harm = recovery ? 0 : battleRng().int(1, 10);
-  const log: EntreeDuJournal[] = [ligneDeTexte(t('medic.pass', { healer: sg.healerName, verb, patient: nomDe(patient), dr: `${ps.sl >= 0 ? '+' : ''}${ps.sl}`, cum, target: sg.drCible }))];
+  const log: EntreeDuJournal[] = [ligneDeTexte(t('medic.pass', { healer: sg.healerName, verb, patient: nomDe(patient), dr: avecSigne(ps.sl), cum, target: sg.drCible }))];
   const avant = comptePorteursDeSuite(get());
   if (!recovery) { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);

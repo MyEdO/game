@@ -44,6 +44,7 @@ import {
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
+  TESTEUR_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
@@ -754,8 +755,6 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     endDialogueSchema,
   ]),
 );
-
-const TESTEUR_HORS_DU_TEST = 'cible « testeur » hors de la branche d’un Test : elle vise le héros qui a jeté le Test dont elle est la réussite ou l’échec (pas un Test d’équipage).';
 
 /** L'arbre `arbreDeFlow` (`grammaire/mecanique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est

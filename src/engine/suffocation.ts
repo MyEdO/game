@@ -37,12 +37,13 @@ import { hasActiveFlag } from './activeFlags';
 import { faitsDesPoses, loseWounds, poserInconscient } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
 import { bonus, effectiveChar } from './characteristics';
-import { rule } from './policy';
 import { offTerrainSuffocates } from './ops';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';
 import { nomDe } from './nom';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Une main porte-t-elle un contenant d'eau (Outre à eau, LDB 64 l.35 / Seau, LDB 67 l.59) ? Capacité par-OBJET
  *  `waterContainer`, NON gatée sur le port — on le sort du sac pour asperger, comme `isRation`
@@ -54,47 +55,47 @@ export function hasWaterContainer(c: Combatant): boolean {
 /** Cible ÉLIGIBLE à « Asperger d'eau » (#497) : Créature marine hors de l'eau et en train de
  *  suffoquer pour cette raison — MÊME prédicat que `suffocationTick` (`offTerrainSuffocates`),
  *  jamais une re-dérivation. */
-export function isWaterSprayTarget(target: Combatant): boolean {
-  return offTerrainSuffocates(target);
+export function isWaterSprayTarget(target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return offTerrainSuffocates(target, cat);
 }
 
 /** Candidats à « Asperger d'eau » (#497) dans `pool`, que l'appelant borne à ce que l'aspergeur atteint : une
  *  Créature marine hors de l'eau (`isWaterSprayTarget`), jamais l'aspergeur. */
-export function waterSprayCandidates(active: Combatant, pool: Combatant[]): Combatant[] {
-  return pool.filter((t) => t.id !== active.id && isWaterSprayTarget(t));
+export function waterSprayCandidates(active: Combatant, pool: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return pool.filter((t) => t.id !== active.id && isWaterSprayTarget(t, cat));
 }
 
 /** Durée d'un Round de combat en secondes — LDB 13 l.13 : « c'est le MJ qui décide » ; hypothèse de
  *  calibrage maison (règle `combat-round-secondes`), PAS une certitude canon. Utilisée pour décompter
  *  la rétention de souffle. */
-const secondsPerRound = (): number => Number(rule('combat-round-secondes'));
+const secondsPerRound = (cat: Catalogue): number => Number(regle('combat-round-secondes', cat));
 
 /** Souffle retenable sans Test (LDB 18 l.346) : Bonus d'Endurance × 10 secondes. Pur. */
-export function breathHoldSeconds(c: Combatant): number {
-  return Math.max(0, bonus(effectiveChar(c, 'endurance'))) * 10;
+export function breathHoldSeconds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(0, bonus(effectiveChar(c, 'endurance', cat))) * 10;
 }
 
 /** Anticipation d'une privation d'air (plongée volontaire, apnée préparée) : pose le crédit de souffle
  *  BE×10 s (LDB 18 l.346). À appeler AVANT que le combattant se retrouve privé d'air pour qu'il ne
  *  suffoque pas immédiatement. Mute `c`. Sans cet appel, la privation brutale suffoque tout de suite. */
-export function prepareBreathHold(c: Combatant): void {
-  c.breathHoldSeconds = breathHoldSeconds(c);
+export function prepareBreathHold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  c.breathHoldSeconds = breathHoldSeconds(c, cat);
 }
 
 /** L'Inconscient de la suffocation, émis dans `a`, et le décompte de `be` Rounds qu'il ouvre : LDB 18 l.346. */
-function perdreConnaissance(c: Combatant, a: Applique, be: number): number {
-  for (const f of faitsDesPoses(c, ['inconscient'], () => poserInconscient(c, null))) a.push(entreeDeFait(c, f));
+function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogue): number {
+  for (const f of faitsDesPoses(c, ['inconscient'], () => poserInconscient(c, null, undefined, cat))) a.push(entreeDeFait(c, f));
   return (c.suffocationCountdown = be);
 }
 
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. */
-export function suffocationTick(c: Combatant): EntreeDuJournal[] {
+export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return [];
   // Contre-mesure MAISON « aspergée d'eau » (MDG 16 l.19) : immunise CE Round, puis se consomme —
   // à reposer chaque Round pour rester immunisé (« régulièrement »).
   const wateredThisRound = !!c.wateredThisRound;
   if (wateredThisRound) delete c.wateredThisRound;
-  const marineSuffocating = offTerrainSuffocates(c) && !wateredThisRound;
+  const marineSuffocating = offTerrainSuffocates(c, cat) && !wateredThisRound;
   if ((!hasActiveFlag(c, 'suffocates') && !marineSuffocating) || hasActiveFlag(c, 'noBreath')) {
     // L'air revient (effet expiré / immunité / de retour dans l'eau / aspergée) : on arrête de mourir
     // ET on récupère son souffle.
@@ -104,7 +105,7 @@ export function suffocationTick(c: Combatant): EntreeDuJournal[] {
   }
   // Rétention de souffle (l.346) : tant que le crédit dure, aucune Blessure perdue — on l'entame.
   if ((c.breathHoldSeconds ?? 0) > 0) {
-    c.breathHoldSeconds = Math.max(0, c.breathHoldSeconds! - secondsPerRound());
+    c.breathHoldSeconds = Math.max(0, c.breathHoldSeconds! - secondsPerRound(cat));
     return [ligneDeTexte(c.breathHoldSeconds > 0
       ? t('suff.holding', { name: nomDe(c), s: c.breathHoldSeconds })
       : t('suff.noAir', { name: nomDe(c) }))];
@@ -112,11 +113,11 @@ export function suffocationTick(c: Combatant): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (c.wounds.current > 0) {
     lines.push(ligneDeTexte(t('suff.lose', { name: nomDe(c) })));
-    loseWounds(c, 1, null, lines, 'sans');
+    loseWounds(c, 1, null, lines, 'sans', cat);
     if (c.wounds.current > 0) return lines;
   }
   // LDB 18 l.346
-  const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance'))) : (c.suffocationCountdown -= 1);
+  const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance', cat)), cat) : (c.suffocationCountdown -= 1);
   if (reste > 0) lines.push(ligneDeTexte(t('suff.countdown', { name: nomDe(c), n: reste })));
   return lines;
 }

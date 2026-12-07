@@ -1,3 +1,4 @@
+import { avecSigne } from '../lib/avecSigne';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -40,7 +41,7 @@ import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
-import { valeurAuxDes } from '../engine/formule';
+import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { entreeDeFait, faitDAcquisition, objetRecu } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -852,15 +853,25 @@ export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMon
   }, groupe);
 }
 
+/** Le référent des valeurs liées d'une suite, lu de sa reprise : le lanceur et la cible de la pile pour un Flow de combat
+ *  (`surLaCible`), le meneur du groupe sinon. */
+function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Referent {
+  if (reprise.verbe !== 'reprendreFlowDeCombat') return garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe');
+  const cible = garanti(actorIn(get(), reprise.cibleId), 'valeur liée', 'cible de la pile');
+  const lanceur = reprise.ctx.casterId ? actorIn(get(), reprise.ctx.casterId) : undefined;
+  return referentDuLancer(lanceur ?? cible, cible, get().catalogue);
+}
+
 /**
  * LIE les valeurs d'une suite différée (`lierLesTirages` sur la clôture entière) sur les dés que la porte a posés (#5488) :
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
- * évaluée sur ces dés (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : la clôture liée. Sinon le premier manquant
- * s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
+ * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
+ * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et
+ * `MAIN_RENDUE`. MDG 15 l.245-247
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
+  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, referentDeLaReprise(get, reprise), (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
@@ -1199,10 +1210,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `consommable` : `bakeConsumableFlow` réécrit toute feuille sur le buveur (`engine/consumables.ts`) ;
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
- *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
- *    (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
- *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
- *    placement ;
+ *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `rencontres-edoc.json`
+ *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de
+ *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
+ *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
  *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`makeEffectEnv`), dont la grammaire
  *    (`sceneFlowSchema`) prouve le placement du testeur.
@@ -1632,6 +1643,8 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         // Aucun marin apte à bord : aucun DR au total, échec. MDG 14 l.13
         return ouvrir(() => ouvrirLeTestDEquipage(get, set, node, label, sl), after, { kind: 'sequence', etapes: [node.echec, after] });
       }
+      // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
+      if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, sl), after, after);
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation.
       const cc = condCtx(get);
       const parmi = testeursAdmis(get(), node.test, cc, get().catalogue);
@@ -1679,6 +1692,33 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
     ],
     defaultChoice: 'oui',
     meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
+  });
+  return true;
+}
+
+/**
+ * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du groupe
+ * engagé (`groupeEnJeu`) qu'admet la `gate`, chacune à la Difficulté que sa décision lui donne, d'agrégat `tous` ; son
+ * applier `testDeChacun` joue la branche du verdict, porteuse de la suite (`differeLaSuite`). `false` : personne ne
+ * peut tenter. EDOC 08 l.227
+ */
+function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, sl?: number): boolean {
+  const s = get();
+  const cat = s.catalogue;
+  const cc = condCtx(get);
+  const parmi = testeursAdmis(s, node.test, cc, cat);
+  const pont = activeSeaPrecipitation(get);
+  const porteurs = groupeEnJeu(s).filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
+    const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
+    return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont } }] : [];
+  });
+  if (!porteurs.length) return false;
+  openBand(get, set, {
+    id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label),
+    aggregate: 'tous', difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
+    ...(node.test.stake ? { stake: node.test.stake } : {}),
+    meta: { differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}) },
+    title: label, purpose: 'test',
   });
   return true;
 }
@@ -3093,7 +3133,7 @@ export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mod
   const src = sourceExposureMod(e.source, cat);
   return heroes.flatMap((actor) => {
     const parts = [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)];
-    const detail = parts.map((m) => `${m.label} ${m.mod > 0 ? '+' : ''}${m.mod}`).join(' · ');
+    const detail = parts.map((m) => `${m.label} ${avecSigne(m.mod)}`).join(' · ');
     const surLaCible = parts.map((m): ModLine => ({
       label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
     }));
@@ -3202,7 +3242,7 @@ function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { type: '
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3304,6 +3344,14 @@ export const TABLES = {
       if (refus) refuserGeste(get, set, refus);
       const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta?.flowMaladresse));
+      return { applique: [] };
+    },
+    /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : la branche, sous le libellé et le DR du Flow qui l'a
+     *  ouvert. La continuation est la suite confiée à l'étape. EDOC 08 l.227 */
+    testDeChacun: (get, set, step) => {
+      if (!step.result) return;
+      const branche = (step.result.success ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
+      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
       return { applique: [] };
     },
     /** Réponse d'un héros à la question des VOLONTAIRES (`demanderLesVolontaires`) : la dernière étape de la

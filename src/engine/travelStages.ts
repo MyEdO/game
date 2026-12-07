@@ -5,7 +5,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import type { weatherIdSchema } from '../data/schemas/defs/weather';
 import type { saisonSchema } from '../data/schemas/grammaire/valeurs';
-import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
+import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
 import { toDate } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
@@ -46,11 +46,12 @@ export function weatherRef(w: Weather): CodexTarget {
   return { category: 'weatherConditions', id: w };
 }
 
-type WeatherRange = EntreeDuDataset<'weather'>['entries'][number];
+type WeatherRange = EntreeDuDataset<'weather'>['entries'][number] & { min: number; max: number };
 
-/** EDOC 08 l.52-59 */
+/** La table d'une saison, ouverte par `tableOuverte` : la dernière rangée lit au-delà de la dernière face.
+ *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.235 */
 export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
-  return entreeDe('weather', seasonId, cat)?.entries ?? [];
+  return tableOuverte(entreeDe('weather', seasonId, cat)?.entries ?? []);
 }
 
 /** EDOC 08 l.52-59 */

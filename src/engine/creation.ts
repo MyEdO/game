@@ -55,7 +55,7 @@ export function randomSpeciesTable(
  *  `admissibles`, renumérotées de 1 à leur total : la table d'un tirage d'espèce filtré, `1d(total)` ; vide si aucune
  *  n'est admise. CRB 006 l.9-17 ; CRB 013 l.7-9 */
 export function rangeesAdmissibles(
-  ouvertes: readonly EntreeDuDataset<'species'>[], admissibles: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus(),
+  ouvertes: readonly EntreeDuDataset<'species'>[], admissibles: ReadonlySet<string>, cat: Catalogue,
 ): RangeeDeRaces[] {
   let total = 0;
   return randomSpeciesTable(ouvertes, cat).entries.flatMap(({ min, max, ids }) => {

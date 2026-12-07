@@ -669,7 +669,7 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *
  *  `opposed` — jet d'adversaire FIGÉ de l'étape (`meta.opposed`) : la rangée est alors un Test OPPOSÉ
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
- *  TOUTES les rangées de l'étape (LDB 13 l.77) — c'est le producteur qui l'a jetée, une seule fois. */
+ *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze): CascadeRoll {
   return evaluerRangeeBatch(p, rollTest(jetDeLaRangee(p), p.target, 'intermediaire', rng), opposed);
 }
@@ -695,7 +695,8 @@ export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
- *  concept de domaine) : `best` = le meilleur DR l'emporte ; `summed-dr` (défaut) = Σ des DR (les
+ *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
+ *  pire DR ; `summed-dr` (défaut) = Σ des DR (les
  *  participants `essential` comptent DOUBLE, MDG 14 l.19) + `flatDR` (modificateur plat versé par le
  *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras l.55) ;
  *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
@@ -713,6 +714,10 @@ export function aggregateBatchRolls(
     const sl = parts.reduce((m, p) => (p.result && p.result.sl > m ? p.result.sl : m), -Infinity);
     const best = Number.isFinite(sl) ? sl : 0;
     return { sl: best, success: best > 0 };
+  }
+  if (aggregate === 'tous') {
+    const sl = parts.reduce((m, p) => Math.min(m, p.result?.sl ?? 0), Infinity);
+    return { sl, success: parts.every((p) => p.result?.success === true) };
   }
   let total = opts.flatDR ?? 0;
   for (const p of parts) if (p.result) total += p.essential ? p.result.sl * 2 : p.result.sl;

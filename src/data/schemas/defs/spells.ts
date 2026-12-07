@@ -8,7 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
+import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
 import { conditionSchema, mecaniqueDe, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { messagePorteSansDuree } from '../../../engine/ops';
@@ -41,17 +41,29 @@ const spellTargetSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema }), { kind: { label: 'Type' }, n: { label: 'Nombre' } }, { label: 'Cibles' }),
   nommerChamps(z.strictObject({
     kind: z.literal('area'),
-    span: z.enum(['radius', 'diameter']),
+    /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
+     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `meters` = largeur et longueur = portée
+     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `meters` = longueur et `largeur` requise (LRCC 23 l.191, l.195). */
+    span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
     meters: formuleSansTirageSchema,
+    /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
+    largeur: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
     affects: conditionSchema.optional(),
     choixDeCibles: z.literal(true).optional(),
     maison: maisonSchema.optional(),
+  }).superRefine((t, ctx) => {
+    const ligne = t.span === 'ligne-largeur' || t.span === 'ligne-longueur';
+    if ((t.span === 'ligne-longueur') !== (t.largeur !== undefined))
+      ctx.addIssue({ code: 'custom', path: ['largeur'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
+    if (ligne && t.anchor !== undefined)
+      ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'une ligne part du lanceur : sans « anchor ».' });
   }), {
     kind: { label: 'Type' },
     span: { label: 'Envergure' },
     meters: { label: 'Mètres' },
+    largeur: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
     affects: { label: 'Cibles affectées' },
@@ -61,11 +73,13 @@ const spellTargetSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
 ]);
 
+/** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
+const plusDeDuree = { schema: z.literal(true).optional(), libelle: { label: 'Ajout' } };
 /** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). */
 const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
-  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formulaSchema, plus: z.literal(true).optional() }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: { label: 'Ajout' } }, { label: 'Rounds' }),
-  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formulaSchema, unit: z.enum(['minutes', 'hours', 'days']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Durée chiffrée' }),
+  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formulaSchema, plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
+  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formulaSchema, unit: z.enum(['minutes', 'hours', 'days']), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
   nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
 ]);

@@ -1,3 +1,4 @@
+import { avecSigne } from '../lib/avecSigne';
 import { describe, it, expect } from 'vitest';
 import {
   resolveMelee,
@@ -624,7 +625,7 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
     expect(rederivePassiveAttack(a, cible(), epee, atk, 'melee', { catalogue: cat, rng: makeRNG(1595) }, undefined, false, frozenDifficulty(origine.attackerDetail), proxy)).toEqual(origine);
   });
   for (const [q, delta] of [['pratique', 1], ['peu-fiable', -1]] as const) {
-    it(`${q} (LDB 60) : un tir passif RATÉ reçoit ${delta > 0 ? '+' : ''}${delta} DR`, () => {
+    it(`${q} (LDB 60) : un tir passif RATÉ reçoit ${avecSigne(delta)} DR`, () => {
       const arc: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [{ id: q }] };
       const a = mk({ id: 'a', weapons: [arc] });
       const rng = makeRNG(5);

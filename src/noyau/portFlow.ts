@@ -15,6 +15,7 @@
  * Marchandage, conclusion : chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`) ou
  * insère. Le BRADAGE (`jeterAuPort`) est synchrone : MDG 15 l.399.
  */
+import { avecSigne } from '../lib/avecSigne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE } from '../engine/bargain';
 import { battleRng } from './battleRng';
@@ -152,7 +153,7 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
     const cargo = rollRandomCargo(season, rng, catalogue);
     const jours = quantite(o.jours);
     poser({ placeId: port.id, jusqua: now + jours * MINUTES_PER_DAY, demande: { cargoId: cargo.id, delta: o.demande } });
-    return [t('eff.marcheDemande', { label, cargo: cargo.label, port: port.label, delta: `${o.demande >= 0 ? '+' : '−'}${Math.abs(o.demande)}`, n: jours })];
+    return [t('eff.marcheDemande', { label, cargo: cargo.label, port: port.label, delta: avecSigne(o.demande), n: jours })];
   }
   if (!ici?.port) return [t('eff.marcheHorsPort', { label })];
   if (o.colonnes !== undefined) {
@@ -288,10 +289,6 @@ function genererEtalPort(get: Get, set: Set, rng: RNG, phase: (label: string) =>
   set({ port: { placeId: cur.placeId, label: cur.label, ref: cur.ref, port: structuredClone(port), offers } }); // #2097
 }
 
-/** DR de camp SIGNÉ pour l'enjeu affiché (`stakes.json`, achat et vente) : le gabarit dit « compte
- *  {drDuVendeur} DR », le signe fait partie de la valeur — source UNIQUE des deux Marchandages. */
-const signedDR = (dr: number) => (dr >= 0 ? `+${dr}` : String(dr));
-
 /** L'achat qu'une étape de Marchandage d'achat porte (`meta`), ou que le chemin sans marchandeur conclut. */
 interface AchatAuPort { cargoId: string; want: number; basePrice: number }
 
@@ -349,7 +346,7 @@ function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeS
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 15 l.335-341 */
 const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, meta: CascadeStepMeta) => etapeDeMarchandage(s, porteur, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
-  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: signedDR(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, catalogueDu(s));
+  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, catalogueDu(s));
 
 /** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 15 l.319-349), son jet
  *  et son DR de camp figés à l'ouverture (MDG 15 l.335-341). Le marchandeur marchande ou achète au prix plein
@@ -451,7 +448,7 @@ const conclusionDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, v: Vente
 
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta`. MDG 15 l.385-397 */
 const marchandageDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, meta: CascadeStepMeta) => etapeDeMarchandage(s, porteur, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
-  combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: signedDR(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, catalogueDu(s));
+  combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, catalogueDu(s));
 
 /** 3. La conclusion au prix d'offre, qui propose le Marchandage opposé contre l'acheteur, son jet figé à l'ouverture,
  *  le DR de relation du port au bien porté par le groupe (MDG 15 l.385-397). Sans marchandeur dans le groupe, la

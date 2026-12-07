@@ -1,4 +1,5 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
+import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
@@ -83,10 +84,16 @@ export function survivreParLeDestin(
   return true;
 }
 
-/** LDB 17 l.29-37 ; les faits de la survie, ou celui de la mort, sont émis dans `a`. */
+/** LDB 17 l.29-37 ; ISS 14 l.31 ; les faits de la mort suspendue, de la survie, ou celui de la mort, sont émis dans `a`.
+ *  Rend `true` si `c` reste en vie. */
 export function fateSaveOrDie(
   c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
+  if (hasActiveFlag(c, 'mortSuspendue')) {
+    const entite = entiteDeLaCause(cause);
+    a.push(entreeDeFait(c, { genre: 'mortSuspendue', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: 0 }, entite && { entite }));
+    return true;
+  }
   if (survivreParLeDestin(c, auteur, enRencontre, a, cat)) return true;
   constaterDeces(c, cause, auteur, a, cat);
   return false;

@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { mecaniqueDe, porteurDeTestFixe, REGIMES_DE_SCENE, testFixeSchema } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité, son texte. */
@@ -18,14 +18,17 @@ export const metaDeRangeeDeVoyage = {
   label: { label: 'libellé', texte: { regime: 'designation' } },
 } as const;
 
-/** Rangée des Rencontres d'étape. EDOC 08 l.182-233 ; `fullRecovery` : l.198 */
+/** Rangée des Rencontres d'étape. EDOC 08 l.182-233 ; `fullRecovery` : l.198 ; `consequence`, un Flow de la famille
+ *  de scène joué par `runFlow` (`etapeRencontre`, `src/noyau/travelPostes.ts`) : l.225, l.232 */
 export const rangeeDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...champsDeRangeeDeVoyage,
   stageOutcome: z.literal('fullRecovery').optional(),
+  consequence: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
 }), {
   ...metaDeRangeeDeVoyage,
   desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/rencontres-edoc.ts:schema' } } },
   stageOutcome: { label: 'issue d’étape' },
+  consequence: { label: 'Conséquence' },
 }), { raison: 'la rangée des trois tables sœurs de Rencontres d’étape, que seul `rencontres-edoc` compose', ticket: 4005 });
 
 const DE_LA_MONTE = { raison: 'la séquelle d’un Incident de monte, que seul `incidents-monture` compose', ticket: 4005 } as const;

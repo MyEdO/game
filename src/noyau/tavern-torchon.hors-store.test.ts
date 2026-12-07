@@ -12,14 +12,13 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
-import { resetRule, setRule } from '../engine/policy';
 import { evaluateTest, resolveOpposed, type TestResult } from '../engine/tests';
 import { schema } from '../data/schemas/defs/tavernGames';
 import type { Combatant } from '../engine/types';
@@ -98,15 +97,11 @@ function poseLancer(drLanceur: number, drDanseur: number, drAlcool?: number): vo
 }
 
 function validerLancerA107DR(): void {
-  setRule('test-plus-de-100', true);
-  try {
-    const lanceur = evaluateTest(1, 999, 999);
-    const danseur = evaluateTest(100, 20, 20);
-    expect(resolveOpposed(lanceur, danseur)).toMatchObject({ attackerWins: true, netSL: 107 });
-    validerLancer((estDanseur) => estDanseur ? danseur : lanceur);
-  } finally {
-    resetRule('test-plus-de-100');
-  }
+  banc.recomposer(catalogueDuBanc({ 'test-plus-de-100': true }));
+  const lanceur = evaluateTest(1, 999, 999);
+  const danseur = evaluateTest(100, 20, 20);
+  expect(resolveOpposed(lanceur, danseur)).toMatchObject({ attackerWins: true, netSL: 107 });
+  validerLancer((estDanseur) => estDanseur ? danseur : lanceur);
 }
 
 beforeEach(() => {

@@ -948,7 +948,7 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(p, cat);
   const plan = caster && spell ? surincantationDuMoteur(s, p, caster, spell, result, p.critChoice) : {};
-  return { result, ...overcastReset(p, sceneMetresPerTile(s.scene), cat), ...plan };
+  return { result, ...overcastReset(), ...plan };
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -2160,7 +2160,7 @@ export const FLOWS = paresseux({
    *  validation de l'étape — ce flux ne fait QUE le jet individuel.
    *
    *  Étape OPPOSÉE (`meta.opposed`) : le jet d'adversaire est FIGÉ, jeté UNE fois par le producteur, et
-   *  chaque rangée s'y oppose (LDB 13 l.77) — l'issue vient d'`opposedCascadeRoll`, jamais de
+   *  chaque rangée s'y oppose (LDB 13 l.67) — l'issue vient d'`opposedCascadeRoll`, jamais de
    *  `roll ≤ cible`, au premier jet comme à chaque influence (calque de l'étape MONO `cascade`). */
   cascadeEnBande: () => makeRollFlow<PendingCascade, BatchParticipant>({
     key: 'pendingCascade',

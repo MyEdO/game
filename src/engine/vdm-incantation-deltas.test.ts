@@ -23,7 +23,7 @@ import {
   extraTargetCapacity,
   overcastDurationParts,
   effectiveRangeMetres,
-  zoneDiameterMultiplier,
+  multiplicateurDeZone,
   missileOvercastDamageBonus,
 } from './overcast';
 
@@ -70,7 +70,7 @@ describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
   it('option OFF : le barème du Livre de base est intact (×initial par pas)', () => {
     expect(extraTargetCapacity('arcane', 2, 3, OFF)).toBe(6);
     expect(effectiveRangeMetres('arcane', 10, 2, OFF)).toBe(30);
-    expect(zoneDiameterMultiplier('arcane', 2, OFF)).toBe(3);
+    expect(multiplicateurDeZone('arcane', 2, OFF)).toBe(3);
     expect(overcastDurationParts('arcane', 2, OFF)).toEqual({ mult: 3, bonusRounds: 0 });
     expect(missileOvercastDamageBonus('arcane', 2, OFF)).toBe(0); // LDB : pas de colonne Dégât, le DR s'ajoute ailleurs
   });
@@ -78,7 +78,7 @@ describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
   it('0 DR dépensé sur une colonne : aucun effet, quelle que soit l’option', () => {
     expect(extraTargetCapacity('arcane', 0, 3, ON)).toBe(0);
     expect(effectiveRangeMetres('arcane', 10, 0, ON)).toBe(10);
-    expect(zoneDiameterMultiplier('arcane', 0, ON)).toBe(1);
+    expect(multiplicateurDeZone('arcane', 0, ON)).toBe(1);
     expect(overcastDurationParts('arcane', 0, ON)).toEqual({ mult: 1, bonusRounds: 0 });
     expect(missileOvercastDamageBonus('arcane', 0, ON)).toBe(0);
   });
