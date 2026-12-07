@@ -22,7 +22,7 @@ import {
   type IconId,
 } from '../noyau';
 import { figurine } from '../../../../hotes/pions/figures';
-import { apparenceDuCombattant } from '../../../../src/hote/projection';
+import { apparenceDuCombattant, horsCarteEnVue } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { actionDeCoin, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
@@ -39,11 +39,11 @@ import type { PanneauDeService } from './services';
 /** Les cases du fond de l'expédition. */
 const FOND = { w: 7, h: 4 };
 
-/** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, habillé de son décor, où se
+/** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, sur son hors-carte, habillé de son décor, où se
  *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
   const sol = { terrain: d.terrain, ...solDuTerrain(d.terrain), hauteurM: 0, vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
+  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [], horsCarte: horsCarteEnVue(d.terrain) }, habillageDe(d.id));
   const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
   const pions = heros.map((h, i) => {
     const q = places[i];

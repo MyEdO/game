@@ -200,24 +200,31 @@ export const roleDe = (carriere: string | undefined): Role | undefined => profil
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';
 
 export type TypeDeSalle = 'combat' | 'elite' | 'camp' | 'tresor' | 'rencontre' | 'autel' | 'puits' | 'blesse' | 'boss';
+/** Le décor d'une destination autour du plateau (`ui/habillage.ts`) : sa lisière, ses pierres (dessus, flanc éclairé,
+ *  flanc à l'ombre), ses arbres (du plus sombre au plus clair) et si un feu y brûle. */
+export interface DecorDeDestination { lisiere: 'sapins' | 'buttes' | 'pics' | 'hardes'; pierre: readonly [string, string, string]; arbres: readonly [string, string]; feu: boolean }
 export interface Destination {
   id: string; nom: string; recit: string; palier: number; salles: number;
-  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string;
+  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string; decor: DecorDeDestination;
 }
 export const DESTINATIONS: readonly Destination[] = [
   { id: 'reikwald', nom: 'Lisière du Reikwald', palier: 0, salles: 4, or: 45, lumiere: 'jour', terrain: 'herbe',
+    decor: { lisiere: 'sapins', pierre: ['#868a78', '#5c6052', '#34382e'], arbres: ['#0b130e', '#182619'], feu: false },
     recit: 'Des loups et des peaux-vertes rôdent le long de la route de la diligence.',
     meutes: [['gobelin', 'gobelin'], ['loup'], ['rat-geant', 'rat-geant'], ['brigand'], ['snotling', 'snotling', 'gobelin']],
     elites: [['orc'], ['brigand', 'loup']], boss: ['loup-funeste'] },
   { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule', terrain: 'dalle',
+    decor: { lisiere: 'buttes', pierre: ['#8e8a98', '#5e5b68', '#34323d'], arbres: ['#0c0e18', '#1a1d2b'], feu: true },
     recit: 'Les morts ne reposent plus sous les vieux tertres. Quelqu’un les réveille.',
     meutes: [['squelette', 'zombie'], ['zombie', 'zombie', 'zombie'], ['goule-de-crypte', 'zombie']],
     elites: [['squelette', 'squelette', 'goule-de-crypte'], ['chevalier-mort-vivant-revenant']], boss: ['necromancien', 'squelette', 'squelette'] },
   { id: 'hardes', nom: 'Clairière des hardes', palier: 2, salles: 5, or: 75, lumiere: 'couvert', terrain: 'terre',
+    decor: { lisiere: 'hardes', pierre: ['#8a8470', '#5e5946', '#36322a'], arbres: ['#100e0a', '#201a12'], feu: true },
     recit: 'Les hommes-bêtes se rassemblent autour d’une pierre de harde.',
     meutes: [['ungor', 'ungor'], ['gor', 'ungor'], ['ungor', 'ungor', 'ungor']],
     elites: [['gor', 'gor', 'ungor'], ['gor-combattant', 'ungor']], boss: ['minotaure', 'ungor'] },
   { id: 'autel', nom: 'Autel du Chaos', palier: 3, salles: 6, or: 100, lumiere: 'crepuscule', terrain: 'roche',
+    decor: { lisiere: 'pics', pierre: ['#75666a', '#4c3d42', '#291f24'], arbres: ['#12080a', '#201014'], feu: true },
     recit: 'Un culte a dressé un autel aux Puissances de la Ruine. Il faut l’abattre.',
     meutes: [['cultiste', 'cultiste'], ['mutant', 'cultiste'], ['cultiste', 'cultiste', 'mutant']],
     elites: [['guerrier-du-chaos', 'cultiste'], ['mutant', 'mutant', 'cultiste']], boss: ['guerrier-du-chaos', 'troll'] },

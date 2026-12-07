@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, describe, expect, it } from 'vitest';
-import { terrainEnVue } from '../../src/hote/projection';
+import { terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { lumiereDeLaScene, solDuTerrain, terrainDuPourtour } from '../../src/noyau/index';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
 
@@ -48,11 +49,14 @@ describe('le plateau des pions d’une salle murée (#5200)', () => {
   });
 });
 
+/** Un hors-carte sans sol, pour qui ne regarde que les cases. */
+const SANS_SOL: TerrainEnVue['horsCarte'] = { sol: null, fonduCases: 6, penombre: '#0f1013' };
+
 describe('le sol du plateau (#6426)', () => {
   /** Une rangée de vingt cases d'un même terrain, bâti ou non, de tons `teintes`. */
   const sol = (teintes: [string, string], bati: boolean) => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 20, h: 1, metresParCase: 2, aretes: [], decors: [], cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes, bati, hauteurM: 0, vue: 2 as const })) }).svg;
+    el.innerHTML = dessinerLePlateau({ w: 20, h: 1, metresParCase: 2, aretes: [], decors: [], horsCarte: SANS_SOL, cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes, bati, hauteurM: 0, vue: 2 as const })) }).svg;
     return el;
   };
   const canal = (hex: string, k: number) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
@@ -73,15 +77,15 @@ describe('le sol du plateau (#6426)', () => {
 
   it('voile une case explorée hors de vue avec ses marques', () => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 20, h: 1, metresParCase: 2, aretes: [], decors: [], cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 1 as const })) }).svg;
+    el.innerHTML = dessinerLePlateau({ w: 20, h: 1, metresParCase: 2, aretes: [], decors: [], horsCarte: SANS_SOL, cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 1 as const })) }).svg;
     const marques = [...el.querySelectorAll('path[fill="none"][opacity="0.8"]')];
     expect(marques.length).toBeGreaterThan(0);
-    expect(marques.every((m) => m.closest('g[opacity=".45"]'))).toBe(true);
+    expect(marques.every((m) => m.closest('g[opacity="0.45"]'))).toBe(true);
   });
 
   it('pose la lumière de l’habillage sur le sol des cases, sous ce qui s’y dresse', () => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, aretes: [], cases: [0, 2].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
+    el.innerHTML = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, aretes: [], horsCarte: SANS_SOL, cases: [0, 2].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
       decors: [{ id: 'caisse', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null }] }, { lumiere: () => '<ellipse class="lumiere-d-epreuve"/>' }).svg;
     const ordre = [...el.querySelectorAll('.case, .lumiere-d-epreuve, .bloc, .decor')].map((e) => e.getAttribute('class'));
     expect(ordre.slice(0, 3)).toEqual(['case', 'case', 'lumiere-d-epreuve']);
@@ -90,5 +94,72 @@ describe('le sol du plateau (#6426)', () => {
 
   it('borde les cases jouables d’un liseré', () => {
     expect(sol(['#4a7536', '#3a5c28'], false).querySelectorAll('.lisere')).toHaveLength(1);
+  });
+});
+
+describe('le hors-carte du plateau (#6438)', () => {
+  const TEINTES: [string, string] = ['#4a7536', '#3a5c28'];
+  /** Un plateau de `w` × `h` cases dont le pourtour se perd en `fonduCases` cases, habillé de `habillage`. */
+  const plateau = (w: number, h: number, sol: TerrainEnVue['horsCarte']['sol'], habillage?: Parameters<typeof dessinerLePlateau>[1]) => {
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau({ w, h, metresParCase: 2, aretes: [], decors: [], horsCarte: { sol, fonduCases: 4, penombre: '#123456' },
+      cases: Array.from({ length: w * h }, () => ({ terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 2 as const })) }, habillage).svg;
+    return el;
+  };
+  const canal = (hex: string, k: number) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
+
+  it('pose d’abord la pénombre sur toute la boîte du plateau', () => {
+    const el = plateau(3, 2, null);
+    const [svg, fond] = [el.querySelector('svg')!, el.querySelector('svg > rect')!];
+    expect(fond.getAttribute('class')).toBe('penombre');
+    expect(fond.getAttribute('fill')).toBe('#123456');
+    expect([fond.getAttribute('x'), fond.getAttribute('y'), fond.getAttribute('width'), fond.getAttribute('height')].join(' ')).toBe(svg.getAttribute('viewBox'));
+    expect(el.querySelectorAll('.hors-carte')).toHaveLength(0);
+  });
+
+  it('prolonge le sol du pourtour sur chaque case hors de la carte jusqu’au fondu, aux tons de son terrain', () => {
+    const el = plateau(3, 2, { teintes: TEINTES, bati: false });
+    const cases = [...el.querySelectorAll('.hors-carte')];
+    expect(cases.length).toBeGreaterThan(0);
+    for (const c of cases) {
+      const [x, y] = c.getAttribute('data-cle')!.split(',').map(Number);
+      expect(x < 0 || y < 0 || x > 2 || y > 1).toBe(true);
+    }
+    for (const c of cases) for (const k of [0, 1, 2]) expect(canal(c.getAttribute('fill')!, k)).toSatisfy((v: number) => v <= canal(TEINTES[0], k) && v >= canal(TEINTES[1], k));
+  });
+
+  it('perd chaque case du pourtour dans la pénombre à mesure que son centre s’éloigne de la carte, comme Godot', () => {
+    const el = plateau(3, 2, { teintes: TEINTES, bati: false });
+    const voile = (cle: string) => Number(el.querySelector(`.hors-carte[data-cle="${cle}"]`)!.closest('g')!.getAttribute('opacity'));
+    expect(voile('-1,0')).toBeCloseTo(1 - (3 * (0.5 / 4) ** 2 - 2 * (0.5 / 4) ** 3), 3);
+    expect(voile('-1,0')).toBe(voile('3,1'));
+    expect(voile('-2,0')).toBeLessThan(voile('-1,0'));
+    expect(voile('-1,-1')).toBeLessThan(voile('-1,0'));
+    expect(el.querySelector('.hors-carte[data-cle="-5,0"]')).toBeNull();
+  });
+
+  it('voile le pourtour comme la case du bord la plus proche : rien devant une case inconnue, voilé devant une explorée', () => {
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau({ w: 3, h: 1, metresParCase: 2, aretes: [], decors: [], horsCarte: { sol: { teintes: TEINTES, bati: false }, fonduCases: 4, penombre: '#123456' },
+      cases: [null, { terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 1 }, { terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 2 }] }).svg;
+    const voile = (cle: string) => Number(el.querySelector(`.hors-carte[data-cle="${cle}"]`)!.closest('g')!.getAttribute('opacity'));
+    expect(el.querySelector('.hors-carte[data-cle="0,-1"]')).toBeNull();
+    expect(voile('1,-1')).toBeCloseTo(voile('2,-1') * 0.45, 3);
+  });
+
+  it('pose le décor de l’habillage sur le hors-carte, sous les cases', () => {
+    const el = plateau(2, 1, { teintes: TEINTES, bati: false }, { autour: () => '<g class="decor-d-epreuve"/>' });
+    const ordre = [...el.querySelectorAll('.penombre, .hors-carte, .decor-d-epreuve, .case')].map((e) => e.getAttribute('class'));
+    expect(ordre[0]).toBe('penombre');
+    expect(ordre.indexOf('decor-d-epreuve')).toBe(ordre.lastIndexOf('hors-carte') + 1);
+    expect(ordre.slice(-2)).toEqual(['case', 'case']);
+  });
+
+  it('montre le hors-carte que le noyau sert à Godot : le sol du pourtour, son fondu et la pénombre', () => {
+    const etat = o.partie.etat();
+    const lumiere = lumiereDeLaScene({ ...etat, scene: etat.scene! }, 'tactique');
+    const pourtour = terrainDuPourtour(etat.scene!);
+    expect(terrain.horsCarte).toEqual({ sol: pourtour === null ? null : solDuTerrain(pourtour), fonduCases: lumiere.horsCarte.fonduCases, penombre: lumiere.brume.couleur });
+    expect(lumiere.horsCarte.sol?.matiere ?? null).toBe(pourtour === null ? null : `terrain--${pourtour}`);
   });
 });
