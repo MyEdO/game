@@ -30,9 +30,6 @@
  *    le cliquet 3 qui ferme ce trou, pas le type ;
  *  - les résolveurs de donnée encore `string` : `conditionLabel`,
  *    `SPEC_SOURCES[].label` (`data/index.ts`) ;
- *  - le nom `rawText` employé pour AUTRE CHOSE qu'un minteur (`noyau/codex/relations.ts` le prend comme
- *    nom de PARAMÈTRE) : le cliquet 1 compte des APPELS `rawText(`, donc un paramètre homonyme APPELÉ y
- *    rougirait à tort — angle mort inverse, dit ici et sans site actuel ;
  *  - la météo du lieu (`meteoDuLieu`, #5493) n'a AUCUNE carte : le libellé d'un temps vit dans
  *    `weather.json` seul, servi par l'unique porte `engine/travelStages.ts::weatherCondition` (#1580),
  *    celui d'une visibilité dans `sea-weather.json`, servi par `engine/seaWeather.ts::visibilityDef` ;
