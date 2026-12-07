@@ -35,6 +35,7 @@ import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
@@ -108,7 +109,7 @@ describe('Cascade séquentielle influençable', () => {
       return monoStep({ id, kind: cleDeFixture('tally'), actor, label: fixtureText(id), rollLabel: 'Résistance', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 40, valeurEtrangere: true }, teste: TESTE_DE_TEST })!;
     }
     // Abri FORCÉ raté (dé 99) → insère 2 étapes d'Exposition.
-    const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: 'abri-de-fortune', actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: -5, success: false }};
+    const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: 'abri-de-fortune', actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }};
     startCascade(banc.getState, banc.setState, { title: 'Camp', purpose: 'test', steps: [shelter] });
     expect(banc.getState().pendingCascade!.participants).toHaveLength(1);
     banc.getState().jetValider('cascade'); // valide l'abri raté → +2 étapes
@@ -132,7 +133,7 @@ describe('Cascade séquentielle influençable', () => {
 
   it('mêmes verbes d’influence : la Chance relance une étape propre ratée', () => {
     const h = hero();
-    const failed: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('tally'), actorId: h.id, label: fixtureText('s1'), rollLabel: 'Résistance', base: 30, target: 30, result: { roll: 88, target: 30, sl: -5, success: false }, rerolled: false};
+    const failed: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('tally'), actorId: h.id, label: fixtureText('s1'), rollLabel: 'Résistance', base: 30, target: 30, result: { roll: 88, target: 30, sl: drFixe(-5), success: verdictFixe(false) }, rerolled: false};
     startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [failed] });
     banc.getState().jetRelancer('cascade', 's1');
     expect(banc.getState().party[0].fortune).toBe(1); // 1 Point de Chance dépensé
@@ -150,7 +151,7 @@ describe('Cascade séquentielle influençable', () => {
     expect(stepInteraction(choix)).toBe('choix');
     expect(stepInteraction(aff)).toBe('affichage');
     expect(stepReady(jet, banc.getState())).toBe(false);
-    expect(stepReady({ ...jet, result: { roll: 10, target: 30, sl: 2, success: true } }, banc.getState())).toBe(true);
+    expect(stepReady({ ...jet, result: { roll: 10, target: 30, sl: drFixe(2), success: verdictFixe(true) } }, banc.getState())).toBe(true);
     expect(stepReady(choix, banc.getState())).toBe(false);
     expect(stepReady({ ...choix, chosen: 'a' }, banc.getState())).toBe(true);
     expect(stepReady(aff, banc.getState())).toBe(true);
@@ -355,7 +356,7 @@ describe('Cascade séquentielle influençable', () => {
   it('runCascadeImmediate : une étape mono OPPOSÉE qu’aucune fenêtre n’a montrée trace ses DEUX camps (LDB 12 l.160)', () => {
     banc.getState().ensemencerLeTirage(7);
     const h = hero();
-    const aT = { roll: 99, target: 5, success: false, sl: -9, isDouble: true, base: 5 }; // DR sous celui de tout défenseur à 55
+    const aT = { roll: 99, target: 5, success: verdictFixe(false), sl: drFixe(-9), isDouble: true, base: 5 }; // DR sous celui de tout défenseur à 55
     const opposee: CascadeStep = { ...step('o1', h.id), meta: { opposed: { aT, attackerName: fixtureText('Le tricheur'), attackerLabel: fixtureText('Pari') } } };
     const jet = runCascadeImmediate(banc.getState, banc.setState, [opposee])![0].result!;
     expect(banc.getState().journal.filter((e) => e.sorte === 'opposition' || e.sorte === 'jet')).toEqual([{

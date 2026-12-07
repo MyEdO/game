@@ -9,6 +9,7 @@ import { refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
 const cat = catalogueDeTest({
@@ -114,7 +115,7 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
     const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
-    const aRoll = { roll: 55, target: 40, success: false, sl: -1, isDouble: false };
+    const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
     const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');
     expect(res.defenderDetail?.label).toBe('Intimidation');

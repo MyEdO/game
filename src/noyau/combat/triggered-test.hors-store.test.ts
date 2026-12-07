@@ -14,7 +14,7 @@ import { intentAllowedFor } from '../netOwnership';
 import { modalOwnerOf } from '../modalArbiter';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { TIME_COST } from '../../engine/timeCost';
-import { DIFFICULTY_MODIFIERS, type Combatant } from '../../engine/types';
+import { modificateurDeDifficulte, type Combatant } from '../../engine/types';
 
 import { testScene } from '../../scenes/test-fixture';
 import { setCadence } from '../../engine/cadence';
@@ -98,7 +98,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     // `base` = Niveau de Compétence NU (`LDB 09 l.17`) ; `target` = valeur TESTÉE de combat + Intermédiaire(0)
     // + `combatTestPenalty` (UNE fois) ; tout l'écart entre les deux est NOMMÉ en `mods` (zéro chip anonyme).
     expect(step.base).toBe(nue);
-    expect(step.target).toBe(rawCombatTestBase(H, { skill: { id: 'resistance' } }, undefined, cat) + DIFFICULTY_MODIFIERS.intermediaire + combatTestPenalty(H, {}, cat));
+    expect(step.target).toBe(rawCombatTestBase(H, { skill: { id: 'resistance' } }, undefined, cat) + modificateurDeDifficulte('intermediaire', '4e') + combatTestPenalty(H, {}, cat));
     expect(inexplique(step)).toBe(0);
     expect(combatTestPenalty(H, {}, cat)).toBe(-20); // 2 pions de Sonné : −10 par pion (LDB 16 l.11) — comptés une fois
   });

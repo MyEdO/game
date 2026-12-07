@@ -17,6 +17,7 @@ import { draineCascade } from './cascade.testkit';
 import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ const perso = (id: string, over: Partial<Combatant> = {}): Combatant => (blessur
 })) as unknown as Combatant;
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2 ; 43 sans double, 44 en double (Coup Critique, LDB 13). */
-const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2, difficulty: 'intermediaire' as const });
+const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 
 const navire = (marin: Combatant): Combatant => {
   const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
@@ -117,7 +118,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     const marin = perso('marin', { important: true, wounds: blessuresDeBase(40), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
     const nav = navire(marin);
     const sort = findSpellById('carreau')!;
-    const incantation: CastResult = { cast: true, roll: 21, target: 90, sl: 4, isCritical: false, isFumble: false };
+    const incantation: CastResult = { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: false, isFumble: false };
     const mres = evaluateMissile(mage, nav, sort, incantation);
     const attendu = evaluateMissile(mage, structuredClone(marin), sort, mres).woundsLost ?? 0;
     expect(attendu).toBeGreaterThan(0);

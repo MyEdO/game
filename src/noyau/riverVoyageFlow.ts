@@ -691,7 +691,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
   if (repair) {
     // Repli SANS pilote humain (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce
     // jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
-    const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng);
+    const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng, 0, undefined, catalogue, repair.ligne.soutien?.avantage);
     tell([
       ligneDeTexte(t('fleuve.coquePercee', { min: minutes })),
       { sorte: 'jet', camp: campDuJet(nomDe(repair.actor), { teste: repair.teste, difficulte: difficulty }, res), reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
@@ -785,7 +785,7 @@ export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) =
   // part pour ce jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
   const { party, catalogue } = get();
   const force = partyAssisted(party, FORCE_DE_RENFLOUAGE, undefined, undefined, catalogue);
-  const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0) : null;
+  const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0, undefined, catalogue, force.support?.avantage) : null;
   tell([
     ligneDeTexte(t('fleuve.echouage', { dmg: degats })),
     ...(force && res ? [{

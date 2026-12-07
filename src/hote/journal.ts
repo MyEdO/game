@@ -5,7 +5,8 @@ import { garanti } from '../lib/garanti';
 import {
   CHAR_LABELS,
   conditionLabel,
-  DIFFICULTY_LABELS,
+  libelleDeDifficulte,
+  getTestPolicy,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -111,6 +112,16 @@ export function redigerSansRattache(e: EntreeDuJournal): string | null {
   return texte !== null && e.deFixe ? `${texte} ${t('journal.deFixe')}` : texte;
 }
 
+/** Le texte d'un Test étendu échoué, par ce qu'il visait. CRB 076 l.113 */
+function texteDeLEtenduEchoue(e: Extract<EntreeDuJournal, { sorte: 'etenduEchoue' }>): string {
+  switch (e.etendu) {
+    case 'dissipation': return t('cs.dispelFailed', { spell: e.objet });
+    case 'degagement': return t('sv.disentangleFailed', { label: e.objet });
+    case 'ouvrage': return t('if.craftFailed', { name: e.porteur, label: e.objet });
+    case 'rituel': return t('if.ritualFailed', { name: e.porteur, label: e.objet });
+  }
+}
+
 function texteDeLEntree(e: EntreeDuJournal): string | null {
   switch (e.sorte) {
     case 'ligne': return e.texte;
@@ -130,6 +141,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
+    case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
     case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t('recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
@@ -190,13 +202,13 @@ function drDuCamp(c: CampDuJet, dr: number): string {
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
 
 /** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
-const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? DIFFICULTY_LABELS[s.difficulte] : '');
+const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, getTestPolicy().coeur) : '');
 
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
   const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : testSkillLabel(s.teste);
-  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: DIFFICULTY_LABELS[s.difficulte] });
+  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, getTestPolicy().coeur) });
 }
 
 /** Ce que la ligne d'un jet dit : son libellé, son issue, si elle nomme le porteur et si elle montre le DR. */
@@ -482,14 +494,14 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
- *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient et pour une qualité jugée ; l'échec du groupe pour la méfiance d'un marchand. */
+ *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient et pour une qualité jugée ; l'échec du groupe pour la méfiance d'un marchand et pour un Test étendu échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': return 'neutre';
-    case 'mefiance': return 'echec';
+    case 'mefiance': case 'etenduEchoue': return 'echec';
   }
 }
 

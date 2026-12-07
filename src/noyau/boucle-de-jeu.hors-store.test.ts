@@ -16,7 +16,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene, type ActionAuthoree } from './monde/scene';
 import { actionsDe, cleActionJouee } from './monde/usable';
-import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
@@ -64,6 +64,7 @@ import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -337,7 +338,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: null, success: false, sl: 0, isDouble: undefined,
+        requireSL: 0, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0), isDouble: undefined,
         onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
     });
@@ -353,7 +354,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
-        requireSL: 0, target: 50, roll: 66, success: false, sl: -1, isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
+        requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
     });
     banc.getState().jetValider('test');
@@ -373,7 +374,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 1, target: 50, roll: 48, success: false, sl: 0, isDouble: false,
+        requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0), isDouble: false,
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
       },
@@ -474,8 +475,8 @@ describe('Boucle de jeu (store)', () => {
     // Résultat d'un Test opposé où la DÉFENSE du héros est ratée sur un double (33).
     const result = {
       hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: false, sl: -1 },
-      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: false, sl: 0 },
+      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: verdictFixe(false), sl: drFixe(-1) },
+      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: verdictFixe(false), sl: drFixe(0) },
       issue: TOUCHE_DE_TEST,
      
     } as any;
@@ -483,9 +484,9 @@ describe('Boucle de jeu (store)', () => {
       battle: { ...b },
       pendingDefense: {
         attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null,
-        atk: { roll: 50, target: 40, success: false, sl: -1, isDouble: false },
+        atk: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
         mode: 'parade',
-        def: { roll: 33, target: 40, success: false, sl: 0, isDouble: true },
+        def: { roll: 33, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: true },
         result,
         suite: { mode: 'machine', coup: {} },
       },
@@ -527,8 +528,8 @@ describe('Boucle de jeu (store)', () => {
       battle: { ...b },
       pendingDefense: {
         attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps',
-        atk: { roll: 12, target: 40, success: true, sl: 4, isDouble: false }, mode: 'parade',
-        def: { roll: 60, target: 40, success: false, sl: 0, isDouble: false }, result,
+        atk: { roll: 12, target: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, mode: 'parade',
+        def: { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: false }, result,
         suite: { mode: 'machine', coup: {} },
       },
       pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
@@ -697,8 +698,8 @@ describe('Boucle de jeu (store)', () => {
         requireSL: 0,
         target: 95,
         roll: null, // pas encore lancé
-        success: false,
-        sl: 0,
+        success: verdictFixe(false),
+        sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: EMPTY_FLOW,
       },
@@ -710,7 +711,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetLancer('test');
     expect(banc.getState().pendingTest!.roll).not.toBeNull();
     // Forcer un jet propre RATÉ (cible 95) pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
     // Chance : relance et consomme un point.
     banc.getState().jetRelancer('test');
     expect(banc.getState().party[0].fortune).toBe(1);
@@ -759,7 +760,7 @@ describe('Boucle de jeu (store)', () => {
         defenderId: H.id,
         weapon: E.weapons[0],
         location: null,
-        atk: { roll: 35, target: 50, success: true, sl: 1, isDouble: false },
+        atk: { roll: 35, target: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
         mode: 'parade',
         def: null,
         result: null,
@@ -772,7 +773,7 @@ describe('Boucle de jeu (store)', () => {
     expect(pd.result).not.toBeNull();
     expect(pd.def).not.toBeNull();
     // Forcer une défense propre RATÉE pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingDefense: { ...pd, def: { ...pd.def!, success: false } } });
+    banc.setState({ pendingDefense: { ...pd, def: { ...pd.def!, success: verdictFixe(false) } } });
     const atkRoll = pd.atk.roll;
     banc.getState().jetRelancer('defense'); // Chance : relance la DÉFENSE
     pd = banc.getState().pendingDefense!;
@@ -1060,8 +1061,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 30, target: 40, success: true, sl: 1, isDouble: false },
-        def: { roll: 80, target: 40, success: false, sl: -4, isDouble: false },
+        atk: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+        def: { roll: 80, target: 40, success: verdictFixe(false), sl: drFixe(-4), isDouble: false },
         result: 'echec',
       },
     });
@@ -1094,8 +1095,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 70, target: 40, success: false, sl: -3, isDouble: false },
-        def: { roll: 10, target: 40, success: true, sl: 3, isDouble: false },
+        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
+        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
         result: 'reussite',
       },
     });
@@ -1125,8 +1126,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 35, target: 45, success: true, sl: 1, isDouble: false },
-        def: { roll: 90, target: 40, success: false, sl: -5, isDouble: false },
+        atk: { roll: 35, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+        def: { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false },
         result: 'echec',
       },
     });
@@ -1177,8 +1178,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 40, target: 40, success: true, sl: 0, isDouble: false },
-        def: { roll: 40, target: 40, success: true, sl: 0, isDouble: false },
+        atk: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
+        def: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
         result: 'egalite',
       },
     });
@@ -1211,8 +1212,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E1.id, // testé contre E1
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 70, target: 40, success: false, sl: -3, isDouble: false },
-        def: { roll: 10, target: 40, success: true, sl: 3, isDouble: false },
+        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
+        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
         result: 'reussite',
       },
     });
@@ -1935,7 +1936,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     const pa = banc.getState().pendingAppraise!;
     expect(pa.gear).toEqual({ scope: 'butin', uid: banc.getState().pendingLoot!.gear[0].uid });
     expect(pa.skillLabel ?? 'Évaluation').toBe('Évaluation');
-    banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
+    banc.setState({ pendingAppraise: { ...pa, roll: 10, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
     expect(line.effect!.identified).toBeUndefined(); // révélé = champ absent
@@ -1953,7 +1954,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.getState().evaluerLObjet(uid, 'detection');
     const pa = banc.getState().pendingAppraise!;
     expect([pa.mode, pa.skillLabel]).toEqual(['detection', 'Intuition']);
-    banc.setState({ pendingAppraise: { ...pa, roll: 95, success: false, sl: -5 } });
+    banc.setState({ pendingAppraise: { ...pa, roll: 95, success: verdictFixe(false), sl: drFixe(-5) } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
     expect([line.effect!.detectTriedBy, line.effect!.identified]).toEqual([['a'], false]);
@@ -1970,12 +1971,12 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     const uid = banc.getState().pendingLoot!.gear[0].uid;
     banc.getState().evaluerLObjet(uid, 'detection');
     const premier = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...premier, roll: 95, success: false, sl: -5 } });
+    banc.setState({ pendingAppraise: { ...premier, roll: 95, success: verdictFixe(false), sl: drFixe(-5) } });
     banc.getState().jetValider('evaluation');
     banc.getState().evaluerLObjet(uid, 'detection');
     const second = banc.getState().pendingAppraise!;
     expect(second.actorId, 'le détecteur qui n’a pas tenté').not.toBe(premier.actorId);
-    banc.setState({ pendingAppraise: { ...second, roll: 5, success: true, sl: 2 } });
+    banc.setState({ pendingAppraise: { ...second, roll: 5, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
     expect(line.effect!.magicKnown).toBe(true);
@@ -1989,7 +1990,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Sac');
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid, 'detection');
     const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 5, success: true, sl: 2 } });
+    banc.setState({ pendingAppraise: { ...pa, roll: 5, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('evaluation');
     const line = banc.getState().pendingLoot!.gear[0];
     expect(line.effect!.detectTriedBy).toEqual(['a']);
@@ -2001,7 +2002,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.getState().interagirAvecLEntite('coffre');
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
     const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 99, success: false, sl: -6 } });
+    banc.setState({ pendingAppraise: { ...pa, roll: 99, success: verdictFixe(false), sl: drFixe(-6) } });
     banc.getState().jetValider('evaluation');
     expect(banc.getState().pendingLoot!.gear[0].effect!.appraiseTriedDay).toBeDefined();
     // Même jour : la re-tentative est refusée (pas de modale).
@@ -2132,7 +2133,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 20, success: true, sl: 3, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 50, roll: 20, success: verdictFixe(true), sl: drFixe(3), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetRelancer('test');
     expect(banc.getState().party[0].fortune).toBe(2); // rien dépensé (jet réussi)
@@ -2145,7 +2146,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
-        requireSL: 0, target: 5, roll: 95, success: false, sl: -9, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 5, roll: 95, success: verdictFixe(false), sl: drFixe(-9), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetRelancer('test'); // 1re relance OK (jet raté)
     expect(banc.getState().party[0].fortune).toBe(1);
@@ -2160,7 +2161,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 2, target: 50, roll: 45, success: false, sl: 0, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 2, target: 50, roll: 45, success: verdictFixe(false), sl: drFixe(0), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetAjouterUnDR('test'); // DR 0 → 1 (< 2)
     expect(banc.getState().party[0].fortune).toBe(2);
@@ -2178,7 +2179,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
       party: [hero],
       // d100 95 > cible 50 : l'issue tient au dé (LDB 12 l.90-94), `requireSL` 0 = aucun seuil de DR exigé.
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetAjouterUnDR('test');
     expect(banc.getState().pendingTest!.sl).toBe(-4); // le DR monte
@@ -2198,7 +2199,7 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
     banc.setState({
       party: [hero],
       pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     return hero;
   }
@@ -2605,7 +2606,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     banc.getState().ensemencerLeTirage(2);
     // L'IA (E) frappe H en mêlée SANS défense opposable (cible sans réaction, cas imposé RAW) :
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.
-    const atk = { roll: 5, target: 80, success: true, sl: 7, isDouble: false };
+    const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const res = resolveMeleePassive(E, H, E.weapons[0], atk, { rng: makeRNG(1595) });
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
@@ -2691,7 +2692,7 @@ describe('Résilience — « Je ne faillirai pas ! » (LDB 17 l.68)', () => {
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
-        requireSL: 0, target: 30, roll: 95, success: false, sl: -6, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 30, roll: 95, success: verdictFixe(false), sl: drFixe(-6), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetForcerLaReussite('test');
     expect(banc.getState().pendingTest!.success).toBe(true);
@@ -2942,7 +2943,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.setState({
       pendingReload: {
         teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: 3, success: true,
+        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true),
       },
     });
     banc.getState().jetValider('rechargement');
@@ -2962,7 +2963,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.setState({
       pendingReload: {
         teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: 3, success: true,
+        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true),
       },
     });
     banc.getState().jetValider('rechargement');
@@ -3033,7 +3034,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.setState({
       pendingReload: {
         teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 2, progressBefore: 1,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 95, target: 40, sl: -2, success: false,
+        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 95, target: 40, sl: drFixe(-2), success: verdictFixe(false),
       },
     });
     banc.getState().jetValider('rechargement');
@@ -3062,7 +3063,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(ligneDe(nomme, refDeRegle('viser'))?.value).toBe(20);
     // …et il PÈSE sur la cible : tout l'écart base→cible est nommé (un +20 annoncé mais non appliqué
     // — ou l'inverse — casse cette égalité).
-    const dv = d.difficultyCombined ?? (d.difficulty ? DIFFICULTY_MODIFIERS[d.difficulty] : 0);
+    const dv = d.difficultyCombined ?? (d.difficulty ? modificateurDeDifficulte(d.difficulty, '4e') : 0);
     expect(d.target - d.base).toBe(dv + (d.mods ?? []).reduce((s, m) => s + m.value, 0));
     banc.getState().jetValider('attaque');
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBe(false);
@@ -3116,7 +3117,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     H.wounds = blessuresDeBase(25, 25, H);
     E.pos = { x: 0, y: 0 }; // adjacents
     E.characteristics.force = 60; // gros frappeur → la touche inflige des Blessures
-    const atk = { roll: 5, target: 80, success: true, sl: 7, isDouble: false };
+    const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const weapon: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
     // Touche subie SANS défense opposable (cas imposé RAW) → doit interrompre le rechargement.
     const res = resolveMeleePassive(E, H, weapon, atk, { rng: makeRNG(1595) }, 'corps');
@@ -3502,8 +3503,8 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
     // force un résultat gagné, sans RNG
     const pb = banc.getState().pendingBargain!;
-    const win = { roll: 10, target: 40, success: true, sl: 3, isDouble: false };
-    const lose = { roll: 80, target: 45, success: false, sl: -3, isDouble: false };
+    const win = { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
+    const lose = { roll: 80, target: 45, success: verdictFixe(false), sl: drFixe(-3), isDouble: false };
     banc.setState({ pendingBargain: { ...pb, roll: win, merchantRoll: lose, result: { attacker: win, defender: lose, winner: 'attaquant', attackerWins: true, netSL: 6, decidedBy: 'dr' } } });
     banc.getState().jetValider('marchandage');
     expect(banc.getState().pendingBargain).toBeNull();
@@ -3520,8 +3521,8 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
     const pb = banc.getState().pendingBargain!;
-    const lose = { roll: 90, target: 40, success: false, sl: -5, isDouble: false };
-    const win = { roll: 10, target: 45, success: true, sl: 3, isDouble: false };
+    const lose = { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false };
+    const win = { roll: 10, target: 45, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
     banc.setState({ pendingBargain: { ...pb, roll: lose, merchantRoll: win, result: { attacker: lose, defender: win, winner: 'defenseur', attackerWins: false, netSL: 8, decidedBy: 'dr' } } });
     banc.getState().jetValider('marchandage');
     expect(banc.getState().merchant!.soured).toBe(true);
@@ -3611,7 +3612,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
+    banc.setState({ pendingAppraise: { ...pa, roll: 10, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('evaluation');
     expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!.identified).toBe(true);
     expect(banc.getState().pendingAppraise).toBeNull();
@@ -3622,7 +3623,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 90, success: false, sl: -3 } });
+    banc.setState({ pendingAppraise: { ...pa, roll: 90, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('evaluation');
     expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!.identified).toBe(false);
   });

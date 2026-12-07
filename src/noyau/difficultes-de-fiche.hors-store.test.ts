@@ -15,10 +15,10 @@ import { gainCorruption } from './corruptionFlow';
 import { fleeTouche } from './pendings';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
-import { clampTarget, rollTest } from '../engine/tests';
+import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
 import { t } from '../i18n';
-import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { refLabel, regles } from '../data';
 import { setDataset } from '../data/overrides';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,6 +32,7 @@ import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -42,7 +43,7 @@ import { avecLaPosition } from './compagnies';
  */
 const cible = (c: Combatant, regle: keyof typeof FICHE_DE_TEST, cle: string) => {
   const [skill, d] = (FICHE_DE_TEST[regle] as Record<string, [string, Difficulty]>)[cle];
-  return clampTarget(testValue(c, { skill: { id: skill } }) + DIFFICULTY_MODIFIERS[d]).target;
+  return clampTarget(cibleDuTest(testValue(c, { skill: { id: skill } }) + modificateurDeDifficulte(d, '4e'))).target;
 };
 
 let banc: Banc;
@@ -239,7 +240,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     banc.setState({ interlude: { ...itl } });
     pratiquer(g, hero.id, 'tester-objets-magiques', { itemUid: 'art1' });
     g().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: 98, success: false, sl: -5 } });
+    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: 98, success: verdictFixe(false), sl: drFixe(-5) } });
     g().jetValider('activite');
     expect(g().pendingCorruption).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
   });

@@ -13,6 +13,7 @@ import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
 import type { Combatant, HitLocation } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,7 +47,7 @@ function setBattle(combatants: Combatant[]): void {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 720, party: [], journal: [], pendingCascade: null, pendingFateSave: null, pendingLogQueue: [] });
 }
 
-const cr: CastResult = { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false };
+const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
 
 /** Lance le Projectile de fixture sur `cible`, touche forcée à `lieu`, et draine la porte. */
 function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation): void {

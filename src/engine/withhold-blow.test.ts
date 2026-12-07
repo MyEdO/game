@@ -12,7 +12,7 @@ import {
 } from './combat';
 import { critiquesDuCoup, relanceLaLocalisation } from './critical';
 import { setRule, resetRule } from './policy';
-import { evaluateTest } from './tests';
+import { evaluateTest, cibleDuTest } from './tests';
 import type { Combatant, Weapon } from './types';
 import type { TriggeredEffect } from './flowCore';
 import { makeRNG } from './dice';
@@ -63,7 +63,7 @@ const flameSword: Weapon = { label: 'Épée ardente', type: 'melee', damage: { p
 const att = () => mk({ label: 'Héros', size: 'moyenne' });
 // Jet « double » réussi (33 : dizaines = unités → Critique), PAS multiple de 10 → isole le Critique du double
 // de celui d'Empaleuse (l.282), qui ne se déclencherait pas ici de toute façon.
-const dbl = evaluateTest(33, 60); // success, isDouble=true, units=3
+const dbl = evaluateTest(33, cibleDuTest(60)); // success, isDouble=true, units=3
 
 const enAA = () => { beforeEach(() => setRule('combat-aa-blessures', 'aa')); afterEach(() => resetRule('combat-aa-blessures')); };
 
@@ -92,7 +92,7 @@ describe('Retenir ses coups — Critique supprimé sauf mise à 0 (AA 07 l.59-61
 describe('Retenir ses coups sur une cible déjà à 0 : la Localisation relancée garde le profil retenu (AA 07 l.59, l.61 ; #1595 c.6227274650 Q2)', () => {
   enAA();
   const aZero = (over: Partial<Combatant> = {}) => mk({ wounds: blessuresDeBase(12, 0), kind: 'heros', ...over });
-  const atk = evaluateTest(35, 60);
+  const atk = evaluateTest(35, cibleDuTest(60));
 
   it('Estoc Perforante contre PA 2 : la Localisation relancée ne compte pas Perforante', () => {
     const armure = { tete: 0, brasG: 2, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -120,14 +120,14 @@ describe('Retenir ses coups — Atouts retirés (AA 07 l.61)', () => {
   enAA();
   it('Percutante retirée : les Dégâts ne reçoivent PAS le bonus de l’Atout (même jet)', () => {
     // roll 27 (unités 7) : Percutante = +unités aux Dégâts. Retenir l’annule → −7 Blessures.
-    const atk = evaluateTest(27, 60); // success, units=7
+    const atk = evaluateTest(27, cibleDuTest(60)); // success, units=7
     const normal = resolveMeleePassive(att(), mk(), percutanteSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, false);
     const withheld = resolveMeleePassive(att(), mk(), percutanteSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, true);
     expect(normal.woundsLost! - withheld.woundsLost!).toBe(7); // exactement le dé des unités (bonus Percutante)
   });
 
   it('Perforante retirée : l’armure n’est PLUS percée (même jet)', () => {
-    const atk = evaluateTest(35, 60); // success
+    const atk = evaluateTest(35, cibleDuTest(60)); // success
     const armoured = () => mk({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } });
     const normal = resolveMeleePassive(att(), armoured(), perforanteSword, atk, { rng: makeRNG(1595) }, 'corps', [], undefined, false);
     const withheld = resolveMeleePassive(att(), armoured(), perforanteSword, atk, { rng: makeRNG(1595) }, 'corps', [], undefined, true);
@@ -137,7 +137,7 @@ describe('Retenir ses coups — Atouts retirés (AA 07 l.61)', () => {
   it('Taille retirée : attaquant plus grand → ni ×N ni Atout de Taille', () => {
     const big = mk({ label: 'Ogre', size: 'enorme' });   // gap +2 vs Moyenne → ×2 + Atouts de Taille
     const small = mk({ label: 'Ogre', size: 'moyenne' }); // même Force, sans bonus de Taille
-    const atk = evaluateTest(25, 60); // success, units=5
+    const atk = evaluateTest(25, cibleDuTest(60)); // success, units=5
     const normalBig = resolveMeleePassive(big, mk(), plainSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, false);
     const withheldBig = resolveMeleePassive(big, mk(), plainSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, true);
     const withheldSmall = resolveMeleePassive(small, mk(), plainSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, true);
@@ -163,7 +163,7 @@ describe('Retenir ses coups — gardes RAW (mêlée seule, jamais En flammes / p
 
 describe("Retenir ses coups en 'ldb' — tout Coup Critique ignoré, rien d'autre (LDB 18 l.30)", () => {
   it('le double ne fait plus de Coup Critique, les Atouts restent (Percutante)', () => {
-    const atk = evaluateTest(33, 60);
+    const atk = evaluateTest(33, cibleDuTest(60));
     const normal = resolveMeleePassive(att(), mk(), percutanteSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, false);
     const withheld = resolveMeleePassive(att(), mk(), percutanteSword, atk, { rng: makeRNG(1595) }, undefined, [], undefined, true);
     expect(normal.critical).toBe(true);
@@ -192,7 +192,7 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
   });
 
   it('tir défendu (`finishRanged`) : Coup Critique ignoré', () => {
-    const rate = evaluateTest(95, 40);
+    const rate = evaluateTest(95, cibleDuTest(40));
     const normal = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { rng: makeRNG(1595) }, 10, undefined, [], undefined, [], 2, undefined, false);
     const withheld = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { rng: makeRNG(1595) }, 10, undefined, [], undefined, [], 2, undefined, true);
     expect(normal.critical).toBe(true);

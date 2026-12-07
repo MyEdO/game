@@ -9,6 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { Dialogue } from './monde/scene';
+import { verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,7 +64,7 @@ describe('dialogue.reponse — avancée différée pendant un Test', () => {
   it('résolution du Test → la branche s’applique PUIS le dialogue avance', () => {
     banc.setState({ party: [hero()], dialogue: { dialogue: makeDialogue(true), nodeId: 'n1', session: 1 } });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 5, success: true } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 5, success: verdictFixe(true) } });
     banc.getState().jetValider('test');
     expect(banc.getState().flags.gagne).toBe(true); // effet de branche appliqué
     expect(banc.getState().dialogue?.nodeId).toBe('n2'); // avancée APRÈS résolution
@@ -73,7 +74,7 @@ describe('dialogue.reponse — avancée différée pendant un Test', () => {
   it('échec au Test → branche d’échec appliquée, dialogue avance quand même', () => {
     banc.setState({ party: [hero()], dialogue: { dialogue: makeDialogue(true), nodeId: 'n1', session: 1 } });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'tenter');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
     banc.getState().jetValider('test');
     expect(banc.getState().flags.perd).toBe(true);
     expect(banc.getState().dialogue?.nodeId).toBe('n2');

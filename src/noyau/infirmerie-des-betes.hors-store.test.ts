@@ -11,6 +11,7 @@ import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { refusDeSoins } from './medicFlow';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +37,7 @@ const blessuresDuChien = () => {
 function soignerAvecSucces(): void {
   g().jetLancer('soins');
   const ph = garanti(g().pendingHeal, 'soins', 'soin lancé');
-  banc.setState({ pendingHeal: { ...ph, roll: 10, success: true, sl: 2 } });
+  banc.setState({ pendingHeal: { ...ph, roll: 10, success: verdictFixe(true), sl: drFixe(2) } });
   g().jetValider('soins');
 }
 function poser(party: Combatant[]): void {

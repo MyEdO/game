@@ -21,11 +21,13 @@
 import type { TravelActivityResult } from './activities';
 import type { EncounterCategory } from './travelTables';
 import { isImpressiveSuccess } from './tests';
+import { getTestPolicy } from './testPolicy';
 
 export function stageEncounterCategory(results: readonly TravelActivityResult[]): EncounterCategory | null {
   const tested = results.filter((r) => r.roll != null);
   if (!tested.length) return null;
-  if (tested.some((r) => isImpressiveSuccess(r.success, r.sl))) return 'positives';
+  const coeur = getTestPolicy().coeur;
+  if (tested.some((r) => isImpressiveSuccess(r.success, r.sl, coeur))) return 'positives';
   const failed = tested.filter((r) => !r.success).length;
   if (failed === 0) return null;
   return failed * 2 > tested.length ? 'dangereuses' : 'fortuites';

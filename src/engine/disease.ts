@@ -29,7 +29,8 @@ import { findTableEntry } from './tables';
 import { spellOps, type FlowTestNode } from './flowCore';
 import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { seuilsDesPaliers } from './tests';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { GameOp } from './ops';
 import type { PsychTrait } from './psychology';
@@ -505,7 +506,7 @@ function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue): string {
   return t('dz.cured', { name: nomDe(p), disease: diseaseLabel(dz.id, cat) });
 }
 
-/** LDB 20 l.200 */
+/** LDB 20 l.200 ; paliers du cœur, CRB 024 l.97-108 */
 export function applyDiseasePersist(
   c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
@@ -515,12 +516,13 @@ export function applyDiseasePersist(
   const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
   const cure = () => { remove(); log.push(ligneDeTexte(guerison(c, dz, cat))); };
+  const seuils = seuilsDesPaliers(coeurDeLaPartie(cat));
   if (success) cure();
-  else if (sl <= -6) {
+  else if (sl <= -seuils.stupefiant) {
     remove();
     log.push(ligneDeTexte(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
     log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat));
-  } else if (sl <= -2) {
+  } else if (sl <= -seuils.normal) {
     remove();
     log.push(ligneDeTexte(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
     log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat));

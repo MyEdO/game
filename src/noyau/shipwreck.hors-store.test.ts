@@ -23,6 +23,7 @@ import { garanti } from '../lib/garanti';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
@@ -74,7 +75,7 @@ function documentDeNaufrage(): DocumentDeNaufrage | null {
 /** Étape de Natation dont le jet est POSÉ en RÉUSSITE : l'issue du Test ne dépend d'aucun dé ambiant
  *  (position du flux RNG partagé du worker, #1014) — seule la conséquence est sous mesure. */
 function swimSuccess(step: CascadeStep): CascadeStep {
-  return { ...step, result: { roll: 5, target: step.target!, sl: Math.floor((step.target! - 5) / 10), success: true } };
+  return { ...step, result: { roll: 5, target: step.target!, sl: drFixe(Math.floor((step.target! - 5) / 10)), success: verdictFixe(true) } };
 }
 
 function freshState() {
@@ -148,7 +149,7 @@ describe('beginShipwreck — cascade de survie (héros pilotés par un humain, d
     expect(casc.participants).toHaveLength(1);
     const stepId = casc.participants[0].id;
     // Force un ÉCHEC sur l'étape courante (comme `cascade.hors-store.test.ts`) puis dépense la Chance : succès forcé.
-    set({ pendingCascade: { ...casc, participants: [{ ...casc.participants[0], result: { roll: 88, target: casc.participants[0].target!, sl: -5, success: false } }] } });
+    set({ pendingCascade: { ...casc, participants: [{ ...casc.participants[0], result: { roll: 88, target: casc.participants[0].target!, sl: drFixe(-5), success: verdictFixe(false) } }] } });
     get().jetRelancer('cascade', stepId); // 1 Point de Chance dépensé (relance simple)
     expect(get().party[0].fortune).toBe(0);
     get().jetForcerLaReussite('cascade', stepId); // Résilience — ici on force directement le succès pour clore le test
@@ -254,7 +255,7 @@ describe('#1262 V2 L4 — un jet NÉ ROULÉ sans pilote ne se force pas ; un jet
     expect(etape.result, 'le porteur surfacé garde SON jet à jouer').toBeNull();
     // Échec POSÉ (aucun dé ambiant) : c'est l'état nominal où la Résilience se dépense (LDB 17 l.68).
     set({ pendingCascade: { ...casc, participants: casc.participants.map((s) => (s.id === etape.id
-      ? { ...s, result: { roll: 88, target: s.target!, sl: -5, success: false } } : s)) } });
+      ? { ...s, result: { roll: 88, target: s.target!, sl: drFixe(-5), success: verdictFixe(false) } } : s)) } });
 
     get().jetForcerLaReussite('cascade', etape.id);
 
@@ -280,7 +281,7 @@ describe('#1262 V2 L4 — un jet NÉ ROULÉ sans pilote ne se force pas ; un jet
     const etape = casc.participants.find((s) => s.actorId === humain)!;
     /** Échec POSÉ, identique dans les deux régimes : seule la cadence change entre les deux mesures. */
     const rate = () => set({ pendingCascade: { ...get().pendingCascade!, participants: get().pendingCascade!.participants
-      .map((s) => (s.id === etape.id ? { ...s, result: { roll: 97, target: 40, sl: -6, success: false }, forcee: false } : s)) } });
+      .map((s) => (s.id === etape.id ? { ...s, result: { roll: 97, target: 40, sl: drFixe(-6), success: verdictFixe(false) }, forcee: undefined } : s)) } });
     const resultOf = () => get().pendingCascade!.participants.find((s) => s.id === etape.id)!.result!;
 
     rate();

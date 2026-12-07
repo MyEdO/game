@@ -1,6 +1,6 @@
 /** NADJ 16 l.9-11 */
 import { RNG } from './dice';
-import { rollTest, resolveOpposed, easeDifficulty, TestResult, type JetDeTest } from './tests';
+import { rollTest, resolveOpposed, easeDifficulty, bumpSL, TestResult, type JetDeTest } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -93,7 +93,7 @@ export function resolveTavernRound(
 ): TavernRoundOutcome {
   const ps = roundSL(playerTR, game.drCap) + (drBonus.joueur ?? 0);
   const os = roundSL(opponentTR, game.drCap) + (drBonus.adversaire ?? 0);
-  const opp = resolveOpposed({ ...playerTR, sl: ps }, { ...opponentTR, sl: os });
+  const opp = resolveOpposed(bumpSL(playerTR, ps - playerTR.sl), bumpSL(opponentTR, os - opponentTR.sl));
   // NADJ 16 l.105 ; #1921 c.6233078802.
   const departageGeneral = game.tieBreak === undefined || opp.decidedBy === 'dr';
   const winner = !departageGeneral || opp.winner === 'egalite' ? 'egalite' : opp.winner === 'attaquant' ? 'joueur' : 'adversaire';

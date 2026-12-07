@@ -1,0 +1,316 @@
+/**
+ * L'issue d'un Test sous le cœur `5e` (#6162), jouée sous le jeu des tests 5e (`JEU_DE_TEST_5E`), depuis les exemples du
+ * CRB : CRB 024 l.14, l.24-27, l.39, l.43-48, l.58-63, l.67-75, l.81-83, l.97-108, l.120-140 ; CRB 036 l.19, l.72-74 ;
+ * CRB 076 l.111-113 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`).
+ */
+import { describe, it, expect } from 'vitest';
+import { ouvrirLeBanc, catalogueDuJeu5e } from './banc.testkit';
+import { FLOWS } from './rollFlowSpecs';
+import {
+  cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, extendedTestStep, opposedReasons, poserLeModulateurDesJets, resolveOpposed,
+  reverseRoll, slTier, jetPose, ISSUE_AVANT_LE_JET, jeterLeDe, type TestResult,
+} from '../engine/tests';
+import { setDesFixes } from '../engine/fixedDie';
+import { rollLine } from './ligneDeJet';
+import { applierDe, opposedCascadeRoll, oppositionDeLEtape } from './cascade';
+import { sequenceCumulsDeLaManche } from './sequenceCore';
+import { getTestPolicy } from '../engine/testPolicy';
+import { resetRule, rule, setRule } from '../engine/policy';
+import { regle, regleActive } from '../data/schemas/catalogue/catalogue';
+import { composeDifficulty, jeterLAttaque } from '../engine/combat';
+import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';
+import { unarmedWeapon } from '../engine/items';
+import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { JET_DE_TEST } from '../engine/tests.testkit';
+import { t } from '../i18n';
+import type { CascadeStep, PendingExtendedTest } from './pendings';
+import { TESTE_DE_TEST } from './cascade.testkit';
+import { cleDeFixture } from './noyau.testkit';
+import { fixtureText } from '../i18n/fixtureText';
+
+const CAT_5E = catalogueDuJeu5e();
+const p5 = () => getTestPolicy(CAT_5E);
+const issue = (r: Pick<TestResult, 'success' | 'sl'>) => ({ success: r.success, sl: r.sl });
+/** Le d100 `roll` d'un Test de valeur `valeur` à la Difficulté `d`, hors combat. */
+const jet = (roll: number, valeur: number, d: Parameters<typeof cibleDuTest>[1] = DIFFICULTE_PAR_DEFAUT) =>
+  evaluateTest(roll, cibleDuTest(valeur, d, 0, p5()), undefined, p5());
+
+const heros = (id: string, talents: Combatant['talents'] = []): Combatant => blessuresSurLeProfil({
+  id, name: id, label: id, kind: 'heros', characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
+  wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
+  armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents, movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
+}) as unknown as Combatant;
+
+describe('issue d’un Test au 5e', () => {
+  it('la politique du cœur 5e ne lit aucune règle optionnelle du 4e', () => {
+    expect(p5()).toMatchObject({ coeur: '5e', autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY });
+  });
+
+  it('Markus : Discrétion 39, dé 41, Difficulté Moyenne (+2 DR) : réussite +1 (CRB 024 l.120)', () => {
+    expect(issue(jet(41, 39, 'accessible'))).toEqual({ success: true, sl: 1 });
+  });
+
+  it('le 66 de Markus : échec et double, Maladresse au moins −5 (CRB 024 l.124)', () => {
+    expect(issue(jet(66, 39, 'accessible'))).toEqual({ success: false, sl: -5 });
+  });
+
+  it('le 11 sous Difficile (−1 DR), Athlétisme 30 : réussite et double, Critique au moins +5 (CRB 024 l.126)', () => {
+    expect(issue(jet(11, 30, 'complexe'))).toEqual({ success: true, sl: 5 });
+  });
+
+  it('un SL final nul se lit au dé : +0 sous la valeur, −0 au-dessus (CRB 024 l.24-27)', () => {
+    expect(issue(jet(41, 45))).toEqual({ success: true, sl: 0 });
+    expect(issue(jet(48, 45))).toEqual({ success: false, sl: 0 });
+  });
+
+  it('les bandes automatiques sont contredites par le DR : 03 réussit à +0, 98 échoue à −0 (CRB 024 l.39)', () => {
+    expect(issue(jet(3, 10, 'tresDifficile'))).toEqual({ success: true, sl: 0 });
+    expect(issue(jet(98, 120))).toEqual({ success: false, sl: 0 });
+  });
+
+  it('une valeur de 105 n’a pas de plafond : dé 50, +5 (CRB 024 l.14)', () => {
+    expect(issue(jet(50, 105))).toEqual({ success: true, sl: 5 });
+  });
+
+  it('un double de Mêlée en combat ne touche pas au SL ; hors combat, il le porte à +5 (CRB 036 l.72-74)', () => {
+    const combat = evaluateTest(33, cibleDuJetDeCombat(50, 'intermediaire', 0, p5()), undefined, p5());
+    expect({ ...issue(combat), isDouble: combat.isDouble }).toEqual({ success: true, sl: 2, isDouble: true });
+    expect(issue(jet(33, 50))).toEqual({ success: true, sl: 5 });
+  });
+
+  it('les paliers du Tableau des Résultats (CRB 024 l.97-108)', () => {
+    expect([0, 1, -2, 3, -4, 5].map((sl) => slTier(sl, '5e'))).toEqual(['minime', 'normal', 'normal', 'impressionnant', 'impressionnant', 'stupefiant']);
+  });
+});
+
+describe('Test opposé au 5e', () => {
+  it('Salundra +3 contre l’orc +2 : elle l’emporte de +1 (CRB 024 l.138)', () => {
+    const salundra = jet(23, 55);
+    const orc = jet(23, 45);
+    expect([salundra.sl, orc.sl]).toEqual([3, 2]);
+    expect(resolveOpposed(salundra, orc, p5())).toMatchObject({ winner: 'attaquant', netSL: 1, decidedBy: 'dr' });
+  });
+
+  it('l’orc −2 contre Salundra −4 : il l’emporte de +2 (CRB 024 l.140)', () => {
+    const orc = jet(50, 30);
+    const salundra = jet(56, 15);
+    expect([orc.sl, salundra.sl]).toEqual([-2, -4]);
+    expect(resolveOpposed(orc, salundra, p5())).toMatchObject({ winner: 'attaquant', netSL: 2 });
+  });
+
+  it('+0 bat −0, quel que soit le camp (arbitrage du 2026-12-06)', () => {
+    const plus = jet(41, 45);
+    const moins = jet(48, 45);
+    expect(resolveOpposed(moins, plus, p5()).winner).toBe('defenseur');
+    expect(resolveOpposed(plus, moins, p5()).winner).toBe('attaquant');
+  });
+
+  it('à issue égale, l’initiateur l’emporte et sa ligne le dit (CRB 024 l.83)', () => {
+    const o = resolveOpposed(jet(24, 45), jet(34, 55), p5());
+    expect(o).toMatchObject({ winner: 'attaquant', decidedBy: 'initiateur', netSL: 0 });
+    expect(opposedReasons(o)).toEqual([{ by: 'initiateur' }, undefined]);
+  });
+});
+
+describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
+  it('une réussite apporte au moins +1, un échec retire au moins 1', () => {
+    expect(extendedTestStep(2, { success: true, sl: 0 }, 5, '5e')).toMatchObject({ sl: 1, total: 3, echoue: false });
+    expect(extendedTestStep(2, { success: false, sl: 0 }, 5, '5e')).toMatchObject({ sl: -1, total: 1, echoue: false });
+  });
+
+  it('un cumul qui passe sous 0 fait échouer le Test', () => {
+    expect(extendedTestStep(1, { success: false, sl: -2 }, 5, '5e')).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
+  });
+
+  it('un Test étendu de scène qui échoue se ferme', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    const h = heros('H');
+    banc.setState({ battle: null, party: [h] });
+    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 40, drCible: 10 });
+    const p = banc.getState().pendingExtendedTest!;
+    banc.setState({ pendingExtendedTest: { ...p, total: 1, rounds: [{ id: 'round-1', interactive: true, result: { ...jet(70, 40), target: 40 } }] } });
+    banc.getState().jetValider('testEtendu');
+    expect(banc.getState().pendingExtendedTest).toBeNull();
+  });
+
+  it('une Dissipation qui échoue efface le cumul du lanceur et laisse le Sort', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    const effet = { label: 'Maléfice', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 5, casterId: 'ennemi', label: 'Maléfice' } };
+    const mage = { ...heros('mage'), dispel: { spellId: 'malefice', spellCasterId: 'ennemi', total: 1 } };
+    const cible = { ...heros('cible'), kind: 'ennemi', pos: { x: 5, y: 5 }, activeEffects: [effet] } as unknown as Combatant;
+    banc.setState({ battle: { combatants: [mage, cible], order: ['mage', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as never });
+    banc.setState({ pendingDispel: {
+      casterId: 'mage', spellId: 'malefice', spellCasterId: 'ennemi', label: 'Maléfice', ni: 5, value: 50,
+      ligne: rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'intermediaire' }, CAT_5E), result: jetPose(jet(70, 50)),
+    } });
+    banc.getState().jetValider('dissipation');
+    const [m, c] = banc.getState().battle!.combatants;
+    expect({ dispel: m.dispel, effets: c.activeEffects?.length }).toEqual({ dispel: undefined, effets: 1 });
+  });
+});
+
+describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’essais (CRB 076 l.113)', () => {
+  /** L'étape `kind` jetée à −2 DR, échec, appliquée par son applier de cascade. */
+  const appliquer = (kind: string, get: () => unknown, set: (p: object) => void) =>
+    applierDe(kind)!(get as never, set as never, { id: kind, kind, label: kind, result: { ...jet(70, 50), sl: -2, success: false } } as never, undefined, { steps: [], index: 0 });
+
+  it('l’Extermination des nuisibles repart de zéro', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    banc.setState({ vessel: { infestation: { label: 'Rats', progres: 1, drCible: 10 } } as never });
+    appliquer('equipage-extermination', banc.getState, banc.setState);
+    expect(banc.getState().vessel!.infestation!.progres).toBe(0);
+  });
+
+  it('le dégagement des Débris repart de zéro, et le journal le dit', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    banc.setState({ travelPlan: { sea: { lines: [], entangled: { label: 'Débris', progress: 1, need: 6 } } } as never });
+    const issue = appliquer('mer-degagement-debris', banc.getState, banc.setState);
+    expect(banc.getState().travelPlan!.sea!.entangled!.progress).toBe(0);
+    expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: 'Débris' }] });
+  });
+
+  it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const seq = { definition: 'course', manche: 1, cumuls: { joueur: 1, adversaire: 2 }, parametres: { target: 10 }, chargeUtile: {} };
+    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2 }, adversaire: { success: true, sl: 1 } });
+    expect(perdants).toEqual(['joueur']);
+  });
+});
+
+describe('Difficulté au 5e', () => {
+  it('se dit en DR (CRB 024 l.74)', () => {
+    expect(libelleDeDifficulte('difficile', '5e')).toBe('Difficile (−2 DR)');
+  });
+
+  it('les circonstances restent en lignes, la Difficulté déclarée s’affiche, sans plafond (CRB 024 l.58-63)', () => {
+    const circonstances = [{ label: 'brouillard', value: -20, famille: 'circonstance' as const }, { label: 'Localisation visée', value: -20, famille: 'circonstance' as const }];
+    expect(composeDifficulty('intermediaire', circonstances, CAT_5E)).toEqual({ difficulty: 'intermediaire', mods: circonstances, circCombined: -40 });
+  });
+});
+
+describe('règles du 4e sous le cœur 5e', () => {
+  it('une règle optionnelle du 4e lue sous le 5e lève, surcharge comprise ; un lecteur piloté par la donnée la lit inactive', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const refus = t('houseRules.refus.horsCoeur', { id: 'test-dr-rapide', coeur: '5e' });
+    expect(() => regle('test-dr-rapide', CAT_5E)).toThrow(refus);
+    expect(() => rule('test-dr-rapide')).toThrow(refus);
+    setRule('test-dr-rapide', true);
+    try {
+      expect(() => rule('test-dr-rapide')).toThrow(refus);
+    } finally {
+      resetRule('test-dr-rapide');
+    }
+    expect(regleActive('test-dr-rapide', CAT_5E)).toBeUndefined();
+  });
+
+  it('la voie d’inversion manuelle n’est pas offerte : Studieux sur une Recherche étendue (CRB 024 l.50-54)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    const etendu: PendingExtendedTest = {
+      actorId: 'H', label: 'Recherche', skillLabel: 'Recherche', skill: { id: 'recherche' }, target: 55, drCible: 5, total: 0,
+      rounds: [{ id: 'round-1', interactive: true, result: { ...jet(64, 55), target: 55 } }],
+    };
+    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])], pendingExtendedTest: etendu });
+    expect(FLOWS.testEtendu.reverseAvailable(banc.getState, 'round-1')).toBe(false);
+    expect(FLOWS.testEtendu.fermetures(banc.getState, 'round-1').inverser).toBe('nonOffert');
+  });
+});
+
+describe('Localisation au 5e (CRB 036 l.19)', () => {
+  it('sous Avantage, le dé de l’attaque est le dé retenu, dont la Localisation inverse les chiffres', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 0 }));
+    try {
+      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', CAT_5E);
+      expect(issue(attaque)).toEqual({ success: true, sl: 3 });
+      expect([attaque.roll, reverseRoll(attaque.roll)]).toEqual([17, 71]);
+    } finally {
+      poserLeModulateurDesJets(avant);
+    }
+  });
+
+  it('le DR que l’Avantage ajoute s’évalue sur le dé retenu et se trace à part', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 1 }));
+    try {
+      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', CAT_5E);
+      expect({ ...issue(attaque), roll: attaque.roll, drDAvantage: attaque.drDAvantage }).toEqual({ success: true, sl: 4, roll: 17, drDAvantage: 1 });
+    } finally {
+      poserLeModulateurDesJets(avant);
+    }
+  });
+});
+
+describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; CRB 076 l.91)', () => {
+  /** Une Activité sous Difficile (−2 DR), valeur 50, d'un héros qui a 2 points de Fortune. */
+  const ouvrir = () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+    const ligne = rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'difficile' }, CAT_5E);
+    banc.setState({
+      battle: null, party: [{ ...heros('H'), fortune: 2 }],
+      pendingActivity: {
+        heroId: 'H', kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 50, difficulty: 'difficile', ligne,
+        roll: null, target: 0, ...ISSUE_AVANT_LE_JET, teste: { skill: { id: 'athletisme' } },
+      },
+    });
+    banc.getState().jetLancer('activite');
+    return banc.getState;
+  };
+  const pose = (get: ReturnType<typeof ouvrir>) => get().pendingActivity!;
+
+  it('un jet rangé se réévalue sur sa cible avec ses −2 : 45 contre 50 reste −1', () => {
+    const r = jetPose(jet(45, 50, 'difficile'));
+    expect(issue(evaluateTest(r.roll, cibleBrute(r), undefined, p5()))).toEqual({ success: false, sl: -1 });
+  });
+
+  it('le jet posé porte ses −2', () => {
+    const get = ouvrir();
+    expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
+  });
+
+  it('la Chance ajoute +1 DR aux −2 de la Difficulté', () => {
+    const get = ouvrir();
+    const { roll, success } = pose(get);
+    get().jetAjouterUnDR('activite');
+    expect(issue(pose(get))).toEqual({ success, sl: jet(roll!, 50, 'complexe').sl });
+  });
+
+  it('la relance jette un dé neuf sous les mêmes −2', () => {
+    const get = ouvrir();
+    get().jetRelancer('activite');
+    expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
+  });
+
+  it('le dé choisi s’évalue sous les mêmes −2 : 30 contre 50 donne +0', () => {
+    setDesFixes(true);
+    try {
+      const get = ouvrir();
+      get().jetImposerLeResultat('activite', 30);
+      expect(issue(pose(get))).toEqual({ success: true, sl: 0 });
+    } finally {
+      setDesFixes(false);
+    }
+  });
+});
+
+describe('le jet rangé d’une étape opposée garde son Avantage (CRB 024 l.50-54)', () => {
+  it('l’opposition relue depuis l’étape rangée égale celle du jet neuf, DR d’Avantage compris', () => {
+    ouvrirLeBanc({ catalogue: CAT_5E });
+    const policy = getTestPolicy(CAT_5E);
+    const aT = evaluateTest(40, cibleDuTest(50, DIFFICULTE_PAR_DEFAUT, 0, policy), 50, policy);
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll, dr: 1 }));
+    try {
+      const ecarts = Array.from({ length: 100 }, (_, i) => i + 1).filter((roll) => {
+        const t = jeterLeDe(JET_DE_TEST, roll, cibleDuTest(35, DIFFICULTE_PAR_DEFAUT, 0, policy), 35, policy);
+        const range = opposedCascadeRoll(t, { aT }, t.target, 35);
+        const step: CascadeStep = {
+          difficulty: DIFFICULTE_PAR_DEFAUT, teste: TESTE_DE_TEST, id: 's', kind: cleDeFixture('tally'), actorId: 'h', label: fixtureText('s'), rollLabel: 'Défense',
+          base: 35, target: t.target, result: null, meta: { opposed: { aT, attackerName: fixtureText('a'), attackerLabel: fixtureText('a') } },
+        };
+        return oppositionDeLEtape(step, range)!.netSL !== resolveOpposed(aT, { ...t, base: 35 }).netSL;
+      });
+      expect(ecarts).toEqual([]);
+    } finally {
+      poserLeModulateurDesJets(avant);
+    }
+  });
+});

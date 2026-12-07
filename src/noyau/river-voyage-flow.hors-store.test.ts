@@ -35,7 +35,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import { propulsionDuNavire } from '../engine/shipBuild';
 import { skillBaseValue, testValue, partyAssisted } from '../engine/skills';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
+import { modificateurDeDifficulte } from '../engine/types';
 import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { CascadeStep, PendingCascade } from './pendings';
@@ -53,6 +53,7 @@ import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 import { texteDe, jetDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /**
  * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -313,7 +314,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
       return (kind: CascadeStep['kind']) => garanti(steps.find((s) => s.kind === kind), kind, 'étape du jour');
     };
     const appliquer = (step: CascadeStep, echec?: number) => {
-      const etape = echec === undefined ? step : { ...step, result: { roll: 95, target: garanti(step.target, step.id, 'cible'), success: false, sl: echec } };
+      const etape = echec === undefined ? step : { ...step, result: { roll: 95, target: garanti(step.target, step.id, 'cible'), success: verdictFixe(false), sl: drFixe(echec) } };
       return garanti(applierDe(step.kind), step.kind, 'applier')(getDuVoyage, set, etape, get().party.find((h) => h.id === step.actorId), { steps: [etape], index: 0 });
     };
     const second = cat === b;
@@ -352,13 +353,13 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const etapeDeCote = jour('fort', 'cote');
     const tack = etapeDeCote('fleuveVirementDeBord');
     expect(tack.difficulty).toBe(louvoyage);
-    expect(tack.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[louvoyage]);
+    expect(tack.target).toBe(pilote.value + modificateurDeDifficulte(louvoyage, '4e'));
     expect(tack.meta?.savoir).toBe(savoir);
     expect(tack.stake).toEqual(stakeRef('voyage', 'fleuve-louvoyage', { values: { pourcentageDuVent: second ? 30 : 10 } }, cat));
     const navigation = etapeDeCote('fleuveNavigation');
     expect(navigation.actorId).toBe(nav.actorId);
     expect(navigation.meta?.savoir).toBe(savoir);
-    expect(navigation.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[difficulte]);
+    expect(navigation.target).toBe(pilote.value + modificateurDeDifficulte(difficulte, '4e'));
     expect(get().travelPlan?.river?.day?.forceDrift).toBe(false);
     appliquer(navigation, -2);
     expect(get().travelPlan?.river?.day?.forceDrift).toBe(!second);
@@ -379,12 +380,12 @@ it('applique au même équipage les effets, les malus et le redressement du cata
 
     const greement = jour('tres-fort', 'contraire')('fleuveGreement');
     expect(greement.difficulty).toBe(voile);
-    expect(greement.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[voile]);
+    expect(greement.target).toBe(pilote.value + modificateurDeDifficulte(voile, '4e'));
     expect(greement.meta?.savoir).toBe(savoir);
     expect(greement.stake).toEqual(stakeRef('voyage', 'fleuve-preserver-greement', { values: { malusHorsDeControle: horsDeControle } }, cat));
     const chavirage = jour('tres-fort', 'cote')('fleuveChavirage');
     expect(chavirage.difficulty).toBe(voile);
-    expect(chavirage.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[voile]);
+    expect(chavirage.target).toBe(pilote.value + modificateurDeDifficulte(voile, '4e'));
     expect(chavirage.meta?.savoir).toBe(savoir);
     expect(chavirage.stake).toEqual(stakeRef('voyage', 'fleuve-chavirage', { values: { rounds: 2 } }, cat));
     const premier = garanti(appliquer(chavirage, -6)?.insert?.find((s) => s.kind === 'fleuveRedressement'), chavirage.id, 'premier round');
@@ -392,7 +393,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(premier.stake).toEqual(stakeRef('voyage', 'fleuve-redressement', { values: { nextPenalty: cumul, rounds: 2 } }, cat));
     expect(malus(premier)).toEqual([]);
     expect(premier.meta?.savoir).toBe(savoir);
-    const cible = pilote.value + DIFFICULTY_MODIFIERS[redressement];
+    const cible = pilote.value + modificateurDeDifficulte(redressement, '4e');
     expect(premier.target).toBe(cible);
     const suivant = garanti(appliquer(premier, -6)?.insert?.find((s) => s.kind === 'fleuveRedressement'), premier.id, 'deuxième round');
     expect(suivant.difficulty).toBe(redressement);
@@ -648,7 +649,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     const evitement = applierDe(peril.kind)!(get, set, peril, get().party[0], { steps: [peril], index: 0 })!.insert![0];
     expect(evitement.kind).toBe('fleuvePerilNavigation');
     expect(evitement.stake).toMatchObject({ values: variante ? { hits: 3, damagePerHit: 4 } : { hits: 2, damagePerHit: 10 } });
-    const rate = { ...evitement, result: { roll: 99, target: evitement.target!, sl: -3, success: false } };
+    const rate = { ...evitement, result: { roll: 99, target: evitement.target!, sl: drFixe(-3), success: verdictFixe(false) } };
     applierDe(rate.kind)!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
     const apresCollision = avant - (variante ? 12 : 20);
     expect(coque()).toBe(apresCollision);
@@ -772,7 +773,7 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     ];
     const detect = {
       id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: ownerId, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
-      result: { roll: 99, target: 30, sl: -6, success: false }, meta: { perilId: 'eaux-peu-profondes' },
+      result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) }, meta: { perilId: 'eaux-peu-profondes' },
     };
     const echouage = Array.from({ length: 40 }, (_, seed) => {
       set({ possessions, travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!, journal: [] });
@@ -941,7 +942,7 @@ describe('descente end-to-end — le Reik jusqu\'à Altdorf (cascades jour + nui
 describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage passe par la porte', () => {
   function riggingFailStep(actorId: string) {
     return cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'rig', kind: 'fleuveGreement', actorId, rollLabel: 'Voile', base: 40, target: 40,
-      result: { roll: 90, target: 40, sl: -5, success: false } }], { title: 'Journée', purpose: 'travelDay' });
+      result: { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) } }], { title: 'Journée', purpose: 'travelDay' });
   }
 
   /** MSRC 07 l.78 : « Toute personne présente sur le pont » — la rangée vise la STATION, et personne
@@ -1040,7 +1041,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
   const capsizeStep = () => ({
     id: 'fleuve-chavirage', kind: 'fleuveChavirage' as const, actorId: get().party[0].id, icon: 'nautique/vent' as const,
     label: fixtureText('Retirer la voile (chavirage)'), rollLabel: 'Voile', teste: { skill: { id: 'voile', spec: 'chaland' } }, base: 40, difficulty: 'accessible' as const,
-    target: 60, result: { roll: 95, target: 60, sl: -3, success: false }, interactive: true, meta: { savoir: 0 },
+    target: 60, result: { roll: 95, target: 60, sl: drFixe(-3), success: verdictFixe(false) }, interactive: true, meta: { savoir: 0 },
   });
 
   it('un chavirage insère le Round 1 (Navigation Accessible, aucune chip de malus)', () => {
@@ -1056,7 +1057,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // figée à la construction du jour.
     const pilote = partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } })!;
     expect(r1!.base).toBe(skillBaseValue(pilote.actor, { skill: { id: 'voile', spec: 'chaland' } })); // Niveau de Compétence NU
-    expect(r1!.target).toBe(pilote.value + DIFFICULTY_MODIFIERS.accessible);
+    expect(r1!.target).toBe(pilote.value + modificateurDeDifficulte('accessible', '4e'));
     expect(malus(r1!)).toEqual([]); // aucun MALUS de navigation au 1ᵉʳ Round
     expect(inexplique(r1!)).toBe(0); // …et rien d'anonyme : le Soutien lui-même est nommé
     expect(r1!.rollLabel).toBe('Voile'); // la ligne NOMME la Compétence
@@ -1069,7 +1070,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     const round0 = {
       id: 'river-capsize-right-0', kind: 'fleuveRedressement' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const,
       label: fixtureText('Redressement du bateau — Round 1/3'), rollLabel: 'Voile', teste: { skill: { id: 'voile', spec: 'chaland' } }, base: 40, difficulty: 'accessible' as const,
-      target: 60, result: { roll: 98, target: 60, sl: -4, success: false }, interactive: true,
+      target: 60, result: { roll: 98, target: 60, sl: drFixe(-4), success: verdictFixe(false) }, interactive: true,
       meta: { rightRound: 0, rightRounds: be },
     };
     const out0 = applierDe('fleuveRedressement')!(get, set, round0, undefined, { steps: [round0], index: 0 });
@@ -1079,12 +1080,12 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     expect(lignesDe(round1!.mods, RULE_REF['navigation-chavirage']))
       .toEqual([{ label: t('fleuve.cumulDeRedressement', { n: 2 }), value: -5, famille: 'circonstance', ref: RULE_REF['navigation-chavirage'] }]);
     const pilote2 = partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } })!;
-    expect(round1!.target).toBe(pilote2.value + DIFFICULTY_MODIFIERS.accessible - 5);
+    expect(round1!.target).toBe(pilote2.value + modificateurDeDifficulte('accessible', '4e') - 5);
     expect(inexplique(round1!)).toBe(0);
     expect(get().travelPlan!.river!.sunk).toBeFalsy();
 
     // Dernier Round (index BE−1) échoué → naufrage.
-    const last = { ...round1!, meta: { ...round1!.meta, rightRound: be - 1 }, result: { roll: 99, target: 50, sl: -5, success: false } };
+    const last = { ...round1!, meta: { ...round1!.meta, rightRound: be - 1 }, result: { roll: 99, target: 50, sl: drFixe(-5), success: verdictFixe(false) } };
     applierDe('fleuveRedressement')!(get, set, last, undefined, { steps: [last], index: 0 });
     expect(get().travelPlan!.river!.sunk).toBe(true);
   });
@@ -1095,7 +1096,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     const round0 = {
       id: 'river-capsize-right-0', kind: 'fleuveRedressement' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const,
       label: fixtureText('Redressement du bateau — Round 1/3'), rollLabel: 'Voile', teste: { skill: { id: 'voile', spec: 'chaland' } }, base: 40, difficulty: 'accessible' as const,
-      target: 60, result: { roll: 12, target: 60, sl: 4, success: true }, interactive: true,
+      target: 60, result: { roll: 12, target: 60, sl: drFixe(4), success: verdictFixe(true) }, interactive: true,
       meta: { rightRound: 0, rightRounds: 3 },
     };
     const out = applierDe('fleuveRedressement')!(get, set, round0, undefined, { steps: [round0], index: 0 });
@@ -1185,7 +1186,7 @@ describe('chavirage — le compte de Rounds de redressement a un plancher (#1112
     const step = {
       id: 'fleuve-chavirage', kind: 'fleuveChavirage' as const, actorId: get().party[0].id, icon: 'nautique/vent' as const,
       label: fixtureText('Retirer la voile (chavirage)'), rollLabel: 'Voile', teste: { skill: { id: 'voile', spec: 'chaland' } }, base: 40, difficulty: 'accessible' as const,
-      target: 60, result: { roll: 95, target: 60, sl: -3, success: false }, interactive: true, meta: { savoir: 0 },
+      target: 60, result: { roll: 95, target: 60, sl: drFixe(-3), success: verdictFixe(false) }, interactive: true, meta: { savoir: 0 },
     };
     const out = applierDe('fleuveChavirage')!(get, set, step, undefined, { steps: [step], index: 0 });
     const r1 = (out?.insert ?? []).find((s) => s.kind === 'fleuveRedressement')!;
@@ -1322,7 +1323,7 @@ describe('Navigation du jour — base NUE + Soutien NOMMÉ, cible invariante (#1
     expect(nav.base, 'Niveau de Compétence NU (LDB 09 l.17)').toBe(nue);
     expect(soutienDe(nav), 'le Soutien est une ligne de mod NOMMÉE').toBe(picked.support.bonus);
     // CIBLE INVARIANTE : valeur SOUTENUE + Difficulté (Intermédiaire +0, aucun malus de dérive ici).
-    expect(nav.target).toBe(jetee + picked.support.bonus + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(nav.target).toBe(jetee + picked.support.bonus + modificateurDeDifficulte('intermediaire', '4e'));
     // CLIQUET « zéro chip anonyme » : l'État est NOMMÉ lui aussi, il ne reste aucun écart muet.
     expect(inexplique(nav), 'aucune chip « autres » : États compris, tout est nommé').toBe(0);
   });

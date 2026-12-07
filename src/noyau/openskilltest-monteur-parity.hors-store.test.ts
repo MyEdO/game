@@ -8,8 +8,8 @@ import { makeRNG } from '../engine/dice';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { rollStep } from './rollSeam';
-import { DIFFICULTY_MODIFIERS, type Combatant, type ModLine } from '../engine/types';
-import { clampTarget } from '../engine/tests';
+import { modificateurDeDifficulte, type Combatant, type ModLine, type Difficulty } from '../engine/types';
+import { clampTarget, cibleDuTest } from '../engine/tests';
 import { testStatePenalty } from '../engine/conditions';
 import { battleRng, seedBattleRng } from './battleRng';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -21,7 +21,7 @@ import { composerLeJeu } from '../hote/catalogue';
 
 /**
  * PARITÉ de la cible d'un Test de scène : le calcul HISTORIQUE d'`openSkillTest`
- * (`value + DIFFICULTY_MODIFIERS[difficulty] + météo`, borné par `clampTarget`) et le MONTEUR
+ * (`value + modificateurDeDifficulte(difficulty, '4e') + météo`, borné par `clampTarget`) et le MONTEUR
  * canonique (`rollStep`, `rollSeam.ts`) rendent la MÊME cible ET le MÊME écrêtage — sur les quatre
  * régimes que ce site fait vivre : acteur sain, acteur à États + Soutien + malus social FONDUS,
  * allègement de Difficulté (`easierIf`), météo maritime SUR la cible. Le 5ᵉ cas exerce l'écrêtage.
@@ -62,8 +62,8 @@ const seaPlan = (precip: 'legeres' | 'abondantes' | 'tres-abondantes'): TravelPl
 } as unknown as TravelPlan);
 
 /** La cible HISTORIQUE, telle que le site la calculait avant le monteur (oracle de la parité). */
-function cibleHistorique(value: number, difficulty: keyof typeof DIFFICULTY_MODIFIERS, meteo = 0): { target: number; clamped?: number } {
-  return clampTarget(value + DIFFICULTY_MODIFIERS[difficulty] + meteo);
+function cibleHistorique(value: number, difficulty: Difficulty, meteo = 0): { target: number; clamped?: number } {
+  return clampTarget(cibleDuTest(value + modificateurDeDifficulte(difficulty, '4e') + meteo));
 }
 
 /** Les deux montages d'une même situation, comparés champ à champ (cible ET écrêtage). */
@@ -141,7 +141,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     expect(pt.difficulty).not.toBe('difficile'); // allégée d'un cran
     expect(pt.psychMod).toBe(-10); // Préjugé (LDB 21)
     expect(pt.target).toBe(38); // Soc 50 +8 avances −10 Préjugé −10 Complexe (allégée d'un cran)
-    const vieux = cibleHistorique(pt.skillValue, pt.difficulty as keyof typeof DIFFICULTY_MODIFIERS);
+    const vieux = cibleHistorique(pt.skillValue, pt.difficulty as Difficulty);
     const monteur = rollStep({
       actor: h1, test: { skill: { id: 'marchandage' } }, difficulty: pt.difficulty,
       valeur: pt.skillValue,
@@ -263,7 +263,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     const statut = ligneDe(pt.mods, RULE_REF.statut)!;
     expect(statut.value).toBe(10);
     expect(pt.psychMod).toBeUndefined();
-    expect(pt.base! + pt.mods!.reduce((s, m) => s + m.value, 0) + DIFFICULTY_MODIFIERS[pt.difficulty]).toBe(pt.target);
+    expect(pt.base! + pt.mods!.reduce((s, m) => s + m.value, 0) + modificateurDeDifficulte(pt.difficulty, '4e')).toBe(pt.target);
   });
 
   it('sous l’option « Réaction au Statut », la ligne DIT l’inversion (label et valeur de la même source)', () => {

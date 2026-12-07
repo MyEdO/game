@@ -48,7 +48,7 @@ import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
 import { currentSeason, isColdSeason, weatherFromRoll, type Season } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
-import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, tableStepDef } from './cascade';
 import { bandStep, monoStep, rollStep } from './rollSeam';
@@ -76,6 +76,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
 let banc: Banc;
@@ -752,7 +753,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
     set({ party: [h], pendingCascade: null, journal: [] });
     const steps = buildWeatherResistanceSteps(get, 'neige');
     // Jet FORCÉ en échec (déterministe) : la rangée est prête → jetValider('cascade') commit → applier.
-    steps[0].participants![0].result = { roll: 99, target: steps[0].participants![0].target, sl: -4, success: false };
+    steps[0].participants![0].result = { roll: 99, target: steps[0].participants![0].target, sl: drFixe(-4), success: verdictFixe(false) };
     set({ pendingCascade: cascadeDeTest(steps, { title: 'Traversée', icon: 'repos/froid' }) });
     get().jetValider('cascade');
     const st = get();
@@ -837,7 +838,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
     expect(st.base, 'Niveau de Compétence NU (LDB 09 l.17)').toBe(nue);
     expect(soutienDe(st), 'le Soutien est une ligne de mod NOMMÉE').toBe(soutien.bonus);
     // CIBLE INVARIANTE : la valeur SOUTENUE + la Difficulté Accessible (+20) — inchangée par la migration.
-    expect(st.target).toBe(jetee + soutien.bonus + DIFFICULTY_MODIFIERS.accessible);
+    expect(st.target).toBe(jetee + soutien.bonus + modificateurDeDifficulte('accessible', '4e'));
     // CLIQUET « zéro chip anonyme » : l'État est NOMMÉ lui aussi, il ne reste aucun écart muet.
     expect(inexplique(st), 'aucune chip « autres » : États compris, tout est nommé').toBe(0);
   });
@@ -878,7 +879,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
     expect(st.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(st)).toBe(picked.support.bonus);
-    expect(st.target).toBe(picked.value + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(st.target).toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(st)).toBe(0);
   });
 
@@ -894,7 +895,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(km2.base, 'base NUE : ni le Soutien ni la pénalité ne s’y cachent').toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(lignesDe(km2.mods, refDeRegle('allure-forcee-attelage'))).toEqual([ligneAllureForcee(1)]);
     expect(soutienDe(km2)).toBe(picked.support.bonus);
-    expect(km2.target).toBe(picked.value + ligneAllureForcee(1)!.value + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(km2.target).toBe(picked.value + ligneAllureForcee(1)!.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(km2), 'aucune chip « autres » : le −10 compte UNE fois').toBe(0);
   });
 
@@ -983,7 +984,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(control!.actorId).toBe(picked.actor.id);
     expect(control!.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(control!), 'le Soutien s’applique aussi à la reprise (LDB 12 l.189)').toBe(picked.support.bonus);
-    expect(control!.target, 'la cible NE dépend PAS de la surface : même valeur soutenue').toBe(picked.value + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(control!.target, 'la cible NE dépend PAS de la surface : même valeur soutenue').toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(control!)).toBe(0);
   });
 });

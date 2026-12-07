@@ -17,6 +17,7 @@ import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { drFixe } from './tests.testkit';
 
 const VDM = 'magie-vdm-incantation';
 
@@ -59,7 +60,7 @@ const ap = (n: number) => ({ tete: n, brasG: n, brasD: n, corps: n, jambeG: n, j
 /** Projectile SANS attribut de Domaine : Dégâts du Sort + DR + BFM seulement. NI 1. */
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 1, range: null, target: 1, duration: null, desc: 'Projectile magique, Dégâts +4.' };
 /** Jet réussi 44 (loc stable par dé inversé), DR 3, NI requis figé par `evaluateCasting`. */
-const cast = (sl: number, niRequired = 1): CastResult => ({ cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false, niRequired });
+const cast = (sl: number, niRequired = 1): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false, niRequired });
 
 const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
 const nu = () => mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA, aucune résistance

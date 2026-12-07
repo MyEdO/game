@@ -40,6 +40,7 @@ import type { GenreDEtape } from './tablesPosees';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { MenaceId } from '../engine/menace';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -264,7 +265,7 @@ describe('gueule de bois (LDB 09 l.485) — due par TOUTE rangée du dessoûlage
 
     const p = get().pendingCascade!;
     const rows = desso.participants!.map((r, i) => ({
-      ...r, result: i === 0 ? { roll: 1, target: r.target, sl: 3, success: true } : { roll: 99, target: r.target, sl: -3, success: false },
+      ...r, result: i === 0 ? { roll: 1, target: r.target, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: r.target, sl: drFixe(-3), success: verdictFixe(false) },
     }));
     set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s.id === desso.id ? { ...s, participants: rows } : s)) } });
     get().jetValider('cascade');
@@ -421,7 +422,7 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
       const p = get().pendingCascade!;
       const cur = p.participants[p.cursor];
       vus.push({ kind: cur.kind, id: String(cur.id) });
-      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: 50, target: r.target, sl: 0, success: true } }));
+      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: 50, target: r.target, sl: drFixe(0), success: verdictFixe(true) } }));
       set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
       get().jetValider('cascade');
     }
@@ -453,7 +454,7 @@ describe('SONDE D — Exposition (chaleur) de bout en bout : drop → cancelsRow
     expect(wave0.meta?.waves).toBe(2);
     // Les DEUX ratent leur Test.
     const p = get().pendingCascade!;
-    const rows = wave0.participants!.map((r) => ({ ...r, result: { roll: 99, target: r.target, sl: -5, success: false } }));
+    const rows = wave0.participants!.map((r) => ({ ...r, result: { roll: 99, target: r.target, sl: drFixe(-5), success: verdictFixe(false) } }));
     set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
     get().jetValider('cascade');
 
@@ -487,7 +488,7 @@ describe('vague suivante d’Exposition : le porteur réserviste de la rangée',
       }],
     } as never); // ids de fixture hors de l'index des ids
     const [vague0] = exposureWaveBand([nuit({ id: 'expo-r', kind: 'exposition-nocturne', hero: 'r' })], 'chaleur', 2);
-    const ratee = { ...vague0, participants: vague0.participants!.map((row) => ({ ...row, result: { roll: 99, target: row.target, sl: -5, success: false } })) };
+    const ratee = { ...vague0, participants: vague0.participants!.map((row) => ({ ...row, result: { roll: 99, target: row.target, sl: drFixe(-5), success: verdictFixe(false) } })) };
 
     const [vague1] = nextExposureWave(get, ratee, [ratee]);
     expect(vague1.participants!.map((row) => [row.id, row.meta?.priorFails])).toEqual([['r', 1]]);

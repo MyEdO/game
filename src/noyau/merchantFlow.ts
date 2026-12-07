@@ -16,7 +16,7 @@ import { isHeld } from '../engine/weaponLoad';
 import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
-import { SL_ASTOUNDING, cibleMesuree, estJete } from '../engine/tests';
+import { seuilsDesPaliers, cibleMesuree, estJete, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, type FaitDAcquisition, type FaitDePrix } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
@@ -61,7 +61,7 @@ import {
 import { actorStatus } from '../engine/social';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
@@ -354,7 +354,7 @@ const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money
  *  négociateur. Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
   const best = partyAssisted(party, { skill: { id: 'marchandage' } }, undefined, undefined, cat);
-  return best ? bargainPct(true, SL_ASTOUNDING, hasBargainBonus(best.actor, cat)) : 0;
+  return best ? bargainPct(true, seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant, hasBargainBonus(best.actor, cat)) : 0;
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -1350,7 +1350,7 @@ function acquitterLeMarchandage(get: Get, set: Set): void {
   const outcome = issueDuMarchandage(garanti(pb.result, pb.playerId, 'jet du Marchandage'), pb.negotiator);
   const c = pb.contrepartie;
   // LDB 59 l.43
-  const mefiance = c.kind === 'marchand' && !outcome.won && outcome.drNet >= SL_ASTOUNDING;
+  const mefiance = c.kind === 'marchand' && !outcome.won && outcome.drNet >= seuilsDesPaliers(coeurDeLaPartie(s.catalogue)).stupefiant;
   const prix = prixDuMarchandage(s, pb);
   if (prix) s.ecrireAuJournal(entreeDeFait(garanti(actorIn(s, pb.playerId), pb.playerId, 'marchandeur'), prix));
   if (mefiance) s.ecrireAuJournal({ sorte: 'mefiance', marchand: dataLabel(pb.opposant.label) });
@@ -1427,14 +1427,14 @@ function openAppraise(
 ): void {
   const { party, catalogue: cat } = get();
   const best = garanti(appraiseLeader(party, mode, cible, cat), itemName, 'meneur de l’évaluation (`refusDEvaluation`)');
-  const ligne = rollLine({ actor: best.actor, test: APPRAISE_SKILL[mode], difficulty: 'intermediaire', valeur: best.value, ...(best.support.bonus > 0 ? { soutien: best.support } : {}) }, cat);
+  const ligne = rollLine({ actor: best.actor, test: APPRAISE_SKILL[mode], difficulty: 'intermediaire', valeur: best.value, soutien: best.support }, cat);
   set({ pendingAppraise: {
     actorId: best.actor.id, ...target, itemName,
     // Le libellé de la Compétence vient du REGISTRE, par id stable — jamais un nom écrit au call-site.
     mode, skillLabel: refLabel('skills', APPRAISE_SKILL[mode].skill, undefined, cat),
     truePriceBrass: fiche ? toBrass(priceToMoney(fiche.price)) : 0,
     availability: fiche?.availability ?? null,
-    ligne, ...cibleMesuree(ligne), roll: null, success: false, sl: 0,
+    ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET,
   } });
 }
 

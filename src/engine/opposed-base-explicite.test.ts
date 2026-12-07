@@ -13,7 +13,7 @@
  *  3. les producteurs de combat posent la leur à l'accesseur canon (`combatBaseValue`/`defenseBaseValue`).
  */
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from './tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { rollTest, resolveOpposed, opposedReasons, type TestResult } from './tests';
 import { makeRNG } from './dice';
 import {
@@ -64,7 +64,7 @@ const SKILLS_DODGE = [{ id: 'esquive', advances: 15 }] as unknown as Combatant['
 
 /** Jet FORGÉ (aucun dé) : seul le triplet lu par le départage compte. */
 const tr = (target: number, sl: number, base?: number): TestResult =>
-  ({ roll: 1, target, success: true, sl, isDouble: false, ...(base != null ? { base } : {}) });
+  ({ roll: 1, target, success: verdictFixe(true), sl: drFixe(sl), isDouble: false, ...(base != null ? { base } : {}) });
 
 describe('#1153 L6 — `rollTest` ne pose aucune valeur nue', () => {
   it('la valeur TESTÉE ne se fait plus passer pour la nue du départage', () => {
@@ -89,8 +89,8 @@ describe('#1153 L6 — une opposition sans nue explicite retombe sur les DEUX ci
     // A déclare sa nue (20) et teste Difficile (75 − 20 = cible 55) ; B ne déclare rien (cible 40).
     // Repli tout-ou-rien → [55, 40] : A l'emporte. Si `rollTest` reposait `base = value`, B opposerait
     // 40 à la nue 20 de A et RENVERSERAIT le verdict sur deux grandeurs différentes.
-    const a = { ...rollTest(JET_DE_TEST, 75, 'difficile', makeRNG(11)), base: 20, success: true, sl: 2 };
-    const b = { ...rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(12)), success: true, sl: 2 };
+    const a = { ...rollTest(JET_DE_TEST, 75, 'difficile', makeRNG(11)), base: 20, success: verdictFixe(true), sl: drFixe(2) };
+    const b = { ...rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(12)), success: verdictFixe(true), sl: drFixe(2) };
     expect([a.target, b.target]).toEqual([55, 40]);
     const opp = resolveOpposed(a, b);
     expect(opp.winner).toBe('attaquant');
@@ -163,7 +163,7 @@ describe('#1153 L6 — la nue survit au RollBreakdown (fenêtre de défense, Cha
     // À DR égal, 50 (nue de l'attaquant) < 45+20 (nue du défenseur) : le RAW donne le défenseur. Avec
     // la fondue 70, l'attaquant l'emportait — sur une grandeur que l'écran ne montre nulle part.
     expect(defenseBaseValue(D, 'esquive', undefined, undefined, cat)).toBe(65);
-    expect(resolveOpposed({ ...atk, sl: 2 }, { ...def, sl: 2 }).winner).toBe('defenseur');
+    expect(resolveOpposed({ ...atk, sl: drFixe(2) }, { ...def, sl: drFixe(2) }).winner).toBe('defenseur');
   });
 
   it('la Chance ne change pas la GRANDEUR du départage : même nue avant et après re-hydratation', () => {

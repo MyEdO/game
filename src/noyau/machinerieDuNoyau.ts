@@ -14,6 +14,7 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { PossessionInput } from '../engine/possession';
 import type { PendingDesignationHeros, PendingExtendedTest } from './pendings';
+import type { CibleMesuree } from '../engine/tests';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -92,7 +93,7 @@ export interface MachinerieDuNoyau {
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
-  ouvrirLeTestEtendu: (opts: { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; target: number; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; dispel?: { spellId: string; casterId: IdDeCombattant; label: string }; outcome?: PendingExtendedTest['outcome']; stake?: StakeRef; suite?: Flow }) => void;
+  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; dispel?: { spellId: string; casterId: IdDeCombattant; label: string }; outcome?: PendingExtendedTest['outcome']; stake?: StakeRef; suite?: Flow }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;

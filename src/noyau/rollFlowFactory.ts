@@ -24,7 +24,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
@@ -50,12 +50,15 @@ import {
   forcedTR,
   reussiteForcee,
   bestForcedRoll,
-  cibleBrute,
+  cibleDe,
   relancer,
   jeterLeDe,
   type CeQueTeste,
   type JetDeTest,
   type TestResult,
+  cibleDuTest,
+  type Cible,
+  type CibleMesuree,
 } from '../engine/tests';
 import {
   applyReverse,
@@ -191,7 +194,7 @@ export function fermetureDeLaResilience(a: RollActorView, v: RollInfluenceView):
 export interface PendingBase {
   rerolled?: boolean;
   /** Réussite forcée par Résilience (LDB 17 l.68) — posé par `forcerLaReussite`, ouvre `imposerLeResultat`. */
-  forcee?: boolean;
+  forcee?: true;
   /** MENACE à laquelle ce Test RÉSISTE (« Résistance (Menace) », LDB 10 l.1016-1020 : `maladie` /
    *  `corruption` / `mutation` / `magie` / `poison`…) — posé par le SITE qui ouvre le pending/l'étape.
    *  Présent + talent disponible ⇒ le verbe `resister` offre l'auto-succès (1× par spec et par séance). */
@@ -233,9 +236,9 @@ export interface ForcedResolve {
  */
 export interface ForcedPick {
   roll: number;
-  /** Cible du dé AVANT bornage (`cibleBrute` d'un jet posé) : le constructeur qui réévalue le dé
-   *  (`evaluateTest`/`forcedTR`) la borne et en mesure l'écrêtage lui-même. */
-  target: number;
+  /** Cible du dé (`cibleDe` du jet posé) : le constructeur qui réévalue le dé (`evaluateTest`/`forcedTR`) la borne
+   *  et en mesure l'écrêtage lui-même. */
+  cible: Cible;
   /** Valeur NUE testée (avant Difficulté et modificateurs), quand le slot la porte : le `TestResult`
    *  reconstruit sur un dé CHOISI ou FIXÉ la reconduit, faute de quoi le départage d'un Test opposé
    *  (LDB 12 l.160) retombe sur les cibles modifiées des deux camps. */
@@ -247,10 +250,10 @@ export interface ForcedPick {
   max?: number;
 }
 
-/** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : sa cible AVANT
- *  bornage (`cibleBrute`) et sa valeur nue. SEULE forme de lecture des accesseurs de dé. */
-export function deDuJet(t: { roll: number; target: number; base?: number; clamped?: number }, critable = false): ForcedPick {
-  return { roll: t.roll, target: cibleBrute(t), ...(t.base != null ? { base: t.base } : {}), critable };
+/** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : la cible d'un dé qui le remplace
+ *  (`cibleDe`) et sa valeur nue. SEULE forme de lecture des accesseurs de dé. */
+export function deDuJet(t: CibleMesuree & { roll: number; base?: number }, critable = false): ForcedPick {
+  return { roll: t.roll, cible: cibleDe(t), ...(t.base != null ? { base: t.base } : {}), critable };
 }
 
 /**
@@ -269,7 +272,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   applyRoll: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
   /** Cible du dé de l'acteur (valeur ≤ = réussite) → source de `maxForcedRoll`/`evaluateTest`. ABSENT ⇒ le
    *  flux ne construit jamais de dé forcé (opposé binaire → `forceWin` ; pas de picker → pas de setForcedRoll). */
-  dieTarget?: (slot: Slot, actor: Combatant, s?: Jeu & Partial<CatalogueDeLaPartie>) => number | null;
+  dieTarget?: (slot: Slot, actor: Combatant, s?: Jeu & Partial<CatalogueDeLaPartie>) => Cible | null;
   /** Plancher de DR d'une réussite forcée (défaut 1 ; opposé attaque/défense : DR de l'opposant + 1). */
   floorSL?: (slot: Slot, actor: Combatant) => number;
   /** forceSuccess « sans re-dériver le dé » : opposé BINAIRE (→ issue « success ») ou flip-success simple.
@@ -336,11 +339,11 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
      *  `null` → non concerné. */
     skillOf: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get<Jeu>, p: P) => ReverseQuery | null;
     /** Dé/cible ACTEUR courants (post-jet, avant inversion). `null` → rien à inverser. */
-    current: (slot: Slot, p: P) => { roll: number; target: number } | null;
+    current: (slot: Slot, p: P) => { roll: number; cible: Cible } | null;
     /** ÉVALUATION de la rangée pour le Test naturel `tr` (dé contre la cible de `current`) : le patch du
      *  slot et l'issue qu'il porte. SOURCE UNIQUE de l'offre du Talent (« si cela entraîne un succès »),
      *  de l'aperçu et de l'application — `success` REFLÈTE le jet réel, jamais forcé. */
-    evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get<Jeu>, tr: IssueDuDe, p: P) => { patch: Partial<Slot>; issue: IssueDuDe } | null;
+    evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get<Jeu>, tr: TestResult, p: P) => { patch: Partial<Slot>; issue: IssueDuDe } | null;
   };
   /** Lentille de dérivation des verbes d'influence (cf. `RollFlowLens`). PRÉSENTE ⇒ la fabrique compose
    *  bonusSL/forceSuccess/setForcedRoll/resist depuis elle (le `bonus` et la branche `if(forced)` de
@@ -729,8 +732,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   // forcer ? » et renvoie `null` sur une réussite — le joueur pourrait alors CHOISIR son dé de Résilience
   // (LDB 17 l.68) sur un Test qu'il vient de forcer, et le sélecteur disparaîtrait sous ses doigts.
   // Avant le jet, repli sur `dieTarget` (la cible n'existe encore nulle part ailleurs).
-  const lensDieTarget = (slot: Slot, actor: Combatant | undefined, s?: Jeu): number | null =>
-    (L?.actorTR(slot) ? cibleBrute(L.actorTR(slot)!) : null) ?? (actor && L?.dieTarget ? L.dieTarget(slot, actor, s) : null);
+  const lensDieTarget = (slot: Slot, actor: Combatant | undefined, s?: Jeu): Cible | null =>
+    (L?.actorTR(slot) ? cibleDe(L.actorTR(slot)!) : null) ?? (actor && L?.dieTarget ? L.dieTarget(slot, actor, s) : null);
   // ACCESSEUR DE DÉ, dérivé UNE fois : déclaré par la spec, sinon obtenu de la lentille (le jet POSÉ fait
   // foi — sa cible reste vraie une fois le Test réussi, là où `dieTarget` encode « reste-t-il à forcer ? »
   // et s'éteint).
@@ -741,7 +744,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           const tr = L.actorTR(slot);
           if (tr) return deDuJet(tr);
           const tgt = lensDieTarget(slot, actor, s);
-          return tgt == null ? null : { roll: bestForcedRoll(tgt), target: tgt, critable: false };
+          return tgt == null ? null : { roll: bestForcedRoll(tgt.valeur), cible: tgt, critable: false };
         }
       : undefined);
   // Un écrivain de lentille exige un acteur LIVE ; l'accesseur déclaré, lui, peut s'en passer
@@ -778,11 +781,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     return !spec.multi && spec.jetImpose?.(p as unknown as Slot) ? 'jetImpose' : null;
   };
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
-   *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. */
-  const voieDInversion = (s: Jeu, get: Get<Jeu>, p: P, slot: Slot):
-    { actor: Combatant; cur: { roll: number; target: number }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
+   *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Le `5e`
+   *  ne l'offre pas : son inversion est l'Avantage du jet (CRB 024 l.50-54). */
+  const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
+    { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    if (!rev) return 'nonOffert';
+    if (!rev || coeurDeLaPartie(catalogueDu(s)) === '5e') return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';
@@ -793,7 +797,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const evaluer: EvaluationDeRangee = (tr) => rev.evaluate(s, slot, actor, get, tr, p)?.issue ?? null;
     const policy = spec.die?.policy?.(s, p);
     // L'aperçu nul (rangée sans évaluation : cible ou porteur absent) ferme la voie : le jeton ne se dépense jamais pour rien.
-    const voieOuverte = engineReverseAvailable(actor, q, cur.roll, cur.target, evaluer, policy) && !!engineReversePreview(actor, q, cur.roll, cur.target, evaluer, policy);
+    const voieOuverte = engineReverseAvailable(actor, q, cur.roll, cur.cible, evaluer, policy) && !!engineReversePreview(actor, q, cur.roll, cur.cible, evaluer, policy);
     return voieOuverte ? { actor, cur, q, evaluer, policy } : 'sansVoieDInversion';
   };
   /** Le dé CHOISI (Résilience, slot `forcee`) ou FIXÉ (option « Dés fixés ») : un accesseur qui lit le dé du slot et
@@ -833,7 +837,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           // (oppSL+1, LDB 17 l.68). Le plancher de DR vient DU FLUX (`floorSL`, défaut 1) — jamais un
           // résiduel en dur : un flux peut déclarer 0 (Test rendu aux dés, #1000). Le dé porte l'`isDouble`
           // (Critique) correct.
-          const die = bestForcedRoll(tgt);
+          const die = bestForcedRoll(tgt.valeur);
           const sl = Math.max(evaluateTest(die, tgt).sl, floor);
           return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), die, tgt, sl, cur?.base), p);
         }
@@ -974,13 +978,13 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const jet = jetDuDe(s, loc.slot, actor, p);
         const policy = spec.die?.policy?.(s, p);
         if (fixed) {
-          const tr = jet ? jeterLeDe(jet, r, cur.target, cur.base, policy) : evaluateTest(r, cur.target, cur.base, policy);
+          const tr = jet ? jeterLeDe(jet, r, cur.cible, cur.base, policy) : evaluateTest(r, cur.cible, cur.base, policy);
           return dieWrite(s, loc.slot, actor, get, tr, p);
         }
-        if (r > maxForcedRoll(cur.target, policy)) return null;
+        if (r > maxForcedRoll(cur.cible.valeur, policy)) return null;
         const floor = dieFloor(loc.slot, actor, p);
-        const nat = evaluateTest(r, cur.target, cur.base, policy);
-        const tr = jet ? reussiteForcee(r, cur.target, Math.max(nat.sl, floor), cur.base, policy) : nat;
+        const nat = evaluateTest(r, cur.cible, cur.base, policy);
+        const tr = jet ? reussiteForcee(r, cur.cible, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
       if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;
@@ -1004,7 +1008,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // CIBLE : `lensDieTarget` (le jet POSÉ fait foi) — `dieTarget` seul s'éteint sur un Test déjà réussi,
       // et l'auto-succès du talent, offert APRÈS une réussite, se serait forcé contre une cible 0.
       const resolveResist = L
-        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? 0; return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), 1, tgt, sl, cur?.base), p); }
+        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), 1, tgt, sl, cur?.base), p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit, get().catalogue);
     },
@@ -1035,7 +1039,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const voie = voieDInversion(s, get, p, loc.slot); if (typeof voie === 'string') return;
-      const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.target, voie.evaluer, voie.policy); if (!tr) return;
+      const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy); if (!tr) return;
       const ev = spec.reverse!.evaluate(s, loc.slot, voie.actor, get, tr, p); if (!ev) return;
       loc.commit(ev.patch, { touch: true });
     },
@@ -1046,7 +1050,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s); if (!p) return null;
       const slot = slotLu(get, p, pid); if (!slot) return null;
       const voie = voieDInversion(s, get, p, slot);
-      return typeof voie === 'string' ? null : engineReversePreview(voie.actor, voie.q, voie.cur.roll, voie.cur.target, voie.evaluer, voie.policy);
+      return typeof voie === 'string' ? null : engineReversePreview(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy);
     },
   };
   return handlers;

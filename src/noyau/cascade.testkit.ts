@@ -11,7 +11,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
-import { DIFFICULTY_MODIFIERS, type Difficulty } from '../engine/types';
+import { modificateurDeDifficulte, type Difficulty } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
@@ -44,7 +44,7 @@ export interface LigneJugeable { base?: number; mods?: ModLine[]; target?: numbe
  */
 export function inexplique(st: LigneJugeable): number {
   return (st.target ?? 0) - (st.base ?? 0)
-    - (st.difficultyCombined ?? (st.difficulty ? DIFFICULTY_MODIFIERS[st.difficulty] : 0))
+    - (st.difficultyCombined ?? (st.difficulty ? modificateurDeDifficulte(st.difficulty, '4e') : 0))
     - (st.mods ?? []).reduce((sum, m) => sum + m.value, 0)
     - (st.clamped ?? 0);
 }

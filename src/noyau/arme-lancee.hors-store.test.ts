@@ -19,6 +19,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -180,7 +181,7 @@ const mage = (): Combatant => {
   recomputeLoadout(h);
   return h;
 };
-const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: 5, isCritical: false, isFumble: false };
+const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false };
 function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
   applyCast(banc.getState, banc.setState, a, [e], findSpellById(FLAMME)!, incantee, false);
   return banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];

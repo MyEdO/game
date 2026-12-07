@@ -7,7 +7,7 @@ import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
 import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
-import type { RegleOptionnelleId, RuleValue } from '../../../engine/policy';
+import type { OptionalRule, RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
@@ -91,13 +91,38 @@ export function entreeBruteDe<K extends CleDeListe>(cle: K, id: string | null | 
   return (origineParEntreeEffective.get(effective) as EntreeDuDataset<K> | undefined) ?? effective;
 }
 
-/** Valeur EFFECTIVE de la règle optionnelle `id` sous `cat` : le choix de sa composition, sinon le défaut du registre
- *  des règles de `cat`. Un id hors du registre LÈVE. */
-export function regle<I extends RegleOptionnelleId>(id: I, cat: Catalogue): ValeurDeRegle[I];
-export function regle(id: RegleOptionnelleId, cat: Catalogue): RuleValue {
+/** Le cœur de règles de la partie de `cat` : celui de sa composition, `'4e'` sans lui ou sans partie (`null`). #6161 */
+export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
+  return cat?.composition.coeur ?? '4e';
+}
+
+/** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
+export const regleOffertePour = (regle: OptionalRule, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
+
+/** La règle `id` du registre de `cat`, offerte sous son cœur : un id hors du registre, ou une règle d'un autre cœur, LÈVE.
+ *  #6162 */
+function regleOfferte(id: RegleOptionnelleId, cat: Catalogue): EntreeDuDataset<'reglesOptionnelles'> {
   const def = entreeDe('reglesOptionnelles', id, cat);
   if (!def) throw new Error(t('houseRules.refus.inconnue', { id }));
+  const coeur = coeurDeLaPartie(cat);
+  if (!regleOffertePour(def, coeur)) throw new Error(t('houseRules.refus.horsCoeur', { id, coeur }));
+  return def;
+}
+
+/** Valeur EFFECTIVE de la règle optionnelle `id` sous `cat` : le choix de sa composition, sinon le défaut du registre
+ *  des règles de `cat`. Un id hors du registre, ou une règle non offerte sous le cœur de `cat`, LÈVE. */
+export function regle<I extends RegleOptionnelleId>(id: I, cat: Catalogue): ValeurDeRegle[I];
+export function regle(id: RegleOptionnelleId, cat: Catalogue): RuleValue {
+  const def = regleOfferte(id, cat);
   return cat.composition.regles[id] ?? def.default;
+}
+
+/** `regle` pour un lecteur piloté par la donnée, qui nomme une règle sans connaître son cœur : `undefined` pour une
+ *  règle non offerte sous le cœur de `cat`, que son lecteur lit inactive. #6162 */
+export function regleActive<I extends RegleOptionnelleId>(id: I, cat: Catalogue): ValeurDeRegle[I] | undefined;
+export function regleActive(id: RegleOptionnelleId, cat: Catalogue): RuleValue | undefined {
+  const def = entreeDe('reglesOptionnelles', id, cat);
+  return def && !regleOffertePour(def, coeurDeLaPartie(cat)) ? undefined : regle(id, cat);
 }
 
 /** Entrée OUVERTE au joueur (carrière, espèce, objet) sous `cat` : sans `gatedByRule`, ou sa règle optionnelle active.
@@ -106,7 +131,7 @@ export const ouvertParSaRegle = (
   entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'>, 'gatedByRule'>,
   cat: Catalogue,
 ): boolean =>
-  !entree.gatedByRule || !!regle(entree.gatedByRule.id, cat);
+  !entree.gatedByRule || !!regleActive(entree.gatedByRule.id, cat);
 
 /** Entrée OFFERTE à l'édition `edition` sous `cat` : son livre source ne porte pas de cœur (supplément), ou porte
  *  celui-là. CRB 116 l.3-35 ; #1816 */
@@ -151,7 +176,7 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
   const documents = avecLeLivre(bibliotheque, composition.livre);
   const brut = enCatalogue(documents, composition);
-  const lire: LectureDeRegle = (id) => regle(id, brut);
+  const lire: LectureDeRegle = (id) => regleActive(id, brut);
   const modificationsDu = modificationsParFichier(composition.modifications);
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
     const effective = aDesVariantes(entree) ? entreeEffective(entree, lire) : entree;

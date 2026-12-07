@@ -6,6 +6,7 @@ import type { Combatant, Weapon } from './types';
 import type { SizeCategory } from './size';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
@@ -116,7 +117,7 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
 describe('applyHit contre une coque (résolution complète)', () => {
   it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (l.656), sans prise (l.605), 0 Blessure', () => {
     const h = hull('navire-temoin');
-    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: true, sl: 4, isDouble: true }, 'distance', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { rng: makeRNG(1595), catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);
@@ -124,17 +125,17 @@ describe('applyHit contre une coque (résolution complète)', () => {
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'petites-armes' });
   });
   it('mêlée d’un humain sur une coque Énorme → touche sans AUCUN Dégât (case « – »)', () => {
-    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'taille' });
   });
   it('mêlée sur une barque (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → mitigation 8
-    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     // Dégâts = 7 + BF4 + DR3 = 14 ; soak = 2×BE(8) + PA 0 → 6 Blessures.
     expect(res.woundsLost).toBe(6);
-    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: true, sl: 0, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     expect(weak.woundsLost).toBe(0); // plancher 0 : pas de « min 1 » contre une coque
   });
 });

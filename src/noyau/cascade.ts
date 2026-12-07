@@ -71,7 +71,12 @@ import { recapDe, type RecapLine } from './recapLine';
 import { porteurParId } from './monde/combatants';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
-  rollTest,
+  jeterLeTest,
+  bumpSL,
+  cibleBrute,
+  cibleDe,
+  lireLeSeuil,
+  issueAgregee,
   evaluateTest,
   evaluateCombinedTest,
   bestForcedRoll,
@@ -81,6 +86,7 @@ import {
   forcedTR,
   hydrateTR,
   refusSansJet,
+  cibleMesuree,
   type JetDeTest,
   type TestResult,
 } from '../engine/tests';
@@ -579,7 +585,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
 { label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean } | undefined {
   if (!second || !result) return undefined;
-  const b = evaluateCombinedTest(result.roll, result.target, second.target).b;
+  const b = evaluateCombinedTest(result.roll, cibleBrute(result), cibleDe(second)).b;
   return {
     label: second.label,
     target: second.target,
@@ -604,7 +610,7 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
  * grandeurs distinctes. PURE.
  */
 export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number) {
-  return resolveOpposed(opp.aT, { ...def, sl: def.sl + (opp.bonusSL ?? 0), base: defBase });
+  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase });
 }
 
 /** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;
@@ -617,7 +623,7 @@ export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll) {
 export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number): CascadeRoll {
   const o = resoudreOppositionDeCascade(def, opp, defBase);
   return {
-    roll: def.roll, target, sl: def.sl,
+    ...cibleMesuree(def), roll: def.roll, target, sl: def.sl,
     success: opposedBranchSuccess(o, opp.defenderMustWin),
     ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}),
   };
@@ -632,8 +638,8 @@ export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, targe
  * La CIBLE n'est jamais écrêtée en mode seuil : un nombre visé de 100 vaut 100 %.
  */
 export function lireDeEtape(roll: number, target: number, evaluation?: StepEvaluation): CascadeRoll {
-  if (evaluation === 'seuil') return { roll, target, sl: 0, success: roll <= target };
-  const ev = evaluateTest(roll, target);
+  if (evaluation === 'seuil') return { roll, target, ...lireLeSeuil(roll, target) };
+  const ev = evaluateTest(roll, cibleDe({ target }));
   return { roll, target, sl: ev.sl, success: ev.success };
 }
 
@@ -659,8 +665,8 @@ export function modificateurDeDRDeCascade(porteur: { meta?: CascadeStepMeta }): 
 
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  const t = rollTest(jetDeLEtape(st), st.target, 'intermediaire', rng);
-  return { roll: t.roll, target: st.target, sl: t.sl + modificateurDeDRDeCascade(st), success: t.success };
+  const t = bumpSL(jeterLeTest(jetDeLEtape(st), cibleDe(st), rng), modificateurDeDRDeCascade(st));
+  return { ...cibleMesuree(t), roll: t.roll, target: st.target, sl: t.sl, success: t.success };
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -671,7 +677,7 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze): CascadeRoll {
-  return evaluerRangeeBatch(p, rollTest(jetDeLaRangee(p), p.target, 'intermediaire', rng), opposed);
+  return evaluerRangeeBatch(p, jeterLeTest(jetDeLaRangee(p), cibleDe(p), rng), opposed);
 }
 
 /** ÉVALUATION d'une rangée batch pour un Test naturel `t` (dé contre sa cible) — SOURCE UNIQUE du jet,
@@ -679,19 +685,17 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
  *  réussite. PUR. */
 export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?: OpposedRowFreeze): CascadeRoll {
   if (opposed) return opposedCascadeRoll(t, opposed, p.target, p.base);
-  return {
-    roll: t.roll, target: t.target,
-    sl: t.sl + modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0),
-    success: t.success,
-  };
+  const b = bumpSL(t, modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0));
+  return { roll: b.roll, target: b.target, sl: b.sl, success: b.success };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
  *  sur sa cible (réussite forcée). PUR, générique. */
 export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
   const die = bestForcedRoll(p.target);
-  const t = forcedTR(jetDeLaRangee(p), die, p.target, evaluateTest(die, p.target).sl + (p.bonusSlOnSuccess ?? 0));
-  return { roll: die, target: p.target, sl: t.sl + modificateurDeDRDeCascade(p), success: true };
+  const cible = cibleDe(p);
+  const t = bumpSL(forcedTR(jetDeLaRangee(p), die, cible, evaluateTest(die, cible).sl + (p.bonusSlOnSuccess ?? 0)), modificateurDeDRDeCascade(p));
+  return { roll: die, target: p.target, sl: t.sl, success: t.success };
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
@@ -744,7 +748,7 @@ function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
   if (ruleId && !regleDeSucces) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
   const successOf = regleDeSucces ? (sl: number) => regleDeSucces(sl, cat) : undefined;
   const { sl, success } = aggregateBatchRolls(step.participants!, step.aggregate ?? 'summed-dr', { flatDR, capTo, opposeSl, successOf });
-  return { roll: 0, target: 0, sl, success };
+  return { roll: 0, target: 0, ...issueAgregee(sl, success) };
 }
 
 /**

@@ -11,6 +11,7 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -201,7 +202,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
     banc.getState().rechargerLArme('canon');
     // Jet FORCÉ à la réussite franche (le dé n'est pas l'objet du test, la CAPTURE l'est) : le Test étendu aboutit.
     const pr = banc.getState().pendingReload!;
-    banc.setState({ pendingReload: { ...pr, roll: 5, sl: 20, success: true } });
+    banc.setState({ pendingReload: { ...pr, roll: 5, sl: drFixe(20), success: verdictFixe(true) } });
     banc.getState().jetValider('rechargement');
     expect(poste.loaded).toBe(true);
     expect(poste.loadedAmmoUid).toBe('mitraille');

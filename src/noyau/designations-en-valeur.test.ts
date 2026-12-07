@@ -17,6 +17,7 @@ import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
@@ -275,7 +276,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     const pending = get().pendingActivity!;
     expect(pending).toMatchObject({ activityId: id, label: def.label, roll: null });
 
-    const resultat = { ...pending, roll: 20, target: 40, sl: 2, success: true };
+    const resultat = { ...pending, roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) };
     const confirmer = cloturesDInterlude(get, banc.setState).activite;
     const interludeCompose = get().interlude!;
     if (catalogue === b) {

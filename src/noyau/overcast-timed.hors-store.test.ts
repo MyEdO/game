@@ -18,11 +18,12 @@ import { desDuTest } from '../engine/dice.testkit';
 import { t } from '../i18n';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false });
+const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 function pair() {
   const [priest, ally] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');

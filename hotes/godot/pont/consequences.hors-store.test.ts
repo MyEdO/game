@@ -26,6 +26,7 @@ import { emptyScene } from '../../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
+import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -69,7 +70,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
       banc.setState({
         pendingAttack: { attackerId: heros.id, targetId: ennemi.id, location: null, result: {
           hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-          attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: 2, success: true } as never,
+          attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: drFixe(2), success: verdictFixe(true) } as never,
         } },
         pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: heros.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
       });
@@ -132,7 +133,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
       const g = banc.getState;
       g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101, talentsRolled: false })]);
       applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
-      banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: -7, success: false } });
+      banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);
   });
 

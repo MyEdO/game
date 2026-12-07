@@ -119,7 +119,7 @@ describe('skills — testValue / partyBest / skillCharKeyById', () => {
     const r = partyAssisted([lead, autre], { skill: { id: 'metier', spec: 'serrurier' } }, undefined, undefined, cat)!;
     expect(r.support).toEqual({ count: 0, bonus: 0, ids: [] });
   });
-  it('soutienBonus/partyAssisted — filtre `eligible` (adjacence, LDB 12 l.196) exclut un membre capable écarté', () => {
+  it('soutienDetail/partyAssisted — filtre `eligible` (adjacence, LDB 12 l.196) exclut un membre capable écarté', () => {
     const a = { ...mk({ dexterite: 50 }, [{ id: 'escamotage', advances: 20 }]), id: 'a' }; // 70, possède
     const b = { ...mk({ dexterite: 40 }, [{ id: 'escamotage', advances: 10 }]), id: 'b' }; // possède, mais écarté (non adjacent)
     const c = { ...mk({ dexterite: 40 }, [{ id: 'escamotage', advances: 5 }]), id: 'c' }; // possède, éligible
@@ -129,7 +129,7 @@ describe('skills — testValue / partyBest / skillCharKeyById', () => {
     expect(r.support.count).toBe(1); // seul c compte (b écarté par `eligible`)
     expect(r.value).toBe(80); // 70 + 10
   });
-  it('soutienBonus — `eligible` absent (défaut) : comportement INCHANGÉ, tous les capables comptent', () => {
+  it('soutienDetail — `eligible` absent (défaut) : comportement INCHANGÉ, tous les capables comptent', () => {
     const a = { ...mk({ dexterite: 50 }, [{ id: 'escamotage', advances: 20 }]), id: 'a' };
     const b = { ...mk({ dexterite: 40 }, [{ id: 'escamotage', advances: 10 }]), id: 'b' };
     const r = partyAssisted([a, b], { skill: { id: 'escamotage' } }, undefined, undefined, cat)!;

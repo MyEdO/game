@@ -3,7 +3,8 @@
  * de cargaison (MDG 15 l.335/385, MSRC 13 l.127/158 → WFJDR p.291 = LDB 59 l.43).
  */
 import type { TestDesigne } from './skills';
-import { SL_ASTOUNDING, type OpposedResult } from './tests';
+import { seuilsDesPaliers, type OpposedResult } from './tests';
+import { getTestPolicy } from './testPolicy';
 
 /** Le sens d'un prix marchandé : ce que le groupe achète ou ce qu'il vend. */
 export type SensDuPrix = 'achat' | 'vente';
@@ -27,7 +28,7 @@ export function issueDuMarchandage(opp: Pick<OpposedResult, 'attackerWins' | 'ne
 
 /** Points de pourcentage d'un Marchandage gagné : LDB 59 l.43. */
 const BARGAIN_WON_PCT = 10;
-/** Points de pourcentage de plus au Succès Stupéfiant : LDB 59 l.43 ; DR net, LDB 12 l.107. */
+/** Points de pourcentage de plus au Succès Stupéfiant : LDB 59 l.43 ; DR net, LDB 12 l.107 ; CRB 024 l.101. */
 const BARGAIN_ASTOUNDING_PCT = 10;
 /** Points de pourcentage du Talent Négociateur, une fois : LDB 10 l.818, l.11, l.19 ; arbitrage #2547 (2026-10-09). */
 export const NEGOTIATOR_PCT = 10;
@@ -39,7 +40,7 @@ export const FACTEUR_DE_VENTE_SANS_MARCHANDAGE = SANS_MARCHANDAGE_PCT.vente / 10
 
 /** Points de pourcentage au-delà du Marchandage gagné : LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547 (2026-10-09). */
 function bargainExtraPct(drNet: number, negotiator: boolean): number {
-  return (drNet >= SL_ASTOUNDING ? BARGAIN_ASTOUNDING_PCT : 0) + (negotiator ? NEGOTIATOR_PCT : 0);
+  return (drNet >= seuilsDesPaliers(getTestPolicy().coeur).stupefiant ? BARGAIN_ASTOUNDING_PCT : 0) + (negotiator ? NEGOTIATOR_PCT : 0);
 }
 
 /** Ampleur d'un Marchandage, en points de pourcentage : LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547 (2026-10-09). */

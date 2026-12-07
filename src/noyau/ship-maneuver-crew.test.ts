@@ -2,14 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { maneuverCrewTotal, deriveManeuverFromCrew } from './shipManeuver';
 import { moraleBand } from '../engine/crewMorale';
 import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
 
 const mkShip = (): Combatant =>
   ({ id: 'ship', name: 'Navire', creatureId: 'bateau-de-patrouille', conditions: [], wounds: { current: 50, max: 50 } }) as unknown as Combatant;
 
 describe('Manœuvre = Test d’équipage (MDG 14)', () => {
   const parts = [
-    { roleId: 'timonier', result: { roll: 30, target: 50, sl: 2 } },
-    { roleId: 'mousse', result: { roll: 40, target: 50, sl: 1 } },
+    { roleId: 'timonier', result: { roll: 30, target: 50, sl: drFixe(2) } },
+    { roleId: 'mousse', result: { roll: 40, target: 50, sl: drFixe(1) } },
   ];
 
   it('maneuverCrewTotal : Σ des DR, rôle ESSENTIEL ×2, + bande de Moral', () => {

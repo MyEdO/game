@@ -23,7 +23,7 @@ import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type Formula, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
-import { probabiliteDeReussite } from '../../engine/tests';
+import { probabiliteDeReussite, cibleDuTest } from '../../engine/tests';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { evalCondition, spellOps, spellOpsVisees } from '../../engine/flowCore';
@@ -56,7 +56,7 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
   const mods = combineMods(attackModifiers(attacker, target, weapon, opts));
   const targetVal = finite(val + mods, NaN);
   if (!Number.isFinite(targetVal)) return NaN;
-  return probabiliteDeReussite(targetVal);
+  return probabiliteDeReussite(cibleDuTest(targetVal));
 }
 
 /**

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { applyOps } from '../engine/ops';
-import { evaluateTest, reverseRoll } from '../engine/tests';
+import { evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -47,7 +47,7 @@ describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `ski
     setup();
     banc.getState().jetInverser('test');
     const pt = banc.getState().pendingTest!;
-    const expected = evaluateTest(reverseRoll(82), 40);
+    const expected = evaluateTest(reverseRoll(82), cibleDuTest(40));
     expect(pt.roll).toBe(reverseRoll(82));
     expect(pt.success).toBe(true);
     expect(pt.sl).toBe(expected.sl);
@@ -60,7 +60,7 @@ describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `ski
     banc.getState().jetInverser('test');
     const pt = banc.getState().pendingTest!;
     expect(pt.roll).toBe(45);
-    expect(pt.sl).toBe(evaluateTest(45, 40).sl); // DR 0 — un DR nul n'est pas une réussite
+    expect(pt.sl).toBe(evaluateTest(45, cibleDuTest(40)).sl); // DR 0 — un DR nul n'est pas une réussite
     expect(pt.success).toBe(false);
   });
 
@@ -214,7 +214,7 @@ describe('Talent + jeton simultanément applicables (LDB 10 Sociable + LDB 23 l.
     expect(FLOWS.test.reverseAvailable(banc.getState)).toBe(true);
     banc.getState().jetInverser('test');
     const pt = banc.getState().pendingTest!;
-    const expected = evaluateTest(reverseRoll(82), 40);
+    const expected = evaluateTest(reverseRoll(82), cibleDuTest(40));
     expect(pt.roll).toBe(reverseRoll(82));
     expect(pt.success).toBe(true);
     expect(pt.sl).toBe(expected.sl);
@@ -234,7 +234,7 @@ describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.209/218 — libre) : améli
     const actor = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', fortune: 0, resilience: 0 });
     applyOps(actor, [{ op: 'grantReverseToken', skill: { id: 'ragot' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Observer une cible' });
     const roll = 32; const target = 40;
-    const before = evaluateTest(roll, target);
+    const before = evaluateTest(roll, cibleDuTest(target));
     expect(before.success).toBe(true); // jet DÉJÀ réussi — le Talent ne l'offrirait JAMAIS
     banc.setState({
       party: [actor],
@@ -250,8 +250,8 @@ describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.209/218 — libre) : améli
     const actor = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', fortune: 0, resilience: 0 });
     applyOps(actor, [{ op: 'grantReverseToken', skill: { id: 'ragot' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Observer une cible' });
     const roll = 32; const target = 40;
-    const before = evaluateTest(roll, target);
-    const expected = evaluateTest(reverseRoll(roll), target);
+    const before = evaluateTest(roll, cibleDuTest(target));
+    const expected = evaluateTest(reverseRoll(roll), cibleDuTest(target));
     expect(expected.sl).toBeGreaterThan(before.sl); // 23 → DR meilleur que 32 (dizaines plus basses)
     banc.setState({
       party: [actor],

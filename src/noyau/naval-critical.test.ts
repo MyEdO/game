@@ -13,7 +13,7 @@ import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from '.
 import { ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { jete } from '../engine/tests.testkit';
+import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 
@@ -33,7 +33,7 @@ const sailor = (id: string): Combatant => (blessuresSurLeProfil({
   armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: 0,
 })) as unknown as Combatant;
 const hache = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: true, sl: 2, difficulty: 'intermediaire' as const };
+const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
 
 describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma humain', () => {
   beforeEach(() => seedBattleRng(1));

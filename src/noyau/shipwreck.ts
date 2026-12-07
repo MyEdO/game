@@ -10,9 +10,9 @@ import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { startCascade } from './cascade';
 import { rollSansPilote, rollStep } from './rollSeam';
 import { humanControlled } from './netOwnership';
@@ -30,7 +30,7 @@ import type { Applique } from '../engine/faits';
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
  *  la policy `mer-naufrage-natation`. Lu par la rangée de jet et le document que l'hôte rédige. */
 export const swimTestLabel = (diff: Difficulty): PlayerText =>
-  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: DIFFICULTY_LABELS[diff] });
+  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: libelleDeDifficulte(diff, coeurDeLaPartie(catalogueDuProcessus())) });
 
 // LDB 09 l.372-376
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;

@@ -13,6 +13,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { drFixe } from '../engine/tests.testkit';
 
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
 
@@ -34,7 +35,7 @@ describe('choix d’un Sort lancé hors combat', () => {
     banc.getState().incanterLeSort(w.id, SORT_A_CHOIX.id, s.id);
     banc.getState().jetLancer('incantation');
     const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 10, isCritical: false, isFumble: false } } });
+    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(10), isCritical: false, isFumble: false } } });
     banc.getState().jetValider('incantation');
     const vues = draineEtapes(banc.getState, 30);
     expect(banc.getState().pendingCascade, 'la cascade se clôt').toBeNull();

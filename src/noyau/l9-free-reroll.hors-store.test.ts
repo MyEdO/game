@@ -13,6 +13,7 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { makeRNG } from '../engine/dice';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,13 +37,13 @@ function openFailedTest(heroId: string, sujet: TestDesigne = TESTE_DE_TEST) {
   banc.setState({
     pendingTest: {
       sujet, actorId: heroId, label: 'Test de Force', skillValue: 50,
-      difficulty: 'intermediaire', requireSL: 0, target: 50, roll: null, success: false, sl: 0,
+      difficulty: 'intermediaire', requireSL: 0, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0),
       onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
     },
   });
   banc.getState().jetLancer('test');
   // Jet propre RATÉ forcé (gate de relance, LDB 12 l.13).
-  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
 }
 
 describe('Bénédiction de Chance — relance gratuite au point de relance (rollFlow)', () => {

@@ -37,6 +37,7 @@ import { avanceEtapeCascade, cascadeDeTest } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -276,7 +277,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     const mage = mk('ennemi', 'mage', { pos: { x: 20, y: 5 } });
     setBattle([gardien, cible, mage]);
     const spell = missileSpell();
-    const cast: CastResult = { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false };
+    const cast: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');

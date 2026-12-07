@@ -15,6 +15,7 @@
 import { COND } from './conditions';
 import { type RNG } from './dice';
 import { extendedTestStep, rollTest, opposedTest, type OpposedResult, type TestResult } from './tests';
+import { getTestPolicy } from './testPolicy';
 import type { Difficulty } from './types';
 import type { TestDesigne } from './skills';
 import type { Allure } from './mountTravel';
@@ -190,7 +191,7 @@ export function freeFootFromStirrupStep(
   rng: RNG,
 ): { test: TestResult; total: number; done: boolean } {
   const test = rollTest({ porteur, teste: ATHLETISME }, valeurAthletisme, 'intermediaire', rng);
-  return { test, ...extendedTestStep(prevDR, test, STIRRUP_FREE_DR) };
+  return { test, ...extendedTestStep(prevDR, test, STIRRUP_FREE_DR, getTestPolicy().coeur) };
 }
 
 /**

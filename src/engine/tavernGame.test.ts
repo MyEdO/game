@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from './tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { makeRNG } from './dice';
 import { rollTest, extendedTestStep, type TestResult } from './tests';
 import {
@@ -53,18 +53,18 @@ describe('Jeux de taverne (NADJ 16)', () => {
     expect(bras.target).toBe(10);
     const manches = [4, 3, -3, 2]; // DR de manche POSÉS : aucun dé, l'arithmétique seule est en cause
     let total = 0;
-    for (const sl of manches) total = extendedTestStep(total, { success: sl >= 0, sl }, bras.target!).total;
+    for (const sl of manches) total = extendedTestStep(total, { success: sl >= 0, sl }, bras.target!, '4e').total;
     expect(total, 'le Test étendu : 4+3−3+2').toBe(6);
     expect(manches.reduce((n, sl) => n + Math.max(0, sl), 0)).toBe(9);
-    expect(extendedTestStep(2, { success: false, sl: -9 }, 10)).toEqual({ total: 0, done: false, repart: true, sl: -9 });
+    expect(extendedTestStep(2, { success: false, sl: -9 }, 10, '4e')).toEqual({ total: 0, done: false, repart: true, echoue: false, sl: -9 });
   });
 
   /** NADJ 16 l.34 */
   it('mode ÉTENDU : le Bonus de Caractéristique s’ajoute au DR de la manche, par camp (l.34)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.drBonus).toBe('force');
-    const fort: TestResult = { roll: 30, target: 45, sl: 1, success: true, isDouble: false, base: 45 };
-    const faible: TestResult = { roll: 20, target: 35, sl: 2, success: true, isDouble: false, base: 35 };
+    const fort: TestResult = { roll: 30, target: 45, sl: drFixe(1), success: verdictFixe(true), isDouble: false, base: 45 };
+    const faible: TestResult = { roll: 20, target: 35, sl: drFixe(2), success: verdictFixe(true), isDouble: false, base: 35 };
     expect(resolveTavernRound(bras, fort, faible).winner, 'sans Bonus, 1 DR contre 2').toBe('adversaire');
     const avec = resolveTavernRound(bras, fort, faible, { joueur: 4, adversaire: 1 });
     expect(avec.dr.joueur).toBe(5);

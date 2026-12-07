@@ -15,7 +15,19 @@
  */
 import { ligneDeTexte } from '../engine/journal';
 import { battleRng } from './battleRng';
-import { rollTest, evaluateTest, forcedTR, easeDifficulty, bestForcedRoll, ECHEC_SANS_JET, ligneSansJet, type EchecSansJet } from '../engine/tests';
+import {
+  rollTest,
+  evaluateTest,
+  forcedTR,
+  easeDifficulty,
+  bestForcedRoll,
+  ECHEC_SANS_JET,
+  ligneSansJet,
+  type EchecSansJet,
+  cibleDe,
+  cibleMesuree,
+  bumpSL,
+} from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
@@ -69,7 +81,8 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  return { result: { roll: t.roll, target: t.target, sl: t.sl + drDuCritiqueDeNavire(critiques, rv.used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0) } };
+  const b = bumpSL(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+  return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
@@ -98,9 +111,11 @@ export function forceCrewRole(
   // au jumeau qui roule (`rollCrewRole`, ci-dessus). Effet MESURÉ aux bornes seulement : une valeur
   // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
   // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
-  const target = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat).target;
+  const ligne = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat);
+  const { target } = ligne;
+  const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
-  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, target, evaluateTest(die, target).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(critiques, rv.used.id, cat));
+  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, cible, evaluateTest(die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(critiques, rv.used.id, cat));
   return { roll: die, target, sl: t.sl };
 }
 

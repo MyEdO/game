@@ -14,6 +14,7 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -87,7 +88,7 @@ describe('openAttackCascade — point PARTAGÉ des déclarations d\'attaque (jou
     expect(banc.getState().pendingHandGate!.roll).not.toBeNull();
     // Force une RÉUSSITE pour tester l'ouverture de l'attaque (le jet lui-même est aléatoire).
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: true, sl: 0 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('mainEnsanglantee');
     const s = banc.getState();
     expect(s.pendingHandGate).toBeNull();
@@ -100,7 +101,7 @@ describe('openAttackCascade — point PARTAGÉ des déclarations d\'attaque (jou
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('mainEnsanglantee');
     const s = banc.getState();
     expect(s.pendingHandGate).toBeNull();

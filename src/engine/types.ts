@@ -22,6 +22,7 @@ import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import type { Coeur } from './modeleDeProgression';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
 /**
@@ -1810,21 +1811,17 @@ export interface Combatant {
   appearanceOverride?: import('./authoringAppearance').EntityAppearance;
 }
 
-/** Niveau de difficulté d'un Test (Livre de base, Tests). */
-// Tableau de Difficulté du Livre de base (12 - Tests.md), vérifié par audit de
-// fidélité : « Accessible +20 », « Complexe −10 », « Difficile −20 » — pas de
-// palier « Moyen » ni « Épique ».
+/** Niveau de difficulté d'un Test. LDB 12 l.143-151 ; EDO App.2 l.156-165 ; CRB 024 l.67-75 */
 export type Difficulty =
-  | 'tresFacile' // +60
-  | 'facile' // +40
-  | 'accessible' // +20
-  | 'intermediaire' // +0
-  | 'complexe' // -10
-  | 'difficile' // -20
-  | 'tresDifficile' // -30
-  // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO App.2 l.156-165, « MAIS C'EST IMPOSSIBLE ! »).
-  | 'presqueImpossible' // -40
-  | 'impossible'; // -50
+  | 'tresFacile'
+  | 'facile'
+  | 'accessible'
+  | 'intermediaire'
+  | 'complexe'
+  | 'difficile'
+  | 'tresDifficile'
+  | 'presqueImpossible'
+  | 'impossible';
 
 /** Les QUATRE Difficultés que la colonne « Pénalité de Couvert » d'une Structure peut porter
  *  (`AA 10 l.28-51`), dans l'ordre croissant de protection. Canon UNIQUE : `couvertDifficultySchema`
@@ -1835,17 +1832,25 @@ export type CouvertDifficulty = (typeof COUVERT_DIFFICULTES)[number];
 /** La Difficulté d'un Test pour lequel aucune n'est indiquée (`LDB 12 l.166`). */
 export const DIFFICULTE_PAR_DEFAUT: Difficulty = 'intermediaire';
 
-export const DIFFICULTY_MODIFIERS: Record<Difficulty, number> = {
-  tresFacile: 60,
-  facile: 40,
-  accessible: 20,
-  intermediaire: 0,
-  complexe: -10,
-  difficile: -20,
-  tresDifficile: -30,
-  presqueImpossible: -40,
-  impossible: -50,
+/** Les deux colonnes de chaque Difficulté : le modificateur de la valeur au `4e` (`LDB 12 l.92-94`) et le modificateur
+ *  de DR au `5e` (`CRB 024 l.67-75`) ; EDO App.2 l.156-165 sous `5e` : arbitrage #6162 du 2026-12-06. */
+const DIFFICULTES: Record<Difficulty, { readonly seuil: number; readonly dr: number }> = {
+  tresFacile: { seuil: 60, dr: 6 },
+  facile: { seuil: 40, dr: 4 },
+  accessible: { seuil: 20, dr: 2 },
+  intermediaire: { seuil: 0, dr: 0 },
+  complexe: { seuil: -10, dr: -1 },
+  difficile: { seuil: -20, dr: -2 },
+  tresDifficile: { seuil: -30, dr: -3 },
+  presqueImpossible: { seuil: -40, dr: -4 },
+  impossible: { seuil: -50, dr: -5 },
 };
+
+/** Le modificateur de la Difficulté `id` sous le cœur `coeur` : de valeur au `4e`, de DR au `5e`. Seule lecture de la
+ *  table. LDB 12 l.92-94 ; CRB 024 l.67-75 */
+export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
+  return coeur === '5e' ? DIFFICULTES[id].dr : DIFFICULTES[id].seuil;
+}
 
 /** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 20 `kind` réellement
  *  émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
@@ -1874,10 +1879,11 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62. */
 export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
 
-/** Le Test qu'une inversion vise : Compétence (`skill` absent = Test de Caractéristique `characteristic`, ou
- *  jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux aventures, où aucun
- *  jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string }
+/** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
+ *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
+ *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `aide` : le Test est aidé,
+ *  une source d'Avantage (CRB 024 l.144). */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; aide?: true }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';
@@ -1948,16 +1954,7 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   impossible: t('difficulty.impossible'),
 };
 
-/** Chaque Difficulté telle qu'elle s'affiche : son nom et son modificateur (« Difficile (−20) »). */
-const cran = (d: Difficulty): string => t('difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(DIFFICULTY_MODIFIERS[d]) });
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  tresFacile: cran('tresFacile'),
-  facile: cran('facile'),
-  accessible: cran('accessible'),
-  intermediaire: cran('intermediaire'),
-  complexe: cran('complexe'),
-  difficile: cran('difficile'),
-  tresDifficile: cran('tresDifficile'),
-  presqueImpossible: cran('presqueImpossible'),
-  impossible: cran('impossible'),
-};
+/** Une Difficulté telle qu'elle s'affiche sous le cœur `coeur` : son nom et son modificateur, de valeur au `4e`
+ *  (« Difficile (−20) »), de DR au `5e` (« Difficile (−2 DR) »). LDB 12 l.143-151 ; CRB 024 l.67-75 */
+export const libelleDeDifficulte = (d: Difficulty, coeur: Coeur): string =>
+  t(coeur === '5e' ? 'difficulty.cranDR' : 'difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, coeur)) });

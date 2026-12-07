@@ -16,6 +16,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -53,13 +54,13 @@ function incanter(res: CastResult, critChoice?: CritChoice): EntreeDuJournal[] {
   return entrees.filter((e) => e.sorte === 'incantation');
 }
 
-const critiqueSousLeNi: CastResult = { cast: false, roll: 22, target: 60, sl: 3, isCritical: true, isFumble: false, niRequired: 6 };
+const critiqueSousLeNi: CastResult = { cast: false, roll: 22, target: 60, sl: drFixe(3), isCritical: true, isFumble: false, niRequired: 6 };
 
 describe('l’incantation au journal : une issue dérivée de son résultat (#4574)', () => {
   it('le résultat dit l’issue : échec, sous le NI, lancé (LDB 46 l.22-24)', () => {
-    expect(incanter({ cast: false, roll: 87, target: 60, sl: -2, isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
+    expect(incanter({ cast: false, roll: 87, target: 60, sl: drFixe(-2), isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
     expect(incanter({ ...critiqueSousLeNi, isCritical: false })).toEqual([expect.objectContaining({ issue: { id: 'sousLeNi', dr: 3, ni: 6 } })]);
-    expect(incanter({ cast: true, roll: 21, target: 60, sl: 7, isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
+    expect(incanter({ cast: true, roll: 21, target: 60, sl: drFixe(7), isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
   });
 
   it('la Puissance totale qui lance un Sort sous son NI se dit Puissance totale, une seule source (LDB 46 l.31)', () => {
@@ -70,7 +71,7 @@ describe('l’incantation au journal : une issue dérivée de son résultat (#45
   });
 
   it('la Puissance totale qui ne change rien laisse au Sort son DR', () => {
-    const lance: CastResult = { ...critiqueSousLeNi, cast: true, sl: 7 };
+    const lance: CastResult = { ...critiqueSousLeNi, cast: true, sl: drFixe(7) };
     expect(applyFullPower(lance)).toBe(lance);
     expect(incanter(lance, 'puissance')).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
   });
@@ -85,11 +86,11 @@ describe('la fenêtre d’incantation projette la même issue du jet (LDB 46 l.2
   };
 
   it('refus, échec, Maladresse, réussite sous le NI, Sort lancé', () => {
-    expect(issue({ cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false })).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
-    expect(issue({ cast: false, roll: 87, target: 60, sl: -2, isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'echec' });
-    expect(issue({ cast: false, roll: 88, target: 60, sl: -2, isCritical: false, isFumble: true, niRequired: 6 })).toEqual({ id: 'maladresse' });
+    expect(issue({ cast: false, roll: 0, target: 0, sl: drFixe(0), isCritical: false, isFumble: false })).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
+    expect(issue({ cast: false, roll: 87, target: 60, sl: drFixe(-2), isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'echec' });
+    expect(issue({ cast: false, roll: 88, target: 60, sl: drFixe(-2), isCritical: false, isFumble: true, niRequired: 6 })).toEqual({ id: 'maladresse' });
     expect(issue({ ...critiqueSousLeNi, isCritical: false })).toEqual({ id: 'tropFaible', dr: 3, ni: 6 });
-    expect(issue({ cast: true, roll: 21, target: 60, sl: 7, isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'lance' });
+    expect(issue({ cast: true, roll: 21, target: 60, sl: drFixe(7), isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'lance' });
   });
 });
 

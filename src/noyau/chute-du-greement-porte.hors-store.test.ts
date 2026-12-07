@@ -18,6 +18,7 @@ import type { CascadeStep } from './pendings';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,7 +95,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const rates: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+        ...p, result: { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });
@@ -134,7 +135,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const reussies: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 5, target: p.target!, success: true, sl: 3, crit: false, fumble: false },
+        ...p, result: { roll: 5, target: p.target!, success: verdictFixe(true), sl: drFixe(3), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, reussies, undefined, { steps: [reussies], index: 0 });
@@ -161,7 +162,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const rates: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+        ...p, result: { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });
@@ -191,7 +192,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const rates: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+        ...p, result: { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     const rendu = applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });

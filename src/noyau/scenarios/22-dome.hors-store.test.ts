@@ -11,6 +11,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../../noyau/combatEffects';
 import { texteDe, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -46,7 +47,7 @@ function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combat
   // Le Dôme est lancé par le VRAI chemin (`applyCast`) : c'est lui qui résout la ZdE de la ligne
   // « Cible » et la confie aux ops. Rien n'est recopié ici, ni zone ni Indice.
   const dome = findSpellById('dome')!;
-  const ok: CastResult = { cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false };
+  const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
   applyCast(banc.getState, banc.setState, sorciere, [sorciere], dome as never, ok, false);
   return { sorciere, protegee, archer: enemies[0], orc: enemies[1] };
 }

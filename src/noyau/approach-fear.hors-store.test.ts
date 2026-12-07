@@ -25,6 +25,7 @@ import { actorIn } from './monde/combatants';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteDe, jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -331,7 +332,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
     banc.getState().gagnerLAvantage('intuition');
     const pt = banc.getState().pendingTest!;
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('test');
     expect(H.approachMoves).toBeUndefined();
     expect(brise(E.id)).toBe(1);

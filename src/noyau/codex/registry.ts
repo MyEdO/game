@@ -13,7 +13,15 @@ import { avecSigne } from '../../lib/avecSigne';
 import { composeRollLabel } from '../rollSeam';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
-import { collectionDuCatalogue, entreeBruteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeBruteDe,
+  entreeDe,
+  regle,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { specCatalogOf } from '../../data/schemas/catalogue/ids';
 import {
@@ -127,7 +135,7 @@ import {
   CHAR_KEYS,
   CHAR_LABELS,
   HIT_LOCATION_LABELS,
-  DIFFICULTY_LABELS,
+  libelleDeDifficulte,
   DIFFICULTE_PAR_DEFAUT,
   LOCALISATIONS_DE_COUP,
   type Combatant,
@@ -763,7 +771,7 @@ function consequencesDeCritique(flow: Flow | undefined, title: string, afficherS
 function libelleDeJet({ test }: FlowTestNode, cat: Catalogue): string {
   const sujet = testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet');
   // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
-  const jet = `${sujet} ${DIFFICULTY_LABELS[test.difficulty ?? DIFFICULTE_PAR_DEFAUT]}`;
+  const jet = `${sujet} ${libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat))}`;
   return test.label ? tr('codex.fiche.jetAvecRole', { role: test.label, jet }) : jet;
 }
 
@@ -872,7 +880,7 @@ function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catal
             title: tr('codex.fiche.coupALEquipage'),
             layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.jet'), v: jet ? `${sujet}${difficulte ? ` ${DIFFICULTY_LABELS[difficulte]}` : ''}` : tr('codex.fiche.automatiqueAucunTest') } as CodexRow,
+              { t: 'kv', k: tr('codex.fiche.jet'), v: jet ? `${sujet}${difficulte ? ` ${libelleDeDifficulte(difficulte, coeurDeLaPartie(cat))}` : ''}` : tr('codex.fiche.automatiqueAucunTest') } as CodexRow,
               { t: 'kv', k: tr('codex.fiche.cible'), v: crewTargetLabel(ch.crewTarget, cat) } as CodexRow,
             ],
           }
@@ -1073,7 +1081,7 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
 function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalogue): CodexSection {
   const who = testSkillLabelAuCatalogue(t.test, cat) ?? tr('codex.fiche.test');
   const rows: CodexRow[] = [
-    { t: 'kv', k: tr('codex.fiche.test'), v: `${who} ${DIFFICULTY_LABELS[t.test.difficulty!]}` },
+    { t: 'kv', k: tr('codex.fiche.test'), v: `${who} ${libelleDeDifficulte(t.test.difficulty!, coeurDeLaPartie(cat))}` },
     { t: 'sub', label: tr('codex.fiche.echec') },
     ...t.onFail.map((op) => miscastOpRow(op, cat)),
   ];
@@ -1238,7 +1246,7 @@ const CODEX_SPECS = {
             fact(tr('codex.fiche.demonsInvoques'), p.daemonsDoubled ? tr('codex.fiche.nombreDouble') : null),
             fact(tr('codex.fiche.ventRefracte'), p.singleWind ? tr('codex.fiche.unSeulALaFois') : null),
             p.cancelsTraitId ? { label: tr('codex.fiche.annuleLeTrait'), value: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat), kref: { category: 'traits', id: p.cancelsTraitId.id, label: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat) } } : null,
-            p.controlFlux ? fact(tr('codex.fiche.controleDuFlux'), tr('codex.fiche.testDeFocalisation', { v: DIFFICULTY_LABELS[p.controlFlux.difficulty as keyof typeof DIFFICULTY_LABELS] ?? p.controlFlux.difficulty })) : null,
+            p.controlFlux ? fact(tr('codex.fiche.controleDuFlux'), tr('codex.fiche.testDeFocalisation', { v: libelleDeDifficulte(p.controlFlux.difficulty, coeurDeLaPartie(cat)) ?? p.controlFlux.difficulty })) : null,
             p.overcastPerSpell ? fact(tr('codex.fiche.surincantationParSort'), formatDice(p.overcastPerSpell.dice)) : null,
             p.stonePropertySlots ? fact(tr('codex.fiche.proprietesDePierreGardienne'), String(p.stonePropertySlots.max)) : null,
             p.draws ? fact(tr('codex.fiche.tirages'), String(p.draws)) : null,
@@ -1395,8 +1403,8 @@ const CODEX_SPECS = {
         id: 'riverNavigation', label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
         meta: facts(
           fact(tr('codex.fiche.savoirVoiesFluviales'), `+${n.savoirVoiesFluvialesDR} DR`),
-          fact(tr('codex.fiche.difficulteDeBase'), DIFFICULTY_LABELS[n.navBaseDifficulty]),
-          fact(tr('codex.fiche.difficulteDeLouvoyer'), DIFFICULTY_LABELS[n.tackDifficulty]),
+          fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
+          fact(tr('codex.fiche.difficulteDeLouvoyer'), libelleDeDifficulte(n.tackDifficulty, coeurDeLaPartie(cat))),
         ),
         sections: sections(
           {
@@ -1416,8 +1424,8 @@ const CODEX_SPECS = {
           {
             title: tr('codex.fiche.chavirageTresFortDeCote'), layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.retirerLaVoile'), v: DIFFICULTY_LABELS[n.capsize.removeSailDifficulty] } as CodexRow,
-              { t: 'kv', k: tr('codex.fiche.redresserParRound'), v: tr('codex.fiche.cumulatifParEchec', { v: DIFFICULTY_LABELS[n.capsize.rightDifficulty], v2: Math.abs(n.capsize.rightCumulativePenalty) }) } as CodexRow,
+              { t: 'kv', k: tr('codex.fiche.retirerLaVoile'), v: libelleDeDifficulte(n.capsize.removeSailDifficulty, coeurDeLaPartie(cat)) } as CodexRow,
+              { t: 'kv', k: tr('codex.fiche.redresserParRound'), v: tr('codex.fiche.cumulatifParEchec', { v: libelleDeDifficulte(n.capsize.rightDifficulty, coeurDeLaPartie(cat)), v2: Math.abs(n.capsize.rightCumulativePenalty) }) } as CodexRow,
             ],
           },
           {
@@ -1425,7 +1433,7 @@ const CODEX_SPECS = {
             rows: [
               { t: 'kv', k: tr('codex.fiche.horsDeControle'), v: tr('codex.fiche.navigation', { navPenalty: n.horsDeControle.navPenalty }) } as CodexRow,
               { t: 'kv', k: tr('codex.fiche.sEchouer'), v: tr('codex.fiche.degatsDeCoque', { hullDamage: n.echouage.hullDamage }) } as CodexRow,
-              { t: 'kv', k: tr('codex.fiche.reparationTemporaire'), v: tr('codex.fiche.difficulteBlessures', { v: DIFFICULTY_LABELS[regle('fleuve-reparation-temporaire-reparation-difficulte', cat)], v2: formatDice(n.temporaryRepair.woundsPerRepair.dice) }) } as CodexRow,
+              { t: 'kv', k: tr('codex.fiche.reparationTemporaire'), v: tr('codex.fiche.difficulteBlessures', { v: libelleDeDifficulte(regle('fleuve-reparation-temporaire-reparation-difficulte', cat), coeurDeLaPartie(cat)), v2: formatDice(n.temporaryRepair.woundsPerRepair.dice) }) } as CodexRow,
             ],
           },
         ),
@@ -1687,7 +1695,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('maladies', cat).map((m) => depuisEnveloppe(m, {
       sub: m.symptoms.map((s) => refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)).join(', '),
       meta: facts(
-        fact(tr('codex.fiche.contraction'), [testSkillLabelAuCatalogue(sujetDeContraction(m.id, cat), cat), DIFFICULTY_LABELS[m.contractDifficulty]].join(' ')),
+        fact(tr('codex.fiche.contraction'), [testSkillLabelAuCatalogue(sujetDeContraction(m.id, cat), cat), libelleDeDifficulte(m.contractDifficulty, coeurDeLaPartie(cat))].join(' ')),
         fact(tr('codex.fiche.incubation'), formatDiseaseTime(m.incubation)),
         fact(tr('codex.fiche.duree'), formatDiseaseTime(m.duration)),
       ),
@@ -1696,7 +1704,7 @@ const CODEX_SPECS = {
         rows: m.symptoms.map((s) => ({
           // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 11 l.119).
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
-          v: [s.severity ? libelleDeValeur(symptomSeveritySchema, s.severity) : null, s.difficulty ? tr('codex.fiche.test2', { v: DIFFICULTY_LABELS[s.difficulty] }) : null].filter(Boolean).join(' · ') || '—',
+          v: [s.severity ? libelleDeValeur(symptomSeveritySchema, s.severity) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
       }),
     }, cat)),
@@ -1711,7 +1719,7 @@ const CODEX_SPECS = {
           ? {
               title: tr('codex.fiche.cycleQuotidien'), layout: 'list',
               rows: [
-                { t: 'kv', k: tr('codex.fiche.difficulte'), v: s.onTick.test?.test.difficulty ? DIFFICULTY_LABELS[s.onTick.test.test.difficulty] : tr('codex.fiche.inconditionnel') } as CodexRow,
+                { t: 'kv', k: tr('codex.fiche.difficulte'), v: s.onTick.test?.test.difficulty ? libelleDeDifficulte(s.onTick.test.test.difficulty, coeurDeLaPartie(cat)) : tr('codex.fiche.inconditionnel') } as CodexRow,
                 s.onTick.afterDays ? ({ t: 'kv', k: tr('codex.fiche.declenchement'), v: tr('codex.fiche.jourDePhaseActive', { v: s.onTick.once ? tr('codex.fiche.uneFoisAu') : tr('codex.fiche.aPartirDu'), afterDays: dureeEnJours(s.onTick.afterDays) }) } as CodexRow) : null,
                 ...opRows(s.onTick.test ? spellOps(s.onTick.test.echec, 'target') : (s.onTick.ops ?? []), undefined, cat),
               ].filter((r): r is CodexRow => r != null),
@@ -2075,9 +2083,9 @@ const CODEX_SPECS = {
       meta: facts(
         fact(tr('codex.fiche.contextes'), a.contexts.map((c) => valeurFR(fichierActivites, 'contexts', c)).join(', ')),
         fact(tr('codex.fiche.testsAuChoix'), a.tests?.length
-          ? a.tests.map((o) => [testSkillLabelAuCatalogue(o, cat), o.difficulty && DIFFICULTY_LABELS[o.difficulty]].filter(Boolean).join(' ')).join(' / ')
+          ? a.tests.map((o) => [testSkillLabelAuCatalogue(o, cat), o.difficulty && libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat))].filter(Boolean).join(' ')).join(' / ')
           : null),
-        fact(tr('codex.fiche.difficulte'), a.difficulty ? DIFFICULTY_LABELS[a.difficulty] : null),
+        fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.testEtendu'), a.extended ? tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage }) : null),
         fact(tr('codex.fiche.resolveur'), a.resolver ?? null),
       ),
@@ -2511,7 +2519,7 @@ const CODEX_SPECS = {
       return [{
         id: 'waterExposure', label: w.label, desc: w.desc, source: src(w.source, cat),
         meta: facts(
-          fact(tr('codex.fiche.test'), `${refLabelAuCatalogue('skills', w.test.skill, undefined, cat)} ${DIFFICULTY_LABELS[w.test.difficulty]}`),
+          fact(tr('codex.fiche.test'), `${refLabelAuCatalogue('skills', w.test.skill, undefined, cat)} ${libelleDeDifficulte(w.test.difficulty, coeurDeLaPartie(cat))}`),
           fact(tr('codex.fiche.malusParDrNegatifJetDe'), `+${w.rollModPerNegativeSL}`),
         ),
         sections: sections(
@@ -2608,22 +2616,22 @@ const CODEX_SPECS = {
             rows: [
               { t: 'kv', k: tr('codex.fiche.voileBarre'), v: `${n.workPeriodHours.voile} h` },
               { t: 'kv', k: tr('codex.fiche.rames'), v: `${n.workPeriodHours.avirons} h` },
-              { t: 'kv', k: tr('codex.fiche.testDEpuisement'), v: DIFFICULTY_LABELS[n.epuisement.difficulty] },
-              { t: 'kv', k: tr('codex.fiche.testDEpuisementRythmeForce'), v: DIFFICULTY_LABELS[n.epuisement.forcedDifficulty] },
+              { t: 'kv', k: tr('codex.fiche.testDEpuisement'), v: libelleDeDifficulte(n.epuisement.difficulty, coeurDeLaPartie(cat)) },
+              { t: 'kv', k: tr('codex.fiche.testDEpuisementRythmeForce'), v: libelleDeDifficulte(n.epuisement.forcedDifficulty, coeurDeLaPartie(cat)) },
             ],
           },
           {
             title: tr('codex.fiche.forcerLeRythme'), layout: 'list',
             rows: n.forcerLeRythme.map((r) => ({
               t: 'kv', k: `+${r.bonusM} M`,
-              v: [r.voile ? tr('codex.fiche.voile2', { v: DIFFICULTY_LABELS[r.voile] }) : null, r.avirons ? tr('codex.fiche.rames2', { v: DIFFICULTY_LABELS[r.avirons] }) : null].filter(Boolean).join(' · '),
+              v: [r.voile ? tr('codex.fiche.voile2', { v: libelleDeDifficulte(r.voile, coeurDeLaPartie(cat)) }) : null, r.avirons ? tr('codex.fiche.rames2', { v: libelleDeDifficulte(r.avirons, coeurDeLaPartie(cat)) }) : null].filter(Boolean).join(' · '),
             } as CodexRow)),
           },
           {
             title: tr('codex.fiche.vitessesMaximumCaVaLacherCapitaine'), layout: 'list',
             rows: [
               { t: 'kv', k: tr('codex.fiche.sansRisque'), v: tr('codex.fiche.jusquAM', { safeBonus: n.vitesseMax.safeBonus }) } as CodexRow,
-              ...n.vitesseMax.table.map((row) => ({ t: 'kv', k: tr('codex.fiche.bonusDeM', { v: fourchette(row.min, row.max) }), v: tr('codex.fiche.degats3', { v: DIFFICULTY_LABELS[row.difficulty], damage: row.damage, per: row.per }) } as CodexRow)),
+              ...n.vitesseMax.table.map((row) => ({ t: 'kv', k: tr('codex.fiche.bonusDeM', { v: fourchette(row.min, row.max) }), v: tr('codex.fiche.degats3', { v: libelleDeDifficulte(row.difficulty, coeurDeLaPartie(cat)), damage: row.damage, per: row.per }) } as CodexRow)),
             ],
           },
           {
@@ -2640,7 +2648,7 @@ const CODEX_SPECS = {
           },
           {
             title: composeRollLabel(undefined, tr('codex.fiche.pharesClochers'), { skill: { id: 'perception' } }, cat), layout: 'list',
-            rows: n.phares.voirLaLumiere.map((r) => ({ t: 'kv', k: tr('codex.fiche.milles', { v: fourchette(r.min, r.max) }), v: DIFFICULTY_LABELS[r.difficulty] } as CodexRow)),
+            rows: n.phares.voirLaLumiere.map((r) => ({ t: 'kv', k: tr('codex.fiche.milles', { v: fourchette(r.min, r.max) }), v: libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)) } as CodexRow)),
           },
           {
             title: tr('codex.fiche.longsVoyages'), layout: 'list',
@@ -2684,11 +2692,11 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.tourbillons'), layout: 'list',
-            rows: p.tourbillons.map((w) => ({ t: 'kv', k: w.label, v: tr('codex.fiche.mRayonMSpiraleMMan', { m: w.m, zoneRadiusM: w.zoneRadiusM, zoneSpiralM: w.zoneSpiralM, manDR: w.manDR, ic: w.ic, v: DIFFICULTY_LABELS[w.evasion.difficulty], drCible: w.evasion.drCible }) } as CodexRow)),
+            rows: p.tourbillons.map((w) => ({ t: 'kv', k: w.label, v: tr('codex.fiche.mRayonMSpiraleMMan', { m: w.m, zoneRadiusM: w.zoneRadiusM, zoneSpiralM: w.zoneSpiralM, manDR: w.manDR, ic: w.ic, v: libelleDeDifficulte(w.evasion.difficulty, coeurDeLaPartie(cat)), drCible: w.evasion.drCible }) } as CodexRow)),
           },
           {
             title: tr('codex.fiche.gestionDesPerilsReperageEvitementPar'), layout: 'list',
-            rows: p.gestionDesPerils.map((g) => ({ t: 'kv', k: `${g.distanceM} m`, v: tr('codex.fiche.reperageEvitement', { v: DIFFICULTY_LABELS[g.spot], v2: DIFFICULTY_LABELS[g.avoid] }) } as CodexRow)),
+            rows: p.gestionDesPerils.map((g) => ({ t: 'kv', k: `${g.distanceM} m`, v: tr('codex.fiche.reperageEvitement', { v: libelleDeDifficulte(g.spot, coeurDeLaPartie(cat)), v2: libelleDeDifficulte(g.avoid, coeurDeLaPartie(cat)) }) } as CodexRow)),
           },
         ),
       }];
@@ -2730,7 +2738,7 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.temperature'), layout: 'list',
-            rows: w.temperatures.map((t) => ({ t: 'kv', k: t.label, v: t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: DIFFICULTY_LABELS[t.difficulty], exposure: String(t.exposure) }) : '—' } as CodexRow)),
+            rows: w.temperatures.map((t) => ({ t: 'kv', k: t.label, v: t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : '—' } as CodexRow)),
           },
           {
             title: tr('codex.fiche.visibilite'), layout: 'list',
@@ -2773,8 +2781,8 @@ const CODEX_SPECS = {
             rows: [
               { t: 'kv', k: tr('codex.fiche.cibleSansProductionParTaille'), v: String(vente.cibleParTailleSansProduction) },
               { t: 'kv', k: tr('codex.fiche.bonusDeCommerce'), v: avecSigne(vente.bonusDeCommerce) },
-              { t: 'kv', k: tr('codex.fiche.ragotSurLaProduction'), v: tr('codex.fiche.ragotCibleParTailleMilles', { v: DIFFICULTY_LABELS[vente.ragotSiProduction.difficulty], cibleParTaille: vente.ragotSiProduction.cibleParTaille, millesMin: vente.ragotSiProduction.millesMin }) },
-              { t: 'kv', k: tr('codex.fiche.ragotSurLeSurplus'), v: tr('codex.fiche.ragotCibleParTaille', { v: DIFFICULTY_LABELS[vente.ragotSiSurplus.difficulty], cibleParTaille: vente.ragotSiSurplus.cibleParTaille }) },
+              { t: 'kv', k: tr('codex.fiche.ragotSurLaProduction'), v: tr('codex.fiche.ragotCibleParTailleMilles', { v: libelleDeDifficulte(vente.ragotSiProduction.difficulty, coeurDeLaPartie(cat)), cibleParTaille: vente.ragotSiProduction.cibleParTaille, millesMin: vente.ragotSiProduction.millesMin }) },
+              { t: 'kv', k: tr('codex.fiche.ragotSurLeSurplus'), v: tr('codex.fiche.ragotCibleParTaille', { v: libelleDeDifficulte(vente.ragotSiSurplus.difficulty, coeurDeLaPartie(cat)), cibleParTaille: vente.ragotSiSurplus.cibleParTaille }) },
               { t: 'kv', k: tr('codex.fiche.drDuVendeur'), v: tr('codex.fiche.drDuVendeurParRelation', { sansProduction: avecSigne(vente.drDuVendeur.sansProduction), demande: avecSigne(vente.drDuVendeur.demande), production: avecSigne(vente.drDuVendeur.production), surplus: avecSigne(vente.drDuVendeur.surplus) }) },
               { t: 'kv', k: tr('codex.fiche.prixDeLiquidation'), v: tr('codex.fiche.pctDuPrixDeBase', { pct: vente.pctDeBradage }) },
             ],
@@ -2789,7 +2797,7 @@ const CODEX_SPECS = {
           {
             title: tr('codex.fiche.commerceDOpportunite'), layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.test'), v: `${refLabelAuCatalogue('skills', opportunite.test.skill!, undefined, cat)} ${DIFFICULTY_LABELS[opportunite.test.difficulty!]}` },
+              { t: 'kv', k: tr('codex.fiche.test'), v: `${refLabelAuCatalogue('skills', opportunite.test.skill!, undefined, cat)} ${libelleDeDifficulte(opportunite.test.difficulty!, coeurDeLaPartie(cat))}` },
               { t: 'kv', k: tr('codex.fiche.drAAtteindre'), v: String(opportunite.drCible) },
               { t: 'kv', k: tr('codex.fiche.tentativesMaximales'), v: String(opportunite.tentativesMax) },
               ...(opportunite.encInvestiMax ? [{ t: 'kv', k: tr('codex.fiche.investissementMaximalEnc'), v: tr('codex.fiche.oui') } as CodexRow] : []),
@@ -2816,7 +2824,7 @@ const CODEX_SPECS = {
       const { achat, vente, ragot } = c;
       return [{
         id: 'landCargo', label: c.label, source: src(achat.source, cat),
-        meta: facts(fact(tr('codex.fiche.ragot'), DIFFICULTY_LABELS[ragot.difficulty])),
+        meta: facts(fact(tr('codex.fiche.ragot'), libelleDeDifficulte(ragot.difficulty, coeurDeLaPartie(cat)))),
         sections: sections(
           {
             title: tr('codex.fiche.qualiteDuVin', { die: formatDice(deDeLaTableTiree(c.qualiteDuVin)) }), layout: 'list',
@@ -2829,7 +2837,7 @@ const CODEX_SPECS = {
               { t: 'kv', k: tr('codex.fiche.competenceDuMarchand'), v: competenceDuMarchand(achat.competenceDuMarchand) },
               { t: 'kv', k: tr('codex.fiche.surcoutDAchatPartiel'), v: `${avecSigne(achat.pctSurcoutPartiel)} %` },
               { t: 'kv', k: tr('codex.fiche.encombrementMinimal'), v: String(achat.encMin) },
-              { t: 'kv', k: tr('codex.fiche.evaluationDuVin'), v: tr('codex.fiche.evaluationDuVinSeuil', { v: DIFFICULTY_LABELS[achat.difficulteEvaluationVin], v2: DIFFICULTY_LABELS[achat.difficulteEvaluationVinFacile], seuil: achat.seuilResistanceAlcool }) },
+              { t: 'kv', k: tr('codex.fiche.evaluationDuVin'), v: tr('codex.fiche.evaluationDuVinSeuil', { v: libelleDeDifficulte(achat.difficulteEvaluationVin, coeurDeLaPartie(cat)), v2: libelleDeDifficulte(achat.difficulteEvaluationVinFacile, coeurDeLaPartie(cat)), seuil: achat.seuilResistanceAlcool }) },
             ],
           },
           {
@@ -2877,9 +2885,9 @@ const CODEX_SPECS = {
       meta: facts(
         fact(tr('codex.fiche.competence'), g.skill ? refLabelAuCatalogue('skills', g.skill, undefined, cat) : tr('codex.fiche.pariAucuneCompetence')),
         fact(tr('codex.fiche.caracteristique'), g.characteristic ? CHAR_LABELS[g.characteristic] : null),
-        fact(tr('codex.fiche.difficulte'), g.difficulty ? DIFFICULTY_LABELS[g.difficulty] : null),
+        fact(tr('codex.fiche.difficulte'), g.difficulty ? libelleDeDifficulte(g.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.speciaux'), g.specials?.length ? g.specials.map((sp) => `${refLabelAuCatalogue('talents', { id: sp.hasTalent }, undefined, cat)} : ${
-          sp.effet === 'cran' ? tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' }) : DIFFICULTY_LABELS[sp.difficulty]}`).join(' ; ') : null),
+          sp.effet === 'cran' ? tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' }) : libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat))}`).join(' ; ') : null),
         fact(tr('codex.fiche.mode'), g.pot ? tr('codex.fiche.miseEtPotD', { die: formatDice(deDeLaTableTiree(g.pot)) })
           : g.volley ? tr('codex.fiche.voleeDeLancers', { throws: g.volley.throws })
             : g.mode === 'etendu' ? tr('codex.fiche.etenduDr', { v: g.target ?? '?' }) : tr('codex.fiche.opposeSimple')),
@@ -3033,11 +3041,11 @@ const CODEX_SPECS = {
       const sections: CodexSection[] = [
         ...(r.rangees?.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
-          rows: r.rangees.map((x): CodexRow => ({ t: 'kv', k: x.label, v: x.palier !== undefined ? DIFFICULTY_LABELS[x.palier] : avecSigne(x.valeur!) })),
+          rows: r.rangees.map((x): CodexRow => ({ t: 'kv', k: x.label, v: x.palier !== undefined ? libelleDeDifficulte(x.palier, coeurDeLaPartie(cat)) : avecSigne(x.valeur!) })),
         }] : []),
         ...(r.tests?.length ? [{
           title: tr('codex.fiche.testsNommes'), layout: 'list' as const,
-          rows: r.tests.map(({ label, test: t }): CodexRow => ({ t: 'kv', k: label, v: `${refLabelAuCatalogue('skills', t.skill, undefined, cat)} ${DIFFICULTY_LABELS[t.difficulty]}` })),
+          rows: r.tests.map(({ label, test: t }): CodexRow => ({ t: 'kv', k: label, v: `${refLabelAuCatalogue('skills', t.skill, undefined, cat)} ${libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat))}` })),
         }] : []),
       ];
       return depuisEnveloppe(r, sections.length ? { sections } : undefined, cat);

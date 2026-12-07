@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { t, interpolate, getLocale } from './index';
 import { fr } from './messages/fr';
-import { CHAR_LABELS, DIFFICULTY_LABELS, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
+import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
 import { cibleLabel } from '../engine/psychology';
 import { groupLabel, groupesLabel, groups, psychologies, psychologyLabel } from '../data';
@@ -27,13 +27,13 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(CHAR_LABELS['capacite-de-combat']).toBe(t('char.capacite-de-combat'));
     expect(CHAR_LABELS.sociabilite).toBe('Sociabilité');
     expect(DIFFICULTY_NAMES.tresFacile).toBe(t('difficulty.tresFacile'));
-    expect(DIFFICULTY_LABELS.tresFacile).toBe('Très Facile (+60)'); // LDB 12 l.145
+    expect(libelleDeDifficulte('tresFacile', '4e')).toBe('Très Facile (+60)'); // LDB 12 l.145
     expect(DIFFICULTY_NAMES.tresDifficile).toBe('Très Difficile'); // LDB 12 l.151
-    expect(DIFFICULTY_LABELS.intermediaire).toBe('Intermédiaire (+0)');
+    expect(libelleDeDifficulte('intermediaire', '4e')).toBe('Intermédiaire (+0)');
     // Difficultés extrêmes EDO (App.2) : noms dérivés du catalogue comme les autres, modificateur de la table.
     expect(DIFFICULTY_NAMES.presqueImpossible).toBe(t('difficulty.presqueImpossible'));
-    expect(DIFFICULTY_LABELS.presqueImpossible).toBe('Presque Impossible (−40)');
-    expect(DIFFICULTY_LABELS.impossible).toBe('Impossible (−50)');
+    expect(libelleDeDifficulte('presqueImpossible', '4e')).toBe('Presque Impossible (−40)');
+    expect(libelleDeDifficulte('impossible', '4e')).toBe('Impossible (−50)');
     expect(HIT_LOCATION_LABELS.tete).toBe(t('hitloc.tete'));
     expect(HIT_LOCATION_LABELS.jambeD).toBe('Jambe droite');
     expect(DEFENSE_LABEL.parade).toBe('Parade');

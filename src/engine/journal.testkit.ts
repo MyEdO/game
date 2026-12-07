@@ -19,7 +19,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   switch (e.sorte) {
     case 'ligne': return e.texte;
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -82,6 +82,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'mefiance': return e.marchand;
     case 'peur': return `${e.porteur} ${e.source}`;
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
+    case 'etenduEchoue': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
   }
 }
 

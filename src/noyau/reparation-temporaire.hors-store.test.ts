@@ -25,7 +25,7 @@ import { testValue } from '../engine/skills';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDeCascade } from './tablesPosees';
@@ -33,6 +33,7 @@ import type { MapRoute, WorldMap } from './worldMap';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.649-651 ; MSRC 7 l.115-117 */
 let banc: Banc;
@@ -46,7 +47,7 @@ function composerLesRegles(regles: Catalogue['composition']['regles']): void {
 }
 
 const etapeJouee = (kind: GenreDeCascade, extra: Partial<Pick<CascadeStep, 'actorId' | 'result' | 'chosen' | 'meta'>> = {}): CascadeStep =>
-  ({ id: String(kind), kind, label: fixtureText(String(kind)), result: { roll: 50, target: 40, sl: 1, success: true }, ...extra });
+  ({ id: String(kind), kind, label: fixtureText(String(kind)), result: { roll: 50, target: 40, sl: drFixe(1), success: verdictFixe(true) }, ...extra });
 
 /** Le Reik de Grünburg à Altdorf, route fluviale des descentes. */
 const routeDuReik: MapRoute = { id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 45, modes: ['barge-fluviale', 'pied'], river: true, inns: true, perilDie: 0 };
@@ -56,7 +57,7 @@ const appliquer = (st: CascadeStep, hero?: Combatant) => applierDe(st.kind)!(get
 
 /** L'étape bâtie, jouée sur le dé `roll` (échec au-delà de la cible). */
 const jouerSur = (st: CascadeStep, roll: number): CascadeStep =>
-  ({ ...st, result: { roll, target: st.target!, sl: 0, success: roll <= st.target! } });
+  ({ ...st, result: { roll, target: st.target!, sl: drFixe(0), success: verdictFixe(roll <= st.target!) } });
 
 /** Le Test d'Endurance `st` joué sur `roll` ; son échec ouvre le dé des Dégâts, posé à `face` par la couture du
  *  « Fixer le dé » puis appliqué. Rend la ligne de conséquence des deux étapes. */
@@ -94,9 +95,9 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
 
   const prendreLaMer = () => set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
   /** Le reste de la journée que la Progression insère. */
-  const journee = (): readonly BuiltCascadeStep[] => appliquer(etapeJouee('equipage-progression', { result: { roll: 10, target: 60, sl: 2, success: true } }))?.insert ?? [];
+  const journee = (): readonly BuiltCascadeStep[] => appliquer(etapeJouee('equipage-progression', { result: { roll: 10, target: 60, sl: drFixe(2), success: verdictFixe(true) } }))?.insert ?? [];
   const testsDeReparation = (steps: readonly BuiltCascadeStep[]) => steps.filter((s) => s.kind === 'mer-reparation-temporaire');
-  const reparerAuSoir = () => appliquer(etapeJouee('equipage-entretien', { result: { roll: 10, target: 60, sl: 5, success: true } }));
+  const reparerAuSoir = () => appliquer(etapeJouee('equipage-entretien', { result: { roll: 10, target: 60, sl: drFixe(5), success: verdictFixe(true) } }));
 
   it('sans réparation temporaire, la journée ne joue aucun Test d’Endurance du navire', () => {
     prendreLaMer();
@@ -126,7 +127,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     const tresDifficile = entretien();
     expect(membresHorsDifficulte(tresDifficile, 'tresDifficile')).toEqual([]);
     expect(tresDifficile.meta?.aggregateFlatDR).toBe(parDefaut.meta?.aggregateFlatDR);
-    expect(DIFFICULTY_MODIFIERS[defaut], 'le défaut est dans la fourchette Complexe à Très Difficile').toBeLessThanOrEqual(DIFFICULTY_MODIFIERS.complexe);
+    expect(modificateurDeDifficulte(defaut, '4e'), 'le défaut est dans la fourchette Complexe à Très Difficile').toBeLessThanOrEqual(modificateurDeDifficulte('complexe', '4e'));
   });
 
   it('un échec inflige 1d10−4 Dégâts à la coque, planchés à 0 ; une réussite n’en inflige aucun', () => {
@@ -372,7 +373,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
   it('une étape qui heurte la coque puis la calfate d’office ne joue pas le Test : la réparation ne tenait pas avant', () => {
     set({ party: [{ ...get().party[0], aiControlled: true }] });
     seedBattleRng(8);
-    const issue = appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: -5, success: false }, meta: { perilId: 'rochers' } }));
+    const issue = appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } }));
     expect(get().travelPlan!.river!.reparationTemporaire).toBe(true);
     expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThan(30);
     expect(testsDeReparation(issue?.insert ?? [])).toEqual([]);
@@ -380,7 +381,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
 
   it('le calfatage d’une coque percée se joue à la Difficulté de la règle maison, surfacé comme en ligne (MSRC 7 l.115)', () => {
     composerLesRegles({ 'fleuve-reparation-temporaire-reparation-difficulte': 'tresDifficile' });
-    const percer = () => { seedBattleRng(8); set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, holed: false } } }); return appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: -5, success: false }, meta: { perilId: 'rochers' } })); };
+    const percer = () => { seedBattleRng(8); set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, holed: false } } }); return appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } })); };
     const breche = percer()?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche');
     expect(breche?.difficulty).toBe('tresDifficile');
     set({ party: [{ ...get().party[0], aiControlled: true }] });
@@ -479,7 +480,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
   });
 
   const reparation = () => buildRiverDayCascade(get, set, routeDuReik).steps.find((s) => s.kind === 'fleuveReparationDeCommande')!;
-  const cible = (d: Difficulty) => testValue(get().party[0], { skill: { id: 'metier', spec: 'charpentier' } }) + DIFFICULTY_MODIFIERS[d];
+  const cible = (d: Difficulty) => testValue(get().party[0], { skill: { id: 'metier', spec: 'charpentier' } }) + modificateurDeDifficulte(d, '4e');
 
   it('le meilleur des deux Métiers répare, Charpentier compris (MSRC 7 l.115)', () => {
     set({ party: [reparateur('r-cb', 21, 'construction-de-bateaux', 10), reparateur('r-ch', 22, 'charpentier', 60)] });

@@ -11,6 +11,7 @@ import { riderFearSize } from './mount';
 import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';
 import type { TestResult } from '../engine/tests';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { issue } from '../engine/tests.testkit';
 
 // Chars de base (BF/BE = 4) — suffisant pour combatValue/effectiveChar sans surprise.
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as const;
@@ -30,7 +31,7 @@ const makeGet = (combatants: Combatant[], advantagePools?: AdvantagePools) => {
 };
 
 /** Jet de Test fabriqué (succès + DR voulu). */
-const roll = (success: boolean, sl: number): TestResult => ({ roll: success ? 5 : 95, target: 45, success, sl } as TestResult);
+const roll = (success: boolean, sl: number): TestResult => ({ roll: success ? 5 : 95, target: 45, ...issue(sl, success), isDouble: false });
 
 afterEach(() => {
   retablirLaPartie('combat-aa-avantage-groupe');

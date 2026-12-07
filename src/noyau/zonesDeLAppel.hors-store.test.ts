@@ -23,6 +23,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 /** Un Projectile magique à ZdE d'un Domaine : (Bonus d'Initiative) mètres de diamètre, (Initiative) mètres de portée. */
 const COMETE = sortDeTest('comete-de-fixture', {
@@ -93,7 +94,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     const c = mk('lanceur', 'heros', 5, 5);
     c.characteristics.initiative = 40; // ZdE de (Bonus d'Initiative) mètres de diamètre : une case autour du centre
     monterLeCombat([c, mk('loin', 'ennemi', 30, 30)]);
-    const lance: CastResult = { cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false };
+    const lance: CastResult = { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false };
     banc.setState({ pendingCast: { casterId: 'lanceur', targetId: 'lanceur', spellId: COMETE.id, missile: true, result: lance, zone: { center: null, placing: true } } as never });
     castCommitZone(banc.getState, banc.setState, { x: 9, y: 5 });
     expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: COMETE.id });
@@ -117,7 +118,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     const T = b.combatants.filter((c) => c.kind === 'ennemi')[0];
     T.pos = { x: 10, y: 10 };
     zones = [];
-    applyCast(banc.getState, banc.setState, lanceur, [T], findSpellById('mur-de-feu')!, { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false }, false);
+    applyCast(banc.getState, banc.setState, lanceur, [T], findSpellById('mur-de-feu')!, { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false }, false);
     expect(zones[0]).toMatchObject({ de: lanceur.id, centre: { x: 10, y: 10 }, sort: 'mur-de-feu' });
     expect(laZone()).toMatchObject({ couleur: '#ff5a2a', nappe: { visuel: 'nappe-de-flammes', son: { id: 'sort-feu' } } });
   });

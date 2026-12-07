@@ -18,7 +18,7 @@ import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
 import { fenetreDuJeu } from './combatAuto';
 import { CRIT_TABLE_IDS } from './combatFlow';
 import { tableStepDef } from './cascade';
-import { evaluateTest, type TestResult } from '../engine/tests';
+import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { fixtureText } from '../i18n/fixtureText';
@@ -28,6 +28,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -45,12 +46,12 @@ function leDuel() {
 
 const { H, E, etat: BASE } = leDuel();
 
-const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, target), base: target });
+const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, cibleDuTest(target)), base: target });
 const bd = (label: string, roll: number, target: number): RollBreakdown => {
-  const t = evaluateTest(roll, target);
+  const t = evaluateTest(roll, cibleDuTest(target));
   return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
-const jet = (roll: number, target: number) => { const t = evaluateTest(roll, target); return { roll, target, sl: t.sl, success: t.success }; };
+const jet = (roll: number, target: number) => { const t = evaluateTest(roll, cibleDuTest(target)); return { roll, target, sl: t.sl, success: t.success }; };
 const RESISTANCE = { skill: { id: 'resistance' } };
 const TEST: TestNomme = { skill: { id: 'athletisme' }, difficulty: 'intermediaire', label: 'Course' };
 const COUP: AttackResult = {
@@ -86,13 +87,13 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   infirmerie: {
     patch: {
       medic: {} as NonNullable<Jeu['medic']>,
-      pendingSurgery: { healerId: H.id, targetId: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, intBonus: 3, target: 40, roll: 33, success: true, sl: 0, drCible: 3, cumDR: 0 },
+      pendingSurgery: { healerId: H.id, targetId: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, intBonus: 3, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0), drCible: 3, cumDR: 0 },
     },
     flux: ['chirurgie'],
   },
-  soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: true, sl: 0 } }, flux: ['soins'] },
-  rechargement: { patch: { pendingReload: { teste: { skill: { id: 'distance', spec: 'arbaletes' } }, actorId: H.id, weaponUid: 'w', reload: 2, progressBefore: 0, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 12, target: 40, sl: 2, success: true } }, flux: ['rechargement'] },
-  mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: -1, success: false, pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
+  soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
+  rechargement: { patch: { pendingReload: { teste: { skill: { id: 'distance', spec: 'arbaletes' } }, actorId: H.id, weaponUid: 'w', reload: 2, progressBefore: 0, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 12, target: 40, sl: drFixe(2), success: verdictFixe(true) } }, flux: ['rechargement'] },
+  mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: drFixe(-1), success: verdictFixe(false), pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
   recuperation: {
     patch: {
       pendingStateRecovery: {
@@ -103,11 +104,11 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     flux: ['recuperation'],
     oppose: true,
   },
-  fuiteDeVapeur: { patch: { pendingSteamSave: { actorId: H.id, skillValue: 40, target: 40, difficulty: 'intermediaire', scaldOps: [], roll: 41, success: false, sl: 0 } }, flux: ['fuiteDeVapeur'] },
+  fuiteDeVapeur: { patch: { pendingSteamSave: { actorId: H.id, skillValue: 40, target: 40, difficulty: 'intermediaire', scaldOps: [], roll: 41, success: verdictFixe(false), sl: drFixe(0) } }, flux: ['fuiteDeVapeur'] },
   activite: {
     patch: {
       pendingActivity: {
-        heroId: H.id, kind: 'catalog', label: 'Tenez', skillLabel: 'Commandement', teste: { skill: { id: 'commandement' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 30, target: 40, sl: 1, success: true,
+        heroId: H.id, kind: 'catalog', label: 'Tenez', skillLabel: 'Commandement', teste: { skill: { id: 'commandement' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true),
         enemyValue: 45, enemyRoll: 60, enemySL: -2,
       },
       massBattle: { ennemi: { label: 'Orques', combatant: { id: 'army-Orques' } } } as NonNullable<Jeu['massBattle']>,
@@ -116,7 +117,7 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     oppose: true,
   },
   etalLot: { patch: { pendingEtalLot: { label: 'Étal', cible: 'land', participants: [{ id: 'q', label: 'Quantité', min: 1, max: 6, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
-  corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: 1, success: true } }, flux: ['corruption'] },
+  corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) } }, flux: ['corruption'] },
 };
 
 /** Les fenêtres hors registre qui tiennent la main et déclarent un flux de jet (`HorsModalDef.flux`). */
@@ -132,7 +133,7 @@ const HORS_REGISTRE_A_JET: Record<string, Fixture> = {
     flux: ['marchandage'],
     oppose: true,
   },
-  evaluation: { patch: { pendingAppraise: { actorId: H.id, itemName: 'Dague', truePriceBrass: 20, availability: null, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 35, success: true, sl: 0 } }, flux: ['evaluation'] },
+  evaluation: { patch: { pendingAppraise: { actorId: H.id, itemName: 'Dague', truePriceBrass: 20, availability: null, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 35, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['evaluation'] },
 };
 
 /** Chaque étape-JET hôte de cascade (`HostJet`) et les flux que sa fenêtre héberge. Table TOTALE. */
@@ -150,18 +151,18 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
   incantation: {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),
-      pendingCast: { casterId: E.id, targetId: H.id, spellId: 'alerte', missile: false, result: { cast: true, roll: 21, target: 45, sl: 2, isCritical: false, isFumble: false } },
+      pendingCast: { casterId: E.id, targetId: H.id, spellId: 'alerte', missile: false, result: { cast: true, roll: 21, target: 45, sl: drFixe(2), isCritical: false, isFumble: false } },
       pendingCounterspell: { participants: [{ id: H.id, result: { dispelled: true, counter: tr(10, 50), casterNetSL: 0, log: ligneDeTexte('') } }] },
       pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: { oppose: tr(30, 40), resisted: true, margin: 1 } }] },
     },
     flux: ['incantation', 'contreSort', 'opposition'],
     oppose: true,
   },
-  test: { patch: { pendingCascade: cascade(etapeHote('test')), pendingTest: { sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 25, success: true, sl: 1 } }, flux: ['test'] },
+  test: { patch: { pendingCascade: cascade(etapeHote('test')), pendingTest: { sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 25, success: verdictFixe(true), sl: drFixe(1) } }, flux: ['test'] },
   testEtendu: {
     patch: {
       pendingCascade: cascade(etapeHote('testEtendu')),
-      pendingExtendedTest: { actorId: H.id, label: 'Porte', skillLabel: 'Force', characteristic: 'force', target: 45, drCible: 4, total: 0, rounds: [{ id: 'r1', result: { roll: 21, sl: 2, success: true } }] },
+      pendingExtendedTest: { actorId: H.id, label: 'Porte', skillLabel: 'Force', characteristic: 'force', target: 45, drCible: 4, total: 0, rounds: [{ id: 'r1', result: { target: 45, roll: 21, sl: drFixe(2), success: verdictFixe(true) } }] },
     },
     flux: ['testEtendu'],
   },
@@ -173,7 +174,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
   enfoncerLaPorte: {
     patch: {
       pendingCascade: cascade(etapeHote('enfoncerLaPorte', { groupOwner: true })),
-      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, doorBmax: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: 2, damage: 4 } }] },
+      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, doorBmax: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: drFixe(2), damage: 4 } }] },
     },
     flux: ['enfoncerLaPorte'],
   },
@@ -197,7 +198,7 @@ const PART = { id: H.id, difficulty: 'intermediaire' as const, teste: { skill: {
 const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'table' | 'de' | 'bilan', Fixture> = {
   jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
   jetOppose: {
-    patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: true }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
+    patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: verdictFixe(true) }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
     flux: ['cascade'],
     oppose: true,
   },
@@ -325,7 +326,7 @@ describe('jetsEnVue — les deux témoins du dôme, par la surface de la partie'
     try {
       partie.envoyer({ type: 'jetLancer', args: ['cascade', 'sonne'] });
       partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 30, 'sonne'] });
-      const { sl } = evaluateTest(30, 45);
+      const { sl } = evaluateTest(30, cibleDuTest(45));
       expect(jetsEnVue(partie.etat())).toMatchObject([{ flux: 'cascade', sorte: 'simple', oppose: null, lignes: [{ genre: 'test', qui: H.id, test: 'Résistance', cible: 45, etat: 'revele', jet: { d100: 30, dr: sl, verdict: 'reussite' } }] }]);
     } finally {
       partie.fermer();

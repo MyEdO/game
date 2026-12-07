@@ -12,6 +12,7 @@ import { draineCascade } from './cascade.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
 import { bonus } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -62,7 +63,7 @@ describe('« Je te renie ! » (LDB 17 l.67)', () => {
     gainCorruption(banc.getState, banc.setState, lu(), 1);
     expect(banc.getState().pendingCorruption?.kind).toBe('seuil'); // le jet est VISIBLE
     banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: -9, success: false } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) } });
     banc.getState().jetValider('corruption');
   }
   it('héros avec Résilience → la mutation est SUSPENDUE (pendingRenounce)', () => {

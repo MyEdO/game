@@ -17,6 +17,7 @@ import type { WorldMap } from './worldMap';
 import { stacks } from '../engine/conditions';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -185,7 +186,7 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
       if (!step || !step.stake || !('key' in step.stake)) throw new Error('Enjeu d’auberge absent de la cascade');
       expect(texteDeLEnjeu(step.stake.key, cat)?.texte).toBe(`Enjeu de ${offre.label}`);
 
-      const echec = { ...step, result: { roll: 98, target: step.target!, sl: -3, success: false, isDouble: false } };
+      const echec = { ...step, result: { roll: 98, target: step.target!, sl: drFixe(-3), success: verdictFixe(false), isDouble: false } };
       set({ pendingCascade: null });
       applierDe(step.kind)!(lire, set, echec, porteur, { steps: [echec], index: 0 });
       expect(get().gameTime).toBe(avant);

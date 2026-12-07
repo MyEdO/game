@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
-import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed } from '../../engine/tests';
+import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, cibleDuTest } from '../../engine/tests';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
@@ -103,7 +103,7 @@ describe('LDB 12 l.160 — la récupération opposée départage sur les valeurs
   it('CONTRAT : le flux de récupération ne déclenche AUCUN repli deux-cibles (sonde REPLIS_DEUX_CIBLES)', () => {
     // La sonde est vivante dans ce runtime : deux jets SANS nue la font compter.
     const temoin = REPLIS_DEUX_CIBLES.count;
-    resolveOpposed(evaluateTest(30, 50), evaluateTest(40, 50));
+    resolveOpposed(evaluateTest(30, cibleDuTest(50)), evaluateTest(40, cibleDuTest(50)));
     expect(REPLIS_DEUX_CIBLES.count, 'sonde inerte : la preuve ci-dessous ne vaudrait rien').toBe(temoin + 1);
 
     const avant = REPLIS_DEUX_CIBLES.count;

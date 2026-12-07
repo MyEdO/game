@@ -12,13 +12,13 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { crewRoleValue } from '../engine/crewMorale';
-import { clampTarget, exactDifficultyFromModifier } from '../engine/tests';
+import { clampTarget, exactDifficultyFromModifier, cibleDuTest, DIFFICULTY_LADDER } from '../engine/tests';
 import { rule } from '../engine/policy';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { findCrewRoleById } from '../data';
 import { RULE_REF } from '../engine/ruleRefs';
-import { DIFFICULTE_PAR_DEFAUT, DIFFICULTY_MODIFIERS, DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte, DIFFICULTY_NAMES, type Combatant, type Difficulty } from '../engine/types';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
@@ -103,7 +103,7 @@ describe('Rechargement (combatSlice) — canal COMBAT du monteur', () => {
 
     get().rechargerLArme();
     const pr = get().pendingReload!;
-    expect(pr.target).toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS.intermediaire).target);
+    expect(pr.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e'))).target);
 
     const ligne = rollLine({ actor: tireur, difficulty: 'intermediaire', valeur: pr.skillValue, combat: { kind: 'distance', weapon: tireur.weapons[0] } });
     expect(ligne.base, 'Niveau de combat NU (LDB 09 l.17 sur CC/CT + Spé du Groupe)').toBe(nue);
@@ -122,7 +122,7 @@ describe('Main ensanglantée (`poserLeTestDeMain`) — cible montée sur la vale
     openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, 'Attaquer', 'action/attaquer');
     const pg = get().pendingHandGate!;
     expect(pg.ligne.base + pg.ligne.mods.reduce((n, m) => n + m.value, 0)).toBe(dex);
-    expect(pg.target).toBe(clampTarget(dex + DIFFICULTY_MODIFIERS.accessible).target);
+    expect(pg.target).toBe(clampTarget(cibleDuTest(dex + modificateurDeDifficulte('accessible', '4e'))).target);
     expect(pg.ligne.target).toBe(pg.target);
     expect(inexplique(pg.ligne), 'aucun écart muet').toBe(0);
   });
@@ -144,11 +144,11 @@ describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`),
     banc.setState({ battle: { ...get().battle!, action: 'soins' } }); // le Soin se commet depuis son mode armé (`HEAL_MODE`)
     get().ouvrirLaGuerison('bl');
     const ph = get().pendingHeal!;
-    expect(ph.target).toBe(clampTarget(v + DIFFICULTY_MODIFIERS[ph.difficulty]).target);
+    expect(ph.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph.difficulty, '4e'))).target);
 
     get().jetRegler('soins', 'mode', 'hemorragie');
     const ph2 = get().pendingHeal!;
-    expect(ph2.target).toBe(clampTarget(v + DIFFICULTY_MODIFIERS[ph2.difficulty]).target);
+    expect(ph2.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph2.difficulty, '4e'))).target);
 
     const ligne = rollLine({ actor: doc, test: { skill: { id: 'guerison' } }, difficulty: ph2.difficulty, valeur: ph2.skillValue });
     expect(ligne.base).toBe(nue);
@@ -174,7 +174,7 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
     // #1117 L4 : bande d'UN porteur — l'arithmétique du jet vit sur la RANGÉE.
     const row = get().pendingCascade!.participants[0].participants![0];
     expect(row.base).toBe(resVal);
-    expect(row.target).toBe(clampTarget(resVal + DIFFICULTY_MODIFIERS[diff] - 10 + 3 + 7).target);
+    expect(row.target).toBe(clampTarget(cibleDuTest(resVal + modificateurDeDifficulte(diff, '4e') - 10 + 3 + 7)).target);
     expect(row.mods?.map(({ label, value }) => [label, value])).toEqual([
       ['Hémorragique', -10], ['Effet d’Endurance', 3], ['Effet contre l’infection', 7],
     ]);
@@ -211,13 +211,13 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
       { id: 'sv', base: 40, label: 'Endurance', menace: 'maladie' },
     ]);
     for (const maladie of maladies) {
-      expect(maladie.target).toBe(clampTarget(maladie.base! + DIFFICULTY_MODIFIERS[maladie.difficulty!] + penalite).target);
+      expect(maladie.target).toBe(clampTarget(cibleDuTest(maladie.base! + modificateurDeDifficulte(maladie.difficulty!, '4e') + penalite)).target);
       expect(inexplique(maladie), 'la pénalité de combat est NOMMÉE, pas « autres »').toBe(0);
     }
     const corruption = steps.find((s) => s.kind === 'corruptionDeFinDeCombat')?.participants?.find((r) => r.id === 'sv');
     if (corruption) {
       expect(corruption.base, 'base = Niveau de Compétence NU (l’État sort en chip)').toBe(skillBaseValue(survivant, { skill: { id: 'resistance' } }));
-      expect(corruption.target, 'pénalité de combat comptée UNE fois').toBe(clampTarget(rawCombatTestBase(survivant, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.intermediaire + penalite).target);
+      expect(corruption.target, 'pénalité de combat comptée UNE fois').toBe(clampTarget(cibleDuTest(rawCombatTestBase(survivant, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e') + penalite)).target);
       expect(inexplique(corruption)).toBe(0);
     }
     // Les DEUX familles de BANDE doivent être produites, chacune avec la rangée du survivant (#1117 L4).
@@ -244,7 +244,7 @@ describe('Gate d’Action par Round (combat/turnHooks) — canal COMBAT « Test 
 
     resolveActGates(get, set, porteur);
     const step = (get().pendingCascade?.participants ?? []).find((s) => s.kind === 'testDAgir')!;
-    expect(step.target).toBe(clampTarget(brut + DIFFICULTY_MODIFIERS.intermediaire + penalite).target);
+    expect(step.target).toBe(clampTarget(cibleDuTest(brut + modificateurDeDifficulte('intermediaire', '4e') + penalite)).target);
     expect(step.base, 'base = Caractéristique NUE, tout le reste est en chips').toBe(effectiveChar(porteur, 'force-mentale'));
     expect(inexplique(step), 'aucune chip « autres »').toBe(0);
   });
@@ -259,7 +259,7 @@ describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible
     const role = findCrewRoleById('timonier')!;
     const v = crewRoleValue(marin, role, NAVIGATION).value!;
 
-    expect(forceCrewRole(marin, 'timonier', NAVIGATION)!.target).toBe(clampTarget(v + DIFFICULTY_MODIFIERS.intermediaire).target);
+    expect(forceCrewRole(marin, 'timonier', NAVIGATION)!.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte('intermediaire', '4e'))).target);
     const cumule = forceCrewRole(marin, 'timonier', NAVIGATION, true)!;
     expect(cumule.target).toBeLessThan(v);
     expect(inexplique({ base: v, target: cumule.target, mods: [{ label: 'Manque de bras', value: cumule.target - v, famille: 'jet' }] })).toBe(0);
@@ -430,14 +430,14 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
     expect(attendu !== somme, 'le régime annoncé (mordant ou non) doit être celui que le moteur produit').toBe(mord);
 
     const l = rollLine({ difficulty: 'intermediaire', valeur: 60, surLaCible: mods, plafond: 'difficultes' });
-    expect(l.target).toBe(clampTarget(60 + attendu).target);
+    expect(l.target).toBe(clampTarget(cibleDuTest(60 + attendu)).target);
     expect(l.difficulty, 'la Difficulté annoncée par la ligne').toBe(palier ?? DIFFICULTE_PAR_DEFAUT);
     expect(l.difficultyCombined, 'le modificateur COMBINÉ ne paraît que hors des crans').toBe(combine);
     if (palier || combine != null) {
       // Difficulté COMPOSÉE : les circonstances (et l'écart du plafond) la font — elles quittent les
       // chips, et leur somme EST la valeur annoncée (le cran, ou le combiné).
       const parts = l.difficultyParts ?? [];
-      expect(parts.reduce((s, m) => s + m.value, 0)).toBe(palier ? DIFFICULTY_MODIFIERS[palier] : combine);
+      expect(parts.reduce((s, m) => s + m.value, 0)).toBe(palier ? modificateurDeDifficulte(palier, '4e') : combine);
       expect(parts).toEqual(expect.arrayContaining(mods.filter((m) => m.famille === 'circonstance')));
       expect(l.mods.some((m) => m.famille === 'circonstance'), 'aucune circonstance restée en chip').toBe(false);
       expect(l.mods).toEqual(mods.filter((m) => m.famille !== 'circonstance'));
@@ -452,7 +452,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
     // HORS mode : la somme reste BRUTE et AUCUNE composition ne se fait — le plafond (et la
     // Difficulté qu'il compose) est un régime de COMBAT, pas un défaut du monteur.
     const brut = rollLine({ difficulty: 'intermediaire', valeur: 60, surLaCible: mods });
-    expect(brut.target).toBe(clampTarget(60 + somme).target);
+    expect(brut.target).toBe(clampTarget(cibleDuTest(60 + somme)).target);
     expect(ligneDe(brut.mods, RULE_REF['combiner-les-difficultes'])).toBeUndefined();
     expect(brut.difficulty).toBe('intermediaire');
     expect(brut.difficultyCombined).toBeUndefined();
@@ -549,14 +549,14 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
 
     // 1. CIBLE : la combinaison du moteur, écrêtée par la primitive du jet.
     const combine = plafond ? combineMods(mods, cat) : total(mods);
-    const attendue = clampTarget(valeur + DIFFICULTY_MODIFIERS[difficulty] + combine).target;
+    const attendue = clampTarget(cibleDuTest(valeur + modificateurDeDifficulte(difficulty, '4e') + combine)).target;
     if (l.target !== attendue) echecs.push(`CIBLE ${ou} → ${l.target} ≠ ${attendue}`);
 
     // 2. La ligne s'EXPLIQUE intégralement (`inexplique` juge la MÊME arithmétique que l'écran).
     if (inexplique({ ...l }) !== 0) echecs.push(`INEXPLIQUÉ ${ou} → reste ${inexplique({ ...l })}`);
 
     // 6. Une Difficulté DÉCLARÉE non neutre n'est jamais avalée : ni cran composé, ni combiné.
-    if (DIFFICULTY_MODIFIERS[difficulty] !== 0 && (l.difficulty !== difficulty || l.difficultyCombined != null)) {
+    if (modificateurDeDifficulte(difficulty, '4e') !== 0 && (l.difficulty !== difficulty || l.difficultyCombined != null)) {
       echecs.push(`DÉCLARÉE AVALÉE ${ou} → ${l.difficulty}/${l.difficultyCombined}`);
     }
 
@@ -575,8 +575,8 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
         echecs.push(`COMBINÉ ALORS QU'UN CRAN EXISTE ${ou} → ${l.difficultyCombined}`);
       }
       if (l.difficulty !== difficulty) echecs.push(`COMBINÉ SUR UNE AUTRE DIFFICULTÉ ${ou} → ${l.difficulty}`);
-    } else if (total(l.difficultyParts) !== DIFFICULTY_MODIFIERS[l.difficulty]) {
-      echecs.push(`CRAN MENTEUR ${ou} → composition ${total(l.difficultyParts)} ≠ ${DIFFICULTY_MODIFIERS[l.difficulty]} (${l.difficulty})`);
+    } else if (total(l.difficultyParts) !== modificateurDeDifficulte(l.difficulty, '4e')) {
+      echecs.push(`CRAN MENTEUR ${ou} → composition ${total(l.difficultyParts)} ≠ ${modificateurDeDifficulte(l.difficulty, '4e')} (${l.difficulty})`);
     }
     // 4. Aucune circonstance laissée en chip quand la Difficulté les porte.
     if (l.mods.some((m) => m.famille === 'circonstance')) echecs.push(`CIRCONSTANCE EN CHIP ${ou}`);
@@ -637,10 +637,10 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
  */
 describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dérivé (#1153)', () => {
   it('l’échelle de Difficulté reste à NEUF crans — « combinee » n’en est pas un', () => {
-    expect(Object.keys(DIFFICULTY_MODIFIERS)).toHaveLength(9);
-    expect(Object.keys(DIFFICULTY_LABELS)).toHaveLength(9);
-    expect(Object.keys(DIFFICULTY_MODIFIERS)).not.toContain('combinee');
-    expect(Object.keys(DIFFICULTY_LABELS)).not.toContain('combinee');
+    expect([...DIFFICULTY_LADDER]).toHaveLength(9);
+    expect(Object.keys(DIFFICULTY_NAMES)).toHaveLength(9);
+    expect([...DIFFICULTY_LADDER]).not.toContain('combinee');
+    expect(Object.keys(DIFFICULTY_NAMES)).not.toContain('combinee');
   });
 
   /** Ce qui est interdit hors de la maison et du catalogue, c'est de MANIPULER le mot : un littéral de

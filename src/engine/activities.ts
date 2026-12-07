@@ -17,7 +17,7 @@ import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestD
 import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
+import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -347,15 +347,13 @@ export type TravelActivitySpec = {
   drTarget?: number;
 } & (
   | { target: null; test?: never; refus?: never }
-  | {
+  | Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & {
     /** Test de la voie retenue : la meilleure tentable de l'acteur, sinon la première voie. */
     test: TestDesigne;
     /** Difficulté effective de la voie (gate de Classe appliqué). */
     difficulty: Difficulty;
     /** Modificateurs NOMMÉS sur la cible, ceux de l'appelant. */
     mods: ModLine[];
-    /** Cible effective (Difficulté + `skillMod` + `mods`, bornée). */
-    target: number;
     /** L'acteur ne peut tenter AUCUNE voie de l'Activité (`peutTenter`, LDB 09 l.30 ; LDB 16 l.113) :
      *  refus NOMMÉ de la première voie — la ligne naît `ECHEC_SANS_JET` (#2588 Q1). */
     refus?: PlayerText;
@@ -385,12 +383,12 @@ export function travelActivitySpec(
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
   const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, test, cat);
-  const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute)?.item;
+  const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute.valeur)?.item;
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
-    target: clampTarget(retenue.brute).target, skillMod, drTarget,
+    ...clampTarget(retenue.brute), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test, cat) }),
   };
 }

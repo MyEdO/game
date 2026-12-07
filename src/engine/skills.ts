@@ -8,12 +8,12 @@ import { Combatant, CharKey } from './types';
 import { avecSigne } from '../lib/avecSigne';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t, deElide } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus } from './tests';
+import { assistBonus, avecAide, type Cible } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -46,7 +46,7 @@ import { nomDe } from './nom';
 function altCharKey(c: Combatant, skillId: string, ck: CharKey, cat: Catalogue): CharKey {
   const alt = entreeDe('skills', skillId, cat)?.altChar;
   if (!alt || (alt.from && ck !== alt.from)) return ck;
-  const pick = alt.chars[String(regle(alt.gatedByRule.id, cat))];
+  const pick = alt.chars[String(regleActive(alt.gatedByRule.id, cat))];
   if (!pick) return ck;
   // Liste = la MEILLEURE des Caractéristiques citées chez ce porteur (argmax UNIQUE du moteur).
   return Array.isArray(pick) ? (maxBy(pick, (k) => effectiveChar(c, k, cat))?.item ?? ck) : pick;
@@ -393,16 +393,18 @@ export function bestSkilledOption<T>(
   return maxBy(tentables, (x) => x.value)?.item ?? null;
 }
 
-/** DÉTAIL d'un Soutien (LDB 12 l.187-200) tel qu'il s'AFFICHE : combien de membres soutiennent et le
- *  bonus total qu'ils octroient. FORME UNIQUE, partagée par le moteur (`partyAssisted`/
- *  `bestAssistedOption`), les pendings qui la portent (`noyau/pendings.ts`) et la primitive de
- *  breakdown qui la rend en ligne de mod (`soutienMod`). */
+/** DÉTAIL d'un Soutien (LDB 12 l.187-200 ; CRB 024 l.144-146) tel qu'il s'AFFICHE : combien de membres soutiennent, le
+ *  bonus total qu'ils octroient au `4e`, l'Avantage qu'ils donnent au `5e`. FORME UNIQUE, partagée par le moteur
+ *  (`partyAssisted`/`bestAssistedOption`), les pendings qui la portent (`noyau/pendings.ts`), la primitive de breakdown
+ *  qui la rend en ligne de mod (`soutienMod`) et le monteur de ligne qui en fait l'aide de la cible (`rollLine`). */
 export interface SupportDetail {
   count: number;
   bonus: number;
   /** Les SOUTIENS eux-mêmes, par id de Combattant — la provenance du bonus est une STRUCTURE, jamais
    *  un libellé composé. Rendue en micro-chips (`ModLine.by`). */
   ids: string[];
+  /** L'aide donne une source d'Avantage au Test du meneur, absent sans aidant ou au `4e`. CRB 024 l.144 */
+  avantage?: true;
 }
 
 /** Ligne de mod « Soutien » (LDB 12) — SOURCE UNIQUE : le bonus d'un jet de GROUPE soutenu s'affiche
@@ -412,7 +414,7 @@ export interface SupportDetail {
  *  unique) — un résolveur à fournir par appelant s'oublie, et l'écran affiche
  *  alors l'id brut (recette B3a). */
 export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
-  if (!support || support.count <= 0) return undefined;
+  if (!support || support.bonus <= 0) return undefined;
   return {
     label: refLabel('regles', RULE_REF.soutien, undefined, cat),
     value: support.bonus,
@@ -421,6 +423,16 @@ export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = 
     by: (support.ids ?? []).map((id) => ({ id })),
   };
 }
+
+/** La `cible` d'un Test que `support` soutient : aidée quand le soutien est un Avantage, intacte sinon (le bonus du `4e`
+ *  est déjà fondu dans sa valeur). SOURCE UNIQUE du passage d'un soutien à l'aide d'une cible. CRB 024 l.144 */
+export function cibleSoutenue(cible: Cible, support: SupportDetail | undefined): Cible {
+  return support?.avantage ? avecAide(cible) : cible;
+}
+
+/** Le soutien d'un Test étendu tel qu'il entre dans le Test du meneur : le bonus du `4e` ; au `5e`, aucun, l'aide d'un
+ *  Test étendu n'étant pas un Avantage. LDB 12 l.187-200 ; CRB 076 l.115 */
+export const soutienDuMeneurEtendu = (support: SupportDetail): SupportDetail | undefined => (support.avantage ? undefined : support);
 
 /** DÉFAIT le Soutien FONDU dans une valeur de jet (`partyAssisted().value` = meneur + bonus) : la base
  *  AFFICHÉE redevient celle du meneur seul et le Soutien reprend sa place de ligne de mod. SOURCE
@@ -479,7 +491,7 @@ export function testValueSplit(
  *  du meneur — jamais reconstituée par soustraction). ATTENTION : `extraMod` (malus psy social, `LDB 21`) entre
  *  dans `value` mais PAS dans `base` : un appelant qui en fournit un porte lui-même la ligne qui le
  *  nomme (`testValueSplit(..., { fused })`), sans quoi l'écart resterait muet. `eligible` : filtre
- *  GÉOMÉTRIQUE additionnel (adjacence, l.196) — voir `soutienBonus`. */
+ *  GÉOMÉTRIQUE additionnel (adjacence, l.196) — voir `soutienDetail`. */
 export function partyAssisted(
   party: Combatant[],
   sujet: SujetDuJet,
@@ -515,7 +527,8 @@ export function soutenuPar(
  *  Caractéristique → tous), plafonné au Bonus de la Caractéristique testée du meneur (l.198). `eligible` (l.196, « doit
  *  normalement être adjacent ») : prédicat GÉOMÉTRIQUE optionnel fourni par l'appelant (moteur PUR — la
  *  position/adjacence vit côté état) ; absent = comportement inchangé (aucune géométrie, ex. hors combat).
- *  Le plafond RETIENT les premiers éligibles dans l'ordre du groupe : `ids.length === count`. */
+ *  Le plafond RETIENT les premiers éligibles dans l'ordre du groupe : `ids.length === count`. Au `5e` (CRB 024 l.144-146) :
+ *  une Augmentation n'est exigée que pour une Compétence avancée, aucun plafond, aucun bonus ; l'aide est un Avantage. */
 export function soutienDetail(
   party: Combatant[],
   leader: Combatant,
@@ -524,23 +537,16 @@ export function soutienDetail(
   cat: Catalogue = catalogueDuProcessus(),
 ): SupportDetail {
   const ref = sujet.skill;
+  const coeur = coeurDeLaPartie(cat);
+  // LDB 12 l.195 ; CRB 024 l.146
+  const advanceRequis = !!ref && (coeur === '4e' || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   const elig = party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
-    && (ref ? hasSkillAdvance(c, ref) : true) // LDB 12 l.195
+    && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
     && (eligible ? eligible(c) : true));
+  if (coeur === '5e') return { count: elig.length, bonus: 0, ids: elig.map((c) => c.id), ...(elig.length ? { avantage: true as const } : {}) }; // CRB 024 l.144
   const ck = effectiveSkillCharKey(leader, sujet, undefined, cat);
   const b = assistBonus(elig.length, bonusDe(leader, ck, undefined, cat));
   return { count: b / 10, bonus: b, ids: elig.slice(0, b / 10).map((c) => c.id) };
-}
-
-/** Bonus de SOUTIEN seul (`soutienDetail().bonus`) — pour les sites qui n'ont qu'un nombre à porter. */
-export function soutienBonus(
-  party: Combatant[],
-  leader: Combatant,
-  sujet: SujetDuJet,
-  eligible: ((c: Combatant) => boolean) | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return soutienDetail(party, leader, sujet, eligible, cat).bonus;
 }
 
 /** Meilleur résultat SOUTENU d'un groupe pour une Scène à Tests AU CHOIX (ADE II 8) : pour chaque

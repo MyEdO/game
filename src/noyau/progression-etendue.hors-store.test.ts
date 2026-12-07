@@ -17,6 +17,7 @@ import { serveChef } from './monde/shipPostes';
 import { buildStageSteps } from './travelPostes';
 import { applierDe } from './cascade';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /**
  * Progression d'un Test ÉTENDU (LDB 12 l.170-185) : la fenêtre annonce le cumul que le résolveur applique.
@@ -65,7 +66,7 @@ describe('Peur de combat — la barre de la rangée = le cumul appliqué (LDB 21
   /** Pose le dé de la rangée du héros (champ que `jetLancer('cascadeEnBande')` écrit). */
   function jet(id: string, sl: number, success: boolean) {
     const pc = banc.getState().pendingCascade!;
-    const participants = band().participants!.map((p) => (p.id === id ? { ...p, result: { roll: success ? 1 : 99, target: p.target, sl, success } } : p));
+    const participants = band().participants!.map((p) => (p.id === id ? { ...p, result: { roll: success ? 1 : 99, target: p.target, sl: drFixe(sl), success: verdictFixe(success) } } : p));
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band(), participants }, ...pc.participants.slice(1)] } });
   }
 
@@ -112,7 +113,7 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
     banc.getState().rechargerLArme('canon');
     const pr = banc.getState().pendingReload!;
     expect(pr.reload).toBe(6);
-    banc.setState({ pendingReload: { ...pr, roll: 20, sl: 2, success: true } });
+    banc.setState({ pendingReload: { ...pr, roll: 20, sl: drFixe(2), success: verdictFixe(true) } });
     banc.getState().jetValider('rechargement');
     const apres = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];
     expect(apres.loaded).toBe(true);
@@ -126,7 +127,7 @@ describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l
       reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
     const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
     banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never,
-      pendingReload: { teste: TESTE_DE_TEST, actorId: 't', weaponUid: 'arb', reload: 2, progressBefore: 0, skillValue: 50, difficulty: 'intermediaire', ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, roll: 45, target: 50, sl: 0, success: true } });
+      pendingReload: { teste: TESTE_DE_TEST, actorId: 't', weaponUid: 'arb', reload: 2, progressBefore: 0, skillValue: 50, difficulty: 'intermediaire', ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, roll: 45, target: 50, sl: drFixe(0), success: verdictFixe(true) } });
     banc.getState().jetValider('rechargement');
     const w = banc.getState().battle!.combatants[0].weapons.find((x) => x.uid === 'arb')!;
     expect(w.reloadProgress).toBe(1);
@@ -153,7 +154,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 1, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
     w.focus = { spell: 'manifestation-de-demon-mineur', dr: 3 };
     banc.setState({ party: [w] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'manifestation-de-demon-mineur', result: { dr: 0, success: false, sl: -2, isCritical: false, isFumble: false, roll: 87, target: 65 } } });
+    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'manifestation-de-demon-mineur', result: { dr: 0, success: verdictFixe(false), sl: drFixe(-2), isCritical: false, isFumble: false, roll: 87, target: 65 } } });
     banc.getState().jetValider('focalisation');
     expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: 'manifestation-de-demon-mineur', dr: 1 });
   });
@@ -168,8 +169,8 @@ describe('Cartographie à deux (EDOC 8 l.161) : la barre de chaque rangée suit 
     const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const [a, b] = ['a', 'b'].map((id) => batch.participants!.find((p) => p.id === id)!);
-    a.result = { roll: 90, target: a.target!, sl: -1, success: false };
-    b.result = { roll: 10, target: b.target!, sl: 1, success: true };
+    a.result = { roll: 90, target: a.target!, sl: drFixe(-1), success: verdictFixe(false) };
+    b.result = { roll: 10, target: b.target!, sl: drFixe(1), success: verdictFixe(true) };
     expect(cumulEtenduDeRangee(b, batch.participants!)?.cum).toBe(1);
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, batch, undefined, { steps: [batch], index: 0 });
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;

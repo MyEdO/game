@@ -14,6 +14,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 /** ZdE d'un rayon de 2 m : une case autour du centre à 2 m par case. */
@@ -32,7 +33,7 @@ poserLesSorts(DEGATS, FORCE_SAUF_LANCEUR);
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false });
+const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false });
 
 function caster(x: number, y: number, spellId: string, id = 'caster'): Combatant {
   const h = herosDeScenario(idsDeTest, 'sorcier');

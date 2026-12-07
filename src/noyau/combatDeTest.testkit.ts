@@ -17,6 +17,7 @@ import { actorIn } from './monde/combatants';
 import { footprintN } from './monde/footprint';
 import { placeCombatant } from './monde/spawn';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 /** L'acteur `c` relu par son id dans l'état de `getState` : une écriture copie le combattant dont le maximum
  *  des Blessures bouge (`transitionDuJeu.ts`), une référence prise avant elle désigne l'ancien objet. */
@@ -83,7 +84,7 @@ export const SORT_A_DEGATS = {
 } as never;
 
 /** L'Incantation critique (LDB 46 l.30). */
-export const INCANTATION_CRITIQUE: CastResult = { cast: true, roll: 22, target: 90, sl: 4, isCritical: true, isFumble: false };
+export const INCANTATION_CRITIQUE: CastResult = { cast: true, roll: 22, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
 
 /** Le combat `encId` du scénario `contenu` (sa scène et son groupe, que le test construit : le noyau n'importe pas les
  *  scénarios) ouvert chez `p`, réduit à un héros H, un ennemi E et, sur demande, un second héros ou un second ennemi T,

@@ -21,6 +21,7 @@ import { applyLeafOps, ctxRepris, porterOpsCtx } from './combatEffects';
 import { applyOps } from '../engine/ops';
 import { corruptionGain } from '../engine/corruption';
 import { jetDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
@@ -58,7 +59,7 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     frapper('onHit', E, H, arme('pistolet-a-malepierre'));
     const pc = get().pendingCorruption;
     expect(pc).toMatchObject({ heroId: H.id, ...PENDING_MINEURE });
-    banc.setState({ pendingCorruption: { ...pc!, roll: 99, target: 30, success: false, sl: -6 } });
+    banc.setState({ pendingCorruption: { ...pc!, roll: 99, target: 30, success: verdictFixe(false), sl: drFixe(-6) } });
     get().jetValider('corruption');
     expect(combattant(H.id).corruption ?? 0).toBe(corruptionGain('mineure', false, -6));
   });

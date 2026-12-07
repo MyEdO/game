@@ -6,8 +6,8 @@ import type { z } from 'zod';
 import type { variantWhenSchema } from '../data/schemas/grammaire/valeurs';
 import type { RegleOptionnelleId, RuleValue } from './policy';
 
-/** La valeur d'une règle optionnelle, sous un jeu de règles. */
-export type LectureDeRegle = (id: RegleOptionnelleId) => RuleValue;
+/** La valeur d'une règle optionnelle, sous un jeu de règles ; `undefined` pour une règle non offerte sous son cœur. */
+export type LectureDeRegle = (id: RegleOptionnelleId) => RuleValue | undefined;
 
 /** Ce que toute variante réglée porte, quel que soit son dataset : sa garde (`variantWhenSchema`). */
 export type VarianteReglee = { when: z.output<typeof variantWhenSchema> };

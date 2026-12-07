@@ -14,6 +14,7 @@ import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,7 +61,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const part = batch.participants!.find((p) => p.id === 'h')!;
-    part.result = { roll: 30, target: part.target, sl: 2, success: true }; // jet réussi (DR 2)
+    part.result = { roll: 30, target: part.target, sl: drFixe(2), success: verdictFixe(true) }; // jet réussi (DR 2)
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, batch, undefined, { steps: [batch], index: 0 });
     expect(part.extendedDrTarget as number).toBeGreaterThan(0); // donnée de barre TOUJOURS présente
     expect(Array.isArray(part.outcome)).toBe(true); // conséquence rendue sur SA rangée
@@ -75,7 +76,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     const part = batch.participants!.find((p) => p.id === 'h')!;
     const drTarget = part.extendedDrTarget as number;
     // Jet de complétion à GROS DR (dépasse la cible restante) : la carte s'achève ce jour.
-    part.result = { roll: 10, target: part.target, sl: drTarget + 3, success: true };
+    part.result = { roll: 10, target: part.target, sl: drFixe(drTarget + 3), success: verdictFixe(true) };
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, batch, undefined, { steps: [batch], index: 0 });
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, agg, undefined, { steps, index: steps.indexOf(agg) });

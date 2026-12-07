@@ -9,7 +9,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { breathTypes, maneuvers, findManeuverById, findConditionById, combatStakeRef, resolveStake, type BreathTypeData } from '../data';
-import { DIFFICULTY_LABELS } from '../engine/types';
+import { libelleDeDifficulte } from '../engine/types';
 import { souffleDuType } from '../engine/creatureAttacks';
 import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -127,7 +127,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     const etat = (id: string) => findConditionById(id)!.label;
     expect(enjeu('texte-libre-fixture')).not.toMatch(/PA ignorées|État/);
     expect(enjeu('perce-fixture')).toContain(`PA ignorées, puis État ${etat('empoisonne')}`);
-    expect(enjeu('perce-fixture', 'difficile')).toContain(`État ${etat('empoisonne')} (${DIFFICULTY_LABELS.difficile})`);
+    expect(enjeu('perce-fixture', 'difficile')).toContain(`État ${etat('empoisonne')} (${libelleDeDifficulte('difficile', '4e')})`);
     expect(enjeu('etourdit-fixture')).not.toContain('PA ignorées');
     expect(enjeu('compose-fixture')).toMatch(new RegExp(`PA ignorées, puis État ${etat('empoisonne')}.*État ${etat('sonne')}`));
   });

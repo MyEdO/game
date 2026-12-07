@@ -9,6 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /**
  * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 08 l.404`,
@@ -60,7 +61,7 @@ const fouiller = () => banc.getState().fouillerLaPiece();
 /** Durée de la fouille : la maison `fouille-piece-minutes` (LDB 12 l.200). */
 const DUREE = 10;
 const resoudre = (success: boolean) => {
-  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: success ? 1 : 99, success, sl: success ? 3 : -3 } });
+  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: success ? 1 : 99, success: verdictFixe(success), sl: drFixe(success ? 3 : -3) } });
   banc.getState().jetValider('test');
 };
 

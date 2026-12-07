@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -43,6 +43,7 @@ import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -80,11 +81,11 @@ function tour(actorId: string, mien: { roll: number; target: number; sl: number 
   const step: CascadeStep = {
     id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
     label: fixtureText('Le Cerevis'), rollLabel: 'Pari', difficulty: 'accessible', base: mien.target, target: mien.target,
-    result: { roll: mien.roll, target: mien.target, sl: mien.sl, success: evaluateTest(mien.roll, mien.target).success },
+    result: { roll: mien.roll, target: mien.target, sl: drFixe(mien.sl), success: evaluateTest(mien.roll, cibleDuTest(mien.target)).success },
     meta: {
       gameId: 'cerevis', opponentValue: OPPONENT, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
       opposed: {
-        aT: { roll: sien.roll, target: OPPONENT + 20, sl: sien.sl, success: true, isDouble: false, base: OPPONENT },
+        aT: { roll: sien.roll, target: OPPONENT + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: OPPONENT },
         attackerName: NOM_HABITUE,
       },
     },
@@ -189,7 +190,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     const step = get().pendingCascade!.participants[0];
-    const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible');
+    const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible').target;
     expect(step.second, 'aucun second Test caché : la rangée le DIT').toEqual({
       label: 'Initiative',
       base: testValue(get().party[0], { characteristic: 'initiative' }),
@@ -211,7 +212,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
       expect(r.second, `la rangée de ${porteur.label} dit sa seconde cible`).toEqual({
         label: 'Initiative',
         base: testValue(porteur, { characteristic: 'initiative' }),
-        target: effectiveTarget(porteur, { characteristic: 'initiative' }, 'accessible'),
+        target: effectiveTarget(porteur, { characteristic: 'initiative' }, 'accessible').target,
         difficulty: 'accessible',
       });
     }
@@ -239,7 +240,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
    */
   it('LA SECONDE : le même dé, sous le Pari mais au-dessus de l’Initiative, coûte la gorgée', () => {
     const a = seul();
-    const cibleInit = effectiveTarget(a, { characteristic: 'initiative' }, 'accessible');
+    const cibleInit = effectiveTarget(a, { characteristic: 'initiative' }, 'accessible').target;
     banc.setState({ sequence: partie(a.id) });
     // Dé ENTRE les deux cibles : le Pari passe (cible 95), l'Initiative lâche.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: cibleInit + 1, target: 95, sl: 5 }, { roll: 10, sl: 1 }));

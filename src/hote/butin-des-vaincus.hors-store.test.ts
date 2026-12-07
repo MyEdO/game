@@ -35,6 +35,7 @@ import { t } from '../i18n';
 import { fromBrass, toBrass } from '../engine/money';
 import type { LootGear } from '../noyau/pendings';
 import { tableTotale } from '../lib/tableTotale';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const ENTREES = { graine: 12, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
@@ -273,7 +274,7 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
   /** La ligne que la Détection réussie (DR 2) de l'objet `uid` écrit au journal du banc. */
   function detecter(banc: ReturnType<typeof ouvrirLeBanc>, uid: string): string {
     banc.getState().evaluerLObjet(uid, 'detection');
-    banc.setState({ pendingAppraise: { ...banc.getState().pendingAppraise!, roll: 5, success: true, sl: 2 } });
+    banc.setState({ pendingAppraise: { ...banc.getState().pendingAppraise!, roll: 5, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('evaluation');
     return texteRedige(banc.getState().journal.slice(-1)[0]);
   }

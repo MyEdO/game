@@ -8,6 +8,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { castZoneSpell, resolveCastChain, withPreRollFixedDie } from './combatFlow';
 import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -49,7 +50,7 @@ describe('Chaîne d’incantation — le Contre-sort se règle avant l’opposit
     banc.setState({
       pendingCast: {
         casterId: H.id, targetId: E.id, spellId: 'fauche-demon', missile: false,
-        result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false },
+        result: { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false },
       },
     });
   }

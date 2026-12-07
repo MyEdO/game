@@ -24,7 +24,7 @@
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { FlowTest, JetFixe } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
@@ -34,7 +34,19 @@ import {
   TAVERN_TEST_DIFFICULTY, type CampDeTaverne, type TavernGame, type TavernGameResult, type TavernSpecial,
 } from '../engine/tavernGame';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { resolveOpposed, isDoubleRoll, evaluateTest, evaluateCombinedTest, estJete, type TestResult } from '../engine/tests';
+import {
+  resolveOpposed,
+  isDoubleRoll,
+  evaluateTest,
+  evaluateCombinedTest,
+  estJete,
+  type TestResult,
+  cibleBrute,
+  cibleDe,
+  cibleMesuree,
+  type JetPose,
+  type CibleMesuree,
+} from '../engine/tests';
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
@@ -50,7 +62,7 @@ import { creditBourse, payWithAllocation, soloPayer } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import { refuserGeste } from './refusVisible';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
 import type { IdDEntiteDeScene, IdDeHeros, IdDeJeuDeTaverne, IdDeProfilStandard } from './designations';
 import { bourseOf } from '../engine/bourse';
@@ -532,7 +544,7 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   return {
     label: testSkillLabel(test, cat) ?? game.label,
     base: acteur ? testValue(acteur, test, undefined, cat) : nue,
-    target: combinedSecondTarget(regles, acteur, difficulty, nue, cat),
+    ...combinedSecondTarget(regles, acteur, difficulty, nue, cat),
     difficulty,
   };
 }
@@ -634,7 +646,7 @@ function tavernOptionRound(get: Get, seq: SequenceState<TavernPayload>, game: Ta
     options: (game.options ?? []).map((o, i) => ({
       key: String(i),
       label: testSkillLabel(testDeSequence(o.test), get().catalogue) ?? dataLabel(game.label),
-      detail: DIFFICULTY_LABELS[difficulteDuSiege(p, o.test.difficulty, h.id)],
+      detail: libelleDeDifficulte(difficulteDuSiege(p, o.test.difficulty, h.id), coeurDeLaPartie(get().catalogue)),
     })),
     defaultChoice: '0',
   })).filter((s): s is BuiltCascadeStep => !!s);
@@ -852,8 +864,8 @@ function effetsDeLaSanction(
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
  *  l'issue d'opposition déjà portée par la rangée (`CascadeRoll.success`). */
-function asTest(r: { roll: number; target: number; sl: number }, base?: number): TestResult {
-  return { roll: r.roll, target: r.target, ...(base != null ? { base } : {}), success: evaluateTest(r.roll, r.target).success, sl: r.sl, isDouble: false };
+function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): TestResult {
+  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: false };
 }
 
 /**
@@ -946,7 +958,7 @@ function tavernTeamRound(get: Get, seq: SequenceState<TavernPayload>): SequenceR
     options: (game.options ?? []).map((o, i) => ({
       key: String(i),
       label: testSkillLabel(testDeSequence(o.test), get().catalogue) ?? dataLabel(game.label),
-      detail: DIFFICULTY_LABELS[difficulteDuSiege(p, o.test.difficulty, h.id)],
+      detail: libelleDeDifficulte(difficulteDuSiege(p, o.test.difficulty, h.id), coeurDeLaPartie(get().catalogue)),
     })),
     defaultChoice: '0',
   })).filter((s): s is BuiltCascadeStep => !!s);
@@ -1755,10 +1767,14 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
     return { suite: 'fin', issue: manche, chargeUtile: { ...suite, last: { dr, ...(recit ? { departage: recit } : {}) } }, porteurs };
   }
 
-  const { cumuls, atteints } = sequenceCumulsDeLaManche(seq, {
+  const { cumuls, atteints, perdants } = sequenceCumulsDeLaManche(seq, {
     [CAMP_PLAYER]: { success: sides.joueur.success, sl: dr.joueur },
     [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: dr.adversaire },
   });
+  if (perdants.length) {
+    const issue: TavernGameResult['winner'] = perdants.length > 1 ? 'egalite' : perdants[0] === CAMP_PLAYER ? 'adversaire' : 'joueur';
+    return { suite: 'fin', issue, cumuls, chargeUtile: { ...suite, last: { dr } }, porteurs };
+  }
   if (!atteints.length) return { suite: 'poursuivre', cumuls, chargeUtile: { ...suite, last: { dr } }, porteurs };
   const cp = cumuls[CAMP_PLAYER] ?? 0;
   const co = cumuls[CAMP_OPPONENT] ?? 0;
@@ -2070,7 +2086,7 @@ function volleyTurnOf(get: Get, seq: SequenceState<TavernPayload>, step: Cascade
   const acteur = actorIn(get(), jet.id);
   const tr: TestResult = {
     roll: jet.result.roll, target: jet.result.target, sl: jet.result.sl,
-    success: evaluateTest(jet.result.roll, jet.result.target).success, isDouble: isDoubleRoll(jet.result.roll),
+    success: evaluateTest(jet.result.roll, cibleBrute(jet.result)).success, isDouble: isDoubleRoll(jet.result.roll),
     ...(jet.base != null ? { base: jet.base } : {}),
   };
   const turn: SequenceThrowTurn = {
@@ -2125,7 +2141,7 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
           key: String(i),
           label: t('tavern.volleyViseOption', {
             cible: r.label, points: r.points ?? 0,
-            difficulte: DIFFICULTY_LABELS[difficulteDuSiege(base, r.difficulty ?? difficulteDeBase(game), lanceur.id)],
+            difficulte: libelleDeDifficulte(difficulteDuSiege(base, r.difficulty ?? difficulteDeBase(game), lanceur.id), coeurDeLaPartie(get().catalogue)),
           }),
         })),
         defaultChoice: '0',
@@ -2481,10 +2497,10 @@ function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: T
 
 /** La SECONDE cible d'un camp : la valeur DÉCLARÉE (`combined.second`) montée par l'accesseur canon
  *  pour un porteur, ou la valeur de table pour un adversaire abstrait. */
-function combinedSecondTarget(regles: SequenceCombinedRules, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): number {
+function combinedSecondTarget(regles: SequenceCombinedRules, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   const test = testDeSequence(regles.second);
   const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
-  return effectiveTarget(acteur, test, difficulty, base);
+  return effectiveTarget(acteur, test, difficulty, base, cat);
 }
 
 function nombreDeToursCombines(regles: SequenceCombinedRules): number {
@@ -2569,7 +2585,7 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
     const choix = p.choices?.[id] ?? p.choices?.[p.challengerId];
     const difficulty = difficulteDuSiege(p, difficulteDeBase(game, choix), id);
     const cible2 = combinedSecondTarget(regles, acteur, difficulty, p.opponentValue, get().catalogue);
-    if (evaluateCombinedTest(jet.roll, jet.target, cible2).b.success) continue;
+    if (evaluateCombinedTest(jet.roll, cibleBrute(jet), cibleDe(cible2)).b.success) continue;
     echecs[camp] += 1;
     log.push(ligneDeTexte(t('tavern.cerevisGorgee', { who: acteur ? nomDe(acteur) : p.opponentName })));
     if (acteur) noterEcheance(camp, acteur, echecs[camp], regles.echecsParEcheance);

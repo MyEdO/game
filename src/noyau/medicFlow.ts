@@ -25,6 +25,7 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLocks } from '../engine/conditions';
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
@@ -114,7 +115,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
   const m = garanti(get().medic, ps.targetId, 'infirmerie de la passe');
   const sg = garanti(m.surgery, ps.targetId, 'opération de la passe');
-  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl: ps.sl }, sg.drCible); // Test étendu mutualisé (LDB 12)
+  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl: ps.sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
   set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl: ps.sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
@@ -166,6 +167,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
+  if (sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });

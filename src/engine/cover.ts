@@ -9,7 +9,7 @@
  *
  * PUR : aucune dépendance à la Scène (la géométrie « qui abrite qui » vit en `noyau/monde/lineOfSight.ts`).
  */
-import { COUVERT_DIFFICULTES, DIFFICULTY_MODIFIERS, type CouvertDifficulty, type CoverClass } from './types';
+import { COUVERT_DIFFICULTES, modificateurDeDifficulte, type CouvertDifficulty, type CoverClass } from './types';
 
 /** Classes de couvert dans l'ordre CROISSANT de protection — parallèle exact de `COUVERT_DIFFICULTES`.
  *  Source unique de l'ordre : la bijection, le cran de dégradation et le classement de l'IA en dérivent. */
@@ -18,8 +18,8 @@ export const COVER_ORDER: readonly CoverClass[] = ['none', 'imparfaite', 'moyenn
 /** Classe de couvert → Difficulté de tir sur qui s'y abrite (`LDB 14 l.72/81/86`). */
 const couvertEnDifficulte = (c: CoverClass): CouvertDifficulty => COUVERT_DIFFICULTES[COVER_ORDER.indexOf(c)];
 
-/** Modificateur au Test de tir apporté par le couvert de la cible : celui de sa Difficulté. */
-export const coverModifier = (c: CoverClass): number => DIFFICULTY_MODIFIERS[couvertEnDifficulte(c)];
+/** Modificateur au Test de tir apporté par le couvert de la cible : celui de sa Difficulté. LDB 14 l.72-86 */
+export const coverModifier = (c: CoverClass): number => modificateurDeDifficulte(couvertEnDifficulte(c), '4e');
 
 /** Le couvert LE PLUS PROTECTEUR des deux (modificateur le plus bas = rang le plus haut). Source UNIQUE
  *  de toute fusion de couvert : terrain × décor × arête au combat, et Améliorations de coque au naval

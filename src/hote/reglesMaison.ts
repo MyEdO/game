@@ -9,7 +9,7 @@ import {
   elaguerLePersiste, initialNet, memesRegles, OPTIONAL_RULES, reglesMaisonMutables, rienDElague,
   type Partie, type RegleOptionnelleId, type RetraitsDElagage, type RuleValue,
 } from '../noyau/index';
-import { regle, type Composition } from '../data/schemas/catalogue/catalogue';
+import { regleActive, type Composition } from '../data/schemas/catalogue/catalogue';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
 import { composerLeJeu } from './catalogue';
 import { prendreLeTemoin, temoigner, TEMOIN_DES_RETRAITS } from './temoin';
@@ -65,7 +65,7 @@ function changerUneRegle(stockage: Stockage | null, regles: Regles, partie: Part
   if (partie && avant && !memesRegles(changer(avant.composition.regles), avant.composition.regles)) {
     const apres = composerLeJeu({ ...avant.composition, regles: changer(avant.composition.regles) });
     partie.recomposer(apres);
-    if (OPTIONAL_RULES.find((r) => r.id === id)?.reprojetteEquipement && regle(id, apres) !== regle(id, avant)) partie.reprojeterLEquipement();
+    if (OPTIONAL_RULES.find((r) => r.id === id)?.reprojetteEquipement && regleActive(id, apres) !== regleActive(id, avant)) partie.reprojeterLEquipement();
   }
   return miennes;
 }

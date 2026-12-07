@@ -11,6 +11,7 @@
     "group": "Tests",
     "kind": "mode",
     "default": "normal",
+    "coeur": "4e",
     "options": [
       "normal",
       "inverted",
@@ -35,6 +36,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Pour un Test de compétence, un double réussi affiche « Succès Stupéfiant ». Un double raté affiche « Échec Stupéfiant » et constitue une Maladresse. En Escalade, cette Maladresse peut provoquer une chute selon la règle maison."
   },
   {
@@ -49,6 +51,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Sur une réussite, le DR = le chiffre des dizaines du jet."
   },
   {
@@ -63,6 +66,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Une valeur de Compétence/Caractéristique au-delà de 100 % n’est plus plafonnée : +1 DR par tranche de 10 % au-dessus de 100 sur une réussite."
   },
   {
@@ -77,6 +81,7 @@
     "group": "Tests",
     "kind": "param",
     "default": 5,
+    "coeur": "4e",
     "min": 0,
     "max": 10,
     "hint": "Largeur des bandes de réussite/échec automatiques : 01-N réussite, (101−N)-00 échec. Défaut 5 (01-05 / 96-00) ; 0 = aucune bande."
@@ -93,6 +98,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Dans un Test étendu, un Round réussi ajoute au moins +1 au total cumulé (même à DR 0) et un Round raté en retire au moins 1."
   },
   {
@@ -204,6 +210,7 @@
     "group": "Combat",
     "kind": "param",
     "default": 60,
+    "coeur": "4e",
     "min": 0,
     "max": 100,
     "modificateur": "bonus",
@@ -222,6 +229,7 @@
     "group": "Combat",
     "kind": "param",
     "default": 30,
+    "coeur": "4e",
     "min": 0,
     "max": 100,
     "modificateur": "malus",

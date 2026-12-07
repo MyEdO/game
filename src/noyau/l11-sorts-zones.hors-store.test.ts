@@ -17,6 +17,7 @@ import { formeDeLaZdE, type CastResult, type MissileResult } from '../engine/mag
 import type { Combatant, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -42,7 +43,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('Mur de feu : mur perpendiculaire centré sur la cible, durée (BFM) Rounds, onCross armé', () => {
     const { caster, T } = setup();
-    const ok: CastResult = { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false };
+    const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, caster, [T], findSpellById('mur-de-feu')!, ok, false);
     const wall = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Mur de feu')!;
     expect(wall).toBeTruthy();
@@ -70,7 +71,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('Bouclier anti-flèches / Dôme : auras posées par le cast ; géométrie intérieur/extérieur', () => {
     const { caster, T } = setup();
-    const ok: CastResult = { cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false };
+    const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('bouclier-anti-fleches')!, ok, false);
     applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('dome')!, ok, false);
     const effects = caster.activeEffects ?? [];
@@ -122,7 +123,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
   it('Grands feux d’U’Zhul : disque (BFM m) autour de la cible touchée, perRound armé', () => {
     const { caster, T } = setup();
     const ok: CastResult & Partial<MissileResult> = {
-      cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false,
+      cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false,
       hit: true, woundsLost: 0, defenderDefeated: false, location: 'corps', issue: TOUCHE_DE_TEST,
     };
     applyCast(banc.getState, banc.setState, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);

@@ -231,9 +231,9 @@ describe('événements du noyau — lus par la seule surface', () => {
   it('une Activité combinée au dé choisi : ses deux Tests sortent sur ce dé, dans l’ordre', () => {
     const h = herosDeScenario(idsDeTest, 'soldat');
     const partie = creerPartie({ ...etatInitialDuJeu(), party: [h], pendingActivity: {
-      heroId: h.id, kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 55, difficulty: 'intermediaire', ligne: {},
+      heroId: h.id, kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 55, difficulty: 'intermediaire', ligne: { base: 55, mods: [], target: 55, difficulty: 'intermediaire' },
       roll: 64, target: 55, sl: -1, success: false, teste: { skill: { id: 'discretion' } },
-      target2: 50, skill2: 'B', skillValue2: 50, teste2: { skill: { id: 'perception' } }, sl2: -2, success2: false,
+      ligne2: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, skill2: 'B', skillValue2: 50, teste2: { skill: { id: 'perception' } }, sl2: -2, success2: false,
     } as never }, ENTREES);
     try {
       const jetes = testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['activite', 30] }));

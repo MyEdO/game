@@ -6,7 +6,7 @@
  * (`testAnnonce`), le montant de son `prix` ; un libellé qui le répète est une seconde vérité.
  *
  * Aucun vocabulaire n'est redéclaré ici : l'appelant INJECTE le libellé des Compétences (donnée
- * `skills.json`), des Caractéristiques et des Difficultés (`CHAR_LABELS`, `DIFFICULTY_LABELS`), et les
+ * `skills.json`), des Caractéristiques et des Difficultés (`CHAR_LABELS`, `libelleDeDifficulte`), et les
  * deux écritures canon de la monnaie (`formatMoney`, `spellMoney`).
  */
 

@@ -2,7 +2,7 @@
  * Lecture d'un jet TOMBÉ côté test : un test qui juge le dé d'une ligne tentable l'exige, et une ligne
  * non tentable (`EchecSansJet`, LDB 09 l.30) ou pas encore lancée le fait échouer nommément.
  */
-import { estJete, evaluateTest, type EchecSansJet, type JetDeTest } from './tests';
+import { estJete, evaluateTest, cibleDuJetDeCombat, issueAgregee, type DR, type EchecSansJet, type JetDeTest, type Verdict } from './tests';
 import type { RollBreakdown } from './combat';
 
 export function jete<T extends object>(r: T | EchecSansJet | null | undefined): Exclude<T, EchecSansJet> {
@@ -16,4 +16,11 @@ export const JET_DE_TEST: JetDeTest = { porteur: null, teste: { characteristic: 
 /** Le tir d'ORIGINE d'une touche déviée (LDB 14 l.116) : un jet de Projectiles Intermédiaire (+0), au dé `roll` sur la cible
  *  `cible`. */
 export const tirDOrigine = (roll: number, cible: number): RollBreakdown =>
-  ({ label: 'Projectiles', base: cible, modifier: 0, ...evaluateTest(roll, cible), difficulty: 'intermediaire', mods: [] });
+  ({ label: 'Projectiles', base: cible, modifier: 0, ...evaluateTest(roll, cibleDuJetDeCombat(cible)), difficulty: 'intermediaire', mods: [] });
+
+/** L'issue d'un jet posé qu'un test FIXE (`sl`, `success`), par la porte des issues hors dé (`issueAgregee`). */
+export const issue = (sl: number, success: boolean): { sl: DR; success: Verdict } => issueAgregee(sl, success);
+/** Le DR `n` d'une issue fixée par un test. */
+export const drFixe = (n: number): DR => issue(n, false).sl;
+/** Le verdict `b` d'une issue fixée par un test. */
+export const verdictFixe = (b: boolean): Verdict => issue(0, b).success;

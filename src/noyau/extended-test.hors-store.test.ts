@@ -5,6 +5,7 @@ import { faitsDe } from '../engine/faits';
 import { createHero } from '../engine/character';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { flowStakeRef } from '../data';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 50, drCible: 20 });
     const p = banc.getState().pendingExtendedTest!;
     // total à 5, Round raté à DR -8 → total clampé à 0 (« recommencer depuis le début »).
-    banc.setState({ pendingExtendedTest: { ...p, total: 5, rounds: [{ id: 'round-1', interactive: true, result: { roll: 95, sl: -8, success: false } }] } });
+    banc.setState({ pendingExtendedTest: { ...p, total: 5, rounds: [{ id: 'round-1', interactive: true, result: { target: 50, roll: 95, sl: drFixe(-8), success: verdictFixe(false) } }] } });
     banc.getState().jetValider('testEtendu');
     const after = banc.getState().pendingExtendedTest!;
     expect(after.total).toBe(0);
@@ -65,7 +66,7 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
       target: 60, drCible: 2, dispel: { spellId: 'ecorce', casterId: h.id, label: 'Écorce' } });
     const p = banc.getState().pendingExtendedTest!;
     // un Round réussi à DR +2 → atteint le NI 2 → dissipation.
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 10, sl: 2, success: true } }] } });
+    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { target: 60, roll: 10, sl: drFixe(2), success: verdictFixe(true) } }] } });
     banc.getState().jetValider('testEtendu');
     expect(banc.getState().pendingExtendedTest).toBeNull(); // réussi
     const t = banc.getState().battle!.combatants.find((c) => c.id === 'cible')!;
@@ -82,7 +83,7 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Dissiper', skillLabel: 'Langue (Magick)', skill: { id: 'langue', spec: 'magick' },
       target: 60, drCible: 2, dispel: { spellId: 'premier-signe', casterId: h.id, label: 'Premier Signe d’Amul' } });
     const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 10, sl: 2, success: true } }] } });
+    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { target: 60, roll: 10, sl: drFixe(2), success: verdictFixe(true) } }] } });
     banc.getState().jetValider('testEtendu');
     expect(faitsDe(entrees).filter((f) => f.genre === 'reserve')).toEqual([{ genre: 'reserve', cible: 'cible', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }]);
   });
@@ -91,7 +92,7 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
     const h = hero();
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 30, drCible: 50 });
     const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 88, sl: -5, success: false }, rerolled: false }] } });
+    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { target: 30, roll: 88, sl: drFixe(-5), success: verdictFixe(false) }, rerolled: false }] } });
     banc.getState().jetRelancer('testEtendu', 'round-1'); // Chance : relance le Round propre raté
     expect(banc.getState().party[0].fortune).toBe(1); // 1 Point de Chance dépensé
     // Résilience (nouveau flux) : Round garanti réussi.
@@ -118,7 +119,7 @@ describe('Test Étendu — règle « DR 0 = ±1 minimum » (LDB 12 l.185)', () =
     banc.setState({ party: [h] });
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'X', skillLabel: 'Force', characteristic: 'force', target: 50, drCible: 30 });
     const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, total, rounds: [{ id: 'round-1', interactive: true, result: { roll: success ? 40 : 96, sl, success } }] } });
+    banc.setState({ pendingExtendedTest: { ...p, total, rounds: [{ id: 'round-1', interactive: true, result: { target: 50, roll: success ? 40 : 96, sl: drFixe(sl), success: verdictFixe(success) } }] } });
   }
 
   it('défaut : un Round réussi à DR 0 ne change pas le total', () => {

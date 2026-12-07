@@ -28,14 +28,15 @@ import { contractDisease, tickDisease } from '../engine/disease';
 import { porteEntretien, applique } from '../engine/upkeepPorte.testkit';
 import { testValue, skillBaseValue } from '../engine/skills';
 import { addCondition, stacks, syncDerivedConditions } from '../engine/conditions';
-import { clampTarget } from '../engine/tests';
-import { DIFFICULTY_MODIFIERS, type Combatant } from '../engine/types';
+import { clampTarget, cibleDuTest } from '../engine/tests';
+import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { creditBourse } from './bourseFlow';
 import { sleepParty } from './restFlow';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -100,11 +101,11 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(jetee, 'États + passif du ver doivent séparer la nue de la valeur jetée').toBe(nue - 30);
     expect(r.base, 'base = Endurance NUE (l’Endurance est ce que le nœud NOMME)').toBe(nue);
     expect(r.target, 'cible = valeur de la porte + Accessible (+20)')
-      .toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS.accessible).target);
+      .toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('accessible', '4e'))).target);
     expect((r.mods ?? []).reduce((s, m) => s + m.value, 0), 'tout l’écart est NOMMÉ, rien d’anonyme').toBe(-30);
     // Contre-cible MESURÉE : une valeur qui compterait les avances de Résistance et ignorerait les États
     // (le régime que #1685 nomme) donnerait 40 + 12 + 20 ; la porte n'y passe pas.
-    expect(r.target).not.toBe(clampTarget(40 + 12 + DIFFICULTY_MODIFIERS.accessible).target);
+    expect(r.target).not.toBe(clampTarget(cibleDuTest(40 + 12 + modificateurDeDifficulte('accessible', '4e'))).target);
   });
 
   it('pneumonie (EDOC 08 l.104) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
@@ -116,7 +117,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
     const r = rangee(tick!, 'h1');
     expect(r.base, 'base = Niveau de Compétence NU de Résistance (LDB 09 l.17)').toBe(skillBaseValue(h, { skill: { id: 'resistance' } }));
-    expect(r.target).toBe(clampTarget(testValue(h, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.intermediaire).target);
+    expect(r.target).toBe(clampTarget(cibleDuTest(testValue(h, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
     // La Résistance (E + 12 avances) DIFFÈRE de l'Endurance nue : sans cette séparation, les deux
     // nœuds seraient indiscernables et le test ne prouverait pas que la donnée est lue.
     expect(skillBaseValue(h, { skill: { id: 'resistance' } })).not.toBe(skillBaseValue(h, { characteristic: 'endurance' }));
@@ -130,7 +131,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
     // ÉCHEC injecté sur la rangée du héros, puis validation de l'étape par la cascade.
     const p = banc.getState().pendingCascade!;
-    const ko: CascadeRoll = { roll: 100, target: 50, sl: -5, success: false };
+    const ko: CascadeRoll = { roll: 100, target: 50, sl: drFixe(-5), success: verdictFixe(false) };
     const injecte = (s: CascadeStep): CascadeStep => (s.participants
       ? { ...s, participants: s.participants.map((r) => ({ ...r, result: ko })) }
       : { ...s, result: ko });
@@ -168,7 +169,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const target = lignesDeJet[lignesDeJet.length - 1]!.camp.cible;
     const h = banc.getState().party[0];
     expect(target, 'la cible rendue est celle que la porte a montée')
-      .toBe(clampTarget(testValue(h, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.intermediaire).target);
+      .toBe(clampTarget(cibleDuTest(testValue(h, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
   });
 
   it.each([
@@ -241,7 +242,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
       banc.setState((st) => ({ party: [...st.party] }));
       const steps = dort();
       const p = banc.getState().pendingCascade!;
-      const ok: CascadeRoll = { roll: 1, target: 99, sl: 5, success: true };
+      const ok: CascadeRoll = { roll: 1, target: 99, sl: drFixe(5), success: verdictFixe(true) };
       const injecte = (s: CascadeStep): CascadeStep => (s.participants
         ? { ...s, participants: s.participants.map((r) => ({ ...r, result: ok })) }
         : { ...s, result: ok });

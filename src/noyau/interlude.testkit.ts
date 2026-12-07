@@ -20,6 +20,7 @@ import type { GameOp } from '../engine/ops';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type PoseDe } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { tableDIntermede } from './verdictsDInterlude';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts et Défauts ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à la porte. */
@@ -104,7 +105,7 @@ function sousDesFixes(geste: () => void): void {
 /** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`, d100 `roll`), puis le confirme. */
 export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, roll = success ? 10 : 95): void {
   banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success, sl } }));
+  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
   banc.actions.jetValider('test');
 }
 

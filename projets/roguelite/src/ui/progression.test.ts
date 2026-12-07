@@ -19,6 +19,7 @@ import { panneauDeService } from './services';
 import { esc } from '../../../../hotes/kit/kit';
 import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.testkit';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
+import { cibleDuTest } from '../../../../src/engine/tests';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -70,7 +71,7 @@ describe('un seul écran de progression', () => {
     const { texte } = apercuDuPas(progressionDuHeros(e, h), 'capacite-de-combat');
     expect(J.acheterUnPas(e, h.c.id, { genre: 'carac', id: 'capacite-de-combat' }).refus).toBeNull();
     const apres = maniement(e.heros(h.c.id)!.c, arme).attaque;
-    const ecart = Math.round(100 * (probabiliteDeReussite(apres) - probabiliteDeReussite(avant.attaque)));
+    const ecart = Math.round(100 * (probabiliteDeReussite(cibleDuTest(apres)) - probabiliteDeReussite(cibleDuTest(avant.attaque))));
     expect(ecart).toBeGreaterThan(0);
     expect(texte.split('\n')).toContain(`${articleDuCatalogue(arme).label} · ${avant.test} de ${avant.attaque} à ${apres} : +${ecart} % de chances de toucher`);
   });
@@ -84,7 +85,7 @@ describe('un seul écran de progression', () => {
     const avant = testValue(h.c, calme);
     expect(J.acheter(e, h.c.id, { genre: 'talent', ref: { id: 'imperturbable' } })).toBeNull();
     const apres = testValue(e.heros(h.c.id)!.c, calme);
-    const ecart = Math.round(100 * (probabiliteDeReussite(apres) - probabiliteDeReussite(avant)));
+    const ecart = Math.round(100 * (probabiliteDeReussite(cibleDuTest(apres)) - probabiliteDeReussite(cibleDuTest(avant))));
     expect(ecart).toBeGreaterThan(0);
     expect(apercuDe(bouton).texte.split('\n')).toContain(`Calme de ${avant} à ${apres} : +${ecart} % de chances`);
   });

@@ -16,6 +16,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,7 +40,7 @@ function doneRound(h: Combatant, sl: number): MancheClose {
     id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
     participants: [{
       id: h.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl, success: sl >= 0 },
+      result: { roll: 40, target: 40, sl: drFixe(sl), success: verdictFixe(sl >= 0) },
     }],
   }];
   return { participants };

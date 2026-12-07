@@ -97,7 +97,7 @@ export function resolveLadderClimb(
   rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): { success: boolean; roll: number; target: number; dr: number; metres: number } {
-  const t = rollTest(jet, escalade, 'accessible', rng, 0, getTestPolicy(cat)); // Escalade Accessible (+20)
+  const t = rollTest(jet, escalade, 'accessible', rng, 0, getTestPolicy(cat));
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: Math.max(0, movement + t.sl) };
 }
 

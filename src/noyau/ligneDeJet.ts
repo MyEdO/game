@@ -4,7 +4,6 @@
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
 import type { Combatant, Difficulty, Weapon } from '../engine/types';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
@@ -17,6 +16,7 @@ import {
   testValueParts,
   skillBaseValue,
   supportSplit,
+  cibleSoutenue,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
@@ -27,7 +27,8 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
-import { clampTarget, cibleDuTest } from '../engine/tests';
+import { clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -139,11 +140,9 @@ export function withDifficulty<T extends RollLineDecl>(decl: T, difficulty: Diff
 
 /** Ce qu'une étape-jet doit porter pour être lisible : base NUE, lignes NOMMÉES, cible, écrêtage —
  *  et, en mode plafonné, le PALIER de Difficulté que la combinaison des circonstances compose. */
-export interface RollLineParts {
+export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   base: number;
   mods: ModLine[];
-  target: number;
-  clamped?: number;
   /** Difficulté à AFFICHER : le palier COMPOSÉ quand les circonstances tombent sur un cran de
    *  l'échelle (`LDB 14 l.91-96`), la Difficulté déclarée sinon. */
   difficulty: Difficulty;
@@ -252,13 +251,14 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * elle absorbe l'erreur). Une reconstruction ratée non déclarée — modificateur annoncé mais jamais
  * fondu, ou fondu ET redéclaré en double — THROW en DEV et se journalise en PROD (patron
  * `rollSansPilote`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
- * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence.
+ * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence. Un soutien déclaré porte
+ * l'aide de la cible (`cibleSoutenue`) sous le `5e`.
  */
 export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   const t = spec.test ?? {};
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
-  if (typeof DIFFICULTY_MODIFIERS[spec.difficulty] !== 'number') throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
+  if (!DIFFICULTY_LADDER.includes(spec.difficulty)) throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
   // Un ACTEUR jette forcément QUELQUE CHOSE : sans valeur posée (`valeur`), sans canal de combat et
   // sans ids, `testValue` rendrait 0 et la ligne annoncerait une cible qui n'est la valeur de
   // personne — auto-échec MUET (#1657 B3-3). Le producteur nomme son Test, ou pose sa valeur.
@@ -292,12 +292,12 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const combine = plafonne ? combineMods(surLaCible, cat) : brut;
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
-  const { target, clamped } = clampTarget(cibleDuTest(value, spec.difficulty, combine));
+  const policy = getTestPolicy();
+  const cible = cibleDuTest(value, spec.difficulty, combine, policy);
   return {
     base: split.base - fusedSum,
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    target,
-    ...(clamped ? { clamped } : {}),
+    ...cibleMesuree(clampTarget(cibleSoutenue(cible, spec.soutien), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

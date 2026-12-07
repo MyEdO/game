@@ -12,6 +12,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,7 +21,7 @@ const RULE = 'magie-vdm-incantation';
 
 /** Incantation CRITIQUE (double 44 réussi) à DR 8 = le NI d'Allure démoniaque, figé au jet (`niRequired`).
  *  `LDB 47 l.17` ; `VDM 02 l.55`, `l.196`. */
-const critRes: CastResult = { cast: true, roll: 44, target: 90, sl: 8, isCritical: true, isFumble: false, niRequired: 8 };
+const critRes: CastResult = { cast: true, roll: 44, target: 90, sl: drFixe(8), isCritical: true, isFumble: false, niRequired: 8 };
 
 function openCast() {
   const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });

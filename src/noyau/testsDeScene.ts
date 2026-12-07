@@ -10,7 +10,7 @@ import { evDuGeste, journaliser } from './combatLog';
 import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence } from './rollSeam';
-import { extendedTestStep } from '../engine/tests';
+import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
@@ -31,23 +31,16 @@ import { markActed } from './combatFlow';
 import { jouerLesFinsDEffet, reprendreTestSubi } from './combat/triggeredTest';
 import { avecLeTesteur, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
-import type { Cloture, PendingExtendedTest } from './pendings';
+import type { Cloture } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import { recapDe } from './recapLine';
 
-/** Issue du Round COURANT d'un Test étendu de scène, `null` avant son jet : lue par le geste
- *  (`jetValider('testEtendu')`) et par la fenêtre. LDB 12 l.170-185 */
-export function issueDuRound(p: PendingExtendedTest): ReturnType<typeof extendedTestStep> | null {
-  const cur = p.rounds[p.rounds.length - 1];
-  return cur?.result ? extendedTestStep(p.total, cur.result, p.drCible) : null;
-}
-
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
     ouvrirLeTestEtendu: ({ stake, ...donnee }) => {
-      set({ pendingExtendedTest: { ...donnee, total: 0, rounds: [{ id: 'round-1', interactive: true, result: null }] } });
+      set({ pendingExtendedTest: { ...donnee, total: 0, rounds: rangeesDuRound(donnee, 1) } });
       // Par la PORTE (#1262 V2 L4). Le mint vérifie que `pendingExtendedTest` est posé — il vient de
       // l'être, ligne au-dessus. L'enjeu vit sur l'ÉTAPE, que `CascadeModal` lit (`cur.stake`, #1117).
       const steps: BuiltCascadeStep[] = [];
@@ -104,7 +97,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const pc = get().pendingCascade;
         const etape = pc ? curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === pc.cursor ? { ...st, actorId: cand.id } : st)) }, pc.cursor) : null;
         set({
-          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
+          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, drComptes: cand.drComptes, combat: cand.combat, aide: cand.aide, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
           ...(etape ? { pendingCascade: etape } : {}),
         });
       },
@@ -134,12 +127,13 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
     testEtendu: () => {
       const p = get().pendingExtendedTest;
       if (!p) return;
-      const issue = issueDuRound(p);
-      if (!issue) return; // le Round courant doit avoir été lancé
+      const issue = progresDuRound(p, get().catalogue);
+      if (!issue) return; // le Round courant doit avoir été lancé, chacune de ses rangées
       const { total, done } = issue;
       // BORNE d'essais (Commerce d'opportunité, MDG 15 l.274-286 : « ≤ 3 tentatives ») — cible non
-      // atteinte à la DERNIÈRE tentative permise = une ISSUE (résolue par `outcome`), pas une boucle infinie.
-      const exhausted = !done && p.tentativesMax != null && p.rounds.length >= p.tentativesMax;
+      // atteinte à la DERNIÈRE tentative permise = une ISSUE (résolue par `outcome`), pas une boucle infinie. Un Test
+      // qui `echoue` (CRB 076 l.113) se ferme de même.
+      const exhausted = !done && (issue.echoue || (p.tentativesMax != null && roundsOuverts(p) >= p.tentativesMax));
       if (done || exhausted) {
         sortirDeLHote(get, set, { pendingExtendedTest: null }, () => { // ferme la cascade-hôte aussi
           get().ecrireAuJournal(ligneDeTexte(t('store.extendedDone', { label: p.label, issue: t(done ? 'store.extendedOk' : 'store.extendedKo'), total, target: p.drCible })));
@@ -165,7 +159,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         return;
       }
       // Round suivant : la cascade-hôte (1 étape) reste, seul `pendingExtendedTest` gagne un Round (re-rendu).
-      set({ pendingExtendedTest: { ...p, total, rounds: [...p.rounds, { id: `round-${p.rounds.length + 1}`, interactive: true, result: null }] } });
+      set({ pendingExtendedTest: { ...p, total, rounds: [...p.rounds, ...rangeesDuRound(p, roundsOuverts(p) + 1)] } });
     },
     enfoncerLaPorte: () => {
       const p = get().pendingForceDoor;
@@ -178,7 +172,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         });
       } else {
         // La porte tient : un nouveau Round s'ouvre (chacun re-frappe — jets remis à zéro).
-        set({ pendingForceDoor: { ...p, doorB, participants: p.participants.map((x) => ({ ...x, result: null, rerolled: false, forcee: false })) } });
+        set({ pendingForceDoor: { ...p, doorB, participants: p.participants.map((x) => ({ ...x, result: null, rerolled: false, forcee: undefined })) } });
         get().ecrireAuJournal(ligneDeTexte(t('store.doorHolds', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '', left: doorB, sB: doorB > 1 ? 's' : '' })));
       }
     },

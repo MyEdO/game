@@ -9,6 +9,7 @@ import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,7 +56,7 @@ describe('Dissipation permanente — Action de combat', () => {
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
     const pd = banc.getState().pendingDispel!;
     // Round 1 : DR +1 (cumul 1/2) → sort toujours actif, progression persistée.
-    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
+    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
     banc.getState().jetValider('dissipation');
     const mage1 = banc.getState().battle!.combatants.find((c) => c.id === 'mage')!;
     expect(mage1.dispel).toEqual({ spellId: 'malefice', spellCasterId: 'ennemi', total: 1 });
@@ -65,7 +66,7 @@ describe('Dissipation permanente — Action de combat', () => {
     banc.setState({ battle: { ...banc.getState().battle!, acted: false } as BattleState });
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
     const pd2 = banc.getState().pendingDispel!;
-    banc.setState({ pendingDispel: { ...pd2, result: { roll: 10, target: pd2.value, sl: 1, success: true } } });
+    banc.setState({ pendingDispel: { ...pd2, result: { roll: 10, target: pd2.value, sl: drFixe(1), success: verdictFixe(true) } } });
     banc.getState().jetValider('dissipation');
     const cibleAfter = banc.getState().battle!.combatants.find((c) => c.id === 'cible')!;
     expect((cibleAfter.activeEffects ?? []).some((e) => e.spell?.spellId === 'malefice')).toBe(false); // dissipé
@@ -116,7 +117,7 @@ describe('Dissipation permanente — Action de combat', () => {
       if (rule) reglerLaPartie('magie-vdm-incantation', true);
       banc.getState().dissiperLeSort('mage', 'malefice', 'mage');
       const pd = banc.getState().pendingDispel!;
-      banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
+      banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
       banc.getState().jetValider('dissipation');
       const total = banc.getState().battle!.combatants.find((c) => c.id === 'mage')!.dispel!.total;
       if (rule) retablirLaPartie('magie-vdm-incantation');

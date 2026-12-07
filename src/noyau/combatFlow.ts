@@ -259,7 +259,7 @@ import {
   resolveCounterspell,
   soutenuPartners,
   soutenuLeaderOf,
-  soutenuBonusOf,
+  soutienDuGroupeUni,
   castTestOf,
   counterspellValue,
   rederiveCastSL,
@@ -353,17 +353,21 @@ import {
   easeDifficulty,
   hydrateTR,
   cibleBrute,
+  cibleDe,
   cibleMesuree,
   probabiliteDeReussite,
   estJete,
   reverseRoll,
-  SL_ASTOUNDING,
+  seuilsDesPaliers,
   type VainqueurOppose,
   type TestResult,
+  avecModificateur,
+  cibleDuJetDeCombat,
+  ISSUE_AVANT_LE_JET,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, soutienDetail, type TestDesigne } from '../engine/skills';
+import { testValue, soutienDetail, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -538,6 +542,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import {
+  coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
   regle,
@@ -1093,7 +1098,7 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
 /** LDB 14 l.106, l.116. */
 export function strayShotVictim(res: AttackResult, attacker: Combatant, target: Combatant, battle: BattleState, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant | null {
   if (res.hit || !res.attackerDetail) return null;
-  if (!evaluateTest(res.attackerRoll, cibleBrute(res.attackerDetail) - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat), undefined, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
+  if (!evaluateTest(res.attackerRoll, avecModificateur(cibleBrute(res.attackerDetail), -modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat)), undefined, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
   const allies = engagesDe(target, battle.combatants).filter((c) => c.kind === attacker.kind);
   return allies.length ? allies[rng.int(0, allies.length - 1)] : null;
 }
@@ -1448,7 +1453,7 @@ export function resolveAttack(
       if (res.hit && crowd.length) {
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
-        const rescued = !evaluateTest(res.attackerRoll, cibleBrute(ad) - (cm?.value ?? 0), undefined, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
+        const rescued = !evaluateTest(res.attackerRoll, avecModificateur(cibleBrute(ad), -(cm?.value ?? 0)), undefined, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
         const stray = resolveStrayRangedHit(attacker, victim, weapon, res.attackerRoll, rescued ? res.attackerRoll : ad.target, { rng: battleRng(), catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim };
@@ -1527,7 +1532,7 @@ export function resolveDualSecond(
     actor: attacker, difficulty: 'intermediaire', combat: { kind: 'melee', weapon: arme },
     surLaCible: mods, plafond: 'difficultes',
   }, cat).target;
-  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, toHit, valeur, target, 'melee', cat);
+  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, cibleDuJetDeCombat(toHit), valeur, target, 'melee', cat);
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(mods, undefined, cat);
@@ -1626,9 +1631,8 @@ export function previewAttack(
   const modsDR = visibiliteDeLAttaque(get, weapon, dist * mpt, opts?.tirIndirect);
   return {
     weapon, kind, inRange, blocked: false,
-    target: line.target, base: line.base, mods: line.mods,
+    ...cibleMesuree(line), base: line.base, mods: line.mods,
     ...(modsDR.length ? { modsDR } : {}),
-    ...(line.clamped ? { clamped: line.clamped } : {}),
     dmg, difficulty: line.difficulty,
     ...(line.difficultyCombined != null ? { difficultyCombined: line.difficultyCombined } : {}),
     ...(line.difficultyParts ? { difficultyParts: line.difficultyParts } : {}),
@@ -4667,7 +4671,7 @@ export function poserLeTestDeMain(set: SetFn, attacker: Combatant, hand: Main, p
   const ligne = rollLine({ actor: attacker, test: { characteristic: 'dexterite' }, difficulty: 'accessible' }, cat);
   set({ pendingHandGate: {
     attackerId: attacker.id, hand, ligne, ...cibleMesuree(ligne),
-    roll: null, sl: 0, success: false, pa, title, icon,
+    roll: null, ...ISSUE_AVANT_LE_JET, pa, title, icon,
   } });
 }
 
@@ -6047,26 +6051,25 @@ export function counterspellDeclarePhase(pcs: PendingCounterspell | null | undef
 }
 
 /** Groupe UNI d'une fenêtre : son meneur DÉRIVÉ (`soutenuLeaderOf`) et le Soutien qu'il reçoit
- *  (`soutenuBonusOf`). `null` tant qu'aucune rangée n'est unie. Re-dérivé à chaque lecture — une
+ *  (`soutienDuGroupeUni`). `null` tant qu'aucune rangée n'est unie. Re-dérivé à chaque lecture — une
  *  déclaration change le meneur tant que la phase de déclaration est ouverte. */
 export function counterspellSoutenu(
   s: Jeu & Partial<CatalogueDeLaPartie>,
   pcs: PendingCounterspell | null | undefined,
-): { leader: Combatant; bonus: number; unis: Combatant[] } | null {
+): { leader: Combatant; support: SupportDetail; unis: Combatant[] } | null {
   const ids = new Set((pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id));
   const unis = counterspellActors(s, pcs).filter((c) => ids.has(c.id));
   const cat = catalogueDu(s);
   const leader = soutenuLeaderOf(unis, cat);
   if (!leader) return null;
-  return { leader, bonus: soutenuBonusOf(unis, leader, cat), unis };
+  return { leader, support: soutienDuGroupeUni(unis, leader, cat), unis };
 }
 
-/** Soutien qui s'ajoute à la VALEUR du Test de CETTE rangée : le bonus du groupe pour son meneur, 0
- *  pour toute autre rangée. SOURCE UNIQUE — lue par le jet (`FLOWS.contreSort`) et par le
- *  breakdown de la modale, jamais recalculée. */
-export function counterspellSoutienFor(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): number {
+/** Soutien du Test de CETTE rangée : celui du groupe pour son meneur, aucun pour toute autre rangée. SOURCE UNIQUE —
+ *  lue par le jet (`FLOWS.contreSort`), jamais recalculée. */
+export function counterspellSoutienFor(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): SupportDetail | undefined {
   const grp = counterspellSoutenu(s, pcs);
-  return grp && grp.leader.id === id ? grp.bonus : 0;
+  return grp && grp.leader.id === id ? grp.support : undefined;
 }
 
 /** Cette rangée LANCE-t-elle le dé de la fenêtre ? — déclarée `solo`, ou MENEUR du groupe uni (le
@@ -6831,7 +6834,7 @@ export function applyCounterspell(get: Get, set: SetFn, counter: Combatant): boo
   if (!caster || !spell || !isDispellableCast(pc, spell, catalogue)) return false;
   if (!effectivelyHostile(counter, caster) || counter.dispelledThisRound) return false;
   counter.dispelledThisRound = true; // l'essai est consommé même s'il échoue (LDB 46 l.156)
-  const out = resolveCounterspell(counter, castTestOf(pc.result, catalogue), battleRng(), {}, 0, catalogue);
+  const out = resolveCounterspell(counter, castTestOf(pc.result, catalogue), battleRng(), {}, undefined, catalogue);
   return applyCounterspellOutcome(get, set, counter, out);
 }
 
@@ -7280,7 +7283,7 @@ export function applyCast(
   const sorcery = isSort && regle('magie-sorcellerie', get().catalogue) === true && isSorceryDomain(spell, get().catalogue);
   // Sévérité DÉCIDÉE UNE fois (source unique du delta) : quand elle tombe, l'Imparfaite Mineure du
   // fumble est SUBSUMÉE (`malevolentHandled`), sinon on l'appliquerait en double.
-  const jetReussi = evaluateTest(res.roll, res.target, undefined, getTestPolicy(get().catalogue)).success;
+  const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
   const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, get().catalogue);
   const malevolent = malevolentInfluenceSeverity(res.roll, jetReussi, nearCorruption, res.isFumble, get().catalogue);
   const malevolentHandled = malevolent !== null;
@@ -8478,7 +8481,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
   const netSL = defenderSL + bt.defSL - bt.attackerSL;
   const a: Applique = [];
   let brisee = false;
-  if (netSL >= SL_ASTOUNDING) {
+  if (netSL >= seuilsDesPaliers(coeurDeLaPartie(catalogue)).stupefiant) {
     const reste = desDeBrisDeLame(attacker, drop, catalogue).filter((d) => !des.has(d.cle));
     if (reste.length) {
       ouvrirDeDeCasse(set, attacker, reste[0], { des: [...des], reprise: { mode: 'piegeALame', defenderId: defender.id, bt, defenderSL } }, catalogue);
@@ -9354,14 +9357,14 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
   const equipage = (piece?.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   const teste = attackTestOf(porteur, w, 'distance', { cat });
   const sout = soutienDetail(equipage, porteur, teste, porteur.pos ? (c) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 : undefined, cat);
-  const soutien = sout.bonus ? sout : undefined;
+  const soutien = sout.count ? soutienDuMeneurEtendu(sout) : undefined;
   const skillValue = combatValue(porteur, 'distance', w, cat) + sout.bonus;
   const ligne = rollLine({ actor: porteur, difficulty: 'intermediaire', valeur: skillValue, soutien, combat: { kind: 'distance', weapon: w } }, cat);
   return {
     actorId: porteur.id, weaponUid: w.uid ?? '',
     reload: reloadDRTarget(w, cat), progressBefore: reloadProgressOf(porteur, arme),
     skillValue, teste: structuredClone(teste), difficulty: 'intermediaire', // #2097
-    roll: null, ligne, ...cibleMesuree(ligne), sl: 0, success: false, soutien,
+    roll: null, ligne, ...cibleMesuree(ligne), ...ISSUE_AVANT_LE_JET, soutien,
   };
 }
 
@@ -9375,7 +9378,8 @@ export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arm
   const porteur = battle && inBattleId(battle, pr.actorId);
   if (!battle || !porteur) return;
   porteur.aiming = false;
-  const { total, done } = progresDeRecharge(pr, porteur);
+  const { total: cumul, done, echoue } = progresDeRecharge(pr, porteur);
+  const total = echoue ? 0 : cumul; // CRB 076 l.113
   if (done) loadWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), porteur, arme, undefined, get().catalogue);
   else setReloadProgress(porteur, arme, total);
   if (pr.success && reloadGrantsAssessAdvantage(porteur, get().catalogue)) campGain(get, porteur, 1);
@@ -9598,8 +9602,8 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
 function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDecl, row: BatchParticipant): void {
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
-    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, jet.target,
-      (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, target: row.target, base: row.base })))
+    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleBrute(jet),
+      (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, base: row.base })))
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
   const trace = traceDeLaRangee(get, { ...row, result: r });
@@ -9859,7 +9863,7 @@ function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, 
   if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime }).ok) return false;
   const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
   const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
-  return sA != null && probabiliteDeReussite(cibleBrute(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
+  return sA != null && probabiliteDeReussite(cibleDe(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
 }
 
 /** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,

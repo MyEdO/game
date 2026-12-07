@@ -13,7 +13,7 @@ import type { Jeu } from './etat';
 import { setConditionGainedHook } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest } from '../engine/tests';
+import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import type { ReverseQuery } from '../engine/types';
 import { ecrireActeur, porteurParId } from './monde/combatants';
@@ -54,15 +54,15 @@ const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
   [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
 
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état : entre deux aventures tant
- *  qu'un intermède est ouvert, sur l'Activité que le porteur jette ; les jetons à usage unique qui ont servi lui sont
- *  retirés. CRB 024 l.50-54 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: number): { roll: number; dr: number } | undefined {
+ *  qu'un intermède est ouvert, sur l'Activité que le porteur jette, et l'aide que porte la cible ; les jetons à usage
+ *  unique qui ont servi lui sont retirés. CRB 024 l.50-54, l.140 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): { roll: number; dr: number } | undefined {
   if (jet.porteur === null || 'puissance' in jet.teste) return undefined;
   const s = get();
   const c = porteurParId(s, jet.porteur);
   if (!c) return undefined;
   const activite = activiteJetee(s, c.id);
-  const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
+  const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...(cible.aide ? { aide: true as const } : {}) };
   const m = avantageDuTest(c, q, roll, cible);
   if (!m) return undefined;
   const consommes = new Set(m.consommes.map((e) => (c.activeEffects ?? []).indexOf(e)));

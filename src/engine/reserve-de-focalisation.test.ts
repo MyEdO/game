@@ -18,6 +18,7 @@ import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN }
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import type { TestResult } from './tests';
 import type { CastingNumberMod } from './castingNumber';
+import { drFixe, verdictFixe } from './tests.testkit';
 
 const RULE = 'magie-vdm-incantation';
 const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 }, desc: 'grimoire' }];
@@ -43,7 +44,7 @@ const CAUTERISER = sort('cauteriser'); // Feu, NI 4
 const COEURS = sort('coeurs-ardents'); // Feu, NI 8
 const ILLUSION = sort('illusion'); // Ombres, NI 8
 const ARME = sort('arme-aethyrique'); // Arcane commun, NI 2
-const jet = (sl: number, success = true): TestResult => ({ roll: success ? 22 : 87, target: 50, success, sl, isDouble: false });
+const jet = (sl: number, success = true): TestResult => ({ roll: success ? 22 : 87, target: 50, success: verdictFixe(success), sl: drFixe(sl), isDouble: false });
 
 describe('option désactivée — LDB 46 l.132, inchangé', () => {
   it('Focalisation aboutie : NI 0 sur CE sort seulement ; inaboutie : aucun effet', () => {
@@ -60,7 +61,7 @@ describe('option désactivée — LDB 46 l.132, inchangé', () => {
   it('échec du jet → perte ; réussite sous un DR abaissé → pas de perte', () => {
     const c = wiz({ spell: 'cauteriser', dr: 4 });
     expect(incantationFocaliseeEchouee(evaluateCasting(c, CAUTERISER, jet(-2, false)))).toBe(true);
-    expect(incantationFocaliseeEchouee({ ...evaluateCasting(c, CAUTERISER, jet(1)), sl: -1, cast: false })).toBe(false);
+    expect(incantationFocaliseeEchouee({ ...evaluateCasting(c, CAUTERISER, jet(1)), sl: drFixe(-1), cast: false })).toBe(false);
   });
 
   it('budget de Surincantation sur NI 0', () => {
@@ -132,7 +133,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
 });
 
 describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option', () => {
-  const rate = (roll: number, isDouble: boolean) => ({ roll, success: false, isDouble });
+  const rate = (roll: number, isDouble: boolean) => ({ roll, success: verdictFixe(false), isDouble });
 
   it('option désactivée : tout double ou tout résultat finissant par 0 raté, table Majeure', () => {
     expect(critiqueEtMaladresseDeFocalisation(rate(88, true), CAUTERISER, false).isFumble).toBe(true);
@@ -153,12 +154,12 @@ describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option',
     const bete = { label: 'Test Bête', ecole: 'Magie des Arcanes', domainId: { id: 'bete' }, cn: 4 };
     expect(critiqueEtMaladresseDeFocalisation(rate(90, false), bete, true).isFumble).toBe(true);
     expect(critiqueEtMaladresseDeFocalisation(rate(90, false), bete, false).isFumble).toBe(false);
-    expect(critiqueEtMaladresseDeFocalisation({ roll: 30, success: true, isDouble: false }, bete, true).isCritical).toBe(true);
+    expect(critiqueEtMaladresseDeFocalisation({ roll: 30, success: verdictFixe(true), isDouble: false }, bete, true).isCritical).toBe(true);
   });
 
   it('un double réussi est un Critique, jamais une Maladresse', () => {
     setRule(RULE, true);
-    expect(critiqueEtMaladresseDeFocalisation({ roll: 22, success: true, isDouble: true }, CAUTERISER, false)).toEqual({ isCritical: true, isFumble: false });
+    expect(critiqueEtMaladresseDeFocalisation({ roll: 22, success: verdictFixe(true), isDouble: true }, CAUTERISER, false)).toEqual({ isCritical: true, isFumble: false });
   });
 });
 

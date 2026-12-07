@@ -17,6 +17,7 @@ import { seedBattleRng } from './battleRng';
 import { hasCondition, COND, stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -79,7 +80,7 @@ describe('#500 — BattleZone.crossTest : Forêt d’épines (LDB 48 l.749)', ()
     banc.setState({
       pendingCascade: {
         ...p,
-        participants: p.participants.map((s) => (s.id === step.id ? { ...s, result: { roll: 99, target: step.target!, sl: -3, success: false } } : s)),
+        participants: p.participants.map((s) => (s.id === step.id ? { ...s, result: { roll: 99, target: step.target!, sl: drFixe(-3), success: verdictFixe(false) } } : s)),
       },
     });
     banc.getState().jetValider('cascade');
@@ -98,7 +99,7 @@ describe('#500 — BattleZone.crossTest : Forêt d’épines (LDB 48 l.749)', ()
     banc.setState({
       pendingCascade: {
         ...p,
-        participants: p.participants.map((s) => (s.id === step.id ? { ...s, result: { roll: 1, target: step.target!, sl: 5, success: true } } : s)),
+        participants: p.participants.map((s) => (s.id === step.id ? { ...s, result: { roll: 1, target: step.target!, sl: drFixe(5), success: verdictFixe(true) } } : s)),
       },
     });
     banc.getState().jetValider('cascade');
@@ -138,7 +139,7 @@ describe('#500 — BattleZone.crossTest : Forêt d’épines (LDB 48 l.749)', ()
     banc.setState({
       pendingCascade: {
         ...p,
-        participants: p.participants.map((s) => (s.id === step.id ? { ...s, result: { roll: 99, target: step.target!, sl: -3, success: false } } : s)),
+        participants: p.participants.map((s) => (s.id === step.id ? { ...s, result: { roll: 99, target: step.target!, sl: drFixe(-3), success: verdictFixe(false) } } : s)),
       },
     });
     banc.getState().jetValider('cascade');

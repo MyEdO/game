@@ -21,6 +21,7 @@ import { effectiveChar } from '../engine/characteristics';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +53,7 @@ const spell = (domainId: string) =>
     family: 'arcane',
   }) as unknown as Parameters<typeof applyCast>[4];
 
-const ok: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false };
+const ok: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 
 describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (#18)', () => {
   it('capability lue PAR ID : domainesImmunises → ["bete"] ; immuneToSpellDomain gate par Domaine', () => {

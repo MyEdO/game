@@ -24,6 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, PendingExtendedTest, PendingTest } from './pendings';
 import type { PendingActivity } from './interludeFlow';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
@@ -41,8 +42,8 @@ const jetons = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.reverse
 const lu = (banc: Banc, id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 
 /** Dé 64 contre 55 : échec DR −1 ; inversé 46 : réussite DR +1. */
-const RATE = { roll: 64, sl: -1, success: false };
-const INVERSE = { roll: 46, sl: 1, success: true };
+const RATE = { target: 55, roll: 64, sl: drFixe(-1), success: verdictFixe(false) };
+const INVERSE = { roll: 46, sl: drFixe(1), success: verdictFixe(true) };
 
 describe('Test étendu : le Round s’inverse sur la Compétence du Test', () => {
   const etendu = (skill?: PendingExtendedTest['skill']): PendingExtendedTest => ({
@@ -55,7 +56,7 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
     banc.setState({ battle: null, party: [heros('H', talent('studieux'))], pendingExtendedTest: etendu({ id: 'recherche' }) });
     expect(FLOWS.testEtendu.reversePreview(banc.getState, 'round-1')).toEqual(INVERSE);
     banc.getState().jetInverser('testEtendu', 'round-1');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual(INVERSE);
+    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual({ ...INVERSE, target: 55 });
   });
 
   it('Studieux sur un Test étendu de Force : non offert', () => {
@@ -76,14 +77,14 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
     expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetInverser', ['testEtendu', 'round-1'])).toBe('refusee');
     expect(banc.getState().pendingExtendedTest!.rounds[0].result!.roll).toBe(64);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetInverser', ['testEtendu', 'round-1'])).toBe('appliquee');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual(INVERSE);
+    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual({ ...INVERSE, target: 55 });
   });
 });
 
 describe('Activité : Talents partout, jetons d’aventure sur les seules Scènes de bataille', () => {
   const activite = (skillId: string, over: Partial<PendingActivity> = {}): PendingActivity => ({
     heroId: 'H', kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 55, difficulty: 'intermediaire', ligne: {} as never,
-    roll: 64, target: 55, sl: -1, success: false, teste: { skill: { id: skillId } }, ...over,
+    roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false), teste: { skill: { id: skillId } }, ...over,
   } as PendingActivity);
 
   it('Studieux sur la Recherche d’une Activité d’interlude : offert 46', () => {
@@ -115,7 +116,7 @@ describe('Activité : Talents partout, jetons d’aventure sur les seules Scène
 
   it('Test combiné : rien à inverser', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: [heros('H', talent('studieux'))], pendingActivity: activite('recherche', { target2: 50, skill2: 'B', skillValue2: 50 }) });
+    banc.setState({ party: [heros('H', talent('studieux'))], pendingActivity: activite('recherche', { ligne2: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, skill2: 'B', skillValue2: 50 }) });
     expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
   });
 });
@@ -123,7 +124,7 @@ describe('Activité : Talents partout, jetons d’aventure sur les seules Scène
 describe('Battement : le Test de Corps à corps s’inverse', () => {
   const battement = (h: Combatant, banc: Banc) => banc.setState({
     battle: { combatants: [h, heros('E', { kind: 'ennemi' } as Partial<Combatant>)], order: ['H', 'E'], turn: 0, round: 1, log: [], over: null } as never,
-    pendingBattement: { attackerId: 'H', foeId: 'E', result: hydrateTR({ roll: 64, target: 55, base: 45, sl: -1, success: false }) },
+    pendingBattement: { attackerId: 'H', foeId: 'E', result: hydrateTR({ roll: 64, target: 55, base: 45, sl: drFixe(-1), success: verdictFixe(false) }) },
   });
 
   it('jeton d’Entraînement (Corps à corps) : offert 46, le clic écrit le jet et consomme le jeton', () => {
@@ -143,7 +144,7 @@ describe('Battement : le Test de Corps à corps s’inverse', () => {
 });
 
 describe('À sang-froid sur une rangée de Psychologie PILOTÉE (LDB 85 l.13)', () => {
-  const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } };
+  const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) } };
   const bande = (banc: Banc, h: Combatant) => banc.setState({
     battle: { combatants: [h], log: [] } as never,
     pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('psychologieDeCombat'), contexte: 'psych', aggregate: 'none', participants: [{ ...RANGEE }] }]),
@@ -167,7 +168,7 @@ describe('À sang-froid sur une rangée de Psychologie PILOTÉE (LDB 85 l.13)', 
 describe('Mécénat (ACE 12 l.60-62) : jeton de Sociabilité face à l’amateur que la fiche déclare', () => {
   const testSocial = (skillId: string, contexte?: PendingTest['contexte']): PendingTest => ({
     actorId: 'H', label: 'T', sujet: { skill: { id: skillId } }, skillValue: 55, difficulty: 'intermediaire', requireSL: 0, target: 55,
-    roll: 64, success: false, sl: -1, isDouble: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, after: EMPTY_FLOW,
+    roll: 64, success: verdictFixe(false), sl: drFixe(-1), isDouble: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, after: EMPTY_FLOW,
     ...(contexte ? { contexte } : {}),
   } as PendingTest);
   const bande = (minSL: number) => activityById('mecenat')!.outcomes!.find((b) => b.on === 'reussite' && b.minSL === minSL)!;

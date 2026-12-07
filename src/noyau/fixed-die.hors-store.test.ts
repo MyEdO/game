@@ -13,7 +13,7 @@ import { seedBattleRng } from './battleRng';
 import { FLOWS } from './rollFlowSpecs';
 import { canFixDie, intentAllowedFor } from './netOwnership';
 import { setDesFixes, resetDesFixes, FIXED_ROLL_MAX, clampFixedRoll } from '../engine/fixedDie';
-import { bestForcedRoll, evaluateTest } from '../engine/tests';
+import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import { startCascade } from './cascade';
 import { spyApplier } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
@@ -189,7 +189,7 @@ describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` 
     banc.getState().jetImposerLeResultat('mainEnsanglantee', 55);
     const p = banc.getState().pendingHandGate!;
     expect(p.roll).toBe(55);
-    expect(p.sl).toBe(Math.max(evaluateTest(55, 60).sl, 1));
+    expect(p.sl).toBe(Math.max(evaluateTest(55, cibleDuTest(60)).sl, 1));
     expect(p.success).toBe(true);
   });
 
@@ -269,7 +269,7 @@ describe('Test OPPOSÉ — plancher de Résilience vs évaluation naturelle du d
     banc.getState().jetImposerLeResultat('attaque', 11);
     const r = banc.getState().pendingAttack!.result!;
     expect(r.attackerRoll).toBe(11);
-    expect(r.attackerDetail!.sl).toBe(evaluateTest(11, 45).sl);
+    expect(r.attackerDetail!.sl).toBe(evaluateTest(11, cibleDuTest(45)).sl);
     expect(banc.getState().pendingAttack!.forcee).toBeFalsy();
   });
 });

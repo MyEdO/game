@@ -13,6 +13,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -154,8 +155,8 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const pd = banc.getState().pendingGrapple!;
     // Force l'issue : l'acteur l'emporte avec DR net 2 (def.sl 2 vs atk.sl 0).
     banc.setState({ pendingGrapple: { ...pd,
-      def: { roll: 30, target: 40, success: true, sl: 2, isDouble: false },
-      atk: { roll: 50, target: 40, success: true, sl: 0, isDouble: false },
+      def: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(2), isDouble: false },
+      atk: { roll: 50, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
       result: 'reussite' } });
     banc.getState().jetValider('empoignade');
     expect(banc.getState().pendingGrapple?.phase).toBe('options');
@@ -193,8 +194,8 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const pd = banc.getState().pendingGrapple!;
     // DR net 1 (def.sl 1 vs atk.sl 0) → retire 1 + 1 = 2 pions.
     banc.setState({ pendingGrapple: { ...pd,
-      def: { roll: 30, target: 40, success: true, sl: 1, isDouble: false },
-      atk: { roll: 50, target: 40, success: true, sl: 0, isDouble: false },
+      def: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+      atk: { roll: 50, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
       result: 'reussite', phase: 'jet' } });
     banc.getState().jetValider('empoignade');
     banc.getState().jetRegler('empoignade', 'issue', 'liberer');

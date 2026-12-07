@@ -74,8 +74,9 @@ export const fr = {
   // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO App.2 l.156-165).
   'difficulty.presqueImpossible': 'Presque Impossible',
   'difficulty.impossible': 'Impossible',
-  // Une Difficulté de l'échelle avec son modificateur (`DIFFICULTY_LABELS`).
+  // Une Difficulté de l'échelle avec son modificateur de valeur (4e) ou de DR (5e) (`libelleDeDifficulte`).
   'difficulty.cran': '{nom} ({mod})',
+  'difficulty.cranDR': '{nom} ({mod} DR)',
   // Difficulté COMBINÉE : le modificateur que composent les circonstances quand il ne tombe sur aucun
   // cran de l'échelle (LDB 14 l.91-96 en nomme la combinaison, pas ce résultat) — terme validé par
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
@@ -1300,6 +1301,8 @@ export const fr = {
   'ecran.jet.dr': 'DR {dr}',
   'ecran.jet.cache': 'jet caché',
   'ecran.jet.plafond': 'plafond {cible} ({ecart})',
+  'ecran.jet.aide': 'Aide',
+  'ecran.jet.avantage': 'Avantage',
   'ecran.jet.plancher': 'plancher {cible} ({ecart})',
   'ecran.degats': 'Dégâts',
   'ecran.critique.localisation': 'Localisation',
@@ -2323,6 +2326,7 @@ export const fr = {
   'cs.cannotDispel': 'Il faut la compétence Langue (Magick) pour dissiper un sort.',
   'cs.dispelProgress': 'Dissipation de {spell} : cumul {total}/{ni} DR.',
   'cs.dispelDone': '{spell} est dissipé{extra}.',
+  'cs.dispelFailed': 'La Dissipation de {spell} échoue.',
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'dev.creatorNotMounted': "✗ créateur non monté — ouvrir l'écran de création de personnage (__wfrp.screen('creator') ou équivalent)",
   'if.drawPending': '{name} ne peut rien entreprendre tant que les Événements de la période ne sont pas tirés.',
@@ -2397,7 +2401,9 @@ export const fr = {
   'if.inventionPlanOk': '{name} achève les plans : {label} (+{dr} DR à sa Construction).',
   'if.inventionPlanKo': '{name} ne parvient pas à achever les plans : {label}.',
   'if.craftProgress': '{name} avance son ouvrage : {dr}/{target} DR ({label}).',
+  'if.craftFailed': '{name} rate son ouvrage ({label}) : le travail repart de zéro.',
   'if.ritualProgress': '{name} focalise {label} : {dr}/{target} DR.',
+  'if.ritualFailed': '{name} rate le Rituel {label} : la Focalisation repart de zéro.',
   'if.placeOnly': "{label} n'est praticable qu'en un lieu précis — pas ici.",
   'if.dissensionNotReady': "{name} doit d'abord repérer les personnalités influentes du coin (Semer la dissension — Ragot) avant de soulever la foule.",
   // CRB 048 l.143
@@ -3800,10 +3806,12 @@ export const fr = {
   'sv.whirlpoolEscaped': "Le navire s'arrache du Tourbillon (Test étendu d'Évasion accompli).",
   'sv.verminCleared': '{label} : la vermine est exterminée ({progress}/{need} DR).',
   'sv.verminProgress': '{label} : la purge avance ({progress}/{need} DR).',
+  'sv.verminFailed': '{label} : la purge échoue, elle repart de zéro.',
   'sv.freedFromStrand': 'Le navire est dégagé de {hazard} (Test de Force réussi).',
   'sv.stillStranded': 'Le navire reste échoué sur {hazard} — il faudra retenter.',
   'sv.disentangled': '{label} : le navire se dégage ({progress}/{need} DR).',
   'sv.disentangleProgress': '{label} : le dégagement progresse ({progress}/{need} DR).',
+  'sv.disentangleFailed': '{label} : le dégagement échoue, il repart de zéro.',
   'sv.juryRepairs': 'Réparations de fortune : +{n} Blessures de coque (Entretien {dr} DR après −2).',
   'sv.juryRepairsKo': "Les réparations n'aboutissent pas cette nuit (Entretien {dr} DR après −2).",
   'sv.engineStep': '{name} — {label} {diff} (Test étendu {need} DR) : {issue}',
@@ -4136,6 +4144,7 @@ export const fr = {
   'tp.campCare': 'Camp bien monté : {name} récupère (−{n} Exténué).',
   'tp.mapDone': "La carte de l'itinéraire est ACHEVÉE ({dr}/{dr} DR).",
   'tp.mapProgress': 'Cartographie : {total}/{target} DR.',
+  'tp.mapFailed': 'La carte de l’itinéraire est manquée : la Cartographie repart de zéro.',
   'tp.calmTravel': 'Voyage tranquille : le groupe récupère toutes ses Blessures et tous ses États Exténué.',
   'tp.exposureLine': "{name} — Exposition de fin d'Étape ({weather}) : transi par le froid.",
 

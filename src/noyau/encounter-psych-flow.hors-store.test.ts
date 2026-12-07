@@ -30,6 +30,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -256,7 +257,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     // Jets POSÉS (déterministes) : A rate d'un échec normal (DR −2 → palier 1), B réussit.
     const rows = band.participants!.map((p, k) => ({
       ...p,
-      result: k === 0 ? { roll: 99, target: p.target, sl: -2, success: false } : { roll: 1, target: p.target, sl: 2, success: true },
+      result: k === 0 ? { roll: 99, target: p.target, sl: drFixe(-2), success: verdictFixe(false) } : { roll: 1, target: p.target, sl: drFixe(2), success: verdictFixe(true) },
     }));
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants: rows }] } });
     banc.getState().jetValider('cascade');
@@ -368,7 +369,7 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     const pc = banc.getState().pendingCascade!;
     const band = pc.participants[0];
     const participants = band.participants!.map((part) => ({
-      ...part, result: { roll: result.success ? 1 : 99, target: part.target, sl: result.sl, success: result.success },
+      ...part, result: { roll: result.success ? 1 : 99, target: part.target, sl: drFixe(result.sl), success: verdictFixe(result.success) },
     }));
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants }] } });
     banc.getState().jetValider('cascade');
@@ -377,7 +378,7 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
   const peurOf = (c: Combatant) => (c.psychState ?? []).find((p) => p.type === 'peur' && p.sourceId === SOURCE_ID);
 
   it('SUCCÈS : aucun Brisé (l’exemption ne couvre que la Terreur), mais Peur d’Indice 3 ACTIVE — le −1 DR mord', () => {
-    const hero = terreurBand(timoreux('H'), { success: true, sl: 2 });
+    const hero = terreurBand(timoreux('H'), { success: verdictFixe(true), sl: drFixe(2) });
     expect(stacks(hero, 'brise')).toBe(0); // « aucun effet supplémentaire à cause de la Terreur »
     const peur = peurOf(hero);
     expect(peur?.indice).toBe(3); // plein Indice, jamais 0
@@ -387,7 +388,7 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
   });
 
   it('ÉCHEC : États Brisé posés ET la MÊME Peur d’Indice 3 active', () => {
-    const hero = terreurBand(timoreux('H'), { success: false, sl: -2 });
+    const hero = terreurBand(timoreux('H'), { success: verdictFixe(false), sl: drFixe(-2) });
     expect(stacks(hero, 'brise')).toBeGreaterThan(0);
     expect(peurOf(hero)?.indice).toBe(3);
     expect(psychDRAdjust(hero, spectre)).toBe(-1);

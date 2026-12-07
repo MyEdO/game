@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIFFICULTY_MODIFIERS, type Combatant } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { activityById } from '../engine/activities';
 import { createHero } from '../engine/character';
 import { effectiveChar } from '../engine/characteristics';
@@ -61,7 +61,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
     expect(preJetDActivite(getState(), h.id, activityById(activite)!, cibles)).toMatchObject({
       test: CHIEN, difficulty: 'accessible', value: testValue(h, CHIEN),
     });
-    expect(DIFFICULTY_MODIFIERS.accessible).toBe(20);
+    expect(modificateurDeDifficulte('accessible', '4e')).toBe(20);
     pratiquer(getState, h.id, activite, cibles);
     expect(getState().pendingActivity).toMatchObject({ teste: CHIEN, difficulty: 'accessible', dressage: cibles });
     actions.jetLancer('activite');

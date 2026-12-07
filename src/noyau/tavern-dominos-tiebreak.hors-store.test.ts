@@ -23,6 +23,7 @@ import { pnjAuProfil } from './monde/sceneNpc';
 import type { DepartageDeSequence } from '../engine/sequenceVocab';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,10 +55,10 @@ function doneRound(actorId: string, mien: Camp, sien: Camp): MancheClose {
     id: `${TAVERN_ROUND_KIND}-1`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
     label: fixtureText('Les dominos'), rollLabel: 'Pari', difficulty: 'accessible',
     base: mien.nue, target: mien.nue + 20,
-    result: { roll: mien.roll, target: mien.nue + 20, sl: mien.sl, success: true },
+    result: { roll: mien.roll, target: mien.nue + 20, sl: drFixe(mien.sl), success: verdictFixe(true) },
     meta: {
       gameId: 'dominos', opponentValue: sien.nue, opponentName: NOM_HABITUE, stakeBrass: 0, round: 1,
-      opposed: { aT: { roll: sien.roll, target: sien.nue + 20, sl: sien.sl, success: true, isDouble: false, base: sien.nue }, attackerName: NOM_HABITUE },
+      opposed: { aT: { roll: sien.roll, target: sien.nue + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: sien.nue }, attackerName: NOM_HABITUE },
     },
   };
   return { participants: [step] };

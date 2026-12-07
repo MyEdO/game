@@ -26,6 +26,7 @@ import { t } from '../i18n';
 import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -200,7 +201,7 @@ describe('victory.depecer : la récolte suit le DR du jet, et le récolteur sa m
     g().fenetreChoisir('victoire', 'depecer', creatureId);
     const pt = g().pendingTest!;
     const sl = Math.floor(target / 10) - Math.floor(roll / 10);
-    banc.setState({ pendingTest: { ...pt, roll, target, success: roll <= target, sl } });
+    banc.setState({ pendingTest: { ...pt, roll, target, success: verdictFixe(roll <= target), sl: drFixe(sl) } });
     g().jetValider('test');
     return (g().pendingLoot?.gear ?? []).map((l) => l.label);
   }

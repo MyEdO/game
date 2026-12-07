@@ -13,7 +13,7 @@ import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
-import { cibleMesuree } from '../engine/tests';
+import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { partyAssisted, peutTenter, soutenuPar, testValue, type SupportDetail } from '../engine/skills';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -282,7 +282,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   return {
     healerId: soigneur.id ?? 'pnj-soigneur', healerName: soigneur.label, targetId: patient.id,
     mode: act, intBonus: soigneur.intBonus, test: soigneur.test, bandagesDe: null, skillValue: soigneur.skill, support: soigneur.support,
-    difficulty, ligne, ...cibleMesuree(ligne), roll: null, success: false, sl: 0, ...(plaie ? { plaie } : {}),
+    difficulty, ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET, ...(plaie ? { plaie } : {}),
   };
 }
 
@@ -313,7 +313,7 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
   const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support, test: 'guerison' }, sg.difficulty);
   return {
     healerId: sg.healerId ?? 'pnj-soigneur', targetId: patient.id,
-    intBonus: sg.intBonus, ligne, ...cibleMesuree(ligne), roll: null, success: false, sl: 0, drCible: sg.drCible, cumDR: sg.cumDR,
+    intBonus: sg.intBonus, ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET, drCible: sg.drCible, cumDR: sg.cumDR,
   };
 }
 

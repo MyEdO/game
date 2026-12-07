@@ -14,6 +14,7 @@ import {
   bonusDe,
   effectiveMaxWounds,
   peutTenter,
+  cibleDuTest,
   probabiliteDeReussite,
   testValue,
   weaponSkillId,
@@ -165,8 +166,8 @@ export function effetEnCombat(
     ({
       label, attaque, avant, apres,
       chances: {
-        avant: Math.round(100 * probabiliteDeReussite(avant)),
-        apres: Math.round(100 * probabiliteDeReussite(apres)),
+        avant: Math.round(100 * probabiliteDeReussite(cibleDuTest(avant))),
+        apres: Math.round(100 * probabiliteDeReussite(cibleDuTest(apres))),
       },
     });
   const tenues = armes.map((id) => ({ id, m: maniement(c, id) }));

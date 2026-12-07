@@ -15,6 +15,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 export const HERO: Combatant = blessuresSurLeProfil({
   id: 'H', name: 'H', label: 'Héros', kind: 'heros',
@@ -30,7 +31,7 @@ const T = 45; // cible de toutes les fixtures
 export const PERDANT = 99; // > cible ET dans la bande d'échec auto (LDB 12 l.28)
 const rate = { roll: 88, target: T, sl: -4, success: false }; // jet RATÉ générique (4 champs)
 const rateTR = { ...rate, isDouble: true };
-const atkDetail: RollBreakdown = { label: 'Corps à corps', difficulty: 'intermediaire', base: T, modifier: 0, target: T, roll: 88, success: false, sl: -4 };
+const atkDetail: RollBreakdown = { label: 'Corps à corps', difficulty: 'intermediaire', base: T, modifier: 0, target: T, roll: 88, success: verdictFixe(false), sl: drFixe(-4) };
 /** Incantation ENNEMIE figée (l'« attaquant » des Tests opposés Contre-sort / Opposition). */
 const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false };
 const atkResult = {
@@ -46,7 +47,7 @@ export interface Fixture {
 }
 const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
 /** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionDuNavire` (MDG 13 l.18-19). */
-const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, navigation: propulsionDuNavire('cogue', undefined, 'maritime')!.competence, result: { roll: 88, target: T, sl: -4 } });
+const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, navigation: propulsionDuNavire('cogue', undefined, 'maritime')!.competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
 /** Jet à PLAT sur le pending. */
 const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
 /** Jet rangé sous `result`. */
@@ -106,7 +107,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     }),
   },
   cascade: {
-    state: { pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: -4, success: false } }]) },
+    state: { pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: drFixe(-4), success: verdictFixe(false) } }]) },
     pid: 's1',
     read: (s) => ({ roll: P<{ participants: { result: { roll: number } }[] }>(s, 'pendingCascade').participants[0].result.roll, success: P<{ participants: { result: { success: boolean } }[] }>(s, 'pendingCascade').participants[0].result.success }),
   },
@@ -114,7 +115,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   // d100 (`roll ≤ cible`, cf. `partRead`) reviendrait à se fournir la valeur qu'on prétend mesurer :
   // la garde resterait verte alors même que l'accesseur de dé n'écrirait aucune issue.
   cascadeEnBande: {
-    state: { pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'H', interactive: true, base: T, target: T, result: { roll: 88, target: T, sl: -4, success: false } }] }]) },
+    state: { pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'H', interactive: true, base: T, target: T, result: { roll: 88, target: T, sl: drFixe(-4), success: verdictFixe(false) } }] }]) },
     pid: 'H',
     read: (s) => {
       const r = P<{ participants: { participants: { result: { roll: number; success: boolean } }[] }[] }>(s, 'pendingCascade').participants[0].participants[0].result;

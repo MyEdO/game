@@ -13,6 +13,7 @@ import { idDeTriggerDePorte, triggersDePortesSecretes } from './monde/decouverte
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -85,7 +86,7 @@ describe('porte secrète — découverte à l’approche', () => {
     explorer(plan(), { x: 3, y: 2 });
     marcher(4, 2);
     expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: true, sl: 3 } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
     banc.getState().jetValider('test');
     expect(porteEnJeu(banc.getState().scene!, seg())).toBe(true);
     expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.porteSecreteTrouvee'));
@@ -95,7 +96,7 @@ describe('porte secrète — découverte à l’approche', () => {
     explorer(plan(), { x: 3, y: 2 });
     marcher(4, 2);
     expect(banc.getState().pendingTest?.sujet?.skill?.id).toBe('perception');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('test');
     expect(porteMasquee(banc.getState().scene!, seg())).toBe(true);
     expect(banc.getState().pendingTest).toBeNull();

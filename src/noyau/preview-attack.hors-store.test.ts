@@ -12,7 +12,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { previewAttack, previewDefense, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
-import { clampTarget, evaluateTest, reverseRoll } from '../engine/tests';
+import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
 import { volatileCharLines } from '../engine/characteristics';
@@ -339,7 +339,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     const p = previewAttack(mkGet([a, b]), a, b);
     const nonEcretee = cibleNonEcretee(a, 'melee', p.weapon, hors(p));
     expect(nonEcretee, 'la fixture doit franchir la borne — sinon le test ne mesure rien').toBe(110);
-    expect(p.target).toBe(clampTarget(nonEcretee).target);
+    expect(p.target).toBe(clampTarget(cibleDuTest(nonEcretee)).target);
     expect(p.target).toBe(99);
     expect(p.clamped, 'écrêtage MESURÉ → la chip « plafond 99 » devient nommable').toBe(-11);
     expect(inexplique({ base: p.base, mods: p.mods, target: p.target, difficulty: p.difficulty, clamped: p.clamped })).toBe(0);
@@ -891,7 +891,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     banc.getState().jetAjouterUnDR('attaque');
     expect(lire()).toMatchObject({ roll: tombe.roll, sl: tombe.sl + 1, modsDR: tombe.modsDR });
     banc.getState().jetImposerLeResultat('attaque', 29);
-    expect(lire()).toMatchObject({ roll: 29, sl: evaluateTest(29, tombe.target).sl - 2, modsDR: tombe.modsDR });
+    expect(lire()).toMatchObject({ roll: 29, sl: evaluateTest(29, cibleDuTest(tombe.target)).sl - 2, modsDR: tombe.modsDR });
     banc.getState().jetForcerLaReussite('attaque');
     expect(lire().success).toBe(true);
     expect(lire().sl).toBeGreaterThanOrEqual(1);
@@ -906,7 +906,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     g().jetImposerLeResultat('attaque', 82);
     const resultat = g().pendingAttack!.result!.attackerDetail!;
     const inverse = reverseRoll(resultat.roll);
-    const dr = evaluateTest(inverse, resultat.target).sl - 2;
+    const dr = evaluateTest(inverse, cibleDuTest(resultat.target)).sl - 2;
     expect(FLOWS.attaque.reversePreview(g)).toMatchObject({ roll: inverse, sl: dr });
     g().jetInverser('attaque');
     expect(g().pendingAttack!.result!.attackerDetail).toMatchObject({ roll: inverse, sl: dr, modsDR: resultat.modsDR });

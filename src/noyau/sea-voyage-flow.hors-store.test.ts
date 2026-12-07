@@ -25,7 +25,7 @@ import {
 import { noteDuCritiqueDeNavire, reparationDeVoile, rollShipCritical, shipCritEntryCodexCategory, type ShipCriticalResolved } from '../engine/shipCritical';
 import { jeuDesCritiquesMaritimes } from '../data/schemas/catalogue/shipCriticals';
 import { seedBattleRng, battleRng } from './battleRng';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
+import { modificateurDeDifficulte } from '../engine/types';
 import { effectiveChar } from '../engine/characteristics';
 import { partyBest, skillBaseValue, testValue } from '../engine/skills';
 import { toBrass } from '../engine/money';
@@ -93,8 +93,8 @@ import type { NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { avancerLesMaladies, contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
-import { ECHEC_SANS_JET, estJete, evaluateTest } from '../engine/tests';
-import { jete } from '../engine/tests.testkit';
+import { ECHEC_SANS_JET, estJete, evaluateTest, cibleDuTest } from '../engine/tests';
+import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -496,7 +496,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     expect(Number(step!.meta?.aggregateFlatDR ?? 0)).toBe(0); // Moral 75, sans saboteur ni trait → total = Σ des DR
     const p = get().pendingCascade!;
     const zeroed = p.participants.map((s, i) => (i !== p.cursor ? s : {
-      ...s, participants: s.participants!.map((part) => ({ ...part, result: { roll: 40, target: 40, sl: 0, success: true } })),
+      ...s, participants: s.participants!.map((part) => ({ ...part, result: { roll: 40, target: 40, sl: drFixe(0), success: verdictFixe(true) } })),
     }));
     set({ pendingCascade: { ...p, participants: zeroed } });
     get().jetValider('cascade'); // agrège via `aggregateBatchStep` → prédicat de succès du registre
@@ -535,7 +535,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     // Même avec des contributeurs excellents, le total ne dépasse pas le Succès Minime.
     const p = get().pendingCascade!;
     const strong = p.participants.map((s, i) => (i !== p.cursor ? s : {
-      ...s, participants: s.participants!.map((part) => ({ ...part, result: { roll: 5, target: 60, sl: 6, success: true } })),
+      ...s, participants: s.participants!.map((part) => ({ ...part, result: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true) } })),
     }));
     set({ pendingCascade: { ...p, participants: strong } });
     get().jetValider('cascade');
@@ -1144,7 +1144,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const vigiePart = phare!.participants!.find((x) => x.id === vigie.id)!;
     // La base est nue, la Surdité sort en composante nommée : la cible porte la valeur AUDITIVE.
     const ouie = crewRoleValue(vigie, entreeDe('crewRoles', 'vigie', get().catalogue)!, navigationDuNavire(get, get().travelPlan!.vehicle!), 'ouie').value!;
-    expect(vigiePart.target).toBe(ouie + DIFFICULTY_MODIFIERS[vigiePart.difficulty!]);
+    expect(vigiePart.target).toBe(ouie + modificateurDeDifficulte(vigiePart.difficulty!, '4e'));
   });
 
   // MDG 13 l.339-346, l.351
@@ -1170,7 +1170,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     banc.recomposer(catalogueDuBanc({ 'mer-voguer-de-nuit': false }));
     set({ vessel: { ...get().vessel!, meteosImposees: [{ label: 'Légère brise', jusqua: get().gameTime + 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'degage' }, vent: { id: 'legere-brise' } } }] } });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    const etape: CascadeStep = { id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('equipage-progression'), result: { roll: 0, target: 0, sl: dr, success: dr >= 1 } };
+    const etape: CascadeStep = { id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('equipage-progression'), result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 1) } };
     const sortie = applierDe('equipage-progression')!(get, set, etape, undefined, { steps: [], index: 0 });
     const sea = get().travelPlan!.sea!;
     return { milesToday: sea.milesToday, effM: sea.effMToday, signal: sortie?.insert?.find((st) => st.kind === 'equipage-phare') };
@@ -1214,7 +1214,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
       const contexte = { steps: [], index: 0 };
       applierDe('equipage-progression')!(getDuVoyage, set, {
         id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
-        result: { roll: 50, target: 50, sl: 0, success: false },
+        result: { roll: 50, target: 50, sl: drFixe(0), success: verdictFixe(false) },
       }, undefined, contexte);
       expect(get().travelPlan!.sea).toMatchObject({ effMToday: a ? 5 : 7, milesToday: a ? 45 : 63 });
 
@@ -1236,14 +1236,14 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
       try {
         const getALEchec = () => ({ ...get(), catalogue: a ? cat : catBEchec });
         applierDe('equipage-affaler')!(getALEchec, set, {
-          ...affaler, result: { roll: 80, target: 50, sl: -3, success: false },
+          ...affaler, result: { roll: 80, target: 50, sl: drFixe(-3), success: verdictFixe(false) },
         }, undefined, contexte);
         expect(get().vessel!.criticals).toEqual([expect.stringMatching(a ? /\/greement\/cordages-rompus$/ : /\/coque\/coque-abimee$/)]);
       } finally {
         de.mockRestore();
       }
     }
-    expect(cibles[1] - cibles[0]).toBe(DIFFICULTY_MODIFIERS.difficile - DIFFICULTY_MODIFIERS.intermediaire);
+    expect(cibles[1] - cibles[0]).toBe(modificateurDeDifficulte('difficile', '4e') - modificateurDeDifficulte('intermediaire', '4e'));
     expect(cibles[2]).toBe(cibles[0]);
   });
 
@@ -1269,7 +1269,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const [vigie, timonier] = get().party;
     const navigateur = { ...vigie, skills: [{ id: 'orientation', characteristic: 'intelligence', advances: 20 }, ...(savoirOceans ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 40 }] : [])] } as Combatant;
     set({ party: [navigateur, timonier] });
-    const etape = (kind: GenreDeCascade, sl: number): CascadeStep => ({ id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl, success: sl >= 1 } });
+    const etape = (kind: GenreDeCascade, sl: number): CascadeStep => ({ id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(sl >= 1) } });
     applierDe('equipage-phare')!(get, set, etape('equipage-phare', 1), undefined, { steps: [], index: 0 });
     const lighthouseDR = get().travelPlan!.sea!.lighthouseDR;
     const sortie = applierDe('equipage-orientation')!(get, set, etape('equipage-orientation', 0), undefined, { steps: [], index: 0 });
@@ -1310,7 +1310,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   /** Étape À PARTICIPANTS déjà agrégée (`commitStep`/`aggregateBatchStep`, #275 Décision 4 cran 1) —
    *  `result.sl` = total agrégé, `result.success` = total ≥ 1 (MDG 14 l.13). */
   function step(kind: GenreDeCascade, sl: number, success = sl >= 1): CascadeStep {
-    return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl, success }};
+    return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(success) }};
   }
 
   const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1) =>
@@ -1384,7 +1384,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 3, weeks: 0 } } } });
       // L'étape que le voyage construit (traversée rapide, nœud `test` de Flow à `crewTestType`), son total posé.
       const etape = etapeDEquipage(get, 'rude-epreuve', kind, stakeRef('voyage', 'equipage-voyage-rapide', undefined, get().catalogue))!;
-      const resolue: CascadeStep = { ...etape, result: { roll: 0, target: 0, sl, success: sl >= 1 } };
+      const resolue: CascadeStep = { ...etape, result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(sl >= 1) } };
       applierDe(kind)!(get, set, resolue, undefined, { steps: [], index: 0 });
       return get().vessel!.morale.score;
     };
@@ -1617,7 +1617,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       const getDuVoyage = () => ({ ...get(), catalogue });
       const progression: CascadeStep = {
         id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
-        result: { roll: 30, target: 40, sl: 1, success: true },
+        result: { roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) },
       };
       const sortie = applierDe('equipage-progression')!(getDuVoyage, set, progression, undefined, { steps: [], index: 0 });
       const vigie = sortie?.insert?.find((st) => st.kind === 'equipage-embuscade');
@@ -1695,9 +1695,9 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
   /** Entrées du jour clos de la traversée COMMANDÉE ci-dessous, relevées à `5db5d86b2` sur ce scénario exact (#3935). */
   const JOUR_CLOS_RELEVE = [
-    { id: 'mer-equipage-progression-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine ★', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 62, success: false, sl: -3, difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Navigation pour la progression du bateau', stake: { key: { dataset: 'voyage', kind: 'equipage-progression' } } },
-    { id: 'mer-equipage-embuscade-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Vigie ★', icon: 'voyage/ancre', d: { label: 'Perception', base: 37, modifier: 0, target: 37, roll: 73, success: false, sl: -4, difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Perception', stake: { key: { dataset: 'voyage', kind: 'equipage-embuscade' } } },
-    { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 46, success: false, sl: -1, difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
+    { id: 'mer-equipage-progression-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine ★', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 62, success: verdictFixe(false), sl: drFixe(-3), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Navigation pour la progression du bateau', stake: { key: { dataset: 'voyage', kind: 'equipage-progression' } } },
+    { id: 'mer-equipage-embuscade-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Vigie ★', icon: 'voyage/ancre', d: { label: 'Perception', base: 37, modifier: 0, target: 37, roll: 73, success: verdictFixe(false), sl: drFixe(-4), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Perception', stake: { key: { dataset: 'voyage', kind: 'equipage-embuscade' } } },
+    { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 46, success: verdictFixe(false), sl: drFixe(-1), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
   ];
 
   /**
@@ -2076,7 +2076,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
         set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 7, weeks: 1 } } } });
         applierDe('equipage-voyage-rapide')!(getDuVoyage, set, {
           id: 'equipage-voyage-rapide', kind: 'equipage-voyage-rapide', label: fixtureText('Rude épreuve'),
-          result: { roll: 30, target: 50, sl: 2, success: true },
+          result: { roll: 30, target: 50, sl: drFixe(2), success: verdictFixe(true) },
         }, undefined, { steps: [], index: 0 });
       } else {
         set({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather, temperature, vent: 'legere-brise' } } } });
@@ -3089,8 +3089,8 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     const bande = get().pendingCascade!.participants.find((st) => st.kind === 'mer-scorbut')!;
     const resistance = (h: Combatant) => testValue(h, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     const cible = (h: Combatant) => bande.participants!.find((r) => r.id === h.id)!.target;
-    expect(cible(mangeur)).toBe(resistance(mangeur) + DIFFICULTY_MODIFIERS.facile);
-    expect(cible(porteur)).toBe(resistance(porteur) + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(cible(mangeur)).toBe(resistance(mangeur) + modificateurDeDifficulte('facile', '4e'));
+    expect(cible(porteur)).toBe(resistance(porteur) + modificateurDeDifficulte('intermediaire', '4e'));
     expect(bande.participants!.map((r) => r.id)).toEqual([mangeur.id, porteur.id]);
   });
 
@@ -3269,14 +3269,14 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
   /** Bande du mal de mer : une rangée par porteur, chacune avec SON verdict. */
   const bandeMalDeMer = (rows: { id: string; success: boolean }[]): CascadeStep => ({
     id: 'x', kind: 'mer-mal-de-mer', label: fixtureText('x'), groupOwner: true,
-    participants: rows.map((r) => ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: r.id, interactive: true, base: 40, target: 40, result: { roll: r.success ? 1 : 99, target: 40, sl: r.success ? 6 : -6, success: r.success } })),
+    participants: rows.map((r) => ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: r.id, interactive: true, base: 40, target: 40, result: { roll: r.success ? 1 : 99, target: 40, sl: drFixe(r.success ? 6 : -6), success: verdictFixe(r.success) } })),
   });
 
   it('applier `mer-mal-de-mer` : la rangée en échec contracte (malaise/nausée/persistant), pas sa voisine', () => {
     const [a, b] = get().party;
     a.diseases = [];
     b.diseases = [];
-    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: false }, { id: b.id, success: true }]), a, { steps: [], index: 0 });
+    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(false) }, { id: b.id, success: verdictFixe(true) }]), a, { steps: [], index: 0 });
     const found = get().party.find((h) => h.id === a.id)!.diseases?.find((d) => d.id === 'mal-de-mer');
     expect(found).toBeTruthy();
     expect(found!.symptoms.map((s) => s.symptomId).sort()).toEqual(['malaise', 'nausee', 'persistant']);
@@ -3287,7 +3287,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     const [a, b] = get().party;
     a.diseases = [];
     b.diseases = [];
-    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: true }, { id: b.id, success: true }]), a, { steps: [], index: 0 });
+    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(true) }, { id: b.id, success: verdictFixe(true) }]), a, { steps: [], index: 0 });
     expect(get().party.flatMap((h) => h.diseases ?? [])).toHaveLength(0);
   });
 
@@ -3655,7 +3655,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     return plan;
   }
   function step(kind: GenreDeCascade, sl: number, success = sl >= 1): CascadeStep {
-    return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl, success }};
+    return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(success) }};
   }
   const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1) =>
     applierDe(kind)!(get, set, step(kind, sl, success), undefined, { steps: [], index: 0 });
@@ -3869,7 +3869,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     return plan;
   }
   function step(kind: GenreDeCascade, sl: number, success = sl >= 1, meta?: Record<string, number>): CascadeStep {
-    return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl, success }, meta };
+    return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(success) }, meta };
   }
   const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1, meta?: Record<string, number>) =>
     applierDe(kind)!(get, set, step(kind, sl, success, meta), undefined, { steps: [], index: 0 });
@@ -3898,7 +3898,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     planWithSea(5);
     const st = apply('equipage-progression', 2, true)?.insert?.find((s) => s.kind === 'mer-survitesse');
     const hullE = effectiveChar(get().travelPlan!.vehicle!, 'endurance');
-    expect(st!.target).toBe(hullE + DIFFICULTY_MODIFIERS[overspeedRow(5, 10, get().catalogue)!.difficulty]);
+    expect(st!.target).toBe(hullE + modificateurDeDifficulte(overspeedRow(5, 10, get().catalogue)!.difficulty, '4e'));
     expect(st!.base).toBe(hullE);
     expect(st!.worldOwner).toBe(true);
   });
@@ -4246,7 +4246,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(roule.result!.target, 'la cible ROULÉE est la cible soutenue').toBe(attendu);
     // Et cette cible vaut bien la base NUE + le Soutien (ligne de mod) ± Difficulté : le +Soutien
     // entre UNE fois dans la cible, il n'a pas été rejoué ailleurs.
-    expect(attendu).toBe(st.base! + soutienDe(st) + DIFFICULTY_MODIFIERS[st.difficulty!]);
+    expect(attendu).toBe(st.base! + soutienDe(st) + modificateurDeDifficulte(st.difficulty!, '4e'));
   });
 
   it('voie « Navigation » : une base SOUTENUE qui franchit le plafond NOMME son écrêtage', () => {
@@ -4288,7 +4288,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(st.worldOwner).toBe(true);
     expect(st.base).toBe(hullE);
     expect(inexplique(st), 'aucune chip « autres »').toBe(0);
-    expect(st.target).toBe(hullE + DIFFICULTY_MODIFIERS[st.difficulty!]);
+    expect(st.target).toBe(hullE + modificateurDeDifficulte(st.difficulty!, '4e'));
   });
 });
 
@@ -4575,7 +4575,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     expect(st!.actorId).toBeUndefined();
     expect(st!.difficulty).toBe('intermediaire');
     expect(st!.base).toBe(effectiveChar(get().travelPlan!.vehicle!, 'endurance'));
-    expect(st!.target).toBe(effectiveChar(get().travelPlan!.vehicle!, 'endurance') + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(st!.target).toBe(effectiveChar(get().travelPlan!.vehicle!, 'endurance') + modificateurDeDifficulte('intermediaire', '4e'));
   });
 
   it('règle maison `mer-salissures-difficulte` (LDB 12 l.137) : la Difficulté éditée entre dans la cible', () => {
@@ -4583,7 +4583,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     jourDeMer();
     const st = jusquAuxSalissures(5);
     expect(st!.difficulty).toBe('complexe');
-    expect(st!.target).toBe(effectiveChar(get().travelPlan!.vehicle!, 'endurance') + DIFFICULTY_MODIFIERS.complexe);
+    expect(st!.target).toBe(effectiveChar(get().travelPlan!.vehicle!, 'endurance') + modificateurDeDifficulte('complexe', '4e'));
   });
 
   it('deux GROUPES différents donnent la MÊME cible : seul le navire teste', () => {
@@ -5692,7 +5692,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
           expect(rangéesDeVoile?.length).toBeGreaterThan(0);
           for (const rangée of progression.participants ?? []) {
             if (!estJete(rangée.result)) continue;
-            const naturel = evaluateTest(rangée.result.roll, rangée.target);
+            const naturel = evaluateTest(rangée.result.roll, cibleDuTest(rangée.target));
             const talent = naturel.success ? rangée.bonusSlOnSuccess ?? 0 : 0;
             expect(rangée.result.sl).toBe(naturel.sl + talent - (rangée.teste.skill?.id === 'voile' ? 1 : 0));
             expect(rangée.result.success).toBe(naturel.success);
@@ -5839,7 +5839,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     expect(nouveauTest.meta?.modificateurDR).toBe(-1);
     avanceEtapeCascade(get, () => 41);
     const joue = get().pendingCascade?.participants.find((etape) => etape.id === nouveauTest.id);
-    expect(joue?.result?.sl).toBe(evaluateTest(41, nouveauTest.target!).sl - 1);
+    expect(joue?.result?.sl).toBe(evaluateTest(41, cibleDuTest(nouveauTest.target!)).sl - 1);
   });
 
   it('un voilier immobilisé sans ancre dérive par tempête sans Test d’Affaler', () => {

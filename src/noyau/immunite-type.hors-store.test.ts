@@ -25,6 +25,7 @@ import { spellOps } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -75,7 +76,7 @@ function finDeRound() {
   runCombatHooks('onRoundEnd', ctx);
 }
 
-const lance: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false };
+const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
 function projeter(H: Combatant, E: Combatant, spell: NonNullable<ReturnType<typeof findSpellById>>): string[] {

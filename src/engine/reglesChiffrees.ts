@@ -10,7 +10,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { DIFFICULTY_MODIFIERS, type ModLine } from './types';
+import { modificateurDeDifficulte, type ModLine } from './types';
 import { findTierEntry } from './tables';
 import {
   RANGEES_DE_REGLE, TESTS_DE_REGLE,
@@ -76,8 +76,8 @@ export function rangeesDeRegle(id: RegleChiffree, cat: Catalogue = catalogueDuPr
   return [...rangees(id, cat).values()];
 }
 
-/** Le modificateur d'une rangée : celui de son palier, ou sa valeur nue. */
-export const modDeRangee = (r: RangeeDeRegleData): number => (r.palier !== undefined ? DIFFICULTY_MODIFIERS[r.palier] : r.valeur!);
+/** Le modificateur d'une rangée : celui de son palier, ou sa valeur nue. LDB 12 l.92-94 */
+export const modDeRangee = (r: RangeeDeRegleData): number => (r.palier !== undefined ? modificateurDeDifficulte(r.palier, '4e') : r.valeur!);
 
 /** Le modificateur de la rangée `cle` de la règle `id`. */
 export function modDeRegle<R extends RegleChiffree>(

@@ -35,6 +35,7 @@ import { t } from '../i18n';
 import { offerPricePct } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +53,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
     set({ party: [h], journal: [], pendingCorruption: null, corruptionQueue: [], battle: battle ? { combatants: [h], ...battle } as Jeu['battle'] : null });
     applyEffects(get, set, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
     const pc = get().pendingCorruption;
-    if (pc) set({ pendingCorruption: { ...pc, roll: 99, target: 30, sl: -7, success: false } });
+    if (pc) set({ pendingCorruption: { ...pc, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     return h;
   }
 
@@ -79,7 +80,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 
   it('une Exposition repoussée ne prévoit rien, et la validation n’applique rien', () => {
     const h = expositionRatee();
-    set({ pendingCorruption: { ...get().pendingCorruption!, roll: 5, target: 30, sl: 2, success: true } });
+    set({ pendingCorruption: { ...get().pendingCorruption!, roll: 5, target: 30, sl: drFixe(2), success: verdictFixe(true) } });
     expect(consequences()).toEqual([]);
     get().jetValider('corruption');
     expect(h.corruption ?? 0).toBe(0);

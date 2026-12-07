@@ -22,7 +22,7 @@
  */
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
-import { rollTest, resolveOpposed, opposedBranchSuccess, type TestResult } from '../../engine/tests';
+import { rollTest, jeterLeTest, bumpSL, cibleDe, resolveOpposed, opposedBranchSuccess, type TestResult } from '../../engine/tests';
 import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
@@ -265,7 +265,7 @@ export function simpleTriggeredTestStep(
  *  opposition à N défenseurs l'appelle LUI-MÊME, une fois, et passe le résultat en `ctx.opposedFreeze`.
  *  Ligne montée par le MONTEUR CANONIQUE (HORS canal combat, comme le défenseur qu'il affronte) : le
  *  jet porte donc sa valeur NUE (`base`), grandeur du départage à DR égal (`LDB 12 l.160`). Le d100 est
- *  jeté sur la cible DÉJÀ composée par le monteur, d'où la Difficulté neutre passée à `rollTest`.
+ *  jeté sur la cible DÉJÀ composée par le monteur (`cibleDe` de sa ligne).
  *  Un `TestResult` n'a PAS de canal de modificateurs NOMMÉS : les composantes que `rollLine` a
  *  produites (États de l'attaquant, passifs) ne franchissent pas ce retour — une rangée d'affichage
  *  reconstruite depuis ce seul jet en réconcilierait l'écart en chip « autres » (#1153, ticket ouvert). */
@@ -274,8 +274,9 @@ export function rollFrozenOpposedAttacker(
 ): TestResult {
   const line = rollLine({ actor: attacker, test: { skill: opp.attackerSkill ? { id: opp.attackerSkill } : undefined, characteristic: opp.attacker }, difficulty }, cat);
   const teste: TestDesigne = opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : { characteristic: opp.attacker };
-  const r = rollTest({ porteur: attacker.id, teste }, line.target, 'intermediaire', battleRng(), 0, getTestPolicy(cat));
-  return { ...r, base: line.base, sl: r.sl + (opp.attackerBonusSL ?? 0), ...(line.clamped ? { clamped: line.clamped } : {}) };
+  const policy = getTestPolicy(cat);
+  const r = jeterLeTest({ porteur: attacker.id, teste }, cibleDe(line), battleRng(), undefined, policy);
+  return { ...bumpSL(r, opp.attackerBonusSL ?? 0, policy), base: line.base };
 }
 
 /**
@@ -649,7 +650,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const bonusSL = opp.bonusSL ?? 0;
     // Départage à DR égal (LDB 12 l.160) : les DEUX camps portent leur valeur NUE — l'attaquant depuis
     // son pré-jet (`rollFrozenOpposedAttacker`), le défenseur posée ICI (le `t` de `rollTest` n'en a pas).
-    const o = resolveOpposed(aT, { ...t, sl: t.sl + bonusSL, base: skillBaseValue(c, ft, cat) });
+    const o = resolveOpposed(aT, { ...bumpSL(t, bonusSL), base: skillBaseValue(c, ft, cat) });
     const branchSuccess = opposedBranchSuccess(o, opp.defenderMustWin);
     // Chemin INLINE (défenseur non piloté par un humain — l.358) : ni l'attaquant ni le défenseur
     // n'ont de rangée `CascadeModal`/RollLine — le journal de combat est la SEULE surface des DEUX

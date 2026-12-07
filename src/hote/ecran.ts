@@ -352,10 +352,11 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
 
 type Combat = NonNullable<Projection['combat']>;
 
-/** Les modificateurs de la cible et de DR, chacun une puce. */
-const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[]): Puce[] => [
+/** Les modificateurs de la cible et de DR, chacun une puce, puis l'aide du Test (CRB 024 l.144). */
+const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[], aide?: true): Puce[] => [
   ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, avecSigne(m.value))),
   ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, `${avecSigne(m.value)} DR`)),
+  ...(aide ? [puce(`${id}/aide`, t('ecran.jet.aide'), t('ecran.jet.avantage'))] : []),
 ];
 
 type LigneDeTest = Extract<LigneDeJet, { genre: 'test' }>;
@@ -396,7 +397,7 @@ function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly strin
   if (l.etat === 'masque') return element;
   return {
     ...element,
-    modificateurs: puces(id, l.mods, l.modsDR),
+    modificateurs: puces(id, l.mods, l.modsDR, l.aide),
     detail: detailDuJet(l, enPlus),
   };
 }
@@ -468,7 +469,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
-      modificateurs: puces('jet', l.mods, l.modsDR),
+      modificateurs: puces('jet', l.mods, l.modsDR, l.aide),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
@@ -485,7 +486,7 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR),
+        ...qui, libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR, l.aide),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),

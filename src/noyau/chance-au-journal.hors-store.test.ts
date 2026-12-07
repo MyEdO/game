@@ -8,6 +8,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { faitsDe } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { ActiveEffect, Combatant } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const hero = (p: Partial<Combatant>): Combatant => blessuresSurLeProfil({
   id: 'h1', label: 'Hilda', kind: 'heros',
@@ -34,7 +35,7 @@ function testDeFaimJete(issue: 'reussi' | 'rate', effets: ActiveEffect[] = []) {
   banc.getState().fenetreChoisir('repos', 'pitance', 'ration', 'B');
   banc.getState().fenetreValider('repos');
   const p = banc.getState().pendingCascade!;
-  const resultat = issue === 'reussi' ? { roll: 20, sl: 1, success: true } : { roll: 100, sl: -5, success: false };
+  const resultat = issue === 'reussi' ? { roll: 20, sl: drFixe(1), success: verdictFixe(true) } : { roll: 100, sl: drFixe(-5), success: verdictFixe(false) };
   banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s) => (s.kind !== 'faim' ? s : {
     ...s, participants: s.participants!.map((r) => (r.id === 'A' ? { ...r, result: { ...resultat, target: r.target } } : r)),
   })) } });

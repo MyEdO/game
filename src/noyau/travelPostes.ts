@@ -33,6 +33,7 @@ import { bonusDe } from '../engine/characteristics';
 import { pionsRetirables, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite } from './activityIssue';
 import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -462,13 +463,13 @@ function bilanDeLEtape(s: Jeu, stages: number, depuis: number) {
     fourrages: [...fourrages],
     camps: aggregateActivityOutcomes(tous).aRepartir.campCare ?? [],
     premierCamp: aggregateActivityOutcomes(tous.slice(0, depuis)).aRepartir.campCare?.length ?? 0,
-    carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible) } : null,
+    carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible, getTestPolicy().coeur) } : null,
   };
 }
 
 /** Les lignes du bilan `b` : les cartes. */
 function lignesDuBilan(b: NonNullable<ReturnType<typeof bilanDeLEtape>>): string[] {
-  return b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : [];
+  return b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : b.carte.echoue ? t('tp.mapFailed') : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : [];
 }
 
 /** Solde le bilan `bilanDeLEtape(depuis)` : les rations, la progression des cartes, et la chaîne de camp insérée.
@@ -479,7 +480,7 @@ function solderLeBilan(get: Get, set: Set, stages: number, depuis: number): { ap
   const vivants = get().party.filter((x) => !x.dead && !x.outOfRencontre);
   const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, get().forgerUnId, get().catalogue, { entite: { kind: 'activite', id } }));
   // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
-  if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.total } });
+  if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.echoue ? 0 : bilan.carte.total } }); // CRB 076 l.113
   set({ party: [...get().party] });
   const insert: BuiltCascadeStep[] = [];
   pousseSi(insert, choixDuCamp(get(), bilan.camps, bilan.premierCamp));
