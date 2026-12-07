@@ -17,7 +17,7 @@ export function atoutsOptionnelsDe(
 }
 
 /** AA 08 l.69-77 */
-export function appliquerAtoutOptionnel(arme: Weapon, choix?: string, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function appliquerAtoutOptionnel(arme: Weapon, choix: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   if (arme.atoutOptionnel !== undefined) return arme;
   const options = atoutsOptionnelsDe(arme, cat);
   if (!options.length) return arme;

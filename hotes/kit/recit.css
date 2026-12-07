@@ -1,0 +1,24 @@
+/* Le récit de la fin d'un combat (`GABARITS.recit`, `gabarits.ts`), dans la fenêtre du bas (`fenetreDuBas`, `#jet`) :
+   trois colonnes sur toute sa hauteur. Les pertes, une ligne par membre touché, ses pertes l'une sous l'autre, qui
+   défilent ; les vaincus, en lignes de liste, l'option qui les dépèce au bout ; le butin, un objet par ligne, son
+   destinataire choisi dans la liste des membres (`listeAChoisir`), son nom sur deux lignes s'il ne tient pas sur une,
+   coupé entre ses mots, la liste cédant la largeur d'un mot trop long. */
+.vaincus,.lignes-b{padding-left:22px;border-left:1px solid rgba(60,40,20,.4);height:172px}
+.vaincus .rub,.lignes-b .rub{margin-bottom:3px}
+#jet .vaincus .options .plaque{min-width:0}
+.ligne-b{display:flex;align-items:center;gap:9px;height:28px;font-size:14.5px;color:#2a1d12;border-bottom:1px solid rgba(60,40,20,.25)}
+.ligne-b span{flex:1}
+.ligne-b i{font-style:normal;font-size:13px;color:var(--rouille)}
+.lignes-b.pertes{padding-left:0;border-left:0;display:flex;flex-direction:column}
+.pertes .defile{flex:1;min-height:0}
+#jet .pertes .ligne-b{height:26px}
+.pertes .ligne-b i{font-size:14px;text-align:right}
+#jet .pertes .ligne-b.plusieurs{height:auto;align-items:flex-start;padding:4px 0;line-height:20px}
+.lignes-b.objets{display:flex;flex-direction:column}
+.objets .defile{flex:1;min-height:0}
+#jet .objets .ligne-b{height:auto;min-height:29px;display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,172px);align-items:center}
+.objets .ligne-b>span{padding:3px 0}
+.objets .liste-a-choisir{min-width:0}
+.objets .liste-a-choisir>.tete>.champ>input{height:24px;padding-right:34px;font-size:15px}
+.objets .liste-a-choisir>.tete>.vider{display:none}
+.objets .liste-a-choisir>.tete>.voir{height:24px;line-height:24px}

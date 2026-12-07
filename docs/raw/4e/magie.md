@@ -454,7 +454,7 @@ Pour dissiper un sort à **effet durable** déjà en place :
 
 ## Durée des sorts
 
-**Sources RAW :** `LDB 46 l.91-93`
+**Sources RAW :** `LDB 46 l.91-93`, `LDB 47 l.311`
 
 Un sort lancé avec succès reste actif pour sa **Durée** (indiquée dans la description du sort) à moins d'être dissipé. On **ne peut pas simplement mettre fin à ses sorts** déjà en jeu — il faut Dissiper.
 
@@ -463,6 +463,9 @@ Les durées se lisent :
 - **N Rounds** (littéral ou formule `(Bonus de X) Rounds`).
 - **N minutes / heures / jours** (horloge de campagne).
 - **Jusqu'au lever du soleil** : durée jusqu'à la prochaine aube.
+- **Marqueur « + »** en fin de Durée, en Rounds comme d'horloge (`LDB 47 l.311`) : quand le sort doit prendre fin, un Test de Force Mentale peut prolonger la Durée de +1 Round.
+
+> **Verbatim** (`LDB 47 l.311`) : « **Remarque :** tous les Sorts marqués d'un « + » à la fin de leur Durée gagnent le texte supplémentaire suivant : lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour prolonger la Durée pour +1 Round. »
 
 > **Verbatim** (l.93) : « Si un Sort est lancé avec succès, il reste actif pour sa Durée à moins d'être dissipé. Vous ne pouvez pas simplement mettre fin à vos Sorts déjà en jeu, mais vous pouvez tenter de les Dissiper. »
 
@@ -765,11 +768,12 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 
 ## Magie skaven (LRCC 23)
 
-**Sources RAW :** `LRCC 23 l.15`, `LRCC 23 l.37`, `LRCC 23 l.105`, `LRCC 23 l.183`, `LRCC 23 l.285`, `LRCC 23 l.417`
+**Sources RAW :** `LRCC 23 l.15`, `LRCC 23 l.37`, `LRCC 23 l.105`, `LRCC 23 l.107`, `LRCC 23 l.183`, `LRCC 23 l.285`, `LRCC 23 l.417`
 
 - **Listes propres** (`LRCC 23 l.15`) : les lanceurs skavens ont « leur propre liste » de sorts mineurs et d'Arcane ; l'accès aux Sorts d'Arcane communs (`LDB 47 l.305`) est laissé au MJ. Les Domaines de la Peste, de la Ruse et de la Ruine sont interdits aux non-skavens.
 - **Magie mineure skaven** (`LRCC 23 l.37`) : choisie comme la Magie mineure ordinaire ; l'accès d'un skaven à la Magie mineure ordinaire (`LDB 47 l.39`) est laissé au MJ ; seuls les skavens apprennent la Magie mineure skaven. Six sorts : `LRCC 23 l.39`, `l.51`, `l.59`, `l.71`, `l.85`, `l.93`.
 - **Magie des Arcanes skaven** (`LRCC 23 l.105`) : options supplémentaires de chaque Domaine skaven, sorts de Domaine « à tous les égards ».
+- **Durée « + »** (`LRCC 23 l.107`) : même règle que `LDB 47 l.311` — « lorsque le sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour en prolonger la durée de +1 Round ». Elle porte aussi sur une Durée d'horloge (`LRCC 23 l.311`, « (Bonus de Force Mentale) minutes+ »).
 - **Effets de Domaine**, à chaque lancement réussi, pour 1d10 Rounds : Ruine, +1 DR aux Tests basés sur l'Initiative ou l'Agilité (`LRCC 23 l.183`) ; Peste, Trait Perturbant (`LRCC 23 l.285`) ; Ruse, Trait Furtif (`LRCC 23 l.417`).
 
 **Arbitrage (règle 7)** : `magie-skaven-sorts-ordinaires` (`src/data/reglesOptionnelles.json`, maison), désactivée par défaut.

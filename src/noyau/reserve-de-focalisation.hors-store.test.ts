@@ -273,14 +273,14 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
 
     it('1 Round écoulé : réserve intacte', () => {
       const id = aboutieHorsCombat();
-      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, TIME_COST.combatRound);
+      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, TIME_COST.combatRound, banc.getState().gameTime + TIME_COST.combatRound);
       expect(reserveHorsCombat(id)?.dr).toBe(coeurs().cn);
     });
 
     it('2 Rounds écoulés : réserve perdue, au journal', () => {
       const id = aboutieHorsCombat();
       const avant = banc.getState().journal.length;
-      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2 * TIME_COST.combatRound);
+      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2 * TIME_COST.combatRound, banc.getState().gameTime + 2 * TIME_COST.combatRound);
       expect(reserveHorsCombat(id)).toBeUndefined();
       expect(perteAuJournal(banc.getState().journal.slice(avant))).toBe(true);
     });

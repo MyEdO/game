@@ -15,6 +15,20 @@ import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+
+/** ZdE d'un rayon de 2 m : une case autour du centre à 2 m par case. */
+const PORTEE = { kind: 'distance', value: 40, unit: 'm' } as const;
+const DEGATS = sortDeTest('zone-de-degats', {
+  range: PORTEE, target: { kind: 'area', span: 'radius', meters: 2 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } },
+});
+const FORCE_SAUF_LANCEUR = sortDeTest('force-sauf-au-lanceur', {
+  range: PORTEE, target: { kind: 'area', span: 'radius', meters: 2, excludesCaster: true, affects: { kind: 'relation', who: 'target', is: 'allie' } },
+  duration: { kind: 'rounds', value: 3 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
+});
+poserLesSorts(DEGATS, FORCE_SAUF_LANCEUR);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +66,7 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string, missile
     pendingCast: {
       casterId: c.id, targetId: c.id, spellId, missile,
       result: okCast() as never,
-      zone: { center: null, radius: 3, r0m: 3, placing: true },
+      zone: { center: null, placing: true },
     } as never,
   });
 }
@@ -65,18 +79,18 @@ describe("castCommitZone — le lanceur dans sa propre Zone d'Effet", () => {
   });
 
   it("sans excludesCaster : une ZdE de dégâts touche le lanceur ET un allié à son côté (LDB 47 l.28)", () => {
-    const c = caster(5, 5, 'explosion');
+    const c = caster(5, 5, DEGATS.id);
     const a = ally('ALLIE', 6, 5);
-    setupBattle(c, [a, distantFoe()], 'explosion', true);
+    setupBattle(c, [a, distantFoe()], DEGATS.id, false);
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 5 });
     expect(combatant('caster').wounds.current).toBeLessThan(99);
     expect(combatant('ALLIE').wounds.current).toBeLessThan(40);
   });
 
   it('avec excludesCaster : le lanceur au CENTRE de sa propre ZdE est épargné, un allié à son côté ne l\'est pas', () => {
-    const c = caster(5, 5, 'regiment-monstrueux-de-merciw');
+    const c = caster(5, 5, FORCE_SAUF_LANCEUR.id);
     const a = ally('ALLIE', 6, 5);
-    setupBattle(c, [a, distantFoe()], 'regiment-monstrueux-de-merciw', false);
+    setupBattle(c, [a, distantFoe()], FORCE_SAUF_LANCEUR.id, false);
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 5 });
     expect(combatant('caster').activeEffects?.some((e) => e.characteristic === 'force')).not.toBe(true);
     expect(combatant('ALLIE').activeEffects?.some((e) => e.characteristic === 'force')).toBe(true);

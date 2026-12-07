@@ -20,7 +20,7 @@ const BLIND_AOE: SpellData = {
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } }] },
 };
 
-const castable = (): CastableSpell => ({ id: BLIND_AOE.id, data: BLIND_AOE, cn: 0, range: 20, shape: { area: { radius: 3 } }, landProb: 1, focusState: 'none', active: false });
+const castable = (): CastableSpell => ({ id: BLIND_AOE.id, data: BLIND_AOE, cn: 0, range: 20, shape: { area: { kind: 'disque', rayon: 3 } }, landProb: 1, focusState: 'none', active: false });
 const scene = emptyScene('scene-test', 20, 20);
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant {
   return blessuresSurLeProfil({ id, label: id, kind, pos, wounds: blessuresDeBase(12), weapons: [], characteristics: {} as never,

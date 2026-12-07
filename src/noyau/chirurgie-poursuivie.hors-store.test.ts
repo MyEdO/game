@@ -272,7 +272,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     aLAgonie(H);
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
-    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
     expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
@@ -292,7 +292,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     H.conditions = [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }, { id: COND.inconscient, value: 1 }];
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
-    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
     expect(apres.conditions.map((x) => [x.id, x.value]).sort()).toEqual([[COND.extenue, 1], [COND.inconscient, 1]]);
@@ -315,7 +315,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     expect(etatDe(auGroupe())).toMatchObject({ dead: false, fate: 4, hemo: false });
     expect(auGroupe().wounds.current).toBeGreaterThanOrEqual(1);
     seedBattleRng(15);
-    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     expect(etatDe(auGroupe())).toMatchObject({ dead: false, fate: 4, hemo: false });
     expect(s().journal.map((e) => texteDe(e)).filter((l) => l.includes(nomDe(auGroupe())))).toEqual([]);
   });

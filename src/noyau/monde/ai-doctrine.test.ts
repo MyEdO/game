@@ -165,7 +165,7 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
     // TOUTE doctrine. Une ZdE qui couvre 2 héros (16 Blessures-équiv.) bat un missile mono (~10) → castArea.
     const h1 = mk('h1', 'heros', { x: 10, y: 16 }, { weapons: [MELEE] });
     const h2 = mk('h2', 'heros', { x: 11, y: 16 }, { weapons: [MELEE] }); // collés (un centre couvre les 2)
-    const areaSp = castable({ id: 'vortex-d-ames', shape: { area: { radius: 1 } }, range: 30, data: spellData({ id: 'vortex-d-ames', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 8 }] } } }) });
+    const areaSp = castable({ id: 'vortex-d-ames', shape: { area: { kind: 'disque', rayon: 1 } }, range: 30, data: spellData({ id: 'vortex-d-ames', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 8 }] } } }) });
     const missileSp = castable({ id: 'carreau', range: 30 });
     const common: Partial<EnemyTurnInput> = { spells: [areaSp, missileSp] };
     for (const doctrine of [NEUTRE, A_DISTANCE]) {

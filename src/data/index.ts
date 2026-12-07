@@ -93,7 +93,6 @@ import {
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
   refLabel as refLabelSousCatalogue,
-  skillInstanceLabel as skillInstanceLabelSousCatalogue,
   skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
   talentRefLabel as talentRefLabelSousCatalogue,
@@ -1223,12 +1222,6 @@ export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule sem
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
 
-/** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
- *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */
-export function tailleDuProfil(p: Parameters<typeof porteursSousCatalogue.tailleDuProfil>[0]): import('../engine/size').SizeCategory {
-  return porteursSousCatalogue.tailleDuProfil(p, catalogueDuProcessus());
-}
-
 /** Taille CONFÉRÉE par les talents d'espèce FIXES (une référence ARRÊTÉE, sans sélection, tirage ni choix résiduels — chip décoratif du créateur avant résolution complète, #572) :
  *  `sizeFromTalents` (engine/size.ts), sinon Moyenne. */
 export function speciesSize(sp: SpeciesData): import('../engine/size').SizeCategory {
@@ -1563,10 +1556,6 @@ export function idDObjet(v: string | undefined, cat: Catalogue = catalogueDuProc
 
 export function qualityRefLabel(q: import('../engine/types').QualityInstance): PlayerText {
   return qualityRefLabelSousCatalogue(q, catalogueDuProcessus());
-}
-/** Libellé d'affichage d'une `SkillInstance` (id+spec → « Langue (Magick) »). Repli sur l'id. */
-export function skillInstanceLabel(s: { id: string; spec?: string }): PlayerText {
-  return skillInstanceLabelSousCatalogue(s, catalogueDuProcessus());
 }
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }): PlayerText;
 export function testSkillLabel(test: TestDeclare): PlayerText | undefined;

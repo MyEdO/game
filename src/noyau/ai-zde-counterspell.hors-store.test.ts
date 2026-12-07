@@ -18,13 +18,15 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { openCastCascade } from './combatFlow';
 import { texteDe } from '../engine/journal.testkit';
+import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+
+poserLesSorts(PROJECTILE_DE_ZONE);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,7 +57,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     e.kind = 'ennemi';
     e.characteristics.intelligence = 60; e.characteristics['force-mentale'] = 60;
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never];
-    const spell = findSpellById('explosion')!; // Projectile magique à ZdE
+    const spell = PROJECTILE_DE_ZONE; // Projectile magique à ZdE
     e.spells = [spell.id];
     const h1 = dispeller(8, 8, 'h1');
     const h2 = dispeller(9, 8, 'h2'); // collés → un centre couvre les deux
@@ -71,7 +73,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
       pendingCast: {
         casterId: 'caster', targetId: 'caster', spellId: spell.id, missile: true,
         result: okCast() as never,
-        zone: { center: null, radius: 1, r0m: 2, autoCenter: { x: 8, y: 8 } },
+        zone: { center: null, autoCenter: { x: 8, y: 8 } },
       } as never,
     });
     return { e, h1, h2 };
@@ -102,7 +104,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetAnnuler', ['contreSort'], refus)).toBe('appliquee');
     expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringMatching(/^Explosion : zone hors de portée/));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringMatching(new RegExp(`^${PROJECTILE_DE_ZONE.label} : zone hors de portée`)));
     expect(refus).not.toHaveBeenCalled();
   });
 
@@ -137,7 +139,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
   });
 
   it('SYMÉTRIE — héros MANUEL : jetValider@incantation sur une ZdE non posée RESTE en pose (attend le clic, PAS d\'auto-pose)', () => {
-    const spell = findSpellById('explosion')!;
+    const spell = PROJECTILE_DE_ZONE;
     const w = dispeller(2, 2, 'wiz'); // héros lanceur (kind hero → non aiDriven en cadence manuelle)
     w.spells = [spell.id, ...(w.spells ?? [])];
     const t1 = spawnEnemy({ ref: 'humain' }, 't1', { x: 8, y: 8 });
@@ -152,7 +154,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
       pendingCast: {
         casterId: w.id, targetId: w.id, spellId: spell.id, missile: true,
         result: okCast() as never,
-        zone: { center: null, radius: 1, r0m: 2 }, // PAS d'autoCenter (pose joueur)
+        zone: { center: null }, // PAS d'autoCenter (pose joueur)
       } as never,
     });
     banc.getState().jetValider('incantation'); // héros manuel → passe EN POSE, n'applique rien

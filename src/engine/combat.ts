@@ -71,7 +71,7 @@ import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, 
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
 import {
-  SIZE_RANGED_MOD,
+  sizeRangedMod,
   SIZE_LABEL,
   possessionASaTaille,
   sizeGap,
@@ -957,7 +957,7 @@ export function attackModifiers(
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
     if (target) out.push(...incomingAttackLines(target, 'distance', cat));
     if (target && !target.swarm && !ignoresSizeRangedMods(attacker, cat)) { // LDB 14 l.118-131 ; Tireur d'élite (LDB 10)
-      const sm = SIZE_RANGED_MOD[effectiveSize(target.size)];
+      const sm = sizeRangedMod(cat)[effectiveSize(target.size)];
       if (sm !== 0) out.push({ label: `Taille (cible) — ${SIZE_LABEL[effectiveSize(target.size)]}`, value: sm, famille: 'circonstance', ref: RULE_REF['taille-cible-au-tir'] });
     }
   } else if (target) {

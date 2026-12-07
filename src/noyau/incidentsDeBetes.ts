@@ -4,6 +4,7 @@ import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { betesQuiPeuventLePorter, mountProfileForCreature } from '../engine/mountTravel';
+import type { CodexTarget } from '../engine/ruleRefs';
 import type { OpDeLaBete } from '../engine/ops';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -107,11 +108,9 @@ export const appliquerLeTestDeBete: CascadeApplier = (get, set, step, heros) => 
   const bete = betesVisees(get(), heros, incident, step.meta?.beteLiee)[0];
   if (!bete) return;
   detruireLaPossession(set, bete.uid);
-  return {
-    applique: [entreeDeDonnee({ category: 'effectTableRows', id: rangee }, {
-      nature: 'betePerdue',
-      animal: dataLabel(possessionLabel(bete)),
-      issue: incident.issue,
-    })],
-  };
+  return { applique: [entreeDeBetePerdue({ category: 'effectTableRows', id: rangee }, bete, incident.issue)] };
 };
+
+/** L'entrée de la bête `bete` perdue ou morte, sous la donnée `cible` qui la cause. LDB 22 l.24 ; EDOC 08 l.233 */
+export const entreeDeBetePerdue = (cible: CodexTarget, bete: Possession, issue: 'perdue' | 'morte'): EntreeDuJournal =>
+  entreeDeDonnee(cible, { nature: 'betePerdue', animal: dataLabel(possessionLabel(bete)), issue });

@@ -21,6 +21,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -489,7 +490,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
     : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1);
   if (!sunk) {
     const note = ctx?.forceDrift ? t('fleuve.fragmentDeDerive', { pct: driftPctOfSpeed(catalogue) })
-      : ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: `${ctx.pourcentageDuVent >= 0 ? '+' : ''}${ctx.pourcentageDuVent}` })
+      : ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: avecSigne(ctx.pourcentageDuVent) })
       : t('fleuve.fragmentDePoint');
     log(get, set, [ligneDeTexte(t('fleuve.progression', { km: Math.round(kmDay), note }))]);
   }
@@ -690,7 +691,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
   if (repair) {
     // Repli SANS pilote humain (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce
     // jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
-    const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng, 0, undefined, repair.ligne.soutien?.avantage);
+    const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng, 0, undefined, catalogue, repair.ligne.soutien?.avantage);
     tell([
       ligneDeTexte(t('fleuve.coquePercee', { min: minutes })),
       { sorte: 'jet', camp: campDuJet(nomDe(repair.actor), { teste: repair.teste, difficulte: difficulty }, res), reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
@@ -784,7 +785,7 @@ export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) =
   // part pour ce jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
   const { party, catalogue } = get();
   const force = partyAssisted(party, FORCE_DE_RENFLOUAGE, undefined, undefined, catalogue);
-  const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0, undefined, force.support?.avantage) : null;
+  const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0, undefined, catalogue, force.support?.avantage) : null;
   tell([
     ligneDeTexte(t('fleuve.echouage', { dmg: degats })),
     ...(force && res ? [{

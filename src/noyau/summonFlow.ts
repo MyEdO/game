@@ -24,7 +24,7 @@ import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
-import { indiceSurLeProfil, slBonus } from '../engine/formule';
+import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
 import { isOutOfAction } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { t } from '../i18n';
@@ -81,9 +81,7 @@ export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: 
   if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
 }
 
-export interface SummonOpts {
-  /** DR du jet (échelle `countPerSL`). */
-  sl?: number;
+export interface SummonOpts extends DrsDuCtx {
   /** Durée du Sort en Rounds (null = pas d'expiration par Round — « Jusqu'à l'aube », etc.). */
   rounds?: number | null;
   /** Libellé du Sort (journal de dissipation). */
@@ -102,7 +100,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const invoque = 'porteur' in summon ? nomDe(caster) : summon.creature.id;
   const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
-  const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts.sl, summon.countPerSL));
+  const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
     return [ligneDeTexte(t('summon.horsCombat', { name: nomDe(caster), n: count, label: invoque, tag: hostile ? t('summon.fragHostileHorsCombat') : '' }))];

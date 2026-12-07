@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
 import { creditBourse } from './bourseFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -19,7 +19,7 @@ import type { HitLocation } from '../engine/types';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
-import { setRule, resetRule } from '../engine/policy';
+import { resetRule } from '../engine/policy';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -121,39 +121,33 @@ describe('Guérison — flux combat', () => {
     expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire'); // mode LDB par défaut
     banc.setState({ pendingHeal: null, battle: { ...banc.getState().battle!, action: 'soins' } }); // re-armé
 
-    try {
-      setRule('combat-aa-blessures', 'aa');
-      banc.getState().ouvrirLaGuerison('al');
-      banc.getState().jetRegler('soins', 'mode', 'hemorragie');
-      expect(banc.getState().pendingHeal!.difficulty).toBe('accessible');
-      expect(banc.getState().pendingHeal!.target).toBe(banc.getState().pendingHeal!.skillValue + 20);
-    } finally { resetRule('combat-aa-blessures'); }
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
+    banc.getState().ouvrirLaGuerison('al');
+    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
+    expect(banc.getState().pendingHeal!.difficulty).toBe('accessible');
+    expect(banc.getState().pendingHeal!.target).toBe(banc.getState().pendingHeal!.skillValue + 20);
   });
 
   it('ouvrirLaGuerison : le soin de Blessures reste Intermédiaire (+0) en variante AA — seul le retrait d’Hémorragique change', () => {
     const doc = hero({ id: 'doc', pos: { x: 1, y: 1 } });
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } });
     setBattle([doc, t], 'doc');
-    try {
-      setRule('combat-aa-blessures', 'aa');
-      banc.getState().ouvrirLaGuerison('al');
-      expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
-    } finally { resetRule('combat-aa-blessures'); }
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
+    banc.getState().ouvrirLaGuerison('al');
+    expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
   });
 
   it('réglage heal.mode : recalcule la difficulté au changement de mode (variante AA)', () => {
     const doc = hero({ id: 'doc', pos: { x: 1, y: 1 } });
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 2 }], pos: { x: 2, y: 1 } });
     setBattle([doc, t], 'doc');
-    try {
-      setRule('combat-aa-blessures', 'aa');
-      banc.getState().ouvrirLaGuerison('al');
-      expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
-      banc.getState().jetRegler('soins', 'mode', 'hemorragie');
-      expect(banc.getState().pendingHeal!.difficulty).toBe('accessible');
-      banc.getState().jetRegler('soins', 'mode', 'blessures');
-      expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
-    } finally { resetRule('combat-aa-blessures'); }
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
+    banc.getState().ouvrirLaGuerison('al');
+    expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
+    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
+    expect(banc.getState().pendingHeal!.difficulty).toBe('accessible');
+    banc.getState().jetRegler('soins', 'mode', 'blessures');
+    expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
   });
 
   it('réglage heal.mode : « ammo » proposé seulement si munition logée (LDB 62 l.250, #494)', () => {
@@ -261,15 +255,13 @@ describe('Guérison — infirmerie (hors combat)', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const al = hero({ id: 'al', label: 'Saigné', conditions: [{ id: 'hemorragique', value: 2 }], skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al], pendingHeal: null, medic: null });
-    try {
-      setRule('combat-aa-blessures', 'aa');
-      banc.getState().ouvrirLeMedecin('al');
-      banc.getState().jetRegler('soins', 'mode', 'hemorragie');
-      expect(banc.getState().pendingHeal!.difficulty).toBe('accessible');
-      resetRule('combat-aa-blessures');
-      banc.getState().jetRegler('soins', 'mode', 'hemorragie'); // l'acte recalcule son soin
-      expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
-    } finally { resetRule('combat-aa-blessures'); }
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
+    banc.getState().ouvrirLeMedecin('al');
+    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
+    expect(banc.getState().pendingHeal!.difficulty).toBe('accessible');
+    banc.recomposer(catalogueDuBanc());
+    banc.getState().jetRegler('soins', 'mode', 'hemorragie'); // l'acte recalcule son soin
+    expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
   });
 
   it('patients/sortie verrouillés pendant un jet posé', () => {

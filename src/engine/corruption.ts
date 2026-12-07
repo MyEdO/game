@@ -147,10 +147,10 @@ export function mutationLimitExceeded(c: Combatant, cat: Catalogue = catalogueDu
 
 /** `charMod` à plancher résolu en delta FIGÉ sur la base PERMANENTE du porteur (`characteristics` +
  *  `passiveCharSum`, hors pool volatil) : `max(mod, min(0, plancher − base))`, jamais positif. EDO 11 l.190 ; #1853. */
-function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[number]): NonNullable<Mutation['passive']>[number] {
+function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[number], cat: Catalogue): NonNullable<Mutation['passive']>[number] {
   if (op.op !== 'charMod' || op.min == null) return op;
   const { min, ...fige } = op;
-  const base = c.characteristics[op.characteristic] + passiveCharSum(c, op.characteristic);
+  const base = c.characteristics[op.characteristic] + passiveCharSum(c, op.characteristic, cat);
   return { ...fige, mod: Math.max(op.mod, Math.min(0, min - base)) };
 }
 
@@ -172,7 +172,7 @@ export function attachMutation(
   cibles: readonly string[] = tablesDeCiblesDe(tiree).map((table) => tirerUneCible(table, rng, cat)),
 ): Mutation {
   const m = structuredClone(tiree); // #2097
-  if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op));
+  if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op, cat));
   const talentsAcquis: RefDesignee[] = [];
   const src: EffectSource = { kind: 'mutation', id: m.id };
   let tirees = 0;
@@ -241,9 +241,6 @@ export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMuta
 // Lecture des effets (à la volée, comme les Traumatismes)
 // ---------------------------------------------------------------------------
 
-// charMods/Mouvement des mutations : lus DIRECT par le collecteur passif unifié (engine/trauma `passiveMods`
-// → passiveCharSum/passiveMoveMod), sans helper `mutationCharDelta`/`mutationMovementDelta` dédié.
-
 /** PA de la mutation `m` à `loc` : somme de ses ops `ap` chiffrées (loc absent = toutes les Localisations),
  *  celles marquées `noDeviation` (EDO App.2 l.196) à part, moins son `usure` à `loc`, prise sur les PA
  *  déviables d'abord, bornée à 0. */
@@ -279,6 +276,3 @@ export function userLePADeMutation(c: Combatant, loc: HitLocation, protection: '
   source.usure = { ...source.usure, [loc]: (source.usure?.[loc] ?? 0) + 1 };
   return true;
 }
-
-// Les mods de TEST des mutations (compétence nommée Groin poilu, ou char-qualifiés Visage inversé −20 Soc)
-// sont émis par le collecteur passif unifié (`passiveSkillSum`/`passiveTestMod`, engine/trauma).

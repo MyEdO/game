@@ -98,7 +98,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
     const h1 = mk('h1', 'heros', { x: 5, y: 9 });
     const h2 = mk('h2', 'heros', { x: 6, y: 9 }); // collés (Chebyshev 1)
-    const areaSp = castable({ id: 'vortex-d-ames', shape: { area: { radius: 1 } }, range: 20, data: spellData({ id: 'vortex-d-ames', effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
+    const areaSp = castable({ id: 'vortex-d-ames', shape: { area: { kind: 'disque', rayon: 1 } }, range: 20, data: spellData({ id: 'vortex-d-ames', effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
     const a = chooseEnemyAction(input(e, [h1, h2], { spells: [areaSp] }));
     expect(a.kind).toBe('incantationDeZone');
     if (a.kind === 'incantationDeZone') {
@@ -106,6 +106,24 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
       const cov = [h1, h2].filter((h) => chebyshev(h.pos!, a.center) <= 1).length;
       expect(cov).toBe(2);
     }
+  });
+
+  // LRCC 23 l.191, l.381 : la ligne part du lanceur, la visée en donne la direction.
+  describe('ZdE en ligne : la visée garde la direction qui couvre le plus', () => {
+    const ligne = castable({ id: 'ligne', shape: { area: { kind: 'ligne', largeur: 1, longueur: 4 } }, range: 4, data: spellData({ id: idDeFixture('spell', 'ligne'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
+
+    it('deux héros alignés devant le lanceur : la ligne vise leur direction', () => {
+      const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
+      const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 7 }), mk('h2', 'heros', { x: 5, y: 8 }), mk('h3', 'heros', { x: 8, y: 5 })], { spells: [ligne] }));
+      expect(a).toMatchObject({ kind: 'incantationDeZone', spell: 'ligne' });
+      if (a.kind === 'incantationDeZone') expect([a.center.x, Math.sign(a.center.y - 5)]).toEqual([5, 1]);
+    });
+
+    it('héros hors de la longueur : aucune visée candidate', () => {
+      const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
+      const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 10 }), mk('h2', 'heros', { x: 5, y: 11 })], { spells: [ligne] }));
+      expect(a.kind).not.toBe('incantationDeZone');
+    });
   });
 
   const PLAN = { rounds: 2, landProbNI0: 0.9 };
@@ -155,7 +173,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
   });
 
   // ── ZdE NET : anti tir-ami (indiscriminée, RAW) + buff/soin de zone ──────────────────────────────
-  const areaDmg = (radius: number) => castable({ id: 'comete', shape: { area: { radius } }, range: 20, data: spellData({ id: idDeFixture('spell', 'comete'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
+  const areaDmg = (radius: number) => castable({ id: 'comete', shape: { area: { kind: 'disque', rayon: radius } }, range: 20, data: spellData({ id: idDeFixture('spell', 'comete'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
 
   it('AoE indiscriminée : un allié SEUL dans le rayon (1 ennemi touché ≈ 1 allié) → net ≤ 0 → ne se canarde PAS', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
@@ -179,7 +197,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [MELEE], characteristics: C });
     const foe = mk('h', 'heros', { x: 5, y: 14 }, { characteristics: C }); // ennemi très loin (rien à frapper/approcher d'utile)
     const ally = mk('a', 'ennemi', { x: 5, y: 6 }, { weapons: [MELEE], characteristics: C }); // allié armé adjacent
-    const buff = castable({ id: 'prouesses', shape: { area: { radius: 2 } }, range: null, data: spellData({ id: idDeFixture('spell', 'prouesses'), effects: doOps([{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }]) }) });
+    const buff = castable({ id: 'prouesses', shape: { area: { kind: 'disque', rayon: 2 } }, range: null, data: spellData({ id: idDeFixture('spell', 'prouesses'), effects: doOps([{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }]) }) });
     const a = chooseEnemyAction(input(e, [foe], { spells: [buff], squad: [ally] }));
     expect(a.kind).toBe('incantationDeZone'); // le buff de zone couvre soi + l'allié armé → bénéfice marginal > 0
     if (a.kind === 'incantationDeZone') expect(a.spell).toBe('prouesses');

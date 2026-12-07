@@ -29,7 +29,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
  *  résolue contre le lanceur au DR du lancer, nul ici). La durée et les effets vivent sur SpellData. */
 function castVia(spell: SpellData, caster: Combatant, target: Combatant): string[] {
   const sl = 0;
-  const rounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, desDuTest, undefined, undefined, undefined, undefined, undefined, sl) : null;
+  const rounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, desDuTest, undefined, undefined, undefined, undefined, undefined, { sl }) : null;
   return applyOps(target, spellOps(spell.effects, 'target'), { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, label: spell.label, sl, ...(rounds != null ? { defaultDurationRounds: rounds } : {}) }).map((e) => texteDe(e));
 }
 

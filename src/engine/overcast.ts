@@ -107,9 +107,10 @@ export function extraTargetCapacity(source: OvercastSource, steps: number, initi
   return source === 'blessing' ? steps : steps * Math.max(1, initialTargets);
 }
 
-/** Multiplicateur du DIAMÈTRE de Zone d'Effet après `steps` pas alloués à l'axe Zone (arcane seulement).
+/** Multiplicateur de la valeur de Zone d'Effet que nomme la Cible du sort (`area.meters` : diamètre, rayon, largeur ou
+ *  longueur d'une ligne) après `steps` pas alloués à l'axe Zone (arcane seulement).
  *  LDB 47 l.15 : chaque pas ajoute la ZdE initiale (×(1+n)) ; VDM : colonne « ZdE étendue » du Tableau. */
-export function zoneDiameterMultiplier(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number {
+export function multiplicateurDeZone(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (overcastModel(source, cat) === 'vdm') return vdmRow(steps, cat)?.zone ?? 1;
   return 1 + steps;
 }

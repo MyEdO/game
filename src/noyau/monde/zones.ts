@@ -11,6 +11,8 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Pt } from './path';
+import type { FormeDeZdE } from '../../engine/magic';
+import { chebyshev } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
 import { Formula, GameOp, resolveFormula, applyOps } from '../../engine/ops';
@@ -78,8 +80,11 @@ const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean =
 export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
   z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id);
 
-export const zoneCovers = (z: BattleZone, p: Pt): boolean =>
-  z.tiles.some((t) => t.x === p.x && t.y === p.y && (t.z ?? 0) === (p.z ?? 0));
+/** `tiles` couvrent-elles la case `p`, à son étage ? */
+export const casesCouvrent = (tiles: readonly Pt[], p: Pt): boolean =>
+  tiles.some((t) => t.x === p.x && t.y === p.y && (t.z ?? 0) === (p.z ?? 0));
+
+export const zoneCovers = (z: BattleZone, p: Pt): boolean => casesCouvrent(z.tiles, p);
 
 /** Cases bloquant la Ligne de Vue (toutes zones opaques confondues). */
 export const losBlockingTiles = (zones: BattleZone[] | undefined): Pt[] =>
@@ -93,6 +98,37 @@ export function discTiles(center: Pt, radiusTiles: number, z?: number): Pt[] {
   for (let dy = -radiusTiles; dy <= radiusTiles; dy++)
     for (let dx = -radiusTiles; dx <= radiusTiles; dx++)
       out.push(z ? { x: center.x + dx, y: center.y + dy, z } : { x: center.x + dx, y: center.y + dy });
+  return out;
+}
+
+/** Marge des comparaisons flottantes de `dansLaLigne`. */
+const EPSILON = 1e-9;
+
+/** La case `c` est-elle dans la ligne `ligne` partie d'`origine` vers `visee` ? Le centre de la case est à au plus une
+ *  demi-largeur plus une demi-case de l'axe, devant l'origine, et à au plus `longueur` cases de Chebyshev d'elle : la
+ *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.381 */
+export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeDeZdE, { kind: 'ligne' }>): boolean {
+  const vx = visee.x - origine.x;
+  const vy = visee.y - origine.y;
+  const norme = Math.hypot(vx, vy);
+  if (norme === 0) return false;
+  const dx = c.x - origine.x;
+  const dy = c.y - origine.y;
+  const projection = (dx * vx + dy * vy) / norme;
+  const distanceALAxe = Math.abs(dx * vy - dy * vx) / norme;
+  return distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
+}
+
+/** Cases de la ZdE `forme` : le disque centré sur `visee`, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
+ *  chaque case, comme `discTiles`. */
+export function casesDeLaZdE(forme: FormeDeZdE, origine: Pt, visee: Pt, z?: number): Pt[] {
+  if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z);
+  const out: Pt[] = [];
+  for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
+    for (let dx = -forme.longueur; dx <= forme.longueur; dx++) {
+      const p = { x: origine.x + dx, y: origine.y + dy };
+      if (dansLaLigne(p, origine, visee, forme)) out.push(z ? { ...p, z } : p);
+    }
   return out;
 }
 

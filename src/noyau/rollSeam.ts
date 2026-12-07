@@ -1838,5 +1838,5 @@ export function rollSansPilote(
     console.error(msg);
     if (import.meta.env?.DEV) throw new Error(msg);
   }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy ?? getTestPolicy(catalogueDu(get())), support?.avantage);
+  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()), support?.avantage);
 }

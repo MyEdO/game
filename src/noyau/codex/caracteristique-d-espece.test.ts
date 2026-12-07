@@ -11,13 +11,13 @@ const COLONNE_D_ESPECE = { ...species[0], baseChar: { ...species[0].baseChar, 'c
 
 describe('caracteristiqueDEspece — écart à la colonne Humain 20 (LDB 05 l.351-369)', () => {
   it('base de l’espèce, écart signé ; égale à la colonne Humain, sans écart', () => {
-    expect(caracteristiqueDEspece(COLONNE_D_ESPECE, 'capacite-de-combat')).toEqual({ base: 10, ecart: '-10' });
+    expect(caracteristiqueDEspece(COLONNE_D_ESPECE, 'capacite-de-combat')).toEqual({ base: 10, ecart: '−10' });
     expect(caracteristiqueDEspece(COLONNE_D_ESPECE, 'capacite-de-tir')).toEqual({ base: 30, ecart: '+10' });
     expect(caracteristiqueDEspece(COLONNE_D_ESPECE, 'force')).toEqual({ base: 20, ecart: undefined });
   });
 
   it('la section Codex imprime la même base et le même écart', () => {
     const v = raceCharSection(COLONNE_D_ESPECE).rows.map((r) => (r.t === 'kv' ? r.v : null));
-    expect(v.slice(0, 3)).toEqual(['10 (-10)', '30 (+10)', '20']);
+    expect(v.slice(0, 3)).toEqual(['10 (−10)', '30 (+10)', '20']);
   });
 });

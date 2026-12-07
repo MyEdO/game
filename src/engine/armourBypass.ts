@@ -6,6 +6,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { paNette, piecesPorteesA } from './items';
+import { LOCALISATIONS_DE_COUP } from './localisations';
 export type { ArmourBypass };
 
 /** LDB 85 l.37-39 */
@@ -26,6 +27,15 @@ export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue =
   }));
   const trait = sourceDuTraitA(c, loc, cat);
   return trait ? [...pieces, trait] : pieces;
+}
+
+/** Les PA PORTÉS par `c`, sommés sur ses Localisations : ceux de `armourPhysiqueAt` hors l'armure du Trait qui n'est pas
+ *  portée (`SourceDArmure.portee`). Lustria 53 l.73 ; LDB 85 l.39 */
+export function paPortes(c: Pick<Combatant, 'armour' | 'traits'>, cat: Catalogue = catalogueDuProcessus()): number {
+  return LOCALISATIONS_DE_COUP.reduce((n, loc) => {
+    const trait = sourceDuTraitA(c, loc, cat);
+    return n + (c.armour?.[loc] ?? 0) + (trait?.portee ? trait.pa : 0);
+  }, 0);
 }
 
 /** LDB 85 l.39 ; #1463 */

@@ -5,6 +5,7 @@
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { Combatant, CharKey } from './types';
+import { avecSigne } from '../lib/avecSigne';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -306,7 +307,7 @@ export function socialPsychLines(tester: Combatant, targetGroups: string[], cat:
 
 /** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
 export function socialPsychLabel(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const parts = containedSocialEntries(tester, targetGroups, cat).map((e) => `${e.label} ${e.mod < 0 ? '−' : '+'}${Math.abs(e.mod)}`);
+  const parts = containedSocialEntries(tester, targetGroups, cat).map((e) => `${e.label} ${avecSigne(e.mod)}`);
   return parts.length ? parts.join(' · ') : undefined;
 }
 

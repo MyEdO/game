@@ -7,9 +7,10 @@
  * kind SANS id stable (invocation d'arme nommée, marqueur d'atelier…) ou pointant une catégorie hors
  * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
  */
+import { avecSigne } from '../../lib/avecSigne';
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
 import type { OpAppliquee } from '../../engine/faits';
-import { slBonus } from '../../engine/formule';
+import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
 import {
@@ -47,16 +48,16 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
  * `sl` = DR du jet réalisé (verdict). Absent = AVANT le jet (ou hors jet : fiche de Codex, passif) —
  * la ligne annonce alors la RÈGLE (base + échelle par DR), jamais un nombre qui deviendra faux.
  */
-export interface OpRowCtx { sl?: number }
+export type OpRowCtx = DrsDuCtx;
 
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
- *  value + slBonus(ctx.sl, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
+ *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
-function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, sl: number | undefined): number | undefined {
-  if (sl == null || perSL == null) return undefined;
+function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
+  if (perSL == null || (perSL.de === 'incantation' ? ctx?.drDIncantation : ctx?.sl) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(sl, perSL));
+  return Math.max(1, base + slBonus(ctx!, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
@@ -64,7 +65,7 @@ function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, sl:
 export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RangeeDOp {
   switch (o.op) {
     case 'charMod':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [`${o.mod >= 0 ? '+' : ''}${o.mod}`, plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [avecSigne(o.mod), plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
       return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `${formuleSignee(o.bonus, cat)} DR` };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
@@ -73,7 +74,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? `${o.mod >= 0 ? '+' : ''}${o.mod}` : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: o.num === 1 && o.den === 2 ? '½' : `×${o.num}/${o.den}` };
@@ -98,7 +99,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'skillMod': {
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `${o.mod >= 0 ? '+' : ''}${o.mod}` };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: avecSigne(o.mod) };
     }
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
@@ -132,7 +133,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       const mod = o.active === false ? entreeDe('psychologies', o.type.id, cat)?.containedSocialMod : undefined;
       const badge = [
         (o.cible ? libelleDeCible(cibleDeRef(o.cible), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
-        mod != null ? t('codex.ligne.sociabilite', { v: mod < 0 ? '−' : '+', v2: Math.abs(mod) }) : undefined,
+        mod != null ? t('codex.ligne.sociabilite', { mod: avecSigne(mod) }) : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label, badge };
     }
@@ -141,7 +142,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       // Quantité : le nombre RÉSOLU dès que le DR du jet est connu (verdict) — sinon la base, et la
       // progression par DR passe en badge, pour que l'annonce dise la règle ENTIÈRE et jamais un
       // nombre que la résolution démentira.
-      const n = resolvedCount(o.value, o.valuePerSL, ctx?.sl);
+      const n = resolvedCount(o.value, o.valuePerSL, ctx);
       const show = n != null ? `${n} × ${label}`
         : o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ${label}` : label;
       const duree = dureePropre(o, cat);
@@ -154,7 +155,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'removeCondition': {
       if (!o.id) return textRow(o, cat); // « au choix » : pas d'ancre
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);
-      const n = resolvedCount(o.value, o.valuePerSL, ctx?.sl); // même contrat de quantité que `condition`
+      const n = resolvedCount(o.value, o.valuePerSL, ctx); // même contrat de quantité que `condition`
       const show = n != null ? `${n} × ${label}` : label;
       const badge = n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };

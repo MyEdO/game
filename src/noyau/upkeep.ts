@@ -56,7 +56,7 @@ import {
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
-import { loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
+import { echoirLesEffets, echuAHorloge, loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
@@ -120,42 +120,60 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
  *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
-  const { gameTime: now, catalogue: cat } = get();
+  const { gameTime: now } = get();
   const expiredLog: LigneDEntretien[] = [];
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
   const pool = avecLaBataille(get(), [...get().party, ...reserve, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
+  let mute = false;
   for (const h of pool) {
-    const lignes: EntreeDuJournal[] = [];
-    const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
-    if (exp.length) {
-      for (const p of exp) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: p.label })));
-      h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= now));
-    }
-    const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
-    const fx = removeActiveEffects(h, (e) => e.duration.scale === 'clock' && e.duration.until <= now, porte, cat);
-    for (const e of fx) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
-    lignes.push(...jouerLesFinsDEffet(get, set, h, fx), ...porte);
-    // LDB 72 l.18
-    const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= now;
-    for (const x of (h.conditions ?? []).filter(echu)) {
-      lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: refLabel('etats', { id: x.id }, undefined, cat) })));
-    }
-    const sortie: Applique = [];
-    purgerEtats(h, echu, sortie);
-    lignes.push(...sortie);
-    // LDB 20 l.170
-    lignes.push(...syncDerivedConditions(h, cat));
-    expiredLog.push(...lignesDEntretien(lignes, h.id));
+    const purge = purgerLHorlogeDuPorteur(get, set, h, now);
+    expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
+    mute ||= purge.mute;
   }
-  if (expiredLog.length) {
+  if (expiredLog.length || mute) {
     set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
-    get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
+    if (expiredLog.length) get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }
   return expiredLog;
+}
+
+/** Ce qui, chez `h`, est échu à la minute `a` : contrecoups, effets (`echoirLesEffets` : le « + » gelé, le reste
+ *  retiré, fins jouées) et États d'horloge. Rend le journal, et si un gel a muté le porteur sans rien dire. */
+function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): { lignes: EntreeDuJournal[]; mute: boolean } {
+  const { catalogue: cat } = get();
+  const lignes: EntreeDuJournal[] = [];
+  const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= a);
+  if (exp.length) {
+    for (const p of exp) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: p.label })));
+    h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= a));
+  }
+  const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
+  const { echus, geles } = echoirLesEffets(h, echuAHorloge(a), porte, cat);
+  for (const e of echus) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
+  lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
+  // LDB 72 l.18
+  const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= a;
+  for (const x of (h.conditions ?? []).filter(echu)) {
+    lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: refLabel('etats', { id: x.id }, undefined, cat) })));
+  }
+  const sortie: Applique = [];
+  purgerEtats(h, echu, sortie);
+  lignes.push(...sortie);
+  // LDB 20 l.170
+  lignes.push(...syncDerivedConditions(h, cat));
+  return { lignes, mute: geles.length > 0 };
+}
+
+/** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) : ses
+ *  dissipations attendent le prochain bilan comme celles de la couture du temps (`purgeSurAvanceDHorloge`). */
+export function purgerLHorlogeAuRound(get: Get, set: Set, h: Combatant, a: number): EntreeDuJournal[] {
+  const { lignes } = purgerLHorlogeDuPorteur(get, set, h, a);
+  dissipationsEnAttente(get).push(...lignesDEntretien(lignes, h.id));
+  return lignes;
 }
 
 /** Les fiches gardées `gardees` (`fichesGardees`), chacune écrite sous SA scène (`garderLesFichesDesPnj`). #2333 #5350 */
@@ -167,14 +185,19 @@ function garderSousLeursScenes(get: Get, set: Set, gardees: readonly FicheDePnjG
  *  reprises dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
 const dissipationsDHorloge = new WeakMap<Get, LigneDEntretien[]>();
 
+/** Les dissipations d'horloge de l'état `get` qui attendent leur bilan (`dissipationsDHorloge`). */
+function dissipationsEnAttente(get: Get): LigneDEntretien[] {
+  const enAttente = dissipationsDHorloge.get(get) ?? [];
+  dissipationsDHorloge.set(get, enAttente);
+  return enAttente;
+}
+
 /** Purge d'horloge tirée par la COUTURE UNIQUE de l'avance du temps : tout chemin qui la signale
  *  (`avancerLHorloge`, écrivain unique de `gameTime` : avancerLeTemps, repos, voyages terrestre, fluvial et en
  *  mer, chantier naval) dissipe ce qui est échu, y compris ceux qui n'appellent PAS `runDailyUpkeep` (le voyage terrestre et la journée de
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
-  const enAttente = dissipationsDHorloge.get(get) ?? [];
-  dissipationsDHorloge.set(get, enAttente);
-  enAttente.push(
+  dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(avancerLEquipage(get, set, minutes)),

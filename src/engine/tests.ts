@@ -3,10 +3,9 @@ import { d100, RNG } from './dice';
 import { DIFFICULTE_PAR_DEFAUT, Difficulty, libelleDeDifficulte, modificateurDeDifficulte } from './types';
 import { tableTotale } from '../lib/tableTotale';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
-import { rule } from './policy';
 import type { Coeur } from './modeleDeProgression';
-import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 
@@ -202,16 +201,20 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
 /** Le dé `roll` jeté pour `jet` contre `cible` : l'issue d'un jet NEUF, modulée par l'Avantage et le Désavantage du
  *  porteur (`ModulateurDesJets`), dont le DR entre dans la cible avant l'évaluation, que l'observateur reçoit. Un dé déjà
  *  posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
-export function jeterLeDe(jet: JetDeTest, roll: number, cible: Cible, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
+export function jeterLeDe(
+  jet: JetDeTest, roll: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
   const m = modulateur?.(jet, roll, cible);
-  if (!m?.dr) return observer(jet, evaluateTest(m?.roll ?? roll, cible, base, policy));
-  const r = evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.aide), base, policy);
+  if (!m?.dr) return observer(jet, evaluateTest(m?.roll ?? roll, cible, base, policy, cat));
+  const r = evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.aide), base, policy, cat);
   return observer(jet, { ...r, drDAvantage: enDR(m.dr) });
 }
 
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
-export function jeterLeTest(jet: JetDeTest, cible: Cible, rng: RNG, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
-  return jeterLeDe(jet, d100(rng), cible, base, policy);
+export function jeterLeTest(
+  jet: JetDeTest, cible: Cible, rng: RNG, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
+  return jeterLeDe(jet, d100(rng), cible, base, policy, cat);
 }
 
 /** Effectue un Test simple contre une valeur cible (d100 ≤ valeur, LDB 12 l.7-13).
@@ -228,11 +231,13 @@ export function rollTest(
   difficulty: Difficulty,
   rng: RNG,
   modifier = 0,
-  policy: TestPolicy = getTestPolicy(),
+  policy: TestPolicy | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
   aide = false,
 ): TestResult {
-  const cible = cibleDuTest(value, difficulty, modifier, policy);
-  return jeterLeTest(jet, aide ? avecAide(cible) : cible, rng, undefined, policy);
+  const p = policy ?? getTestPolicy(cat);
+  const cible = cibleDuTest(value, difficulty, modifier, p);
+  return jeterLeTest(jet, aide ? avecAide(cible) : cible, rng, undefined, p, cat);
 }
 
 /** Cible d'un Test : valeur testée + modificateurs, et la Difficulté dans la colonne de son cœur, la valeur au `4e`
@@ -276,29 +281,32 @@ export function reverseRoll(r: number): number {
  *  ne relaie ; ses modificateurs de DR s'ajoutent au DR sans toucher le verdict (LDB 12 l.119-121).
  *  `base` = valeur NUE testée (avant Difficulté/modificateurs) : un site qui la connaît la fait voyager
  *  jusqu'au départage d'un Test opposé (LDB 12 l.160). */
-export function evaluateTest(r: number, cible: Cible, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
-  const mesure = clampTarget(cible, policy);
+export function evaluateTest(
+  r: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
+  const p = policy ?? getTestPolicy(cat);
+  const mesure = clampTarget(cible, p, cat);
   const { target } = mesure;
-  if (policy.coeur === '5e') {
-    const { success, sl } = issueAuCoeur5e(r, target, cible, policy);
+  if (p.coeur === '5e') {
+    const { success, sl } = issueAuCoeur5e(r, target, cible, p);
     return { roll: r, success: enVerdict(success), sl: enDR(sl), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
   }
   // 1) Réussite « numérique » : jet ≤ cible.
   let success = r <= target;
   // 2) Bandes automatiques (LDB 12 l.28). 'normal' = RAW (01..autoSuccessMax réussite auto,
   //    autoFailMin..00 échec auto) ; 'inverted' = maison (bandes échangées) ; 'off' = aucune.
-  const lowBand = r <= policy.autoSuccessMax;
-  const highBand = r >= policy.autoFailMin;
+  const lowBand = r <= p.autoSuccessMax;
+  const highBand = r >= p.autoFailMin;
   let forced: 'success' | 'fail' | null = null;
-  if (policy.bandsMode === 'normal') {
+  if (p.bandsMode === 'normal') {
     if (lowBand) { success = true; forced = 'success'; }
     else if (highBand) { success = false; forced = 'fail'; }
-  } else if (policy.bandsMode === 'inverted') {
+  } else if (p.bandsMode === 'inverted') {
     if (lowBand) { success = false; forced = 'fail'; }
     else if (highBand) { success = true; forced = 'success'; }
   }
   // 3) DR : 'fast' = dizaines du jet sur une RÉUSSITE (LDB 12 l.102) ; sinon différence de dizaines.
-  const baseSL = policy.slMode === 'fast' && success ? tens(r) : tens(target) - tens(r);
+  const baseSL = p.slMode === 'fast' && success ? tens(r) : tens(target) - tens(r);
   // 4) DR auto des bandes (LDB 12 l.119/l.121) : réussite forcée ≥ +1 ; échec forcé ≤ −1.
   const sl = forced === 'success' ? Math.max(1, baseSL) : forced === 'fail' ? Math.min(-1, baseSL) : baseSL;
   return { roll: r, success: enVerdict(success), sl: enDR(sl + cible.dr), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
@@ -318,9 +326,10 @@ function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPol
 
 /** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
  *  réussit, bandes automatiques comprises (LDB 12 l.28). */
-export function probabiliteDeReussite(cible: Cible, policy: TestPolicy = getTestPolicy()): number {
+export function probabiliteDeReussite(cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (evaluateTest(r, cible, undefined, policy).success) reussis++;
+  for (let r = 1; r <= 100; r++) if (evaluateTest(r, cible, undefined, p, cat).success) reussis++;
   return reussis / 100;
 }
 
@@ -395,9 +404,10 @@ export function auDRRequis(t: Pick<TestResult, 'sl' | 'success'>, requis: number
  *  choisi doit RESTER une réussite — ≤ cible ET hors bande d'échec auto. En mode 'normal' la bande
  *  haute (≥ autoFailMin) échoue toujours (LDB 12 l.28), d'où le plafond `autoFailMin − 1` — DÉRIVÉ
  *  de la policy, jamais un nombre en dur. SOURCE UNIQUE (sélecteur + résolveurs de jet forcé). */
-export function maxForcedRoll(target: number, policy: TestPolicy = getTestPolicy()): number {
-  const ceil = policy.bandsMode === 'normal' ? policy.autoFailMin - 1 : policy.targetMax;
-  return Math.min(clamp(target, policy), ceil);
+export function maxForcedRoll(target: number, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  const ceil = p.bandsMode === 'normal' ? p.autoFailMin - 1 : p.targetMax;
+  return Math.min(clamp(target, p), ceil);
 }
 
 /** Le dé qui MAXIMISE le DR d'une réussite FORCÉE (« Je ne faillirai pas ! », LDB 17 l.68 : on choisit
@@ -405,8 +415,9 @@ export function maxForcedRoll(target: number, policy: TestPolicy = getTestPolicy
  *  - **fast** (DR = dizaines du jet, LDB 12 l.102) → le jet valide le PLUS HAUT (`maxForcedRoll` : dizaines max) ;
  *  - **standard** (DR = différence de dizaines) → **01** (le plus bas → dizaines de la cible).
  *  SOURCE UNIQUE du dé PAR DÉFAUT de la Résilience — remplace les `01` codés en dur (faux en Fast DR). */
-export function bestForcedRoll(target: number, policy: TestPolicy = getTestPolicy()): number {
-  return policy.slMode === 'fast' ? maxForcedRoll(target, policy) : 1;
+export function bestForcedRoll(target: number, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  return p.slMode === 'fast' ? maxForcedRoll(target, p, cat) : 1;
 }
 
 /** Issue d'un Test Combiné (LDB 12 l.202-206, règle optionnelle) : UN seul d100 confronté à DEUX valeurs. */
@@ -423,15 +434,19 @@ export interface CombinedTestResult {
 /** Test Combiné (LDB 12 l.202-206) : un MÊME jet d100 est évalué contre deux valeurs cibles (deux
  *  Compétences). Réutilise `evaluateTest` (bandes/DR identiques) pour chaque cible. PUR : la primitive
  *  est neutre ; l'activation (règle `test-combined`) et le branchement des issues vivent côté flux. */
-export function evaluateCombinedTest(roll: number, target1: Cible, target2: Cible, policy: TestPolicy = getTestPolicy()): CombinedTestResult {
-  return combinerLesTests(roll, evaluateTest(roll, target1, undefined, policy), evaluateTest(roll, target2, undefined, policy));
+export function evaluateCombinedTest(
+  roll: number, target1: Cible, target2: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombinedTestResult {
+  return combinerLesTests(roll, evaluateTest(roll, target1, undefined, policy, cat), evaluateTest(roll, target2, undefined, policy, cat));
 }
 
 /** Le Test combiné NEUF : le d100 `roll` jeté pour chacun de ses deux Tests (`jeterLeDe`, chacun modulé par l'Avantage
  *  et le Désavantage de son porteur), puis lus ensemble sur le dé retenu du premier. LDB 12 l.206 ; CRB 024 l.50-54 */
-export function jeterLeCombine(jet1: JetDeTest, jet2: JetDeTest, roll: number, target1: Cible, target2: Cible, policy: TestPolicy = getTestPolicy()): CombinedTestResult {
-  const a = jeterLeDe(jet1, roll, target1, undefined, policy);
-  return combinerLesTests(a.roll, a, jeterLeDe(jet2, roll, target2, undefined, policy));
+export function jeterLeCombine(
+  jet1: JetDeTest, jet2: JetDeTest, roll: number, target1: Cible, target2: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombinedTestResult {
+  const a = jeterLeDe(jet1, roll, target1, undefined, policy, cat);
+  return combinerLesTests(a.roll, a, jeterLeDe(jet2, roll, target2, undefined, policy, cat));
 }
 
 /** Les deux issues `a` et `b` d'un Test combiné sur le d100 `roll`, lues ensemble. LDB 12 l.206 */
@@ -484,11 +499,12 @@ export function opposedTest(
   attackerDifficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   defenderDifficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   /** Valeurs NUES des deux camps (`LDB 09 l.17`), grandeur du départage à DR égal (`LDB 12 l.160`). */
-  bases?: { attacker: number; defender: number },
+  bases: { attacker: number; defender: number } | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): OpposedResult {
-  const attacker = { ...rollTest(jets.attacker, attackerValue, attackerDifficulty, rng), ...(bases ? { base: bases.attacker } : {}) };
-  const defender = { ...rollTest(jets.defender, defenderValue, defenderDifficulty, rng), ...(bases ? { base: bases.defender } : {}) };
-  return resolveOpposed(attacker, defender);
+  const attacker = { ...rollTest(jets.attacker, attackerValue, attackerDifficulty, rng, 0, undefined, cat), ...(bases ? { base: bases.attacker } : {}) };
+  const defender = { ...rollTest(jets.defender, defenderValue, defenderDifficulty, rng, 0, undefined, cat), ...(bases ? { base: bases.defender } : {}) };
+  return resolveOpposed(attacker, defender, getTestPolicy(cat));
 }
 
 /** Compteur DEV des départages retombés sur les CIBLES faute de nue (#1153) — sonde partagée, patron
@@ -592,16 +608,21 @@ export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict;
  *  `{ roll, target, success: true, sl, isDouble: isDoubleRoll(roll) }` recopié dans chaque résolveur forcé — atome
  *  PARTAGÉ, voisin de `bumpSL`. `cible` = la cible AVANT bornage, bornée et MESURÉE ici comme dans `evaluateTest` ;
  *  `base` = valeur nue, à fournir quand le site la connaît (départage opposé, LDB 12 l.160). */
-export function forcedTR(jet: JetDeTest, roll: number, cible: Cible, sl: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
-  return observer(jet, reussiteForcee(roll, cible, sl, base, policy));
+export function forcedTR(
+  jet: JetDeTest, roll: number, cible: Cible, sl: number, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
+  return observer(jet, reussiteForcee(roll, cible, sl, base, policy, cat));
 }
 
 /** La réussite forcée de `forcedTR`, sans l'observer : le dé que le joueur choisit sur une réussite déjà forcée
  *  (`imposerLeResultat`) réécrit le jet que la Résilience a acheté (LDB 17 l.68), il n'en jette aucun. Au `5e`, ses
  *  modificateurs de DR rangés sont l'écart entre le DR imposé et le DR naturel, qu'une ré-évaluation (`bumpSL`) garde. */
-export function reussiteForcee(roll: number, cible: Cible, sl: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
-  const { drComptes: _dr, ...mesure } = clampTarget(cible, policy);
-  const dr = policy.coeur === '5e' ? sl - evaluateTest(roll, fabriquerCible(cible.valeur, 0, cible.combat, cible.aide), undefined, policy).sl : 0;
+export function reussiteForcee(
+  roll: number, cible: Cible, sl: number, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
+  const p = policy ?? getTestPolicy(cat);
+  const { drComptes: _dr, ...mesure } = clampTarget(cible, p, cat);
+  const dr = p.coeur === '5e' ? sl - evaluateTest(roll, fabriquerCible(cible.valeur, 0, cible.combat, cible.aide), undefined, p, cat).sl : 0;
   return { roll, success: enVerdict(true), sl: enDR(sl), isDouble: isDoubleRoll(roll), ...(base != null ? { base } : {}), ...mesure, ...(dr ? { drComptes: enDR(dr) } : {}), forcee: true };
 }
 
@@ -611,9 +632,9 @@ export function reussiteForcee(roll: number, cible: Cible, sl: number, base?: nu
  *  à `base` à défaut — les détails de COMBAT ont un `base` qui est la valeur TESTÉE, reprendre celui-là
  *  rouvrirait le départage mixte que #1153 ferme (`LDB 12 l.160`) ; hors combat les deux coïncident.
  *  Atome PARTAGÉ. */
-export function hydrateTR(d: JetPose & { base?: number; nue?: number }): TestResult {
+export function hydrateTR(d: JetPose & { base?: number; nue?: number }, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const nue = d.nue ?? d.base;
-  return { roll: d.roll, success: d.success, sl: d.sl, isDouble: isDoubleRoll(d.roll), ...(nue != null ? { base: nue } : {}), ...clampTarget(cibleBrute(d)), ...(d.drDAvantage ? { drDAvantage: d.drDAvantage } : {}), ...(d.forcee ? { forcee: true as const } : {}) };
+  return { roll: d.roll, success: d.success, sl: d.sl, isDouble: isDoubleRoll(d.roll), ...(nue != null ? { base: nue } : {}), ...clampTarget(cibleBrute(d), undefined, cat), ...(d.drDAvantage ? { drDAvantage: d.drDAvantage } : {}), ...(d.forcee ? { forcee: true as const } : {}) };
 }
 
 /** Test Soutenu (LDB 12 l.187-200) — BONUS de coopération : chaque soutien octroie +10 au Test, MAIS le
@@ -632,8 +653,10 @@ function clamp(v: number, policy: TestPolicy): number {
 /** La `Cible` MESURÉE : sa valeur BORNÉE, l'écrêtage RÉELLEMENT subi (`clamped`, absent si aucun) et ses composantes —
  *  MÊME `clamp` que `rollTest`, pour les call-sites qui pré-calculent la cible d'un pending (`openSkillTest`) au lieu
  *  de la laisser à `rollTest`. Un site qui bornait à la main (`Math.min(99, …)`) perdait l'info. */
-export function clampTarget(cible: Cible, policy: TestPolicy = getTestPolicy()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  const target = clamp(cible.valeur, policy);
+export function clampTarget(
+  cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
+  const target = clamp(cible.valeur, policy ?? getTestPolicy(cat));
   return {
     target,
     ...(target !== cible.valeur ? { clamped: target - cible.valeur } : {}),
@@ -651,8 +674,9 @@ export function extendedTestStep(
   r: { success: boolean; sl: number },
   drCible: number,
   coeur: Coeur,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { total: number; done: boolean; repart: boolean; echoue: boolean; sl: number } {
-  const auMoinsUn = coeur === '5e' || rule('test-etendu-dr-minimum');
+  const auMoinsUn = coeur === '5e' || regle('test-etendu-dr-minimum', cat);
   const sl = auMoinsUn ? (r.success ? Math.max(1, r.sl) : Math.min(-1, r.sl)) : r.sl;
   const brut = prev + sl;
   if (coeur === '5e') return { total: brut, done: brut >= drCible, repart: false, echoue: brut < 0, sl };
@@ -667,9 +691,10 @@ export function extendedTestSteps(
   jets: readonly { success: boolean; sl: number }[],
   drCible: number,
   coeur: Coeur,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { total: number; done: boolean; echoue: boolean } {
   let cur = { total: prev, done: prev >= drCible, echoue: false };
-  for (const r of jets) if (!cur.done && !cur.echoue) cur = extendedTestStep(cur.total, r, drCible, coeur);
+  for (const r of jets) if (!cur.done && !cur.echoue) cur = extendedTestStep(cur.total, r, drCible, coeur, cat);
   return { total: cur.total, done: cur.done, echoue: cur.echoue };
 }
 

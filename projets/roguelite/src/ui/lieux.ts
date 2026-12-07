@@ -5,6 +5,7 @@
  * fiche : rien ne saute d'un écran à l'autre. Un service ouvert se pose en panneau sur le hameau, une fiche couvre le
  * lieu ; un carton (récit d'une salle, Recommencer) n'y laisse que le cartouche et le socle.
  */
+import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
   couleurDeMatiere,
@@ -307,7 +308,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
  *  vie restante en jauge ; sa Corruption avant et après face au seuil, ses maladies contractées et ses mutations ; la
  *  bourse prise ou perdue (s'il y en a une) en couronnes ; dessous, ce qu'il advient. */
 function epreuveEnPieces(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string {
-  const dr = `${x.dr >= 0 ? '+' : '−'}${Math.abs(x.dr)}`;
+  const dr = avecSigne(x.dr);
   let pieces = pieceDEpreuve(`test ${x.reussite ? 'reussi' : 'rate'}`, `<div class="marque-dr"><div class="sceau maitre${x.reussite ? ' reussite' : ''}"><b>${dr}</b></div><span class="rub">DR</span></div>`, esc(`Test ${deElide(x.competence)}`),
     `${nom({ texte: esc(x.nom) })}<span class="issue"><span class="etiquette rectangle cire">${x.reussite ? 'Réussi' : 'Raté'}</span>${x.difficulte ? `<span class="difficulte">${esc(x.difficulte)}</span>` : ''}</span>`);
   for (const v of x.victimes) {
@@ -320,7 +321,7 @@ function epreuveEnPieces(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string
     ].join('');
     pieces += pieceDEpreuve('touche', h ? portrait(busteDuHeros(h), 'heros', { taille: 'moyen' }) : '', b ? 'Touché·e' : 'Marqué·e', `<span class="nom-propre moyen gothique">${esc(v.nom)}</span>${marques}`);
   }
-  if (x.or) pieces += pieceDEpreuve('bourse', '', esc(x.or > 0 ? x.bourse : 'Perdu'), `<span class="somme">${picto(icone('ressource/bourse'), 26)}<b class="chiffres">${x.or > 0 ? '+' : '−'}${formatMoney(J.enCouronnes(Math.abs(x.or)))}</b></span>`);
+  if (x.or) pieces += pieceDEpreuve('bourse', '', esc(x.or > 0 ? x.bourse : 'Perdu'), `<span class="somme">${picto(icone('ressource/bourse'), 26)}<b class="chiffres">${avecSigne(x.or, (v) => formatMoney(J.enCouronnes(v)))}</b></span>`);
   return `<div class="recit epreuve"><div class="pieces-epreuve">${pieces}</div><p>${esc(x.dit)}</p></div>`;
 }
 

@@ -138,7 +138,7 @@ const jet = (camp: CampDuJet, reussi: boolean, contexte?: ContexteDuJet): Entree
 describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)', () => {
   it('un Test : « qui — Test de <sujet> <Difficulté> : dé/cible, issue (DR) », la préposition élidée devant voyelle', () => {
     expect(redigerLEntree(jet(campDe('endurance'), true))).toBe('Brawn — Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
-    expect(redigerLEntree(jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false))).toBe('Brawn — Test de Force Difficile (−20) : 78/60, échec (DR -5).');
+    expect(redigerLEntree(jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false))).toBe('Brawn — Test de Force Difficile (−20) : 78/60, échec (DR −5).');
   });
 
   it('la précision de la donnée qui déclenche le Test se lit entre parenthèses', () => {
@@ -185,7 +185,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Rochers') } } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
       [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
-      [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
+      [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR −1 (DR +2)."],
       [{ id: 'disponibilite', quantite: 3 }, campSansDr('Corde', 33, 70), 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
       [{ id: 'seuil', verdict: fixtureText('verdict') }, campSansDr('Péril', 33, 70), 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
     ];

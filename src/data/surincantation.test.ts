@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  effectiveRangeMetres, extraTargetCapacity, missileOvercastDamageBonus, overcastDurationParts, zoneDiameterMultiplier,
+  effectiveRangeMetres, extraTargetCapacity, missileOvercastDamageBonus, overcastDurationParts, multiplicateurDeZone,
 } from '../engine/overcast';
 import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -36,7 +36,7 @@ describe('Tableau de Surincantation livré (VDM 02 l.207-215)', () => {
       expect(extraTargetCapacity('arcane', dr, 1, cat), `${dr} DR · cibles`).toBe(cibles);
       expect(missileOvercastDamageBonus('arcane', dr, cat), `${dr} DR · dégâts`).toBe(degat);
       expect(effectiveRangeMetres('arcane', 10, dr, cat), `${dr} DR · portée`).toBe(10 * portee);
-      expect(zoneDiameterMultiplier('arcane', dr, cat), `${dr} DR · zone`).toBe(zone);
+      expect(multiplicateurDeZone('arcane', dr, cat), `${dr} DR · zone`).toBe(zone);
       expect(overcastDurationParts('arcane', dr, cat).mult, `${dr} DR · durée`).toBe(duree);
     }
   });

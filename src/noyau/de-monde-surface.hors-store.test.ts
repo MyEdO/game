@@ -536,17 +536,30 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  *
  * Le piège que ces cas ferment : la Météo a une table PAR SAISON. Si la saison avait été implémentée
  * comme un MODIFICATEUR sur une table unique, le décalage aurait rendu des lignes faussement
- * inatteignables (un `mod` de +30 tue les 30 premiers naturels). Ici la saison choisit la TABLE, donc
- * `mod` vaut 0 et les quatre saisons offrent toutes leurs lignes.
+ * inatteignables (un `mod` de +30 tue les 30 premiers naturels). Ici la saison choisit la TABLE : sans
+ * événement, `mod` vaut 0 et les quatre saisons offrent toutes leurs lignes. Le seul `mod` est celui d'un
+ * événement (EDOC 08 l.230), que la dernière rangée, ouverte en haut, reçoit au-delà de 100.
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
-  it('Météo : les 4 saisons couvrent 1..100 sans trou ni chevauchement (table DÉRIVÉE de la donnée)', () => {
+  it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 08 l.52-59, l.230)', () => {
     for (const saison of get().catalogue['weather.json'].seasons) {
       const def = tableStepDef(`stage-weather-${saison.id}`)!;
       expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
       expect(def.rows[0].min).toBe(1);
-      expect(def.rows[def.rows.length - 1].max).toBe(100);
+      expect(def.rows[def.rows.length - 1].max, `saison ${saison.id} : la dernière rangée lit au-delà de 100`).toBe(Number.POSITIVE_INFINITY);
       for (let i = 1; i < def.rows.length; i++) expect(def.rows[i].min).toBe(def.rows[i - 1].max + 1);
+    }
+  });
+
+  it('Météo à +40 (EDOC 08 l.230) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
+    for (const saison of get().catalogue['weather.json'].seasons) {
+      const tableId = `stage-weather-${saison.id}`;
+      const { rows } = tableStepDef(tableId)!;
+      const derniere = rows[rows.length - 1];
+      for (let face = 1; face <= 100; face++) {
+        const r = rollTableStep({ tableId, mod: 40, forcedRoll: face }, deFixe(face));
+        expect(r.id, `saison ${saison.id}, naturel ${face}`).toBe(face + 40 > 100 ? derniere.id : weatherFromRoll(face + 40, saison.id, get().catalogue));
+      }
     }
   });
 

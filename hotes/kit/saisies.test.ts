@@ -124,6 +124,22 @@ describe('la liste à choisir', () => {
     expect(deroulant().querySelector('.fiche-de-liste')!.textContent).toBe('2');
   });
 
+  it('déroulée, elle se pose hors de ce qui défile, dans le repère de ce qui la contient, au-dessus de son champ s’il n’y a pas la place dessous ; ce qui défile hors d’elle la replie', () => {
+    const liste = monter();
+    const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+    liste.querySelector<HTMLElement>('.tete')!.getBoundingClientRect = () => rect(300, innerHeight - 68, 172, 24);
+    const panneau = deroulant();
+    Object.defineProperty(panneau, 'offsetWidth', { value: 270 });
+    panneau.getBoundingClientRect = () => rect(100, 50, 540, 200);
+    champ().click();
+    expect([panneau.style.left, panneau.style.top], 'au-dessus du champ, dans le repère à l’échelle 2 dont le coin est en (100, 50)')
+      .toEqual(['100px', `${(innerHeight - 68 - 4 - 200 - 50) / 2}px`]);
+    panneau.querySelector('.colonne')!.dispatchEvent(new Event('scroll'));
+    expect(panneau.hidden, 'ses colonnes défilent sans la replier').toBe(false);
+    document.querySelector('main')!.dispatchEvent(new Event('scroll'));
+    expect(panneau.hidden, 'ce qui défile hors d’elle la replie').toBe(true);
+  });
+
   it('la case à cocher porte ses attributs sur la case native, cochée ou non, avec son libellé', () => {
     const hote = document.createElement('div');
     hote.innerHTML = caseACocher('Lanceur', 'data-a="lanceur"', { cochee: true, coche: { trace: '<path/>' } }) + caseACocher('Mutant', 'data-a="mutant"', { coche: { trace: '<path/>' } });

@@ -12332,6 +12332,70 @@
     "family": "chaos"
   },
   {
+    "id": "oeil-de-la-bete",
+    "type": "spells",
+    "label": "Œil de la bête",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Tzeentch",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il-de-la-bete",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "384aeddf7e663148"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "vision-nocturne"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Si vous disposez déjà de la Vision nocturne, la portée de votre vision est doublée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 98,
+      "note": "MSRC 17 l.149"
+    }
+  },
+  {
     "id": "encalmine",
     "type": "spells",
     "label": "Encalminé",
@@ -17871,7 +17935,7 @@
                   "id": {
                     "id": "empetre"
                   },
-                  "value": 0,
+                  "value": 2,
                   "valuePerSL": {
                     "every": 1,
                     "amount": 1
@@ -23871,7 +23935,16 @@
                 },
                 {
                   "op": "wounds",
-                  "amount": 6,
+                  "amount": {
+                    "sum": [
+                      6,
+                      {
+                        "surLaCible": {
+                          "bonusOf": "force"
+                        }
+                      }
+                    ]
+                  },
                   "ignoreTB": false,
                   "ignoreAP": true
                 }
@@ -23917,7 +23990,16 @@
                             },
                             {
                               "op": "wounds",
-                              "amount": 6,
+                              "amount": {
+                                "sum": [
+                                  6,
+                                  {
+                                    "surLaCible": {
+                                      "bonusOf": "force"
+                                    }
+                                  }
+                                ]
+                              },
                               "ignoreTB": false,
                               "ignoreAP": true
                             }
@@ -23927,19 +24009,6 @@
                     }
                   }
                 ]
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Destin de Bjuna : Lors de chaque Round, elles doivent réussir un Tests de **Calme Intermédiaire (+0)** ou recevoir un État *Sonné* et des Dégâts égaux à 6 + leur Bonus de Force, qui ignorent les Points d'Armure."
               }
             ]
           }
@@ -29744,11 +29813,13 @@
                   "op": "condition",
                   "id": {
                     "id": "sonne"
+                  },
+                  "value": 0,
+                  "valuePerSL": {
+                    "every": 1,
+                    "amount": 1,
+                    "de": "incantation"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Toute personne atteinte par ce sort doit réussir un Test de **Résistance Intermédiaire (+0)** ou gagner un État *Sonné* pour chaque DR au Test d'Incantation."
                 }
               ]
             }
@@ -30130,8 +30201,12 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Force Mentale) minutes+"
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes",
+      "plus": true
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -30300,8 +30375,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'effet (ligne de 2 mètres de large)"
+      "kind": "area",
+      "span": "ligne-largeur",
+      "meters": 2
     },
     "duration": {
       "kind": "instant"
@@ -30631,8 +30707,12 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'effet (Force Mentale) mètres"
+      "kind": "area",
+      "span": "ligne-longueur",
+      "meters": {
+        "charOf": "force-mentale"
+      },
+      "largeur": 1
     },
     "duration": {
       "kind": "instant"
@@ -30684,14 +30764,25 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": {
+                        "sum": [
+                          {
+                            "bonusOf": "force-mentale"
+                          },
+                          {
+                            "sl": "incantation"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
                     "op": "condition",
                     "id": {
                       "id": "a-terre"
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Ceux qui échouent tombent d'un nombre de mètres égal à votre Bonus de Force Mentale plus le DR de votre Test d'Incantation."
                   }
                 ]
               }
@@ -30948,6 +31039,93 @@
       "book": "rat-cornu-compagnon",
       "page": 46,
       "note": "LRCC 23 l.269"
+    }
+  },
+  {
+    "id": "fletrissement",
+    "type": "spells",
+    "label": "Flétrissement",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fletrissement",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "af79149123bffdc8"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "charDamage",
+                  "characteristic": "endurance",
+                  "amount": {
+                    "sl": "incantation"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Les créatures dont l'Endurance est réduite à 0 sont tuées. Les Personnages peuvent dépenser un point de Destin pour être réduits à 1 point d'Endurance et 0 Blessure à la place."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Les victimes qui survivent regagnent 1 point d'Endurance par jour de repos complet. S'il est soigné avec une forme de guérison capable de supprimer une Blessure Critique, le Personnage récupère 1d10 points d'Endurance supplémentaires perdue."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.301"
     }
   },
   {
@@ -31238,11 +31416,16 @@
                   "id": {
                     "id": "aveugle"
                   },
-                  "value": 0,
-                  "valuePerSL": {
-                    "every": 1,
-                    "amount": 1,
-                    "onFailure": true
+                  "value": {
+                    "minimum": 1,
+                    "of": {
+                      "times": {
+                        "of": {
+                          "sl": true
+                        },
+                        "factor": -1
+                      }
+                    }
                   }
                 },
                 {
@@ -31250,11 +31433,16 @@
                   "id": {
                     "id": "sonne"
                   },
-                  "value": 0,
-                  "valuePerSL": {
-                    "every": 1,
-                    "amount": 1,
-                    "onFailure": true
+                  "value": {
+                    "minimum": 1,
+                    "of": {
+                      "times": {
+                        "of": {
+                          "sl": true
+                        },
+                        "factor": -1
+                      }
+                    }
                   }
                 },
                 {
@@ -35623,16 +35811,49 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Par ailleurs, une créature vivante subit 1 Blessure pour chaque point de Corruption qu'elle possède."
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "demoniaque"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "surLaCible": {
+                      "corruption": true
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
           }
         }
       ]
@@ -36662,12 +36883,37 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts."
+                "op": "deathWard"
               },
               {
                 "op": "narrative",
-                "text": "Une fois ce Sort terminé, si la cible n'a pas reçu de traitement médical suffisant ou n'a pas été guérie par la Magie, le flux et le reflux de *Shyish* l'emportent dans l'étreinte de Morr et elle meurt immédiatement."
+                "text": "tant qu'elle ne subit pas d'autres dégâts."
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -36687,7 +36933,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : « traitement médical suffisant ou guérie par la Magie » se lit comme au moins 1 Point de Blessure à l'expiration du sort (ISS 14 l.31), #5927."
   },
   {
     "id": "vision-de-la-mort",
@@ -37113,8 +37360,10 @@
                 "text": "Tous les cadavres situés dans un rayon égal à votre Bonus de Force Mentale x 100 mètres sont ressuscités sous forme de squelettes ou de zombies, selon votre préférence."
               },
               {
-                "op": "narrative",
-                "text": "Pour chaque 100 mètres de rayon, arrondis au supérieur, vous gagnez un point de Corruption."
+                "op": "corruption",
+                "amount": {
+                  "bonusOf": "force-mentale"
+                }
               }
             ]
           }
@@ -37246,14 +37495,80 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "La cible reçoit d10 – Bonus de FM États *Exténué*."
-              },
-              {
-                "op": "narrative",
-                "text": "Si le nombre d'États *Exténué* reçus par la cible est supérieur à son Bonus de FM, alors la cible s'endort comme si elle était sous l'emprise du sort Sommeil."
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": {
+                  "tire": "n",
+                  "de": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "times": {
+                          "of": {
+                            "surLaCible": {
+                              "bonusOf": "force-mentale"
+                            }
+                          },
+                          "factor": -1
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "characteristic": "force-mentale",
+              "bonus": true
+            },
+            "op": "<",
+            "value": {
+              "tire": "n"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "inconscient"
+                  },
+                  "durationRounds": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "onlyIfCondition": {
+                    "id": "a-terre"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "unlessCondition": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -37261,7 +37576,8 @@
     "source": {
       "book": "aventures-a-ubersreik-2",
       "page": 51
-    }
+    },
+    "maison": "Valeur maison : le Bonus de FM de « d10 – Bonus de FM » est celui de la cible (AU2 24 l.102 ; VO « greater than their WP Bonus »), #5927."
   },
   {
     "id": "sons-lointains",
@@ -39654,12 +39970,17 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "The target suffers 1 Damage to the body for every 2 Armour Points worn."
-              },
-              {
-                "op": "narrative",
-                "text": "Toughness Bonus is subtracted as normal, but Armour Points are ignored."
+                "op": "wounds",
+                "amount": {
+                  "parTranche": 2,
+                  "of": {
+                    "surLaCible": {
+                      "paPortes": true
+                    }
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": true
               },
               {
                 "op": "narrative",
