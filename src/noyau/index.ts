@@ -551,7 +551,7 @@ export {
   ZONE_VARIANTS,
 } from './sceneEditLecture';
 export { horsCarteVuDeHaut, lumiereDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
-export { avecLaLisiere, type BordDeLaScene, type Lisiere } from './lisiere';
+export { avecLaLisiere, type Lisiere } from './lisiere';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export {
   cleDeLaVision,
