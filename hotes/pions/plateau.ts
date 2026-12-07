@@ -1,8 +1,9 @@
 /**
  * LE PLATEAU DES PIONS (#5200) : la carte tactique d'une scène telle que le groupe la connaît (`TerrainEnVue`,
  * `src/hote/projection.ts`), dessinée en cases isométriques (`src/geometry/iso.ts`) : les cases connues teintes de
- * leur terrain, voilées si elles ne sont qu'explorées, les arêtes par leur pièce, les décors en volumes, et au-delà
- * des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`). Le projet qui l'affiche l'habille
+ * leur terrain, voilées si elles ne sont qu'explorées, les cases hors de la zone jouable (`TerrainEnVue.zoneJouable`)
+ * en décor, sans geste, la zone jouable cernée de son liseré, les arêtes par leur pièce, les décors en volumes, et
+ * au-delà des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`). Le projet qui l'affiche l'habille
  * (`Habillage`) : son décor hors des cases.
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
@@ -274,18 +275,21 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
   const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
   const blocs: [number, string][] = [];
   let brins = '';
+  const zone = terrain.zoneJouable;
   terrain.cases.forEach((c, i) => {
     if (!c) return;
     const x = i % w, y = Math.floor(i / w);
     const voile = c.vue === 1 ? ` opacity="${VOILE_DE_L_EXPLORE}"` : '';
-    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="case" data-cle="${x},${y}"`, voile);
+    const genre = x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h ? 'case' : 'hors-zone';
+    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="${genre}" data-cle="${x},${y}"`, voile);
     s += sol.sol;
     brins += sol.brins;
     if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.teintes[0], c.bati)}</g>`]);
   });
   const coins = [point(-0.5, -0.5), point(w - 0.5, -0.5), point(w - 0.5, h - 0.5), point(-0.5, h - 0.5)];
+  const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
   s += brins + (habillage?.lumiere?.(cadre) ?? '')
-    + `<path class="lisere" d="M${coins.map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`;
+    + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`;
   const debout: [number, string][] = [
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {

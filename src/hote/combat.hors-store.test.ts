@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { areneDuCombat, jouerLeCombat, releveDesPas, releveDuCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
-import { plateauEnVue } from './projection';
+import { plateauEnVue, terrainEnVue } from './projection';
 import { catalogueDeLaPartie } from './contenu';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from './jouerLeJeu';
@@ -16,7 +16,8 @@ import type { Bouton } from './elements';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
-import { ennemiAuthoreDe, type Combatant, type FlowDeScene, type ResultatDeLAppel, type Scene, type SceneEntity } from '../noyau/index';
+import { ennemiAuthoreDe, type Combatant, type FlowDeScene, type Lisiere, type ResultatDeLAppel, type Scene, type SceneEntity } from '../noyau/index';
+import type { PropData } from '../data/schemas/props.types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, documentDeRaceDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -78,6 +79,38 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     const issue = combattre(1, groupe, [{ creature: { id: 'jeune-gobelin' } }], 'jour', { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 25 }] } });
     expect(issue.issue).toBe('victoire');
     expect(issue.groupe.map((c) => [c.id, c.xp])).toEqual([['h1', 35], ['h2', 25]]);
+  });
+});
+
+describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
+  /** Une souche d'un mètre, le décor que la lisière sème. */
+  const SOUCHE: PropData = {
+    id: idDeFixtureSousCatalogue('prop', 'souche-de-la-lisiere', undefined, catalogueDeTest({})),
+    type: 'props',
+    label: 'Souche d’épreuve',
+    solid: true,
+    volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
+  };
+  poserLeDataset('props', (livre) => [...livre, SOUCHE]);
+  const LISIERE: Lisiere = { largeur: 3, bords: ['nord', 'ouest', 'sud', 'est'], densite: 0.4, decors: [{ decor: SOUCHE.id, poids: 1 }] };
+
+  it('le groupe voit la lisière en décor autour de la zone jouable, et le combat, joué jusqu’à son issue, ne la quitte pas', () => {
+    const groupe = [heros('h1', 60, ['epee-batarde']), heros('h2', 60, ['epee-batarde'])];
+    const scene = areneDuCombat({ effectif: groupe.length, adversaires: [{ statblock: BRIGAND }, { statblock: BRIGAND }], lumiere: 'jour', lisiere: LISIERE });
+    const zone = scene.zoneJouable!;
+    const dedans = ([x, y]: readonly number[]) => x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h;
+    const o = lancer(1, groupe, scene);
+    try {
+      const terrain = terrainEnVue(o.partie.etat());
+      expect(terrain.zoneJouable).toEqual(zone);
+      expect(terrain.decors.filter((d) => !dedans(d.pos)).length, 'aucun décor de la lisière en vue').toBeGreaterThan(0);
+      const issue = jouerLeCombat(o, [o.lancement]);
+      expect(issue.issue, 'le combat ne va pas à son issue').not.toBe('impasse');
+      const sortis = issue.pas.flatMap((p) => p.plateau.filter((c) => c.pos && !dedans(c.pos)).map((c) => `${c.id} (${c.pos}) au round ${p.round}`));
+      expect(sortis, 'un combattant a quitté la zone jouable').toEqual([]);
+    } finally {
+      o.partie.fermer();
+    }
   });
 });
 

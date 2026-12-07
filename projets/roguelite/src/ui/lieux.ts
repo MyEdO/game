@@ -43,7 +43,7 @@ const FOND = { w: 7, h: 4 };
  *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
   const sol = { terrain: d.terrain, ...solDuTerrain(d.terrain), hauteurM: 0, vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [], horsCarte: horsCarteEnVue(d.terrain) }, habillageDe(d.id));
+  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [], horsCarte: horsCarteEnVue(d.terrain), zoneJouable: { x: 0, y: 0, ...FOND } }, habillageDe(d.id));
   const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
   const pions = heros.map((h, i) => {
     const q = places[i];
