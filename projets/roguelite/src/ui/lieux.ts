@@ -8,7 +8,8 @@
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
-  solDuTerrain,
+  arena,
+  avecLaLisiere,
   deElide,
   ficheDuSort,
   formatMoney,
@@ -17,12 +18,11 @@ import {
   partiesDuTest,
   refusDuMontant,
   saitSoigner,
-  sceneMetresPerTile,
   type Epreuve,
   type IconId,
 } from '../noyau';
 import { figurine } from '../../../../hotes/pions/figures';
-import { apparenceDuCombattant, horsCarteEnVue } from '../../../../src/hote/projection';
+import { apparenceDuCombattant, terrainDeLaScene } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { actionDeCoin, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
@@ -31,20 +31,19 @@ import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
 import { CADRES, cadreA, cartoucheAuTitre, place } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
-import { habillageDe } from './habillage';
 import { dessinerLeSon } from '../../../../hotes/pions/son';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
 import type { PanneauDeService } from './services';
 
-/** Les cases du fond de l'expédition. */
+/** Les cases jouables du fond de l'expédition. */
 const FOND = { w: 7, h: 4 };
 
-/** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, sur son hors-carte, habillé de son décor, où se
- *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
+/** Le fond de l'expédition vers la destination `d` : une arène de son terrain entourée de sa lisière, toute en vue
+ *  (`terrainDeLaScene`), sur son hors-carte, où se tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const sol = { terrain: d.terrain, ...solDuTerrain(d.terrain), hauteurM: 0, vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [], horsCarte: horsCarteEnVue(d.terrain), zoneJouable: { x: 0, y: 0, ...FOND } }, habillageDe(d.id));
-  const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
+  const plateau = dessinerLePlateau(terrainDeLaScene(avecLaLisiere(arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), d.lisiere)));
+  const { x: x0, y: y0 } = plateau.terrain.zoneJouable;
+  const places = heros.map((_, i) => placeDuPion(plateau, x0 + 2 + (i % 2) * 2, y0 + i, 1));
   const pions = heros.map((h, i) => {
     const q = places[i];
     return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(apparenceDuCombattant(h.c), 'heros')}</div>`;

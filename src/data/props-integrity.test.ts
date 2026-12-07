@@ -54,6 +54,14 @@ describe('props.json — formes strictes de la recette volumique et des places a
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse(avecMatiere('bois-chene')))).not.toThrow();
   });
 
+  it('accepte un dessin au repère du décor, refuse un dessin hors de son repère ou qui n’est pas nu (#6441)', () => {
+    const avecDessin = (svg: string) => [{ id: 'x', type: 'props', label: 'X d’épreuve', svg, volume: RECETTE_MINIMALE }];
+    const juge = (svg: string) => () => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse(avecDessin(svg)));
+    expect(juge('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path d="M0,0L0,-80"/></svg>')).not.toThrow();
+    expect(juge('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0,0L0,-80"/></svg>')).toThrow(/viewBox « 0 0 100 100 », « -90 -200 180 220 » attendu/);
+    expect(juge('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path id="tronc" d="M0,0L0,-80"/></svg>')).toThrow(/attribut id/);
+  });
+
   it('accepte une recette et des places assises bien formées', () => {
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{
       id: 'x',

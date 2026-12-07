@@ -16,15 +16,22 @@ import { putLayer, resizeGrid } from './sceneEdit';
 /** Un bord de la scène : le nord (y vers 0) et l'ouest (x vers 0) sont au fond du plateau vu de haut. */
 export type BordDeLaScene = 'nord' | 'ouest' | 'sud' | 'est';
 
+/** Une bande de la lisière : de la profondeur `de` à la profondeur `a` (en cases au-delà de l'arène, 1 la plus proche),
+ *  la part `densite` de ses cases porte un décor tiré au poids parmi `decors` (ids de `props.json`). */
+export interface BandeDeLaLisiere {
+  de: number;
+  a: number;
+  densite: number;
+  decors: readonly { decor: string; poids: number }[];
+}
+
 /** La lisière qu'un lieu déclare autour de ses scènes générées : sa largeur en cases au-delà de chaque bord, les bords
- *  où le décor pousse, la part des cases de ces bords qui en portent un, les décors à y semer (ids de `props.json`)
- *  avec leur poids, et ses repères, chacun posé à sa case, comptée depuis le coin nord-ouest de l'arène (négative
- *  au-delà de son bord nord ou ouest). */
+ *  où le décor pousse, ses bandes, et ses repères, chacun posé à sa case, comptée depuis le coin nord-ouest de l'arène
+ *  (négative au-delà de son bord nord ou ouest). */
 export interface Lisiere {
   largeur: number;
   bords: readonly BordDeLaScene[];
-  densite: number;
-  decors: readonly { decor: string; poids: number }[];
+  bandes: readonly BandeDeLaLisiere[];
   reperes?: readonly { decor: string; x: number; y: number }[];
 }
 
@@ -38,10 +45,13 @@ function bordsDe(x: number, y: number, l: number, w: number, h: number): BordDeL
   ];
 }
 
+/** La profondeur de la case (x, y) au-delà de l'arène de `w` × `h` cases qui commence à (`l`, `l`), 0 dedans. */
+const profondeurDe = (x: number, y: number, l: number, w: number, h: number) => Math.max(0, l - x, l - y, x - (l + w - 1), y - (l + h - 1));
+
 /** `scene` entourée de sa `lisiere` : sa grille agrandie de `largeur` cases de chaque côté (`resizeGrid`), couverte au
  *  dehors du terrain de son pourtour (`terrainDuPourtour`), son rectangle jouable borné à l'ancienne grille, et les
- *  décors de la lisière posés dehors : ses repères à leur case, puis, à graine tirée de la scène, un décor tiré au
- *  poids sur la part `densite` des cases de ses bords. */
+ *  décors de la lisière posés dehors : ses repères à leur case, puis, à graine tirée de la scène, sur les cases de ses
+ *  bords, ceux de la bande qui couvre leur profondeur. */
 export function avecLaLisiere(scene: Scene, lisiere: Lisiere, cat: Catalogue = catalogueDuProcessus()): Scene {
   const { largeur: l } = lisiere;
   const { w, h } = scene.dimensions;
@@ -56,15 +66,15 @@ export function avecLaLisiere(scene: Scene, lisiere: Lisiere, cat: Catalogue = c
   const decor = (id: string, decorId: string, x: number, y: number): SceneEntity => ({ id, kind: 'prop', decor: { id: decorId }, pos: { x, y } });
   const reperes = (lisiere.reperes ?? []).map((r, i) => decor(`lisiere-repere-${i}`, r.decor, l + r.x, l + r.y));
   const prises = new Set(reperes.map((e) => `${e.pos.x},${e.pos.y}`));
-  const total = lisiere.decors.reduce((s, d) => s + d.poids, 0);
   const tirage = seedStream(hash32('lisiere', scene.id, w, h));
   const semes: SceneEntity[] = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const bords = bordsDe(x, y, l, w, h);
-    if (!bords.some((b) => lisiere.bords.includes(b)) || prises.has(`${x},${y}`)) continue;
-    if (tirage() >= lisiere.densite) continue;
-    let reste = tirage() * total;
-    const choisi = lisiere.decors.find((d) => (reste -= d.poids) < 0) ?? lisiere.decors[lisiere.decors.length - 1];
+    const p = profondeurDe(x, y, l, w, h);
+    const bande = lisiere.bandes.find((b) => b.de <= p && p <= b.a);
+    if (!bande || !bordsDe(x, y, l, w, h).some((b) => lisiere.bords.includes(b)) || prises.has(`${x},${y}`)) continue;
+    if (tirage() >= bande.densite) continue;
+    let reste = tirage() * bande.decors.reduce((s, d) => s + d.poids, 0);
+    const choisi = bande.decors.find((d) => (reste -= d.poids) < 0) ?? bande.decors[bande.decors.length - 1];
     semes.push(decor(`lisiere-${x}-${y}`, choisi.decor, x, y));
   }
   return { ...bornee, entities: [...bornee.entities, ...reperes, ...semes] };

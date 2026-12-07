@@ -3,29 +3,12 @@
  * `src/hote/projection.ts`), dessinée en cases isométriques (`src/geometry/iso.ts`) : les cases connues teintes de
  * leur terrain, voilées si elles ne sont qu'explorées, les cases hors de la zone jouable (`TerrainEnVue.zoneJouable`)
  * en décor, sans geste, la zone jouable cernée de son liseré, les arêtes par leur pièce, les décors en volumes, et
- * au-delà des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`). Le projet qui l'affiche l'habille
- * (`Habillage`) : son décor hors des cases.
+ * au-delà des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`).
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import type { FaceEnVue, TerrainEnVue } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 import { hasard, melange } from '../kit/peinture';
-
-/** Ce qu'un habillage sait du plateau qu'il entoure : ses dimensions en cases, le point du dessin d'une coordonnée de
- *  grille (continue, hors de la carte comprise) et la boîte du dessin. */
-export interface CadreDuPlateau {
-  w: number;
-  h: number;
-  point(x: number, y: number): [number, number];
-  boite: Boite;
-}
-
-/** Le décor d'un projet : hors des cases, dessiné sur le hors-carte et sous elles (`autour`) ; sa lumière, posée sur
- *  le sol des cases et sous ce qui s'y dresse (`lumiere`). */
-export interface Habillage {
-  autour?(cadre: CadreDuPlateau): string;
-  lumiere?(cadre: CadreDuPlateau): string;
-}
 
 /** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer et le
  *  centre au sol d'un pion de `n` cases de côté posé en (x, y). */
@@ -38,13 +21,13 @@ export interface Plateau {
 
 /** L'échelle d'une figurine (dessinée pour une case de 92 px de large) sur la case isométrique. */
 export const ECHELLE_DES_FIGURINES = TW / 92;
-/** Les cases dessinées autour de la carte, où l'habillage pose son décor. */
+/** Les cases du hors-carte que la boîte du dessin comprend autour de la carte. */
 const MARGE = 3;
 /** La hauteur d'un pan d'arête, en pixels. */
 const HAUTEUR_D_ARETE = TH * 1.25;
 /** La place au-dessus de la carte que le cadrage garde pour les figurines. */
 const TETE = 150 * ECHELLE_DES_FIGURINES;
-/** Le trait qui cerne chaque face du plateau et de son habillage. */
+/** Le trait qui cerne chaque face du plateau et de ses décors. */
 export const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
 /** Le flou des ombres portées (`ombrePortee`), défini dans le `<svg>` du plateau. */
 const FLOU = 'plateau-flou';
@@ -100,7 +83,7 @@ function dessinDeLArete(piece: TerrainEnVue['aretes'][number]['piece'], palette:
   }
 }
 
-/** Le ton d'une face à la `couleur` de sa matière, comme les boîtes de l'habillage : le dessus à sa couleur, le flanc
+/** Le ton d'une face à la `couleur` de sa matière, comme les boîtes des décors dessinés : le dessus à sa couleur, le flanc
  *  sud-ouest éclairé assombri d'un peu plus d'un quart, le flanc sud-est à l'ombre de plus de moitié. */
 type Ton = 'dessus' | 'clair' | 'ombre';
 const TONS: Record<Ton, (couleur: string) => string> = {
@@ -175,7 +158,7 @@ function volumeDesFaces(faces: readonly FaceEnVue[], projete: (x: number, y: num
 /** Le signe de l'aire à l'écran (repère y vers le bas) d'une face tournée vers le regard. */
 const SENS_DES_FACES_VUES = -1;
 
-/** L'ombre portée, couchée vers la droite comme celles de l'habillage, d'une emprise dont `pied` donne les points au sol. */
+/** L'ombre portée, couchée vers la droite comme celles des décors dessinés, d’une emprise dont `pied` donne les points au sol. */
 function ombreAuPied(pied: readonly [number, number][]): string {
   const xs = pied.map(([x]) => x), ys = pied.map(([, y]) => y);
   const [gauche, droite, haut, bas] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -192,8 +175,28 @@ const volume = (cx: number, cy: number) => {
   return ombrePortee(cx + a * 0.3, cy + 2, a * 1.2, b * 1.2) + boiteIsometrique(cx, cy, a, b, TH * 0.6, [TONS.dessus(BOIS), TONS.clair(BOIS), TONS.ombre(BOIS)]);
 };
 
-/** La demi-largeur et la demi-hauteur de la case de 92 px pour laquelle se dessinent les marques du sol, les décors de
- *  l'habillage et les figurines (`ECHELLE_DES_FIGURINES`). */
+/** La hauteur du dessin d'un décor au-dessus du centre de sa case, à l'échelle de la case de 92 px. */
+const HAUT_DU_DECOR = 200;
+
+/** Le décor dessiné `svg` (`TerrainEnVue.decors`) posé au centre (cx, cy) de sa case, à l'échelle des figurines, sur son
+ *  ombre portée, dans le cadre de son repère (`REPERES.decor`, `src/data/schemas/grammaire/svg.ts`). */
+const dessinDuDecor = (svg: string, cx: number, cy: number) => {
+  const [x, y, largeur, hauteur] = [-90, -HAUT_DU_DECOR, 180, 220];
+  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${+ECHELLE_DES_FIGURINES.toFixed(4)})">${ombrePortee(6, 3, 24, 9)}`
+    + `${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`;
+};
+
+/** La lueur `l` (`TerrainEnVue.lueurs`), le `rang`ᵉ du plateau, posée sur le sol autour de son foyer : sa couleur qui
+ *  s'éteint jusqu'à son rayon, en écran. */
+function lueur({ x, y, rayonCases, couleur }: TerrainEnVue['lueurs'][number], point: (x: number, y: number) => [number, number], rang: number): string {
+  const [cx, cy] = point(x, y);
+  const id = `plateau-lueur-${rang}`;
+  return `<radialGradient id="${id}"><stop offset="0" stop-color="${couleur}" stop-opacity=".7"/><stop offset=".2" stop-color="${couleur}" stop-opacity=".42"/><stop offset=".5" stop-color="${couleur}" stop-opacity=".15"/><stop offset="1" stop-color="${couleur}" stop-opacity="0"/></radialGradient>`
+    + `<ellipse class="lueur" cx="${+cx.toFixed(2)}" cy="${+cy.toFixed(2)}" rx="${+(rayonCases * TW / Math.SQRT2).toFixed(2)}" ry="${+(rayonCases * TH / Math.SQRT2).toFixed(2)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`;
+}
+
+/** La demi-largeur et la demi-hauteur de la case de 92 px pour laquelle se dessinent les marques du sol,
+ *  les décors dessinés et les figurines (`ECHELLE_DES_FIGURINES`). */
 export const DEMI_CASE_DESSINEE = [46, 23] as const;
 const [A, B] = DEMI_CASE_DESSINEE;
 
@@ -261,16 +264,15 @@ function dessinDuHorsCarte({ w, h, cases, horsCarte: { sol, fonduCases, penombre
   return s + brins;
 }
 
-/** Le plateau du terrain `terrain`, sur son hors-carte, habillé de `habillage` (son décor hors des cases). */
-export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage): Plateau {
+/** Le plateau du terrain `terrain`, sur son hors-carte. */
+export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const { w, h } = terrain;
   const dims: Dims = { w, h };
   const point = (x: number, y: number): [number, number] => { const c = tileCenter(x, y, dims); return [c.cx, c.cy]; };
   const [gauche, droite] = [point(-0.5 - MARGE, h - 0.5 + MARGE)[0], point(w - 0.5 + MARGE, -0.5 - MARGE)[0]];
   const [haut, bas] = [point(-0.5 - MARGE, -0.5 - MARGE)[1] - 160, point(w - 0.5 + MARGE, h - 0.5 + MARGE)[1] + 20];
   const boite = { x: gauche, y: haut, largeur: droite - gauche, hauteur: bas - haut };
-  const cadre = { w, h, point, boite };
-  let s = dessinDuHorsCarte(terrain, point, boite) + (habillage?.autour?.(cadre) ?? '');
+  let s = dessinDuHorsCarte(terrain, point, boite);
   const pixelsParMetre = HAUTEUR_D_ARETE / terrain.metresParCase;
   const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
   const blocs: [number, string][] = [];
@@ -288,7 +290,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
   });
   const coins = [point(-0.5, -0.5), point(w - 0.5, -0.5), point(w - 0.5, h - 0.5), point(-0.5, h - 0.5)];
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
-  s += brins + (habillage?.lumiere?.(cadre) ?? '')
+  s += brins + terrain.lueurs.map((l, i) => lueur(l, point, i)).join('')
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`;
   const debout: [number, string][] = [
     ...blocs,
@@ -298,11 +300,12 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [cx, cy] = point(e.pos[0], e.pos[1]);
-      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(cx, cy)}</g>`];
+      const dessin = e.svg ? dessinDuDecor(e.svg, cx, cy) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(cx, cy);
+      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${dessin}</g>`];
     }),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;
-  const dessus = habillage?.autour ? point(-MARGE, -MARGE)[1] - 110 * ECHELLE_DES_FIGURINES : coins[0][1] - TETE;
+  const dessus = Math.min(coins[0][1] - TETE, ...terrain.decors.filter((e) => e.svg).map((e) => point(e.pos[0], e.pos[1])[1] - HAUT_DU_DECOR * ECHELLE_DES_FIGURINES));
   return {
     terrain,
     svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter></defs>${s}</svg>`,
