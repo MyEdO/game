@@ -277,7 +277,16 @@ export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
 export type { LigneDeGardeRobe } from '../data/index';
 export { libelleDeCleDElement } from './apparence/cleDElement';
-export { pieceRacine, emblemeDuPorteur, dessinDeLEmbleme, type EmblemeResolu } from './apparence/gardeRobe';
+export {
+  pieceRacine,
+  emblemeDuPorteur,
+  dessinDeLEmbleme,
+  dessinDuCorps,
+  dessinDeLaTete,
+  type DessinDuCorps,
+  type DessinDeLaTete,
+  type EmblemeResolu,
+} from './apparence/gardeRobe';
 export type { GabaritResolu } from './apparence/gabarit';
 export {
   cataloguesDeComposition,

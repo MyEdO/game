@@ -5,7 +5,8 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-robe';
-import type { EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
+import type { CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
+import { garanti } from '../../lib/garanti';
 
 type EntreeDeGardeRobe = EntreeDuDataset<'gardeRobe'>;
 type NatureDeGardeRobe = EntreeDeGardeRobe['kind'];
@@ -54,6 +55,24 @@ export type EmblemeResolu = Pick<LigneDeGardeRobe<'embleme'>, 'id'>;
 /** Le dessin de l'emblème `embleme` : son document SVG (`svg`), que l'hôte peint. MyEdO/game#6427 */
 export const dessinDeLEmbleme = ({ id }: EmblemeResolu, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
   ligneDeGardeRobe('embleme', id, cat)?.svg;
+
+/** Le dessin d'un corps : son document SVG, au repère de la figurine, et le point où se tient sa tête. */
+export type DessinDuCorps = Pick<LigneDeGardeRobe<'corps'>, 'svg' | 'pointDeTete'>;
+
+/** Le dessin du corps `corps` de la garde-robe. MyEdO/game#6433 */
+export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogueDuProcessus()): DessinDuCorps {
+  const { svg, pointDeTete } = garanti(ligneDeGardeRobe('corps', id, cat), id, 'corps de la garde-robe');
+  return { svg, pointDeTete };
+}
+
+/** Le dessin d'une tête : son document SVG, au repère de son visage. */
+export type DessinDeLaTete = { svg: string };
+
+/** Le dessin de la tête de race `id`, si sa ligne de la garde-robe en porte un. MyEdO/game#6432 */
+export function dessinDeLaTete(id: string, cat: Catalogue = catalogueDuProcessus()): DessinDeLaTete | undefined {
+  const svg = ligneDeGardeRobe('tete', id, cat)?.svg;
+  return svg === undefined ? undefined : { svg };
+}
 
 export function emblemeDuPorteur(
   reference: { id: string } | null | undefined,

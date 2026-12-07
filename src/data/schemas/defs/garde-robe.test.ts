@@ -29,7 +29,7 @@ const refus = (doc: unknown, cat = catalogueDuProcessus()): string => {
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
-describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensembles, emblèmes (#3114, #3113, #3111)', () => {
+describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensembles, emblèmes, corps (#3114, #3113, #3111, #6433)', () => {
   it('le document réel parse', () => {
     const r = parserSousCatalogue(schema, gardeRobeJson, catalogueDuProcessus());
     expect(r.success, r.success ? '' : r.error.issues.map((i) => `${i.path.join('.')} : ${i.message}`).join('\n')).toBe(true);
@@ -237,6 +237,32 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('un dessin d’emblème au viewBox qui n’a pas quatre nombres est refusé pour cette raison', () => {
     expect(refus(avec('taureau-rouge', { svg: "<svg viewBox='0 0 8'></svg>" }))).toMatch(/l’emblème « taureau-rouge » porte le viewBox « 0 0 8 », quatre nombres attendus/);
+  });
+
+  it('un corps sans dessin ou sans point de tête est refusé (#6433)', () => {
+    expect(refus(avec('loup', { svg: undefined }))).toMatch(/« loup » \(kind « corps »\) exige « svg »/);
+    expect(refus(avec('loup', { pointDeTete: undefined }))).toMatch(/« loup » \(kind « corps »\) exige « pointDeTete »/);
+  });
+
+  it('un dessin de corps ou de tête hors de son repère est refusé, à son repère il est accepté (#6432, #6433)', () => {
+    expect(refus(avec('loup', { svg: '<svg viewBox="0 0 100 150"></svg>' }))).toContain('le corps « loup » porte le viewBox « 0 0 100 150 », « -50 -130 100 150 » attendu');
+    expect(refus(avec('humain', { svg: '<svg viewBox="-20 -30 40 41"></svg>' }))).toContain('la tête « humain » porte le viewBox « -20 -30 40 41 », « -20 -30 40 40 » attendu');
+    expect(refus(avec('humain', { svg: '<svg width="40" height="40"></svg>' }))).toContain('la tête « humain » n’a pas de viewBox, « -20 -30 40 40 » attendu');
+    for (const [id, svg] of [['loup', '<svg viewBox="-50,-130,100,150"></svg>'], ['humain', "<svg viewBox='-20 -30 40 40'></svg>"]]) {
+      const r = parserSousCatalogue(schema, avec(id, { svg }), catalogueDuProcessus());
+      expect(r.success, `${svg} : ${r.success ? '' : r.error.issues.map((i) => i.message).join(' ')}`).toBe(true);
+    }
+  });
+
+  it.each([
+    ['l’emblème', 'taureau-rouge', '0 0 8 8'],
+    ['le corps', 'loup', '-50 -130 100 150'],
+    ['la tête', 'humain', '-20 -30 40 40'],
+  ])('%s refuse un dessin qui n’est pas nu : métadonnées, attribut id, espace de noms préfixé', (nature, id, viewBox) => {
+    const dessin = (dedans: string, racine = '') => `<svg viewBox="${viewBox}"${racine}>${dedans}</svg>`;
+    expect(refus(avec(id, { svg: dessin('<metadata><x/></metadata>') }))).toContain(`${nature} « ${id} » porte un bloc <metadata>, document nu attendu`);
+    expect(refus(avec(id, { svg: dessin('<path id="p" d="M0 0"/>') }))).toContain(`${nature} « ${id} » porte un attribut id, document nu attendu`);
+    expect(refus(avec(id, { svg: dessin('', ' xmlns:c2pa="http://c2pa.org/manifest"') }))).toContain(`${nature} « ${id} » déclare l’espace de noms « c2pa », document nu attendu`);
   });
 
   it('`findPieceById` résout toute pièce sur elle-même et aucune autre ligne', () => {
