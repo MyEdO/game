@@ -19,10 +19,10 @@ Verdicts : `tenu`, `pas tenu`, `non vérifié`, chacun avec sa date ; le relevé
 | T5 | Un médaillon marque où commence le round suivant | tenu (2026-11-16) |
 | T6 | Le round est un cartouche de chêne en haut à gauche | tenu (2026-11-16) |
 | T7 | Le meuble de l'actif est en bas au centre, chêne ferré, son portrait au milieu dépasse du meuble | tenu (2026-11-16) |
-| T8 | À gauche du portrait : Blessures en barre et chiffres, Mouvement en losanges, Action en sceau, Avantage en chiffre | pas tenu : l'Action jouée est un disque vide, pas un sceau brisé (2026-11-16) |
+| T8 | À gauche du portrait : Action en sceau, Avantage en chiffre, Mouvement en losanges ; les Blessures sous le portrait de l'actif dans l'ordre du tour (#6296) | pas tenu : l'Action jouée est un disque vide, pas un sceau brisé (2026-11-16) |
 | T9 | Les offres de l'Action sont des plaques à pictogramme et à nom ; l'offre armée est en laiton plein | non vérifié |
 | T10 | Les offres à candidats sont des pastilles rondes nommées qui ouvrent leur liste | tenu (2026-11-16) |
-| T11 | Six emplacements rapides numérotés au-dessus des actions | pas tenu : panneau détaché du meuble, libellés tronqués (2026-11-16) |
+| T11 | Six emplacements rapides numérotés au pied de la partie gauche du meuble (#6296) | tenu en natif (2026-12-06) ; étalon non reposé |
 | T12 | Une liste ouverte ne montre que les options disponibles | non vérifié |
 | T13 | La fin du tour est un gros bouton rond de laiton en bas à droite, deux petites pastilles à côté | tenu (2026-11-16) |
 | T14 | La cible survolée a sa case cernée de cire rouge et une infobulle de parchemin à côté d'elle | non vérifié |

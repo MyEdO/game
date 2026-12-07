@@ -94,6 +94,8 @@ const NOMMES = [
   'accuse-de-sorcellerie',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
+  'perdue|morte',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
   'destinee',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
@@ -107,7 +109,8 @@ const NOMMES = [
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
-  'clair|pluie|brouillard|neige|tempete',
+  // `expositionDuTempsSchema` (#5493) : la sévérité d'Exposition d'un temps (`weather.json › conditions[].exposition`).
+  'difficile|extreme',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',
@@ -185,6 +188,8 @@ const NOMMES = [
   'visage_inverse|nez_fort|arcades_marquees|joues_creuses|visage_long',
   // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 13 l.44-50, #4277).
   '1|2|3|4',
+  // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
+  '4e|5e',
   'complet|sans-disponibilite|sans-marchandage|simplifie',
   // `natureDInfluenceSchema` (#2779) : la nature d'une Influence corruptrice, portée par `corruptionExposure`.
   'physique|spirituelle',
@@ -243,6 +248,8 @@ const NOMMES = [
   'premier|courant|extreme',
   'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre',
   'quadrupede|quadrupede-aile|oiseau|sans-jambes|theropode|arthropode-a-pinces|sans-membres|amorphe|arachnide|poisson|unique|cephalopode|squig',
+  // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
+  'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
   'amateurDArt|amateurDeTheatre',
   'source-d-eau|blessures-et-etats',
@@ -257,12 +264,14 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
   'available|immediate',
-  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.46-50).
+  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
   'plusPrecieux|auHasard',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
+  // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
+  'jusquAuTraitement',
   'held|mainHand',
   'magic',
   'maxUnits',
@@ -431,12 +440,11 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
   'rural|urbain|sauvage',
-  'sec|beau|pluie|pluie-diluvienne|neige|blizzard',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',
   'success|stupefying',
-  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|extraActivity|skipStage|fullRecovery|worsenWeather',
+  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare',
   'team|thrower|pot|volley',
   'terrestre|fluvial|maritime',
   'tete|brasG|brasD|corps|jambeG|jambeD',

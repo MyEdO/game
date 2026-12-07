@@ -8,9 +8,12 @@
  */
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
+  ARMES_DU_LIEU,
   boitesAuNiveau,
+  ECU,
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
@@ -74,6 +77,7 @@ import {
   type AreteDessinee,
   type Scene,
   type CarteEnVue,
+  type CompagnieDuPlan,
   type PlanMisEnPage,
   type Etiquette,
   type LieuMisEnPage,
@@ -114,6 +118,91 @@ import {
 export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: number): (b: { x: number; y: number; l: number; h: number }) => boolean {
   const noms = boitesAuNiveau(monde, niveau, echelle).textes.flatMap((t) => t.boites);
   return (b) => !noms.some((n) => coupe(n, b));
+}
+
+/** Les jetons de teinte d'une faction sur la carte, du kit (`hotes/kit/jetons.css`) : une teinte par rang, au-delà
+ *  elles reviennent ; puis celle d'une compagnie sans faction. */
+const TEINTES = Array.from({ length: 12 }, (_, n) => `carte-teinte-${n}`);
+const SANS_FACTION = 'carte-sans-faction';
+export const JETONS_DES_FACTIONS: readonly string[] = [...TEINTES, SANS_FACTION];
+
+/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants de ses lieux : le jeton
+ *  `carte-teinte-<n>` de son rang parmi elles triées par id ; sans faction, `carte-sans-faction`. Le même pour tout hôte
+ *  (`hotes/pions/carte.ts`, `planDeLaCarte`). MyEdO/game#5858, MyEdO/game#5989, MyEdO/game#5985 PUR. */
+export function teintesDesFactions(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>): (faction: { id: string } | null) => string {
+  const ids = [...new Set([
+    ...monde.compagnies.flatMap((c) => (c.faction ? [c.faction.id] : [])),
+    ...monde.lieux.flatMap((l) => (l.tenant?.genre === 'faction' ? [l.tenant.id] : [])),
+  ])].sort();
+  return (f) => (f ? TEINTES[ids.indexOf(f.id) % TEINTES.length] : SANS_FACTION);
+}
+
+/** La faction du tenant du lieu `l` du plan `monde` : la sienne, celle de la compagnie qui le tient ; `null` : aucune.
+ *  PUR. */
+export function factionDuTenant(monde: Pick<PlanMisEnPage, 'compagnies'>, l: Pick<LieuMisEnPage, 'tenant'>): { id: string } | null {
+  const t = l.tenant;
+  if (t?.genre === 'faction') return { id: t.id };
+  return t?.genre === 'compagnie' ? monde.compagnies.find((c) => c.id === t.id)?.faction ?? null : null;
+}
+
+/** Le point du lieu `id` du plan `monde`, en fractions du plan. PUR. */
+export const pointDuLieuDuPlan = (monde: Pick<PlanMisEnPage, 'lieux'>, id: string) => {
+  const l = garanti(monde.lieux.find((x) => x.id === id), id, 'lieu du plan');
+  return { x: l.x, y: l.y };
+};
+
+/** Le point de la compagnie `c` du plan `monde`, en fractions du plan : son lieu, ou le point de sa marche, à la part
+ *  faite de sa route en ligne droite d'un lieu à l'autre. PUR. */
+export function pointDeLaCompagnie(monde: Pick<PlanMisEnPage, 'lieux'>, c: CompagnieDuPlan): { x: number; y: number } {
+  if ('lieu' in c.ou) return pointDuLieuDuPlan(monde, c.ou.lieu);
+  const { de, vers, part } = c.ou.marche;
+  const a = pointDuLieuDuPlan(monde, de);
+  const b = pointDuLieuDuPlan(monde, vers);
+  return { x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part };
+}
+
+/** La largeur d'un pion de compagnie, en symboles de lieu. */
+export const LARGEUR_DU_PION = 0.62;
+/** Le pion d'une compagnie, un écu (`ECU`), en largeurs de son écu : son effectif seul au corps `effectif.corps`, centré
+ *  `effectif.haut` au-dessus de sa pointe ; sous l'emblème de sa faction, le disque de rayon `disque.rayon` centré
+ *  `disque.haut` au-dessus d'elle porte l'emblème large de `disque.embleme`, et l'effectif passe au corps
+ *  `sousLEmbleme.corps`, centré `sousLEmbleme.haut` au-dessus d'elle. Le même pour tout hôte. MyEdO/game#5985 */
+const PION = {
+  effectif: { corps: 0.62, haut: 0.68 },
+  disque: { rayon: 0.3, haut: 0.78, embleme: 0.46 },
+  sousLEmbleme: { corps: 0.34, haut: 0.32 },
+} as const;
+/** Les proportions des armes de la carte du monde que chaque hôte trace : celles d'un lieu (`ARMES_DU_LIEU`), le
+ *  contour d'un écu (`ECU`) et le pion d'une compagnie (`PION`). */
+export const HERALDIQUE_DE_LA_CARTE = { armes: ARMES_DU_LIEU, ecu: ECU, pion: PION } as const;
+
+/** Où se plante le pion de chaque compagnie du plan `monde` au niveau d'indice `niveau`, ses noms à l'échelle `echelle`,
+ *  au repère du cadre : la pointe de son écu. Les compagnies d'un même lieu côte à côte, au-dessus du milieu de son
+ *  symbole, une compagnie en marche à son point ; sinon dessous, à droite puis à gauche de lui : à la première place où
+ *  la rangée ne couvre aucun nom montré (`horsDesNoms`), la première quand toutes en couvrent un. Le même pour tout
+ *  hôte (`hotes/pions/compagnies.ts`, `planDeLaCarte`). MyEdO/game#5858, MyEdO/game#5985 PUR. */
+export function piedsDesPions(monde: PlanMisEnPage, niveau: number, echelle: number): ReadonlyMap<string, { x: number; y: number }> {
+  const { w: L, h: H } = monde.cadre;
+  const cote = (monde.symbole * L) / monde.niveaux[niveau];
+  const largeur = cote * LARGEUR_DU_PION;
+  const pas = largeur * 1.1;
+  const haut = largeur * ECU.hauteur;
+  const libre = horsDesNoms(monde, niveau, echelle);
+  const rangees = new Map<string, CompagnieDuPlan[]>();
+  for (const c of monde.compagnies) {
+    const cle = 'lieu' in c.ou ? c.ou.lieu : c.id;
+    rangees.set(cle, [...(rangees.get(cle) ?? []), c]);
+  }
+  return new Map([...rangees.values()].flatMap((rangee) => {
+    const p = pointDeLaCompagnie(monde, rangee[0]);
+    const [x, y] = [p.x * L, p.y * H];
+    const long = largeur + pas * (rangee.length - 1);
+    const places = [
+      [0, 'lieu' in rangee[0].ou ? -cote * 0.15 : 0], [0, cote / 2 + haut], [cote / 2 + long / 2, haut / 2], [-cote / 2 - long / 2, haut / 2],
+    ];
+    const [dx, dy] = places.find(([dx, dy]) => libre({ x: x + dx - long / 2, y: y + dy - haut, l: long, h: haut })) ?? places[0];
+    return rangee.map((c, i) => [c.id, { x: x + dx + (i - (rangee.length - 1) / 2) * pas, y: y + dy }] as const);
+  }));
 }
 
 /** Le nom posé du lieu `l` montré au niveau de zoom d'indice `niveau` (`montreAuNiveau`), `null` sinon. Le même
@@ -432,14 +521,6 @@ export function entitesConnues(etat: Jeu): EntiteProjetee[] {
   return scene.entities.filter((e) => !seMontreParLeMonde(scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
 }
 
-/** L'octet de chaque case de la couche `z` de `scene`, rangée par rangée, au plan `sol` du masque de la vision
- *  (`VisionDuMonde.masque`) : 0 inconnue, 128 explorée, 255 vue. */
-function vueDeLaCouche(etat: Jeu, scene: Scene, z: number): Uint8Array {
-  const { w, h } = scene.dimensions;
-  const rang = scene.layers.findIndex((l) => l.z === z);
-  return depuisBase64(visionDuMonde({ ...etat, scene }).masque).subarray(rang * w * h, (rang + 1) * w * h);
-}
-
 /** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, sa couleur
  *  (`couleurDeMatiere`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
  *  décor posé (`posesDesDecors`, `facesDuDecor`). Mémoïsé par scène (`memoByRef`). */
@@ -458,21 +539,32 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
   return { couches, faces };
 });
 
-/** Le terrain que le groupe connaît à sa couche (`TerrainEnVue`). */
+/** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand sa couche, le masque de la vision ou ses décors connus
+ *  changent. */
+const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
+
+/** Le terrain que le groupe connaît à sa couche (`TerrainEnVue`), le même objet tant que ce que le groupe en connaît ne
+ *  change pas : la couche, le masque de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue, au plan
+ *  `sol`) et les décors connus de la couche. */
 export function terrainEnVue(etat: Jeu): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
-  const { w, h } = scene.dimensions;
   const z = etat.partyPos.z ?? 0;
-  const vue = vueDeLaCouche(etat, scene, z);
-  const connue = (x: number, y: number) => vue[y * w + x] > 0;
-  const { couches, faces } = formesDeLaScene(scene);
-  const sol = couches.get(z) ?? [];
-  const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
-  const aretes = aretesDeLaScene(scene)
-    .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
-    .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
-  const decors = entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z).map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
-  return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors };
+  const { masque } = visionDuMonde({ ...etat, scene });
+  const connus = entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z);
+  return terrainRetenu(scene, [z, masque, JSON.stringify(connus)], () => {
+    const { w, h } = scene.dimensions;
+    const rang = scene.layers.findIndex((l) => l.z === z);
+    const vue = depuisBase64(masque).subarray(rang * w * h, (rang + 1) * w * h);
+    const connue = (x: number, y: number) => vue[y * w + x] > 0;
+    const { couches, faces } = formesDeLaScene(scene);
+    const sol = couches.get(z) ?? [];
+    const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
+    const aretes = aretesDeLaScene(scene)
+      .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
+      .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
+    const decors = connus.map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
+    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors };
+  });
 }
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
@@ -568,7 +660,7 @@ export const champDuClic = (etat: EtatPourLaProjection, projection: Pick<Project
 
 /** Par case et couche `"x,y,z"`, l'id de l'occupant que le clic du champ désigne : en combat, tout combattant posé, hors
  *  de combat exclus (`horsCombat`), seuls ceux en vue pendant la désignation d'une personne (`personneChoisie`,
- *  `combattantEnVue`) ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
+ *  `combattantEnVue`), et sur une case partagée avec un corps hors d'action, qui s'y tient debout ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
 export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Projection, 'fenetre' | 'exploration'>): Record<string, string> {
   if (!etat.battle) {
     return Object.fromEntries((projection.exploration?.entites.liste ?? [])
@@ -576,7 +668,8 @@ export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Proj
       .map((e) => [e.pos.join(','), e.id]));
   }
   const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
-  return Object.fromEntries(etat.battle.combatants.flatMap((c) => {
+  const debout = (c: Combatant) => Number(!isOutOfAction(c, etat.catalogue));
+  return Object.fromEntries([...etat.battle.combatants].sort((a, b) => debout(a) - debout(b)).flatMap((c) => {
     if (!c.pos || horsCombat(c) || (choixDunePersonne && !combattantEnVue(etat, c))) return [];
     return [[`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`, c.id]];
   }));

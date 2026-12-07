@@ -52,7 +52,9 @@ Spells from the Lore of Life commonly involve healing and rejuvenation, from hea
 
 #### **The Lore of Heavens**
 
-The Lore of Heavens relates to *Azyr*, the Blue Wind. It cascades through the skies over the Old World, crackling through the heavens, like a great, charged cloud. Astromancers of the Celestial Order, known for their calm and contemplative manners, use the wind to scry the future, the lens of *Azyr*  Spells from the Lore of Heavens involve the manipulation of fate, throwing up protective barriers, or cursing a foe with an unnatural run of bad luck. On the battlefield, astromancers also control elemental forces, blasting their enemies with bolts of lightning, or even drawing down shooting stars from the heavens.
+The Lore of Heavens relates to *Azyr*, the Blue Wind. It cascades through the skies over the Old World, crackling through the heavens, like a great, charged cloud. Astromancers of the Celestial Order, known for their calm and contemplative manners, use the wind to scry the future, the lens of *Azyr* influencing what they can see in the stars.
+
+Spells from the Lore of Heavens involve the manipulation of fate, throwing up protective barriers, or cursing a foe with an unnatural run of bad luck. On the battlefield, astromancers also control elemental forces, blasting their enemies with bolts of lightning, or even drawing down shooting stars from the heavens.
 
 ### **The Lore of Shadows**
 

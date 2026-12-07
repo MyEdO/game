@@ -121,10 +121,7 @@ export const icons: IconFamily = [
   {
     id: 'scenario/voyage',
     label: 'Voyage',
-    svg:
-      `<circle ${K} cx="12" cy="12" r="7.3"/>` +
-      `<path ${F} d="M16.8 7.2 L13.7 13.7 L7.2 16.8 L10.3 10.3 Z"/>` +
-      `<path ${KF} d="M12 4.7 V3.4 M12 20.6 V19.3 M4.7 12 H3.4 M20.6 12 H19.3"/>`,
+    trace: '<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
   },
   {
     id: 'scenario/village',
@@ -166,10 +163,7 @@ export const icons: IconFamily = [
   {
     id: 'scenario/tresor',
     label: 'Trésor',
-    // Coffre fermé à couvercle bombé, serrure en réserve.
-    svg:
-      `<path ${F} d="M4.3 10.1 C4.3 7.1 6.3 5 8.6 5 H15.4 C17.7 5 19.7 7.1 19.7 10.1 Z"/>` +
-      `<path ${F} d="M4.3 11.8 H10.2 V15.3 H13.8 V11.8 H19.7 C19.8 14.3 19.8 16.9 19.7 19.4 H4.3 C4.2 16.9 4.2 14.3 4.3 11.8 Z"/>`,
+    trace: '<path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l-1.500 5L12 20M15 4l1.500 5L12 20"/>',
   },
   {
     id: 'scenario/puits',
@@ -185,6 +179,6 @@ export const icons: IconFamily = [
   {
     id: 'scenario/ville',
     label: 'Ville',
-    svg: `<g ${K}><path d="M4 20V9l2-2 2 2v3h3V6l3-2.500L17 6v6h3v8zM4 20h16M13 9.500h2M7 14h.01M13 14h2"/></g>`,
+    trace: '<path d="M4 20V9l2-2 2 2v3h3V6l3-2.500L17 6v6h3v8zM4 20h16M13 9.500h2M7 14h.01M13 14h2"/>',
   },
 ];

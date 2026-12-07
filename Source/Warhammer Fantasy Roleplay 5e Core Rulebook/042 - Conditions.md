@@ -10,7 +10,7 @@ When you incur a Condition, you immediately lose Momentum. You can still gain Mo
 
 You can be subject to the same Condition more than once; indeed, sometimes you will receive multiples of the same Condition from a single event. If this occurs, any penalties suffered are stacked. So, if you have 3 *Bleeding* Conditions, you are losing a worrying 3 Wounds per Round; or if you have 3 *Fatigued* Conditions, you suffer -3 SL to all Tests.
 
-You can also be subject to multiple, different Conditions at once. When this occurs, the effects do not stack; you suffer the highest of the two penalties and apply it. So, if you had 1 *Fatigued* and the *Prone* Condition, you would suffer a -2 SL penalty to all active Tests, not -3 SL.
+You can also be subject to multiple, different Conditions at once. When this occurs, the effects do not stack; you suffer the highest of the two penalties and apply it. So, if you had 2 *Fatigued* and 1 *Stunned* Condition, you would suffer a -2 SL penalty to all active Tests, not -3 SL.
 
 # **COMPLETE CONDITION LIST**
 
@@ -30,7 +30,7 @@ You can also be subject to multiple, different Conditions at once. When this occ
 
 #### **CONDITIONS AND FORTUNE**
 
-A Condition can be removed with a Fortune Point, so while they are debilitating, they can be managed if you are careful (see page 133).
+You may remove a single instance of any Condition with a Fortune Point, so while they are debilitating, they can be managed if you are careful (see page 133).
 
 # <span id="page-184-0" data-folio="185"></span>**Master Condition List**
 
@@ -52,7 +52,7 @@ This Condition does not stack — you are either *Besmirched* or you are not, so
 
 You are bleeding badly. Lose 1 Wound at the end of every Round, ignoring Toughness Bonus and Armour Points. If you reach 0 Wounds, you no longer lose Wounds; instead, at the end of each Round, make a **Challenging (+0 SL) Endurance** Test to avoid falling *Unconscious*.
 
-If you are *Unconscious*, *Bleeding*, and at 0 Wounds, then at the end of each Round roll a d10. If the result is equal to or less than the number of *Bleeding* Conditions you have, you die. If you roll a 10, remove one *Bleeding* Condition. You cannot wake up until all *Bleeding* Conditions are removed.
+If you are *Unconscious*, *Bleeding*, and at 0 Wounds, then at the end of each Round roll a d10. If the result is equal to or less than the number of *Bleeding* Conditions you have, you die. If you roll a 10, remove one *Bleeding* Condition. You cannot wake up until all *Bleeding* Conditions are removed. If you reach 10 or more *Bleeding* Conditions in this state, you die.
 
 For each Wound you recover by any means, remove a *Bleeding*  Condition. A **Challenging (+0 SL) Heal** Test removes Intelligence Bonus + SL *Bleeding* Conditions. Applying a Bandage requires an Action, but no Test, and removes one *Bleeding* Condition — you may apply a Bandage as part of a Heal Test, even if the Test fails.
 
@@ -64,7 +64,7 @@ Because of a powerful flash of light, blood in your eyes, or a terrible wound, y
 
 #### **Broken**
 
-You are terrified, defeated, panicked, or otherwise convinced you are going to die. On your Turn, you must use your Move and Action to Flee (page 163) until you are in a good hiding place beyond the sight of any enemy; then you can use your Action on a Skill that allows you to hide more effectively. You also receive a -1 SL penalty to all Tests not involving running and hiding.
+You are terrified, defeated, panicked, or otherwise convinced you are going to die. On your Turn, you must use your Move to Flee and Action to Sprint (page 163) until you find a hiding place beyond the sight of any enemy. When at a hiding place, you can use your Action on a Skill that allows you to hide more effectively. You also receive a -1 SL penalty to all Tests not involving running and hiding.
 
 <span id="page-185-0" data-folio="186"></span>You cannot Test to rally from being *Broken* if you are Engaged with an enemy (see page 163). If you are not Engaged, at the end of each Round, you may attempt a Cool Test. A success removes 1 *Broken* Condition, and one more for each SL after the first. If you spend a full Round hiding out of sight of any enemy, you lose 1 *Broken* Condition.
 

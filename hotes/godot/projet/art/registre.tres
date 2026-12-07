@@ -120,6 +120,7 @@ cadre = "piste-pleine"
 script = ExtResource("2_icone_du_catalogue")
 dessin = "interface/suivant"
 taille = 14
+epaisseur = 2.0
 
 [sub_resource type="StyleBoxLine" id="Filet_d_encre"]
 color = Color(0.353, 0.271, 0.188, 0.55)

@@ -54,7 +54,16 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
 import type { CampaignVessel, RegistreDuBord } from './etat';
-import type { IdDActivite, IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDIntention } from './designations';
+import type {
+  IdDActivite,
+  IdDEntrainement,
+  IdDeHeros,
+  IdDeTalent,
+  IdDeChoixDeCibles,
+  IdDeLigneDeButin,
+  IdDePlaieDeLOperation,
+  IdDIntention,
+} from './designations';
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
@@ -143,7 +152,7 @@ export type DialogueTransition = EtatDialogue | 'close';
 
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
- *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.46-50 ; CRB 046 l.5 ; CRB 047 l.5 */
+ *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 */
 export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
@@ -428,7 +437,7 @@ export interface PendingAttack {
   weapon?: Weapon;
   /** Contexte du jet FIGÉ à la résolution (#1153), pour que toute re-dérivation retrouve la même
    *  opposition : distance de tir (bande de portée) et pénalité d'ESQUIVE du contexte
-   *  (`defenseDodgeMods` — neige `LDB 14 l.82`, défenseur monté `l.184`). Un défaut forgé (0, ou une
+   *  (`mountedDodgeMods`, LDB 14 l.184). Un défaut forgé (0, ou une
    *  distance recalculée) ferait dire au résultat une autre Difficulté que le jet d'origine. */
   distanceTiles?: number;
   dodgeMods?: ModLine[];
@@ -1400,6 +1409,8 @@ export interface PendingGrapple {
   result: IssueOpposee | null; // 'reussite' = l'acteur l'emporte ; 'egalite' = statu quo
   /** Relance par Chance du jet de l'acteur déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
+  /** La gratuite (`attackKind`) qui paie le Test au lieu de l'Action (`gratuiteDeLaPrise`). LDB 85 l.405 */
+  membre?: string;
 }
 
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),
@@ -1748,10 +1759,16 @@ export type Cloture =
   /** Dénouement d'une séquence allée au bout sous un geste hors cascade ouvert (`dispatchCascadeDone`), joué à sa
    *  fermeture. #5640 */
   | { verbe: 'denouerLaSequence'; done: PendingCascade }
+  /** Reprise du pilote immédiat que le geste hors cascade ouvert par une de ses étapes a arrêté (`reprendreLePilote`),
+   *  jouée à sa fermeture. #6173 */
+  | { verbe: 'reprendreLePilote'; sequence: SequenceDuPilote }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number; porteur?: PorteurDuFlow; maladresse?: true }
+  /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
+   *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
+  | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
   /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.resolvePortArrival`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
    *  MDG 15 l.245 */
@@ -1762,6 +1779,9 @@ export type Cloture =
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup };
+
+/** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreAvecLeTuteur' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`
@@ -1812,16 +1832,17 @@ export interface CascadeStepMeta {
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
-  /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
+  /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
-  beteDInterlude?: string;
+  /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
+   *  de la négligence tire le sort (AA 09 l.15). */
+  beteLiee?: string;
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
-  /** Le Flow dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLesValeursDuFlow`), NON lié,
-   *  rejoué lié à la chute du dernier dé de sa grappe. Forme de clôture : déjà sérialisable, rejouée par
-   *  `jouerLesClotures`. MDG 15 l.245 */
-  flowALier?: [Extract<Cloture, { verbe: 'reprendreFlow' }> & { label: string }];
+  /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLaSuite`), NON liée, jouée liée
+   *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
+  valeursALier?: [ClotureALier];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
@@ -2136,12 +2157,10 @@ export interface CascadeDeResult {
  *  `result` absent = dé non jeté (interaction `'table'`). */
 export type CascadeTableDecl = CascadeDeTirage & {
   tableId: string;
-  /** PLANCHER : le dé effectif est ramené à la PREMIÈRE ligne de la table au lieu de lever. Déclaré
-   *  par les tables dont le RAW borne LITTÉRALEMENT par le BAS — Blessures critiques, LDB 18 l.17 :
-   *  « vous ôtez -20 à votre résultat sur le Tableau des Critiques avec un résultat minimum de 01 ».
-   *  La borne HAUTE n'est PAS couverte (le RAW cité ne donne qu'un minimum) : un dé effectif au-dessus
-   *  de la table reste un fail-fast, `clamp` ou non. */
-  clamp?: boolean;
+  /** La borne du dé effectif, au lieu de lever hors de la table : `'minimum'` le ramène à la PREMIÈRE ligne (Blessures
+   *  critiques, LDB 18 l.17 : « avec un résultat minimum de 01 »), `'plage'` à la première ou à la dernière (le jet de
+   *  météo d'étape décalé par la région, MyEdO/game#5490). Sans borne, un dé effectif hors de la table est un fail-fast. */
+  clamp?: 'minimum' | 'plage';
   result?: CascadeTableResult | null;
 };
 
@@ -2434,6 +2453,9 @@ export type RowSurface = 'pv';
  *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042). */
 export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' };
 
+/** Une séquence que le pilote immédiat a parquée, et qu'il reprend (`reprendreLePilote`). */
+export type SequenceDuPilote = PendingCascade & { piloteImmediat: ReprisePilote };
+
 /**
  * CASCADE séquentielle influençable (régime choisi par l'utilisateur pour les jets de NUIT et de
  * VOYAGE — cf. docs/superpowers/specs/2026-06-14-multi-roll-modal-design.md, Étape 3) : on présente
@@ -2526,6 +2548,10 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  N+1 ne peut PAS être pré-construite avant que la nuit N soit validée (l'entretien du jour N+1 lit
    *  l'état MUTÉ par la nuit N — compteurs de faim/soif, jours de maladie…). */
   restNights?: { p: import('./restFlow').PendingRest; nightsLeft: number };
+  /** SUITE confiée à la séquence quand aucune de ses étapes ne la fait attendre (#5904, `combatEffects.confierLaSuite`) :
+   *  jouée à sa clôture (`dispatchCascadeDone`), slot libre, avant la reprise de la pile ; elle voyage avec ses bornes
+   *  (`cascade.fusionnerLesBornes`). */
+  apresSequence?: Suite;
 }
 
 /** Soin de Guérison en attente (LDB 09-Compétences) : flux modale — « Lancer » (jetLancer('soins')) → Chance

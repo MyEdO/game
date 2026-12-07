@@ -23,7 +23,6 @@ import {
   COMMANDE_RECUPERER_MODELES,
   COMMANDE_RENDU_LOGICIEL,
   COMMANDE_VERSION_PYTHON_3D,
-  COMMANDE_ZONE_DU_PUSH,
 } from './gatesDeCi.mjs'
 
 /**
@@ -77,10 +76,6 @@ export const CI_SEULEMENT_DE_GATE = {
   [COMMANDE_RENDU_LOGICIEL]: {
     raison: 'écran virtuel et rendu logiciel du seul `godot:rendus`, sautable avec lui',
     gates: ['godot:rendus'],
-  },
-  [COMMANDE_ZONE_DU_PUSH]: {
-    raison: 'zone du push (`zone=`, #5037 L2) posée en environnement du seul `test`, dont la tranche s’y restreint, sautable avec lui',
-    gates: ['test'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
     raison: 'navigateur épinglé du seul `roguelite:recette`, sautable avec lui',

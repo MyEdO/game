@@ -159,3 +159,28 @@ describe('Condition `allieAuContact` réservée aux `effects` de Trait, au débu
     for (const file of ['talents.json', 'psychology.json']) expect(parserSousCatalogue(noeud(file, 'effects'), effet('onRoundStart'), catalogueDuProcessus()).success).toBe(false);
   });
 });
+
+describe('Condition `aBougeOuAgi` réservée aux `effects` de Trait, à la fin du tour (TT 10 l.181)', () => {
+  const aBouge = { kind: 'aBougeOuAgi' };
+  const effet = (trigger: string) =>
+    [{ trigger, on: 'soi', flow: { kind: 'si', condition: aBouge, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeTrait', trait: { id: 'furtif' } }] } } } }];
+  const stupide = (traitsJson as { id: string }[]).find((t) => t.id === 'stupide')!;
+  const parse = (trigger: string) => parserSousCatalogue(schemaForFile('traits.json')!, [{ ...stupide, effects: effet(trigger) }], catalogueDuProcessus());
+
+  it('contrat positif : ADMISE dans les `effects` d’un Trait sur `onTurnEnd`', () => {
+    expect(parse('onTurnEnd').success).toBe(true);
+  });
+
+  for (const trigger of ['onTurnStart', 'onCombatStart']) {
+    it(`test opposé : REFUSÉE sur \`${trigger}\`, par un refus qui la nomme`, () => {
+      const refus = parse(trigger);
+      expect(refus.success).toBe(false);
+      expect(refus.error?.issues.some((i) => i.message.includes('aBougeOuAgi') && i.message.includes(trigger))).toBe(true);
+    });
+  }
+
+  it('test opposé : REFUSÉE par la famille fermée et hors des Traits', () => {
+    expect(parserSousCatalogue(conditionSchema, aBouge, catalogueDuProcessus()).success).toBe(false);
+    for (const file of ['talents.json', 'psychology.json']) expect(parserSousCatalogue(noeud(file, 'effects'), effet('onTurnEnd'), catalogueDuProcessus()).success).toBe(false);
+  });
+});

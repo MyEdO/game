@@ -4,12 +4,12 @@
 [ext_resource type="Script" path="res://scripts/touche.gd" id="2_touche"]
 
 [node name="CaseLibre" type="VBoxContainer"]
-custom_minimum_size = Vector2(72, 0)
+custom_minimum_size = Vector2(67, 0)
 mouse_filter = 2
 theme_type_variation = &"PileDOffre"
 
 [node name="Cadre" type="Panel" parent="."]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(38, 38)
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_type_variation = &"CaseLibre"
@@ -47,7 +47,7 @@ cacher_si_nul = true
 [node name="Libelle" type="Label" parent="."]
 theme_type_variation = &"NomDOffre"
 horizontal_alignment = 1
-autowrap_mode = 2
+text_overrun_behavior = 2
 
 [node name="texte" type="Node" parent="Libelle"]
 script = ExtResource("1_liaison")

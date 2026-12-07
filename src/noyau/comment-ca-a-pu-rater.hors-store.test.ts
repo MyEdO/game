@@ -13,6 +13,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { applyCast } from './combatFlow';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
+import { empoigner, membreDeLaPrise } from '../engine/grapple';
 import { testScene } from '../scenes/test-fixture';
 import { COND, poserEtatAAuteur } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
@@ -117,6 +118,14 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     const h = vivant(banc, H.id);
     expect(h.engagedWith, 'chemin : le héros reste Engagé').toContain(E.id);
+    liensReciproques(banc, h);
+  });
+
+  it('tenu par le Tentacule de E, le héros qui évite le coup y reste tenu par ce Tentacule (LDB 85 l.405)', () => {
+    const { banc, H, E } = coupADeuxCritiques((h, e) => empoigner(e, h, 'tentacules'));
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    const h = vivant(banc, H.id);
+    expect(membreDeLaPrise(vivant(banc, E.id), h)).toBe('tentacules');
     liensReciproques(banc, h);
   });
 

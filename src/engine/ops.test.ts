@@ -104,6 +104,26 @@ describe('formules des opérations sous le catalogue de la partie', () => {
   });
 });
 
+describe('amputation sous le catalogue de l’opération', () => {
+  it('pose la séquelle que le catalogue de l’op déclare, avec sa plaie', () => {
+    const source = { book: 'livre-de-base' as const, page: 180 };
+    const catalogue = catalogueDeTest({
+      'traumas.json': [
+        { id: 'amputation-plaie', type: 'traumas', label: 'Plaie du témoin', desc: 'Plaie du témoin.', needsSurgery: true, amputation: true, source },
+        { id: 'moignon-du-temoin', type: 'traumas', label: 'Moignon du témoin', desc: 'Moignon du témoin.', amputation: true, source },
+      ],
+    });
+    const moignon = idDeFixtureSousCatalogue('trauma', 'moignon-du-temoin', undefined, catalogue);
+    expect(entreeDe('traumas', moignon, cat)).toBeUndefined();
+    const c = hero();
+    applyOps(c, [{ op: 'amputer', sequels: [moignon], loc: 'brasD' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.traumas?.map((t) => [t.traumaId, t.label, t.location])).toEqual([
+      ['amputation-plaie', 'Plaie du témoin', 'brasD'],
+      ['moignon-du-temoin', 'Moignon du témoin', 'brasD'],
+    ]);
+  });
+});
+
 describe('resolveFormula', () => {
   it('littéral, (Bonus de X), (X) pleine, dés (RNG seedable)', () => {
     const c = hero(); // FM 38 → BFM 3 ; E 45 → BE 4
@@ -758,7 +778,7 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
     const c = hero();
     c.wounds = blessuresPosees(c, undefined, undefined, cat);
     expect(c.wounds.max).toBe(14); // 3 + 2×4 + 3
-    applyActiveEffect(c, { label: 'Vigueur', characteristic: 'endurance', bonus: 10, duration: { scale: 'rounds', left: 6 } }, cat);
+    applyActiveEffect(c, { label: 'Vigueur', characteristic: 'endurance', bonus: 10, duration: { scale: 'rounds', left: 6 } }, [], cat);
     expect(c.wounds.max).toBe(16); // E 45→55 : BE 4→5 → +2 PB (2×BE)
   });
 });

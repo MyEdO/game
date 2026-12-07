@@ -24,7 +24,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
@@ -161,7 +161,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       const value = testValue(h, SUJET_NATATION, undefined, cat);
       const tr = rollSansPilote(get, h, NATATION, value, diff, rng);
       lines.push({
-        sorte: 'jet', camp: { nom: nomDe(h), sujet: { teste: NATATION, difficulte: diff }, roll: tr.roll, cible: tr.target, dr: tr.sl }, reussi: tr.success,
+        sorte: 'jet', camp: campDuJet(nomDe(h), { teste: NATATION, difficulte: diff }, tr), reussi: tr.success,
         contexte: { id: 'naufrage' },
       });
       nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });

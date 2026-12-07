@@ -85,6 +85,6 @@ describe('Distraire (LDB 10 l.364) et Esquive du désengagement', () => {
 
   it('l’Esquive du désengagement porte les lignes d’Esquive du contexte : monté → −20 (LDB 14 l.184)', () => {
     const h = heros({ characteristics: { agilite: 40 } as Combatant['characteristics'], mountId: 'cheval' });
-    expect(ligneDEsquiveDeDesengagement({ scene: null, gameTime: 0 } as never, h).target).toBe(20);
+    expect(ligneDEsquiveDeDesengagement(h).target).toBe(20);
   });
 });

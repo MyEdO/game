@@ -58,7 +58,7 @@ const doc = document(
     dotations: { label: 'Dotations', hint: 'Objets ajoutés à la créature, portés' },
     sorts: { label: 'Sorts', hint: 'Au plus ce nombre de sorts de Magie mineure et du Domaine' },
     mouvement: { label: 'Mouvement', hint: 'Bonus ajouté au Mouvement de la créature de base' },
-    ajouteTraits: { label: 'Traits ajoutés', hint: 'Traits posés sur la créature ; un Trait qu’elle porte déjà prend la valeur du gabarit' },
+    ajouteTraits: { label: 'Traits ajoutés', hint: 'Traits posés sur la créature ; un Trait qu’elle porte déjà prend les champs que le gabarit pose et garde les autres' },
     sortsConnus: { label: 'Sorts connus', hint: 'Sorts que le gabarit donne à la créature' },
     options: { label: 'Options', hint: 'Ce que l’auteur peut prendre en plus, option par option' },
     exclut: { label: 'Créatures exclues', hint: 'Créatures auxquelles le gabarit ne s’applique pas' },

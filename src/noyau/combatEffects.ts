@@ -20,6 +20,7 @@ import type {
   CascadeStepMeta,
   CascadeTableDone,
   Cloture,
+  ClotureALier,
   OpsCtxPorte,
   PendingCascade,
   PendingTest,
@@ -179,6 +180,8 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
+  confierALaSequenceDeLaFenetre,
+  idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
@@ -214,7 +217,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
-import { tenuParUnHumain } from './sieges';
+import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
 import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -224,8 +227,8 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { compagnieParId, effectifDeLaCompagnie, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
  * Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -808,18 +811,15 @@ export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMon
   }, groupe);
 }
 
-/** Le Flow à reprendre que lie une étape `valeurLieeDe`. */
-type FlowALier = NonNullable<CascadeStepMeta['flowALier']>[0];
-
 /**
- * LIE les valeurs d'un Flow (`lierLesTirages`) sur les dés que la porte a posés (#5488) : chaque terme `{dice}` d'une
- * définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule évaluée sur ces dés
- * (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : le Flow lié. Sinon le premier manquant s'ouvre
- * (`pousserUnDeDuMonde`), porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
+ * LIE les valeurs d'une suite différée (`lierLesTirages` sur la clôture entière) sur les dés que la porte a posés (#5488) :
+ * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
+ * évaluée sur ces dés (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : la clôture liée. Sinon le premier manquant
+ * s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
  */
-function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALier, des?: ReadonlyMap<string, number>, groupe?: string): Flow | typeof MAIN_RENDUE {
+export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(flow, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
+  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
@@ -827,7 +827,7 @@ function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALi
     return 0;
   }, get().catalogue)));
   if (!manque) return lie;
-  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { flowALier: [reprise] }, groupe);
+  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { valeursALier: [reprise] }, groupe);
   return MAIN_RENDUE;
 }
 
@@ -989,40 +989,58 @@ export function comptePorteursDeSuite(s: Jeu): number {
 }
 
 /**
- * CONFIE la suite de l'appelant au porteur qui tient la main (#2689), dans l'ordre des FAITS : l'étape que
- * l'application en cours vient de pousser, sinon le geste hors cascade ouvert, sinon la DERNIÈRE étape qui attend
- * — au slot, puis dans les séquences parquées, de la plus récente à la plus ancienne. Un lot d'Effets ou une pile
- * de Flow qui poursuivrait par-dessus appliquerait ses conséquences AVANT celle qui attend : l'ordre AUTHORÉ
- * s'inverse.
+ * CONFIE la suite de l'appelant au porteur qui tient la main (#2689, #5904), dans l'ordre des FAITS : l'étape que
+ * l'application en cours vient de pousser, sinon le geste hors cascade ouvert, sinon la DERNIÈRE étape qui attend au
+ * slot, sinon la séquence du slot elle-même (`PendingCascade.apresSequence`, jouée à sa clôture), aux bornes de la
+ * fenêtre d'insertion quand c'est elle que l'application en cours valide (`cascade.confierALaSequenceDeLaFenetre`) ;
+ * slot libre, la séquence parquée la plus récente, à la DERNIÈRE de ses étapes qui attend, sinon à elle-même. Jamais
+ * l'étape en cours de validation : elle rend sa suite à son commit. Un lot d'Effets ou une pile de Flow qui
+ * poursuivrait par-dessus appliquerait ses conséquences AVANT celle qui attend : l'ordre AUTHORÉ s'inverse.
  *
  * Toujours en APPEND : deux confidences sur le même porteur sont deux maillons de la même suite, rejoués
  * dans l'ordre où ils ont été confiés (`jouerLesClotures`).
  *
  * La DERNIÈRE étape, parce qu'une feuille peut en ouvrir plusieurs (une par cible d'un Effet de groupe) :
- * la suite reprend quand le dernier dé du lot est tombé. Aucun porteur : la suite serait perdue, elle lève.
+ * la suite reprend quand le dernier dé du lot est tombé. Aucun porteur ni séquence : la suite serait perdue, elle lève.
  */
 export function confierLaSuite(set: SetFn, suite: Suite): void {
   if (!suite.length) return;
   const ajoute = (actuel: CascadeStepMeta | undefined): CascadeStepMeta => ({ ...actuel, apresSuite: [...(actuel?.apresSuite ?? []), ...suite] });
   const annote = (c: PendingCascade, i: number): PendingCascade => ({ ...c, participants: c.participants.map((x, k) => (k === i ? { ...x, meta: ajoute(x.meta) } : x)) });
+  const aLaSequence = (c: PendingCascade): PendingCascade => ({ ...c, apresSequence: [...(c.apresSequence ?? []), ...suite] });
   // Un dé ouvert PENDANT une application attend dans la fenêtre d'insertion, hors du store : c'est LÀ
   // qu'on lui confie la suite. La chercher dans le slot la donnerait à une autre étape, ou à personne.
   const pousse = idDeLaDernierePoussee();
   const enFenetre = pousse ? etapesDeLaFenetre().find((x) => x.id === pousse) : undefined;
   if (enFenetre && annoterEtapeDeLaFenetre(enFenetre.id, ajoute(enFenetre.meta))) return;
   set((s: Jeu) => {
-    const geste = gesteOuvert(s);
-    if (geste) {
-      const ouvert = garanti(s[geste], geste, 'geste ouvert');
-      return { [geste]: { ...ouvert, suite: [...(ouvert.suite ?? []), ...suite] } } as Partial<Pick<Jeu, typeof geste>>;
-    }
+    if (gesteOuvert(s)) return suiteDuGeste(s, suite);
     const p = s.pendingCascade;
     const i = p ? indexDeLEtapeQuiAttend(p) : -1;
     if (p && i >= 0) return { pendingCascade: annote(p, i) };
-    const k = s.suspendedCascades.map((c) => c.participants.some(attend)).lastIndexOf(true);
-    if (k < 0) throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
-    return { suspendedCascades: s.suspendedCascades.map((c, j) => (j === k ? annote(c, c.participants.map(attend).lastIndexOf(true)) : c)) };
+    if (confierALaSequenceDeLaFenetre(p, suite)) return {};
+    if (p) return { pendingCascade: aLaSequence(p) };
+    const pile = s.suspendedCascades;
+    if (pile.length) {
+      const derniere = pile[pile.length - 1];
+      const k = derniere.participants.map(attend).lastIndexOf(true);
+      return { suspendedCascades: [...pile.slice(0, -1), k >= 0 ? annote(derniere, k) : aLaSequence(derniere)] };
+    }
+    throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
   });
+}
+
+/** La suite confiée au geste hors cascade ouvert, rejouée à sa fermeture. */
+function suiteDuGeste(s: Jeu, suite: Suite): PatchDeFlux {
+  const geste = garanti(gesteOuvert(s), 'geste', 'geste ouvert');
+  const ouvert = garanti(s[geste], geste, 'geste ouvert');
+  return { [geste]: { ...ouvert, suite: [...(ouvert.suite ?? []), ...suite] } } as PatchDeFlux;
+}
+
+/** Confie `suite` au geste hors cascade ouvert, même pendant l'application d'une étape qui en a poussé une autre :
+ *  c'est ce geste qui tient la main. #6173 */
+export function confierAuGeste(set: SetFn, suite: Suite): void {
+  set((s: Jeu) => suiteDuGeste(s, suite));
 }
 
 /**
@@ -1046,7 +1064,8 @@ function indexDeLEtapeQuiAttend(p: PendingCascade): number {
     }
     if (porteurs.length === 1 && p.participants[porteurs[0]].meta?.differeLaSuite === true) return porteurs[0];
   }
-  return p.participants.map((x) => x.meta?.differeLaSuite === true).lastIndexOf(true);
+  const enValidation = idDeLEtapeEnValidation();
+  return p.participants.map((x) => attend(x) && x.id !== enValidation).lastIndexOf(true);
 }
 
 /**
@@ -1140,7 +1159,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
- *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
+ *    (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
  *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
  *    placement ;
  *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
@@ -1544,9 +1563,9 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur, maladresse)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const lie = lierLesValeursDuFlow(get, set, structuredClone(flow), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
+  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
-  return executerFlow<Effect, SignalDeSuite>(lie, {
+  return executerFlow<Effect, SignalDeSuite>(lie.flow, {
     // Le DR et la Maladresse du Test dont ce Flow est la branche se lisent aux Conditions (`slThreshold`, `maladresse`).
     // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
     conditions: () => {
@@ -1902,13 +1921,15 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
 
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
- *  nommé avec un groupe engagé (`party`) ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
- *  compagnie inconnue ou nommée deux fois ; sans camp du groupe, la compagnie du groupe nommée, en route, ou une compagnie
- *  qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au lieu de la première nommée ; une compagnie
- *  qui n'engage aucun membre ; un membre hors de sa réserve, en double ou mort.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 */
+ *  nommé avec un groupe engagé (`party`) sans la compagnie du groupe ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
+ *  compagnie inconnue ou nommée deux fois ; une compagnie tenue par un siège (`estTenueParUnSiege`) au camp adverse ; sans
+ *  camp du groupe, une compagnie en route, ou qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au
+ *  lieu de la première nommée ; une compagnie qui n'engage aucun membre ; un membre hors de son effectif
+ *  (`effectifDeLaCompagnie`, `party` compris pour la compagnie du groupe), en double ou mort.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
+ *  MyEdO/game#5221 */
 export function refusDeLancerLeCombat(
-  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan'>,
+  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan' | 'net'>,
   encounterId: string,
   camps?: CampsDeLaRencontre,
 ): string | null {
@@ -1918,7 +1939,7 @@ export function refusDeLancerLeCombat(
   if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
   const { groupe, adverses } = camps;
   if (!adverses.length || groupe?.length === 0) return t('combat.refus.campSansCompagnie');
-  if (groupe && s.party.length) return t('combat.refus.groupeEngage');
+  if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return t('combat.refus.groupeEngage');
   const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
   if (!groupe && nombre > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: nombre, max: s.tailleDuGroupe });
   const nommees = [...(groupe ?? []), ...adverses];
@@ -1929,12 +1950,12 @@ export function refusDeLancerLeCombat(
     if (!compagnie) return t('combat.refus.compagnieInconnue', { id: engagee.compagnie });
     if (vues.has(compagnie.id)) return t('combat.refus.compagnieEnDouble', { nom: compagnie.label });
     vues.add(compagnie.id);
-    if (!groupe && compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
+    if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return t('combat.refus.compagnieTenueParUnSiege', { nom: compagnie.label });
     const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
     if (ailleurs) return ailleurs;
     if (!engagee.membres.length) return t('combat.refus.compagnieSansMembre', { nom: compagnie.label });
     for (const id of engagee.membres) {
-      const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
+      const membre = effectifDeLaCompagnie(s, compagnie.id).find((h) => h.id === id);
       if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
       if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
       if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
@@ -2622,7 +2643,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = env.get().catalogue;
       const calme = calmeDAcquisition(cible, difficulte, battleRng(), cat);
       if (!calme) return;
-      const line: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: CALME, difficulte }, roll: calme.roll, cible: calme.target, dr: calme.sl }, reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
+      const line: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: CALME, difficulte }, calme), reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
       env.get().ecrireAuJournal(line);
       if (calme.success) return;
       env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });
@@ -3207,14 +3228,14 @@ export const TABLES = {
       if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupeDe(step)); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
     },
-    /** APPLIER du dé d'une valeur liée (`lierLesValeursDuFlow`) : la grappe relue, le dé suivant ouvert s'il en reste,
-     *  sinon le Flow repris lié. MDG 15 l.245 */
+    /** APPLIER du dé d'une valeur liée (`lierLaSuite`) : la grappe relue, le dé suivant ouvert s'il en reste, sinon la
+     *  suite jouée liée. MDG 15 l.245 */
     valeurLieeDe: (get, set, step, _hero, sctx) => {
-      const reprise = step.meta?.flowALier?.[0];
+      const reprise = step.meta?.valeursALier?.[0];
       if (!reprise || !step.de?.result) return;
-      const lie = lierLesValeursDuFlow(get, set, reprise.flow, reprise, desDeLaGrappe(step, sctx), groupeDe(step));
+      const lie = lierLaSuite(get, set, reprise, desDeLaGrappe(step, sctx), groupeDe(step));
       if (lie === MAIN_RENDUE) return;
-      jouerLesClotures(get, set, [{ ...reprise, flow: lie }]);
+      jouerLesClotures(get, set, [lie]);
       return { applique: [] };
     },
     choixDeTrait: (get, set, step, cible) => {

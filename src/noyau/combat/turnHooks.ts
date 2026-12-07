@@ -1,5 +1,6 @@
 /**
- * DÉBUT ET FIN DE TOUR : les effets de bord de tour authorés (`fireTurnStartTriggers`, `fireTurnEndTriggers`) et le gate
+ * DÉBUT ET FIN DE TOUR : les effets de bord de tour authorés (`fireTurnStartTriggers`, `fireTurnEndTriggers`), l'Interruption
+ * de la Focalisation en fin de tour (`rompreLaFocalisationEnFinDeTour`) et le gate
  * d'action par Round (`resolveActGates`). La psychologie de combat se joue aux passes de Round (`openRoundStartPsych`,
  * `openRoundEndCascade`, LDB 21 l.9, l.25).
  */
@@ -28,11 +29,13 @@ import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../combatEffects';
 import { fireTriggers } from '../triggeredEffects';
+import { checkFocusInterruption } from '../combatFlow';
+import { focalisationRompueParLeTour } from '../../engine/magic';
 import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -53,10 +56,23 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
 
 /** Effets « fin de tour » authorés du combattant qui CESSE d'être actif — appelé par `advanceTurn` au passage au
  *  combattant suivant. Même canal/garde que `onTurnStart` : `onCorpseFound` une fois s'il tombe sur un cadavre récent
- *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`. */
+ *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`, puis l'Interruption de la Focalisation (`rompreLaFocalisationEnFinDeTour`). */
 export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefined): void {
   if (c && tombeSurDesCadavresRecents(get(), c)) fireTurnEdgeTriggers(get, set, c, 'onCorpseFound');
   fireTurnEdgeTriggers(get, set, c, 'onTurnEnd');
+  if (c) rompreLaFocalisationEnFinDeTour(get, set, c);
+}
+
+/** Le Test d'Interruption (`checkFocusInterruption`) du focaliseur dont l'Action du Tour, lue à sa fin, a fait autre
+ *  chose (`focalisationRompueParLeTour`) ; ses lignes en file différée versées au journal. VDM 02 l.139 */
+function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): void {
+  const etat = get();
+  const { battle } = etat;
+  const cat = catalogueDu(etat);
+  if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) return;
+  checkFocusInterruption(get, set, c);
+  const extra = drainPendingLog(get, set);
+  get().battle?.log.push(...extra);
 }
 
 /** `c`, en action, est-il au contact (`distanceDeContact` de sa géométrie de combat, `combatGeomOf`) d'un cadavre récent
@@ -117,7 +133,7 @@ export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): b
   const a: Applique = [];
   appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
   battle.log.push(
-    ev('detail', { sorte: 'jet', camp: { nom: nomDe(c), sujet: { teste: RESISTANCE, difficulte: 'intermediaire' }, roll: resultat.roll, cible: resultat.target, dr: resultat.sl }, reussi: resultat.success }, c.id),
+    ev('detail', { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, resultat), reussi: resultat.success }, c.id),
     ...evLines(a, 'etat', c.id),
   );
   return false;
@@ -172,7 +188,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     const base = rawCombatTestBase(c, teste, undefined, cat);
     const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, {}, cat), getTestPolicy(cat));
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
-    out.lines.push({ sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success });
+    out.lines.push({ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success });
     if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }
   }
   return out;
@@ -216,7 +232,7 @@ export const TABLES = {
       const battle = get().battle;
       if (!battle || battle.order[battle.turn] !== hero.id) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
-        set({ battle: { ...battle, acted: true } });
+        set({ battle: { ...battle, acted: true, reserveTenue: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
       set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, sceneMetresPerTile(get().scene)) } });

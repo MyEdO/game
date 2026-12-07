@@ -10,6 +10,7 @@ import { structureDuDomaine } from './interne/domaine';
 import {
   avecApparenceDObjetDonne,
   caracteristiqueChiffreeSchema,
+  chaosAlignSchema,
   countSpecSchema,
   monnaieSchema,
   moneySchema,
@@ -189,8 +190,11 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
 });
 
+/** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 09 l.184 ; ZI 13 l.31 */
+export const CLES_DE_VALEUR_DU_TRAIT = ['value', 'plage', 'parLocalisation'] as const;
+
 /** Les libellés des champs du Trait posé. */
-const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
+const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, alignement: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
  *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
@@ -200,7 +204,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
   const specialisations = lire.specialisations('trait');
   const cat = lire.catalogueLu('trait', 'psychology', 'groupe');
   return (t: TraitPose, ctx: z.RefinementCtx): void => {
-    const valeurs = (['value', 'plage', 'parLocalisation'] as const).filter((k) => t[k] !== undefined);
+    const valeurs = CLES_DE_VALEUR_DU_TRAIT.filter((k) => t[k] !== undefined);
     if (valeurs.length > 1) ctx.addIssue({ code: 'custom', path: [valeurs[1]], message: `Trait « ${t.id} » : « ${valeurs.join(' » et « ')} » disent tous deux sa valeur — une seule de ces clés.` });
     if (t.parLocalisation && t.arg !== undefined) ctx.addIssue({ code: 'custom', path: ['arg'], message: `Trait « ${t.id} » : un Indice par Localisation nomme ses zones, sans Aspect.` });
     if (t.plage && !(Number.isInteger(t.plage.min) && Number.isInteger(t.plage.max) && t.plage.min >= 0 && t.plage.min < t.plage.max)) ctx.addIssue({ code: 'custom', path: ['plage'], message: `Trait « ${t.id} » : une fourchette d'Indice va d'un entier positif ou nul à un entier plus grand.` });
@@ -210,6 +214,8 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
       const refus = t[champ] === undefined || (champ === 'matiere' && armant) ? null : refusDeCapaciteDeTrait(t.id, champ, admet);
       if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: refus });
     }
+    if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
+      ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
       if (!armant)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
@@ -256,6 +262,9 @@ const champsDuTraitPose = {
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige (MDG 16 l.226 ; LDB 16 l.70) ; admise
    *  si la def la déclare. */
   difficulte: difficultySchema.optional(),
+  /** Puissance dont la colonne tire les mutations du Trait sous la règle `corruption-tables-edoc` ; admise si la def
+   *  déclare `mutationAtSpawn`. EDOC 12 l.58, l.63 ; TT 10 l.153 */
+  alignement: chaosAlignSchema.optional(),
   profilDArme: ajustementsDArmeSchema.optional(),
   /** Forme racine de l'arme générique du Trait d'arme, lue au dessin par `armeDuTrait`. #5409 */
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -472,12 +481,17 @@ function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
 }
 export const dotationDeCatalogueSchema = dotationDObjet(objetDeCatalogueSchema, undefined, avecApparenceDeDotation);
 
-/** Dotation d'une MENTION : un bien imprimé que la fiche porte sous sa nature, sans mécanique. #4053 */
+/** Dotation d'une MENTION : un bien imprimé que la fiche porte sous sa nature ; un immeuble désigne la sorte
+ *  d'établissement dont il remplit la fonction (`sorte`), que le héros tient sur la carte (`poserLesBiensDuHeros`).
+ *  #4053 ; MyEdO/game#5484 */
 export const dotationDeMentionSchema = nommerNoeud(nommerChamps(z.strictObject({
   label: z.string().min(1),
   nature: natureDeMentionSchema,
+  sorte: ref('serviceDeLieu').optional(),
   count: countSpecSchema.optional(),
-}), { label: { label: 'libellé' }, nature: { label: 'nature' }, count: { label: 'nombre' } }), { label: 'mention' });
+}).superRefine((mention, ctx) => {
+  if (mention.sorte && mention.nature !== 'immeuble') ctx.addIssue({ code: 'custom', path: ['sorte'], message: 'seule une mention de lieu (nature « immeuble ») désigne une sorte d’établissement.' });
+}), { label: { label: 'libellé' }, nature: { label: 'nature' }, sorte: { label: 'sorte d’établissement' }, count: { label: 'nombre' } }), { label: 'mention' });
 export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 
 /** Dotation d'une ligne hors catalogue : son texte imprimé et sa quantité. */
