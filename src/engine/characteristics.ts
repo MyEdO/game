@@ -26,8 +26,8 @@ export function bonus(value: number): number {
  * qui lisaient `c.characteristics[key]` et attendaient « base + traits » (roll d'Initiative, capacité
  * d'Encombrement, polymorphe, affichage). Les lecteurs qui veulent l'effectif TOTAL prennent `effectiveChar`.
  */
-export function baseWithTraits(c: Combatant, key: CharKey): number {
-  return c.characteristics[key] + (traitCharMods(c.liveTraits)[key] ?? 0);
+export function baseWithTraits(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0);
 }
 
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :
@@ -163,15 +163,17 @@ export function effectiveArmourAt(
 
 /** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.393-401 ; `traits` : LDB 85 l.142
  *  (Fabriqué), LDB 85 l.130 (Endurant). */
-export function maxWounds(chars: Characteristics, size: SizeCategory = 'moyenne', traits?: TraitList): number {
-  return blessuresDesBonus((k) => bonus(chars[k]), size, traits);
+export function maxWounds(
+  chars: Characteristics, size: SizeCategory = 'moyenne', traits: TraitList | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return blessuresDesBonus((k) => bonus(chars[k]), size, traits, cat);
 }
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
-function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits?: TraitList): number {
+function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
   const be = b('endurance');
-  const bfm = traitCapability(traits, 'woundsUseForce') ? b('force') : b('force-mentale');
-  return woundsForSize(b('force'), be, bfm, size, traitCapability(traits, 'bonusWoundsBE') ? be : 0);
+  const bfm = traitCapability(traits, 'woundsUseForce', cat) ? b('force') : b('force-mentale');
+  return woundsForSize(b('force'), be, bfm, size, traitCapability(traits, 'bonusWoundsBE', cat) ? be : 0);
 }
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
@@ -183,8 +185,8 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
   const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
   const effets = (c.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
-    derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits),
-    facteur: isSwarm(c.traits) ? 5 : 1,
+    derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),
+    facteur: isSwarm(c.traits, cat) ? 5 : 1,
     plats: sommeAttrMods(mods, 'wounds', { carac: lire, bonusDe: bonusDuPorteur }, cat) + effets,
   };
 }

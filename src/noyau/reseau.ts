@@ -10,8 +10,8 @@ import type { NetState } from './etat';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { refuserGesteDuSiege } from './refusVisible';
 import {
-  attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, rattacherLeParticipant, refusDAttribuerLEmplacement,
-  refusDAttribuerLeHeros, refusDeRattacherUnParticipant, refusDuSiegeMJ,
+  attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, rattacherLeParticipant, refusDAttribuerLaCompagnie,
+  refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDeRattacherUnParticipant, refusDuSiegeMJ,
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
@@ -87,6 +87,10 @@ export function creerActionsDuReseau(get: Get, set: Set) {
       affecter(refusDAttribuerLEmplacement(s, emplacement, siege), (net) => attribuerLEmplacement({ ...s, net }, emplacement, siege));
     },
     affecterLeSiegeMJ: (siege) => affecter(refusDuSiegeMJ(get().net, siege), (n) => poserLeSiegeMJ(n, siege)),
+    affecterLaCompagnieAuSiege: (compagnie, siege) => {
+      const s = get();
+      affecter(refusDAttribuerLaCompagnie(s, compagnie, siege), (net) => attribuerLaCompagnie(net, s, compagnie, siege));
+    },
     transmettreLesIntentions: (envoyer) => {
       if (originaux) return;
       const etat = get() as unknown as Record<string, unknown>;

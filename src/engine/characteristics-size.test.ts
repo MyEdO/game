@@ -4,30 +4,37 @@ import { maxWounds, effectiveMaxWounds, blessuresReconciliees, blessuresPosees }
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { Characteristics, Combatant } from './types';
 
-const CAT = catalogueDeTest({});
+const source = { book: 'livre-de-base', page: 339 } as const;
+const CAT = catalogueDeTest({
+  'traits.json': [
+    { id: 'fabrique', type: 'traits', label: 'Fabriqué', source, capabilities: { woundsUseForce: true } },
+    { id: 'endurant', type: 'traits', label: 'Endurant', source, capabilities: { bonusWoundsBE: true } },
+    { id: 'nuee', type: 'traits', label: 'Nuée', source, capabilities: { swarm: true } },
+  ],
+});
 
 describe('maxWounds par catégorie de Taille (LDB 85 l.393-401)', () => {
   const chars = { force: 35, endurance: 40, 'force-mentale': 30 } as Characteristics; // BF3, BE4, BFM3 → Moyenne 14
-  it('Moyenne = formule (défaut)', () => expect(maxWounds(chars, 'moyenne')).toBe(14));
-  it('Petite = 2BE+BFM', () => expect(maxWounds(chars, 'petite')).toBe(11));
-  it('Grande = ×2', () => expect(maxWounds(chars, 'grande')).toBe(28));
-  it('Énorme = ×4', () => expect(maxWounds(chars, 'enorme')).toBe(56));
+  it('Moyenne = formule (défaut)', () => expect(maxWounds(chars, 'moyenne', undefined, CAT)).toBe(14));
+  it('Petite = 2BE+BFM', () => expect(maxWounds(chars, 'petite', undefined, CAT)).toBe(11));
+  it('Grande = ×2', () => expect(maxWounds(chars, 'grande', undefined, CAT)).toBe(28));
+  it('Énorme = ×4', () => expect(maxWounds(chars, 'enorme', undefined, CAT)).toBe(56));
 });
 
 describe('maxWounds — Fabriqué substitue le Bonus de Force au Bonus de Force Mentale (LDB 85 l.142)', () => {
   // Fabriqué : FM = 0 (« – » du profil, pas de Caractéristique) → BFM=0 sans substitution.
   const chars = { force: 35, endurance: 40, 'force-mentale': 0 } as Characteristics; // BF3, BE4, BFM0
   const fabrique = [{ id: 'fabrique' }] as never;
-  it('sans le trait : BFM (0) → Moyenne = 3+8+0 = 11', () => expect(maxWounds(chars, 'moyenne')).toBe(11));
-  it('avec Fabriqué : BF (3) remplace BFM → Moyenne = 3+8+3 = 14', () => expect(maxWounds(chars, 'moyenne', fabrique)).toBe(14));
-  it('avec Fabriqué, Taille Grande : delta ×2 (28)', () => expect(maxWounds(chars, 'grande', fabrique)).toBe(28));
+  it('sans le trait : BFM (0) → Moyenne = 3+8+0 = 11', () => expect(maxWounds(chars, 'moyenne', undefined, CAT)).toBe(11));
+  it('avec Fabriqué : BF (3) remplace BFM → Moyenne = 3+8+3 = 14', () => expect(maxWounds(chars, 'moyenne', fabrique, CAT)).toBe(14));
+  it('avec Fabriqué, Taille Grande : delta ×2 (28)', () => expect(maxWounds(chars, 'grande', fabrique, CAT)).toBe(28));
 });
 
 describe('maxWounds — Endurant ajoute le BE avant tout modificateur de Taille (LDB 85 l.130)', () => {
   const chars = { force: 35, endurance: 40, 'force-mentale': 30 } as Characteristics; // BF3, BE4, BFM3
   const endurant = [{ id: 'endurant' }] as never;
-  it('Moyenne : 14 + BE 4 = 18', () => expect(maxWounds(chars, 'moyenne', endurant)).toBe(18));
-  it('Grande : (14 + 4) × 2 = 36, jamais 28 + 4', () => expect(maxWounds(chars, 'grande', endurant)).toBe(36));
+  it('Moyenne : 14 + BE 4 = 18', () => expect(maxWounds(chars, 'moyenne', endurant, CAT)).toBe(18));
+  it('Grande : (14 + 4) × 2 = 36, jamais 28 + 4', () => expect(maxWounds(chars, 'grande', endurant, CAT)).toBe(36));
 });
 
 /** Profil à 30 partout (Moyenne : 3 + 2×3 + 3 = 12), sans Blessures : un porteur NÉ s'y pose. */

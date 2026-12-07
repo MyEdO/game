@@ -5,6 +5,7 @@
  * (`volumeDuMonde`), les arêtes (`aretesDeLaScene`) et les couronnes tombées du plateau (`plateauDeLaScene`), les nappes de toit
  * (`toitsDuMonde`) et les couronnes crénelées (`couronnesDuMonde`).
  */
+import { meteoDuLieu } from '../meteoDuLieu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
@@ -214,6 +215,6 @@ export function echantillonDessine(famille: FamilleDEchantillon, id: string, cat
 export function echantillonDessine(familleOuScene: FamilleDEchantillon | Scene, idOuDecors: string | ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EchantillonDessine {
   const scene = typeof familleOuScene === 'string' ? sceneDEchantillon(familleOuScene, idOuDecors as string, cat) : familleOuScene;
   const decorsServis = typeof idOuDecors === 'string' ? undefined : idOuDecors;
-  const { couronnesAbattues } = plateauDeLaScene(scene, [], 'immersion', cat);
+  const { couronnesAbattues } = plateauDeLaScene(scene, meteoDuLieu({ scene, travelPlan: null }), [], 'immersion', cat);
   return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene, cat), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
 }

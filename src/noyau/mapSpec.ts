@@ -215,6 +215,7 @@ export interface MapSpec {
   desc?: string;
   ambiance?: Scene['ambiance'];
   weather?: Scene['weather'];
+  visibilite?: Scene['visibilite'];
   ambientLight?: string;
   metresPerTile?: number;
   music?: Scene['music'];
@@ -638,6 +639,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.desc !== undefined) s.desc = spec.desc;
   if (spec.ambiance !== undefined) s.ambiance = spec.ambiance;
   if (spec.weather !== undefined) s.weather = spec.weather;
+  if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
   if (spec.music !== undefined) s.music = spec.music;
   if (spec.rest !== undefined) s.rest = spec.rest;
   if (spec.startMessage !== undefined) s.startMessage = spec.startMessage;

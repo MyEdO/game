@@ -125,8 +125,9 @@ export interface MachinerieDuNoyau {
   ouvrirLaBordee: (shipId: IdDeCombattant, targetId: IdDeCombattant) => void;
   /** « Au Contact » (LDB 62 l.176, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
   ouvrirLAuContact: (targetId: IdDeCombattant) => void;
-  /** Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés. */
-  ouvrirLEmpoignade: (targetId: IdDeCombattant) => void;
+  /** Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés ; `membre`, la gratuite de Tentacule qui la paie
+   *  au lieu de l'Action (LDB 85 l.405). */
+  ouvrirLEmpoignade: (targetId: IdDeCombattant, membre?: string) => void;
   // ── La barre de l'actif : ses verbes (`VerbesDeLaBarre`) les appellent ──
   /** ARMEMENT du garde-fou « tour gâché » : le 1er geste de fin de tour EMPREINT l'économie du tour
    *  (`turnEconomyStamp`), le 2ᵉ passe la main (`terminerLeTour`). */

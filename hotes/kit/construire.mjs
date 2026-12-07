@@ -1,5 +1,6 @@
-// Construit la planche du kit (`planche.ts`) pour le navigateur, sous `dist/kit/` à la racine du dépôt (ignoré par git),
-// par la construction commune d'une page (`scripts/web/construire-une-page.mjs`) : la page, sa feuille (celle du kit dans
+// Construit la planche du kit (`planche.ts`, montée par son point d'entrée `hotes/pions/plancheDuKit.ts`) pour le
+// navigateur, sous `dist/kit/` à la racine du dépôt (ignoré par git), par la construction commune d'une page
+// (`scripts/web/construire-une-page.mjs`) : la page, sa feuille (celle du kit dans
 // une page, `page.css`, celles du gabarit et de la fiche, puis celle de la planche) et sa page de recette. #5971
 // Usage : node hotes/kit/construire.mjs
 import { dirname, join } from 'node:path';
@@ -9,5 +10,5 @@ import { construireUnePage } from '../../scripts/web/construire-une-page.mjs';
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
-  await construireUnePage({ racine: ici, sortie: join(ici, '../../dist/kit'), entree: 'planche.ts', feuilles: ['page.css', 'ecran.css', 'fiche.css', 'planche.css'] });
+  await construireUnePage({ racine: ici, sortie: join(ici, '../../dist/kit'), entree: '../pions/plancheDuKit.ts', feuilles: ['page.css', 'ecran.css', 'fiche.css', 'planche.css'] });
 }

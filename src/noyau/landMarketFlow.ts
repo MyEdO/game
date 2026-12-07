@@ -604,7 +604,7 @@ export const TABLES = {
         chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));
         return {};
       }
-      return { applique: [ligneDeTexte(t('lm.aucunAcheteur', { label, lieu: st.label, demande: garanti(step.result.target, step.id, 'Demande du marché') }))] };
+      return { applique: [ligneDeTexte(t('lm.aucunAcheteur', { label, lieu: st.label }))] };
     },
     [LAND_SELL_HALF_KIND]: (get, set, step) => {
       if (step.chosen === 'moitie') chainStep(get, () => openLandSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));

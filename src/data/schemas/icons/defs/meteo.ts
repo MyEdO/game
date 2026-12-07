@@ -20,14 +20,12 @@ export const icons: IconFamily = [
   {
     id: 'meteo/beau',
     label: 'Beau temps',
-    // Un soleil franc et ses rayons.
-    svg: `<circle ${K} cx="12" cy="12" r="4"/><path ${K} d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>`,
+    trace: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',
   },
   {
     id: 'meteo/pluie',
     label: 'Pluie',
-    // Un nuage et trois traits de pluie fine.
-    svg: `${NUAGE}<path ${KF} d="M8.5 18l-.8 2.6M12 18l-.8 2.6M15.5 18l-.8 2.6"/>`,
+    trace: '<path d="M7 14a4 4 0 0 1 .6-8 5.500 5.500 0 0 1 10.600 1.500A3.300 3.300 0 0 1 17.500 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
   },
   {
     id: 'meteo/pluie-diluvienne',
@@ -38,8 +36,7 @@ export const icons: IconFamily = [
   {
     id: 'meteo/neige',
     label: 'Neige',
-    // Un nuage et ses flocons.
-    svg: `${NUAGE}<path ${KF} d="M8.5 18.2v2.4M7.3 19.4h2.4M15.5 18.2v2.4M14.3 19.4h2.4M12 19.6v2.2M10.9 20.7h2.2"/>`,
+    trace: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M12 6l-2-2M12 6l2-2M12 18l-2 2M12 18l2 2"/>',
   },
   {
     id: 'meteo/blizzard',
@@ -51,11 +48,11 @@ export const icons: IconFamily = [
   {
     id: 'meteo/couvert',
     label: 'Ciel couvert',
-    svg: `<g ${K}><path d="M7 17a4 4 0 0 1 .5-8 5 5 0 0 1 9.500 1.500 3.300 3.300 0 0 1 0 6.500zM9 20.500h7"/></g>`,
+    trace: '<path d="M7 17a4 4 0 0 1 .5-8 5 5 0 0 1 9.500 1.500 3.300 3.300 0 0 1 0 6.500zM9 20.500h7"/>',
   },
   {
     id: 'meteo/brume',
     label: 'Brume',
-    svg: `<g ${K}><path d="M4 8h13M7 12h13M4 16h11M9 20h9"/></g>`,
+    trace: '<path d="M4 8h13M7 12h13M4 16h11M9 20h9"/>',
   },
 ];

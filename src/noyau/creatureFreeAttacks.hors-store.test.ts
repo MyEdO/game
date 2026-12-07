@@ -5,7 +5,7 @@ import { activeCombatant, aiCreatureFreeAttacks, resolveRoundBoundary, runEnemyA
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
-import { areGrappling, setGrapple } from '../engine/grapple';
+import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -47,7 +47,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 1;
     const before = H.wounds.current;
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
     // Cible Surprise : aucune défense ; la Blessure critique d'un porteur tenu ouvre son étape (LDB 63 l.30).
     expect(suspended).toBe(true);
     expect(banc.getState().battle!.acted, 'Action intacte pendant la fenêtre').toBe(false);
@@ -62,7 +62,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 2; E.characteristics['capacite-de-combat'] = 1; // rate → pas de +1 du vainqueur
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBeLessThan(2);
   });
 
@@ -72,7 +72,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.size = 'moyenne';
     E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 3; E.characteristics['capacite-de-combat'] = 1;
     H.advantage = 0;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.advantage, 'la cible ne s’est pas défendue : rien ne lui revient').toBe(0);
     expect(b.combatants.find((c) => c.id === E.id)!.advantage, '3 − 1 (coût), et rien d’autre').toBe(2);
@@ -85,7 +85,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 1;
     H.advantage = 3;
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBeLessThan(before);
     expect(h.advantage).toBe(0);
@@ -95,7 +95,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'attaque-caudale', value: 14 }]; E.advantage = 1;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.conditions.some((c) => c.id === 'a-terre')).toBe(true);
   });
@@ -106,7 +106,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 5;
     H.aiControlled = true; // porteur non tenu : ses Blessures critiques sans étape (LDB 63 l.30 ; #1858)
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.pendingFreeAttacks, 'file épuisée pour ce tour').toEqual([]);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before); // ≥ 1 attaque a touché
@@ -116,7 +116,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 0;
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBe(before);
   });
 
@@ -125,7 +125,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'cornes', value: 14 }]; E.advantage = 0; E.chargedThisTurn = true; E.chargeAvecAvantage = true; // réserve vide : la gratuite ne coûte rien
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
   });
 
@@ -133,7 +133,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'cornes', value: 14 }]; E.advantage = 0; E.chargedThisTurn = false;
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBe(before);
   });
 
@@ -144,7 +144,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive');
     H.armour = { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 }; // PA ignorés par le Feu
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
@@ -161,7 +161,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     // PORTÉE encaisse, jamais un décrément direct du champ plat `armour.corps`.
     H.items = [{ uid: 'jaque', name: 'Jaque de cuir', subType: 'cuir-bouilli', kind: 'armor', equipped: true, locs: ['corps'], pa: 2, enc: 1, qualities: [] } as never];
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBeLessThan(before); // BE+4 Dégâts infligés
     expect(h.conditions.some((c) => c.id === 'sonne')).toBe(true);
@@ -172,7 +172,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'souffle', value: 0, arg: 'fumee' }]; E.advantage = 2; E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40; // BE 4
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const smoke = (banc.getState().battle!.zones ?? []).find((z) => z.blocksLoS)!;
     expect(smoke).toBeTruthy();
     expect(smoke.tiles.length).toBeGreaterThan(0);
@@ -220,7 +220,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'tentacules', count: 8, value: 9 }]; E.advantage = 0; E.characteristics['capacite-de-combat'] = 95; // coût 0 : pas besoin d'Avantage
     H.aiControlled = true; // porteur non tenu : ses Blessures critiques sans étape (LDB 63 l.30 ; #1858)
     const before = H.wounds.current;
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
     expect(suspended).toBe(false); // cible Surprise → résolution instantanée
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -234,7 +234,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }, { id: 'constricteur' }, { id: 'vampirique' }]; E.advantage = 1;
     E.wounds = blessuresDeBase(40, 10, E); // blessé → peut se soigner
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
     const eLive = st.battle!.combatants.find((c) => c.id === E.id)!;
@@ -250,7 +250,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'hurlement-fantomatique' }]; E.advantage = 4; E.characteristics.initiative = 40;
     H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 }; // PA ignorés
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.conditions.filter((c) => c.id === 'assourdi').length >= 1).toBe(true);
@@ -264,7 +264,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }, { id: 'venin', arg: 'intermediaire' }]; E.advantage = 1;
     H.characteristics.endurance = 1; // Endurance minime → Résistance ratée quasi à coup sûr
     H.skills = H.skills.filter((s) => s.id !== 'resistance');
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.conditions.some((c) => c.id === 'empoisonne')).toBe(true);
   });
@@ -274,12 +274,13 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'tentacules', count: 1, value: 9 }]; E.advantage = 0; E.characteristics['capacite-de-combat'] = 95; // coût 0
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
     const eLive = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(hLive.conditions.some((c) => c.id === 'empetre')).toBe(true);
     expect(areGrappling(eLive, hLive)).toBe(true); // la touche entame l'Empoignade
+    expect(membreDeLaPrise(eLive, hLive), 'la prise est celle du Tentacule').toBe('tentacules');
   });
 
   it('Langue préhensile : touche une proie plus PETITE → Empêtré, PRISE établie, proie ENTRAÎNÉE vers la créature', () => {
@@ -289,7 +290,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.pos = { x: 10, y: 10 }; E.size = 'grande';
     H.pos = { x: 14, y: 10 }; H.size = 'moyenne';
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive'); // ne peut esquiver
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
     const eLive = st.battle!.combatants.find((c) => c.id === E.id)!;
@@ -310,7 +311,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.characteristics.endurance = 99; H.armour = { ...H.armour, corps: 5 }; // BE 9 + PA ≥ Indice 1 + DR de la touche
     H.wounds = blessuresDeBase(50, 50, H);
     const before = H.wounds.current;
-    aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    aiCreatureFreeAttacks(banc.getState, E);
     const hLive = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(before - hLive.wounds.current, 'la Blessure minimale d’une touche réussie (LDB 62 l.327)').toBe(1);
     expect(hLive.conditions.some((c) => c.id === 'empetre')).toBe(true);
@@ -323,9 +324,9 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.characteristics.force = 90; // Force écrasante
     H.characteristics.force = 1; // la proie perd le Test opposé de Force
     H.wounds = blessuresDeBase(50, 50, H);
-    setGrapple(E, H); // prise déjà établie (tour précédent)
+    empoigner(E, H, 'tentacules'); // prise de son Tentacule, établie au tour précédent
     const before = H.wounds.current;
-    const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspended = aiCreatureFreeAttacks(banc.getState, E);
     expect(suspended).toBe(false);
     const st = banc.getState();
     expect(st.battle!.acted).toBe(false); // résolution GRATUITE : la créature CONSERVE son Action (PAS verrouillée)
@@ -340,8 +341,8 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'tentacules', count: 1, value: 4 }]; E.advantage = 0;
     H.wounds = blessuresDeBase(300, 300, H);
     H.conditions = []; // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
-    setGrapple(E, H);
-    expect(aiCreatureFreeAttacks(banc.getState, banc.setState, E), 'aucune défense ouverte').toBe(false);
+    empoigner(E, H, 'tentacules');
+    expect(aiCreatureFreeAttacks(banc.getState, E), 'aucune défense ouverte').toBe(false);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.freeAttacksThisTurn?.tentacules, 'une gratuite par tentacule').toBe(1);
     expect(banc.getState().pendingDefense ?? null, 'aucune frappe de tentacule en plus').toBeNull();
@@ -358,7 +359,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);
-    const suspendu = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const suspendu = aiCreatureFreeAttacks(banc.getState, E);
     const b = banc.getState().battle!;
     const e = b.combatants.find((c) => c.id === E.id)!;
     expect(isOutOfAction(e), 'la Blessure critique défensive met la créature hors de combat').toBe(true);

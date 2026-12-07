@@ -28,7 +28,7 @@ import { dessinerLesZones } from './elements';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {
-  icone: (id) => ICON_DEFS[id]?.svg ?? '',
+  icone: (id) => ICON_DEFS[id] ?? { svg: '' },
   fond: (id) => `<svg data-fond="${id}"></svg>`,
   paysage: (couches) => `<svg data-paysage="${couches.join(' ')}"></svg>`,
   portrait: (id) => `<i data-combattant="${id}"></i>`,

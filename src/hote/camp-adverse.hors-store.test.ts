@@ -6,6 +6,9 @@
  * refus du verdict (`refusDeLancerLeCombat`) n'écrit rien. Un membre reste un Personnage (arbitrage du 2026-11-29 au
  * ticket) : il dépense son Destin et passe ses Tests de fin de combat.
  */
+import type { EntreeDuJournal } from '../engine/journal';
+import { stepPrecision } from '../noyau/rollSeam';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { describe, it, expect } from 'vitest';
 import { compagnieParId } from '../noyau/compagnies';
 import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
@@ -33,7 +36,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
 import type { GameOp } from '../engine/ops';
 
-const ENTREES = { graine: 5, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 7, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
 const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
@@ -135,16 +138,18 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const destinAvant = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!.fate!;
       expect(destinAvant, 'le membre n’a pas de Destin à dépenser').toBeGreaterThan(0);
       const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'souillee', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2'] }] } } });
-      const issue = jouerLaRencontre(rouverte, [entree]);
+      // Le journal de combat, seule surface de la bande de fin de combat jouée d'office, se lit tant que le combat est ouvert.
+      const journalDeCombat = new Map<string, EntreeDuJournal>();
+      const issue = jouerLaRencontre(rouverte, [entree], { ecouter: () => { for (const e of partie.etat().battle?.log ?? []) journalDeCombat.set(JSON.stringify(e.entree), e.entree); } });
       expect(issue.issue, 'la rencontre ne va pas à son issue').not.toBe('impasse');
       const c1 = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!;
       expect([c1.fate, !!c1.dead], 'le membre mourant n’a pas joué son Destin').toEqual([destinAvant - 1, false]);
       // LDB 19 l.29 : chaque membre, Personnage, passe le Test d'exposition au mutant corrompu.
-      const textes = partie.etat().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null));
       const label = SPEC_SOURCES.exposureLevels.label('mineure');
+      const tests = [...journalDeCombat.values()].flatMap((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.precision?.libelle === stepPrecision(t('step.expoCorruption'), dataLabel(label)) ? [e.camp.nom] : []));
       for (const id of ['c1', 'c2']) {
         const name = nomDe(effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === id)!);
-        expect(textes.filter((x) => x === t('out.corruptExposureResist', { name, label }) || x === t('out.corruptExposureFail', { name, label })), `${id} ne passe pas son Test de fin de combat`).toHaveLength(1);
+        expect(tests.filter((x) => x === name), `${id} ne passe pas son Test d’exposition de fin de combat`).toHaveLength(1);
       }
     } finally {
       partie.fermer();
@@ -164,10 +169,10 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ rencontre: 'bataille' }, t('combat.refus.adversaireAttendu', { id: 'bataille' }));
       refuse({ rencontre: 'gobelins', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, t('combat.refus.adversaireSansEmplacement', { id: 'gobelins' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: 'inconnue', membres: ['c1'] }] } }, t('combat.refus.compagnieInconnue', { id: 'inconnue' }));
-      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, t('combat.refus.compagnieDuGroupe', { nom: t('compagnie.duGroupe') }));
+      refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, t('combat.refus.compagnieTenueParUnSiege', { nom: t('compagnie.duGroupe') }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [] }] } }, t('combat.refus.compagnieSansMembre', { nom: 'Candidats' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [] } }, t('combat.refus.campSansCompagnie'));
-      refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.bande, membres: ['b1'] }], adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, t('combat.refus.groupeEngage'));
+      refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.candidats, membres: ['c1'] }], adverses: [{ compagnie: o.candidats, membres: ['c2'] }] } }, t('combat.refus.groupeEngage'));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }, { compagnie: o.candidats, membres: ['c2'] }] } }, t('combat.refus.compagnieEnDouble', { nom: 'Candidats' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [...ids(TAILLE, 'c'), 'b1'] }] } }, t('combat.refus.adversaireTropNombreux', { n: TAILLE + 1, max: TAILLE }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['b1'] }] } }, t('combat.refus.membreHorsReserve', { id: 'b1', compagnie: o.candidats }));
@@ -225,7 +230,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     }
   });
 
-  it('sous un camp du groupe nommé : chaque compagnie au lieu de la première nommée, celle du groupe admise, aucune dans les deux camps ; le groupe formé au départ de la scène, l’adverse à l’ancre', () => {
+  it('sous un camp du groupe nommé : chaque compagnie au lieu de la première nommée, celle du groupe refusée au camp adverse (MyEdO/game#5221), aucune dans les deux camps ; le groupe formé au départ de la scène, l’adverse à l’ancre', () => {
     const [ICI, AILLEURS] = ['ici', 'ailleurs'].map((id) => lieuDeTest(`camps-${id}`));
     const scene = lisiere();
     const carte: WorldMap = { id: 'carte-des-camps', label: 'Carte des camps', routes: [], places: [ICI, AILLEURS].map((id, i) => ({ id, label: id, pos: { x: i * 10, y: 0 }, scene: { id: scene.id } })) };
@@ -251,7 +256,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ groupe: [loin], adverses: [fort] }, t('pf.autreLieu', { nom: 'Forts' }));
       refuse({ groupe: [{ compagnie: fort.compagnie, membres: ['f1'] }], adverses: [{ compagnie: fort.compagnie, membres: ['f2'] }] }, t('combat.refus.compagnieEnDouble', { nom: 'Forts' }));
       const groupe = partie.etat().compagnieDuGroupe;
-      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, t('combat.refus.compagnieSansMembre', { nom: compagnieParId(partie.etat(), groupe)!.label }));
+      refuse({ groupe: [fort], adverses: [{ compagnie: groupe, membres: [] }] }, t('combat.refus.compagnieTenueParUnSiege', { nom: compagnieParId(partie.etat(), groupe)!.label }));
       partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const { battle, partyPos } = partie.etat();
       const ancre = scene.entryPoints!.adverse;

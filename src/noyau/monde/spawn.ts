@@ -88,7 +88,8 @@ import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEc
 import { groupsFor } from '../../engine/groups';
 import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
-import { bodyShapeForSpecies } from '../../engine/bodyForm';
+import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
+import { garanti } from '../../lib/garanti';
 import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { completerLaPose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
@@ -130,9 +131,11 @@ function tileAt2(scene: Scene | null, x: number, y: number, z: number, cat: Cata
 }
 
 /** Forme du corps d'un Combattant aux Traits `traits` (Tableau de Localisation, LDB 76 l.15-29), lue de même par le spawn
- *  d'une créature et celui d'un statbloc : celle de son espèce (`bodyShapeForSpecies`), la table par défaut pour une Nuée. */
+ *  d'une créature et celui d'un statbloc : celle que déclare le plan de son espèce (`planDeLEspece`), la table par défaut
+ *  pour une Nuée (LDB 85 l.253) ou un statbloc sans espèce. */
 function formeDuCorps(traits: TraitsDesignes, species: string | undefined, cat: Catalogue): BodyShape {
-  return isSwarm(traits, cat) ? 'humanoide' : bodyShapeForSpecies(species);
+  if (species === undefined || isSwarm(traits, cat)) return 'humanoide';
+  return garanti(planDeLEspece(species, cat), species, 'espèce du plan de bestiaire').localisations;
 }
 
 function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): Characteristics {

@@ -2,12 +2,11 @@ import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import { testValue } from './skills';
 import { entreeDe, type Composition } from '../data/schemas/catalogue/catalogue';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 import type { Combatant } from './types';
 
-const documents = livreDe(catalogueDuBanc());
-const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({ ...documents, regles });
+const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({ ...LIVRE_DES_COMPETENCES, regles });
 const parDefaut = sous();
 
 /** Combattant nu : seules les caractéristiques comptent (pas d'avances, états, passifs). */
@@ -30,8 +29,7 @@ describe('testValue — Métier (Savoir) : Int au lieu de Dex (LDB 09 l.358, rè
 });
 
 describe('testValue — Intimidation : caractéristique alternative (LDB 09 l.294, règle optionnelle)', () => {
-  // Les valeurs jouées ici sont EXACTEMENT les `options` de l'entrée `test-intimidation-carac`
-  // (`reglesOptionnelles.json`) — celles que le panneau in-game écrit réellement par `hote/reglesMaison`.
+  // Les valeurs jouées ici sont les `options` de la règle déclarée `test-intimidation-carac`.
   it('défaut F : Intimidation utilise la Force', () => {
     expect(testValue(c(), { skill: { id: 'intimidation' } }, undefined, parDefaut)).toBe(30);
   });
@@ -45,8 +43,8 @@ describe('testValue — Intimidation : caractéristique alternative (LDB 09 l.29
     expect(testValue(c(), { skill: { id: 'intimidation' } }, undefined, sous({ 'test-intimidation-carac': 'max' }))).toBe(60);
   });
   it('AUCUNE option du panneau n’est MORTE : chaque option réglée change réellement le Test', () => {
-    // Le stock d'options vient du registre, jamais d'une liste recopiée : une 5ᵉ option non déclarée sur
-    // l'entrée `skills.json` rougit ICI (c'est ainsi que « FM »/« Int » ont été trouvées inertes).
+    // Le stock d'options vient de la règle déclarée, jamais d'une liste recopiée : une option sans
+    // Caractéristique sur la Compétence déclarée rougit ICI.
     const regle = entreeDe('reglesOptionnelles', 'test-intimidation-carac', parDefaut)!;
     if (regle.kind !== 'mode') throw new Error('test-intimidation-carac : une règle `mode`');
     const rendu = tableTotale(regle.options, (o) => {

@@ -396,6 +396,6 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 180_000); // banc : jusqu’à trente batailles cherchées par `batailleGagneeDuCas` avant le cas
+    }, 300_000); // banc : jusqu’à soixante batailles cherchées par `batailleGagneeDuCas` avant le cas
   }
 });
