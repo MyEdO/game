@@ -69,6 +69,8 @@ import {
   aretesDeLaScene,
   couleurDeMatiere,
   solDuTerrain,
+  horsCarteVuDeHaut,
+  terrainDuPourtour,
   displayHeightAt,
   facesDuDecor,
   memoByRef,
@@ -285,6 +287,10 @@ export interface TerrainEnVue {
   /** Les décors connus de la couche (`entitesConnues`, genre `prop`), chacun avec les faces de son volume
    *  (`posesDesDecors`, `facesDuDecor`) ; `null` : un décor sans volume. */
   decors: (EntiteProjetee & { faces: FaceEnVue[] | null })[];
+  /** Ce qui se voit au-delà des bords de la carte (`horsCarteEnVue`, le hors-carte que Godot pose) : le sol du
+   *  pourtour (`solDuTerrain` de son terrain, `null` en intérieur), la largeur en cases du fondu où il se perd, et la
+   *  pénombre où il se perd. MyEdO/game#6438 */
+  horsCarte: { sol: { teintes: [clair: string, sombre: string]; bati: boolean } | null; fonduCases: number; penombre: string };
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -535,9 +541,16 @@ export function entitesConnues(etat: Jeu): EntiteProjetee[] {
   return scene.entities.filter((e) => !seMontreParLeMonde(scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
 }
 
+/** Le hors-carte d'une carte au pourtour de `terrain` (`TerrainEnVue.horsCarte`). */
+export function horsCarteEnVue(terrain: string | null): TerrainEnVue['horsCarte'] {
+  const { fonduCases, penombre } = horsCarteVuDeHaut();
+  return { sol: terrain === null ? null : solDuTerrain(terrain), fonduCases, penombre };
+}
+
 /** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, son sol
  *  (`solDuTerrain`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
- *  décor posé (`posesDesDecors`, `facesDuDecor`). Mémoïsé par scène (`memoByRef`). */
+ *  décor posé (`posesDesDecors`, `facesDuDecor`) ; son hors-carte (`horsCarteEnVue`). Mémoïsé par scène
+ *  (`memoByRef`). */
 const formesDeLaScene = memoByRef((scene: Scene) => {
   const { w, h } = scene.dimensions;
   const couches = new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => {
@@ -550,7 +563,7 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
     const volume = pose.entId === undefined ? null : facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, baseHeightM: pose.piedM }, metresParCase);
     return volume ? [[pose.entId!, volume.map((f): FaceEnVue => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: couleurDeMatiere(f.material) }))] as const] : [];
   }));
-  return { couches, faces };
+  return { couches, faces, horsCarte: horsCarteEnVue(terrainDuPourtour(scene)) };
 });
 
 /** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand sa couche, le masque de la vision ou ses décors connus
@@ -570,14 +583,14 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
     const rang = scene.layers.findIndex((l) => l.z === z);
     const vue = depuisBase64(masque).subarray(rang * w * h, (rang + 1) * w * h);
     const connue = (x: number, y: number) => vue[y * w + x] > 0;
-    const { couches, faces } = formesDeLaScene(scene);
+    const { couches, faces, horsCarte } = formesDeLaScene(scene);
     const sol = couches.get(z) ?? [];
     const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
     const aretes = aretesDeLaScene(scene)
       .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
       .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
     const decors = connus.map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
-    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors };
+    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors, horsCarte };
   });
 }
 
