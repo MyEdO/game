@@ -4,6 +4,10 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import { positionDuGroupe } from './compagnies';
+import { milieuxDe, ouSeTient, regionDe, trouveDans } from './worldMap';
+import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { findTrappingEnVente } from '../data/schemas/catalogue/objets';
@@ -19,6 +23,7 @@ import {
   offertASonEdition as offertSousLeCatalogue,
   regle,
   type Catalogue,
+  type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -525,24 +530,80 @@ export function traitsPsyChoisissables(h: Combatant): TraitPsyChoisissable[] {
 export const viseDuTrait = (h: Combatant, cle: IdDeTraitPsyPorte | undefined): TraitPsyVise | undefined =>
   (cle === undefined ? undefined : traitsPsyChoisissables(h).find((x) => x.cle === cle)?.vise);
 
-/** Les ops d'issue sous la cible choisie : le retrait d'un Trait psychologique « de votre choix » vise
- *  l'INSTANCE choisie, portée ou non (`opSansObjet` juge une instance disparue). Lu par le verdict et par le Flow de
- *  l'Activité (`flowDeLActivite`). ADE II 09 l.33 */
-export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined): GameOp[] {
-  return ops.map((o): GameOp => (o.op === 'removePsychTrait' && !o.psychType && vise
-    ? { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { cible: vise.cible } : {}) }
-    : o));
+/** La spécialisation choisie à la composition : l'objet que donne le Flow (`objetASpecialiser`), et l'ouvrage qu'elle
+ *  désigne — son id, son nom, et la Difficulté des ingrédients qui modifie les Tests du Flow. VDM 12 l.149, l.364 */
+export interface SpecialisationChoisie {
+  objet: string;
+  ouvrage: Pick<EntreeDuDataset<'trappings'>, 'id' | 'label' | 'difficulteDesIngredients'>;
 }
 
-/** Le Flow de l'entrée d'offre `def`, joué sous la cible choisie `vise` : chaque feuille d'ops passée par `opsCiblees`,
- *  chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand elle a un enjeu et que le Test ne porte pas déjà le
- *  sien. Immuable. ADE II 09 l.33 ; #1117 */
-export function flowDeLActivite(def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined): FlowDeScene {
-  const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
-  return reecrireFlow(def.flow, (n) => {
-    if (n.kind === 'test') return { ...n, test: poserEnjeu(n.test, enjeu) };
-    return n.kind === 'effet' && n.effet.type === 'ops' ? { ...n, effet: { ...n.effet, ops: opsCiblees(n.effet.ops, vise) } } : n;
+/** Les ops d'issue sous les cibles choisies : le retrait d'un Trait psychologique « de votre choix » vise
+ *  l'INSTANCE choisie `vise`, portée ou non (`opSansObjet` juge une instance disparue) ; l'objet à spécialiser, donné sans
+ *  spécialisation, reçoit l'ouvrage choisi (`specialisation`). Lu par le verdict et par le Flow de l'Activité
+ *  (`flowDeLActivite`). ADE II 09 l.33 ; VDM 12 l.364 */
+export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): GameOp[] {
+  return ops.map((o): GameOp => {
+    if (o.op === 'removePsychTrait' && !o.psychType && vise) return { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { cible: vise.cible } : {}) };
+    return o.op === 'giveTrapping' && o.objet && !o.objet.spec && o.objet.id === specialisation?.objet
+      ? { ...o, objet: { ...o.objet, spec: specialisation.ouvrage.id } } : o;
   });
+}
+
+/** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise` et `specialisation` : chaque feuille d'ops
+ *  passée par `opsCiblees`, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand elle a un enjeu et que le
+ *  Test ne porte pas déjà le sien, et modifié par la Difficulté des ingrédients de l'ouvrage quand elle n'est pas nulle.
+ *  Immuable. ADE II 09 l.33 ; #1117 ; VDM 12 l.364 */
+export function flowDeLActivite(def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): FlowDeScene {
+  const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
+  const ouvrage = specialisation?.ouvrage;
+  const situation = ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : [];
+  return reecrireFlow(def.flow, (n) => {
+    if (n.kind === 'test') {
+      const test = poserEnjeu(n.test, enjeu);
+      return { ...n, test: situation.length ? { ...test, modificateurs: [...(test.modificateurs ?? []), ...situation] } : test };
+    }
+    return n.kind === 'effet' && n.effet.type === 'ops' ? { ...n, effet: { ...n.effet, ops: opsCiblees(n.effet.ops, vise, specialisation) } } : n;
+  });
+}
+
+/** La spécialisation que la composition de `def` choisit, l'ouvrage `ouvrage` posé : l'objet que donne son Flow
+ *  (`objetASpecialiser`) et l'entrée de l'ouvrage ; `undefined` sans l'un d'eux. VDM 12 l.364 */
+export function specialisationChoisie(def: Pick<ActivityDef, 'flow'>, ouvrage: string | undefined, cat: Catalogue): SpecialisationChoisie | undefined {
+  const objet = def.flow && objetASpecialiser(def.flow, cat);
+  const entree = ouvrage === undefined ? undefined : entreeDe('trappings', ouvrage, cat);
+  return objet && entree ? { objet: objet.id, ouvrage: entree } : undefined;
+}
+
+/** L'objet que la réussite du Flow `flow` donne sans spécialisation, quand son trapping déclare le registre qui la
+ *  désigne (`specsSource`) : la composition la choisit (`ouvrage`). VDM 12 l.364 */
+export function objetASpecialiser(flow: FlowDeScene, cat: Catalogue): (EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }) | undefined {
+  for (const o of opsHorsDeLEchec(flow)) {
+    const objet = o.op === 'giveTrapping' && o.objet && !o.objet.spec ? entreeDe('trappings', o.objet.id, cat) : undefined;
+    if (objet?.specsSource) return { ...objet, specsSource: objet.specsSource };
+  }
+  return undefined;
+}
+
+/** Les ouvrages que la composition de `def` peut choisir : le pool du registre de l'objet que donne son Flow
+ *  (`objetASpecialiser`). VDM 12 l.364 */
+export function ouvragesASpecialiser(def: Pick<ActivityDef, 'flow'>, cat: Catalogue): string[] {
+  const objet = def.flow && objetASpecialiser(def.flow, cat);
+  return objet ? poolDeSpecs({ specsSource: objet.specsSource }, cat) : [];
+}
+
+/** Refus de l'ouvrage `ouvrage` que vise la spécialisation de l'objet `objet` : ouvrage à choisir (`conclue`), hors du
+ *  pool de l'objet, puis, sous `ingredients-a-proximite`, un ouvrage dont aucun milieu ne se trouve dans la région où
+ *  se tient le groupe — sans milieu, il n'en a aucun. VDM 12 l.147, l.364 ; VDM 02 l.800 */
+function refusDeLOuvrageASpecialiser(
+  s: EtatDeComposition, objet: EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }, ouvrage: string | undefined, conclue: boolean,
+): string | null {
+  const cat = catalogueDu(s);
+  if (ouvrage === undefined) return conclue ? t('interlude.choisir.specialisation', { source: nomDeLaSourceDeSpecs(objet.specsSource) }) : null;
+  if (!poolDeSpecs({ specsSource: objet.specsSource }, cat).includes(ouvrage)) return t('if.trappingUnknown', { id: ouvrage });
+  if (!regle('ingredients-a-proximite', cat)) return null;
+  const choisi = garanti(entreeDe('trappings', ouvrage, cat), ouvrage, 'ouvrage à spécialiser');
+  if (!choisi.milieux) return t('if.ingredientsSansEmplacement', { label: choisi.label });
+  return trouveDans(milieuxDe(s.worldMap, regionDe(s.worldMap, ouSeTient(s))), choisi.milieux, cat) ? null : t('if.ingredientsLoin', { label: choisi.label });
 }
 
 /** Le Savoir (Magie) qu'exige l'identification d'un artefact, ou `undefined`. ADE II 4 l.41 */
@@ -739,7 +800,9 @@ function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDAc
   if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
   if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement);
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.talent');
-  return refusDOuvertureDActivite(s, heroId, def, c.cibles, conclue);
+  const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
+  const refus = objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue) : null;
+  return refus ?? refusDOuvertureDActivite(s, heroId, def, c.cibles, conclue);
 }
 
 /** Le refus de la valeur `valeur` de l'axe `axe` offerte à la composition : celui du brouillon `c` où elle est posée,

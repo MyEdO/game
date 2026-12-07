@@ -13,7 +13,7 @@ import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec, Sexe, SourceRef } from '../grammaire/valeurs';
+import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
@@ -156,12 +156,25 @@ export function libelleDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, specI
   return libelleDeSource(SOURCES_DE_SPECS[source], (id) => entreeDeSpecSource(source, id, cat))(specId);
 }
 
-/** Libellé de spécialisation sous le catalogue passé. */
+/** Une valeur est-elle une source de spécialisations (`SOURCES_DE_SPECS`) ? */
+const estSourceDeSpecs = (v: unknown): v is SpecsSource => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SOURCES_DE_SPECS, v);
+
+/** Libellé de spécialisation sous le catalogue passé : la définition `refId` de la catégorie `category` la résout par
+ *  le registre qu'elle déclare (`specsSource`), sinon par ses `specs` inline ; sinon la spécialisation est la précision
+ *  imprimée, rendue telle quelle. */
 export function specLabel(category: string, refId: string, specId: string, cat: Catalogue): PlayerText {
-  const def = category === 'skills' ? entreeDe('skills', refId, cat) : category === 'talents' ? entreeDe('talents', refId, cat) : undefined;
-  if (def?.specsSource) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
-  const entry = def?.specs?.find((s) => s.id === specId);
+  const def = entreeDeLaCategorie(category, refId, cat);
+  if (estSourceDeSpecs(def?.specsSource)) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
+  const inline = category === 'skills' || category === 'talents' ? entreeDe(category, refId, cat)?.specs : undefined;
+  const entry = inline?.find((s) => s.id === specId);
   return entry ? specEntryLabel(entry) : dataLabel(specId);
+}
+
+/** L'entrée d'id `id` de la catégorie Codex `category` sous `cat`, telle que sa collection la porte. */
+function entreeDeLaCategorie(category: string, id: string, cat: Catalogue): EntreeNommable | undefined {
+  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_LA_CATEGORIE, category)) return undefined;
+  const d = DATASET_DE_LA_CATEGORIE[category];
+  return entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
 }
 
 /** L’entrée nommable d’une catégorie Codex, lue par id sous `cat`. */
@@ -172,9 +185,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
     case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
   }
-  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_LA_CATEGORIE, category)) return undefined;
-  const d = DATASET_DE_LA_CATEGORIE[category];
-  const entree = entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
+  const entree = entreeDeLaCategorie(category, id, cat);
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;
 }
 
