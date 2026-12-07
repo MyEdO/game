@@ -27,6 +27,8 @@ import type {
   ScheduledEffect,
   Suite,
   RevealEntry,
+  Perte,
+  PertesDuMembre,
 } from './pendings';
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
@@ -194,7 +196,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert } from '../data/schemas/catalogue/semences';
 import { designeGaranti } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { loseWounds, inDeathCondition, isOutOfAction } from '../engine/conditions';
+import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { avecLeLot, ecrireLesPorteurs, lotDeLObjet, sansLeLot } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -426,13 +428,43 @@ export function butinDesVaincus(
   });
 }
 
-/** Livre les lignes `lignes` au héros `heroId` (défaut : le premier du groupe, `choisirHeros`). Une ligne `transfert`
- *  change son lot de porteur par le cœur de `transmettreLObjet` (`sansLeLot`, `avecLeLot`, `ecrireLesPorteurs`), son
- *  porteur écrit s'il est encore en jeu ; une ligne `effect` joue son `giveTrapping`. */
-export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], heroId?: string): SignalDeSuite {
-  const transferts = lignes.flatMap((g) => (g.transfert ? [g.transfert] : []));
-  const receveur = transferts.length ? choisirHeros(get(), heroId) : null;
-  if (receveur) {
+/** Ce que portaient les héros avant la réécriture de fin de combat (`finalizeBattle`), par id : le nombre de leurs
+ *  critiques subis, les `uid` de leurs séquelles. */
+export type AvantLesPertes = ReadonlyMap<string, { critiques: number; sequelles: ReadonlySet<string> }>;
+
+/** L'instantané `AvantLesPertes` des héros `heros`. */
+export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
+  new Map(heros.map((h) => [h.id, { critiques: h.critEntriesSuffered?.length ?? 0, sequelles: new Set((h.traumas ?? []).map((t) => t.uid)) }]));
+
+/** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
+ *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
+ *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée. #5742 */
+export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
+  return heros.flatMap((h) => {
+    const c = combattants.find((x) => x.id === h.id);
+    const deja = avant.get(h.id);
+    const pertes: Perte[] = [
+      ...(h.dead ? [{ genre: 'mort' } as const] : []),
+      ...(c?.exitReason ? [{ genre: 'sortie', raison: c.exitReason } as const] : []),
+      ...(c && !h.dead && !c.exitReason && hasCondition(c, COND.inconscient, cat) ? [{ genre: 'horsDeCombat' } as const] : []),
+      ...(h.critEntriesSuffered ?? []).slice(deja?.critiques ?? 0).map((critId) => ({ genre: 'critique', critId }) as const),
+      ...(h.traumas ?? []).filter((t) => !deja?.sequelles.has(t.uid)).map((t) => ({ genre: 'sequelle', traumaUid: t.uid }) as const),
+    ];
+    return pertes.length ? [{ heroId: h.id, pertes }] : [];
+  });
+}
+
+/** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
+ *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
+ *  `transmettreLObjet` (`sansLeLot`, `avecLeLot`, `ecrireLesPorteurs`), son porteur écrit s'il est encore en jeu ; une
+ *  ligne `effect` joue son `giveTrapping`. */
+export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): SignalDeSuite {
+  const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
+  for (const g of lignes) {
+    const receveur = g.transfert ? choisirHeros(get(), destinataires[g.uid]) : null;
+    if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
+  }
+  for (const { receveur, transferts } of parReceveur.values()) {
     const lotsDe = (porteur: string) => transferts.filter((u) => u.porteur === porteur).flatMap((u) => u.lot);
     set((s: Jeu) => ecrireLesPorteurs(s, {
       ...Object.fromEntries(transferts.map((u) => [u.porteur, (items: ItemInstance[]) => sansLeLot(items, lotsDe(u.porteur))])),
@@ -442,7 +474,7 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
       get().ecrireAuJournal(entreeDeFait(receveur, faitDAcquisition(receveur, objetRecu(objet), 1)));
     }
   }
-  const effets = lignes.flatMap((g) => (g.effect ? [heroId ? { ...g.effect, heroId } : g.effect] : []));
+  const effets = lignes.flatMap((g) => (g.effect ? [destinataires[g.uid] ? { ...g.effect, heroId: destinataires[g.uid] } : g.effect] : []));
   return effets.length ? applyEffects(get, set, effets) : undefined;
 }
 
@@ -481,17 +513,23 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
   return undefined;
 }
 
-/** Attribue la ligne `uid` du butin (`pendingLoot` ou `pendingVictory`) au héros choisi (`livrerLeButin` : qualités,
- *  teinte et identification conservées), la ligne quitte la fenêtre. Source unique de l'attribution (victoire ET
- *  fenêtre de loot), corps des choix `butin.ligne` et `victoire.ligne`. */
-export function attribuerLaLigne(get: Get, set: SetFn, key: 'pendingLoot' | 'pendingVictory', uid: IdDeLigneDeButin, heroId: string) {
-  const bucket = garanti(get()[key], key, 'butin ouvert');
+/** Attribue la ligne `uid` du butin hors combat (`pendingLoot`) au héros choisi (`livrerLeButin` : qualités, teinte et
+ *  identification conservées), la ligne quitte la fenêtre. Corps du choix `butin.ligne`. */
+export function attribuerLaLigne(get: Get, set: SetFn, uid: IdDeLigneDeButin, heroId: string) {
+  const bucket = garanti(get().pendingLoot, 'pendingLoot', 'butin ouvert');
   const ligne = garanti(bucket.gear?.find((g) => g.uid === uid), uid, 'ligne de butin');
   // Une ligne de butin est un `giveTrapping` ou un transfert par construction (`gearFromEffects`, `butinDesVaincus`) :
   // elle ne porte aucun canal de dés, donc le retrait qui suit ne peut pas passer devant un dé (#1508).
-  nePeutPasDifferer(livrerLeButin(get, set, [ligne], heroId), 'attribuerLaLigne');
-  const retrait: PatchDeFlux = { [key]: { ...bucket, gear: (bucket.gear ?? []).filter((g) => g.uid !== uid) } };
+  nePeutPasDifferer(livrerLeButin(get, set, [ligne], { [uid]: heroId }), 'attribuerLaLigne');
+  const retrait: PatchDeFlux = { pendingLoot: { ...bucket, gear: (bucket.gear ?? []).filter((g) => g.uid !== uid) } };
   set(retrait);
+}
+
+/** Destine la ligne `uid` du butin de la victoire au héros `heroId`, reprenable : la ligne reste à la fenêtre, et sa
+ *  fermeture la livre à son destinataire (`livrerLeButin`). Corps du choix `victoire.ligne`. */
+export function destinerLaLigne(get: Get, set: SetFn, uid: IdDeLigneDeButin, heroId: string) {
+  const pv = garanti(get().pendingVictory, 'pendingVictory', 'victoire ouverte');
+  set({ pendingVictory: { ...pv, destinataires: { ...pv.destinataires, [uid]: heroId } } });
 }
 
 /** Les créatures que le choix `victoire.depecer` offre : les vaincues de `pendingVictory` à profil de récolte. ZI 13 */

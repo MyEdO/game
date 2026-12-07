@@ -3,6 +3,10 @@
 import { expect, vi } from 'vitest';
 import type { Entete } from '../../src/hote/partieDeTest';
 
+/** Le geste qui ferme le récit de la fin du combat (`GABARITS.recit`) : le rond de la fin, ou la plaque sous la bannière
+ *  d'issue. */
+export const GESTE_DU_RECIT = '.ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]';
+
 /** Le plafond des clics d'une rencontre jouée par l'automate. */
 const PLAFOND = 800;
 
@@ -31,14 +35,14 @@ interface Memoire { cle: string; etape: number; vers: string | null; essais: num
 
 /**
  * Le prochain élément que le joueur presse parmi ceux que l'écran montre : le geste mis en avant d'une fenêtre (jets
- * compris), sinon son premier geste, sinon la première valeur d'un réglage qu'elle laisse à trancher (le choix d'une
+ * compris) ou celui qui ferme le récit de la fin du combat (`GESTE_DU_RECIT`), sinon son premier geste, sinon la première valeur d'un réglage qu'elle laisse à trancher (le choix d'une
  * étape, Dévier ou Subir, qui ouvre sa validation) ; à son tour, une cible désignée (`cible`), l'attaque armée puis désarmée, une
  * case atteignable qui rapproche l'actif de l'ennemi le plus proche, l'attaque encore, puis la fin du tour. `null` :
  * rien à presser.
  */
 function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const jouables = (sel: string) => [...racine.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
-  const fenetre = jouables('[data-zone^="fenetre."] .plaque.armee[data-jeu]')[0] ?? jouables('[data-zone="fenetre.gestes"] [data-jeu]')[0]
+  const fenetre = jouables(`[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}`)[0] ?? jouables('[data-zone="fenetre.gestes"] [data-jeu]')[0]
     ?? jouables('[data-zone="fenetre.reglages"] [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
   const fin = jouables('[data-zone="combat.offres"] [data-id="fin-de-tour"]')[0];
@@ -108,9 +112,12 @@ export function avancerJusquALaMain(ecran: HTMLElement, racine: HTMLElement): nu
   return vus.size - 1;
 }
 
-/** Presse la plaque armée de la fenêtre que la main montre. */
+/** La plaque armée de la fenêtre que la main montre, ou le geste qui ferme son récit de la fin du combat. */
+export const PLAQUE_DE_LA_FENETRE = `.main [data-zone^="fenetre."] .plaque.armee[data-jeu], .main ${GESTE_DU_RECIT}`;
+
+/** Presse la plaque de la fenêtre que la main montre (`PLAQUE_DE_LA_FENETRE`). */
 export const presserLaFenetre = (racine: HTMLElement) => {
-  const plaque = racine.querySelector('.main [data-zone^="fenetre."] .plaque.armee[data-jeu]');
+  const plaque = racine.querySelector(PLAQUE_DE_LA_FENETRE);
   expect(plaque, 'aucune fenêtre dans la main').toBeTruthy();
   cliquer(plaque!);
 };

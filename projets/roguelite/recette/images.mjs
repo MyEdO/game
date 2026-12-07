@@ -7,7 +7,17 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
-import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, polices, surLaPartieFixe } from './commun.mjs';
+import {
+  CAPTURES,
+  erreurs,
+  fenetreDuCombat,
+  GESTE_DU_RECIT,
+  jouerLeCombat,
+  lancer,
+  page,
+  surLaPartieFixe,
+  polices,
+} from './commun.mjs';
 
 const REFERENCE = fileURLToPath(new URL('./reference', import.meta.url));
 /** L'écart toléré par canal : la composition d'un calque filtré (un portrait hors de combat) varie d'une unité d'une
@@ -60,7 +70,7 @@ if (await p.$('.carton')) {
   // Le combat revu depuis le carton de sa salle, en source figée, jusqu'à sa bannière, sur l'horloge arrêtée.
   if (await p.$('.carton [data-a="revoir"]')) {
     await p.clock.pauseAt(await p.evaluate(() => Date.now()) + 1000);
-    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click('#combat-fin');
+    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click(GESTE_DU_RECIT);
     await p.clock.resume();
   }
   await p.click('.carton [data-a="fermer"]');

@@ -607,7 +607,7 @@ export interface EtatDeJeu {
   /** Le tour de campagne en cours (`noyau/tourDeCampagne.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
-  /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
+  /** Le site où se tient le groupe (`entrerAuSite`, `quitterLeSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;

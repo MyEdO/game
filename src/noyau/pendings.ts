@@ -126,15 +126,28 @@ export interface PendingVictory {
   gear?: LootGear[];
   /** Les vaincus par fiche et par vue du groupe (`porteurEnVue`) : un groupe hors de vue porte le nom neutre (#4017). */
   defeated: { nom: PlayerText; count: number; creatureId?: string; enVue: boolean }[];
+  /** Le destinataire de chaque ligne de `gear`, par `uid` de ligne (`destinerLaLigne`), que la sortie de la victoire
+   *  livre ; une ligne sans destinataire va au premier héros (`livrerLeButin`). */
+  destinataires: Readonly<Record<string, string>>;
   /** Créatures déjà récoltées (« Précieuses Entrailles », ZI) sur cet écran — grise le bouton (par id). */
   harvested?: string[];
-  /** Messages de journal de la victoire (Effets `journal` de onVictory) — affichés DANS l'écran (#9). */
-  messages?: string[];
-  /** Effets DIFFÉRÉS au clic « Continuer » (téléport/dialogue/combat) — sinon ils masquent l'écran (#9). */
+  /** Effets DIFFÉRÉS à la sortie de la victoire (téléport/dialogue/combat) — sinon ils masquent l'écran (#9). */
   onContinue?: Effect[];
   /** COOP (spec §4bis) : ✓ de chaque siège — l'écran est synchronisé, l'hôte ferme à l'unanimité. */
   readyBySeat?: Record<number, boolean>;
+  /** Les pertes du combat, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
+  pertes: PertesDuMembre[];
 }
+/** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
+ *  critique subi (`critEntriesSuffered`), une séquelle (`traumas`). #5742 */
+export type Perte =
+  | { genre: 'mort' }
+  | { genre: 'sortie'; raison: NonNullable<Combatant['exitReason']> }
+  | { genre: 'horsDeCombat' }
+  | { genre: 'critique'; critId: string }
+  | { genre: 'sequelle'; traumaUid: string };
+/** Les pertes d'un membre, dans l'ordre : mort, sortie, hors de combat, critiques, séquelles. #5742 */
+export interface PertesDuMembre { heroId: string; pertes: Perte[] }
 /** CONVERSATION EN COURS : le dialogue ouvert, le nœud courant, l'interlocuteur de session, et la
  *  `session` — id MONOTONE posé à l'ouverture par l'unique fabrique `ouvrirDialogue`
  *  (`noyau/dialogue.ts`). La session REGROUPE les tours d'une même conversation à la relecture : deux
@@ -1753,7 +1766,7 @@ export type Cloture =
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Dénouement d'une séquence allée au bout sous un geste hors cascade ouvert (`dispatchCascadeDone`), joué à sa
    *  fermeture. #5640 */
   | { verbe: 'denouerLaSequence'; done: PendingCascade }

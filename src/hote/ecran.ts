@@ -129,6 +129,7 @@ import {
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
 import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
+import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
@@ -149,6 +150,7 @@ import {
   type Formulaire,
   type Icone,
   type Jet,
+  boutonDeGeste,
   type Jeu as JeuDeLHote,
   type Ligne,
   type PanneauDeLHote,
@@ -563,7 +565,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
     ...destinEnJeu(etat, cle),
-    ...victoire(etat, cle),
+    ...victoire(etat),
     ...texteDuDocument(etat),
   ];
 }
@@ -1121,18 +1123,11 @@ function texteDuDocument(etat: Jeu): Element[] {
   return doc ? [ligne('lecture', redigerLeDocument(doc).texte)] : [];
 }
 
-/** La victoire en attente : l'Expérience gagnée par chaque héros et l'argent pris en puces, puis chaque adversaire vaincu et chaque
- *  message de la rencontre ; l'équipement s'attribue par les réglages de la fenêtre (`fenetreDuButin`). */
-function victoire(etat: Jeu, cle: string): Element[] {
-  const v = etat.pendingVictory;
-  if (!v) return [];
-  const argent = formatMoney(v.gold);
-  return [
-    ...Object.entries(v.xp).map(([id, px]) => puce(`${cle}/xp/${id}`, t('ecran.victoire.xp', { nom: garanti(nomEnVue(etat, id), id, 'héros de la victoire') }), avecSigne(px), null, 'reussite')),
-    ...(v.gold.gold || v.gold.silver || v.gold.brass ? [puce(`${cle}/argent`, t('ecran.victoire.argent'), argent, null, 'reussite')] : []),
-    ...v.defeated.map((d, i) => ligne(`${cle}/vaincu/${i}`, d.count > 1 ? t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count }) : d.nom)),
-    ...(v.messages ?? []).map((m, i) => ligne(`${cle}/message/${i}`, m)),
-  ];
+/** La victoire en attente, telle que son récit la dit (`recitDeLaFenetre`) : la suite de son titre, une ligne par
+ *  morceau, ses pertes, puis ses vaincus ; le butin, le dépeçage et la sortie restent les gestes de la fenêtre. */
+function victoire(etat: Jeu): Element[] {
+  const r = etat.pendingVictory ? recitDeLaFenetre(etat) : null;
+  return r ? [...r['recit.titre'].flatMap((e) => e.elements), ...r['recit.pertes'], ...r['recit.vaincus'].filter((e) => e.type === 'ligne')] : [];
 }
 
 /** Le Sauvetage par le Destin en attente : ce qui emporte le héros, sa mort sans sacrifice au détail, et ses Points de
@@ -1631,11 +1626,6 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
     )) : []),
   ];
 }
-
-/** Un geste du noyau (`GesteDuNoyau`) en bouton, pressé quand il dit l'état courant, refusé avec sa raison. */
-const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton => ({
-  type: 'bouton', id, libelle, jeu: { type: g.verbe, args: g.args }, presse, focus: false, detail: null, touche: null, refus,
-});
 
 /** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
 const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);
