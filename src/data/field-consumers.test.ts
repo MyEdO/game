@@ -373,8 +373,8 @@ describe('cas fondateur #903 — qui lit TrappingRef.spec ?', () => {
   /**
    * `TrappingRef.spec` a DEUX lecteurs directs, un par ROLE : `resoudre`
    * (`src/engine/trappingChoices.ts`) qui reconduit la spec en résolvant un emplacement
-   * `qualityChoice`, et `gabaritDeLaRef` (`src/engine/items.ts`) qui la matérialise sur l'`ItemInstance`
-   * pour `itemFromTrappingRef` — sans quoi la spécialisation se perd entre la dotation et le sac (#1463
+   * `qualityChoice`, et `gabaritSpecialise` (`src/engine/items.ts`) qui la matérialise sur l'`ItemInstance`
+   * pour `itemFromTrappingRef` et `itemFromGive` — sans quoi la spécialisation se perd entre la dotation et le sac (#1463
    * L-ref-1). Le RENDU, lui, n'en est pas un : « base (spec) » passe par `refLabel`
    * (`src/data/index.ts`), SOURCE UNIQUE partagée par toute référence, son paramètre est un `RefDesignee` —
    * un lecteur mesuré dans `data/index.ts` signalerait une SECONDE définition du rendu, et c'est ce
@@ -394,8 +394,8 @@ describe('cas fondateur #903 — qui lit TrappingRef.spec ?', () => {
       'TrappingRef.spec devrait avoir EXACTEMENT 2 lecteurs : la résolution de choix et la matérialisation'
         + `\nSites des lectures : ${sites}`,
     ).toEqual([
-      'src/engine/items.ts @gabaritDeLaRef',
-      'src/engine/items.ts @gabaritDeLaRef',
+      'src/engine/items.ts @gabaritSpecialise',
+      'src/engine/items.ts @gabaritSpecialise',
       'src/engine/trappingChoices.ts @resoudre',
     ]);
     expect(

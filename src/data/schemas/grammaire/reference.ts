@@ -426,8 +426,8 @@ export type Somme = z.infer<typeof sommeSchema>;
 
 const idDObjetDeCatalogue = idDe('trapping');
 
-/** Objet du catalogue doté tel quel, sans emplacement : sa `spec` est la précision de la dotation, pas une
- *  Spécialisation. Membre d'un lot (`lotDeDotationSchema`). */
+/** Objet du catalogue doté tel quel, sans emplacement : sa `spec` est la précision imprimée de la dotation, que le pool
+ *  de son trapping (`specsSource`) ne juge pas. Membre d'un lot (`lotDeDotationSchema`). */
 const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.strictObject({
   id: idDObjetDeCatalogue,
   spec: z.string().optional(),
@@ -554,8 +554,9 @@ export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDot
  *  véhicule ou bête — SOCLE POSSESSIONS #615/#617 §9), somme d'argent (`sommeSchema`), mention par nature
  *  (`dotationDeMentionSchema`), « 1 parmi » (`pick`, `{ pick: 1, of }`, RÉCURSIF, EN MIROIR d'`advancementRefSchema`,
  *  dont une option peut aussi être un lot `{ lot }`), ou joker d'arme (`wildcard`, + `groupe`, + `qualityChoice`). Composé
- *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION d'un objet, nommée comme telle : `trappings.json` ne
- *  déclare aucun catalogue de Spécialisations. */
+ *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION imprimée d'un
+ *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
+ *  y désigne une entrée de ce pool. */
 export type TrappingRef = FormeDeDotation | Parmi<1, FormeDeDotation | LotDeDotation>;
 const autresFormesDesPossessions = [
   dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
