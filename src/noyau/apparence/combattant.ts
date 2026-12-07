@@ -117,12 +117,12 @@ function armuresDuCombattant(c: Combatant, armes: ReadonlySet<string>, cat: Cata
   return (equipees.length ? equipees : armureDeStatbloc(c, cat)).sort((a, b) => b.couche - a.couche).map((a) => a.objet);
 }
 
-/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `pieceRacine`). */
-function uneFoisParPiece(portees: readonly Portee[], cat: Catalogue): Portee[] {
+/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `cle.racine`). */
+function uneFoisParPiece(portees: readonly Portee[]): Portee[] {
   const vues = new Set<string>();
   return portees.filter(({ cle }) => {
     if (cle.champ !== 'piece') return true;
-    const racine = pieceRacine(cle.id, cat)?.id ?? cle.id;
+    const racine = cle.racine ?? cle.id;
     if (vues.has(racine)) return false;
     vues.add(racine);
     return true;
@@ -166,7 +166,7 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
- *  sa carrière et de son culte. Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant un objet de tête ou une armure portée à la tête. Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
@@ -183,10 +183,10 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const { portees, rapport } = porteesDesObjets(objets, undefined, cat);
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const { portees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
-  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
+  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
   const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
   const embleme = emblemeDe(c, cat);
   return {
@@ -195,7 +195,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       ...(coiffure ? [coiffure] : []),
       ...portees,
       ...piecesDeTenue.filter((p) => !occupeLaTete || couvreChefDeLaPiece(p, cat) === undefined),
-    ], cat),
+    ]),
     rapport,
     ...(embleme ? { embleme } : {}),
     ...paletteDuCombattant(c, race, tenue, cat),

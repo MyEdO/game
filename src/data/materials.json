@@ -989,6 +989,13 @@
     "color": "#683b2d"
   },
   {
+    "id": "fourrure-blanche",
+    "type": "materials",
+    "label": "Fourrure blanche",
+    "domain": "couleur",
+    "color": "#e6e2d8"
+  },
+  {
     "id": "vert-feuille",
     "type": "materials",
     "label": "Vert feuille",
@@ -1232,6 +1239,13 @@
     "label": "Tissu vert sombre",
     "domain": "couleur",
     "color": "#3b423a"
+  },
+  {
+    "id": "tissu-bleu-pale",
+    "type": "materials",
+    "label": "Tissu bleu pâle",
+    "domain": "couleur",
+    "color": "#8ec4c4"
   },
   {
     "id": "vert-fiole",

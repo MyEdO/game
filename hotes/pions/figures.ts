@@ -2,7 +2,11 @@
  * Les pions et leurs bustes, d'après les apparences projetées par l'hôte.
  * Pied en (0, 0), regard vers la droite.
  */
-import { dessinDuCorpsPorte, idsDeLaPiecePortee, svgDeLEmblemePorte, type CombattantProjete } from '../../src/hote/projection';
+import {
+  dessinDuCorpsPorte,
+  svgDeLEmblemePorte,
+  type CombattantProjete,
+} from '../../src/hote/projection';
 import { SLOTS } from '../../src/lib/palette';
 import { melange } from '../kit/peinture';
 
@@ -65,6 +69,9 @@ const COIFFES: Readonly<Partial<Record<string, Coiffe>>> = {
   tiare: 'tiare', 'couronne-de-feuilles': 'feuilles', ramure: 'ramure', 'tete-de-loup': 'tete-de-loup',
 };
 
+/** Les ids que montre la pièce portée : le sien, puis celui de sa pièce `racine` s'il est une variante (#3446). */
+const idsDeLaPiece = ({ cle }: Portee): string[] => (cle.champ !== 'piece' ? [] : cle.racine === undefined ? [cle.id] : [cle.id, cle.racine]);
+
 const MUSEAU_DE_LA_TETE: Readonly<Partial<Record<string, Museau>>> = {
   gobelin: 'vert', orc: 'vert', snotling: 'vert', 'homme-bete': 'bouc', minotaure: 'bouc',
   squelette: 'crane', troll: 'troll', goule: 'mort', zombie: 'mort',
@@ -102,9 +109,9 @@ const COUVRENT_LE_TORSE = new Set(['chemise', 'pourpoint', 'tablier']);
 
 function armureDuPion(portees: Portee[]): Gabarit['armure'] {
   const armure: Gabarit['armure'] = {};
-  for (const { cle, groupeDArmure } of portees) {
-    if (cle.champ !== 'piece' || !groupeDArmure) continue;
-    const poids = POIDS_D_ARMURE[groupeDArmure], ids = idsDeLaPiecePortee(cle.id);
+  for (const p of portees) {
+    if (p.cle.champ !== 'piece' || !p.groupeDArmure) continue;
+    const poids = POIDS_D_ARMURE[p.groupeDArmure], ids = idsDeLaPiece(p);
     if (ids.includes('plastron')) armure.torse ??= poids;
     if (ids.some((id) => ARMURE_DU_BRAS.has(id))) armure.bras ??= poids;
     if (ids.includes('tassettes')) armure.jambes ??= poids;
@@ -116,8 +123,11 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
   const portees = portee?.portees ?? [];
   const tete = portees.find(({ cle }) => cle.champ === 'tete')?.cle.id;
   const coiffure = portees.find(({ cle }) => cle.champ === 'coiffure')?.cle.id;
-  const pieces = new Set(portees.flatMap(({ cle }) => (cle.champ === 'piece' ? idsDeLaPiecePortee(cle.id) : [])));
-  const chapeau = portees.find(({ cle }) => cle.champ === 'piece' && COIFFES[cle.id]);
+  const pieces = new Set(portees.flatMap(idsDeLaPiece));
+  const chapeau = portees.map((p) => {
+    const [id, racine] = idsDeLaPiece(p);
+    return id === undefined ? undefined : COIFFES[id] ?? (racine !== undefined && !SIGNES_DES_PIECES[id] ? COIFFES[racine] : undefined);
+  }).find((coiffe) => coiffe !== undefined);
   const armes = portees.filter(({ cle }) => cle.champ === 'apparence');
   const main = armes.find(({ point }) => point === 'main');
   const secondaire = armes.find(({ point }) => point === 'secondaire');
@@ -140,7 +150,7 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau: palette?.peau ?? '#d6b596',
     yeux: palette?.yeux, cheveux: coiffure === 'crane-rase' || coiffure === 'calvitie-et-barbe-rase' ? undefined : palette?.cheveux, accent: palette?.accent,
     barbe: portee?.sex === 'M' && (tete === 'nain' || coiffure === 'barbe-courte'),
-    coiffe: chaos ? 'casque-a-cornes' : chapeau ? COIFFES[chapeau.cle.id]
+    coiffe: chaos ? 'casque-a-cornes' : chapeau ? chapeau
       : coiffure === 'crete' || coiffure === 'tonsure' ? coiffure : museau === 'bouc' ? 'cornes' : undefined,
     corps: museau === 'crane' ? 'os' : museau === 'mort' ? 'voute' : museau === 'troll' || tete === 'minotaure' ? 'brute'
       : pieces.has('robe') ? 'robe' : torseNu ? 'torse-nu' : 'tunique',

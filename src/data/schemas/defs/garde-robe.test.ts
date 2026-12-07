@@ -123,6 +123,19 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(refus(duplique, cat)).toMatch(/la carrière « soldat » au culte « sigmar » a deux tenues, « uniforme-de-soldat » et « uniforme-bis »/);
   });
 
+  it('une tenue varie toute pièce, de son ensemble ou d’une armure, chacune par une de ses variantes (#6434)', () => {
+    const tenue = 'tenue-variee' as TenueId;
+    const lignes = (variantesPieces: Record<string, { id: string }>) => [
+      { id: tenue, type: 'garde-robe', label: 'Tenue variée', kind: 'tenue', variantesPieces },
+      { id: 'ensemble-de-la-tenue-variee', type: 'garde-robe', label: 'Tenue variée', kind: 'ensemble', habille: { type: 'tenue', id: tenue }, pieces: ['bottes'] },
+    ] satisfies NonNullable<LivreDeTest['garde-robe.json']>;
+    const cat = catalogueAvec({ 'garde-robe.json': lignes({}) });
+    const r = parserSousCatalogue(schema, [...gardeRobeJson, ...lignes({ bottes: { id: 'bottines' }, ceinture: { id: 'cordeliere' } })], cat);
+    expect(r.success, r.success ? '' : r.error.message).toBe(true);
+    expect(refus([...gardeRobeJson, ...lignes({ bottines: { id: 'bottes-a-revers' } })], cat)).toMatch(/« bottines » est hors de la sous-liste « piece »/);
+    expect(refus([...gardeRobeJson, ...lignes({ bottes: { id: 'cordeliere' } })], cat)).toMatch(/« cordeliere » est une variante de « ceinture », pas de « bottes »/);
+  });
+
   it('une tenue de culte exige sa carrière, un dieu du catalogue et un ensemble', () => {
     expect(refus(avec('uniforme-de-soldat', { carrieres: undefined, dieux: ['sigmar'] }))).toMatch(/porte un culte sans carrière/);
     expect(refus(avec('uniforme-de-soldat', { dieux: ['culte-inconnu'] }))).toMatch(/« culte-inconnu » est absent du catalogue des dieux/);

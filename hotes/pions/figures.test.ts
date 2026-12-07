@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CombattantProjete } from '../../src/hote/projection';
+import { apparenceDuCombattant, type CombattantProjete } from '../../src/hote/projection';
+import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
@@ -96,6 +97,14 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(casque).not.toContain(traceDeLaPlate);
   });
 
+  it('une pièce variante sans dessin garde celui de sa pièce racine (#3446) : le milicien coiffé d’un heaume garde son casque', () => {
+    const traceDuCasque = 'M-7,-2.6C-7.4,-12.6 7.4,-12.6 7,-2.6Z';
+    const heaume = { uid: 'h', label: 'Heaume', trappingId: 'heaume', kind: 'armor' as const, enc: 1, qualities: [], equipped: true, locs: ['tete' as const] };
+    const milicien = apparenceDuCombattant(combattantDeTest({ kind: 'heros', species: 'humain', career: 'milicien', items: [heaume] }));
+    expect(milicien.portee?.portees.map(({ cle }) => cle)).toContainEqual({ champ: 'piece', id: 'chapel-de-fer', racine: 'casque' });
+    expect(figurine(milicien, 'heros')).toContain(traceDuCasque);
+  });
+
   it('peint la tenue et la barbe selon la portée, sous la coiffe du buste', () => {
     const portees: Element[] = [
       { cle: { champ: 'tete', id: 'nain' }, label: 'Tête' },
@@ -142,11 +151,9 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(figurine(humain([piece('chemise')]), 'heros')).not.toContain(trace);
     });
 
-    describe('par sa pièce, une variante', () => {
-      poserLeDataset('gardeRobe', (livre) => [...livre, { type: 'garde-robe', id: 'variante-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante de test', piece: { id: 'baudrier' as Id<'gardeRobe', 'piece'> } }]);
-      it('se montre comme sa pièce', () => {
-        expect(figurine(humain([piece('chemise'), piece('variante-des-figures')]), 'heros')).toContain('M-9.6,-54L10,-36.4');
-      });
+    it('montre une variante par sa pièce racine, que porte sa clé', () => {
+      const variante: Element = { cle: { champ: 'piece', id: 'variante-des-figures', racine: 'baudrier' }, label: 'Variante' };
+      expect(figurine(humain([piece('chemise'), variante]), 'heros')).toContain('M-9.6,-54L10,-36.4');
     });
 
     it('plante le plumet au cimier d’un casque, pas sur une coiffe qui a sa plume', () => {

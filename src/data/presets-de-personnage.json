@@ -25,7 +25,6 @@
       "ruban",
       "insigne",
       "baudrier",
-      "plumet",
       "epaulieres",
       "brassards",
       "tassettes",
@@ -41,9 +40,6 @@
       },
       "bas": {
         "id": "bas-de-chausses"
-      },
-      "bottes": {
-        "id": "bottines"
       },
       "brassards": {
         "id": "brassards-d-acier"
