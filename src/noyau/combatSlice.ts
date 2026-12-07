@@ -4,7 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { elanDe } from '../engine/elan';
+import { elanDe, perdreLElan, testDeCorpsACorpsRate, type RegleDElan } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -24,7 +24,7 @@ import {
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { CounterParticipant, CounterDeclaration, IssueDEmpoignade, PendingGrapple, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
-import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
+import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
@@ -186,6 +186,7 @@ import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
+import { adversairesEngages } from './combat/desengagement';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   isArcaneSpell,
@@ -647,6 +648,13 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
 /** Applique l'issue d'« Au Contact » (LDB 62 l.176) : pose/retire l'état au contact selon le choix du
  *  vainqueur (`'contact'`/`'normal'`, ou `null` = égalité → statu quo), CONSOMME l'Action (le Test
  *  opposé EST l'Action) et ferme la modale. Pas de jet ici — pose une relation symétrique. */
+/** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 */
+function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] {
+  const avant = elanDe(c);
+  perdreLElan(c, 'tout', regle, cat);
+  return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }), c.id)] : [];
+}
+
 function applyAuContact(get: Get, set: Set, mover: Combatant, foe: Combatant, choice: 'normal' | 'contact' | null): void {
   if (choice === 'contact') setContact(mover, foe);
   else if (choice === 'normal') clearContact(mover, foe);
@@ -2746,8 +2754,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'fuyard');
         const foe = garanti(inBattleId(battle, pd.foeId), pd.foeId, 'adversaire de la Fuite');
         if (isActionLocked(mover, get().catalogue)) lacherLeBouclierDuBinome(get, set, mover); // fuite forcée : ZI 13 l.193
-        campGain(get, foe); // l'adversaire gagne immédiatement +1 Avantage (l.63)
+        campGain(get, foe, 1, 'fuiteAdverse'); // LDB 15 l.63
         foe.gainedAdvThisRound = true;
+        for (const f of adversairesEngages({ active: mover, battle })) if (campGain(get, f, 1, 'fuiteAdversesEngages')) f.gainedAdvThisRound = true; // CRB 035 l.57
         // `interactive` = le slot est-il JOUÉ (héros du groupe, quel que soit le SIÈGE qui le possède) —
         // jamais `pilotedByHuman` (évalué chez l'hôte, il dégraderait le héros d'un autre siège en témoin).
         // Même prédicat que les autres multis (`openCrewTestPending` : `partyIds.has`).
@@ -2958,8 +2967,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       sortirDeLHote(get, set, { pendingDisengage: null }, () => {
         const b = markActed(get, set); // le Test d'Esquive EST l'Action : scellé AVANT la copie du journal
         const log = [...b.log];
+        if (pd.atk && pd.result && testDeCorpsACorpsRate(pd.atk.success, issueDOppose(pd.result, 'adverse'))) log.push(...perdreToutLElan(foe, 'meleeRate', get().catalogue)); // CRB 037 l.17
         if (pd.result === 'reussite') {
-          campGain(get, mover); // LDB 15 l.49
+          campGain(get, mover, 1, 'desengagementReussi'); // LDB 15 l.49
           mover.gainedAdvThisRound = true;
           // LDB 15 l.49
           const foes = (mover.engagedWith ?? [])
@@ -2976,8 +2986,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
           log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageNeutral', { name: nomDe(mover) })), mover.id, foe.id));
           set({ battle: { ...b, action: null, reachable: new Map(), log } });
         } else {
-          campGain(get, foe); // LDB 15 l.49
+          campGain(get, foe, 1, 'desengagementAdverseRate'); // LDB 15 l.49
           foe.gainedAdvThisRound = true;
+          for (const f of adversairesEngages({ active: mover, battle: b })) if (campGain(get, f, 1, 'desengagementAdversesRate')) f.gainedAdvThisRound = true; // CRB 035 l.51
           log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageFail', { name: nomDe(mover), foe: nomDe(foe) })), mover.id, foe.id));
           set({ battle: { ...b, action: null, reachable: new Map(), log } });
         }
@@ -3038,7 +3049,19 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const mover = inBattleId(battle, pd.moverId);
       const foe = inBattleId(battle, pd.foeId);
       if (!mover || !foe) return set({ pendingAuContact: null });
-      if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' } }); // le héros tranche
+      const pertes: CombatEvent[] = [];
+      if (pd.result === 'reussite' || pd.result === 'echec') {
+        const [gagnant, perdant] = pd.result === 'reussite' ? [mover, foe] : [foe, mover];
+        if (campGain(get, gagnant, 1, 'opposeDeMeleeGagne')) gagnant.gainedAdvThisRound = true; // LDB 14 l.208 ; CRB 037 l.11
+        if (!groupAdvantage()) pertes.push(...perdreToutLElan(perdant, 'opposeDeMeleePerdu', get().catalogue)); // LDB 14 l.219 ; AA 11 l.42-44
+      }
+      if (pd.result) {
+        for (const [c, jet, camp] of [[mover, pd.def, 'initiateur'], [foe, pd.atk, 'adverse']] as const) {
+          if (jet && testDeCorpsACorpsRate(jet.success, issueDOppose(pd.result, camp))) pertes.push(...perdreToutLElan(c, 'meleeRate', get().catalogue)); // CRB 037 l.17
+        }
+      }
+      if (pertes.length) set({ battle: { ...get().battle!, log: [...get().battle!.log, ...pertes] } });
+      if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' }, battle: { ...get().battle! } }); // le héros tranche
       if (pd.result === 'egalite') return applyAuContact(get, set, mover, foe, null); // statu quo, Action consommée
       // Le foe (IA) l'emporte → au contact si SON arme est plus COURTE (il neutralise l'allonge adverse).
       // Sans arme de mêlée, il frappe à Mains nues (« Personnelle », LDB 62 l.28/l.158) ; deux longueurs
@@ -3049,7 +3072,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
     },
     // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
     // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
-    // +1 Avantage au foe (l.161) ; égalité → statu quo.
+    // l'Avantage du foe (LDB 14 l.208) ; égalité → statu quo.
     empoignade: () => {
       const { battle, pendingGrapple: pd } = get();
       if (!battle || !pd) return;
@@ -3057,7 +3080,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const foe = inBattleId(battle, pd.foeId);
       if (!actor || !foe) return set({ pendingGrapple: null });
       if (pd.result === 'reussite') return set({ pendingGrapple: { ...pd, phase: 'options' }, battle: { ...payerLEmpoignade(get, set, actor, foe, pd), action: null } }); // l'acteur tranche ; prix payé
-      if (pd.result === 'echec') campGain(get, foe, 1); // l'adversaire l'emporte → +1 Avantage
+      if (pd.result === 'echec') campGain(get, foe, 1, 'empoignadeGagnee'); // LDB 14 l.208
       const key = pd.result === 'echec' ? 'cs.grappleLose' : 'cs.grappleTie';
       const b = payerLEmpoignade(get, set, actor, foe, pd); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
       const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id)];

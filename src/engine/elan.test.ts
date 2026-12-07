@@ -27,27 +27,27 @@ describe('gagnerLElan — plafond « Limiter les Avantages » (LDB 14 l.198)', (
   it('gagne n et clampe au plafond déclaré par défaut', () => {
     const cat = sous();
     expect(plafondDElan(undefined, cat)).toBe(10);
-    const a = c(0); gagnerLElan(a, 1, cat); expect(a.advantage).toBe(1);
-    const b = c(9); gagnerLElan(b, 2, cat); expect(b.advantage).toBe(plafondDElan(undefined, cat));
-    const d = c(10); gagnerLElan(d, 1, cat); expect(d.advantage).toBe(10);
+    const a = c(0); gagnerLElan(a, 1, 'contenu', cat); expect(a.advantage).toBe(1);
+    const b = c(9); gagnerLElan(b, 2, 'contenu', cat); expect(b.advantage).toBe(plafondDElan(undefined, cat));
+    const d = c(10); gagnerLElan(d, 1, 'contenu', cat); expect(d.advantage).toBe(10);
   });
   it('n ≤ 0 est sans effet (jamais une perte)', () => {
     const cat = sous();
-    const a = c(5); gagnerLElan(a, 0, cat); gagnerLElan(a, -3, cat); expect(a.advantage).toBe(5);
+    const a = c(5); gagnerLElan(a, 0, 'contenu', cat); gagnerLElan(a, -3, 'contenu', cat); expect(a.advantage).toBe(5);
   });
   it('le plafond suit la règle choisie au catalogue (preuve « un seul edit »)', () => {
     const cat = sous({ 'combat-plafond-avantage': 5 });
     expect(plafondDElan(undefined, cat)).toBe(5);
-    const a = c(4); gagnerLElan(a, 10, cat); expect(a.advantage).toBe(5);
+    const a = c(4); gagnerLElan(a, 10, 'contenu', cat); expect(a.advantage).toBe(5);
   });
 });
 
 describe('elanApresPerte — perte d’Avantage (LDB 14 l.219)', () => {
   it('sans montant : tout est perdu ; avec montant : n retirés, plancher 0', () => {
-    expect(elanApresPerte(4, 'tout')).toBe(0);
-    expect(elanApresPerte(4, 1)).toBe(3);
-    expect(elanApresPerte(1, 3)).toBe(0);
-    expect(elanApresPerte(0, 1)).toBe(0);
+    expect(elanApresPerte(4, 'tout', 'contenu')).toBe(0);
+    expect(elanApresPerte(4, 1, 'contenu')).toBe(3);
+    expect(elanApresPerte(1, 3, 'contenu')).toBe(0);
+    expect(elanApresPerte(0, 1, 'contenu')).toBe(0);
   });
 });
 
@@ -61,7 +61,7 @@ describe('Plafond d’Avantage = Bonus d’Initiative (LDB 14 l.197, règle opti
     expect(plafondDElan(ci(0, 38), cat)).toBe(3);
   });
   it('gagnerLElan clampe au Bonus d’Initiative quand la règle est active', () => {
-    const a = ci(2, 45); gagnerLElan(a, 10, sous({ 'combat-plafond-avantage-bi': true })); expect(a.advantage).toBe(4);
+    const a = ci(2, 45); gagnerLElan(a, 10, 'contenu', sous({ 'combat-plafond-avantage-bi': true })); expect(a.advantage).toBe(4);
   });
 });
 

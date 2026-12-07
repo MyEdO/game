@@ -1753,7 +1753,7 @@ export interface Combatant {
    *  verticale métrique) et le −10 « en contrebas » restent justes après tout mouvement. Absent = 0 m. */
   pos?: { x: number; y: number; z?: number; h?: number };
   initiative?: number;
-  /** A gagné de l'Avantage durant le Round courant (upkeep de fin de Round, LDB Dépl. l.40). */
+  /** A gagné de l'Avantage durant le Round courant, lu par la règle `finDeRound` de l'élan (`engine/elan`). LDB 14 l.219 */
   gainedAdvThisRound?: boolean;
   /** Réaction de Porte-Bouclier (variante AA 13 l.84) déjà employée ce Round : « une fois par Round ».
    *  Posé par `applyShieldReaction`, purgé au franchissement de Round. */
@@ -1884,9 +1884,8 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
- *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `aide` : le Test est aidé,
- *  une source d'Avantage (CRB 024 l.144). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; aide?: true }
+ *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';

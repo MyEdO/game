@@ -30,7 +30,7 @@ import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
-import { avantageApresDepense, campSpend } from './combat/advantagePool';
+import { avantageApresDepense, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
@@ -671,7 +671,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const chargeUndo = {
       pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
       facing: { ...get().facing }, movedPreAction: battle.movedPreAction, movementUsed: battle.movementUsed ?? 0,
-      advGained: plan.adv, gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false,
+      gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false,
     };
     const geom = mountOf(battle, active) ?? active;
     const approachPath = plan.path;
@@ -686,8 +686,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, preview: null } });
+    const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
-    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo }), ...(option.freeKind ? { freeKind: option.freeKind } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
+    const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
+    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeKind ? { freeKind: option.freeKind } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
   } else {
     if (plan.kind === 'deplacementEtAttaque') {
       // Rejoindre la cible dans la Marche restante (pas une Charge → pas de bonus), puis attaquer.

@@ -339,7 +339,7 @@ export const TABLES = {
           const surnombre = surnombreSubi(battle.combatants, c, catalogue);
           if (!surnombre) continue;
           const avant = elanDe(c);
-          perdreLElan(c, 1);
+          perdreLElan(c, 1, 'surnombre', catalogue);
           sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
         }
       },

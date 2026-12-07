@@ -867,14 +867,13 @@ import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
-/** L'État du défenseur accorde-t-il un Avantage à l'assaillant en mêlée ? Lu en DONNÉES
- *  (`incomingMeleeAdvantage` → `passive` `incomingAdvantage`, kind `etat`). Sonné : « +1 Avantage avant
- *  l'attaque » (LDB 16 l.125) — ce gain profite déjà au jet en cours puis persiste. À appeler une seule
- *  fois par attaque (avant le 1er jet ; pas sur une relance). L'État est lu par sa DONNÉE, jamais par son nom. */
+/** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
+ *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
+ *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 16 l.125 */
 export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = weapon.type === 'melee' ? incomingMeleeAdvantage(target, get().catalogue) : 0;
   if (adv > 0) {
-    campGain(get, attacker, adv);
+    campGain(get, attacker, adv, 'contenu');
     attacker.gainedAdvThisRound = true;
   }
 }
@@ -1890,7 +1889,7 @@ export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): void {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
   if (groupAdvantage(get().catalogue)) campSpend(get, mover, retreatAdvantageCost(mover, get().catalogue));
-  else perdreLElan(mover, Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
+  else perdreLElan(mover, Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)), 'contenu', get().catalogue);
   for (const f of foes) disengageFrom(mover, f);
 }
 
@@ -3204,7 +3203,7 @@ export function faitsAuJet(
   const touche = toucheAuJet(s, { attacker: attaquant, target: cible, weapon: arme, attaque: arme.type === 'melee' ? 'melee' : 'distance', res: jete });
   const res = coupAApplique(touche.res, grapple, cible);
   if (touche.suspendu) {
-    const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(s.battle, attaquant, cible), differe).faits;
+    const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(s.battle, attaquant, cible), differe, cat).faits;
     return [...(res.hit ? [localisation(compteDuCoup(res, arme, attaquant, cible, 0, cat).lieu)] : []), ...avantage];
   }
   if (res.hit && res.autoKill) return [localisation(res.location ?? 'corps'), ...blessures(cible, cible.wounds.current)];
@@ -3216,7 +3215,7 @@ export function faitsAuJet(
   let d = deroulerLesCritiques(s, p, cat);
   for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
   const aTirer = { ...d.compte.compte, critiques: d.compte.compte.critiques.filter((_, i) => d.plan[i]?.deviation !== 'devier') };
-  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, cible, aTirer, differe);
+  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, cible, aTirer, differe, cat);
   if (!res.hit) return avantages;
   const { compte, lieu, coupCritique } = d.compte;
   if (d.fenetre) return [localisation(lieu), ...tiers, ...avantages];
@@ -3444,8 +3443,8 @@ export function applyAttackResult(
   const finale = appliquerLaTouche(get, set, attacker, target, weapon, res, coup);
   if (!finale) return MAIN_RENDUE;
   const { suite } = coup;
-  // LDB 10 l.773 ; LDB 13 l.123.
-  if (suite?.secondeFrappe && res.hit) { campGain(get, attacker); attacker.gainedAdvThisRound = true; }
+  // LDB 10 l.773 ; LDB 13 l.123 ; CRB 037 l.11.
+  if (suite?.secondeFrappe && res.hit) { campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition'); attacker.gainedAdvThisRound = true; }
   const queue: QueueDuCoup = { attackerId: attacker.id, targetId: target.id, weapon, res: finale, ...(suite ? { suite } : {}), depuis: APRES_COUP[0] };
   // L'application a poussé une étape qui attend (Test, choix) : l'après-coup est SA suite (#4011).
   if (comptePorteursDeSuite(get()) > avant) {
@@ -3552,7 +3551,7 @@ function appliquerLaTouche(
   // Critique (LDB 13 l.177, après les étapes 2 et 3) : un déclencheur `onCrit` lit ainsi la MÊME réserve
   // que `onHit`, et l'offre à X Avantages qu'il pose (Taillade, AA 08 l.87) est abordable comme le store
   // l'entend à l'application (`spendableAdvantage` reste l'unique source des deux verdicts).
-  const touche = avantageDuCoup('touche', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage);
+  const touche = avantageDuCoup('touche', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
   appliquerLAvantage(get, touche.faits, [attacker, target]);
   if (touche.renversement) critLog.push(ligneDeTexte(tr('cf.renversement', { name: nomDe(attacker) })));
   if (touche.aGagne) attacker.gainedAdvThisRound = true;
@@ -3648,7 +3647,7 @@ function appliquerLaTouche(
     for (const w of target.weapons ?? []) if (reloadProgressOf(target, w) > 0) setReloadProgress(target, w, 0);
     if ((target.mannedPoste?.reloadProgress ?? 0) > 0) setReloadProgress(target, undefined, 0, target.mannedPoste);
   }
-  const apres = avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage);
+  const apres = avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
   appliquerLAvantage(get, apres.faits, [attacker, target]);
   if (apres.renversement) critLog.push(ligneDeTexte(tr('cf.renversement', { name: nomDe(target) })));
   if (apres.aGagne) target.gainedAdvThisRound = true;
@@ -7303,13 +7302,12 @@ export function applyCast(
     if (!hasInstinctiveDiction(caster, get().catalogue)) logLines.push(...contrecoup('mineure', optsDuSort));
     else logLines.push(ligneDeTexte(tr('cf.dictionInstinctive')));
   }
-  // « Avantages et Magie » (LDB 46 l.123-125) : si la cible a déjà été visée par un Sort du
-  // MÊME Domaine ce Round, le lanceur gagne +1 Avantage (le Vent converge). Sorts seulement.
+  // LDB 46 l.123-125
   const domaine = spell.domainId?.id;
   if (battle && isSort && domaine && res.cast) {
     const marks = battle.domainCasts ?? [];
     if (ancre && marks.some((m) => m.targetId === ancre.id && m.domain === domaine)) {
-      campGain(get, caster);
+      campGain(get, caster, 1, 'sortDuMemeDomaine');
       caster.gainedAdvThisRound = true;
       logLines.push(ligneDeTexte(tr('cf.ventsConvergent', { name: nomDe(caster), wind: spell.subType ?? domaine, target: nomDe(ancre) })));
     }
@@ -8693,12 +8691,11 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     battle.log.push(ev('mort', d.annonce, d.c.id), ...evLines(a, 'mort', d.c.id));
   }
   battle.bleedDoomed = undefined;
-  // (3) Avantage : mode Livre de base → -1 si aucun gagné ce Round (LDB 14 l.219) ; mode « Avantage de
-  //     groupe » (AA 11 l.44) → transfert de domination du camp majoritaire (REMPLACE décroissance +
-  //     Surnombre). Engagé périmé (LDB 13 l.171).
+  // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
   if (groupAdvantage(catalogue)) roundEndAdvantageTransfer(battle);
   for (const c of battle.combatants) {
-    if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !c.gainedAdvThisRound) perdreLElan(c, 1);
+    if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !c.gainedAdvThisRound) perdreLElan(c, 1, 'finDeRound', catalogue);
+    if (!c.meleeThisRound?.length) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);
     c.gainedAdvThisRound = false;
     c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
     c.ripostesThisRound = undefined; // LDB 10 l.1037
@@ -9222,7 +9219,7 @@ function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: E
  *  (`subirLaCharge`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.319 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
   if (adv) {
-    campGain(get, chargeur, adv);
+    campGain(get, chargeur, adv, 'charge');
     chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }
@@ -9382,7 +9379,7 @@ export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arm
   const total = echoue ? 0 : cumul; // CRB 076 l.113
   if (done) loadWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), porteur, arme, undefined, get().catalogue);
   else setReloadProgress(porteur, arme, total);
-  if (pr.success && reloadGrantsAssessAdvantage(porteur, get().catalogue)) campGain(get, porteur, 1);
+  if (pr.success && reloadGrantsAssessAdvantage(porteur, get().catalogue)) campGain(get, porteur, 1, 'contenu');
   const trace: EntreeDuJournal[] = sansTemoin
     ? [{ sorte: 'jet', camp: campDuJet(nomDe(porteur), { teste: pr.teste, difficulte: pr.difficulty }, { roll: garanti(pr.roll, pr.actorId, 'jet de recharge'), target: pr.target, sl: pr.sl, success: pr.success }), reussi: pr.success }]
     : [];

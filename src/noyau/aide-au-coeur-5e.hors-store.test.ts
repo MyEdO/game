@@ -57,7 +57,7 @@ describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
     const { best, ligne, tr } = jetDuMeneur([heros('brokk', 53), heros('salundra', 40)], 61);
     expect(best.actor.id).toBe('brokk');
     expect(best.value, 'l’aide ne touche pas la valeur').toBe(53);
-    expect(ligne.aide).toBe(true);
+    expect(ligne.sources).toEqual(['aide']);
     expect(issue(tr)).toEqual({ roll: 16, success: true, sl: 4 });
   });
 
@@ -113,7 +113,7 @@ describe('au 4e, le Soutien reste +10 par aidant (LDB 12 l.187-200)', () => {
     const cat = banc.getState().catalogue;
     const { best, ligne, tr } = jetDuMeneur([heros('brokk', 53), heros('salundra', 40)], 61, cat);
     expect([best.value, best.support]).toEqual([63, { count: 1, bonus: 10, ids: ['salundra'] }]);
-    expect(ligne.aide).toBeUndefined();
+    expect(ligne.sources).toBeUndefined();
     expect(issue(tr)).toEqual({ roll: 61, success: true, sl: 0 });
   });
 });

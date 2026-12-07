@@ -98,7 +98,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const pc = get().pendingCascade;
         const etape = pc ? curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === pc.cursor ? { ...st, actorId: cand.id } : st)) }, pc.cursor) : null;
         set({
-          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, drComptes: cand.drComptes, combat: cand.combat, aide: cand.aide, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
+          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, drComptes: cand.drComptes, combat: cand.combat, sources: cand.sources, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
           ...(etape ? { pendingCascade: etape } : {}),
         });
       },
@@ -193,14 +193,12 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           set({ party: [...get().party] }); // persiste la casse + re-render
           get().ecrireAuJournal(entreeDeFait(actor, faitDObjet(actor, objetTenu(tool), 'brisee')));
         }
-        // Action de combat « cumuler l'Avantage » (LDB 09 l.305-308) : sur réussite, +1 Avantage plafonné au
-        // `cap` de la Compétence (via `gainAdvantage`, qui respecte aussi le plafond général) ; l'Action est
-        // consommée qu'on réussisse ou non (on a « passé son tour » à s'observer/prier — LDB 09 l.308/419).
+        // `combatAdvantage` de la Compétence : LDB 09 l.305-308, l.419.
         const ca = pt.combatAdvantage;
         const battle = ca ? get().battle : null;
         if (ca && battle) {
           const c = inBattleId(battle, ca.combatantId);
-          if (c && pt.success && elanDe(c) < ca.cap) campGain(get, c, 1);
+          if (c && pt.success && elanDe(c) < ca.cap) campGain(get, c, 1, 'contenu');
           const b = markActed(get, set);
           set({ battle: { ...b, action: null, log: c ? [...b.log, evDuGeste('information', 'avantage', { id: c.id, nom: nomDe(c) })] : b.log } });
         }

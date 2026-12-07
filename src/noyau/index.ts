@@ -125,6 +125,7 @@ export {
   cibleDuTest,
   libellesDesDifficultes,
   probabiliteDeReussite,
+  type SourceDeCible,
   type VerdictDuJet,
 } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';

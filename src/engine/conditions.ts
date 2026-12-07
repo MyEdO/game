@@ -250,7 +250,7 @@ export function poserEtatAAuteur(
 
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  if (elanDe(c) !== 0 && !groupAdvantage(cat)) perdreLElan(c, 'tout'); // LDB 16 l.7
+  if (elanDe(c) !== 0 && !groupAdvantage(cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7 ; CRB 042 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
@@ -896,7 +896,7 @@ export function meleeAttackerBonus(target: Combatant, opts: { flankRear?: boolea
 
 /**
  * Avantage(s) GAGNÉ(s) par l'assaillant qui frappe `target` en mêlée — lu en DONNÉES (`passive`
- * `incomingAdvantage` melee/all, kind `etat`). Sonné : « +1 Avantage avant l'attaque » (LDB 16 l.125).
+ * `incomingAdvantage` melee/all, kind `etat`). LDB 16 l.125.
  * Non-cumul : le MEILLEUR seul (comme `meleeAttackerBonus`). ≠ bonus de TOUCHE (`meleeAttackerBonus`).
  */
 export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
@@ -1376,7 +1376,7 @@ export function loseWounds(
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }));
   const avantage = elanDe(c);
   if (avantage !== 0 && !groupAdvantage(cat)) {
-    perdreLElan(c, 'tout'); // LDB 14 l.219
+    perdreLElan(c, 'tout', 'degats', cat); // LDB 14 l.219 ; CRB 037 l.17
     if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);

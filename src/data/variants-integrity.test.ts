@@ -21,6 +21,7 @@ import * as spellsDef from './schemas/defs/spells';
 import * as trappingsDef from './schemas/defs/trappings';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import * as maneuversDef from './schemas/defs/maneuvers';
+import * as reglesDef from './schemas/defs/regles';
 import { characteristics, skills, traits } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -42,6 +43,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [trappingsDef.file, [...trappingsDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
+  [reglesDef.file, [...reglesDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -242,6 +244,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
+  [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

@@ -20,6 +20,7 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { EntreeDuJournal } from '../engine/journal';
+import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
@@ -602,6 +603,10 @@ export interface PendingBattement {
 }
 /** L'issue d'un Test opposé pour celui qui le mène : il l'emporte, le perd, ou statu quo. */
 export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
+
+/** L'issue `r` d'un Test opposé, que son initiateur mène, pour l'un de ses deux auteurs. */
+export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
+  (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
 /** Distraire en attente (LDB 10 l.364 / AA 13 l.51) : Mouvement, Test OPPOSÉ Athlétisme (mover) vs
  *  Calme (foe). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet de Calme du

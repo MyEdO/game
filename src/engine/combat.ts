@@ -115,7 +115,7 @@ import {
   resolveQualities,
 } from './qualities/dispatch';
 import { RULE_REF, RANGEES_DE_REGLE } from './ruleRefs';
-import { ligneDeRegle, ligneParSeuil, modDeRegle, modDeRangee, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
+import { ligneDeRegle, ligneDeRegleSiPortee, ligneParSeuil, modDeRegle, modDeRangee, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
 import { spellEffectOps } from './flowCore';
 import {
   offHandPenalty,
@@ -1058,13 +1058,13 @@ function defenseTestChar(mode: DefenseMode): CharKey | null {
 }
 
 /** LA ligne d'AVANTAGE d'un porteur (`LDB 14 l.215`), ou `null`
- *  sans Avantage — SOURCE UNIQUE de sa mise en ligne, partagée par les Tests de combat « bruts »
+ *  sans Avantage ou quand l'entrée effective de la règle ne chiffre aucun point (CRB 037 l.13) — SOURCE UNIQUE de sa mise en ligne, partagée par les Tests de combat « bruts »
  *  (`baseTestModLines`, ci-dessous) et par tout Test HORS arène que la règle dit « approprié »
  *  (Middenball NADJ 16 l.119 : « en utilisant les règles habituelles relatives à l'Avantage »).
  *  Réutiliser ; ne jamais recalculer la valeur au site. Famille : celle de la rangée (`LDB 14 l.48`). */
 export function advantageModLine(c: Pick<Combatant, 'advantage'>, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   const points = elanDe(c);
-  return points ? ligneDeRegle('avantage', 'par-point', { ajuste: (parPoint) => parPoint * points }, cat) : null;
+  return points ? ligneDeRegleSiPortee('avantage', 'par-point', { ajuste: (parPoint) => parPoint * points }, cat) : null;
 }
 
 /** Modificateurs de BASE d'un Test de combat « brut » (hors Atouts d'arme et bonus de cible), en lignes

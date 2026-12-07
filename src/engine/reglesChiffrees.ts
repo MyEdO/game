@@ -4,11 +4,12 @@
  * ligne émise est donc celle que le Codex affiche) et ses `tests` (le `FlowTest` d'un Test qu'elle nomme,
  * Difficulté comprise). #1173
  *
- * À la première lecture d'une fiche sous un catalogue, l'index vérifie ses clés contre le vocabulaire
- * de `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`).
+ * À la première lecture d'une fiche sous un catalogue, l'index vérifie les clés de sa fiche de BASE contre le vocabulaire
+ * de `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`), puis indexe celles de son entrée effective, qu'une variante
+ * peut vider (`ligneDeRegleSiPortee`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeBruteDe, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { modificateurDeDifficulte, type ModLine } from './types';
 import { findTierEntry } from './tables';
@@ -21,18 +22,16 @@ type RegleData = EntreeDuDataset<'regles'>;
 type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 type TestDeRegleData = NonNullable<RegleData['tests']>[number];
 
-/** Index des entrées d'une fiche, contrôlé contre les clés déclarées dans le vocabulaire. */
+/** Contrôle les clés d'une fiche contre celles que déclare le vocabulaire : ni manquante, ni inconnue. */
 function champDeLaFiche<C extends 'rangees' | 'tests'>(
   id: string, fiche: RegleData | undefined, champ: C, attendues: readonly string[], nom: string,
-): Map<string, NonNullable<RegleData[C]>[number]> {
+): void {
   if (!fiche) throw new Error(`Règle « ${id} » : aucune fiche dans regles.json.`);
-  type Entree = NonNullable<RegleData[C]>[number];
-  const lues = new Map(((fiche[champ] ?? []) as Entree[]).map((r) => [r.id, r]));
+  const lues = new Set(((fiche[champ] ?? []) as { id: string }[]).map((r) => r.id));
   const manquantes = attendues.filter((cle) => !lues.has(cle));
-  const inconnues = [...lues.keys()].filter((cle) => !attendues.includes(cle));
+  const inconnues = [...lues].filter((cle) => !attendues.includes(cle));
   if (manquantes.length || inconnues.length)
     throw new Error(`Règle « ${id} » : ${champ} manquantes [${manquantes.join(', ')}], inconnues [${inconnues.join(', ')}] (${nom}, ruleRefs.ts).`);
-  return lues;
 }
 
 function indexDuChamp<R extends string, C extends 'rangees' | 'tests'>(
@@ -44,7 +43,8 @@ function indexDuChamp<R extends string, C extends 'rangees' | 'tests'>(
     const index = fiches(cat);
     const connus = index.get(id);
     if (connus) return connus;
-    const lus = champDeLaFiche(id, entreeDe('regles', id, cat), champ, vocabulaire[id], nom);
+    champDeLaFiche(id, entreeBruteDe('regles', id, cat), champ, vocabulaire[id], nom);
+    const lus = new Map(((entreeDe('regles', id, cat)?.[champ] ?? []) as Entree[]).map((r) => [r.id, r]));
     index.set(id, lus);
     return lus;
   };
@@ -97,10 +97,22 @@ const ligne = (id: RegleChiffree, r: RangeeDeRegleData, value: number): ModLine 
 export function ligneDeRegle<R extends RegleChiffree>(
   id: R, cle: RangeeDe<R>, opts: { ajuste?: (base: number) => number } = {}, cat: Catalogue = catalogueDuProcessus(),
 ): ModLine {
-  const r = rangeeDeRegle(id, cle, cat);
-  const base = modDeRangee(r);
-  return ligne(id, r, opts.ajuste ? opts.ajuste(base) : base);
+  return ligneAjustee(id, rangeeDeRegle(id, cle, cat), opts.ajuste);
 }
+
+/** La ligne `ligneDeRegle` de la rangée `cle`, `null` quand l'entrée effective de la règle ne la porte pas (une variante
+ *  qui la retire). */
+export function ligneDeRegleSiPortee<R extends RegleChiffree>(
+  id: R, cle: RangeeDe<R>, opts: { ajuste?: (base: number) => number } = {}, cat: Catalogue = catalogueDuProcessus(),
+): ModLine | null {
+  const r = rangees(id, cat).get(cle);
+  return r ? ligneAjustee(id, r, opts.ajuste) : null;
+}
+
+const ligneAjustee = (id: RegleChiffree, r: RangeeDeRegleData, ajuste: ((base: number) => number) | undefined): ModLine => {
+  const base = modDeRangee(r);
+  return ligne(id, r, ajuste ? ajuste(base) : base);
+};
 
 /** Le renvoi Codex d'une règle chiffrée, pour une ligne dont la valeur est CALCULÉE hors de ses rangées
  *  (le résidu d'un tir dévié). Une valeur littérale à côté de lui est refusée (`rule-refs.test.ts`). */

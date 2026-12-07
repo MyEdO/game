@@ -62,7 +62,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     setRule('combat-aa-avantage-groupe', true);
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    campGain(banc.getState, H, 2);
+    campGain(banc.getState, H, 2, 'contenu');
     applySummon(banc.getState, banc.setState, H, { creature: { id: 'loup' }, count: 1 }, { rng: desDuTest });
     const loup = () => banc.getState().battle!.combatants.find((c) => c.summon)!;
     expect(loup().kind).toBe('heros');

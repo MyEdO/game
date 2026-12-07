@@ -22,6 +22,7 @@ import { creatures } from '../../data';
 import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../monde/spawn';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -45,7 +46,7 @@ describe('campGain — mode Livre de base (défaut) : per-combattant, INCHANGÉ'
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b]);
-    campGain(get, a, 2);
+    campGain(get, a, 2, 'contenu');
     expect(a.advantage).toBe(2);
     expect(b.advantage).toBe(0);
     expect(battle.advantagePools).toBeUndefined();
@@ -59,8 +60,8 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
     const b = mk('h2', 'heros');
     const e = mk('e1', 'ennemi');
     const { get, battle } = makeGet([a, b, e]);
-    campGain(get, a, 1);
-    campGain(get, b, 2); // même camp → même réserve cumulée
+    campGain(get, a, 1, 'contenu');
+    campGain(get, b, 2, 'contenu'); // même camp → même réserve cumulée
     expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 0 });
     expect(a.advantage).toBe(3); // projection
     expect(b.advantage).toBe(3);
@@ -72,7 +73,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi');
     const { get } = makeGet([a, e]);
-    campGain(get, a, 2);
+    campGain(get, a, 2, 'contenu');
     expect(baseTestMods(a)).toBe(20); // 2 Avantages de camp × 10
     expect(baseTestMods(e)).toBe(0);
   });
@@ -130,7 +131,7 @@ describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage
   it('campGain refuse tout gain tant que distractedRounds > 0', () => {
     const a = mk('h1', 'heros', { distractedRounds: 2 });
     const { get } = makeGet([a]);
-    campGain(get, a, 3);
+    campGain(get, a, 3, 'contenu');
     expect(a.advantage).toBe(0); // aucun gain (LDB : ni pour lui, ni pour sa réserve)
   });
 
@@ -139,9 +140,9 @@ describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage
     const a = mk('h1', 'heros', { distractedRounds: 1 });
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
-    campGain(get, a, 2); // a est distrait → rien
+    campGain(get, a, 2, 'contenu'); // a est distrait → rien
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 0 });
-    campGain(get, b, 2); // b n’est pas distrait → crédite
+    campGain(get, b, 2, 'contenu'); // b n’est pas distrait → crédite
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
   });
 });
@@ -152,7 +153,7 @@ describe('reconcileAdvantageToPool — bidirectionnel (octroi/dépense par op)',
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
-    campGain(get, a, 4); // réserve alliés = 4, projetée sur a ET b
+    campGain(get, a, 4, 'contenu'); // réserve alliés = 4, projetée sur a ET b
     expect(a.advantage).toBe(4);
     expect(b.advantage).toBe(4);
     poserLElan(a, 1); // 3 dépensés DIRECTEMENT sur la projection d’un allié
@@ -172,7 +173,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
     const thief = renverseur();
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.renversement).toBe(true);
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 1 });
@@ -185,7 +186,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
     const thief = renverseur();
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 0, adversaires: 0 });
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.renversement).toBeUndefined();
     expect(battle.advantagePools).toEqual({ allies: 1, adversaires: 0 });
@@ -203,7 +204,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
     const thief = renverseur({ distractedRounds: 1 });
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup).toMatchObject({ faits: [], aGagne: true });
     expect(coup.renversement).toBeUndefined();
@@ -214,7 +215,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
     const thief = renverseur({ distractedRounds: 1, advantage: elanFixe(1)});
     const victim = mk('e1', 'ennemi', { advantage: elanFixe(3)});
     const { get, battle } = makeGet([thief, victim]);
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.faits).toEqual([]);
     expect(coup.renversement).toBeUndefined();
@@ -225,7 +226,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
     const thief = renverseur({ advantage: elanFixe(1)});
     const victim = mk('e1', 'ennemi', { advantage: elanFixe(3)});
     const { get, battle } = makeGet([thief, victim]);
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.renversement).toBe(true);
     expect(victim.advantage).toBe(0);

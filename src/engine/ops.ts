@@ -333,9 +333,9 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
   return ops.reduce((n, o) => {
     if (o.op === 'gainAdvantage') {
       if (typeof o.amount !== 'number' && !ref) throw new Error(`[avantage de camp] formule d'Avantage sans fiche où la résoudre (#2333)`);
-      return elanApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond);
+      return elanApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond, 'contenu', cat);
     }
-    if (o.op === 'spendAdvantage') return elanApresPerte(n, o.amount ?? 'tout');
+    if (o.op === 'spendAdvantage') return elanApresPerte(n, o.amount ?? 'tout', 'contenu', cat);
     throw new Error(`[avantage de camp] op « ${o.op} » hors du vocabulaire d'Avantage d'un camp sans fiche (#2333)`);
   }, avant);
 }
@@ -1296,19 +1296,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         const avant = elanDe(target);
         if (ctx.onGainAdvantage) ctx.onGainAdvantage(target, n);
-        else gagnerLElan(target, n);
+        else gagnerLElan(target, n, 'contenu', cat);
         const gagne = elanDe(target) - avant;
         if (gagne > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: gagne, total: elanDe(target) });
         break;
       }
       case 'topUpAdvantage': {
-        // Porte l'Avantage à AU MOINS `amount` (jamais réduit) — Redoutable complète jusqu'à l'Indice.
+        // MDG 16 l.11
         const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         const avant = elanDe(target);
-        if (avant < want) {
-          completerLElan(target, want);
-          emettre(target, { genre: 'avantage', ...sur(target), valeur: want - avant, total: want, complete: true });
-        }
+        completerLElan(target, want, cat);
+        const gagne = elanDe(target) - avant;
+        if (gagne > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: gagne, total: elanDe(target), complete: true });
         // Clause AA Redoutable (MDG 16 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
         // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
         // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
@@ -2576,7 +2575,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'spendAdvantage': {
         const who = ctx.caster ?? target;
         const avant = elanDe(who);
-        perdreLElan(who, o.amount ?? 'tout');
+        perdreLElan(who, o.amount ?? 'tout', 'contenu', cat);
         if (o.amount == null && avant > 0) emettre(who, { genre: 'avantage', ...sur(who), valeur: -avant, total: elanDe(who) });
         break;
       }

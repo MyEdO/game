@@ -11,6 +11,7 @@
  */
 import {
   ACTIONS,
+  type SourceDeCible,
   CADRE,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
@@ -352,11 +353,12 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
 
 type Combat = NonNullable<Projection['combat']>;
 
-/** Les modificateurs de la cible et de DR, chacun une puce, puis l'aide du Test (CRB 024 l.144). */
-const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[], aide?: true): Puce[] => [
+/** Les modificateurs de la cible et de DR, chacun une puce, puis chaque source d'Avantage que porte la cible. CRB 024
+ *  l.144 ; CRB 037 l.13 */
+const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[], sources?: readonly SourceDeCible[]): Puce[] => [
   ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, avecSigne(m.value))),
   ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, `${avecSigne(m.value)} DR`)),
-  ...(aide ? [puce(`${id}/aide`, t('ecran.jet.aide'), t('ecran.jet.avantage'))] : []),
+  ...(sources ?? []).map((s) => puce(`${id}/${s}`, t(`ecran.jet.${s}`), t('ecran.jet.avantage'))),
 ];
 
 type LigneDeTest = Extract<LigneDeJet, { genre: 'test' }>;
@@ -397,7 +399,7 @@ function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly strin
   if (l.etat === 'masque') return element;
   return {
     ...element,
-    modificateurs: puces(id, l.mods, l.modsDR, l.aide),
+    modificateurs: puces(id, l.mods, l.modsDR, l.sources),
     detail: detailDuJet(l, enPlus),
   };
 }
@@ -469,7 +471,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
-      modificateurs: puces('jet', l.mods, l.modsDR, l.aide),
+      modificateurs: puces('jet', l.mods, l.modsDR, l.sources),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
@@ -486,7 +488,7 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR, l.aide),
+        ...qui, libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR, l.sources),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),

@@ -3,8 +3,9 @@
  */
 import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from './characteristics';
+import type { Coeur } from './modeleDeProgression';
 
 declare const MARQUE_ELAN: unique symbol;
 
@@ -34,37 +35,83 @@ export const elanDe = (c: Pick<Combatant, 'advantage'>): number => valeur(c.adva
 /** L'élan relu d'une sauvegarde ou d'un JSON chargé : un entier naturel, sinon nul. */
 export const elanLu = (v: unknown): Elan => (Number.isInteger(v) && (v as number) >= 0 ? enElan(v as number) : ELAN_NUL);
 
-/** Le plafond d'élan de `c` ; sans porteur à fiche, le plafond fixe. LDB 14 l.197-198 */
+/** Les règles qui font gagner, perdre ou valoir l'élan, et les cœurs sous lesquels chacune joue. */
+const REGLES_DE_L_ELAN = {
+  opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
+  opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
+  toucheSansOpposition: ['4e'], // LDB 13 l.125 ; LDB 15 l.66 ; LDB 14 l.209
+  charge: ['4e', '5e'], // LDB 15 l.37 ; CRB 035 l.41
+  fuiteAdverse: ['4e'], // LDB 15 l.63
+  fuiteAdversesEngages: ['5e'], // CRB 035 l.57
+  desengagementAdverseRate: ['4e'], // LDB 15 l.49
+  desengagementAdversesRate: ['5e'], // CRB 035 l.51
+  desengagementReussi: ['4e'], // LDB 15 l.49
+  sortDuMemeDomaine: ['4e'], // LDB 46 l.125
+  empoignadeGagnee: ['4e'], // LDB 14 l.208
+  contenu: ['4e', '5e'], // CRB 116 l.15
+  completeSansPlafond: ['4e'], // MDG 16 l.11
+  opposeDeMeleePerdu: ['4e'], // LDB 14 l.219
+  meleeRate: ['5e'], // CRB 037 l.17
+  degats: ['4e', '5e'], // LDB 14 l.219 ; CRB 037 l.17
+  etat: ['4e', '5e'], // LDB 16 l.7 ; CRB 037 l.17 ; CRB 042 l.7
+  finDeRencontre: ['4e', '5e'], // LDB 14 l.219 ; CRB 037 l.17
+  finDeRound: ['4e'], // LDB 14 l.219
+  surnombre: ['4e'], // LDB 14 l.110
+  pauseDuCombat: ['5e'], // CRB 037 l.17 ; CRB 035 l.31
+  momentumAuCorpsACorps: ['5e'], // CRB 037 l.13
+} as const satisfies Record<string, readonly Coeur[]>;
+
+/** Une règle qui fait gagner, perdre ou valoir l'élan (`REGLES_DE_L_ELAN`). */
+export type RegleDElan = keyof typeof REGLES_DE_L_ELAN;
+
+/** La règle `r` joue-t-elle sous le cœur de la partie de `cat`. */
+export const regleDElanJoue = (r: RegleDElan, cat: Catalogue): boolean =>
+  (REGLES_DE_L_ELAN[r] as readonly Coeur[]).includes(coeurDeLaPartie(cat));
+
+/** Le plafond de l'élan sans règle de plafond offerte. CRB 037 l.11 */
+const PLAFOND_SANS_REGLE = 1;
+
+/** Le plafond d'élan de `c` ; sans porteur à fiche, le plafond fixe. LDB 14 l.197-198 ; CRB 037 l.11 */
 export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return c && regle('combat-plafond-avantage-bi', cat) ? bonus(effectiveChar(c, 'initiative', cat)) : regle('combat-plafond-avantage', cat);
+  return c && regleActive('combat-plafond-avantage-bi', cat) ? bonus(effectiveChar(c, 'initiative', cat)) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
-/** L'élan `avant` après un gain de `n`, sous `plafond`. LDB 14 l.198 */
-export function elanApresGain<T extends Elan | number>(avant: T, n: number, plafond: number): T {
+/** L'élan `avant` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue pas. LDB 14 l.198 */
+export function elanApresGain<T extends Elan | number>(avant: T, n: number, plafond: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): T {
   const de = valeur(avant);
-  return memeForme(n > 0 ? Math.min(plafond, de + n) : de);
+  return memeForme(n > 0 && regleDElanJoue(regle, cat) ? Math.min(plafond, de + n) : de);
 }
 
-/** L'élan `avant` après une perte de `n`, ou de tout, plancher 0. LDB 14 l.219 */
-export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout'): T {
+/** L'élan `avant` après une perte de `n`, ou de tout, par la règle `regle`, plancher 0 ; `avant` si la règle ne joue
+ *  pas. LDB 14 l.219 */
+export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): T {
   const de = valeur(avant);
-  return memeForme(Math.max(0, de - (n === 'tout' ? de : n)));
+  return memeForme(regleDElanJoue(regle, cat) ? Math.max(0, de - (n === 'tout' ? de : n)) : de);
 }
 
-/** `c` gagne `n` d'élan, sous son plafond (`plafondDElan`). LDB 14 l.198 */
-export function gagnerLElan(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): void {
-  inscrire(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat)));
+/** `c` gagne `n` d'élan par la règle `regle`, sous son plafond (`plafondDElan`). LDB 14 l.198 */
+export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): void {
+  inscrire(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, cat));
 }
 
-/** `c` perd `n` d'élan, ou tout. LDB 14 l.219 */
-export function perdreLElan(c: Combatant, n: number | 'tout'): void {
-  inscrire(c, elanApresPerte(elanDe(c), n));
+/** `c` perd `n` d'élan, ou tout, par la règle `regle`. LDB 14 l.219 */
+export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): void {
+  inscrire(c, elanApresPerte(elanDe(c), n, regle, cat));
 }
 
-/** `c` porte au moins `n` d'élan, sans plafond. MDG 16 l.11 ; AA 11 l.30 */
-export function completerLElan(c: Combatant, n: number): void {
-  if (elanDe(c) < n) inscrire(c, n);
+/** `c` porte au moins `n` d'élan : sans plafond si `completeSansPlafond` joue, sous son plafond (`plafondDElan`) sinon.
+ *  MDG 16 l.11 ; CRB 116 l.15 ; CRB 037 l.11 */
+export function completerLElan(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): void {
+  const voulu = regleDElanJoue('completeSansPlafond', cat) ? n : Math.min(n, plafondDElan(c, cat));
+  if (elanDe(c) < voulu) inscrire(c, voulu);
 }
+
+/** L'issue d'un Test opposé pour l'un de ses deux auteurs. */
+export type IssueDOppose = 'gagne' | 'perdu' | 'egalite';
+
+/** Le Test de Corps à corps est-il raté, pour la perte `meleeRate` : l'Opposé perdu, ou, hors Opposé (`null`), le jet
+ *  échoué. CRB 024 l.81 ; CRB 037 l.11, l.17 ; #6163 (arbitrage 2026-12-07) */
+export const testDeCorpsACorpsRate = (jetReussi: boolean, oppose: IssueDOppose | null): boolean => (oppose === null ? !jetReussi : oppose === 'perdu');
 
 /** `c` porte l'élan `n`, déjà résolu : la projection d'une réserve de camp (`mirrorPools`), un fait d'Avantage appliqué,
  *  une simulation. AA 11 l.11-13 */
