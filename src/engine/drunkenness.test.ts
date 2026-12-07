@@ -19,13 +19,31 @@ import { deFixe, desDuTest } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe, type Applique } from './faits';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'livre-de-base' };
+/** Le Tableau d'Ivresse du témoin sur 1d10 (LDB 09 l.475-481) : une rangée à op de Compétence, une qui fait tourner la pièce
+ *  (`drunkStaggers` la reconnaît à son id), une qui accorde une Animosité, et l'État Exténué de la gueule de bois. */
+const CAT = catalogueDeTest({
+  'drunkenness.json': {
+    id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source,
+    entries: [
+      { id: 'hardiesse', label: 'Hardiesse', outcome: 'bravoure', desc: 'Le témoin se sent hardi.', min: 1, max: 4,
+        ops: [{ op: 'skillMod', skill: { id: 'calme' }, mod: 15 }] },
+      { id: 'piece-tourne', label: 'Vertige', outcome: 'staggering', desc: 'Le témoin titube.', min: 5, max: 6 },
+      { id: 'hargne', label: 'Hargne', outcome: 'belligerent', desc: 'Le témoin en veut à tous.', min: 7, max: 10,
+        ops: [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { id: 'tout' } }] },
+    ],
+  },
+  'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#6a6a90', source }],
+});
 
 /** Un Test de Résistance à l'alcool raté, sa sortie jetée. */
-const rate = (c: Combatant, be: number, rng: import('./dice').RNG): import('./ops').GameOp[] => applyAlcoholTest(c, be, rng, []);
+const rate = (c: Combatant, be: number, rng: import('./dice').RNG): import('./ops').GameOp[] => applyAlcoholTest(c, be, rng, [], CAT);
 
 /** Joue la MÉCANIQUE d'un résultat d'Ivresse (`drunkOps`) — reproduit `case 'intoxicate'` d'`applyOps`
  *  (`effectId:'ivresse'` marque les ActiveEffect posés, retirés en bloc par `soberUpDissipate`). */
-const applyDrunkOps = (c: Combatant, ops: import('./ops').GameOp[] | undefined) => applyOps(c, ops ?? [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, effectId: 'ivresse' });
+const applyDrunkOps = (c: Combatant, ops: import('./ops').GameOp[] | undefined) => applyOps(c, ops ?? [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, effectId: 'ivresse', catalogue: CAT });
 
 function hero(E = 30): Combatant {
   return blessuresSurLeProfil({
@@ -41,16 +59,16 @@ function hero(E = 30): Combatant {
 const d10fixed = deFixe;
 
 describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
-  it('un Test raté dit son total d’échecs ; au seuil, la rangée tirée (BE 2 : d10=1 → Bravoure)', () => {
+  it('un Test raté dit son total d’échecs ; au seuil, la rangée tirée et ses ops (BE 2 : d10=1)', () => {
     const c = hero(20);
-    const faitDe = (rng: ReturnType<typeof d10fixed>) => { const a: Applique = []; const ops = applyAlcoholTest(c, 2, rng, a); return [faitsDe(a), ops] as const; };
+    const faitDe = (rng: ReturnType<typeof d10fixed>) => { const a: Applique = []; const ops = applyAlcoholTest(c, 2, rng, a, CAT); return [faitsDe(a), ops] as const; };
     expect(faitDe(d10fixed(1))).toEqual([[{ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 1 }], []]);
-    expect(faitDe(d10fixed(1))).toEqual([[{ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 2, ivre: 'bravoure-marienburgher' }], [{ op: 'skillMod', skill: { id: 'calme' }, mod: 20 }]]);
+    expect(faitDe(d10fixed(1))).toEqual([[{ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 2, ivre: 'hardiesse' }], [{ op: 'skillMod', skill: { id: 'calme' }, mod: 15 }]]);
   });
 
   it('l’op `intoxicate` : le fait de l’échec, puis ceux des ops de la rangée tirée', () => {
     const c = hero(10);
-    const a = applyOps(c, [{ op: 'intoxicate' }], { auteurId: null, idNeuf: idsDeTest, rng: d10fixed(1) });
+    const a = applyOps(c, [{ op: 'intoxicate' }], { auteurId: null, idNeuf: idsDeTest, rng: d10fixed(1), catalogue: CAT });
     expect(faitsDe(a).map((f) => (f.genre === 'effet' ? f.op.op : f.genre))).toEqual(['ivresse', 'skillMod']);
   });
 
@@ -69,16 +87,16 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
   it('la pénalité entre dans effectiveChar (pool non-cumul)', () => {
     const c = hero();
     rate(c, 5, makeRNG(1));
-    expect(effectiveChar(c, 'capacite-de-combat')).toBe(30); // 40 − 10
-    expect(effectiveChar(c, 'force')).toBe(30); // inchangée
+    expect(effectiveChar(c, 'capacite-de-combat', CAT)).toBe(30); // 40 − 10
+    expect(effectiveChar(c, 'force', CAT)).toBe(30); // inchangée
   });
 
   it('Détermination (flag drunkIgnore) : ignore les malus d’ivresse 1 Round', () => {
     const c = hero();
     rate(c, 5, makeRNG(1)); // −10 CC
-    expect(effectiveChar(c, 'capacite-de-combat')).toBe(30);
+    expect(effectiveChar(c, 'capacite-de-combat', CAT)).toBe(30);
     c.activeEffects = [...(c.activeEffects ?? []), { label: 'Détermination', bonus: 0, duration: { scale: 'rounds', left: 1 }, drunkIgnore: true }];
-    expect(effectiveChar(c, 'capacite-de-combat')).toBe(40); // malus ignoré
+    expect(effectiveChar(c, 'capacite-de-combat', CAT)).toBe(40); // malus ignoré
   });
 
   it('seuil d’Ivresse : échecs ≥ Bonus d’Endurance → 1d10 sur le Tableau', () => {
@@ -86,23 +104,23 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
     rate(c, 3, makeRNG(1));
     rate(c, 3, makeRNG(1));
     expect(isDrunk(c)).toBe(false); // 2 échecs < BE 3
-    rate(c, 3, d10fixed(5)); // 3ᵉ échec = BE → Ivre, d10=5 → « pièce tourne »
+    rate(c, 3, d10fixed(5)); // 3ᵉ échec = BE → Ivre, d10=5 → la pièce tourne
     expect(isDrunk(c)).toBe(true);
     expect(c.drunk?.result).toBe('piece-tourne');
     expect(drunkStaggers(c)).toBe(true); // Mouvement OU Action
   });
 
-  it('Ivresse 1-2 : Bravoure du Marienburgher → +20 Calme (ActiveEffect skillMod, rendu en GameOp[])', () => {
+  it('les ops de la rangée tirée posent un ActiveEffect marqué d’ivresse', () => {
     const c = hero(20); // BE 2
     rate(c, 2, d10fixed(1));
-    const ops = rate(c, 2, d10fixed(1)); // BE 2 atteint → Ivre, d10=1 → Bravoure
-    expect(c.drunk?.result).toBe('bravoure-marienburgher');
-    expect(ops).toEqual([{ op: 'skillMod', skill: { id: 'calme' }, mod: 20 }]);
+    const ops = rate(c, 2, d10fixed(1)); // BE 2 atteint → Ivre, d10=1 → Hardiesse
+    expect(c.drunk?.result).toBe('hardiesse');
+    expect(ops).toEqual([{ op: 'skillMod', skill: { id: 'calme' }, mod: 15 }]);
     applyDrunkOps(c, ops);
-    expect(c.activeEffects?.some((e) => e.effectId === 'ivresse' && e.passive?.some((op) => op.op === 'skillMod' && op.skill.id === 'calme' && op.mod === 20))).toBe(true);
+    expect(c.activeEffects?.some((e) => e.effectId === 'ivresse' && e.passive?.some((op) => op.op === 'skillMod' && op.skill.id === 'calme' && op.mod === 15))).toBe(true);
   });
 
-  it('Ivresse 7-8 : Animosité (Tout le monde !), rendue en GameOp[] `grantPsychTrait`', () => {
+  it('une rangée qui accorde une Animosité la pose, rendue en GameOp[] `grantPsychTrait`', () => {
     const c = hero(20);
     rate(c, 2, d10fixed(7));
     applyDrunkOps(c, rate(c, 2, d10fixed(7)));
@@ -112,16 +130,16 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
 
   it('soberUpDissipate puis soberUpHangover : lève l’ivresse, retire les ActiveEffect d’ivresse (par `effectId`), pose la gueule de bois (Exténué horloge, LDB 09 l.485)', () => {
     const c = hero(20);
-    rate(c, 2, d10fixed(1)); // Bravoure (+20 Calme)
+    rate(c, 2, d10fixed(1)); // Hardiesse (+15 Calme)
     applyDrunkOps(c, rate(c, 2, d10fixed(1)));
     expect(isDrunk(c)).toBe(true);
     const now = 1000;
-    soberUpDissipate(c, 2);
-    soberUpHangover(c, now, 1);
+    soberUpDissipate(c, 2, CAT);
+    soberUpHangover(c, now, 1, CAT);
     expect(isDrunk(c)).toBe(false);
     expect(drunkPenalty(c)).toBe(0);
-    expect(c.activeEffects?.some((e) => e.effectId === 'ivresse')).toBe(false); // Bravoure retirée
-    expect(hasCondition(c, 'extenue')).toBe(true);
+    expect(c.activeEffects?.some((e) => e.effectId === 'ivresse')).toBe(false); // Hardiesse retirée
+    expect(hasCondition(c, 'extenue', CAT)).toBe(true);
     expect(c.conditions.find((x) => x.id === 'extenue')).toMatchObject({ value: 1, untilTime: now + (5 - 1) * 60 }); // 4 h
   });
 });
