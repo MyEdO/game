@@ -404,7 +404,7 @@ export function sansPeurFace(self: Combatant, kind: string, s: SourceEnVue): boo
 /** Psychologie DATA-DRIVEN (Peur/Terreur/Immunité + ciblés Animosité/Haine/Préjugé/Amour/Camaraderie/
  *  Phobie/Effrayé) : `parsePsychTraits` lit `TraitData.capabilities` (`psychType`/`psychImmune`/
  *  `psychIndice` de `traits.json`) + l'instance structurée. SOURCE UNIQUE = la DONNÉE (éditable au
- *  Codex) ; plus aucun fichier de code par trait. */
+ *  Codex), aucun fichier de code par trait. */
 export { parsePsychTraits } from './psych/registry';
 
 /** Retire les Traits psy de la fiche de `c` et apaise ses afflictions (`psychState`) ; rend les Traits retirés, que

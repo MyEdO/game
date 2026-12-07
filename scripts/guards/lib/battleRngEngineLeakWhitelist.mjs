@@ -1,12 +1,9 @@
 // Whitelist du garde « rng vivant → résolveur moteur » (#370, `battleRngEngineLeak.mjs`). RÉUTILISE
-// la whitelist du seam de jet (`rollSeamWhitelist.mjs`, #274) : le garde renforcé au niveau FICHIER
-// (#370, ronde 2) portait dette pour deux entrées supplémentaires. Depuis l'affinage par SIGNATURE
-// (#912, ronde 3 — cf. en-tête de `battleRngEngineLeak.mjs`), le scanner ne signale plus un résolveur
-// `resolveXxx` importé dont la signature moteur ne prend PAS de paramètre `RNG` — `resolveOpposed`
-// (`src/engine/tests.ts`) et `resolveTavernRound` (`src/engine/tavernGame.ts`) sont PURS
-// (`TestResult, TestResult → issue`, jamais de rng en paramètre) : `portFlow.ts` et `tavernFlow.ts`
-// ne matchent PLUS AUCUN site et sont RETIRÉS de cette liste — ils n'y restaient que par imprécision
-// du scan à l'échelle du fichier, jamais pour de la dette réelle.
+// la whitelist du seam de jet (`rollSeamWhitelist.mjs`, #274). Le scanner juge par SIGNATURE (#912,
+// cf. en-tête de `battleRngEngineLeak.mjs`) : il ne signale pas un résolveur `resolveXxx` importé dont la
+// signature moteur ne prend PAS de paramètre `RNG` — `resolveOpposed` (`src/engine/tests.ts`) et
+// `resolveTavernRound` (`src/engine/tavernGame.ts`) sont PURS (`TestResult, TestResult → issue`, jamais de
+// rng en paramètre) : `portFlow.ts` et `tavernFlow.ts` ne matchent aucun site et n'y figurent pas.
 //
 // Seule entrée AU-DELÀ de la whitelist sœur : `combatSlice.ts` (recensé par le scan #370 — cœur de
 // la boucle de combat, même régime que `combatFlow.ts`/`combatManeuvers.ts` déjà listés, mais

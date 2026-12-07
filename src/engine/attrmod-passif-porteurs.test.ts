@@ -6,10 +6,8 @@ import { resetData } from '../data/overrides';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { PORTEURS } from './porteursDePassifs.testkit';
 
-/**
- * `attrMod` PASSIF lu sur TOUT porteur du collecteur `passiveMods`, talents compris (#3060, #1463).
- * Inventaire des porteurs et de leur branche de collecte : `trauma.ts › passiveMods`.
- */
+// `attrMod` PASSIF lu sur TOUT porteur du collecteur `passiveMods`, talents compris (#3060, #1463).
+// Inventaire des porteurs et de leur branche de collecte : `trauma.ts › passiveMods`.
 
 /** F 38 (BF 3), E 35 (BE 3), FM 31 (BFM 3) : B = 12. */
 const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', characteristics: { force: 38, endurance: 35, 'force-mentale': 31 } });

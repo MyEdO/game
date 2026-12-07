@@ -7,7 +7,7 @@
 // Les trois motifs :
 //   - `redeclaration` : le jeu de clés du littéral EST la signature d'un schéma de la grammaire ;
 //   - `alias`         : le littéral porte une GRAPHIE HISTORIQUE de référence (`skillId`, `ref`…) ;
-//   - `extend`        : `.extend(` posé sur une porte de la grammaire (zod 4.4.3 y perd registre
+//   - `extend`        : `.extend(` posé sur une porte de la grammaire (zod y perd registre
 //                       et `.meta()`, cf. en-tête de `grammaire/ref.ts`).
 //
 // ANGLE MORT INVERSE (la garde est plus STRICTE que son en-tête ne le dit) : le `MODULES_GRAMMAIRE`

@@ -106,7 +106,7 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
     const c = hero(20);
     rate(c, 2, d10fixed(7));
     applyDrunkOps(c, rate(c, 2, d10fixed(7)));
-    // Cible = id de Groupe `tout` (wildcard « n'importe qui », groupMatch engine/groups.ts:171).
+    // Cible = id de Groupe `tout` (wildcard « n'importe qui », `groupMatch`, `engine/groups.ts`).
     expect(c.psychTraits?.some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('tout'))).toBe(true);
   });
 

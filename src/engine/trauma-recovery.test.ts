@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  traumaById,
+  traumaAvecConvalescence,
   dechirureFractureFicheId,
   traumaRecoveryDays,
   tickTraumaRecovery,
@@ -13,6 +13,7 @@ import {
   amputationWoundDesc,
   avecSequelles,
   plaieDAmputation,
+  type Convalescence,
 } from './trauma';
 import { applyOps } from './ops';
 import { faitsDe } from './faits';
@@ -25,7 +26,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, sv, loc), opts, loc, cat);
+const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, sv, loc), convalescence, loc, cat);
 import { testValue } from './skills';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -54,23 +55,23 @@ function finDeFracture(c: Combatant, specs: Parameters<UpkeepDeferTest>[0][], su
 
 describe('Convalescence des Blessures critiques (LDB 18)', () => {
   it('traumaRecoveryDays : déchirure mineure 30−BE, majeure ×2, fracture 30+1d10 (+10 majeure)', () => {
-    expect(traumaRecoveryDays('dechirure', 'mineur', 4)).toBe(26);
-    expect(traumaRecoveryDays('dechirure', 'majeur', 4)).toBe(52);
-    expect(traumaRecoveryDays('fracture', 'mineur', 4, 7)).toBe(37);
-    expect(traumaRecoveryDays('fracture', 'majeur', 4, 7)).toBe(47);
-    expect(traumaRecoveryDays('dechirure', 'mineur', 50)).toBe(1); // plancher
+    expect(traumaRecoveryDays('dechirure', 'mineur', { be: 4, d10: undefined })).toBe(26);
+    expect(traumaRecoveryDays('dechirure', 'majeur', { be: 4, d10: undefined })).toBe(52);
+    expect(traumaRecoveryDays('fracture', 'mineur', { be: 4, d10: 7 })).toBe(37);
+    expect(traumaRecoveryDays('fracture', 'majeur', { be: 4, d10: 7 })).toBe(47);
+    expect(traumaRecoveryDays('dechirure', 'mineur', { be: 50, d10: undefined })).toBe(1); // plancher
+    expect(() => traumaRecoveryDays('fracture', 'mineur', { be: 4, d10: undefined })).toThrow(/sans son 1d10/);
   });
 
-  it('traumaFromKind pose recoveryDays/recoveryTotal/kind/severity quand BE fourni', () => {
-    const t = tk('dechirure', 'mineur', 'jambeD', { be: 4 });
+  it('traumaAvecConvalescence pose recoveryDays/recoveryTotal/kind/severity depuis le BE', () => {
+    const t = tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 });
     expect(t.recoveryDays).toBe(26);
     expect(t.recoveryTotal).toBe(26);
     expect(t.kind).toBe('dechirure');
-    expect(tk('dechirure', 'mineur', 'jambeD').recoveryDays).toBeUndefined();
   });
 
   it('tickTraumaRecovery : guérit une déchirure à 0 (retire trauma + pénalités, décrémente criticalWounds)', () => {
-    const c = C({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28 })]), criticalWounds: 1 }); // 2 jours
+    const c = C({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28, d10: 5 })]), criticalWounds: 1 }); // 2 jours
     tickTraumaRecovery(c, 1, () => {}, cat);
     expect(c.traumas![0].recoveryDays).toBe(1);
     const log = tickTraumaRecovery(c, 1, () => {}, cat);
@@ -80,7 +81,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
   });
 
   it('déchirure MAJEURE de jambe : rémission partielle (−20 → −10) à la mi-durée (l.326)', () => {
-    const t = tk('dechirure', 'majeur', 'jambeD', { be: 20 }); // total 2×(30−20)=20, mi = 10
+    const t = tk('dechirure', 'majeur', 'jambeD', { be: 20, d10: 5 }); // total 2×(30−20)=20, mi = 10
     const c = C({ traumas: avecSequelles([], [t]) });
     const esquiveMod = (tr: typeof t) => tr.ops?.flatMap((o) => (o.op === 'skillMod' && o.skill.id === 'esquive' ? [o.mod] : []))[0];
     expect(esquiveMod(c.traumas![0])).toBe(-20);
@@ -93,7 +94,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
   });
 
   it('tickTraumaRecovery(defer) : DIFFÈRE le Test de fin de fracture ; applyFractureEnd applique la séquelle', () => {
-    const t = tk('fracture', 'mineur', 'jambeD', { be: 28 });
+    const t = tk('fracture', 'mineur', 'jambeD', { be: 28, d10: 5 });
     t.recoveryDays = 1; // résolution au prochain tick
     const c = C({ traumas: avecSequelles([], [t]), criticalWounds: 1 });
     const { specs: collected, defer } = porteFracture();
@@ -142,13 +143,13 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
   });
 
   it('treatTrauma : déchirure mineure raccourcie −1 j −1/DR, une fois ; majeure non accélérée (l.326)', () => {
-    const mineure = C({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 4 })]) }); // 26 j
+    const mineure = C({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 })]) }); // 26 j
     treatTrauma(mineure, 3, undefined, cat);
     expect(mineure.traumas![0].recoveryDays).toBe(22); // −(1+3)
     treatTrauma(mineure, 5, undefined, cat);
     expect(mineure.traumas![0].recoveryDays).toBe(22); // déjà traité
 
-    const majeure = C({ traumas: avecSequelles([], [tk('dechirure', 'majeur', 'jambeD', { be: 4 })]) }); // 52 j
+    const majeure = C({ traumas: avecSequelles([], [tk('dechirure', 'majeur', 'jambeD', { be: 4, d10: 5 })]) }); // 52 j
     const before = majeure.traumas![0].recoveryDays;
     treatTrauma(majeure, 5, undefined, cat);
     expect(majeure.traumas![0].recoveryDays).toBe(before); // pas d'accélération
@@ -216,7 +217,7 @@ describe('#1318 V8c₃ — aucune ligne de séquelle ne rend un ID de Localisati
   const IDS = /\b(tete|brasG|brasD|jambeG|jambeD)\b/;
 
   it('tickTraumaRecovery : la rémission d’une déchirure majeure de jambe nomme « Jambe gauche »', () => {
-    const t = tk('dechirure', 'majeur', 'jambeG', { be: 4 });
+    const t = tk('dechirure', 'majeur', 'jambeG', { be: 4, d10: 5 });
     const c = C({ traumas: avecSequelles([], [{ ...t, recoveryDays: (t.recoveryTotal ?? 52) / 2 + 1 }]) });
     const log = tickTraumaRecovery(c, 2, () => {}, cat).map((x) => texteDe(x)).join(' ');
     expect(log, 'la ligne de rémission est bien émise').toMatch(/rémission partielle/);
@@ -225,7 +226,7 @@ describe('#1318 V8c₃ — aucune ligne de séquelle ne rend un ID de Localisati
   });
 
   it('treatTrauma : le diagnostic d’une déchirure MAJEURE nomme la Localisation', () => {
-    const t = tk('dechirure', 'majeur', 'jambeD', { be: 4 });
+    const t = tk('dechirure', 'majeur', 'jambeD', { be: 4, d10: 5 });
     const c = C({ traumas: avecSequelles([], [{ ...t }]) });
     const log = treatTrauma(c, 2, true, cat).join(' ');
     expect(log).toContain('Jambe droite');
@@ -264,7 +265,7 @@ describe('séquelle guérie : le fait `sequelle` −1 de la fiche posée', () =>
   });
 
   it('la convalescence à son terme : le même fait', () => {
-    const dechirure = tk('dechirure', 'mineur', 'brasG', { be: 50 });
+    const dechirure = tk('dechirure', 'mineur', 'brasG', { be: 50, d10: 5 });
     const c = C({ traumas: avecSequelles([], [dechirure]), criticalWounds: 1 });
     expect(faitsDe(tickTraumaRecovery(c, 1, () => {}, cat))).toEqual([guerie(dechirure.traumaId!, 'brasG')]);
   });

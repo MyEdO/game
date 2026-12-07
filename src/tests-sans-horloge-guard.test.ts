@@ -1,11 +1,3 @@
-import { resolve } from 'node:path';
-import { entreeDe } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { describe, expect, it } from 'vitest';
-import { codeSeul } from '../scripts/guards/lib/codeSeul.mjs';
-import { RACINES_DE_LA_SUITE } from '../scripts/guards/lib/racinesDeLaSuite.mjs';
-import { fichiersDeLaSuite } from '../scripts/guards/lib/suiteVitest.mjs';
-import { detenteur } from './lib/detenteur.testkit';
-
 /**
  * TESTS SANS HORLOGE (#1788) — un test de `src/` prouve un CONTRAT DE TRAVAIL, jamais une durée.
  * La classe : un test qui lit l'horloge mesure l'ORDONNANCEUR de la machine qui le joue, pas le
@@ -22,6 +14,13 @@ import { detenteur } from './lib/detenteur.testkit';
  * Ce fichier est DANS le corpus qu'il scanne : son motif n'y apparaît qu'ÉCLATÉ (alternance de la
  * regex, concaténation des cas vivants), donc la garde ne s'exempte pas — elle ne se matche pas.
  */
+import { resolve } from 'node:path';
+import { entreeDe } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { describe, expect, it } from 'vitest';
+import { codeSeul } from '../scripts/guards/lib/codeSeul.mjs';
+import { RACINES_DE_LA_SUITE } from '../scripts/guards/lib/racinesDeLaSuite.mjs';
+import { fichiersDeLaSuite } from '../scripts/guards/lib/suiteVitest.mjs';
+import { detenteur } from './lib/detenteur.testkit';
 
 /**
  * EN-TÊTE STRUCTURÉ de la garde (#1475).

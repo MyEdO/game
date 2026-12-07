@@ -438,8 +438,8 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
         hasPilot: !!pilot,
         navDerive: !!eff.derive || !!river.broken, navHorsDeControle: !!river.horsDeControle,
         // Libellé de la LIGNE du Test d'évitement inséré par l'applier : la compétence du barreur
-        // (l.15), RÉSOLUE par la couture id→label du catalogue et portée en donnée — l'applier n'a
-        // plus à la deviner.
+        // (l.15), RÉSOLUE par la couture id→label du catalogue et portée en donnée — l'applier ne
+        // la devine pas.
         navLabel: riverPilotSkillLabel(get) },
     };
     // Sans barreur, ce pas n'est celui de PERSONNE : c'est le fleuve qui vérifie (étape MONDE,

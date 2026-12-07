@@ -75,7 +75,7 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
 /** Distance d'une route : une route `sea` (mode `'mer'`) porte ses MILLES dans le même champ `km`
- *  (MDG 13/15 l.57-78, `src/noyau/seaVoyageFlow.ts:7`). Source UNIQUE de l'unité. */
+ *  (MDG 13/15 l.57-78, en-tête de `src/noyau/seaVoyageFlow.ts`). Source UNIQUE de l'unité. */
 export function distanceDeRoute(km: number, sea: boolean | undefined): Distance {
   return { valeur: km, unite: sea ? 'milles' : 'km' };
 }

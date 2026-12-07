@@ -85,8 +85,8 @@
  *    (`(c ? it : it.skip)(…)`), une fonction locale qui lui transmet son callback (wrapper) — n'a pas de racine :
  *    son callback n'est pas différé et il n'ouvre aucun contexte. Conditionnelle : 1 occurrence, sans site,
  *    `EXCUSE_GUARD_ACTIVE ? it : it.skip` de `comment-poison-guard.test.ts` ; `it.extend` : 0 (sonde :
- *    #1765 issuecomment-6195158339 L-A). Wrapper : 4 occurrences, sans site, `detenteur.testkit.ts:32`,
- *    `walk-frame-loop.test.tsx:97`, `stocks-nominatifs.test.mjs:305` et `tri.test.mjs:120` (sonde : #1765
+ *    #1765 issuecomment-6195158339 L-A). Wrapper : sans site, `detenteur` (`detenteur.testkit.ts`),
+ *    `casDuChapitre` (`stocks-nominatifs.test.mjs`) et `copie` (`tri.test.mjs`) (sonde : #1765
  *    issuecomment-6195158339 L-D) ;
  *  - un TITRE non littéral n'ouvre aucun contexte : le site prend le `ref` englobant. Compté : un appel dont
  *    la descente de `racineDeTest` (liaisons locales non lues) remonte à `it`, `test` ou `describe`, qui

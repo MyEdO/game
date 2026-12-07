@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *    ossature devant le troisième — franchissement et vue s'y séparent ;
  *  · la dernière rangée est LIBRE de toute arête : les deux camps se rejoignent par le sud, sans quoi
  *    l'IA déciderait sans cible atteignable ;
- *  · chaque arête de structure intacte devient un combattant inerte (`combatSlice.ts:2844`) — le
+ *  · chaque arête de structure intacte devient un combattant inerte (`structureCombatant`, `engine/structures.ts`) — le
  *    compte se relit sur les arêtes de la carte, jamais sur un chiffre.
  */
 
@@ -184,7 +184,7 @@ describe('IA hors siège — aucune décision ne porte sur une structure', () =>
 });
 
 /**
- * Le MÉMO de Ligne de Vue du tour d'IA (`makeLosMemo`, `lineOfSight.ts:265`) est PORTEUR, et la
+ * Le MÉMO de Ligne de Vue du tour d'IA (`makeLosMemo`, `lineOfSight.ts`) est PORTEUR, et la
  * DÉCISION le lit. Trois contrats POSITIFS : (a) `buildAiInput` pose le mémo et la décision qu'il
  * sert est celle du calcul direct ; (b) la décision CONSULTE bien ce mémo — un mémo AVEUGLE (tout
  * bloqué) change l'action du tireur ; (c) la clé couple `from` ET `to`, parce que le verdict dépend

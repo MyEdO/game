@@ -18,7 +18,7 @@ import { ref } from '../grammaire/ref';
 export const file = 'buildings.json';
 export const famille = 'entite';
 
-/** Où un ornement d'identité s'accroche sur le bâtiment — vocabulaire lu par `builders/props.ts`. */
+/** Où un ornement d'identité s'accroche sur le bâtiment — vocabulaire lu par `ornementsDIdentite` (`src/noyau/monde/volume/ornements.ts`). */
 export const buildingAnchorSchema = enumNomme({
   ridge: 'Faîte',
   facade: 'Façade',

@@ -6,7 +6,7 @@
  * nom de fichier = celle de l'ouverture) puis les Talents (2026-08-31, commit 4 — même mesure, cf.
  * « ENTRÉE » ci-dessous). Rejouée à n'importe quel moment, elle couvre les deux et n'écrit rien.
  *
- * MESURE : `testValue` (`src/engine/skills.ts:76`) apparie la spéc possédée par ÉGALITÉ STRICTE
+ * MESURE : `testValue` (`src/engine/skills.ts`) apparie la spéc possédée par ÉGALITÉ STRICTE
  * (`s.spec === spec`) ; les Compétences possédées portent l'id (`skills.json › metier.specs[]` =
  * `{ id: "ingenieur", label: "Ingénieur" }`). Une `spec` en libellé n'apparie donc AUCUNE instance :
  * le Test retombe sur la Caractéristique de repli et les avances sont perdues.

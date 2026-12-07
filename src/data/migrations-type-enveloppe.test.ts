@@ -5,7 +5,7 @@
  * (characteristics), `6b` `type`→`acces` (skills), `6d` `type`→`categorie` (trappings) et `6e`
  * `type`→`ecole` (spells). L'adoption de `document()` a ensuite posé une clé d'ENVELOPPE `type` — le
  * NOM DU DOCUMENT — sur ces mêmes entrées, que ces scripts lisaient comme l'ancien scalaire
- * ressuscité (« arbitrage requis » sur toutes les entrées, rejeu ROUGE). Ils distinguent désormais
+ * ressuscité (« arbitrage requis » sur toutes les entrées, rejeu ROUGE). Ils distinguent
  * les deux par `typeAncien()` — 6a/6c à la vague 11b, 6b à la vague 12a, 6d/6e à la vague 12b.
  * CINQ scripts sont donc tenus ici ; ajouter une retouche sans ajouter son cas laisserait le geste le
  * plus risqué du lot sans témoin. Ce fichier tient la famille `type`→<clé métier> sur `src/data`. Il
@@ -248,7 +248,7 @@ describe('vague 12b — la donnée porte son `type` et RIEN d’autre n’a boug
  * ENVELOPPE `id,type` — la garde EXHAUSTIVE, sur les `.json` de `src/data` PARTITIONNÉS SANS RESTE.
  *
  * C'est la SEULE garde de ce contrat : les `describe` ci-dessus ne tiennent que ce qui est propre à
- * leur vague. Le contrat lui-même est celui de `src/data/schemas/grammaire/sans-livre.ts:22`, que les
+ * leur vague. Le contrat lui-même est celui d'`enveloppe` (`src/data/schemas/grammaire/document.ts`), que les
  * vagues 10 à 12 écrivent toutes et que le schéma tient par `z.literal(<type>)`.
  *
  * Le périmètre n'est pas une liste recopiée, et il ne se rétrécit pas non plus par un filtre muet :

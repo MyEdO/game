@@ -111,6 +111,71 @@
     }
   },
   {
+    "id": "flot-de-corruption",
+    "type": "breath-types",
+    "label": "Flot de corruption",
+    "source": {
+      "book": "livre-de-base",
+      "page": 257,
+      "note": "LDB 51 l.17"
+    },
+    "types": [
+      {
+        "id": "corrosif"
+      },
+      {
+        "id": "poison"
+      }
+    ],
+    "effets": {
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "blessuresRecues"
+        },
+        "op": ">",
+        "value": {
+          "who": "target",
+          "characteristic": "endurance",
+          "bonus": true
+        }
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "infection-du-sang"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "rendu": {
+      "id": "vomissement"
+    }
+  },
+  {
     "id": "vomi-d-ivrogne",
     "type": "breath-types",
     "label": "Vomi d’ivrogne",
@@ -146,6 +211,47 @@
       "note": "ZI 03 l.27"
     },
     "ignoreAP": true,
+    "effets": {
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "blessuresRecues"
+        },
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force-mentale",
+          "difficulty": "difficile"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "stupide"
+                },
+                "durationRounds": {
+                  "bonusOf": "endurance"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "rendu": {
       "id": "souffle-soporifique"
     }

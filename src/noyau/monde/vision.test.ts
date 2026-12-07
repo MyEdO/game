@@ -37,7 +37,7 @@ const MPT_MER = sceneMetresPerTile(sceneMer(CAT));
 
 /**
  * RAYON RÉEL (#1507) — la donnée porte des MÈTRES, `rayonEnCases` les divise par l'échelle de la
- * scène, et le résultat n'est PLUS ENTIER : un brasero de 8 m vaut 0,8 case en mer. Le champ de
+ * scène, et le résultat n'est pas ENTIER : un brasero de 8 m vaut 0,8 case en mer. Le champ de
  * lumière DOIT l'accepter — ses bornes d'itération s'arrondissent vers l'extérieur, la distance
  * décide en réels, et la case de la source (distance 0) est toujours éclairée. Sans cela, les bornes
  * fractionnaires n'écrivaient que des clés impossibles (« 5.2,5.2,0 ») : AUCUNE case éclairée, et la

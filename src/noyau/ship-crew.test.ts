@@ -105,7 +105,7 @@ describe('shipMoraleScore — pont campagne → combat', () => {
 describe('crewTestContributors — sens transmis au RANKING du marin représentant (#158)', () => {
   it('Test VISUEL (phare, sense "vue") : ne pénalise pas un marin sourd dans le choix du représentant', () => {
     // Deux marins « vigie », aucun PJ → UN représentant choisi par crewRoleValue (l.39/41).
-    const deaf = { ...mk('deaf', 40, [{ id: 'perception', advances: 0 }], 'vigie'), traumas: [traumaById('surdite', undefined, 'tete')] } as Combatant;
+    const deaf = { ...mk('deaf', 40, [{ id: 'perception', advances: 0 }], 'vigie'), traumas: [traumaById('surdite', 'tete')] } as Combatant;
     const hearing = mk('hearing', 30, [{ id: 'perception', advances: 0 }], 'vigie');
     const ship = hull([deaf.id, hearing.id]);
     const crew = [deaf, hearing];

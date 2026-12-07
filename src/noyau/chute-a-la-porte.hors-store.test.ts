@@ -58,18 +58,16 @@ import { jetsEnVue } from './jetsEnVue';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/**
- * #1508 T2 — LA CHUTE PASSE PAR LA PORTE. Les deux dés d'une chute du gréement (hauteur `2d10 m`,
- * MDG 13 l.684-688 ; Dégâts `1d10`, LDB 15 l.80) ne tombent plus SOUS `applyOps` : le moteur les
- * DEMANDE (`demandesDeDes`), le noyau les OUVRE en étapes à dé nu appendues à la séquence en
- * cours (`operationsDe`/`chuteDe`), et ce qui est tombé revient à l'op par `OpsCtx.des`.
- *
- * Doctrine (utilisateur 2026-09-04) : « Vu que tous les jets passé par le même point d'entrée, il est
- * inutile de se demander si le jeu est configuré pour » — le site ne classe pas son dé, la porte décide.
- *
- * Contrats POSITIFS, exercés par les VRAIES coutures (données de `ship-criticals.json`, `applyLeafOps`,
- * les verbes de cascade du noyau, joués sur le banc).
- */
+// #1508 T2 — LA CHUTE PASSE PAR LA PORTE. Les deux dés d'une chute du gréement (hauteur `2d10 m`,
+// MDG 13 l.684-688 ; Dégâts `1d10`, LDB 15 l.80) ne tombent pas SOUS `applyOps` : le moteur les
+// DEMANDE (`demandesDeDes`), le noyau les OUVRE en étapes à dé nu appendues à la séquence en
+// cours (`operationsDe`/`chuteDe`), et ce qui est tombé revient à l'op par `OpsCtx.des`.
+//
+// Doctrine (utilisateur 2026-09-04) : « Vu que tous les jets passé par le même point d'entrée, il est
+// inutile de se demander si le jeu est configuré pour » — le site ne classe pas son dé, la porte décide.
+//
+// Contrats POSITIFS, exercés par les VRAIES coutures (données de `ship-criticals.json`, `applyLeafOps`,
+// les verbes de cascade du noyau, joués sur le banc).
 
 /** Marin minimal — BE 3, PA 0, assez de PB pour encaisser 3×20 m. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>

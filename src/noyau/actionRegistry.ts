@@ -221,7 +221,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(fantassin, ACTION_GATES['action-libre-hors-frenesie'])(ctx),
   'mouvement-intact': mouvementIntact,
   'mouvement-restant-fantassin': (ctx) => et(fantassin, ACTION_GATES['mouvement-restant'])(ctx),
-  /** MIROIR de la garde de `annulerLeDeplacement` (`combatSlice.ts:976-980`) : le segment restaurable est le
+  /** MIROIR de la garde de `annulerLeDeplacement` (`combatSlice.ts`) : le segment restaurable est le
    *  SNAPSHOT, pas le compteur — `seRelever` écrit `movementUsed` sans en poser un, et le
    *  verbe n'aurait rien à défaire. Le contrôle du siège n'entre pas ici (il est au verbe
    *  et aux contextes de surface : `live` pour la console, `cur` pour la touche). */
@@ -436,7 +436,7 @@ const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activa
   selfManeuversOf(active, cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
- *  fonctions déjà écrites (la liste manuscrite de l'IA n'a plus lieu d'être). */
+ *  fonctions déjà écrites. */
 export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx) => unknown[]> = {
   'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
   'pieces-servables': ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants),
@@ -509,7 +509,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
       .filter((e) => e.kind === 'prop' && aPorteeDe(active.pos!, e))
-      // L'ÉPUISEMENT n'est plus une garde séparée : `entityPickables` ne rend que les feuilles des
+      // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.
       .flatMap((e) => entityPickables(e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
@@ -544,18 +544,18 @@ const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
   return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
 });
 
-/** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
- *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
- *  forme, jamais un aiguillage par type de candidat écrit dans une surface). C'est ce qui remplace la
- *  DEVINETTE d'identité (`o?.id ?? o?.uid`) : le registre la DÉCLARE, les deux surfaces qui offrent
- *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
- *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
 /** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id. */
 const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
   const m = c as ManeuverDef;
   return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
 });
 
+/** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
+ *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
+ *  forme, jamais un aiguillage par type de candidat écrit dans une surface). Aucune
+ *  DEVINETTE d'identité (`o?.id ?? o?.uid`) : le registre la DÉCLARE, les deux surfaces qui offrent
+ *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
+ *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
 export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> = {
   'montures-adjacentes': declarerPorteur(['targetId'], (c) => {
     const m = c as Combatant;

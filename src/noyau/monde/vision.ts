@@ -319,7 +319,7 @@ export function darkSightTiles(c: PorteurDeTalents<{ talentId: string }>, cat: C
 
 /**
  * BORNES ENTIÈRES d'un balayage de grille autour d'un point, pour un rayon RÉEL. Le rayon d'une
- * source ou d'un viewer n'est plus entier depuis #1507 (`rayonEnCases` rend des mètres divisés par
+ * source ou d'un viewer n'est pas entier (#1507 : `rayonEnCases` rend des mètres divisés par
  * l'échelle : une bougie de 10 m vaut 1 case en mer, un brasero de 8 m en vaut 0,8) ; une borne
  * fractionnaire ferait démarrer la boucle sur un x fractionnaire et n'écrirait que des clés de grille
  * impossibles (`"5.2,5.2,0"`), c'est-à-dire AUCUNE case éclairée. Les bornes s'arrondissent donc vers

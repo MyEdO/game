@@ -67,6 +67,28 @@ test('un fichier scanné DANS un dépôt est jugé ; le même hors dépôt (scra
   }
 })
 
+// Les familles JSDoc orpheline et renvoi de ligne passent par le même volet poison, au même dépôt.
+test('une JSDoc orpheline et un renvoi de ligne DANS un dépôt sont jugés ; les mêmes hors dépôt (scratchpad) → silence', () => {
+  const fautes = 'export const a = 1\n/** Perdue. */\n/** Doc de f. */\nexport function f() {}\n// voir combatFlow.' + 'ts l.12\n'
+  const poser = (dossier) => {
+    const cible = join(dossier, 'scripts', 'x.mjs')
+    mkdirSync(dirname(cible), { recursive: true })
+    writeFileSync(cible, fautes)
+    return contexteDe({ file_path: cible, content: fautes })
+  }
+  const { racine } = instanceDeDepot()
+  const scratch = mkdtempSync(join(tmpdir(), 'wfrp-scratch-'))
+  try {
+    const ctx = poser(racine)
+    assert.match(ctx, /POISON JSDoc orpheline \(#5177\) — scripts\/x\.mjs:2 /)
+    assert.match(ctx, /POISON renvoi de ligne vers du code, à porter au SYMBOLE \(#2962\) — scripts\/x\.mjs:5 /)
+    assert.equal(poser(scratch), '')
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+    rmSync(scratch, { recursive: true, force: true })
+  }
+})
+
 // Garde « logique par libellé » : la composition de la lib (`scanLabelLogicFichier`) sur son corpus
 // (`estDansLeCorpus`, tout `src/`), sites `nu` seulement — un dossier hors moteur/store est jugé, un
 // fichier de test ne l'est pas.

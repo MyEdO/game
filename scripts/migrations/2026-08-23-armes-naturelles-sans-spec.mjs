@@ -3,12 +3,12 @@
  * NATURELLE (« Griffes », « Crocs », « Toile », « Souffle », « sans spécialisation »…) posés là où
  * seul un **Groupe d'armes** est admis (LDB 62 l.138 ; LDB 85 l.33).
  *
- * L'armement de la créature est porté par son TRAIT (`weaponFromTrait`, `src/engine/creatureEquip.ts:68`) ;
- * une `spec` hors `weaponGroups.json` n'est lue par personne (`acceptableSpecs`, `src/engine/combat.ts:137`,
- * rend `[]` sans Groupe ; `combatSkillPick`, `src/engine/combat.ts:200`, retombe spec-aveugle).
+ * L'armement de la créature est porté par son TRAIT (`weaponFromTrait`, `src/engine/creatureEquip.ts`) ;
+ * une `spec` hors `weaponGroups.json` n'est lue par personne (`acceptableSpecs`, `src/engine/combat.ts`,
+ * rend `[]` sans Groupe ; `combatSkillPick`, même fichier, retombe spec-aveugle).
  *
  * REJOUABLE et FAIL-FAST : ne retire que ce que le registre `weaponGroups.json` ne résout PAS
- * (`SPEC_SOURCES.weaponGroupsMelee/Ranged.resolves`, `src/data/index.ts:3135`) ; la valeur retirée est
+ * (`SPEC_SOURCES.weaponGroupsMelee/Ranged.resolves`, `src/data/index.ts`) ; la valeur retirée est
  * journalisée. Un second passage ne réécrit rien. Arrêt en 1 si `weaponGroups.json` est vide.
  *
  * Entrées : `src/data/weaponGroups.json` (registre des Groupes d'armes) + `src/data/*.json` (tous

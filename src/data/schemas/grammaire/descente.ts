@@ -1,16 +1,14 @@
 // CLASSEMENT DU DÉTECTEUR (#2969) : ce module voyage avec le détecteur de la porte des comptes (`scripts/guards/lib/corpusDesComptes.mts`).
-/**
- * DESCENTE d'un schéma zod 4.4.3 composé — la seule lecture de la forme d'un nœud (`defDe`), de ses
- * enfants (`enfantsDe`, par les champs de `CHAMPS_D_ENFANTS`), du parcours de son arbre (`descendre`)
- * et de la CO-DESCENTE d'une donnée avec son schéma (`ouverts`, `pasDeDonnee`, `coDescendre`, #1463).
- *
- * Invariant : `enfantsDe` rend chaque enfant que le parse EXÉCUTE, et un `z.lazy` y descend
- * par l'instance que le parse exécute (`_zod.innerType`, `node_modules/zod/v4/core/schemas.js:2194-2206`).
- * Hors de ce module, un `_zod.def` ou un champ de `CHAMPS_D_ENFANTS` ne se lit pas à la main : garde
- * `scripts/guards/lib/lectureDefZod.mjs`.
- */
+// DESCENTE d'un schéma zod composé — la seule lecture de la forme d'un nœud (`defDe`), de ses
+// enfants (`enfantsDe`, par les champs de `CHAMPS_D_ENFANTS`), du parcours de son arbre (`descendre`)
+// et de la CO-DESCENTE d'une donnée avec son schéma (`ouverts`, `pasDeDonnee`, `coDescendre`, #1463).
+//
+// Invariant : `enfantsDe` rend chaque enfant que le parse EXÉCUTE, et un `z.lazy` y descend
+// par l'instance que le parse exécute (`_zod.innerType`, `$ZodLazy` de `zod/v4/core`).
+// Hors de ce module, un `_zod.def` ou un champ de `CHAMPS_D_ENFANTS` ne se lit pas à la main : garde
+// `scripts/guards/lib/lectureDefZod.mjs`.
 
-/** Forme d'un nœud zod 4.4.3 telle qu'elle se lit sur `_zod.def`. */
+/** Forme d'un nœud zod telle qu'elle se lit sur `_zod.def`. */
 export type DefZod = {
   type: string;
   shape?: Record<string, unknown>;
@@ -197,9 +195,8 @@ function brancheAdmet(option: unknown, discriminant: string, v: unknown): boolea
  * Fermeture de `noeuds` par leurs enfants TRANSPARENTS pour un même pas de donnée : `''` (optionnel,
  * nullable, défaut, lecture seule, `lazy`, côtés d'un `pipe`), `&0`/`&1`, `|N` ; départs compris. Une
  * union DISCRIMINÉE ne garde que les branches dont le discriminant admet celui de `valeur` — un
- * discriminant ABSENT d'un objet y vaut `undefined` quand une branche l'admet (`schemas.js:1171`) —,
- * TOUTES sans valeur lisible : la co-descente ne valide pas (`schemas.js:1171-1187`, zod ne se replie
- * pas). Une union simple garde toutes ses branches, sauf celles que sa métadonnée `retientBrancheDeLUnion` écarte.
+ * discriminant ABSENT d'un objet y vaut `undefined` quand une branche l'admet (`$ZodDiscriminatedUnion` de `zod/v4/core`) —,
+ * TOUTES sans valeur lisible : la co-descente ne valide pas (zod ne se replie pas). Une union simple garde toutes ses branches, sauf celles que sa métadonnée `retientBrancheDeLUnion` écarte.
  * Sans `valeur`, la fermeture est celle du schéma seul, retenue par nœud quand elle part d'un seul (`FERMETURES`).
  */
 export function ouverts(noeuds: readonly unknown[], valeur?: unknown): readonly unknown[] {

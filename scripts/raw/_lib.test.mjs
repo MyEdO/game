@@ -596,7 +596,7 @@ test('pagesDeLAtlas : DEUX cœurs portent le même nom de fiche — les deux sor
   })
 })
 
-// La TABLE D'ACCEPTATION : chaque lecteur de l'Atlas DÉCLARE les classes qu'il prend, et plus aucun
+// La TABLE D'ACCEPTATION : chaque lecteur de l'Atlas DÉCLARE les classes qu'il prend, et aucun
 // ne les compose à la main. Une ligne par acceptation RÉELLEMENT distincte.
 //
 // Les lecteurs y sont IMPORTÉS, jamais nommés dans un libellé : une ligne dont les lecteurs ne
