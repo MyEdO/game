@@ -102,7 +102,8 @@
       "yeux": {
         "id": "yeux-gris-pale"
       }
-    }
+    },
+    "allure": "voute"
   },
   {
     "id": "guerrier-du-chaos",
@@ -172,7 +173,8 @@
       "yeux": {
         "id": "yeux-or"
       }
-    }
+    },
+    "nu": true
   },
   {
     "id": "humain",
@@ -203,7 +205,9 @@
     "gabaritOverride": {
       "sl": 1.32,
       "legs": 0.9
-    }
+    },
+    "allure": "brute",
+    "nu": true
   },
   {
     "id": "nain",
@@ -221,6 +225,11 @@
       },
       "yeux": {
         "id": "yeux-marron"
+      }
+    },
+    "coiffures": {
+      "M": {
+        "id": "barbe-longue"
       }
     }
   },
@@ -295,7 +304,8 @@
     "label": "Squelette",
     "gabarit": {
       "id": "decharne"
-    }
+    },
+    "allure": "os"
   },
   {
     "id": "troll",
@@ -303,7 +313,8 @@
     "label": "Troll",
     "gabarit": {
       "id": "brute-bras-longs"
-    }
+    },
+    "allure": "brute"
   },
   {
     "id": "vampire",
@@ -324,6 +335,7 @@
     "label": "Zombie",
     "gabarit": {
       "id": "trapu-voute"
-    }
+    },
+    "allure": "voute"
   }
 ]

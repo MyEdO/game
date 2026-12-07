@@ -117,7 +117,13 @@ import {
   type VehiculeDuCombattant,
   dessinDeLEmbleme,
   dessinDuCorps,
+  dessinDeLaTete,
+  dessinDeLaCoiffure,
+  silhouetteDeLaRace,
   type DessinDuCorps,
+  type DessinDeLaTete,
+  type DessinDeLaCoiffure,
+  type SilhouetteDeLaRace,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -485,6 +491,22 @@ export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefine
 /** Le dessin du corps de la forme `forme` (`dessinDuCorps`), à peindre par l'hôte. MyEdO/game#6433 */
 export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined): DessinDuCorps | undefined =>
   forme?.corps && dessinDuCorps(forme.corps);
+
+/** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure de sa race et si elle va nue, et le dessin
+ *  de chaque coiffure portée. */
+export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[] };
+
+/** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
+ *  l'id (`silhouetteDeLaRace`), coiffée de la coiffure de sa race pour son sexe puis de chaque coiffure qu'elle porte,
+ *  chacune une fois (`dessinDeLaCoiffure`) ; aucune sans tête. MyEdO/game#6432 */
+export function teteDessineePortee(portee: PorteeDeComposition | null | undefined): TeteDessinee | undefined {
+  const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
+  if (!portee || !tete) return undefined;
+  const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
+  const deLaRace = coiffures[portee.sex]?.id;
+  const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
+  return { ...dessinDeLaTete(tete.cle), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+}
 
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {
