@@ -1,0 +1,154 @@
+[
+  {
+    "id": "prairie",
+    "type": "milieux",
+    "label": "Prairies",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.32"
+    }
+  },
+  {
+    "id": "prairie-temperee",
+    "type": "milieux",
+    "label": "Prairies tempérées",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.405"
+    },
+    "parent": {
+      "id": "prairie"
+    }
+  },
+  {
+    "id": "foret",
+    "type": "milieux",
+    "label": "Forêts",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.34"
+    }
+  },
+  {
+    "id": "foret-temperee",
+    "type": "milieux",
+    "label": "Forêts tempérées",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 162,
+      "note": "VDM 12 l.444"
+    },
+    "parent": {
+      "id": "foret"
+    }
+  },
+  {
+    "id": "foret-de-coniferes",
+    "type": "milieux",
+    "label": "Forêts de conifères",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.33"
+    },
+    "parent": {
+      "id": "foret"
+    }
+  },
+  {
+    "id": "foret-mixte",
+    "type": "milieux",
+    "label": "Forêts mixtes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.40"
+    },
+    "parent": {
+      "id": "foret"
+    }
+  },
+  {
+    "id": "clairiere",
+    "type": "milieux",
+    "label": "Clairières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.44"
+    }
+  },
+  {
+    "id": "cimetiere",
+    "type": "milieux",
+    "label": "Cimetières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.44"
+    }
+  },
+  {
+    "id": "marais",
+    "type": "milieux",
+    "label": "Marais",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.36"
+    }
+  },
+  {
+    "id": "marais-tempere",
+    "type": "milieux",
+    "label": "Marais tempérés",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 162,
+      "note": "VDM 12 l.472"
+    },
+    "parent": {
+      "id": "marais"
+    }
+  },
+  {
+    "id": "montagne",
+    "type": "milieux",
+    "label": "Montagnes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.37"
+    },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 163,
+        "quote": "Versants des montagnes"
+      }
+    ]
+  },
+  {
+    "id": "colline",
+    "type": "milieux",
+    "label": "Collines",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.39"
+    }
+  },
+  {
+    "id": "regions-cotieres",
+    "type": "milieux",
+    "label": "Régions côtières",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 162,
+      "note": "VDM 12 l.458"
+    }
+  }
+]

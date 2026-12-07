@@ -37,10 +37,12 @@ import {
   estDisponibiliteTestee,
   outOfTradeReason,
   quantiteEnStock,
+  disponibiliteEnSaison,
   type EchecDeDisponibilite,
   type CatalogItem,
   type StockLine,
 } from '../engine/disponibilite';
+import { currentSeason } from '../engine/travelStages';
 import { difficultySchema, settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { AVAILABILITIES, type Availability } from '../engine/types';
@@ -602,13 +604,14 @@ function computeFreshStockLines(
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
   // Le rayon de l'entité (#5219) remplace le catalogue de l'archétype, unités comprises, et tout y est garanti.
   const rayon = ent?.merchant?.rayon;
+  const saison = currentSeason(now, cat);
   const vendu = rayon
     ? (t: TrappingData) => rayon.includes(t.id)
     : (t: TrappingData) => (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id)));
   const articles: CatalogItem[] = trappingsEnVente(cat)
     .filter(vendu)
     .map((t) => {
-      const base: CatalogItem['availability'] = isTradable(t.availability) ? t.availability : null;
+      const base: CatalogItem['availability'] = isTradable(t.availability) ? disponibiliteEnSaison(t.availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
       return { id: t.id, label: t.label, availability: av };
     });
