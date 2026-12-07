@@ -42,7 +42,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       forme: { echelle: 1.2, corps: { id: 'loup', famille: 'quadrupede', palette: { yeux: '#aa0201', fourrure: '#446655' } } },
     };
     expect(figurine(loup, 'ennemi')).toContain('cx="35" cy="-44.4" r="1.4" fill="#aa0201"');
-    expect(buste(loup, 'ennemi')).toContain('fill="#446655"');
+    expect(buste(loup, 'ennemi')).toContain('fill="url(#f-446655)"');
+    expect(buste(loup, 'ennemi')).toContain('<linearGradient id="f-446655" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#446655"/>');
     expect(buste(loup, 'ennemi')).toContain('scale(-1,1) scale(1.2)');
   });
 
@@ -57,6 +58,9 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(figurine(humain([groupe('plastron', 'cuir-souple')]), 'heros')).toContain(traceDuCuir);
     expect(figurine(humain([groupe('plastron', 'mailles')]), 'heros')).toContain(traceDeLaMaille);
     expect(figurine(humain([groupe('plastron', 'plate')]), 'heros')).toContain(traceDeLaPlate);
+    const justaucorps = figurine(humain([groupe('plastron', 'cuir-souple'), groupe('brassards', 'cuir-souple'), groupe('tassettes', 'cuir-souple'), { cle: { champ: 'apparence', id: 'epee' }, point: 'main', label: 'Épée' }], { palette: { vet1: '#8e2a24' } }), 'heros');
+    expect(justaucorps, 'le cuir se porte en justaucorps : les manches gardent l’étoffe').toMatch(/stroke="url\(#f-8e2a24\)" stroke-width="4.4"/);
+    expect(justaucorps, 'la jupe aussi').toContain(`d="${'M-11,-34.6L-12.8,-20.6Q0,-18 12.8,-20.6L11,-34.6Q0,-32.6 -11,-34.6Z'}" fill="url(#f-8e2a24)"`);
     const casque = figurine(humain([groupe('casque', 'plate')]), 'heros');
     expect(casque).toContain(traceDuCasque);
     expect(casque).not.toContain(traceDeLaPlate);
@@ -76,7 +80,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const naine = buste(humain(portees, { palette, sex: 'F' }), 'heros');
     expect(nain).toContain(manteau);
     expect(nain).toContain(coiffe);
-    expect(nain).toContain('fill="#654a26"');
+    expect(nain).toContain('fill="url(#f-654a26)"');
+    expect(nain).toContain('stop-color="#654a26"');
     expect(nain).toContain(barbe);
     expect(nain.indexOf(barbe)).toBeLessThan(nain.indexOf(coiffe));
     expect(naine).not.toContain(barbe);

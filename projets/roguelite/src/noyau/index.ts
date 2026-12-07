@@ -18,7 +18,7 @@ export type {
 } from '../../../../src/noyau';
 export {
   aubeApresNuits,
-  couleurDeMatiere,
+  solDuTerrain,
   dayIndex,
   EMPTY_FLOW,
   gesteDeLaisserPasserLeTemps,

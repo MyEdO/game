@@ -712,7 +712,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
                             `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors ;
-                            l'`Habillage` du projet dessine le décor hors des cases et les figurines), `ecranDeCombat.ts`
+                            l'`Habillage` du projet dessine le décor hors des cases et sa lumière posée sur elles, sous
+                            ce qui s'y dresse), `figures.ts` (les figurines), `ecranDeCombat.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
                             de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
                             `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,

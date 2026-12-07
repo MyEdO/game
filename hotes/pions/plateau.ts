@@ -7,6 +7,7 @@
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import type { FaceEnVue, TerrainEnVue } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
+import { hasard, melange } from '../kit/peinture';
 
 /** Ce qu'un habillage sait du plateau qu'il entoure : ses dimensions en cases, le point du dessin d'une coordonnée de
  *  grille (continue, hors de la carte comprise) et la boîte du dessin. */
@@ -17,9 +18,11 @@ export interface CadreDuPlateau {
   boite: Boite;
 }
 
-/** Le décor d'un projet hors des cases, dessiné sous elles. */
+/** Le décor d'un projet : hors des cases, dessiné sous elles (`autour`) ; sa lumière, posée sur le sol des cases et sous
+ *  ce qui s'y dresse (`lumiere`). */
 export interface Habillage {
   autour?(cadre: CadreDuPlateau): string;
+  lumiere?(cadre: CadreDuPlateau): string;
 }
 
 /** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer et le
@@ -39,7 +42,10 @@ const MARGE = 3;
 const HAUTEUR_D_ARETE = TH * 1.25;
 /** La place au-dessus de la carte que le cadrage garde pour les figurines. */
 const TETE = 150 * ECHELLE_DES_FIGURINES;
-const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
+/** Le trait qui cerne chaque face du plateau et de son habillage. */
+export const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
+/** Le flou des ombres portées (`ombrePortee`), défini dans le `<svg>` du plateau. */
+const FLOU = 'plateau-flou';
 
 /** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
 export const PIED_DU_PION = [50, 130] as const;
@@ -53,9 +59,14 @@ export function placeDuPion(plateau: Plateau, x: number, y: number, n: number): 
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;
 
-/** Un pan dressé de `a` à `b`, de `hauteur` pixels. */
-const pan = (a: [number, number], b: [number, number], hauteur: number, teinte: string, extra = '') =>
-  `<path d="M${pt(a)}L${pt(b)}L${b[0]},${b[1] - hauteur}L${a[0]},${a[1] - hauteur}Z" fill="${teinte}" ${TRAIT}${extra ? ` ${extra}` : ''}/>`;
+/** Le pan dressé de `a` à `b`, de `hauteur` pixels : son contour. */
+const contourDuPan = (a: [number, number], b: [number, number], hauteur: number) =>
+  `M${pt(a)}L${pt(b)}L${b[0]},${b[1] - hauteur}L${a[0]},${a[1] - hauteur}Z`;
+
+/** Un pan dressé de `a` à `b`, de `hauteur` pixels, de la `couleur` de sa matière, au ton de son flanc (`TONS`) :
+ *  éclairé s'il descend vers la droite (tourné vers le sud-ouest), à l'ombre sinon. */
+const pan = (a: [number, number], b: [number, number], hauteur: number, couleur: string) =>
+  `<path d="${contourDuPan(a, b, hauteur)}" fill="${TONS[(b[0] - a[0]) * (b[1] - a[1]) > 0 ? 'clair' : 'ombre'](couleur)}" ${TRAIT}/>`;
 
 /** Le point à la part `t` de `a` à `b`. */
 const entre = (a: [number, number], b: [number, number], t: number): [number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -84,50 +95,134 @@ function dessinDeLArete(piece: TerrainEnVue['aretes'][number]['piece'], palette:
   }
 }
 
-/** La teinte `couleur` (`#rrggbb`) assombrie de la part `k` (0 : inchangée). */
-function assombrie(couleur: string, k: number): string {
-  const n = Number.parseInt(couleur.slice(1, 7), 16);
-  const canal = (decalage: number) => Math.round(((n >> decalage) & 255) * (1 - k));
-  return `rgb(${canal(16)},${canal(8)},${canal(0)})`;
+/** Le ton d'une face à la `couleur` de sa matière, comme les boîtes de l'habillage : le dessus à sa couleur, le flanc
+ *  sud-ouest éclairé assombri d'un peu plus d'un quart, le flanc sud-est à l'ombre de plus de moitié. */
+type Ton = 'dessus' | 'clair' | 'ombre';
+const TONS: Record<Ton, (couleur: string) => string> = {
+  dessus: (c) => c,
+  clair: (c) => melange(c, '#000000', 0.28),
+  ombre: (c) => melange(c, '#000000', 0.56),
+};
+
+/** L'ombre portée floue d'un décor, ellipse de centre (x, y), d'opacité `o`. */
+export const ombrePortee = (x: number, y: number, rx: number, ry: number, o = 0.4) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#000" opacity="${o}" filter="url(#${FLOU})"/>`;
+
+/** Une boîte isométrique de centre au sol (cx, cy), de demi-diagonales `a` et `b`, haute de `h` : la face sud-ouest
+ *  éclairée, la face sud-est à l'ombre, le dessus, chacun à sa teinte (`dessus`, `so`, `se`), et `assises` lignes de
+ *  rangs sur ses flancs. */
+export function boiteIsometrique(cx: number, cy: number, a: number, b: number, h: number, [dessus, so, se]: readonly string[], assises = 0): string {
+  let s = `<path d="M${cx - a},${cy - h}L${cx},${cy + b - h}L${cx},${cy + b}L${cx - a},${cy}Z" fill="${so}" ${TRAIT}/>`
+    + `<path d="M${cx},${cy + b - h}L${cx + a},${cy - h}L${cx + a},${cy}L${cx},${cy + b}Z" fill="${se}" ${TRAIT}/>`
+    + `<path d="M${cx},${cy - b - h}L${cx + a},${cy - h}L${cx},${cy + b - h}L${cx - a},${cy - h}Z" fill="${dessus}" ${TRAIT}/>`;
+  for (let k = 1; k <= assises; k++) {
+    const t = (h * k) / (assises + 1);
+    s += `<path d="M${cx - a},${cy - h + t}L${cx},${cy + b - h + t}L${cx + a},${cy - h + t}" fill="none" stroke="#15131a" stroke-width=".8" opacity=".55"/>`;
+  }
+  return s;
 }
+
+/** L'écart des rangs d'assises d'un bloc bâti, en pixels. */
+const ASSISE = TH * 0.4;
 
 /** Le bloc plein de la case (x, y), haut de `hauteur` pixels, teint de `couleur` : ses deux flancs tournés vers le
- *  regard (les côtés +x et +y), puis son dessus. */
-function bloc(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string): string {
+ *  regard (les côtés +x et +y), leurs rangs d'assises s'il est `bati`, puis son dessus. */
+function bloc(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean): string {
   const [n, e, sud, o] = [point(x - 0.5, y - 0.5), point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
-  const leve = ([px, py]: [number, number]) => `${px},${py - hauteur}`;
-  return pan(e, sud, hauteur, assombrie(couleur, 0.35)) + pan(sud, o, hauteur, assombrie(couleur, 0.2))
-    + `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="${couleur}" ${TRAIT}/>`;
+  const leve = ([px, py]: [number, number], dh = hauteur) => `${px},${py - dh}`;
+  let rangs = '';
+  for (let k = 1; bati && k * ASSISE < hauteur - ASSISE / 2; k++) rangs += `M${leve(e, k * ASSISE)}L${leve(sud, k * ASSISE)}L${leve(o, k * ASSISE)}`;
+  return pan(e, sud, hauteur, couleur) + pan(sud, o, hauteur, couleur)
+    + (rangs && `<path d="${rangs}" fill="none" stroke="#15131a" stroke-width=".8" opacity=".55"/>`)
+    + `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="${TONS.dessus(couleur)}" ${TRAIT}/>`;
 }
 
-/** Les faces `faces` d'un décor en volume, projetées (`projete`) : chacune tournée vers le regard, son sens de parcours
- *  à l'écran (`FaceEnVue`, faces orientées vers le dehors), de la plus lointaine à la plus proche, ombrée selon sa
- *  pente. */
-function volumeDesFaces(faces: readonly FaceEnVue[], projete: (x: number, y: number, hM: number) => [number, number]): string {
-  return faces.map((f) => {
+/** Le produit vectoriel de `u` par `v`. */
+const vectoriel = ([ux, uy, uz]: number[], [vx, vy, vz]: number[]) => [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+
+/** Les faces `faces` d'un décor en volume, projetées (`projete`) : son ombre portée au sol, puis chaque face tournée vers
+ *  le regard (`FaceEnVue`, faces orientées vers le dehors), de la plus lointaine à la plus proche, au ton de son
+ *  orientation (`TONS`) : dessus si elle regarde le ciel, sinon flanc éclairé ou à l'ombre selon qu'elle regarde le
+ *  sud-ouest (+y) ou le sud-est (+x). `metresParCase` met les hauteurs à l'échelle des cases. */
+function volumeDesFaces(faces: readonly FaceEnVue[], projete: (x: number, y: number, hM: number) => [number, number], metresParCase: number): string {
+  const sommets = faces.flatMap((f) => f.sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]));
+  const milieu = [0, 1, 2].map((k) => sommets.reduce((s, p) => s + p[k], 0) / sommets.length);
+  const vues = faces.map((f) => {
     const ecran = f.sommets.map(([x, y, hM]) => projete(x, y, hM));
     let aire = 0;
     for (let i = 0; i < ecran.length; i++) {
       const [a, b] = [ecran[i], ecran[(i + 1) % ecran.length]];
       aire += a[0] * b[1] - b[0] * a[1];
     }
-    const centre = f.sommets.reduce(([sx, sy, sh], [x, y, hM]) => [sx + x, sy + y, sh + hM], [0, 0, 0]).map((v) => v / f.sommets.length);
-    const plate = f.sommets.every(([, , hM]) => Math.abs(hM - f.sommets[0][2]) < 1e-6);
-    return { ecran, aire, profondeur: centre[0] + centre[1], haut: centre[2], ombre: plate ? 0 : 0.25, couleur: f.couleur };
+    const p = f.sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]);
+    const centre = [0, 1, 2].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length);
+    const brute = vectoriel(p[1].map((v, k) => v - p[0][k]), p[2].map((v, k) => v - p[0][k]));
+    const dehors = brute.reduce((s, v, k) => s + v * (centre[k] - milieu[k]), 0) < 0 ? brute.map((v) => -v) : brute;
+    const ton: Ton = dehors[2] / (Math.hypot(...dehors) || 1) > 0.7 ? 'dessus' : dehors[1] >= dehors[0] ? 'clair' : 'ombre';
+    return { d: `M${ecran.map(pt).join('L')}Z`, aire, profondeur: centre[0] + centre[1], haut: centre[2], ton, couleur: f.couleur };
   }).filter((f) => f.aire * SENS_DES_FACES_VUES > 1e-6)
-    .sort((a, b) => a.profondeur - b.profondeur || a.haut - b.haut)
-    .map((f) => `<path d="M${f.ecran.map(pt).join('L')}Z" fill="${assombrie(f.couleur, f.ombre)}" ${TRAIT}/>`).join('');
+    .sort((a, b) => a.profondeur - b.profondeur || a.haut - b.haut);
+  const pied = Math.min(...sommets.map(([, , h]) => h)) * metresParCase;
+  return ombreAuPied(faces.flatMap((f) => f.sommets).filter(([, , hM]) => hM <= pied + 1e-6).map(([x, y, hM]) => projete(x, y, hM)))
+    + vues.map((f) => `<path class="face" data-ton="${f.ton}" d="${f.d}" fill="${TONS[f.ton](f.couleur)}" ${TRAIT}/>`).join('');
 }
 
 /** Le signe de l'aire à l'écran (repère y vers le bas) d'une face tournée vers le regard. */
 const SENS_DES_FACES_VUES = -1;
 
-/** Un volume de décor posé au centre (cx, cy) d'une case : une caisse isométrique. */
-function volume(cx: number, cy: number): string {
-  const a = TW * 0.24, b = TH * 0.24, h = TH * 0.6;
-  return `<path d="M${cx - a},${cy - h}L${cx},${cy + b - h}L${cx},${cy + b}L${cx - a},${cy}Z" fill="#7a5a3a" ${TRAIT}/>`
-    + `<path d="M${cx},${cy + b - h}L${cx + a},${cy - h}L${cx + a},${cy}L${cx},${cy + b}Z" fill="#5a3f26" ${TRAIT}/>`
-    + `<path d="M${cx},${cy - b - h}L${cx + a},${cy - h}L${cx},${cy + b - h}L${cx - a},${cy - h}Z" fill="#9a7a52" ${TRAIT}/>`;
+/** L'ombre portée, couchée vers la droite comme celles de l'habillage, d'une emprise dont `pied` donne les points au sol. */
+function ombreAuPied(pied: readonly [number, number][]): string {
+  const xs = pied.map(([x]) => x), ys = pied.map(([, y]) => y);
+  const [gauche, droite, haut, bas] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const rx = (droite - gauche) / 2 + 3;
+  return ombrePortee((gauche + droite) / 2 + rx * 0.2, (haut + bas) / 2 + 2, rx, Math.max((bas - haut) / 2 + 2, rx / 2.4));
+}
+
+/** La teinte du bois d'une caisse sans volume. */
+const BOIS = '#9a7a52';
+
+/** Un décor sans volume posé au centre (cx, cy) d'une case : une caisse isométrique. */
+const volume = (cx: number, cy: number) => {
+  const a = TW * 0.24, b = TH * 0.24;
+  return ombrePortee(cx + a * 0.3, cy + 2, a * 1.2, b * 1.2) + boiteIsometrique(cx, cy, a, b, TH * 0.6, [TONS.dessus(BOIS), TONS.clair(BOIS), TONS.ombre(BOIS)]);
+};
+
+/** La demi-largeur et la demi-hauteur de la case de 92 px pour laquelle se dessinent les marques du sol, les décors de
+ *  l'habillage et les figurines (`ECHELLE_DES_FIGURINES`). */
+export const DEMI_CASE_DESSINEE = [46, 23] as const;
+const [A, B] = DEMI_CASE_DESSINEE;
+
+/** La part de vert d'une teinte, de 0 à 1 : l'herbe pousse où le sol est vert. */
+const verdure = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return Math.max(0, Math.min(1, (g - Math.max(r, b)) / 40));
+};
+
+/** Le sol de la case `c` au centre (cx, cy), tiré de sa place (x, y) : sa teinte entre les deux tons de son terrain, son
+ *  joint, et ses marques à l'échelle `k` de la case, le tout dans `brins` pour les touffes : un sol bâti se fend et se
+ *  partage en dalles, un sol naturel se marque de traces et de cailloux, et se couvre d'herbe d'autant plus qu'il est
+ *  vert, fleuri s'il l'est tout à fait. */
+function solDeLaCase(c: NonNullable<TerrainEnVue['cases'][number]>, x: number, y: number, cx: number, cy: number, k: number, d: string, voile: string): { sol: string; brins: string } {
+  const r = hasard(((x + 1) * 73856093) ^ ((y + 1) * 19349663));
+  const [clair, sombre] = c.teintes;
+  const joint = melange(sombre, '#000000', 0.45);
+  const q = (dx: number, dy: number) => `${(cx + dx * k).toFixed(1)},${(cy + dy * k).toFixed(1)}`;
+  let sol = `<path class="case" data-cle="${x},${y}" d="${d}" fill="${melange(clair, sombre, r())}" stroke="${joint}" stroke-width="${c.bati ? 1.1 : 0.7}" stroke-linejoin="round"/>`;
+  const marque = r(), [dx, dy] = [(r() - 0.5) * 40, (r() - 0.5) * 16], herbe = verdure(clair);
+  let brins = '';
+  const trace = (chemin: string, o: number) => `<path d="${chemin}" fill="none" stroke="${joint}" stroke-width="${0.9 * k}" opacity="${o}"/>`;
+  if (c.bati) {
+    if (marque < 0.22) sol += trace(`M${q(-A / 2, -B / 2)}L${q(A / 2, B / 2)}`, 0.8);
+    else if (marque < 0.4) sol += trace(`M${q(A / 2, -B / 2)}L${q(-A / 2, B / 2)}`, 0.8);
+    else if (marque < 0.5) sol += trace(`M${q(-14, -4)}L${q(-5, 1)}L${q(-8, 7)}L${q(0, 11)}`, 0.7);
+    if (r() < 0.1) brins += `M${q(dx, dy)}q${2 * k},${-8 * k} ${4 * k},0q${2 * k},${-6 * k} ${4 * k},0`;
+  } else {
+    if (marque < 0.3) sol += trace(`M${q(-16, 2)}l${10 * k},${4 * k}M${q(4, -6)}l${9 * k},${4 * k}`, 0.45);
+    else if (marque < 0.4) sol += `<ellipse cx="${cx + dx * k}" cy="${cy + dy * k}" rx="${4 * k}" ry="${2 * k}" fill="${melange(sombre, '#8a8a80', 0.5)}" stroke="${joint}" stroke-width="${0.6 * k}"/>`;
+    if (r() < 0.12 + 0.43 * herbe) brins += `M${q(dx, dy)}q${1.5 * k},${-9 * k} ${3 * k},0q${2 * k},${-7 * k} ${3.5 * k},0q${k},${-5 * k} ${3 * k},0`;
+    if (herbe > 0.5 && marque > 0.9) sol += `<circle cx="${cx + dx * k}" cy="${cy - dy * k}" r="${1.5 * k}" fill="#e9dcc0"/><circle cx="${cx + (dx + 5) * k}" cy="${cy + (3 - dy) * k}" r="${1.2 * k}" fill="#d79a4c"/>`;
+  }
+  return { sol: `<g${voile}>${sol}</g>`, brins: brins && `<path d="${brins}" fill="none" stroke="${melange(clair, '#c8d48a', 0.3)}" stroke-width="${1.2 * k}" stroke-linecap="round" opacity=".85"${voile}/>` };
 }
 
 /** Le plateau du terrain `terrain`, habillé de `habillage` (son décor hors des cases). */
@@ -138,17 +233,24 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
   const [gauche, droite] = [point(-0.5 - MARGE, h - 0.5 + MARGE)[0], point(w - 0.5 + MARGE, -0.5 - MARGE)[0]];
   const [haut, bas] = [point(-0.5 - MARGE, -0.5 - MARGE)[1] - 160, point(w - 0.5 + MARGE, h - 0.5 + MARGE)[1] + 20];
   const boite = { x: gauche, y: haut, largeur: droite - gauche, hauteur: bas - haut };
-  let s = habillage?.autour?.({ w, h, point, boite }) ?? '';
+  const cadre = { w, h, point, boite };
+  let s = habillage?.autour?.(cadre) ?? '';
   const pixelsParMetre = HAUTEUR_D_ARETE / terrain.metresParCase;
   const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
   const blocs: [number, string][] = [];
+  let brins = '';
   terrain.cases.forEach((c, i) => {
     if (!c) return;
     const x = i % w, y = Math.floor(i / w);
     const voile = c.vue === 1 ? ' opacity=".45"' : '';
-    s += `<path class="case" data-cle="${x},${y}" d="${diamondPath(x, y, dims)}" fill="${c.couleur}" stroke="#00000033"${voile}/>`;
-    if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.couleur)}</g>`]);
+    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), voile);
+    s += sol.sol;
+    brins += sol.brins;
+    if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.teintes[0], c.bati)}</g>`]);
   });
+  const coins = [point(-0.5, -0.5), point(w - 0.5, -0.5), point(w - 0.5, h - 0.5), point(-0.5, h - 0.5)];
+  s += brins + (habillage?.lumiere?.(cadre) ?? '')
+    + `<path class="lisere" d="M${coins.map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`;
   const debout: [number, string][] = [
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
@@ -157,15 +259,14 @@ export function dessinerLePlateau(terrain: TerrainEnVue, habillage?: Habillage):
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [cx, cy] = point(e.pos[0], e.pos[1]);
-      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${e.faces ? volumeDesFaces(e.faces, projete) : volume(cx, cy)}</g>`];
+      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(cx, cy)}</g>`];
     }),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;
-  const coins = [point(-0.5, -0.5), point(w - 0.5, -0.5), point(w - 0.5, h - 0.5), point(-0.5, h - 0.5)];
   const dessus = habillage?.autour ? point(-MARGE, -MARGE)[1] - 110 * ECHELLE_DES_FIGURINES : coins[0][1] - TETE;
   return {
     terrain,
-    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true">${s}</svg>`,
+    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter></defs>${s}</svg>`,
     cadrage: { x: coins[3][0] - TW / 2, y: dessus, largeur: coins[1][0] - coins[3][0] + TW, hauteur: coins[2][1] + TH - dessus },
     centre: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };
