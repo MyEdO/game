@@ -282,7 +282,13 @@ export {
   emblemeDuPorteur,
   dessinDeLEmbleme,
   dessinDuCorps,
+  dessinDeLaTete,
+  dessinDeLaCoiffure,
+  silhouetteDeLaRace,
   type DessinDuCorps,
+  type DessinDeLaTete,
+  type DessinDeLaCoiffure,
+  type SilhouetteDeLaRace,
   type EmblemeResolu,
 } from './apparence/gardeRobe';
 export type { GabaritResolu } from './apparence/gabarit';

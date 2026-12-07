@@ -88,7 +88,7 @@ const cat = catalogueDeTest({
   }],
   'garde-robe.json': [
     { ...gardeRobe, id: EMBLEME, kind: 'embleme', label: 'Emblème de test', svg: '<svg viewBox="0 0 1 1"></svg>' },
-    { ...gardeRobe, id: RACE, kind: 'tete', label: 'Tête de test' },
+    { ...gardeRobe, id: RACE, kind: 'tete', label: 'Tête de test', svg: '<svg viewBox="-20 -30 40 40"></svg>' },
     { ...gardeRobe, id: CORPS, kind: 'corps', label: 'Corps de test', svg: '<svg viewBox="-50 -130 100 150"></svg>', pointDeTete: { x: 10, y: -20 }, sommet: -70 },
     { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', carrieres: [CARRIERE] },
     { ...gardeRobe, id: TENUE_DE_BASE, kind: 'tenue', label: 'Tenue de base', carrieres: [CARRIERE_DU_CULTE] },

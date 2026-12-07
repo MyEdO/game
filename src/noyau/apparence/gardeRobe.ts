@@ -6,6 +6,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-robe';
 import type { CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
+import type { Allure } from '../../data/schemas/defs/raceAppearance';
 import { garanti } from '../../lib/garanti';
 
 type EntreeDeGardeRobe = EntreeDuDataset<'gardeRobe'>;
@@ -64,6 +65,34 @@ export type DessinDuCorps = Pick<LigneDeGardeRobe<'corps'>, 'svg' | 'pointDeTete
 export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogueDuProcessus()): DessinDuCorps {
   const { svg, pointDeTete, sommet } = garanti(ligneDeGardeRobe('corps', id, cat), id, 'corps de la garde-robe');
   return { svg, pointDeTete, sommet };
+}
+
+/** Le dessin d'une tête : son document SVG, au repère de la tête. */
+export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg'>;
+
+/** Le dessin de la tête `tete` de la garde-robe. MyEdO/game#6432 */
+export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaTete {
+  return { svg: garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe').svg };
+}
+
+/** Le dessin d'une coiffure : son document SVG au repère de la coiffure, absent pour une coiffure qui ne trace rien, et
+ *  qu'elle rase les cheveux de la tête. */
+export type DessinDeLaCoiffure = Pick<LigneDeGardeRobe<'coiffure'>, 'svg'> & { rase: boolean };
+
+/** Le dessin de la coiffure `coiffure` de la garde-robe. MyEdO/game#6432 */
+export function dessinDeLaCoiffure({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaCoiffure {
+  const { svg, rase } = garanti(ligneDeGardeRobe('coiffure', id, cat), id, 'coiffure de la garde-robe');
+  return { ...(svg === undefined ? {} : { svg }), rase: rase ?? false };
+}
+
+/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), si elle va nue, et la coiffure que
+ *  porte chaque sexe. */
+export type SilhouetteDeLaRace = { allure: Allure; nu: boolean; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']> };
+
+/** La silhouette de la race de rendu `race`. MyEdO/game#6432 */
+export function silhouetteDeLaRace({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): SilhouetteDeLaRace {
+  const { allure, nu, coiffures } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
+  return { allure: allure ?? 'debout', nu: nu ?? false, coiffures: coiffures ?? {} };
 }
 
 export function emblemeDuPorteur(

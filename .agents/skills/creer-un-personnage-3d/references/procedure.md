@@ -248,7 +248,7 @@ surface `blason` d'un autre objet, la couverture du livre de prières (#3867).
 Le matériau d'une surface `blason` ne couvre que la face porteuse : toute face de ce matériau reçoit
 l'emblème. Son îlot UV de `TEXCOORD_0` remplit le carré [0,1]², à l'échelle uniforme, sans miroir,
 rien hors du carré ; l'emblème, un SVG à `viewBox` carré (`refusDeSvg`,
-`src/data/schemas/defs/garde-robe.ts`), occupe ce carré entier. L'export glTF retourne v et Godot le
+`src/data/schemas/grammaire/svg.ts`), occupe ce carré entier. L'export glTF retourne v et Godot le
 lit sans retournement ; u n'est pas retourné. Contrôler avant l'export dans la vue 3D de Blender, une
 image asymétrique appliquée au matériau, la surface vue côté normale extérieure : l'image s'y lit à
 l'endroit, sans miroir ni rotation.
