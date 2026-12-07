@@ -7,7 +7,7 @@ import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
 import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
-import type { RegleOptionnelleId, RuleValue } from '../../../engine/policy';
+import type { OptionalRule, RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
@@ -97,7 +97,7 @@ export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
 }
 
 /** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
-export const regleOffertePour = (regle: { readonly coeur?: Coeur }, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
+export const regleOffertePour = (regle: OptionalRule, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
 
 /** La règle `id` du registre de `cat`, offerte sous son cœur : un id hors du registre, ou une règle d'un autre cœur, LÈVE.
  *  #6162 */

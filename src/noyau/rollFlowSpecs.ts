@@ -363,8 +363,8 @@ function bargainPlayerTR(p: PendingBargain, tr: TestResult): TestResult {
   return { ...tr, base: p.playerBase };
 }
 
-/** La cible AVANT bornage du marchandeur : `playerSkill` à la Difficulté du Marchandage, aidée par son soutien. LDB 59
- *  l.43 ; CRB 024 l.144 */
+/** La cible AVANT bornage du marchandeur : `playerSkill` à la Difficulté du Marchandage, aidée par son soutien.
+ *  LDB 59 l.43 ; CRB 024 l.144 */
 export function cibleDuMarchandeur(p: Pick<PendingBargain, 'playerSkill' | 'support'>): Cible {
   return cibleSoutenue(cibleDuTest(p.playerSkill, 'intermediaire'), p.support);
 }

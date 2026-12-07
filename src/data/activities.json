@@ -390,15 +390,31 @@
       },
       {
         "on": "echec",
-        "minSL": -5,
+        "palier": "minime",
         "resolver": "income",
-        "payoutPct": 50
+        "payoutPct": 50,
+        "note": "LDB 08 l.110"
       },
       {
         "on": "echec",
-        "maxSL": -6,
+        "palier": "normal",
         "resolver": "income",
-        "payoutPct": 0
+        "payoutPct": 50,
+        "note": "LDB 08 l.110"
+      },
+      {
+        "on": "echec",
+        "palier": "impressionnant",
+        "resolver": "income",
+        "payoutPct": 50,
+        "note": "LDB 08 l.110"
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
+        "resolver": "income",
+        "payoutPct": 0,
+        "note": "LDB 08 l.110"
       }
     ]
   },
@@ -703,7 +719,7 @@
     "outcomes": [
       {
         "on": "reussite",
-        "minSL": 4,
+        "palier": "impressionnant",
         "ops": [
           {
             "op": "sinMod",
@@ -714,7 +730,29 @@
       },
       {
         "on": "reussite",
-        "maxSL": 3,
+        "palier": "stupefiant",
+        "ops": [
+          {
+            "op": "sinMod",
+            "amount": -2
+          }
+        ],
+        "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
+      },
+      {
+        "on": "reussite",
+        "palier": "minime",
+        "ops": [
+          {
+            "op": "sinMod",
+            "amount": -1
+          }
+        ],
+        "note": "Si vous réussissez, enlevez 1 point de Péché."
+      },
+      {
+        "on": "reussite",
+        "palier": "normal",
         "ops": [
           {
             "op": "sinMod",
@@ -816,24 +854,54 @@
     "desc": "Au cours de leurs aventures, les Personnages peuvent tomber sur des objets magiques. Ils peuvent avoir des effets évidents et simples à comprendre, ou des effets passifs qui s'activent qu'on les ait compris ou pas.\n\nCependant, certains artéfacts magiques ne peuvent être activés que par un code secret, un geste spécifique, ou en résolvant une énigme. Bien qu'il existe des personnes spécialisées dans la compréhension de ces artéfacts, leurs services peuvent être chers et leurs résultats peu fiables. Les Personnages qui ont la Compétence Recherche peuvent passer du temps à essayer de comprendre leurs qualités et particularités, mais cela peut s'avérer risqué.\n\nCe qu'ils apprennent dépend du résultat d'un Test de **Recherche Complexe (−10)**.",
     "outcomes": [
       {
-        "minSL": 4,
+        "on": "reussite",
+        "palier": "stupefiant",
         "resolver": "identifyByResearch",
         "note": "Le Personnage est capable d'étudier l'objet en profondeur. Il découvre comment exploiter son plein potentiel, et a conscience de tous les dangers éventuels de son utilisation."
       },
       {
         "on": "reussite",
-        "maxSL": 3,
+        "palier": "impressionnant",
+        "resolver": "identifyByResearch",
+        "note": "Le Personnage est capable d'étudier l'objet en profondeur. Il découvre comment exploiter son plein potentiel, et a conscience de tous les dangers éventuels de son utilisation."
+      },
+      {
+        "on": "reussite",
+        "palier": "normal",
+        "resolver": "identifyByResearch",
+        "note": "Le Personnage peut découvrir la fonction principale de l'objet et comment l'activer."
+      },
+      {
+        "on": "reussite",
+        "palier": "minime",
         "resolver": "identifyByResearch",
         "note": "Le Personnage peut découvrir la fonction principale de l'objet et comment l'activer."
       },
       {
         "on": "echec",
-        "minSL": -3,
+        "palier": "minime",
         "note": "Le Personnage ne découvre aucune information utile sur l'artéfact."
       },
       {
         "on": "echec",
-        "maxSL": -4,
+        "palier": "normal",
+        "note": "Le Personnage ne découvre aucune information utile sur l'artéfact."
+      },
+      {
+        "on": "echec",
+        "palier": "impressionnant",
+        "ops": [
+          {
+            "op": "corruptionExposure",
+            "level": "mineure",
+            "nature": "physique"
+          }
+        ],
+        "note": "Le Personnage manipule l'objet avec une telle incompétence qu'une dangereuse contamination magique se produit. Il ne découvre rien sur l'objet, et doit en plus réaliser un Test d'Exposition mineure à la Corruption."
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
         "ops": [
           {
             "op": "corruptionExposure",
@@ -1170,25 +1238,51 @@
     "outcomes": [
       {
         "on": "reussite",
-        "minSL": 6,
+        "palier": "stupefiant",
         "battle": [
           {
             "target": "allyTestMod",
             "scale": "fixed",
             "amount": 20
           }
-        ]
+        ],
+        "note": "ADE II 08 l.81"
       },
       {
         "on": "reussite",
-        "maxSL": 5,
+        "palier": "minime",
         "battle": [
           {
             "target": "allyTestMod",
             "scale": "fixed",
             "amount": 10
           }
-        ]
+        ],
+        "note": "ADE II 08 l.81"
+      },
+      {
+        "on": "reussite",
+        "palier": "normal",
+        "battle": [
+          {
+            "target": "allyTestMod",
+            "scale": "fixed",
+            "amount": 10
+          }
+        ],
+        "note": "ADE II 08 l.81"
+      },
+      {
+        "on": "reussite",
+        "palier": "impressionnant",
+        "battle": [
+          {
+            "target": "allyTestMod",
+            "scale": "fixed",
+            "amount": 10
+          }
+        ],
+        "note": "ADE II 08 l.81"
       }
     ],
     "stake": "Réussite : +10 à tous les Tests de Puissance de ton armée pendant la bataille, +20 à partir de +6 DR. Réussite : l'Infiltration se débloque.",
@@ -1276,7 +1370,7 @@
     "outcomes": [
       {
         "on": "reussite",
-        "minSL": 6,
+        "palier": "stupefiant",
         "battle": [
           {
             "side": "allie",
@@ -1284,11 +1378,12 @@
             "scale": "fixed",
             "amount": 10
           }
-        ]
+        ],
+        "note": "ADE II 08 l.96"
       },
       {
         "on": "reussite",
-        "maxSL": 5,
+        "palier": "minime",
         "battle": [
           {
             "side": "allie",
@@ -1296,11 +1391,38 @@
             "scale": "fixed",
             "amount": 5
           }
-        ]
+        ],
+        "note": "ADE II 08 l.96"
+      },
+      {
+        "on": "reussite",
+        "palier": "normal",
+        "battle": [
+          {
+            "side": "allie",
+            "target": "startMight",
+            "scale": "fixed",
+            "amount": 5
+          }
+        ],
+        "note": "ADE II 08 l.96"
+      },
+      {
+        "on": "reussite",
+        "palier": "impressionnant",
+        "battle": [
+          {
+            "side": "allie",
+            "target": "startMight",
+            "scale": "fixed",
+            "amount": 5
+          }
+        ],
+        "note": "ADE II 08 l.96"
       },
       {
         "on": "echec",
-        "maxSL": -6,
+        "palier": "stupefiant",
         "battle": [
           {
             "side": "allie",
@@ -1308,7 +1430,8 @@
             "scale": "fixed",
             "amount": -10
           }
-        ]
+        ],
+        "note": "ADE II 08 l.96"
       }
     ],
     "stake": "Réussite : +5 de Puissance de départ à ton armée, +10 à partir de +6 DR. Échec Stupéfiant (−6 DR) : −10.",
@@ -1391,7 +1514,7 @@
     "outcomes": [
       {
         "on": "reussite",
-        "minSL": 6,
+        "palier": "stupefiant",
         "battle": [
           {
             "side": "ennemi",
@@ -1399,11 +1522,12 @@
             "scale": "fixed",
             "amount": -10
           }
-        ]
+        ],
+        "note": "ADE II 08 l.106"
       },
       {
         "on": "reussite",
-        "maxSL": 5,
+        "palier": "minime",
         "battle": [
           {
             "side": "ennemi",
@@ -1411,7 +1535,34 @@
             "scale": "fixed",
             "amount": -5
           }
-        ]
+        ],
+        "note": "ADE II 08 l.106"
+      },
+      {
+        "on": "reussite",
+        "palier": "normal",
+        "battle": [
+          {
+            "side": "ennemi",
+            "target": "startMight",
+            "scale": "fixed",
+            "amount": -5
+          }
+        ],
+        "note": "ADE II 08 l.106"
+      },
+      {
+        "on": "reussite",
+        "palier": "impressionnant",
+        "battle": [
+          {
+            "side": "ennemi",
+            "target": "startMight",
+            "scale": "fixed",
+            "amount": -5
+          }
+        ],
+        "note": "ADE II 08 l.106"
       }
     ],
     "stake": "Réussite : −5 de Puissance de départ à l'armée ennemie, −10 à partir de +6 DR.",
@@ -1804,10 +1955,11 @@
       },
       {
         "on": "echec",
-        "maxSL": -6,
+        "palier": "stupefiant",
         "chains": [
           "charge"
-        ]
+        ],
+        "note": "ADE II 08 l.217"
       }
     ],
     "stake": "Réussite : −5 de Puissance ennemie ; un Succès Stupéfiant (+6 DR) neutralise le général et lui coûte −15 de plus. Échec Stupéfiant (−6 DR) : une Scène de Charge s'impose au Round suivant.",
@@ -2966,7 +3118,12 @@
       },
       {
         "on": "echec",
-        "maxSL": -4,
+        "palier": "impressionnant",
+        "note": "Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai."
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
         "note": "Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai."
       }
     ],
