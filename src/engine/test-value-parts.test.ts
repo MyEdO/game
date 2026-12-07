@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts } from './skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -27,7 +28,7 @@ function hero(over: Partial<Combatant> = {}): Combatant {
     id: 'h', label: 'Cobaye', kind: 'heros', speciesId: 'humains-reiklander',
     characteristics: { sociabilite: 40, agilite: 40, dexterite: 40, intelligence: 40 } as Combatant['characteristics'],
     skills: [{ id: 'marchandage', advances: 15 }] as SkillInstance[],
-    talents: [], items: [], conditions: [], advantage: 0,
+    talents: [], items: [], conditions: [], advantage: elanFixe(0),
     ...over,
   } as unknown as Combatant;
 }

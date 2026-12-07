@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -38,12 +39,12 @@ const instance = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, 
 const arme = (id: string): Weapon => weaponFromItem(instance(id), undefined, undefined, undefined, cat());
 
 const lanceur = (w: Weapon): Combatant => (blessuresSurLeProfil({
-  id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: 0, conditions: [],
+  id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 2, y: 7 }, size: 'moyenne', weapons: [w], items: [], fate: 0, armour: ARMURE,
 }) as unknown as Combatant);
 
 const cible = (): Combatant => (blessuresSurLeProfil({
-  id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: 0, conditions: [],
+  id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 8, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
 }) as unknown as Combatant);
 

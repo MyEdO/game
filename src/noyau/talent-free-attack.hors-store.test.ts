@@ -4,6 +4,7 @@
  * → attaque supplémentaire (coût Avantage ou Mouvement) ». Preuve que créer un talent qui DONNE une attaque
  * fonctionne de bout en bout depuis la donnée.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -48,7 +49,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
-    H.advantage = 3; // de quoi payer l'attaque supplémentaire (coût Avantage)
+    poserLElan(H, 3); // de quoi payer l'attaque supplémentaire (coût Avantage)
     banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT } });
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -75,7 +76,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
   it('sans le talent : une touche ne déclenche AUCUNE attaque supplémentaire', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.advantage = 3;
+    poserLElan(H, 3);
     banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT } });
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;

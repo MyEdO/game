@@ -3,6 +3,7 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import { elanDe } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -184,7 +185,7 @@ import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
-import { avantageDiffere, campGain, startAdvantagePools } from './combat/advantagePool';
+import { avantageDiffere, campGain, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   isArcaneSpell,
@@ -2346,7 +2347,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, cat)) return;
       const cap = skillAdvantageCap(active, skillId, cat);
-      if (cap <= 0 || (active.advantage ?? 0) >= cap) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
+      if (cap <= 0 || elanDe(active) >= cap) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
       const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
@@ -2875,7 +2876,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!battle || !pm) return;
         const attacker = inBattleId(battle, pm.attackerId);
         if (!attacker) return;
-        const clamped = Math.max(1, Math.min(n, attacker.advantage)); // 1..Avantage (LDB 85 l.290)
+        const clamped = Math.max(1, Math.min(n, spendableAdvantage(battle, attacker))); // 1..Avantage (LDB 85 l.290)
         set({ pendingManeuver: { ...pm, avantageSpent: clamped } });
       },
     },

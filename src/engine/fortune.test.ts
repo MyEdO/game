@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { canReroll, fateSaveOptions, survivreParLeDestin } from './fortune';
 import { evaluateTest, cibleDuTest } from './tests';
@@ -43,14 +44,14 @@ const ranger = (CT = 50): Combatant =>
   (blessuresSurLeProfil({
     name: 'Tir',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': CT, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    advantage: 0, conditions: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    advantage: elanFixe(0), conditions: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     wounds: blessuresDeBase(10), skills: [],
   })) as unknown as Combatant;
 const cible = (E = 30): Combatant =>
   (blessuresSurLeProfil({
     name: 'Cible',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    advantage: 0, conditions: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    advantage: elanFixe(0), conditions: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     wounds: blessuresDeBase(10), skills: [],
   })) as unknown as Combatant;
 const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };

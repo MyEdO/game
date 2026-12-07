@@ -2,6 +2,7 @@
  * L'allure d'un déplacement (#5871) : chaque site qui résout une action la nomme sur le bus, la Course, la Charge et le
  * recul d'une arme Perturbante en `allure` de leur déplacement (`EVT.ANIM_MOVE`) ; une Marche n'en nomme aucune.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -36,7 +37,7 @@ function setup(): { H: Combatant; E: Combatant } {
   const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
   autres.forEach((c, i) => { c.pos = { x: 20 + i, y: 20 }; c.dead = true; });
   H.pos = { x: 6, y: 10 };
-  H.advantage = 0;
+  poserLElan(H, 0);
   E.pos = { x: 8, y: 10 };
   H.engagedWith = [];
   E.engagedWith = [];

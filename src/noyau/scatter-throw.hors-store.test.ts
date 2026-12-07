@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -21,7 +22,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endu
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS,
-    wounds: blessuresDeBase(15), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 2, y: 2 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
@@ -30,7 +31,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 const enemy = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS,
-    wounds: blessuresDeBase(20), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 8, y: 2 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

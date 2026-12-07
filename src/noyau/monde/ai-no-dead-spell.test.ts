@@ -8,6 +8,7 @@
  * Hors-périmètre VOLONTAIRE : les buffs purs (charMod/skillMod/octrois) dont la valeur est MARGINALE et
  * contextuelle (un buff non-combat peut légitimement valoir ~0 en combat) — couverts par ai-spell-value.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { spells } from '../../data';
 import { cloneSousLesOps, spellActionValue, spellIsOffensive, type SpellPlacement } from './aiSpellValue';
@@ -24,20 +25,20 @@ const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 const caster = (): Combatant => (blessuresSurLeProfil({
   id: 'caster', label: 'Lanceur', kind: 'ennemi',
   characteristics: { ...chars(40), 'force-mentale': 60, intelligence: 60 }, wounds: blessuresDeBase(14, 4),
-  advantage: 0, conditions: [], weapons: [MELEE], armour: { ...ARM0 }, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
+  advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 }, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
 }) as Combatant);
 
 /** Cible ennemie de référence — porte les `onlyGroups` requis par les ops de dégâts du sort (placement pertinent). */
 const enemyTarget = (groups: string[]): Combatant => (blessuresSurLeProfil({
   id: 'foe', label: 'Cible', kind: 'heros', characteristics: { ...chars(30) },
-  wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [MELEE], armour: { ...ARM0 },
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
   skills: [], talents: [], movement: 4, pos: { x: 2, y: 0 }, groups,
 }) as Combatant);
 
 /** Allié entamé, une Blessure critique soignable portée (pour les sorts de soin de cible). */
 const woundedAlly = (): Combatant => (blessuresSurLeProfil({
   id: 'ally', label: 'Allié', kind: 'ennemi', characteristics: { ...chars(35) },
-  wounds: blessuresDeBase(14, 2), advantage: 0, conditions: [], weapons: [MELEE], armour: { ...ARM0 },
+  wounds: blessuresDeBase(14, 2), advantage: elanFixe(0), conditions: [], weapons: [MELEE], armour: { ...ARM0 },
   traumas: [{ uid: 't1', label: 'Fracture', location: 'brasG', kind: 'fracture' }],
   skills: [], talents: [], movement: 4, pos: { x: 1, y: 0 },
 }) as Combatant);

@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
@@ -48,7 +49,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     id, name: id, label: id, kind: 'pnj',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-    armour: { corps: 0 }, wounds: blessuresDeBase(200), advantage: 0, ...over,
+    armour: { corps: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   })) as unknown as Combatant;
 
 /** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 12 l.299). */

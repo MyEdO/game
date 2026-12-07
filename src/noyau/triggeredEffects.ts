@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -400,7 +401,7 @@ function engagedAdvantageGap(get: Get, actor: Combatant): number {
   if (!battle) return 0;
   const foes = engagesDe(actor, battle.combatants).filter((e) => e.kind !== actor.kind);
   if (!foes.length) return 0;
-  return Math.max(0, Math.max(...foes.map((e) => e.advantage ?? 0)) - (actor.advantage ?? 0));
+  return Math.max(0, Math.max(...foes.map((e) => elanDe(e))) - elanDe(actor));
 }
 
 /** AVANCE d'Avantage de `actor` sur TOUS ses adversaires ENGAGÉS : `son Avantage − le meilleur Avantage
@@ -412,7 +413,7 @@ function engagedAdvantageLead(get: Get, actor: Combatant): number {
   if (!battle) return 0;
   const foes = engagesDe(actor, battle.combatants).filter((e) => e.kind !== actor.kind);
   if (!foes.length) return 0;
-  return (actor.advantage ?? 0) - Math.max(...foes.map((e) => e.advantage ?? 0));
+  return elanDe(actor) - Math.max(...foes.map((e) => elanDe(e)));
 }
 
 /** Un adversaire VIVANT est-il dans la Ligne de Vue de `actor` ? Géométrie d'arène (au-dessus de

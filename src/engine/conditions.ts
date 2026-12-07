@@ -2,6 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { elanDe, perdreLElan } from './elan';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from './fabriqueDId';
 import {
@@ -249,7 +250,7 @@ export function poserEtatAAuteur(
 
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  if (c.advantage !== 0 && !groupAdvantage(cat)) c.advantage = 0; // LDB 16 l.7
+  if (elanDe(c) !== 0 && !groupAdvantage(cat)) perdreLElan(c, 'tout'); // LDB 16 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
@@ -1357,9 +1358,9 @@ export function loseWounds(
   const perdues = Math.min(amount, c.wounds.current);
   basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat);
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }));
-  const avantage = c.advantage ?? 0;
+  const avantage = elanDe(c);
   if (avantage !== 0 && !groupAdvantage(cat)) {
-    c.advantage = 0; // LDB 14 l.219
+    perdreLElan(c, 'tout'); // LDB 14 l.219
     if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);

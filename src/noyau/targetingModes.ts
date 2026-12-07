@@ -12,6 +12,7 @@
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
+import { elanDe, poserLElan } from '../engine/elan';
 import { ligneDeTexte } from '../engine/journal';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
@@ -351,7 +352,8 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
  */
 export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
   const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, get().catalogue) : null) ?? undefined;
-  const attaquant = { ...active, ...(dest ? { pos: dest } : {}), advantage: avantageApresDepense(get, active, option.cost.advantage ?? 0) };
+  const attaquant = { ...active, ...(dest ? { pos: dest } : {}) };
+  poserLElan(attaquant, avantageApresDepense(get, active, option.cost.advantage ?? 0));
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
 }
 
@@ -651,11 +653,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Avantage de la manœuvre dépensé UNE fois, à la frappe (après TOUS les portails — aperçu/monture/Peur/
   // ward) : gratuites de mêlée (Morsure/Caudale… coût RAW). L'Arme (cost.advantage 0) ne dépense rien.
   const mouvementAvant = get().battle!.movementUsed ?? 0;
-  const avantageAvant = active.advantage;
+  const avantageAvant = elanDe(active);
   if (option.cost.advantage) campSpend(get, active, option.cost.advantage); // réserve du camp en mode groupe (AA 11 l.30-38) / le combattant (LDB)
   if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, sceneMetresPerTile(get().scene)) } }); // LDB 85 l.314
   const mouvementPaye = (get().battle!.movementUsed ?? 0) - mouvementAvant;
-  const avantagePaye = avantageAvant - active.advantage;
+  const avantagePaye = avantageAvant - elanDe(active);
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye } : undefined;
   // === Approche-puis-frappe : DEUX beats explicites ===
   let apresDeplacement: readonly string[] | undefined;

@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -30,7 +31,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const bare = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', name: 'C', kind: 'ennemi',
   characteristics: profilDeTest({ force: 35, endurance: 35 }),
-  wounds: blessuresDeBase(15), advantage: 0, conditions: [], skills: [], talents: [], traits: [],
+  wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
 }) as unknown as Combatant);
@@ -42,6 +43,7 @@ const empetre = (c: Combatant) => c.conditions.find((x) => x.id === 'empetre');
 /** Enregistre un trait synthétique (`effects` sur `trigger`) et le pose sur un combattant nu. */
 function withSyntheticTrait(id: string, effects: TriggeredEffect[]): Combatant {
   setDataset('traits', [...traits, { id, label: id, effects } as never]);
+  banc = ouvrirLeBanc();
   return bare({ traits: [{ id }] } as Partial<Combatant>);
 }
 const SELF_EMPETRE: TriggeredEffect = {

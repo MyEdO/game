@@ -3,6 +3,7 @@
  * de slot visé (multi) et la lecture du jet obtenu sur l'état que rend le propriétaire, lus par la règle du socle
  * (`fixed-die-inventaire.hors-store.test.ts`). Un flux dont la fixture manque échoue la garde.
  */
+import { ELAN_NUL } from '../engine/elan';
 import { FLOW_VERBS } from './flowVerbs';
 import { ligneDeTexte } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
@@ -20,7 +21,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 export const HERO: Combatant = blessuresSurLeProfil({
   id: 'H', name: 'H', label: 'Héros', kind: 'heros',
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [],
+  wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },

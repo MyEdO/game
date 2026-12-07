@@ -40,7 +40,7 @@ import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { avantageApresPerte } from '../../engine/advantage';
+import { elanDe, perdreLElan } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -313,12 +313,12 @@ export const TABLES = {
         const { catalogue } = get();
         if (groupAdvantage(catalogue)) return; // AA 11 l.44
         for (const c of battle.combatants) {
-          if (isOutOfAction(c, catalogue) || (c.advantage ?? 0) <= 0) continue;
+          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0) continue;
           const surnombre = surnombreSubi(battle.combatants, c, catalogue);
           if (!surnombre) continue;
-          const avant = c.advantage ?? 0;
-          c.advantage = avantageApresPerte(c.advantage, 1);
-          sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: c.advantage - avant, total: c.advantage }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
+          const avant = elanDe(c);
+          perdreLElan(c, 1);
+          sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
         }
       },
     },

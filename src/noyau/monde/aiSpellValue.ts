@@ -11,6 +11,7 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import { ELAN_NUL } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
@@ -97,7 +98,7 @@ export function isNeutralized(h: Combatant): boolean {
 const DUMMY_SANS_BLESSURES: Omit<Combatant, 'wounds'> = {
   id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
   characteristics: tableTotale(CHAR_KEYS, () => 30),
-  advantage: 0, conditions: [], weapons: [], armour: {} as ArmourPoints,
+  advantage: ELAN_NUL, conditions: [], weapons: [], armour: {} as ArmourPoints,
   skills: [], talents: [], movement: 4,
 };
 const GENERIC_DUMMY: Combatant = { ...DUMMY_SANS_BLESSURES, wounds: blessuresPosees(DUMMY_SANS_BLESSURES) };

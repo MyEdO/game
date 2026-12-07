@@ -3,6 +3,7 @@
  * opposé de défense : gagné, il inflige les Dégâts du bouclier + le DR opposé par l'applicateur de la
  * touche (LDB 13 l.151, l.183 ; LDB 18 l.17, l.46) ; perdu, rien (LDB 13 l.123). #1595 c.6234104573 ; #1093.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
@@ -33,12 +34,12 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
   seedBattleRng(7);
   const defender = blessuresSurLeProfil({
     id: 'd1', name: 'Défenseur', label: 'Défenseur', kind: o.pnj ? 'ennemi' : 'heros', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const attacker = blessuresSurLeProfil({
     id: 'a1', name: 'Attaquant', label: 'Attaquant', kind: o.pnj ? 'heros' : 'ennemi', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0,
   }) as unknown as Combatant;
   const battle = {

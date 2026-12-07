@@ -1,6 +1,7 @@
 /**
  * Suite du tour d'IA et frappe pilotée en coop (#3058, #3059, #3157, #3839).
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, describe, it, expect } from 'vitest';
 import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
@@ -31,7 +32,7 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endu
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
-     weapons: [sword], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(40),
+     weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(40),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
 /** La table : l'hôte au siège 0, l'invité au siège 1, qui possède `h2`. */

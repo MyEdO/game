@@ -4,6 +4,7 @@
  * chaque aidant jette et ajoute son DR au total partagé ; au `4e`, le Soutien reste +10 par aidant. CRB 024 l.14,
  * l.50-54, l.144-148 ; CRB 076 l.115 ; LDB 12 l.187-200
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -33,7 +34,7 @@ const CAT_COMPETENCES = catalogueAvec({ 'skills.json': [
 
 const heros = (id: string, force: number, skills: Combatant['skills'] = []): Combatant => blessuresSurLeProfil({
   id, name: id, label: id, kind: 'heros', characteristics: { force, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 40, 'capacite-de-tir': 40, initiative: 40, intelligence: 40, sociabilite: 40 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills, talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }) as unknown as Combatant;
 

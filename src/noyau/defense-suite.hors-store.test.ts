@@ -1,3 +1,5 @@
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -23,7 +25,7 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endu
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
-     weapons: [sword], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(200),
+     weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
 /** `heros` = nombre de héros ADJACENTS à l'ennemi (le balayage a besoin de cibles suivantes) ;
@@ -58,7 +60,7 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
   for (const acted of [false, true]) {
     it(`Attaque caudale du héros surfacé : À Terre à la fermeture, Action rendue (acted=${acted})`, () => {
       const { enemy, hero } = setup(acted);
-      enemy.traits = [{ id: 'attaque-caudale', value: 14 }]; enemy.advantage = 1;
+      enemy.traits = [{ id: 'attaque-caudale', value: 14 }]; poserLElan(enemy, 1);
       expect(aiCreatureFreeAttacks(banc.getState, enemy), 'la frappe SUSPEND sur la fenêtre du héros').toBe(true);
       expect(banc.getState().pendingDefense!.defenderId).toBe(hero.id);
       banc.getState().jetLancer('defense');
@@ -75,7 +77,7 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
   // (Frénésie, LDB 21 l.33) : elles ne suivent QUE l'Action.
   it('après une Morsure gratuite : aucune attaque d’Arme de Frénésie derrière elle', () => {
     const { enemy, hero } = setup(false);
-    enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 4;
+    enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 4);
     (enemy.psychState ??= []).push({ type: 'frenesie' }); // Frénésie : attaque d'Arme gratuite DISPONIBLE
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de la FERMETURE
     expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(true);
@@ -112,7 +114,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
 
   it('K1 gratuite de créature : le geste du joueur, sa nature portée par l’attaque pilotée', () => {
     const { enemy } = setup(true);
-    enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
+    enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     aiCreatureFreeAttacks(banc.getState, enemy);
     const suite = suiteDeLaFenetre();
     expect(suite.mode === 'pilotee' && suite.pa.freeKind).toBe('morsure');
@@ -144,7 +146,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   // K4 — ISOLATION : une fenêtre ne porte QUE ce que sa frappe a déclaré.
   it('K4 la fenêtre d’une gratuite porte sa seule attaque pilotée, celle d’un maillon d’Action AUCUNE gratuite', () => {
     const { enemy } = setup(false, 2);
-    enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
+    enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     aiCreatureFreeAttacks(banc.getState, enemy);
     const gratuite = suiteDeLaFenetre();
     expect(gratuite.mode === 'pilotee' && gratuite.pa.freeKind).toBe('morsure');
@@ -160,7 +162,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K4 le maillon d’une gratuite porte la restitution et AUCUN effet de manœuvre', () => {
     const { enemy, heros } = setup(false, 2);
     heros[0].aiControlled = true; // la Morsure s'applique sans fenêtre ; le maillon s'ouvre sur h2
-    enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
+    enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
     expect(aiCreatureFreeAttacks(banc.getState, enemy), 'le maillon tient la main : la file s’arrête').toBe(true);
     expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
@@ -265,7 +267,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
   it('chaîne sans fenêtre : l’Action est rendue après le dernier maillon', () => {
     const { enemy, heros } = setup(false, 2);
     for (const h of heros) h.aiControlled = true; // aucune fenêtre : la chaîne se joue d'un trait
-    enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
+    enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
     expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(false);
     const st = banc.getState();
@@ -276,7 +278,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
   it('maillon suspendu sur une fenêtre de défense : l’Action est rendue à sa fermeture', () => {
     const { enemy, heros } = setup(false, 2);
     heros[0].aiControlled = true;
-    enemy.traits = [{ id: 'morsure', value: 14 }]; enemy.advantage = 1;
+    enemy.traits = [{ id: 'morsure', value: 14 }]; poserLElan(enemy, 1);
     enemy.pendingFreeAttacks = ['morsure']; // file réduite à la Morsure : ce qui suit vient de SA chaîne
     expect(aiCreatureFreeAttacks(banc.getState, enemy)).toBe(true);
     expect(banc.getState().pendingDefense!.defenderId).toBe(heros[1].id);
@@ -374,7 +376,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
   it('Assaut féroce qui balaie : la chaîne est offerte au héros, l’Action rendue à sa fermeture', () => {
     const { h, e1 } = setupHeros();
     h.size = 'enorme'; // Taille SUPÉRIEURE : la touche balaie
-    h.characteristics['capacite-de-combat'] = 95; h.advantage = 1;
+    h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 1);
     e1.characteristics['capacite-de-combat'] = 5; e1.characteristics.agilite = 5;
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
       { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' });
@@ -395,7 +397,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
   it('Assaut féroce dans une chaîne déjà ouverte : la restitution d’origine est gardée', () => {
     const { h, e1 } = setupHeros();
     h.size = 'enorme';
-    h.characteristics['capacite-de-combat'] = 95; h.advantage = 1;
+    h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 1);
     e1.characteristics['capacite-de-combat'] = 5; e1.characteristics.agilite = 5;
     banc.setState({ pendingCleave: { attackerId: 'h', hitIds: ['e1'], count: 0, fm: false, restitution: { prevActed: false } } });
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });

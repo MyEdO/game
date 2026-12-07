@@ -5,6 +5,7 @@
  * `engine/characteristics.ts`) : une fixture qui omet une Caractéristique ou les Blessures n'est pas un
  * combattant. Aucune lecture du corpus de données, hors les États que pose `tombeDeTest`.
  */
+import { ELAN_NUL } from './elan';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type Characteristics, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { applyZeroWounds } from './conditions';
@@ -27,7 +28,7 @@ export const FICHE_DE_TEST: PorteurDeFiche = { statblock: { type: 'statblock', c
 function sansBlessuresDeTest(over: Omit<SurchargeDeCombattant, 'wounds'> = {}): Omit<Combatant, 'wounds'> {
   return {
     id: 'c', label: 'Combattant de test', kind: 'pnj',
-    movement: 4, advantage: 0,
+    movement: 4, advantage: ELAN_NUL,
     armour: tableTotale(LOCALISATIONS_DE_COUP, () => 0),
     skills: [], talents: [], weapons: [], traits: [], conditions: [], activeEffects: [], liveTraits: [],
     ...over,

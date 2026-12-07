@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { hasCondition, stacks } from '../engine/conditions';
 import { applyStopBleed } from '../engine/healing';
@@ -31,7 +32,7 @@ function mk(opts: { id?: string; current?: number; conditions?: Combatant['condi
     id: opts.id ?? 'h1', label: opts.id ?? 'Héroïne', kind: 'heros',
     characteristics: opts.endurance === undefined ? undefined : { endurance: opts.endurance },
     wounds: blessuresDeBase(10, opts.current ?? 10),
-    advantage: opts.advantage ?? 0,
+    advantage: elanFixe(opts.advantage ?? 0),
     conditions: opts.conditions ?? [],
     fate: opts.fate ?? 0,
   });

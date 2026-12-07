@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ConditionLocks, ConditionUnlock } from './types';
@@ -43,7 +44,7 @@ function mk(): Combatant {
   return blessuresSurLeProfil({
     id: 'x', name: 'X', kind: 'heros', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     conditions: [], activeEffects: [], skills: [], talents: [], traits: [], weapons: [], armour: [],
-    wounds: blessuresDeBase(10), advantage: 0,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0),
   }) as unknown as Combatant;
 }
 

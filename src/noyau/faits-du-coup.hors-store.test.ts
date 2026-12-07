@@ -5,6 +5,8 @@
  * l'après-coup ne se prévoit que si aucun dé non tiré ne le précède ; le gain d'Avantage d'un vainqueur sans variation
  * marque quand même son gain du Round.
  */
+import { elanDe } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
@@ -37,14 +39,14 @@ const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsD
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, name: id, label: id, kind, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne',
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne',
     weapons: [], items: [], criticalWounds: 0, fate: 0, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
   }) as unknown as Combatant);
 
 /** Hardi (héros, 1 Avantage, Hache) contre la Brute (ennemi, 2 Avantages, 2 PA de statbloc au Corps). */
-const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'heros', { weapons: [HACHE], advantage: 1, pos: { x: 0, y: 0 }, ...over });
-const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemi', { advantage: 2, pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
+const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'heros', { weapons: [HACHE], advantage: elanFixe(1), pos: { x: 0, y: 0 }, ...over });
+const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemi', { advantage: elanFixe(2), pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
 
 /** Le coup tranché de Hardi : touche au Corps, 3 Blessures, Test opposé gagné sur une Parade ratée sans double. */
 const TOUCHE: AttackResult = {
@@ -77,7 +79,7 @@ function releve(): Releve {
   const b = g().battle!;
   const r: Releve = { avantage: {}, reserves: { ...(b.advantagePools ?? { allies: 0, adversaires: 0 }) }, blessures: {}, armure: {} };
   for (const c of b.combatants) {
-    r.avantage[c.id] = c.advantage;
+    r.avantage[c.id] = elanDe(c);
     r.blessures[c.id] = c.wounds.current;
     for (const [lieu, pa] of Object.entries(c.armour)) r.armure[`${c.id}/${lieu}`] = pa;
   }
@@ -151,7 +153,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
   });
 
   it('Porte-Bouclier (LDB 10 l.972) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {
-    poserLAttaque(hardi(), brute({ advantage: 0, talents: [{ talentId: 'porte-bouclier', times: 2 }], weapons: [SHIELD] }), { ...TOUCHE, parryWeapon: SHIELD });
+    poserLAttaque(hardi(), brute({ advantage: elanFixe(0), talents: [{ talentId: 'porte-bouclier', times: 2 }], weapons: [SHIELD] }), { ...TOUCHE, parryWeapon: SHIELD });
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([
       { genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
@@ -245,7 +247,7 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
 describe('la touche se prévoit après les modificateurs de touche que l’application joue', () => {
   it('Martyr (LDB 43 l.107) : le prêtre perd les Blessures, la cible garde les siennes et son Avantage', () => {
     const pretre = mk('p1', 'ennemi', { pos: { x: 2, y: 0 } });
-    poserLAttaque(hardi({ advantage: 0 }), brute({ activeEffects: [{ label: 'Martyr', bonus: 0, martyrGuard: 'p1' }] as Combatant['activeEffects'] }), TOUCHE, undefined, [pretre]);
+    poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ activeEffects: [{ label: 'Martyr', bonus: 0, martyrGuard: 'p1' }] as Combatant['activeEffects'] }), TOUCHE, undefined, [pretre]);
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('p1', 'hostile'), valeur: -1 }]);
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'e1'), 'la cible sans Blessure garde son Avantage').toBe(false);
@@ -253,7 +255,7 @@ describe('la touche se prévoit après les modificateurs de touche que l’appli
   });
 
   it('Protection (LDB 85 l.278) : le dé de sauvegarde reste à tirer, la touche ne prévoit que sa Localisation et l’Avantage de la touche', () => {
-    poserLAttaque(hardi({ advantage: 0 }), brute({ traits: [{ id: 'protection', value: 6 }] as Combatant['traits'] }), TOUCHE);
+    poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ traits: [{ id: 'protection', value: 6 }] as Combatant['traits'] }), TOUCHE);
     expect(fenetreDAttaque(g())!.issue!.faits).toEqual([LOC('corps'), { genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 1 }]);
   });
 });

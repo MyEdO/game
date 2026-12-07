@@ -3,6 +3,7 @@
  * d'auberge que la scène déclare (`Scene.rest.couchages`), une liste vide comprise, et à ceux du catalogue sans eux.
  * LDB 66 l.5
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
@@ -22,7 +23,7 @@ const LDB = { book: 'livre-de-base', page: 302 };
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
 /** Un héros sans bourse. */
 const heros = (id: string): Combatant => blessuresSurLeProfil({
-  id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], skills: [], talents: [], weapons: [], advantage: 0,
+  id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], skills: [], talents: [], weapons: [], advantage: elanFixe(0),
   wounds: blessuresDeBase(12), movement: 4, items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
 } as Combatant) as Combatant;
 

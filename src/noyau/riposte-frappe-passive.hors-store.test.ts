@@ -4,6 +4,7 @@
  * subite (LDB 18 l.17, l.46), arme de la défense, plafond du Round, déclaration, Coup Critique (LDB 13 l.183),
  * Avantage (LDB 14 l.208-209), suspension puis reprise de la suite.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -41,12 +42,12 @@ function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; 
   seedBattleRng(5);
   const d = blessuresSurLeProfil({
     id: 'd', name: 'd', label: 'Défenseur', kind: 'ennemi', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
     engagedWith: ['a'], pos: { x: 1, y: 0 }, size: 'moyenne', weapons: o.armes ?? [RAPIERE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const a = blessuresSurLeProfil({
     id: 'a', name: 'a', label: 'Attaquant', kind: 'ennemi', important: o.important ?? true, characteristics: { ...CH },
-    wounds: blessuresDeBase(30, o.pbAttaquant), advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [],
+    wounds: blessuresDeBase(30, o.pbAttaquant), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [],
     engagedWith: ['d'], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [EPEE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const h = blessuresSurLeProfil({ ...a, id: 'h', name: 'h', label: 'Témoin', kind: 'heros', important: true, wounds: blessuresDeBase(30), engagedWith: [], pos: { x: 6, y: 6 }, traits: [] }) as unknown as Combatant;

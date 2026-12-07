@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { socialPsychMod, socialPsychLabel, isSocialTest, partyBest, socialPsychLines } from './skills';
 import type { Combatant } from './types';
@@ -18,7 +19,7 @@ const sous = (animosite: Psychologie) => catalogueDeTest({
 const cat = sous(psy('animosite', 'Animosité', -20));
 
 function mk(opts: Partial<Combatant>): Combatant {
-  return blessuresSurLeProfil({ id: 'c', label: 'c', kind: 'ennemi', advantage: 0, conditions: [], characteristics: { sociabilite: 40 } as never, psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts }) as Combatant;
+  return blessuresSurLeProfil({ id: 'c', label: 'c', kind: 'ennemi', advantage: elanFixe(0), conditions: [], characteristics: { sociabilite: 40 } as never, psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts }) as Combatant;
 }
 
 describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () => {

@@ -20,6 +20,7 @@
  * composantes NOMMÉES, États compris (`LDB 16 l.90` : « une pénalité de -10 à tous vos Tests »). Les
  * écarts que les tests ci-dessous mesurent sont donc mesurés, jamais recopiés (#1685).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
@@ -45,7 +46,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h1', label: 'Hilda', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [{ id: 'resistance', advances: 12, characteristic: 'endurance' }], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'resistance', advances: 12, characteristic: 'endurance' }], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], movement: 4, ...p,
   }) as unknown as Combatant);

@@ -3,6 +3,7 @@
  * (`applyEffetDuTraits`) saute tout Flow `flowHasFreeAttack`, `resolveFreeAttacks` en est le seul
  * émetteur et lit la MÊME enveloppe d'effet (`ciblesDeLEffet`), avec l'arme de la touche.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -228,7 +229,7 @@ function scene(qui: Porteur) {
   banc.getState().ensemencerLeTirage(2);
   const { H, E } = setup();
   const [porteur, tiers] = qui === 'ennemi' ? [E, H] : [H, E];
-  porteur.advantage = 3;
+  poserLElan(porteur, 3);
   porteur.characteristics.initiative = 99;
   return { porteur, tiers };
 }

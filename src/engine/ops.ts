@@ -140,7 +140,7 @@ import { polymorphOps } from './polymorph';
 import { type Duration } from './duration';
 import { suspendSource } from './suspension';
 import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
-import { gainAdvantage as gainAvantage, avantageApresGain, avantageApresPerte } from './advantage';
+import { completerLElan, elanApresGain, elanApresPerte, elanDe, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
@@ -311,15 +311,15 @@ export type FormuleSansTirage = FormuleDe<never>;
 export type FormuleLiee = FormuleDe<TermeLie>;
 
 /** L'Avantage d'un CAMP SANS FICHE (habitué, figurants) après des ops DÉCLARÉES : seul le vocabulaire
- *  d'Avantage s'y lit (`gainAdvantage`, `spendAdvantage`), par les primitives d'`engine/advantage`. Toute
+ *  d'Avantage s'y lit (`gainAdvantage`, `spendAdvantage`), par la porte de l'élan (`engine/elan`). Toute
  *  autre op lève : elle n'a aucun porteur où tomber (#2333). */
-export function avantageDeCampSansFiche(avant: number, ops: readonly GameOp[], plafond: number, rng: RNG, ref: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], plafond: number, rng: RNG, ref: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Elan {
   return ops.reduce((n, o) => {
     if (o.op === 'gainAdvantage') {
       if (typeof o.amount !== 'number' && !ref) throw new Error(`[avantage de camp] formule d'Avantage sans fiche où la résoudre (#2333)`);
-      return avantageApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond);
+      return elanApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond);
     }
-    if (o.op === 'spendAdvantage') return avantageApresPerte(n, o.amount);
+    if (o.op === 'spendAdvantage') return elanApresPerte(n, o.amount ?? 'tout');
     throw new Error(`[avantage de camp] op « ${o.op} » hors du vocabulaire d'Avantage d'un camp sans fiche (#2333)`);
   }, avant);
 }
@@ -757,8 +757,7 @@ export interface OpsCtx {
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
   onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
-   *  `campGain` : seul point de gain en combat, AA 11 l.11-13, LDB 10 l.364). Absent : primitif
-   *  `engine/advantage.gainAdvantage`. */
+   *  `campGain` : seul point de gain en combat, AA 11 l.11-13, LDB 10 l.364). Absent : `engine/elan.gagnerLElan`. */
   onGainAdvantage?: (c: Combatant, n: number) => void;
   /** Branché par la couche state en combat : reçoit l'objet de l'inventaire qu'un combattant LÂCHE (op `disarm`), déjà
    *  retiré de lui (`laisserTomber`), pour le déposer au sol à sa case. Sans crochet (moteur pur, hors combat), l'arme
@@ -1268,24 +1267,24 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'gainAdvantage': {
         const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
-        const avant = target.advantage ?? 0;
+        const avant = elanDe(target);
         if (ctx.onGainAdvantage) ctx.onGainAdvantage(target, n);
-        else gainAvantage(target, n);
-        const gagne = (target.advantage ?? 0) - avant;
-        if (gagne > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: gagne, total: target.advantage ?? 0 });
+        else gagnerLElan(target, n);
+        const gagne = elanDe(target) - avant;
+        if (gagne > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: gagne, total: elanDe(target) });
         break;
       }
       case 'topUpAdvantage': {
         // Porte l'Avantage à AU MOINS `amount` (jamais réduit) — Redoutable complète jusqu'à l'Indice.
         const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, ref, ctx));
-        const avant = target.advantage ?? 0;
+        const avant = elanDe(target);
         if (avant < want) {
-          target.advantage = want;
+          completerLElan(target, want);
           emettre(target, { genre: 'avantage', ...sur(target), valeur: want - avant, total: want, complete: true });
         }
         // Clause AA Redoutable (MDG 16 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
         // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
-        // PLUS pour la réserve adverse, indépendamment de si `target.advantage` avait déjà atteint `want`.
+        // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
         // Garde HÉRITÉE par le feed de groupe : arbitrage user 2026-07-16 (#536).
         if (o.feedOpposingPool) lines.push(...(ctx.onOpposingAdvantage?.(want) ?? []));
         break;
@@ -1333,7 +1332,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Rounds. Exclusives (cf. JSDoc du champ) — l'horloge prime, aucun dé n'est tiré pour l'autre.
         const clockMin = minutesDHorloge(o, ref, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, ref, ctx) : undefined;
-        const avantageAvant = target.advantage ?? 0;
+        const avantageAvant = elanDe(target);
         const poseDeLOp = { escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte };
         if (o.perRound) {
           // État récurrent = cas particulier de l'effet récurrent général (op `perRound`) : la
@@ -1356,7 +1355,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, { ...poseDeLOp, lockedUntil: o.lockedUntil, unlockBy: o.unlockBy }, o.finDeRencontre ? { finDeRencontre: true } : undefined, cat))) // verrous : prédicat d'état / acte de soin (LDB 18)
             emettre(target, { ...f, ...(o.finDeRencontre ? { duree: { rencontre: true } } : {}) });
         }
-        if (avantageAvant > 0 && !target.advantage) emettre(target, { genre: 'avantage', ...sur(target), valeur: -avantageAvant, total: 0 }); // LDB 16 l.7
+        if (avantageAvant > 0 && !elanDe(target)) emettre(target, { genre: 'avantage', ...sur(target), valeur: -avantageAvant, total: 0 }); // LDB 16 l.7
         // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
         // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
         if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);
@@ -2533,9 +2532,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       case 'spendAdvantage': {
         const who = ctx.caster ?? target;
-        const avant = who.advantage ?? 0;
-        who.advantage = avantageApresPerte(avant, o.amount);
-        if (o.amount == null && avant > 0) emettre(who, { genre: 'avantage', ...sur(who), valeur: -avant, total: who.advantage });
+        const avant = elanDe(who);
+        perdreLElan(who, o.amount ?? 'tout');
+        if (o.amount == null && avant > 0) emettre(who, { genre: 'avantage', ...sur(who), valeur: -avant, total: elanDe(who) });
         break;
       }
       case 'ignoreAnimosity': {

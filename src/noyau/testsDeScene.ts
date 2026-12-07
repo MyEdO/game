@@ -1,4 +1,5 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
+import { elanDe } from '../engine/elan';
 import { ligneDeTexte } from '../engine/journal';
 import { entreeDeFait, faitDObjet, type Applique } from '../engine/faits';
 import { objetTenu } from '../engine/items';
@@ -199,7 +200,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         const battle = ca ? get().battle : null;
         if (ca && battle) {
           const c = inBattleId(battle, ca.combatantId);
-          if (c && pt.success && (c.advantage ?? 0) < ca.cap) campGain(get, c, 1);
+          if (c && pt.success && elanDe(c) < ca.cap) campGain(get, c, 1);
           const b = markActed(get, set);
           set({ battle: { ...b, action: null, log: c ? [...b.log, evDuGeste('information', 'avantage', { id: c.id, nom: nomDe(c) })] : b.log } });
         }

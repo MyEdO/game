@@ -4,6 +4,7 @@
  * son rendu « format livre » (`formatTrait`). Aucune mutation. Même patron que
  * `engine/qualities/dispatch.ts`.
  */
+import { elanDe } from '../elan';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
@@ -281,7 +282,7 @@ export function isPainless(traits: TraitList | undefined, cat: Catalogue = catal
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
 /** Belliqueux (LDB 85 l.51) : immunité psy si plus d'Avantages que `foesMaxAdvantage`. */
 export function bellicosePsychImmune(c: Pick<Combatant, 'traits' | 'advantage'>, foesMaxAdvantage: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && (c.advantage ?? 0) > foesMaxAdvantage;
+  return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
 }
 
 /** Fabriqué (LDB 85 l.142). */

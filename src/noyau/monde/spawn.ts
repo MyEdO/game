@@ -2,6 +2,7 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { ELAN_NUL } from '../../engine/elan';
 import {
   Combatant,
   Characteristics,
@@ -501,7 +502,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
     characteristics: chars,
-    advantage: 0,
+    advantage: ELAN_NUL,
     conditions: [],
     weapons: [],
     armour: emptyArmour(),
@@ -589,7 +590,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
     kind: 'ennemi',
     ...(traits.length ? { liveTraits: [...traits] } : {}), // statbloc d'éditeur : tous les traits en direct
     characteristics: chars,
-    advantage: 0,
+    advantage: ELAN_NUL,
     conditions: [],
     weapons: [],
     armour: emptyArmour(),

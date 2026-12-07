@@ -4,6 +4,7 @@
  * mal fait aux ALLIÉS couverts (dégâts ET ÉTATS) et NE PAS s'auto-nuke. Le bug : l'ancien calcul ne comptait
  * que les DÉGÂTS → une ZdE de CONTRÔLE (qui « KO » par un État) n'avait aucune pénalité d'ami.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { spellTargetHarm } from './aiSpellValue';
@@ -24,7 +25,7 @@ const castable = (): CastableSpell => ({ id: BLIND_AOE.id, data: BLIND_AOE, cn: 
 const scene = emptyScene('scene-test', 20, 20);
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant {
   return blessuresSurLeProfil({ id, label: id, kind, pos, wounds: blessuresDeBase(12), weapons: [], characteristics: {} as never,
-    advantage: 0, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4 }) as Combatant;
+    advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4 }) as Combatant;
 }
 function input(enemy: Combatant, heroes: Combatant[], squad: Combatant[]): EnemyTurnInput {
   return { enemy, heroes, scene, env: { blocked: new Set([...heroes, ...squad].map((c) => `${c.pos!.x},${c.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [castable()], squad };

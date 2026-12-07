@@ -52,7 +52,7 @@ import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { advantageCap, advantageCapFor } from '../engine/advantage';
+import { ELAN_NUL, elanLu, perdreLElan, plafondDElan, type Elan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
@@ -288,6 +288,15 @@ export function tavernPartieEnCours(s: { sequence: { definition: string } | null
   return s.sequence?.definition === TAVERN_SEQUENCE;
 }
 
+/** La séquence `s` relue d'une sauvegarde : l'élan des camps sans fiche d'une partie de taverne passe par la porte. */
+export function sequenceRelue<S extends { definition: string; chargeUtile: unknown } | null>(s: S): S {
+  if (s?.definition !== TAVERN_SEQUENCE) return s;
+  const charge = s.chargeUtile as TavernPayload;
+  if (!charge.advantage) return s;
+  const advantage = { joueur: elanLu(charge.advantage.joueur), adversaire: elanLu(charge.advantage.adversaire) };
+  return { ...s, chargeUtile: { ...charge, advantage } };
+}
+
 /** CHARGE UTILE d'une partie jouée par le socle — la table, l'adversaire, la mise. */
 export interface TavernPayload {
   gameId: string;
@@ -307,7 +316,7 @@ export interface TavernPayload {
   allyValue?: number;
   /** L'AVANTAGE des camps dont aucune fiche ne suit la séquence (figurants d'équipe, l.119 ; habitué ou
    *  PNJ de scène, l.34) — les héros portent le leur sur leur fiche (ops de manche). */
-  advantage?: Record<CampDeTaverne, number>;
+  advantage?: Record<CampDeTaverne, Elan>;
   /** TORCHON : l'ORDRE de passage des lanceurs (un tour = un lanceur, l.111), figé à l'ouverture. */
   throwers?: { id: string; label: SansMarqueNonAffichable; camp: CampDeTaverne; value?: number }[];
   /** MISE : les joueurs assis à la table, dans l'ORDRE du tour (Al-zahr l.17). */
@@ -580,16 +589,19 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
 /** UNE OPTION de Test d'une manche (celle que l'entrée déclare, ou le repli du jeu). */
 type TavernOption = { test: Pick<FlowTest, 'skill' | 'characteristic' | 'difficulty'>; combatTest?: boolean };
 
+/** Le porteur `p` est-il un combattant, plutôt que l'élan d'un camp ? */
+const estCombattant = (p: Combatant | Elan): p is Combatant => typeof p === 'object';
+
 /**
  * L'AVANTAGE d'un camp, en ligne NOMMÉE sur la cible (`LDB 14 l.215`, NADJ 16 l.34, l.119). Deux
  * garde-fous, tous deux DÉCLARÉS :
  *  · l'option dit si son Test est un Test de Combat (`combatTest`) — Bagarre oui, Athlétisme non ;
  *  · la ligne est celle du moteur (`advantageModLine`), jamais un `×10` réécrit ici.
- * Le porteur est un Combatant (héros) OU un point d'Avantage de camp (figurant, qui n'en a pas).
+ * Le porteur est un Combatant (héros) OU l'élan d'un camp (figurant, qui n'en a pas).
  */
-function avantageSurLaCible(opt: TavernOption, porteur: Combatant | number): ModLine[] {
+function avantageSurLaCible(opt: TavernOption, porteur: Combatant | Elan): ModLine[] {
   if (!opt.combatTest) return [];
-  const ligne = advantageModLine(typeof porteur === 'number' ? { advantage: porteur } : porteur);
+  const ligne = advantageModLine(estCombattant(porteur) ? porteur : { advantage: porteur });
   return ligne ? [ligne] : [];
 }
 
@@ -598,7 +610,7 @@ function avantageSurLaCible(opt: TavernOption, porteur: Combatant | number): Mod
  *  la table lui donne, montée par le monteur CANONIQUE en valeur ÉTRANGÈRE (ce n'est pas un Niveau de
  *  Compétence de fiche) — la Difficulté de l'option et l'Avantage DE SON CAMP entrent dans la cible
  *  comme pour un héros (l'Avantage est gagné par l'ÉQUIPE, l.119, pas par ses seuls héros). */
-function figurantRow(id: string, label: string, valeur: number, opt: TavernOption, avantage: number, cat: Catalogue): BatchParticipant {
+function figurantRow(id: string, label: string, valeur: number, opt: TavernOption, avantage: Elan, cat: Catalogue): BatchParticipant {
   const surLaCible = avantageSurLaCible(opt, avantage);
   // LDB 12 l.166
   const difficulty = opt.test.difficulty ?? TAVERN_TEST_DIFFICULTY;
@@ -620,8 +632,8 @@ function optionOf(game: TavernGame, choix: number | undefined): TavernOption {
 /** Le PORTEUR de l'Avantage d'un siège : sa fiche quand la séquence la suit (`actorIn`), sinon le
  *  point que son camp porte (`TavernPayload.advantage`) — un PNJ de scène (`ficheDuPnjDeScene`) ou un habitué
  *  n'a pas de fiche suivie. */
-function porteurDAvantage(get: Get, p: TavernPayload, h: Combatant | undefined, camp: CampDeTaverne): Combatant | number {
-  return h && actorIn(get(), h.id) ? h : (p.advantage?.[camp] ?? 0);
+function porteurDAvantage(get: Get, p: TavernPayload, h: Combatant | undefined, camp: CampDeTaverne): Combatant | Elan {
+  return h && actorIn(get(), h.id) ? h : (p.advantage?.[camp] ?? ELAN_NUL);
 }
 
 /**
@@ -706,12 +718,12 @@ function equipeBande(get: Get, seq: SequenceState<TavernPayload>): { band: Built
   // sans elle, vos figurants joueraient sur la valeur de l'ADVERSAIRE.
   for (let i = heros.length; i < game.team.size; i++) {
     const id = `figurant-p-${seq.manche}-${i}`;
-    rows.push(figurantRow(id, t('tavern.equipier', { rang: i + 1 }), valeurDesCoequipiers(p), optFigurant, p.advantage?.joueur ?? 0, cat));
+    rows.push(figurantRow(id, t('tavern.equipier', { rang: i + 1 }), valeurDesCoequipiers(p), optFigurant, p.advantage?.joueur ?? ELAN_NUL, cat));
     mien.push(id);
   }
   for (let i = 0; i < game.team.size; i++) {
     const id = `figurant-o-${seq.manche}-${i}`;
-    rows.push(figurantRow(id, `${p.opponentName} ${i + 1}`, p.opponentValue, optFigurant, p.advantage?.adversaire ?? 0, cat));
+    rows.push(figurantRow(id, `${p.opponentName} ${i + 1}`, p.opponentValue, optFigurant, p.advantage?.adversaire ?? ELAN_NUL, cat));
     sien.push(id);
   }
   const ph = sequencePhaseOf(seq.parametres, seq.manche);
@@ -782,7 +794,7 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
       difficulty, result: null, interactive: true,
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
-    : figurantRow(lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...test, difficulty } }, 0, cat);
+    : figurantRow(lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...test, difficulty } }, ELAN_NUL, cat);
   const jouable = !!heros && !cadenceAuto() && jetSurfaced(get(), heros);
   // Un héros qu'aucun siège ne tient reste monté sur SA fiche (`equipierRow` l'a déjà roulé) : seule
   // sa rangée devient témoin. Il ne passe jamais par la porte des figurants, dont la fiche ne suit pas la séquence.
@@ -795,7 +807,7 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
   const rang = rng.int(1, game.dancers);
   const camp = lanceur.camp === 'joueur' ? p.opponentName : t('tavern.campMien');
   const valeur = lanceur.camp === 'joueur' ? p.opponentValue : valeurDesCoequipiers(p);
-  rows.push(figurantRow(`danseur-${seq.manche}`, t('tavern.danseur', { rang, camp }), valeur, { test: { skill: { id: 'esquive' } } }, 0, cat));
+  rows.push(figurantRow(`danseur-${seq.manche}`, t('tavern.danseur', { rang, camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL, cat));
   const band = bandStep({
     id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
     kind: TAVERN_ROUND_KIND,
@@ -908,7 +920,7 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
       difficulty, result: null, interactive: false,
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
-    : figurantRow(id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, 0, cat);
+    : figurantRow(id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL, cat);
   const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
   return torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete.success);
 }
@@ -1043,7 +1055,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   // L'adversaire de la SALLE joue l'option retenue, à SA Difficulté (NADJ 16 l.82), avec l'Avantage de
   // son camp quand le Test l'admet (l.34).
   const difficulteAdverse = difficulteDuSiege(p, difficulteDeBase(game, p.choices?.[challenger.id]), idAdverse(p));
-  const avantageAdverse = avantageSurLaCible(optMien, p.advantage?.[CAMP_OPPONENT] ?? 0).reduce((s, l) => s + l.value, 0);
+  const avantageAdverse = avantageSurLaCible(optMien, p.advantage?.[CAMP_OPPONENT] ?? ELAN_NUL).reduce((s, l) => s + l.value, 0);
   const valeurAdverse = p.ficheAdverseDeLaPartie ? testValue(p.ficheAdverseDeLaPartie, optMien.test, undefined, cat) : p.opponentValue;
   const porteurAdverse = p.ficheAdverseDeLaPartie?.id;
   const rolled = rollTavernTest({ porteur: porteurAdverse ?? null, teste: test }, valeurAdverse, rng, difficulteAdverse, avantageAdverse);
@@ -1790,8 +1802,8 @@ function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: TavernGame
   if (!seq.parametres.avantage) return p;
   const tour = (camp: CampDeTaverne) => manche === camp ? seq.parametres.rounds?.winner ?? []
     : groupAdvantage() ? [] : manche === 'egalite' ? DECROISSANCE_DU_TOUR : PERTE_DU_TOUR;
-  const lire = (camp: CampDeTaverne, fiche: Combatant | undefined): number =>
-    avantageDeCampSansFiche(p.advantage?.[camp] ?? 0, tour(camp), fiche ? advantageCapFor(fiche) : advantageCap(), battleRng(), fiche);
+  const lire = (camp: CampDeTaverne, fiche: Combatant | undefined): Elan =>
+    avantageDeCampSansFiche(p.advantage?.[camp] ?? ELAN_NUL, tour(camp), plafondDElan(fiche), battleRng(), fiche);
   return { ...p, advantage: { [CAMP_PLAYER]: lire(CAMP_PLAYER, undefined), [CAMP_OPPONENT]: lire(CAMP_OPPONENT, tavernActor(ctx.get, p.opponentId)) } };
 }
 
@@ -1800,7 +1812,7 @@ function avantagesRemisAZero(get: Get, set: Set, p: TavernPayload, game: TavernG
   const ids = [p.challengerId, ...(p.opponentId ? [p.opponentId] : []), ...(game.team ? equipiers(get).map((h) => h.id) : [])];
   for (const id of ids) {
     const c = actorIn(get(), id);
-    if (c) c.advantage = 0;
+    if (c) perdreLElan(c, 'tout');
   }
   set(touchActors(get()));
 }
@@ -2168,7 +2180,7 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
       difficulty, result: null, interactive: true,
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
-    : figurantRow(lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...enOption(test).test, difficulty } }, 0, cat);
+    : figurantRow(lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...enOption(test).test, difficulty } }, ELAN_NUL, cat);
   const rows: BatchParticipant[] = [
     surface ? rowJet : { ...rowJet, interactive: false, result: rowJet.result ?? rollBatchParticipant(rowJet, rng) },
   ];

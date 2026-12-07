@@ -9,6 +9,8 @@
  * état final. Les dés de suspension sont posés pour que le cas rejoigne l'état du témoin (sauvegarde et
  * sauvegarde Solide ratées, Critique subi).
  */
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
@@ -35,7 +37,7 @@ const arme = (uid: string, label: string, qualities: { id: string; value?: numbe
   ({ uid, name: label, label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities }) as unknown as Weapon;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...CH }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
-     weapons, items: [], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(200), criticalWounds: 0, traumas: [],
+     weapons, items: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200), criticalWounds: 0, traumas: [],
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, fate: 0 }) as unknown as Combatant);
 
 type Suspension = 'sauvegarde' | 'deviation' | 'casseAttaquant' | 'casseDefenseur';
@@ -266,7 +268,7 @@ describe('Piétinement d’un plus grand : le balayage suit, l’Action rendue �
     it(`héros humain, plus grand, qui piétine (${suspendu ? 'sauvegarde à la porte' : 'direct'})`, () => {
       seedBattleRng(3);
       const h = mk('h', 'heros', { x: 1, y: 0 }, [arme('sw', 'Épée')]);
-      h.size = 'enorme'; h.advantage = 2;
+      h.size = 'enorme'; poserLElan(h, 2);
       const e1 = mk('e1', 'ennemi', { x: 0, y: 0 }, [arme('gr', 'Griffe')]);
       const e2 = mk('e2', 'ennemi', { x: 1, y: 1 }, [arme('gr2', 'Griffe')]);
       if (suspendu) e1.traits = [{ id: 'demoniaque', value: 9 }] as never;
@@ -311,7 +313,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
     it(`héros énorme qui piétine un démon (siège MJ : ${gmSeat ?? 'aucun'})`, () => {
       seedBattleRng(3);
       const h = mk('h', 'heros', { x: 1, y: 0 }, [arme('sw', 'Épée')]);
-      h.size = 'enorme'; h.advantage = 2;
+      h.size = 'enorme'; poserLElan(h, 2);
       const e1 = mk('e1', 'ennemi', { x: 0, y: 0 }, [arme('gr', 'Griffe')]);
       e1.traits = [{ id: 'demoniaque', value: 9 }] as never;
       const e2 = mk('e2', 'ennemi', { x: 1, y: 1 }, [arme('gr2', 'Griffe')]);
@@ -354,7 +356,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
     h.traits = [{ id: 'demoniaque', value: 9 }] as never;
     h.conditions = [{ id: 'surpris', value: 1 }] as never;
     const e = mk('e', 'ennemi', { x: 1, y: 0 }, [arme('gr', 'Griffe')]);
-    e.size = 'enorme'; e.advantage = 2; e.characteristics['capacite-de-combat'] = 85;
+    e.size = 'enorme'; poserLElan(e, 2); e.characteristics['capacite-de-combat'] = 85;
     // `acted: false` : le coup marque l'Action (`true`), la restitution `prevActed` la rend — la transition s'observe.
     const battle = {
       combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1, action: null,

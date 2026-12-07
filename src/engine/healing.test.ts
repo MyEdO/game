@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import type { Combatant } from './types';
@@ -19,7 +20,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'Soigneur', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 38, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'guerison', advances: 10 }], talents: [],
     pos: { x: 1, y: 1 }, ...p,
@@ -120,7 +121,7 @@ describe('engine/healing — mutateurs', () => {
   });
 
   it('applyHealWounds : delta négatif inflige des Blessures (loseWounds : −Avantage + À Terre à 0)', () => {
-    const t = hero({ id: 't', wounds: blessuresDeBase(12, 2), advantage: 3 });
+    const t = hero({ id: 't', wounds: blessuresDeBase(12, 2), advantage: elanFixe(3)});
     applyHealWounds(t, -4, []);
     expect(t.wounds.current).toBe(0);
     expect(t.advantage).toBe(0);

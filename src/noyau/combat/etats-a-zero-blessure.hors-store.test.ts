@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
@@ -34,14 +35,14 @@ const PISTOLET = { uid: 'pist', label: 'Pistolet', type: 'distance', damage: { f
 
 const combattant = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    characteristics: CHARS, wounds: blessuresDeBase(15), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [GRIFFES], items: [], fate: 0, traumas: [], critEntriesSuffered: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, bodyShape: 'humanoide',
     ...p,
   }) as unknown as Combatant);
 
 /** « Hardi », héros sans État. */
-const hardi = (avantage = 0) => combattant({ id: 'h1', label: 'Hardi', kind: 'heros', advantage: avantage });
+const hardi = (avantage = 0) => combattant({ id: 'h1', label: 'Hardi', kind: 'heros', advantage: elanFixe(avantage)});
 /** « Gobelin saignant », ennemi important (hors Mort subite, LDB 18 l.46) à 3 PB, 1 Hémorragique. */
 const gobelinSaignant = () => combattant({ id: 'e1', label: 'Gobelin', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 1 }], important: true } as Partial<Combatant>);
 
@@ -131,7 +132,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('Incident de Tir sur un tireur à 2 PB : le fait dit la perte réelle, aucune ligne de l’Oups n’en porte le nombre (LDB 14 l.34)', () => {
     seedBattleRng(1);
-    const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: 2, weapons: [PISTOLET] });
+    const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
     combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
     applyOups(banc.getState, banc.setState, h, PISTOLET, { roll: 88, kind: 'misfire', label: 'Incident de Tir' }, new Map([['sauvegarde', 1], ['casse', 1]]));
     const journal = banc.getState().battle!.log.map((l) => l.entree);

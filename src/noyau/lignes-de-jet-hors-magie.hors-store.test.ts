@@ -9,6 +9,7 @@
  * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
  * LDB 10 l.184 ; Évaluation LDB 59 l.41 ; bornes de la cible LDB 12 l.25-28.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeTestDeMain, startDisengage } from './combatFlow';
@@ -45,7 +46,7 @@ const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (blessures
     { id: 'athletisme', advances: 12 }, { id: 'calme', advances: 7 }, { id: 'resistance', advances: 4 },
     { id: 'guerison', advances: 21 }, { id: 'evaluation', advances: 50 },
   ],
-  talents: [], advantage: 0, conditions: [], wounds: blessuresDeBase(12), weapons: [], items: [],
+  talents: [], advantage: elanFixe(0), conditions: [], wounds: blessuresDeBase(12), weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, resilience: 0, fortune: 0, ...over,
 }) as unknown as Combatant);
 

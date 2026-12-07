@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ligneDeTexte } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -52,7 +53,7 @@ const RNG_DE = deFixe(DE);
 const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessuresSurLeProfil({
   id, name: id, label: id, kind,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [],
   items: [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: PA, locs: ['corps'] }],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

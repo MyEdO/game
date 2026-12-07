@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
@@ -18,7 +19,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endu
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], skills: [],
+    id, label: id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], skills: [],
     characteristics: { ...CHARS }, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
     wounds: blessuresDeBase(10), size: 'moyenne', engagedWith: [],
     ...over,
@@ -71,7 +72,7 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
 
   it('LDB : un Battement réussi retire 1 + DR de l’Avantage INDIVIDUEL du foe', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
-    const e = mk('e', 'ennemi', { advantage: 5 });
+    const e = mk('e', 'ennemi', { advantage: elanFixe(5)});
     const { get } = makeGet([a, e]);
     resolveBattement(get, a, e, roll(true, 2)); // 1 + 2 = 3
     expect(e.advantage).toBe(2);

@@ -14,6 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
+import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
@@ -268,7 +269,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
       const { active, args } = contexte;
       const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
-      return methode && active.advantage >= methode.cap
+      return methode && elanDe(active) >= methode.cap
         ? no(t('agate.advantageCapped', { n: methode.cap }))
         : ok;
     })(ctx),

@@ -165,8 +165,8 @@ import {
   reachTiles,
   meleeReachTiles,
 } from '../engine/engagement';
-import { areGrappling, grappleEnvMod } from '../engine/grapple';
-import { avantageApresPerte } from '../engine/advantage';
+import { areGrappling, dominePartenaireDEmpoignade, grappleEnvMod } from '../engine/grapple';
+import { elanDe, perdreLElan, poserLElan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
   avantageDuCoup,
@@ -1887,7 +1887,7 @@ export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): void {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
   if (groupAdvantage(get().catalogue)) campSpend(get, mover, retreatAdvantageCost(mover, get().catalogue));
-  else mover.advantage = Math.min(mover.advantage, keptAdvantageOnDisengage(mover, get().catalogue));
+  else perdreLElan(mover, Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
   for (const f of foes) disengageFrom(mover, f);
 }
 
@@ -2003,7 +2003,7 @@ const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
  *  Test opposé pour son Action (Dégâts / Empêtré). Le VAINQUEUR du Test choisit. */
 export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combatant, membre?: string): void {
   const atk = rollGrappleForce(foe, battleRng(), get().catalogue); // Force du foe, figée (jamais relancée)
-  const canBreak = actor.advantage > foe.advantage;
+  const canBreak = dominePartenaireDEmpoignade(actor, foe);
   set({ pendingGrapple: { actorId: actor.id, foeId: foe.id, phase: 'jet', canBreak, atk, def: null, result: null, ...(membre ? { membre } : {}) } });
 }
 
@@ -8662,7 +8662,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   //     Surnombre). Engagé périmé (LDB 13 l.171).
   if (groupAdvantage(catalogue)) roundEndAdvantageTransfer(battle);
   for (const c of battle.combatants) {
-    if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && c.advantage > 0 && !c.gainedAdvThisRound) c.advantage = avantageApresPerte(c.advantage, 1);
+    if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !c.gainedAdvThisRound) perdreLElan(c, 1);
     c.gainedAdvThisRound = false;
     c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
     c.ripostesThisRound = undefined; // LDB 10 l.1037
@@ -8968,7 +8968,7 @@ function jouerLOffre(get: Get, acteur: Combatant, offre: AttackOption | undefine
   if (offre && attaqueImmediate(offre)) return get().lancerLAttaqueDeZone(offre.kind!);
   if (offre && (get().battle!.selectedAttack ?? 'arme') !== offre.id) get().armerLAttaque(offre.id);
   get().cliquerLaCase({ ...cible.pos! }, cible.id, { confirm: true, ...(intentionId ? { intentionId } : {}) });
-  if (offre?.modeDAvantage === 'variable' && get().pendingManeuver) get().jetRegler('manoeuvre', 'avantage', acteur.advantage);
+  if (offre?.modeDAvantage === 'variable' && get().pendingManeuver) get().jetRegler('manoeuvre', 'avantage', spendableAdvantage(get().battle, acteur));
 }
 
 /** L'Empoignade de l'IA au geste du joueur (#5245) : l'offre `offreId` s'arme et l'adversaire se clique (`jouerLOffre`),
@@ -9369,7 +9369,7 @@ type SourceNeuve = { source: SourceEnVue; id: string; label: PlayerText; kind: s
 
 /** Plus grand Avantage des Engagés de `c`, que lit Belliqueux. LDB 85 l.51 ; LDB 13 l.169-171 */
 function avantageDesEngages(battle: BattleState, c: Combatant): number | undefined {
-  const adv = engagesDe(c, battle.combatants).map((e) => e.advantage ?? 0);
+  const adv = engagesDe(c, battle.combatants).map((e) => elanDe(e));
   return adv.length ? Math.max(...adv) : undefined;
 }
 
@@ -9853,7 +9853,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
   let meilleure: { id: string; frappe: number } | undefined;
   for (const def of offertes) {
     const clone = cloneSousLesOps(enemy, maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)), { kind: 'manoeuvre', id: def.id });
-    clone.advantage = spendableAdvantage(battle, enemy) - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
+    poserLElan(clone, spendableAdvantage(battle, enemy) - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte'));
     let frappe: number | null;
     if (isFrenzied(clone) && !isFrenzied(enemy)) {
       frappe = frappeDeLaFrenesie(get, input, b, clone, false);

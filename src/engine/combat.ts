@@ -6,6 +6,7 @@
  *          3) Dégâts = Dégâts d'arme + DR
  *          4) Application = Dégâts − (Bonus d'Endurance + PA de la localisation)
  */
+import { elanDe } from './elan';
 import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -710,33 +711,10 @@ const bd = (label: string, base: number, t: TestResult, c: AttackComposition, mo
 export const DEFENSE_LABEL: Record<'parade' | 'esquive', string> = { parade: t('valeur.parade'), esquive: t('valeur.esquive') };
 
 /**
- * Combiner les Difficultés (LDB `14 - Critiques et Maladresses.md` l.91-96) — le plafond borne la combinaison des
- * CIRCONSTANCES, jamais les ressources propres du jeteur. La partition se lit SITUATIONNEL/PROPRE :
- * tout modificateur SITUATIONNEL du Test — terrain, météo, position, angle, distance, geste (Viser,
- * Localisation visée, Main secondaire, tir en bougeant), état ou trait de l'ADVERSAIRE — est
- * `famille: 'circonstance'` et entre dans les deux sommes plafonnées (RAW +60 Très Facile / −30 Très
- * Difficile) ; ce qui est une RESSOURCE ou un état PROPRE du jeteur (Avantage, SES États, Soutien)
- * est `famille: 'jet'` et s'ajoute hors plafond. L'appartenance à la table ne fait PAS le classement :
- * elle n'est qu'un échantillon (chapeau l.48), et l'exemple chiffré l.96 plafonne une situation DU
- * JETEUR (« alors qu'on se trouve dans la neige jusqu'à la taille ») avec l'État d'un adversaire.
- * États DU JETEUR hors plafond : LDB 14 l.95-96 ; LDB 16 l.11, l.13 ; Soutien LDB 12 l.189.
- * Les deux plafonds sont des règles optionnelles du `4e` (`combat-plafond-bonus-difficulte`/`-malus`) ; le `5e` combine
- * sans plafond (CRB 024 l.63).
- *
- * Les deux exemples du livre, VERBATIM (l.95-96) :
- *   « Si la situation nécessite l'ajout de deux pénalités ou plus, contentez-vous de faire la somme
- *     des différents modificateurs sans dépasser **Très Difficile -30**. Par exemple, le brouillard
- *     ajouté au fait de vouloir toucher une Localisation précise donne un Test de **Capacité de
- *     Combat Difficile (-20)**. Lorsqu'il est combiné, le Test devient simplement **Très Difficile
- *     (-30)** au lieu de recevoir une pénalité de **-40**. De la même façon, si la situation implique
- *     l'addition de deux bonus, faites la somme des modificateurs jusqu'à un maximum de **+60** ou
- *     **Très Facile** . »
- *   « Si la situation demande à la fois une pénalité et un bonus, faites-en la somme pour obtenir la
- *     nouvelle difficulté. Attaquer un adversaire alors qu'on se trouve dans la neige jusqu'à la
- *     taille nécessite normalement un Test **Très Difficile (-30)**. Mais attaquer un adversaire qui
- *     est *À Terre* ne nécessite qu'un Test **Facile (+20)**. Dans une situation ou les deux
- *     paramètres s'applique, le Test sera **Difficile (-10)** parce que **-30** plus **+20** font
- *     **-10** . »
+ * La combinaison des modificateurs d'un Test : la famille `circonstance` entre dans les deux sommes plafonnées
+ * (`combat-plafond-bonus-difficulte`/`-malus`, règles optionnelles du `4e`), la famille `jet` (ressources et États du
+ * jeteur, Soutien) s'ajoute hors plafond ; le `5e` combine sans plafond. LDB 14 l.48, l.91-96 ; LDB 16 l.11, l.13 ;
+ * LDB 12 l.189 ; CRB 024 l.63
  */
 export function combineMods(mods: ModLine[], cat: Catalogue = catalogueDuProcessus()): number {
   let pos = 0;
@@ -1005,7 +983,7 @@ export function attackModifiers(
   out.push(...precipitationTestMods(attacker.envPrecipitation, tested.skill, cat));
   // Modificateurs WEAPON-CONTEXTUELS dérivés de la SCÈNE (couvert / obscurité / météo au TIR (rangedMod/
   // poudre) / mouvement / tir-mêlée), calculés côté state (combatFlow) et injectés ici — la table de
-  // Difficultés de Combat n'est pas exhaustive. La pénalité « Tests physiques » n'y est PLUS (canal ci-dessus).
+  // Difficultés de Combat n'est pas exhaustive.
   if (opts.env) out.push(...opts.env);
   return out;
 }
@@ -1085,7 +1063,7 @@ function defenseTestChar(mode: DefenseMode): CharKey | null {
  *  (Middenball NADJ 16 l.119 : « en utilisant les règles habituelles relatives à l'Avantage »).
  *  Réutiliser ; ne jamais recalculer la valeur au site. Famille : celle de la rangée (`LDB 14 l.48`). */
 export function advantageModLine(c: Pick<Combatant, 'advantage'>, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
-  const points = c.advantage ?? 0;
+  const points = elanDe(c);
   return points ? ligneDeRegle('avantage', 'par-point', { ajuste: (parPoint) => parPoint * points }, cat) : null;
 }
 
@@ -1136,9 +1114,6 @@ export interface AttackOptions {
   bouclierDuBinome?: Weapon;
 }
 
-// `woundsFromHit` (Blessures d'un coup d'arme) vit dans le module FEUILLE `woundsCalc.ts`
-// (réutilisable sans cycle par `ops.ts` — `op:'wounds'` en mode coup d'arme y délègue). Importé en tête +
-// ré-exporté ici pour les importeurs historiques de `combat` (volley/combatFlow/combatArea…). INCHANGÉ.
 export { woundsFromHit };
 
 /** Atout Pistolet (LDB « Les armes » l.297-298 : « Vous pouvez utiliser cette arme pour attaquer

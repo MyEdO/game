@@ -3,6 +3,7 @@
  * les modes à liste exposent les bonnes `candidates` (soin = alliés soignables ; Surincantation =
  * overcastTargetCandidates ; attaque = ennemis via l'affordance par défaut).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode, TILE_MODES, TARGETING_MODES } from './targetingModes';
@@ -191,7 +192,7 @@ describe('réticule du Piétinement', () => {
   it('le réticule nomme Corps à corps (Bagarre), la Spé que le jet tire', () => {
     const { hero, e1 } = combat();
     hero.size = 'grande';
-    hero.advantage = 2;
+    poserLElan(hero, 2);
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().armerLAttaque('pietinement');
     const r = currentTargetingMode(banc.getState).affordance!(banc.getState, hero, e1);

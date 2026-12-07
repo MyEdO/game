@@ -4,6 +4,7 @@
  * et le flux (`startDisengage`, `noyau/combatFlow.ts`). Purs, ils ne lisent que l'acteur, son combat et, pour la Fuite, sa scène,
  * jamais le store ; ils importent du noyau `combat/advantagePool`, `monde/combatants`, `mount` et `refusDuTour`.
  */
+import { elanDe } from '../../engine/elan';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';
@@ -47,8 +48,8 @@ export function voieDAvantage(ctx: CtxDeDesengagement): VoieDAvantage | null {
   if (!foes.length) return null;
   const { active, battle } = ctx;
   if (groupAdvantage()) return spendableAdvantage(battle, active) >= retreatAdvantageCost(active) ? 'retraite-strategique' : null;
-  if (canDisengageWithLessAdvantage(active)) return active.advantage > 0 ? 'impitoyable' : null;
-  return active.advantage > Math.max(...foes.map((f) => f.advantage)) ? 'avantage-superieur' : null;
+  if (canDisengageWithLessAdvantage(active)) return elanDe(active) > 0 ? 'impitoyable' : null;
+  return elanDe(active) > Math.max(...foes.map((f) => elanDe(f))) ? 'avantage-superieur' : null;
 }
 
 /** L'option « Utiliser l'Avantage » est-elle ouverte (`voieDAvantage`) ? N'exige pas l'Action. */

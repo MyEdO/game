@@ -3,6 +3,7 @@
  * la Corruption et de l'argent est une entrée `fait` par fait, nommée par sa cible ; les faits sont le contrat positif de
  * chaque genre. Leur phrase est celle de l'hôte (`src/hote/faits-rediges.hors-store.test.ts`).
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
@@ -19,7 +20,7 @@ function heros(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'Cobaye', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 35 },
-    wounds: blessuresDeBase(20, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(20, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], items: [], diseases: [],
     ...p,
@@ -61,7 +62,7 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'avantage', ...sur, valeur: 2, total: 2 }] },
   { nom: 'gain d’un Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 1 }]),
     faits: [{ genre: 'avantage', ...sur, valeur: 1, total: 1 }] },
-  { nom: 'Avantage complété', jouer: () => appliquer([{ op: 'topUpAdvantage', amount: 3 }], heros({ advantage: 1 })),
+  { nom: 'Avantage complété', jouer: () => appliquer([{ op: 'topUpAdvantage', amount: 3 }], heros({ advantage: elanFixe(1)})),
     faits: [{ genre: 'avantage', ...sur, valeur: 2, total: 3, complete: true }] },
   { nom: 'État sans durée', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne }, value: 2 }]),
     faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 2 }] },
@@ -77,13 +78,13 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 1 } }], source: { libelle: 'Brume' } },
   { nom: 'annonce d’un État par Round sans libellé', jouer: () => appliquer([{ op: 'condition', id: { id: COND.extenue }, perRound: true, value: 2 }]),
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 2 } }] },
-  { nom: 'État qui dépense l’Avantage', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne } }], heros({ advantage: 3 })),
+  { nom: 'État qui dépense l’Avantage', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne } }], heros({ advantage: elanFixe(3)})),
     faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1 }, { genre: 'avantage', ...sur, valeur: -3, total: 0 }] },
   { nom: 'État non cumulable déjà porté', jouer: () => { const c = heros(); addCondition(c, COND.aTerre); return appliquer([{ op: 'condition', id: { id: COND.aTerre } }], c); },
     faits: [] },
   { nom: 'État non cumulable déjà porté, en Rounds', jouer: () => { const c = heros(); poserEtatAAuteur(c, COND.inconscient, 1, null); return appliquer([{ op: 'condition', id: { id: COND.inconscient }, durationRounds: 2 }], c); },
     faits: [] },
-  { nom: 'Avantage dépensé à la perte du tour', jouer: () => appliquer([{ op: 'spendAdvantage' }], heros({ advantage: 3 })),
+  { nom: 'Avantage dépensé à la perte du tour', jouer: () => appliquer([{ op: 'spendAdvantage' }], heros({ advantage: elanFixe(3)})),
     faits: [{ genre: 'avantage', ...sur, valeur: -3, total: 0 }] },
   { nom: 'État porté', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne }, carried: true }], heros(), { label: 'Sort', defaultDurationRounds: 2 }),
     faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1, porte: {}, duree: { rounds: 2 } }] },

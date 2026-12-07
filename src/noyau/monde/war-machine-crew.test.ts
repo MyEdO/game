@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { findTrappingById } from '../../data';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -18,7 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 const CHARS = (F = 30) => ({ 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: F, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 
 const mkGunner = (id: string, kind: 'heros' | 'pnj', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind, characteristics: CHARS(), wounds: blessuresDeBase(12), advantage: 0,
+  (blessuresSurLeProfil({ id, name: id, kind, characteristics: CHARS(), wounds: blessuresDeBase(12), advantage: elanFixe(0),
     conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos, loaded: true,
   })) as unknown as Combatant;
@@ -29,12 +30,12 @@ const mkCrewman = (id: string, alive = true): Combatant =>
 
 const mkEnemy = (id: string, x: number, y: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
-    characteristics: { ...CHARS(0), endurance: 30 }, wounds: blessuresDeBase(30), advantage: 0,
+    characteristics: { ...CHARS(0), endurance: 30 }, wounds: blessuresDeBase(30), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
 
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 7 }): Combatant =>
   ({ id: 'emplacement', name: 'Affût', kind: 'ennemi', pos, conditions: [], weapons: [],
-    inert: true, wounds: { current: 0, max: 0 }, advantage: 0, postes: [poste] }) as unknown as Combatant;
+    inert: true, wounds: { current: 0, max: 0 }, advantage: elanFixe(0), postes: [poste] }) as unknown as Combatant;
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds }, idsDeTest('it'));

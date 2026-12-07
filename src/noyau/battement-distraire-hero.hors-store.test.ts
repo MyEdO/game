@@ -6,6 +6,7 @@
  * On pilote le VRAI flux (`faireUnBattement`/`tenterDeDistraire` → jetLancer(flux) → jetValider(flux)), avec des Caractéristiques rendant l'issue
  * déterministe, et on vérifie l'effet + le coût (Action pour Battement, Mouvement pour Distraire).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -39,7 +40,7 @@ describe('Battement & Distraire — flux HÉROS (par modale, pas l’IA)', () =>
     E.pos = { x: 11, y: 10 }; // adjacent : Engagé pour le Battement
     // Ennemi ARMÉ (prérequis Battement l.103) + pourvu d'Avantage à retirer/nier.
     E.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'sw' }] as Combatant['weapons'];
-    E.advantage = 3;
+    poserLElan(E, 3);
     const turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b, turn, movementUsed: 0, acted: false } });
     return { H, E };

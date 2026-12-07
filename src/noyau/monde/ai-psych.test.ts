@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput } from './ai';
 import { emptyScene } from './scene';
@@ -12,7 +13,7 @@ function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
   return blessuresSurLeProfil({
     id, label: id, kind, pos,
     wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never,
-    advantage: 0, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
+    advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
 }

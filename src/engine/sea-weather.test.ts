@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -310,7 +311,7 @@ describe('`baseTestModLines` — les Précipitations lisent la Compétence que l
   const surLePont = (): Combatant => (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
     conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
-    wounds: blessuresDeBase(10), advantage: 0, envPrecipitation: 'tres-abondantes',
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), envPrecipitation: 'tres-abondantes',
   })) as unknown as Combatant;
   const meteo = (lines: ReturnType<typeof baseTestModLines>) => lignesDe(lines, RULE_REF['meteo-maritime']).map((l) => l.value);
 

@@ -22,6 +22,7 @@ import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
+import type { Elan } from './elan';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
 /**
@@ -1498,7 +1499,8 @@ export interface Combatant {
    *  requis ; `perduesSousZero` = Points perdus au-delà de 0 par une baisse du maximum, posé seulement quand
    *  non nul et le courant à 0 (LDB 48 l.27). */
   wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number };
-  advantage: number;
+  /** L'élan : `src/engine/elan.ts`, sa seule porte. */
+  readonly advantage: Elan;
   conditions: ConditionInstance[];
   /** Armes actives du porteur. */
   weapons: Weapon[];

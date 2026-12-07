@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { computeMoveReach } from './combatFlow';
@@ -14,7 +15,7 @@ const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
 function setup(broken: boolean, enemyPos = { x: 9, y: 5 }) {
-  const hero = combattantDeTest({ id: 'h', kind: 'heros', label: 'H', pos: { x: 5, y: 5 }, movement: 4, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], conditions: broken ? [{ id: 'brise', value: 1 }] : [], characteristics: { 'force-mentale': 40 }, skills: [], wounds: blessuresDeBase(10), advantage: 0, engagedWith: [], psychState: [] });
+  const hero = combattantDeTest({ id: 'h', kind: 'heros', label: 'H', pos: { x: 5, y: 5 }, movement: 4, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], conditions: broken ? [{ id: 'brise', value: 1 }] : [], characteristics: { 'force-mentale': 40 }, skills: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [] });
   const enemy = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'E', pos: enemyPos, conditions: [], wounds: blessuresDeBase(10) });
   banc.setState({ battle: { combatants: [hero, enemy], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, action: null, movementUsed: 0, acted: false, reachable: new Map(), over: false, round: 1, log: [] } as never, scene: scene() });
   return { hero, enemy };

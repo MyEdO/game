@@ -5,6 +5,7 @@
  * (Ghyran, LDB 48 l.690). Avant ce lot, le bonus d'environnement n'était appliqué QU'À LA RELANCE :
  * relancer un Sort de Vie en zone rurale changeait la cible sous le joueur.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -34,7 +35,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     M.spells = [SPELL];
     M.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 });
     M.characteristics.intelligence = 40;
-    M.advantage = 0;
+    poserLElan(M, 0);
     M.fortune = 3; // de quoi relancer
     banc.setState({
       battle: { ...banc.getState().battle! },

@@ -11,6 +11,7 @@
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
  * Débrancher la lecture du catalogue composé de l'un de ces sites rend le volet correspondant.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
 import { findSpellById, spells, traits } from './index';
@@ -37,7 +38,7 @@ const CARRIERS = (spells as unknown as { id: string; variants?: unknown[] }[])
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'w', label: 'Sorcier', kind: 'heros', size: 'moyenne', advantage: 0,
+    id: 'w', label: 'Sorcier', kind: 'heros', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

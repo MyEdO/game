@@ -2,6 +2,7 @@
  * Persistance d'un combattant : ce qui entre du héros du groupe dans le combat, et ce qui en revient
  * (`REPORT_DE_COMBATTANT`, #2312). États persistants : LDB 16 (`etats.json`, `persistsAfterCombat`).
  */
+import { ELAN_NUL } from './elan';
 import type { Combatant, ConditionInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -25,13 +26,13 @@ export function isPersistentCondition(id: string, cat: Catalogue = catalogueDuPr
  *   d'ingénierie, ou `REGLE` pour une règle du livre dont la réf nue est en commentaire au site.
  * `entree` : la valeur posée à l'entrée en combat (`entreeEnRencontre`) ; absente, celle du groupe entre.
  */
-export type Report =
-  | { sort: true; entree?: unknown; raison?: string }
+export type Report<V = unknown> =
+  | { sort: true; entree?: V; raison?: string }
   | { sort: 'etats-persistants' }
-  | { sort: false; raison: string; entree?: unknown };
+  | { sort: false; raison: string; entree?: V };
 
-const PERSISTE: Report = { sort: true };
-const rencontre = (raison: string, entree?: unknown): Report => (entree === undefined ? { sort: false, raison } : { sort: false, raison, entree });
+const PERSISTE = { sort: true } as const satisfies Report;
+const rencontre = <V = never>(raison: string, entree?: V): Report<V> => (entree === undefined ? { sort: false, raison } : { sort: false, raison, entree });
 
 const TOUR = 'compteur du tour ou du Round de combat';
 const COQUE = 'coque, poste ou équipage d’un combat naval, jamais porté par un héros du groupe';
@@ -68,7 +69,7 @@ export const REPORT_DE_COMBATTANT = {
   effortRounds: rencontre(REGLE), // LDB 16 l.97
   dispelledThisRound: rencontre(REGLE), // LDB 46 l.156
   characteristics: PERSISTE, wounds: PERSISTE,
-  advantage: rencontre(REGLE, 0), // LDB 14 l.219
+  advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.219
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
@@ -119,7 +120,7 @@ export const REPORT_DE_COMBATTANT = {
   engagedWith: rencontre(RELATION, []), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
   appearance: PERSISTE, appearanceOverride: PERSISTE,
-} satisfies Record<keyof Combatant, Report>;
+} satisfies { [K in keyof Combatant]-?: Report<Combatant[K]> };
 
 const CHAMPS = Object.entries(REPORT_DE_COMBATTANT) as [keyof Combatant, Report][];
 

@@ -1,14 +1,8 @@
 /**
- * Avantage de GROUPE (AA 11 l.3-67, Annexe I) : SOCLE PUR de la variante où l'Avantage
- * s'accumule non par combattant mais dans DEUX réserves de camp (alliés / adversaires). Ce module
- * reste sans état — le noyau (`noyau/combat/advantagePool`)
- * l'orchestre sur la `BattleState` (réserve = source de vérité, `Combatant.advantage` = projection).
- *
- * AA 11 l.11-13 : « Les Avantages […] sont acquis et stockés dans la réserve d'Avantages des alliés
- * ou dans celle des adversaires. Chaque fois qu'un Personnage génère un Avantage, placez-le dans la
- * réserve des alliés. Chaque fois qu'un PNJ hostile ou neutre génère un Avantage, placez-le dans la
- * réserve des adversaires. Les PNJ alliés génèrent des Avantages dans la réserve des alliés. »
+ * L'Avantage de groupe : deux réserves de camp, projetées sur l'élan de chaque combattant (`mirrorPools`), orchestrées
+ * par `noyau/combat/advantagePool`. AA 11 l.3-67
  */
+import { poserLElan } from './elan';
 import type { Combatant } from './types';
 import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueBranche, rule } from './policy';
@@ -43,11 +37,9 @@ export function addToPool(pools: AdvantagePools, camp: AdvantageCamp, n: number)
   pools[camp] = Math.max(0, pools[camp] + n);
 }
 
-/** Projette chaque réserve sur le `.advantage` de tous les combattants : les LECTEURS d'Avantage
- *  (`attackModifiers`/`baseTestMods`/`defenseModifiers`, magie) lisent alors la réserve du camp de
- *  l'acteur sans changer une ligne (l'Avantage individuel EST la réserve du camp). */
+/** Projette la réserve de son camp sur l'élan de chaque combattant de `combatants`. AA 11 l.11-13 */
 export function mirrorPools(pools: AdvantagePools, combatants: Combatant[]): void {
-  for (const c of combatants) c.advantage = pools[advantageCampOf(c)];
+  for (const c of combatants) poserLElan(c, pools[advantageCampOf(c)]);
 }
 
 // ── Table d'Avantage initial (AA 11 l.51-65) ─────────────────────────────────────────────────────
@@ -114,7 +106,7 @@ export function dominationTransfer(
     if (advantageCampOf(c) === 'allies') allies += weightOf(c);
     else adversaires += weightOf(c);
   }
-  if (allies === adversaires) return { dominant: null }; // égalité → arbitrage tactique du MJ, non modélisé
+  if (allies === adversaires) return { dominant: null }; // AA 11 l.44
   const dominant: AdvantageCamp = allies > adversaires ? 'allies' : 'adversaires';
   const weak: AdvantageCamp = dominant === 'allies' ? 'adversaires' : 'allies';
   if (pools[weak] > 0) {

@@ -8,6 +8,7 @@
  * Pur : aucun dé, aucun mock — `chooseEnemyAction` est déterministe.
  */
 import { describe, it, expect } from 'vitest';
+import { ELAN_NUL } from '../../engine/elan';
 import { chooseEnemyAction, type EnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { emptyScene, type Scene } from './scene';
 import { chebyshev } from '../../engine/grid';
@@ -34,7 +35,7 @@ function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
   return blessuresSurLeProfil({
     id, label: id, kind, pos,
     wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never,
-    advantage: 0, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
+    advantage: ELAN_NUL, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
 }
@@ -236,7 +237,7 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
   });
 
   it('LdV : cible derrière un mur → ne tire pas (move)', () => {
-    const e = blessuresSurLeProfil({ id: 'E', name: 'T', kind: 'ennemi', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: 0, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } }) as unknown as Combatant;
+    const e = blessuresSurLeProfil({ id: 'E', name: 'T', kind: 'ennemi', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } }) as unknown as Combatant;
     const h = { id: 'H', name: 'H', kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [], pos: { x: 6, y: 0 } } as unknown as Combatant;
     const a = chooseEnemyAction({ enemy: e, heroes: [h], scene: walledScene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] });
     expect(a.kind).not.toBe('tir');
@@ -272,7 +273,7 @@ describe('GOLDEN — extensions op-driven (attaquer prime / pas de move parasite
   });
 
   it('tireur SANS LdV (cible derrière un mur) → se REPOSITIONNE (move), seule attaque indisponible déclenche le repli', () => {
-    const e = blessuresSurLeProfil({ id: 'e', name: 'e', kind: 'ennemi', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: 0, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } }) as unknown as Combatant;
+    const e = blessuresSurLeProfil({ id: 'e', name: 'e', kind: 'ennemi', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } }) as unknown as Combatant;
     const h = { id: 'h', name: 'h', kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [], pos: { x: 6, y: 0 } } as unknown as Combatant;
     const a = chooseEnemyAction({ enemy: e, heroes: [h], scene: walledScene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] });
     expect(a.kind).not.toBe('tir'); // pas de LdV → ne tire pas

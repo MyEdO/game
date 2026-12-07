@@ -13,6 +13,7 @@
  * SUBI, montré au feed `evLines`) — pas de modale différée. `resolveManeuver` NE PPELLE PAS
  * `checkBattleOver` (l'appelant — store ou wrapper IA — le fait).
  */
+import { elanDe } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -88,7 +89,7 @@ import {
   refusSansFrappeDArme,
 } from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
-import { areGrappling, membreDeLaPrise } from '../engine/grapple';
+import { areGrappling, dominePartenaireDEmpoignade, membreDeLaPrise } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
 import { campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
@@ -238,7 +239,7 @@ export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe:
  *  (`refusDuPrixDeLEmpoignade`) ne lui sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 */
 export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (!grappleActionEligible(c, foe, cat)) return t('offre.sansCandidatDuContexte');
-  return c.advantage > foe.advantage ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
+  return dominePartenaireDEmpoignade(c, foe) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
 }
 
 /** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage, son compteur du tour. */
@@ -352,7 +353,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314
     const prix = cout.advantage;
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;
-    if (active.advantage < minAdv) continue;
+    if (spendableAdvantage(battle, active) < minAdv) continue;
     if (a.trigger === 'action' && !actionDispo) continue;
     if (a.trigger !== 'action' && gratuitesRestantes(active, a.kind, a) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
     const melee = MELEE_MANEUVER_KINDS.includes(a.kind);
@@ -750,9 +751,9 @@ export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, 
   if (!atk.success) return ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }));
   const cat = get().catalogue;
   const removed = battementRemoval(atk.sl, cat);
-  const before = groupAdvantage(cat) ? undefined : foe.advantage;
+  const before = groupAdvantage(cat) ? undefined : elanDe(foe);
   campSpend(get, foe, removed); // retire de la réserve du camp adverse (mode groupe) / de l'Avantage du foe (LDB)
-  const n = before != null ? before - foe.advantage : removed;
+  const n = before != null ? before - elanDe(foe) : removed;
   return ligneDeTexte(t('manv.battement', { name: nomDe(attacker), foe: nomDe(foe), n }));
 }
 

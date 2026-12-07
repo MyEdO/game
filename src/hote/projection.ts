@@ -110,6 +110,7 @@ import {
   type PorteeDeComposition,
   type Pt,
   type VehiculeDuCombattant,
+  elanDe,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -475,7 +476,7 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
     camp: c.kind,
     pb: [c.wounds.current, c.wounds.max],
-    avantage: c.advantage,
+    avantage: elanDe(c),
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
