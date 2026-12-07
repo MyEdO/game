@@ -243,6 +243,13 @@
     "categorie": "vetement"
   },
   {
+    "id": "tatouages",
+    "type": "garde-robe",
+    "label": "Tatouages",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
     "id": "cape",
     "type": "garde-robe",
     "label": "Cape",
@@ -562,6 +569,19 @@
     ]
   },
   {
+    "id": "trapping-tatouage",
+    "type": "garde-robe",
+    "label": "Tatouage",
+    "kind": "ensemble",
+    "habille": {
+      "id": "tatouage",
+      "type": "trapping"
+    },
+    "pieces": [
+      "tatouages"
+    ]
+  },
+  {
     "id": "trapping-cape",
     "type": "garde-robe",
     "label": "Cape",
@@ -754,6 +774,11 @@
     "id": "marteau-de-sigmar",
     "type": "garde-robe",
     "label": "Marteau de Sigmar",
+    "source": {
+      "book": "livre-de-base",
+      "page": 211,
+      "note": "LDB 32 l.9"
+    },
     "kind": "embleme",
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#c9ccd1\" stroke=\"#3a3c40\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M20 40 L84 66 L84 50 L172 50 L172 66 L236 40 L236 136 L172 110 L172 126 L84 126 L84 110 L20 136 Z\"/><path d=\"M116 126 L140 126 L140 236 L116 236 Z\"/><path d=\"M128 62 L142 88 L128 114 L114 88 Z\"/></g></svg>"
   },
@@ -792,6 +817,114 @@
     },
     "kind": "embleme",
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#b01c1c\"><path d=\"M40 192 L26 70 L84 126 L128 44 L172 126 L230 70 L216 192 Z\"/><path d=\"M40 202 H216 V230 H40 Z\"/></g></svg>"
+  },
+  {
+    "id": "couronne-de-manann",
+    "type": "garde-robe",
+    "label": "Couronne à cinq pointes de Manann",
+    "source": {
+      "book": "livre-de-base",
+      "page": 205,
+      "note": "LDB 26 l.11"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#2f7a8a\" stroke=\"#163a42\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M36 200 L36 56 L64 130 L82 40 L106 130 L128 28 L150 130 L174 40 L192 130 L220 56 L220 200 Z\"/><path d=\"M30 200 H226 V232 H30 Z\"/></g></svg>"
+  },
+  {
+    "id": "portail-de-morr",
+    "type": "garde-robe",
+    "label": "Portail de Morr",
+    "source": {
+      "book": "livre-de-base",
+      "page": 206,
+      "note": "LDB 27 l.19"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#4a4a55\" stroke=\"#1a1a20\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M52 232 V64 H88 V232 Z\"/><path d=\"M168 232 V64 H204 V232 Z\"/><path d=\"M32 28 H224 V64 H32 Z\"/></g></svg>"
+  },
+  {
+    "id": "lance-et-bouclier-de-myrmidia",
+    "type": "garde-robe",
+    "label": "Lance derrière un bouclier",
+    "source": {
+      "book": "livre-de-base",
+      "page": 207,
+      "note": "LDB 28 l.17"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g stroke=\"#2a2420\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M120 60 H136 V244 H120 Z\" fill=\"#8a6a44\"/><path d=\"M128 8 L150 52 L128 68 L106 52 Z\" fill=\"#c9ccd1\"/><path d=\"M60 84 H196 V140 C196 192 162 216 128 236 C94 216 60 192 60 140 Z\" fill=\"#2f5d9a\"/></g></svg>"
+  },
+  {
+    "id": "doigts-croises-de-ranald",
+    "type": "garde-robe",
+    "label": "Doigts croisés de Ranald",
+    "source": {
+      "book": "livre-de-base",
+      "page": 208,
+      "note": "LDB 29 l.19"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#d6b596\" stroke=\"#3a3c40\" stroke-width=\"6\" stroke-linejoin=\"round\"><rect x=\"90\" y=\"20\" width=\"46\" height=\"180\" rx=\"23\" transform=\"rotate(16 113 140)\"/><rect x=\"120\" y=\"20\" width=\"46\" height=\"180\" rx=\"23\" transform=\"rotate(-16 143 140)\"/><rect x=\"66\" y=\"168\" width=\"124\" height=\"72\" rx=\"30\"/></g></svg>"
+  },
+  {
+    "id": "gerbe-de-rhya",
+    "type": "garde-robe",
+    "label": "Gerbe de blé de Rhya",
+    "source": {
+      "book": "livre-de-base",
+      "page": 209,
+      "note": "LDB 30 l.15"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g stroke=\"#6a4a1c\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M128 236 L84 76 M128 236 L128 60 M128 236 L172 76\" fill=\"none\" stroke=\"#b98a2c\" stroke-width=\"12\" stroke-linecap=\"round\"/><g fill=\"#d9a93a\"><ellipse cx=\"80\" cy=\"64\" rx=\"18\" ry=\"40\" transform=\"rotate(-18 80 64)\"/><ellipse cx=\"128\" cy=\"46\" rx=\"18\" ry=\"40\"/><ellipse cx=\"176\" cy=\"64\" rx=\"18\" ry=\"40\" transform=\"rotate(18 176 64)\"/></g><path d=\"M100 168 H156 V188 H100 Z\" fill=\"#7a3a1c\"/></g></svg>"
+  },
+  {
+    "id": "coeur-de-shallya",
+    "type": "garde-robe",
+    "label": "Cœur sanglant de Shallya",
+    "source": {
+      "book": "livre-de-base",
+      "page": 210,
+      "note": "LDB 31 l.15, l.25"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#b0352a\" stroke=\"#4a1410\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M128 212 C60 166 24 128 24 86 C24 52 50 30 80 30 C102 30 118 42 128 60 C138 42 154 30 176 30 C206 30 232 52 232 86 C232 128 196 166 128 212 Z\"/><path d=\"M128 216 C122 230 120 238 128 246 C136 238 134 230 128 216 Z\"/></g></svg>"
+  },
+  {
+    "id": "ramure-de-taal",
+    "type": "garde-robe",
+    "label": "Ramure de Taal",
+    "source": {
+      "book": "livre-de-base",
+      "page": 212,
+      "note": "LDB 33 l.21"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><path d=\"M128 236 V164 M128 164 C96 154 70 124 62 72 M128 164 C160 154 186 124 194 72 M74 116 L36 100 M66 90 L50 40 M62 72 L46 28 M182 116 L220 100 M190 90 L206 40 M194 72 L210 28\" fill=\"none\" stroke=\"#3a2614\" stroke-width=\"26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M128 236 V164 M128 164 C96 154 70 124 62 72 M128 164 C160 154 186 124 194 72 M74 116 L36 100 M66 90 L50 40 M62 72 L46 28 M182 116 L220 100 M190 90 L206 40 M194 72 L210 28\" fill=\"none\" stroke=\"#8a6438\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "loup-d-ulric",
+    "type": "garde-robe",
+    "label": "Loup blanc d’Ulric",
+    "source": {
+      "book": "livre-de-base",
+      "page": 213,
+      "note": "LDB 34 l.21, l.27"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g stroke=\"#3a3c40\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M128 232 L86 164 L62 74 L44 22 L98 58 L128 50 L158 58 L212 22 L194 74 L170 164 Z\" fill=\"#e8e6e0\"/><path d=\"M92 108 L116 120 L94 128 Z M164 108 L140 120 L162 128 Z\" fill=\"#3a3c40\"/><circle cx=\"128\" cy=\"200\" r=\"12\" fill=\"#3a3c40\"/></g></svg>"
+  },
+  {
+    "id": "balance-de-verena",
+    "type": "garde-robe",
+    "label": "Balance de Verena",
+    "source": {
+      "book": "livre-de-base",
+      "page": 214,
+      "note": "LDB 35 l.11"
+    },
+    "kind": "embleme",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><g fill=\"#c9ccd1\" stroke=\"#3a3c40\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M120 48 H136 V220 H120 Z\"/><path d=\"M36 58 H220 V72 H36 Z\"/><path d=\"M84 238 H172 L156 216 H100 Z\"/><circle cx=\"128\" cy=\"44\" r=\"12\"/><path d=\"M48 72 L24 144 M48 72 L72 144 M208 72 L184 144 M208 72 L232 144\" fill=\"none\" stroke-width=\"4\"/><path d=\"M18 144 H78 C74 172 22 172 18 144 Z\"/><path d=\"M178 144 H238 C234 172 182 172 178 144 Z\"/></g></svg>"
   },
   {
     "id": "uniforme-de-soldat",
