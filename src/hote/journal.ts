@@ -470,6 +470,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   }
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
   if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
+  if (detail?.nature === 'beteEnFuite') return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
   if (detail?.nature === 'sequelleDeMonte') return t('mt.incident', { mount: detail.animal, label: libelle });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })

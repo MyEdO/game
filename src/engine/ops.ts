@@ -199,6 +199,7 @@ export {
   estOpDuMonde,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
+  estOpDuTrajet,
   differeesDeRangeeInertes,
   estTableDuNavire,
   opsJoueesEnPlace,
@@ -212,8 +213,10 @@ export {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type NomDOpDuTrajet,
   type NomDOpDuWalkerDeCombat,
   type OpDuNavire,
+  type OpDuTrajet,
 } from './faitsDOp';
 
 // ---------------------------------------------------------------------------
@@ -2255,6 +2258,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'modificateurDActivite':
       case 'depotsRestreints':
       case 'activitesDuGroupe':
+      case 'meteoDuProchainJet':
+      case 'activiteDeVoyageSupplementaire':
+      case 'embuscadeDeRoute':
+      case 'montureEnFuite':
+      case 'montureRetrouvee':
+      case 'monturePerdue':
+      case 'testDExposition':
       case 'argentParEchelon':
       case 'faveurAcquise':
       case 'incidentDeBete':

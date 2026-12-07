@@ -79,7 +79,7 @@ import { formatMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
-import { deDeLaTableTiree, facesDuDe, type PorteurDeDe } from '../engine/tables';
+import { deDeLaTableTiree, facesDuDe, tableOuverte, type BandeOuverte, type PorteurDeDe } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type Season, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
@@ -201,6 +201,13 @@ export interface TravelPlan {
   postes?: Record<string, StagePosting>;
   /** Cumul du Test ÉTENDU de cartographie (Établir des cartes, EDOC 8 l.161) — cf. `extendedTestStep`. */
   extendedProgress?: number;
+  /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
+   *  versé au `mod` de l'étape `etape-meteo` du jour suivant (`buildTravelDayCascade`) et effacé par son applier : servi
+   *  une fois, perdu avec le trajet. EDOC 08 l.230 */
+  prochaineMeteo?: { mod: number };
+  /** La bête en selle qui s'est enfuie (`Possession.uid`), posée par l'op du groupe `montureEnFuite` et effacée quand elle
+   *  est retrouvée (`montureRetrouvee`) ou perdue (`monturePerdue`, `noyau/opsDuMonde.ts`). EDOC 08 l.233 */
+  montureEnFuite?: { possessionUid: string };
   /** Coque transitoire du véhicule du trajet (`Combatant`, depuis `vehicles.json` hull) — encaisse les
    *  incidents (`vehicleWounds`). Présente seulement si le trajet utilise un véhicule à coque.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
@@ -837,20 +844,22 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * Les deux bornes viennent de la rangée : reconstruire la basse par POSITION donnerait deux vérités
  * sur un même jet — la rangée APPLIQUÉE (`step.table.result`) et la ligne AFFICHÉE (`weatherFromRoll`,
  * qui lit les `min` authorés) divergeraient dès qu'une borne est éditée au Codex.
- * La saison choisit la TABLE, jamais un modificateur de dé ; le seul `mod` est le décalage de la région de la route
- * (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66), borné à la table (`clamp: 'plage'`, MyEdO/game#5490).
+ * La saison choisit la TABLE, jamais un modificateur de dé. Le `mod` de l'étape somme le décalage de la région de la
+ * route (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66) et celui d'un événement (`TravelPlan.prochaineMeteo`,
+ * EDOC 08 l.230), borné à la table (`clamp: 'plage'`, MyEdO/game#5490) ; la dernière rangée de chaque saison, ouverte
+ * en haut, lit le résultat au-delà de la dernière face (EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
 
-/** Le décalage `mod` du jet de météo d'étape (EDOC 08 l.62-66), borné à la table (MyEdO/game#5490) ; rien sans décalage. */
+/** Le décalage `mod` du jet de météo d'étape (EDOC 08 l.62-66, l.230), borné à la table (MyEdO/game#5490) ; rien sans décalage. */
 const decalageDeLaMeteo = (mod: number) => (mod === 0 ? {} : { mod, clamp: 'plage' as const });
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
 const stageWeatherTableId = (season: Season): string => `stage-weather-${season}`;
 
-/** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, l'id stable étant
- *  la météo. Aucune borne n'est recalculée — c'est ce que `weatherFromRoll` lit pour la ligne montrée. */
-export const stageWeatherRows = (entries: { min: number; max: number; weather: string }[]): TableStepRow[] =>
-  entries.map((r) => ({ id: r.weather, min: r.min, max: r.max }));
+/** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, ouverte par `tableOuverte`, l'id
+ *  stable étant la météo. Aucune borne n'est recalculée — c'est ce que `weatherFromRoll` lit pour la ligne montrée. */
+export const stageWeatherRows = (entries: readonly (BandeOuverte & { weather: string })[]): TableStepRow[] =>
+  tableOuverte(entries).map((r) => ({ id: r.weather, min: r.min, max: r.max }));
 
 /** Les tables de météo par saison — FAMILLE dérivée de `weather` du catalogue lu (#1692) : chaque catalogue a les
  *  siennes, donc une saison ajoutée au Codex a sa table et une saison retirée n'en a plus — pour TOUS les lecteurs, y
@@ -888,11 +897,12 @@ function buildTravelDayCascade(
   // Ce qui DÉPEND du résultat (contexte de jour, Test de Résistance de traversée, postes d'Étape) vit
   // dans son APPLIER, qui l'`insert` derrière elle : c'est le canal du séquenceur pour « ces étapes-là
   // n'existent qu'une fois le dé connu ». L'ordre des dés reste météo → Résistance → postes.
+  // Le `mod` du prochain jet, posé par un événement d'une Étape passée, s'y verse (EDOC 08 l.230).
   if (regle('voyage-etapes', catalogue)) {
     pousseSi(steps, tableStep({
       id: STAGE_WEATHER_STEP_ID, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
       label: t('step.stageWeather'),
-      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, route.id)) },
+      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, route.id) + (get().travelPlan?.prochaineMeteo?.mod ?? 0)) },
       stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
     }));
   }
@@ -1088,6 +1098,14 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
     set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
   }
   return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
+}
+
+/** Le groupe tombe dans l'embuscade de la route `route` : l'interruption du jour (`markLandInterrupt`), dont la garde du
+ *  groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string): EntreeDuJournal[] {
+  const ambush = route.ambush;
+  if (!ambush?.scene.id || !ambush.encounter) return [ligneDeTexte(t('tf.sansEmbuscade'))];
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: false }, destLabel);
 }
 
 /**
@@ -1480,6 +1498,11 @@ export const TABLES = {
       if (!tiree) return {};
       const w = tiree.id as Weather;
       const season = currentSeason(get().gameTime, get().catalogue);
+      const plan = get().travelPlan;
+      if (plan?.prochaineMeteo) {
+        const { prochaineMeteo: _servie, ...reste } = plan;
+        set({ travelPlan: reste });
+      }
       // CONTEXTE DU JOUR : il vit dans l'état (`plan.recap.days[dernier]`, poussé avant le build) — une
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
       const jours = get().travelPlan?.recap?.days ?? [];
@@ -1549,8 +1572,7 @@ export const TABLES = {
           meta: { destLabel, configured, ambushScene: route.ambush?.scene.id ?? '', ambushEntry: route.ambush?.entry ?? '', ambushEnc: route.ambush?.encounter ?? '' },
         }, get().catalogue);
         if (st) return { applique: j, insert: [st] };
-        if (configured) { j.push(...markLandInterrupt(get, set, { kind: 'ambush', scene: route.ambush!.scene.id, entry: route.ambush!.entry, encounter: route.ambush!.encounter, noSurprise: false }, destLabel)); return { applique: j }; }
-        j.push(ligneDeTexte(t('tf.sansEmbuscade')));
+        j.push(...tomberDansLEmbuscade(get, set, route, destLabel));
       }
       // narratif (default) : le texte au journal suffit.
       return { applique: j };

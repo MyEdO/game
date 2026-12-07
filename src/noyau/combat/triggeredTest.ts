@@ -114,7 +114,7 @@ export interface ExecCtx {
   opsCtx?: ContexteDOps;
   /** Jet d'ATTAQUANT DÉJÀ FIGÉ pour les nœuds `test` OPPOSÉS de ce Flow : le producteur l'a jeté
    *  lui-même (`rollFrozenOpposedAttacker`) parce qu'UNE opposition vaut pour N défenseurs — l'embuscade
-   *  oppose le MÊME Test de Discrétion à tous les guetteurs (LDB 13 l.77). Absent ⇒ `resolveFlowTest`
+   *  oppose le MÊME Test de Discrétion à tous les guetteurs (LDB 13 l.67). Absent ⇒ `resolveFlowTest`
    *  jette l'attaquant pour ce défenseur-là (comportement des oppositions à un seul défenseur). */
   opposedFreeze?: TestResult;
   /** Contexte d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) : la CIBLE de la frappe (un TIERS —
@@ -291,7 +291,7 @@ function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<Oppo
 
 /**
  * Étape BATCH d'un Test OPPOSÉ à opposition UNIQUE — UN seul jet d'attaquant FIGÉ (`aT`) contre N
- * défenseurs, une RANGÉE par défenseur dans la MÊME fenêtre (LDB 13 l.77 : « un Test opposé de
+ * défenseurs, une RANGÉE par défenseur dans la MÊME fenêtre (LDB 13 l.67 : « un Test opposé de
  * Discrétion/Perception […] entre le Personnage ayant la Discrétion la plus faible et tous les
  * guetteurs potentiels […] chaque Personnage vaincu subit alors l'État Surpris »).
  *
@@ -588,7 +588,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
-  // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.77).
+  // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
     ? (ctx.opposedFreeze ?? rollFrozenOpposedAttacker(attacker, opp, decision.declaree, cat))
     : undefined;

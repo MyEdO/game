@@ -820,6 +820,13 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }) + porteeDIntermede(o);
     case 'depotsRestreints': return t('codex.op.depotsRestreints', { genres: o.genres.map((g) => t(`interlude.genre.${g}`)).join(', '), classes: classesVisees(o.classes, cat) }) + porteeDIntermede(o);
     case 'activitesDuGroupe': return t('codex.op.activitesDuGroupe', { n: o.n });
+    case 'meteoDuProchainJet': return t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) });
+    case 'activiteDeVoyageSupplementaire': return t('codex.op.activiteDeVoyageSupplementaire');
+    case 'embuscadeDeRoute': return t('codex.op.embuscadeDeRoute');
+    case 'montureEnFuite': return t('codex.op.montureEnFuite');
+    case 'montureRetrouvee': return t('codex.op.montureRetrouvee');
+    case 'monturePerdue': return t('codex.op.monturePerdue');
+    case 'testDExposition': return t('codex.op.testDExposition');
     case 'marcheDuPort': return o.colonnes !== undefined
       ? t(o.colonnes === 'penurie' ? 'codex.op.marcheDuPort.penurie' : 'codex.op.marcheDuPort.saturation')
       : o.offre !== undefined
@@ -869,7 +876,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { gate } = f.test;
       const sujet = `${deElide(who)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
-      return t(f.test.opposed ? 'codex.flow.jetOppose' : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
+      return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.chacun ? 'codex.flow.jetChacun' : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {
       const cout = coutAvantageTexte(f.coutEnAvantage);

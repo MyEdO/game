@@ -80,7 +80,7 @@ beforeEach(() => {
 });
 
 describe('#1262 lot 5c — la BANDE se compose sur la SURFACE, pas sur l’écran de l’hôte', () => {
-  it('Surprise (LDB 13 l.77) : DEUX guetteurs de sièges DIFFÉRENTS → une seule fenêtre, partagée', () => {
+  it('Surprise (LDB 13 l.67) : DEUX guetteurs de sièges DIFFÉRENTS → une seule fenêtre, partagée', () => {
     const { H } = setupCoop({ heros: 2, invites: [1] }); // H[0] à l'hôte, H[1] à l'invité
     expect(humanControlled(g(), H[1]), 'chez l’hôte, il ne pilote pas le héros de l’invité…').toBe(false);
     expect(surfaceOf(g, H[1].id), '…mais un siège humain le tient').toBe(true);

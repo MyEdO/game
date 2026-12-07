@@ -54,7 +54,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'test': {
       const sujet = testSkillLabel(f.test, cat) ?? '';
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
-      return t('codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
+      return t(f.test.chacun ? 'codex.tech.jetChacun' : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
       const cout = coutAvantageTexte(f.coutEnAvantage);
