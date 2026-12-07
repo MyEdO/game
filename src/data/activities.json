@@ -3945,7 +3945,20 @@
       "page": 9,
       "note": "MSRC 04 l.57-63"
     },
-    "desc": "Plutôt que de s'en remettre à des marchands pour se procurer des plantes nécessaires à la création de potions et de cataplasmes, les Personnages disposant de la Compétence Savoir (Herbes) peuvent chercher eux-mêmes les ressources dont ils ont besoin. Pour cela, ils doivent pouvoir se rendre dans certains types de lieux (le tableau ci-dessus indique où trouver chaque plante). Vos Personnages peuvent inspecter toutes les zones qui se trouvent à une journée de voyage ou moins de leur position actuelle. Ils ne peuvent chercher des herbes que si elles sont de saison.\n\nFaites-leur faire un Test de **Savoir (Herbes) Accessible (+20)**. Le DR total obtenu peut être dépensé pour acquérir une dose de chaque herbe disponible dans la zone. Le prix de chaque type de plante est précisé sur le tableau ci-dessous. Tout DR non dépensé est perdu.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouvelle-activite-recolter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6caeee7bdaf5f8d2"
+        }
+      ]
+    },
     "stake": "Réussite : le DR obtenu se dépense en herbes de saison des zones à une journée de voyage, une dose de chacune au plus ; le DR non dépensé est perdu. Échec : aucune herbe.",
     "stakeForm": "descripteur"
   },

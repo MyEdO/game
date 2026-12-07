@@ -1,7 +1,7 @@
 /**
  * RÉCOLTER (MyEdO/game#5491) : la réussite du Test de Savoir (Herbes) offre les herbes de saison des zones à une journée
- * de marche, une dose de chacune au plus, au coût en DR de leur Disponibilité ; le DR non dépensé est perdu. MSRC 04
- * l.57-70
+ * de marche, une dose de chacune au plus, au coût en DR de leur Disponibilité ; le DR non dépensé est perdu.
+ * MSRC 04 l.57-70
  *
  * Activité, herbes, milieux, carte, régions et herboriste DÉCLARÉS par la suite. La carte : Hameau (conifères) — 5 h de
  * marche — Pré (prairie) — 4 h — Mont (montagne), la seconde route dans un marais, une journée de route de 6 h.
