@@ -166,13 +166,9 @@ export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 /** Une capacité de `traitCapabilitiesSchema`, nommée par le libellé de son champ (`suppressesCapabilities`). */
 const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyof().options, (cle) => metaDesChamps(traitCapabilitiesSchema, { exigees: true })[cle].label));
 
-/**
- * Champs qu'une variante réglée de `traits.json` peut republier — ceux dont la lecture PASSE par
- * `effectiveEntry` : `desc`/`source` → Codex `src/noyau/codex/registry.ts`. `capabilities`,
- * `passive`, `effects` et `aura` en sont ABSENTS : le moteur les lit sur l'entrée BRUTE
- * (`src/engine/traits/dispatch.ts,231,273`, `src/engine/items.ts`).
- */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source'] as const;
+/** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'capabilities', 'effects', 'grantsManeuvers'] as const;
 
 const doc = document(
   'traits',

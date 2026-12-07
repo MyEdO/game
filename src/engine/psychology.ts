@@ -15,9 +15,9 @@ import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
-import { dataLabel, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
+import { dataLabel, findPsychologyById, psychologyLabel, refLabel } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -542,7 +542,7 @@ export function pasDePeur(
 
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1051 ; fiche `user-doctrine-ids-stables-labels-affichage` */
 export function sansPeurLabel(): PlayerText {
-  const talent = talents.find((x) => x.combat?.fearImmune);
+  const talent = collectionDuCatalogue('talents', catalogueDuProcessus()).find((x) => x.combat?.fearImmune);
   if (!talent) throw new Error('sansPeurLabel : aucun Talent ne porte `combat.fearImmune`');
   return refLabel('talents', { id: talent.id });
 }

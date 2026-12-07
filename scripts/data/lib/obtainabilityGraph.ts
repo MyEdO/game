@@ -17,6 +17,8 @@ import { readFileSync } from 'node:fs';
 import { paquetsDuCommun } from '../../guards/lib/paquetsDuCommun.mjs';
 import { join } from 'node:path';
 import { auChemin } from '../../../src/lib/objet.mjs';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import {
   talents, tableDeTalents, spells, careerLevels, species, creatures, mutations, stars, trappingsInstanciables, gods, effectTables,
   findTalentById, specPoolOf,
@@ -90,7 +92,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   // Les Talents de LANCEUR sont ceux qui DÉCLARENT la famille de Sort qu'ils ouvrent
   // (`combat.castingKind`, `TalentData` — même union fermée que `SpellData.family`). Aucune liste
   // d'ids : un Talent de lanceur de plus se déclare en donnée et entre ici sans toucher ce fichier.
-  const CASTER_TALENTS = talents.filter((t) => t.combat?.castingKind != null);
+  const CASTER_TALENTS = collectionDuCatalogue('talents', catalogueDuProcessus()).filter((t) => t.combat?.castingKind != null);
 
   function reachableSpecs(talentId: string): CasterInfo {
     const specs = new Set<string>();

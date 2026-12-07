@@ -184,23 +184,8 @@ const champs = {
     .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); }).optional(),
 };
 
-/**
- * Champs qu'une variante réglée de `spells.json` peut republier — ceux dont la lecture PASSE par
- * `effectiveEntry` (`src/engine/variants.ts`), preuve par consommateur :
- *  - `desc`/`source` → fiche Codex `src/noyau/codex/registry.ts` (bâtie sur `effectiveEntry`,
- *    `registry.ts`)
- *  - `cn` → NI effectif `castingNumberOf` (`src/engine/magic.ts`), lu par `evaluateCasting`
- *    (`magic.ts`) et `castLandProbability` (`magic.ts`) ; aperçu pré-jet `previewCast`
- *    (`src/noyau/combatFlow.ts`) ; NI de lecture au grimoire `effectiveSpellOf`
- *    (`src/noyau/combatFlow.ts`) ; « NI » affiché de la fiche Codex (`registry.ts`)
- *  - `duration` → `durationClockMinutes` (`src/noyau/combatFlow.ts`), durée de la zone posée
- *    par `placeSpellZone` (`src/noyau/combatFlow.ts`)
- *  - `effects` → `spellFlowFor` (`src/noyau/combatFlow.ts`), `spellOps`
- *    (`src/noyau/combatEffects.ts`)
- * `range`/`target`/`missile`/`damage`/`ignorePA`/`ignoreBE`/`opposed` en sont ABSENTS : aucune
- * variante curée ne les republie, et une liste blanche n'admet un champ qu'au moment où une donnée
- * réelle l'exerce.
- */
+/** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'cn', 'duration', 'effects'] as const;
 
 const doc = document(

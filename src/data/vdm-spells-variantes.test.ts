@@ -9,11 +9,10 @@
  * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combatFlow` exécute) et `learnableSpells`
  * (`engine/grimoire.ts`, énumération du catalogue) ; le registre Codex (`noyau/codex/registry.ts`) :
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
- * Débrancher `effectiveEntry` de l'un de ces sites rend le volet correspondant.
+ * Débrancher la lecture du catalogue composé de l'un de ces sites rend le volet correspondant.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
-import { activeVariant } from '../engine/variants';
 import { findSpellById, spells, traits } from './index';
 import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';
 import { versDisque } from './schemas/grammaire/prose';
@@ -24,6 +23,7 @@ import type { Combatant } from '../engine/types';
 import { estObjet } from '../lib/objet.mjs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
+import { entreeBruteDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const RULE = 'magie-vdm-incantation';
@@ -81,7 +81,7 @@ describe('point de lecture UNIQUE — `findSpellById` rend la forme EFFECTIVE', 
   it('règle ÉTEINTE : aucune variante active, l’entrée du Livre de base est rendue telle quelle', () => {
     for (const id of CARRIERS) {
       const s = findSpellById(id)!;
-      expect(activeVariant((s as unknown as { variants?: never[] }).variants)).toBeUndefined();
+      expect(s).toBe(entreeBruteDe('spells', id, catalogueDuProcessus()));
       expect(s.source.book, id).toBe('livre-de-base');
     }
   });
@@ -112,7 +112,7 @@ describe('NI — Caresse de Laniph passe de 7 (LDB 251) à 4 (VDM folio 122), ju
     setRule(RULE, true);
     expect(spell().cn).toBe(4);
     // Preuve de DÉBRANCHEMENT : l'ancre `spells.json` reste à 7 — un `findSpellById` qui cesserait de
-    // passer par `effectiveEntry` rendrait 7 ici, et cette assertion tomberait.
+    // passer par le catalogue composé rendrait 7 ici, et cette assertion tomberait.
     expect(brut()).toBe(7);
   });
 

@@ -164,9 +164,8 @@ export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProc
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
 
-/** Fuite ! variante AA 13 l.68 : +1 Mouvement pour la Cible d'une Poursuite (0 sans la capacité).
- *  Présent uniquement en mode « Avantage de groupe » (porté par la variante réglée de `talents.json`,
- *  résolue par `effectiveEntry`) — GÉNÉRIQUE : tout talent déclarant `pursuitTargetBonus`. */
+/** Fuite ! variante AA 13 l.68 : +1 Mouvement pour la Cible d'une Poursuite (0 sans la capacité). GÉNÉRIQUE : tout
+ *  talent effectif déclarant `pursuitTargetBonus`. */
 export function pursuitTargetMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.pursuitTargetBonus) ? 1 : 0;
 }
@@ -179,9 +178,7 @@ export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefin
 
 /** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 13 l.84) : coût en
  *  Avantages (0 = capacité absente) de la réaction offerte quand on se défend au Bouclier. Bouclier requis
- *  (`isShieldItem`). GÉNÉRIQUE — tout talent déclarant `advantageDefenseReaction`.
- *  Présent uniquement en mode « Avantage de groupe » (porté par la variante réglée, résolue par
- *  `effectiveEntry`, `src/engine/variants.ts`). */
+ *  (`isShieldItem`). GÉNÉRIQUE — tout talent effectif déclarant `advantageDefenseReaction`. */
 export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!parryWeapon || !isShieldItem(parryWeapon)) return 0;
   for (const { def } of featuresOf(c, cat)) if (def.advantageDefenseReaction) return def.advantageDefenseReaction.avantage;

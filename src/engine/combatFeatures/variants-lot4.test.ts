@@ -1,7 +1,7 @@
 /**
  * Preuve de COMPORTEMENT — variantes réglées de `talents.json` (#563/#564). 4 provenances de lecture de
  * la MÊME variante, sur de VRAIES entités du catalogue (jamais un id synthétique) : (1) la capacité
- * MÉCANIQUE (`dispatch.ts`, `featuresOf` via `effectiveEntry`), (2) l'affichage Codex (le registre RÉEL
+ * MÉCANIQUE (`dispatch.ts`, `featuresOf` sur l'entrée effective du catalogue), (2) l'affichage Codex (le registre RÉEL
  * `noyau/codex/registry.ts`, prouvé par `src/noyau/codex/codex-talents-variantes.test.ts`), (3) le
  * câblage `combatFlow` (Frappe blessante →
  * `hasCritRollTwiceTalent`/`critRollTwiceFor`), (4) la table de NON-RÉGRESSION de la `CombatFeature`
@@ -12,11 +12,10 @@ import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../items';
 import { resetRule, setRule } from '../../engine/policy';
-import { effectiveEntry } from '../variants';
 import { findTalentById, talents } from '../../data';
 import { slugId } from '../../data/schemas/slug';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { ALL_VARIANT_CARRIERS, ruleOf } from './variantesDeTalent.testkit';
+import { ALL_VARIANT_CARRIERS, ruleOf, talentEffectif } from './variantesDeTalent.testkit';
 import {
   hasStealAdvantage, stealsOneAdvantage, shieldReactionCost, shieldAdvantageLevel,
   retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage,
@@ -46,7 +45,7 @@ function mk(names: string[], over: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, via effectiveEntry)', () => {
+describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’entrée effective)', () => {
   it('Renversement (cas d’école) : LDB = vole TOUT ; mode groupe = vole 1 dans la réserve adverse', () => {
     const c = mk(['Renversement']);
     expect(hasStealAdvantage(c)).toBe(true);
@@ -119,7 +118,7 @@ describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, via effect
 const VARIANT_TALENTS: Id<'talent'>[] = ['artilleur', 'battement', 'cavalier-emerite', 'coude-a-coude', 'distraire', 'frappe-blessante', 'fuite', 'impitoyable', 'porte-bouclier', 'rechargement-rapide', 'renversement'];
 
 describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564, AA 13 l.64-68)', () => {
-  const eff = () => effectiveEntry(findTalentById('fuite')!);
+  const eff = () => talentEffectif('fuite');
 
   it('`test`, `desc`, `source` et `combat` basculent tous sur la forme AA', () => {
     expect(eff().test?.raw).toBe('Athlétisme quand vous Fuyez');
@@ -177,9 +176,9 @@ describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la
 
   for (const [id, exp] of Object.entries(EFFECTIVE)) {
     it(`${id} — règle DÉSACTIVÉE puis ACTIVÉE`, () => {
-      expect(effectiveEntry(findTalentById(id)!).combat).toEqual(exp.off);
+      expect(talentEffectif(id).combat).toEqual(exp.off);
       setRule(ruleOf(id), true);
-      expect(effectiveEntry(findTalentById(id)!).combat).toEqual(exp.on);
+      expect(talentEffectif(id).combat).toEqual(exp.on);
     });
   }
 });
@@ -244,7 +243,7 @@ describe('provenance 6 — la ligne « Tests » republiée est CONSOMMÉE par le
     const structurallyDifferent = JSON.stringify(vTest?.matches) !== JSON.stringify(base.test?.matches);
 
     it(`${id} — l'entrée effective porte les \`matches\` de la variante sous la règle`, () => {
-      const eff = () => effectiveEntry(findTalentById(id)!).test;
+      const eff = () => talentEffectif(id).test;
       expect(eff()?.matches).toEqual(base.test?.matches);
       setRule(ruleOf(id), true);
       expect(eff()?.matches).toEqual(vTest?.matches);
@@ -253,7 +252,7 @@ describe('provenance 6 — la ligne « Tests » republiée est CONSOMMÉE par le
     // Morsure PORTÉE PAR TOUS : la ligne « Tests » imprimée est un CONTENU consommé (fiche Codex,
     // `fact('Test', e.test?.raw)`) — elle doit réellement changer d'un mode à l'autre.
     it(`${id} — MORSURE : la ligne « Tests » EFFECTIVE change avec la règle`, () => {
-      const raw = () => effectiveEntry(findTalentById(id)!).test?.raw;
+      const raw = () => talentEffectif(id).test?.raw;
       const off = raw();
       setRule(ruleOf(id), true);
       expect(raw()).not.toBe(off);

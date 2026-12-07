@@ -25,7 +25,7 @@ import { rangee as rangeeDeCorruption } from '../../data/schemas/defs/mutationTa
 import { baseDe, lireCleDEspace, suivreLeChemin } from '../../data/schemas/grammaire/cle-d-espace';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
-import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -107,6 +107,14 @@ function publicationsDAuteur<E extends EntreeNommee = EntreeDAuteur>(
   return (suivreLeChemin(bibliotheque[fichier], chemin) as readonly E[] | undefined) ?? [];
 }
 
+/** L'entrée d'auteur `entree` de `categorie` sous sa forme EFFECTIVE dans `cat` (`composer`), elle-même hors de `cat`. */
+const effectiveDans = <E extends EntreeNommee>(categorie: string, entree: E, cat: Catalogue): E =>
+  (entreeDe(DATASET_DE_LA_CATEGORIE[categorie].cle as CleDeListe, entree.id, cat) as E | undefined) ?? entree;
+
+/** Les publications d'auteur de `categorie` (`publicationsDAuteur`), chacune sous sa forme EFFECTIVE dans `cat`. */
+const publicationsEffectives = <E extends EntreeNommee>(categorie: CleCodex, bibliotheque: BibliothequeDuCodex, cat: Catalogue): readonly E[] =>
+  publicationsDAuteur<E>(categorie, bibliotheque).map((e) => effectiveDans(categorie, e, cat));
+
 const equipementsAuCatalogue = (cat: Catalogue) => ({
   trappings: collectionDuCatalogue('trappings', cat),
   siegeEngines: collectionDuCatalogue('siegeEngines', cat),
@@ -151,7 +159,8 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   };
 
   for (const { categorie, fichier, schema } of sourcesDesReferences) {
-    const entrees = vuesDEquipement.get(categorie) ?? (bibliotheque[fichier] as readonly EntreeNommee[] | undefined) ?? [];
+    const entrees = vuesDEquipement.get(categorie)
+      ?? ((bibliotheque[fichier] as readonly EntreeNommee[] | undefined) ?? []).map((e) => effectiveDans(categorie, e, cat));
     const ciblesParEntree = projeterInversesCodex(schema, entrees, cat);
     ciblesParEntree.forEach((cibles, rang) => {
       const by = referantDe(categorie, entrees[rang], cat);
@@ -172,7 +181,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
     }
   }
 
-  const talents = publicationsDAuteur<EntreeDuDataset<'talents'>>('talents', bibliotheque);
+  const talents = publicationsEffectives<EntreeDuDataset<'talents'>>('talents', bibliotheque, cat);
   for (const t of talents) {
     const by = { category: 'talents', id: t.id, label: t.label };
     for (const op of t.passive ?? []) if (op.op === 'charMod') inverser('characteristic', op.characteristic, by);
@@ -184,10 +193,10 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   }
   type EntreeAvecEffets = EntreeNommee & { effects?: readonly TriggeredEffect[] };
   const sourcesDeffets = {
-    traits: publicationsDAuteur<EntreeAvecEffets>('traits', bibliotheque),
-    qualities: publicationsDAuteur<EntreeAvecEffets>('qualities', bibliotheque),
+    traits: publicationsEffectives<EntreeAvecEffets>('traits', bibliotheque, cat),
+    qualities: publicationsEffectives<EntreeAvecEffets>('qualities', bibliotheque, cat),
     talents,
-    domains: publicationsDAuteur<EntreeAvecEffets>('domains', bibliotheque),
+    domains: publicationsEffectives<EntreeAvecEffets>('domains', bibliotheque, cat),
   };
   for (const [category, entrees] of Object.entries(sourcesDeffets)) {
     for (const e of entrees) {

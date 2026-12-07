@@ -13,7 +13,9 @@ import { readCorpus, type CorpusFile } from '../../../../scripts/guards/lib/sour
 import { z } from 'zod';
 import { classeDeProduit, empreinteDeNoeud } from './produits';
 import { ref, refOuSpec, refTypee, pick } from './ref';
-import { descRefSchemaDe, idDIconeSchema, parSaison, profilChiffreSchema, formulaSchema, variantOf } from './valeurs';
+import { descRefSchemaDe, idDIconeSchema, parSaison, profilChiffreSchema, formulaSchema, variantOf, variantWhenSchema } from './valeurs';
+import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { jugerSousCatalogue } from '../catalogue/references';
 import { mecaniqueDe, noeudTest, prixSchema } from './mecanique';
 import { proseAdressable, proseNommee } from './prose';
 import { descendre } from './descente';
@@ -262,5 +264,21 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
     const objet = (n: unknown) => n as z.ZodObject;
     expect(classeDeProduit(objet(r).superRefine(() => {}))).toEqual(classeDeProduit(r));
     expect(classeDeProduit(objet(r).extend({ x: z.number() }))).toBeUndefined();
+  });
+});
+
+describe('`variantWhenSchema` — la garde d’une variante nomme un cœur, une règle, ou les deux (#1816)', () => {
+  const REGLE = 'regle-de-la-garde-de-test';
+  const cat = catalogueDeTest({ 'reglesOptionnelles.json': [
+    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la garde de test', ref: 'LDB 12 l.127', group: 'Test', kind: 'flag', default: false },
+  ] });
+  const accepte = (when: unknown): boolean => jugerSousCatalogue(cat, () => variantWhenSchema.safeParse(when).success);
+
+  it('accepte `{ coeur }`, `{ rule }`, `{ rule, equals }` et `{ coeur, rule }`', () => {
+    expect([{ coeur: '5e' }, { rule: REGLE }, { rule: REGLE, equals: false }, { coeur: '4e', rule: REGLE }].map(accepte)).toEqual([true, true, true, true]);
+  });
+
+  it('refuse la garde vide, `equals` sans `rule` et un cœur hors domaine', () => {
+    expect([{}, { equals: true }, { coeur: '5e', equals: true }, { coeur: '6e' }].map(accepte)).toEqual([false, false, false, false]);
   });
 });

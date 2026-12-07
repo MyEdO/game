@@ -1,6 +1,6 @@
 /**
  * Curation VDM des TALENTS (#734, chantier `chantier:VDM` #834) — preuves de CÂBLAGE, pas de témoins :
- * chaque assertion passe par le chemin réel du moteur (`effectiveEntry` → `talentTestSLBonus`), et
+ * chaque assertion passe par le chemin réel du moteur (entrée effective du catalogue → `talentTestSLBonus`), et
  * rougit si l'on débranche la variante, la règle qui la gate, ou la ligne « Tests » qu'elle republie.
  *
  * Périmètre PROUVÉ ici : la variante `magie-vdm-incantation` de *Concocter* (`VDM 12 l.411-421`).
@@ -12,7 +12,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from './policy';
-import { effectiveEntry, activeVariant } from './variants';
+import { talentEffectif } from './combatFeatures/variantesDeTalent.testkit';
 import { talentTestSLBonus } from './magic';
 import { findTalentById } from '../data';
 import type { Combatant } from './types';
@@ -32,17 +32,14 @@ function withTalents(ids: { talentId: string; times: number }[]): Combatant {
 }
 
 describe('Concocter — variante « Règles d’incantation révisées » (VDM 12 l.411-421)', () => {
-  const concocter = () => findTalentById('concocter')!;
-
   it('règle OFF : entrée LDB strictement inchangée (aucune variante active)', () => {
-    expect(activeVariant(concocter().variants)).toBeUndefined();
-    expect(effectiveEntry(concocter()).test?.raw).toBe('Savoir (Apothicaire)');
-    expect(effectiveEntry(concocter()).source).toEqual({ book: 'livre-de-base', page: 135 });
+    expect(talentEffectif('concocter').test?.raw).toBe('Savoir (Apothicaire)');
+    expect(talentEffectif('concocter').source).toEqual({ book: 'livre-de-base', page: 135 });
   });
 
   it('règle ON : la ligne « Tests », la desc et l’ancre de source basculent sur la forme VDM', () => {
     setRule(RULE, true);
-    const eff = effectiveEntry(concocter());
+    const eff = talentEffectif('concocter');
     expect(eff.test?.raw).toBe('Métier (Apothicaire) ou Métier (Alchimiste)');
     expect(eff.test?.matches).toEqual([
       { skill: { id: 'metier', spec: 'apothicaire' } },

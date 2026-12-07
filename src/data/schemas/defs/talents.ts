@@ -58,17 +58,9 @@ const talentTestSchema = nommerChamps(z.strictObject({
 // ── CombatFeature (src/engine/combatFeatures/types.ts) — PROMU dans `grammaire/valeurs.ts` (#563, SOURCE
 // UNIQUE) : `combatFeatureSchema` importé ci-dessus ; `variantOf` est composé par la fabrique.
 
-/**
- * Champs qu'une variante réglée de `talents.json` peut republier — ceux dont la lecture PASSE par
- * `effectiveEntry` (`src/engine/variants.ts`), preuve par consommateur :
- *  - `desc`/`source` → Codex `src/noyau/codex/registry.ts`
- *  - `test` → `talentTestSLBonus` (`src/engine/magic.ts`)
- *  - `max` → `talentMaxById` (`src/engine/careerSlots.ts`)
- *  - `combat` → `featuresOf` (`src/engine/combatFeatures/dispatch.ts`), `castingKindOf` (l.17)
- * `passive`/`effects` en sont ABSENTS : `talentEffects.ts`/`characteristics.ts`/`combatManeuvers.ts`
- * les lisent sur l'entrée BRUTE — les y admettre ferait diverger le Codex du moteur.
- */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'test', 'max', 'combat'] as const;
+/** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'test', 'max', 'combat', 'effects'] as const;
 
 const doc = document(
   'talents',

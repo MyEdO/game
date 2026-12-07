@@ -106,6 +106,10 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
   return noeud;
 }
 
+/** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), d'un livre (`books.coeur`), d'une règle optionnelle
+ *  (`reglesOptionnelles.coeur`) ou d'une variante (`variantWhenSchema`). #1816 #6161 */
+export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' });
+
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
 
@@ -760,24 +764,29 @@ export const combatFeatureSchema = z.lazy(() =>
  */
 export const ruleValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
-/** Garde d'une variante RÉGLÉE : la règle optionnelle visée (`OPTIONAL_RULES`, `src/engine/policy.ts`)
- *  et la valeur attendue ; `equals` défaut `true`. */
-export const variantWhenSchema = nommerChamps(z.strictObject({ rule: idDe('regleOptionnelle'), equals: ruleValueSchema.optional() }), { rule: { label: "règle" }, equals: { label: "égalité" } });
+/** Garde d'une variante RÉGLÉE : le cœur de règles de la partie (`coeurSchema`), la règle optionnelle visée
+ *  (`OPTIONAL_RULES`, `src/engine/policy.ts`) et sa valeur attendue (`equals`, défaut `true`) ; chaque champ présent est
+ *  une condition, et la garde en porte au moins une. #563 #1816 */
+export const variantWhenSchema = nommerChamps(z.strictObject({
+  coeur: coeurSchema.optional(),
+  rule: idDe('regleOptionnelle').optional(),
+  equals: ruleValueSchema.optional(),
+}).superRefine((w, ctx) => {
+  if (w.coeur === undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', message: 'condition vide : nommer un cœur (`coeur`) ou une règle (`rule`)' });
+  if (w.equals !== undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', path: ['equals'], message: '`equals` sans `rule` : la valeur attendue nomme sa règle' });
+}), { coeur: { label: 'cœur' }, rule: { label: "règle" }, equals: { label: "égalité" } });
 
 /**
- * Fabrique de VARIANTE d'un dataset (#563/#564 — ex. « Aux Armes, Annexe I : Avantage de groupe »).
- * Une variante est un PATCH PARTIEL de l'entrée, TYPÉ PAR SON DATASET et RESTREINT aux champs que ce
- * dataset RÉSOUT réellement par `effectiveEntry` : `resolved` est la liste blanche, chaque def
- * déclare la sienne (`VARIANT_RESOLVED_FIELDS`) et n'y inscrit un champ qu'une fois son consommateur
- * routé par `effectiveEntry` — un champ admis mais lu BRUT ferait diverger l'affichage et le moteur.
- * À composer dans chaque def :
- * `variants: z.array(variantOf(<schéma d'ENTRÉE, sans le champ `variants`>, VARIANT_RESOLVED_FIELDS)).optional()`.
+ * Fabrique de VARIANTE d'un dataset (#563/#564, #1816). Une variante est un PATCH PARTIEL de l'entrée, TYPÉ PAR SON
+ * DATASET et RESTREINT à la liste blanche `resolved` des champs qu'il admet ; `document()` la compose depuis l'option
+ * `variantes` d'un def (`grammaire/document.ts`). Chaque lecteur lit l'entrée EFFECTIVE du catalogue composé
+ * (`entreeDe`, `composer`), jamais la fiche de base : un champ admis lu sur la fiche de base ferait diverger
+ * l'affichage et le moteur.
  *
- * Sémantique de fusion : REPLACE par champ DÉCLARÉ, au premier niveau (`effectiveEntry`,
- * `src/engine/variants.ts`) — un champ absent de la variante est hérité de l'entrée de base, un champ
- * présent remplace celui de base EN ENTIER (le livre republie l'entrée entière ; aucune fusion profonde
- * implicite). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
- * l'ancre — `folioIntegrity.mjs:citedEntriesOf` les découvre déjà à toute profondeur (#563).
+ * Sémantique de fusion : REPLACE par champ DÉCLARÉ, au premier niveau (`entreeEffective`, `src/engine/variantes.ts`) :
+ * un champ absent de la variante est hérité de l'entrée de base, un champ présent remplace celui de base EN ENTIER (le
+ * livre republie l'entrée entière). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
+ * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
  */
 export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
   entrySchema: z.ZodObject<T>,

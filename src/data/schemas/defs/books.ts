@@ -16,7 +16,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme } from '../grammaire/valeurs';
+import { coeurSchema, enumNomme } from '../grammaire/valeurs';
 
 /**
  * TENEUR d'un livre : ce que ses chapitres NON couverts par une fiche contiennent réellement.
@@ -45,17 +45,11 @@ const doc = document(
      *  `scripts/raw/_lib.mjs#pdfDe`, seule construction d'un chemin de PDF de livre (#1739). */
     pdf: z.string().endsWith('.pdf').nullable().optional(),
     language: z.string().nullable(),
-    /** Corps de règles dont ce livre est le CŒUR — absent d'un supplément. Graphie NORMALISÉE
-     *  (sans espace de bord, en minuscules) : un cœur = une valeur, `scripts/raw/_lib.mjs#coeurDe`
-     *  la lit par `abbr` et `reconcile.mjs` en dérive son régime sans une ligne par livre.
-     *  `nullable` comme ses voisins éditables de ce def (`dir`, `pdf`) : l'atelier du
-     *  Compendium émet `null` quand on VIDE un champ, et retirer un cœur est un geste d'auteur. */
-    coeur: z
-      .string()
-      .min(1)
-      .refine((v) => v === v.trim().toLowerCase(), 'graphie normalisée attendue : sans espace de bord, en minuscules')
-      .nullable()
-      .optional(),
+    /** Corps de règles dont ce livre est le CŒUR (`coeurSchema`), absent d'un supplément : `scripts/raw/_lib.mjs#coeurDe`
+     *  le lit par `abbr` et `reconcile.mjs` en dérive son régime sans une ligne par livre. `nullable` comme ses voisins
+     *  éditables de ce def (`dir`, `pdf`) : l'atelier du Compendium émet `null` quand on VIDE un champ, et retirer un
+     *  cœur est un geste d'auteur. */
+    coeur: coeurSchema.nullable().optional(),
     /** Teneur des chapitres non couverts par une fiche — absente = livre de RÈGLES. */
     teneur: teneurSchema.nullable().optional(),
     /** Niveau de heading qui porte les SUJETS de ce livre ; absent = 2 (`niveauDeSectionDe`). */
