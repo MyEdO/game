@@ -437,6 +437,20 @@ export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: s
   return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);
 }
 
+/** Les milieux de la région `region` : ceux de la région la plus interne de sa lignée qui en déclare, aucun sans.
+ *  VDM 12 l.147 ; MSRC 04 l.17 */
+export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): readonly string[] {
+  return lignee(carte, region).find((r) => r.milieux !== undefined)?.milieux ?? [];
+}
+
+/** Un des milieux `demandes` se trouve-t-il dans les milieux `presents` : un milieu présent l'est, ou l'un de ses
+ *  parents (`milieux.json`). VDM 12 l.147 ; MSRC 04 l.17 */
+export function trouveDans(presents: readonly string[], demandes: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  const englobes = (id: string | undefined): string[] => (id === undefined ? [] : [id, ...englobes(entreeDe('milieux', id, cat)?.parent?.id)]);
+  const trouves = new Set(presents.flatMap((m) => englobes(m)));
+  return demandes.some((m) => trouves.has(m));
+}
+
 /** MSRC 7 l.109-111 */
 export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;

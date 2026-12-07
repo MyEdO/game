@@ -723,6 +723,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'characteristics.json · desc',
     'characteristics.json · source',
     'factions.json · source',
+    'milieux.json · source',
     'doctrines.json · maison',
     'mutations.json · desc',
     'qualities.json · desc',
