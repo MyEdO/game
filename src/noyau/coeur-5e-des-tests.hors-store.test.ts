@@ -24,6 +24,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { t } from '../i18n';
 import type { CascadeStep, PendingExtendedTest } from './pendings';
+import { TESTE_DE_TEST } from './cascade.testkit';
+import { cleDeFixture } from './noyau.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
@@ -299,7 +302,10 @@ describe('le jet rangé d’une étape opposée garde son Avantage (CRB 024 l.50
       const ecarts = Array.from({ length: 100 }, (_, i) => i + 1).filter((roll) => {
         const t = jeterLeDe(JET_DE_TEST, roll, cibleDuTest(35, DIFFICULTE_PAR_DEFAUT, 0, policy), 35, policy);
         const range = opposedCascadeRoll(t, { aT }, t.target, 35);
-        const step = { id: 's', kind: 'defenseDeManoeuvre', base: 35, target: t.target, meta: { opposed: { aT } } } as unknown as CascadeStep;
+        const step: CascadeStep = {
+          difficulty: DIFFICULTE_PAR_DEFAUT, teste: TESTE_DE_TEST, id: 's', kind: cleDeFixture('tally'), actorId: 'h', label: fixtureText('s'), rollLabel: 'Défense',
+          base: 35, target: t.target, result: null, meta: { opposed: { aT, attackerName: fixtureText('a'), attackerLabel: fixtureText('a') } },
+        };
         return oppositionDeLEtape(step, range)!.netSL !== resolveOpposed(aT, { ...t, base: 35 }).netSL;
       });
       expect(ecarts).toEqual([]);
