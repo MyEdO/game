@@ -23,6 +23,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { FlowTest, JetFixe } from '../engine/flowCore';
@@ -1699,7 +1700,7 @@ function potBoard(game: TavernGame, p: TavernPayload): SequenceBoard {
         score: p.gains?.[s.id] ?? 0,
         ...(out.includes(s.id) ? { note: t('tavern.potSorti') } : {}),
         ...(mouvement != null && !out.includes(s.id)
-          ? { note: t('tavern.potSolde', { montant: formatMoney(fromBrass(Math.abs(mouvement))), signe: mouvement < 0 ? '−' : '+' }) }
+          ? { note: t('tavern.potSolde', { montant: avecSigne(mouvement, (v) => formatMoney(fromBrass(v))) }) }
           : {}),
       };
     }),

@@ -15,7 +15,7 @@ import { applyOps, resolveFormula, type GameOp } from './ops';
 import { spellEffectOps } from './flowCore';
 import { effectiveArmourAt } from './characteristics';
 import { attackDRAdjust, hasQuality, resolveQualities } from './qualities/dispatch';
-import { recomputeLoadout, parseDamage } from './items';
+import { recomputeLoadout } from './items';
 import { easeExposure, corruptionEaseSteps, type ExposureLevel } from './corruption';
 import { findSpellById } from '../data';
 import { makeRNG } from './dice';
@@ -78,7 +78,7 @@ describe('1 bis — `ap` `atHitLocation` : Inscription, volet acide (VDM 05)', (
 describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   /** Combattant tenant une épée PRÉCISE (Atout `precise` : +10 en attaque, `weaponRollMod`). */
   const wielder = (): Combatant => {
-    const item: ItemInstance = { uid: 'w', label: 'Épée', kind: 'melee', damage: parseDamage('+BF+4'), reach: 'Moyenne', range: null, qualities: [{ id: 'precise' }], enc: 1, equipped: true } as ItemInstance;
+    const item: ItemInstance = { uid: 'w', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'precise' }], enc: 1, equipped: true } as ItemInstance;
     const c = dummy({ items: [item], loadouts: [{ id: 'lo', main: 'w' }], activeLoadoutId: 'lo' });
     recomputeLoadout(c);
     return c;

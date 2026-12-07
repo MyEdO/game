@@ -4,6 +4,7 @@ import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { EXTENSION_GDSCRIPT } from '../../guards/lib/dialecte.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 import { clotureDImports, estModule } from '../../guards/lib/importGraph.mjs'
 import { lintFixtures, directivesLint, directivesLintCiblees, porteCommentaireEslint } from '../../guards/lib/lint.testkit.mjs'
@@ -78,7 +79,7 @@ const estFichierDIgnore = (rel) => /(^|\/)\.[\w-]*ignore$/.test(rel)
 const entreeDeLaGate = (armes, suivis) => [...armes, ...suivis.filter(estFichierDIgnore)]
 
 const EXTENSIONS_DE_CODE_HORS_MODULES = new Set([
-  '.astro', '.cs', '.css', '.gd', '.gdshader', '.gdshaderinc', '.html', '.ps1', '.py', '.sh', '.svelte', '.vue',
+  '.astro', '.cs', '.css', EXTENSION_GDSCRIPT, '.gdshader', '.gdshaderinc', '.html', '.ps1', '.py', '.sh', '.svelte', '.vue',
 ])
 
 function refuserLesScriptsSuivisIgnores(depot) {

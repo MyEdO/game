@@ -1718,7 +1718,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv' });
     const joues = parque.participants.slice(0, parque.cursor);
     expect(joues.map((x) => x.kind)).toEqual(expect.arrayContaining(['equipage-progression', 'equipage-embuscade']));
-    const resumesDR = (lignes: string[]) => lignes.filter((l) => / : DR [+-]?\d+ → (succès|échec)\.$/.test(l));
+    const resumesDR = (lignes: string[]) => lignes.filter((l) => / : DR [+−]\d+ → (succès|échec)\.$/.test(l));
     expect(get().travelPlan!.procesVerbal!.map((e) => e.id), 'à l’arrêt, le compte rendu du trajet ne porte pas les bandes déjà jouées, et elles seules').toEqual([
       'mer-equipage-progression-0-sorcier-de-test-0', 'mer-equipage-embuscade-0-sorcier-de-test-0',
     ]);

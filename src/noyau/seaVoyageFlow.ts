@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { avecSigne } from '../lib/avecSigne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
@@ -1510,7 +1511,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     const crewDR = fast.crewDR ?? 0;
     const manannTens = fast.manannTens ?? 0;
     tell(get, set, [
-      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: `${crewDR >= 0 ? '+' : ''}${crewDR}`, manann: `${manannTens >= 0 ? '+' : ''}${manannTens}`, result: String(fast.result), palier: palier.label })),
+      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: avecSigne(crewDR), manann: avecSigne(manannTens), result: String(fast.result), palier: palier.label })),
       ligneDeTexte(palier.desc),
     ]);
     if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
@@ -2208,7 +2209,7 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
     const avance = eff.avarieBloquante ? 0 : pursuitDistanceGain(myM, total + pursuitLowMPenalty(myM, cat), cat);
     const gain = avance - pursuitDistanceGain(c.foeM, foe.sl + pursuitLowMPenalty(c.foeM, cat), cat);
     const distance = c.distance + gain;
-    const j = [ligneDeTexte(t('sv.chase', { label: c.label, issue: gain >= 0 ? t('sv.chaseGain') : t('sv.chaseLoss'), gain: `${gain >= 0 ? '+' : ''}${gain}`, distance, escapeAt: c.escapeAt }))];
+    const j = [ligneDeTexte(t('sv.chase', { label: c.label, issue: gain >= 0 ? t('sv.chaseGain') : t('sv.chaseLoss'), gain: avecSigne(gain), distance, escapeAt: c.escapeAt }))];
     const outcome = pursuitOutcome(distance, c.escapeAt);
     if (outcome === 'escaped') {
       patchSea(get, set, { crisis: undefined, boarding: undefined });
@@ -3507,7 +3508,7 @@ export const TABLES = {
       const cat = get().catalogue;
       const out = orientationOutcome(dr, !!sea.minorDrift, cat);
       const signal = signalDuPortDArrivee(get);
-      const j = [ligneDeTexte(`Orientation (DR ${dr >= 0 ? '+' : ''}${dr}${sea.lighthouseDR && signal ? `, ${libelleDeValeur(signalDuPortSchema, signal)} +${sea.lighthouseDR}` : ''}) : ${out.desc}`)];
+      const j = [ligneDeTexte(`Orientation (DR ${avecSigne(dr)}${sea.lighthouseDR && signal ? `, ${libelleDeValeur(signalDuPortSchema, signal)} +${sea.lighthouseDR}` : ''}) : ${out.desc}`)];
       if (out.outcome === 'derive-mineure') patchSea(get, set, { minorDrift: true });
       if (out.rollCourseChange) {
         const cc = rollCourseChange(rng, out.courseChangeBonus, cat);
@@ -3648,7 +3649,7 @@ export const TABLES = {
         healVesselHull(get, set, hull, healed);
         poserLaReparationTemporaire(get, set); // MDG 13 l.651
         // MDG 14 l.122
-        j = [ligneDeTexte(t('sv.juryRepairs', { n: healed, dr: `${adj >= 0 ? '+' : ''}${adj}` }))];
+        j = [ligneDeTexte(t('sv.juryRepairs', { n: healed, dr: avecSigne(adj) }))];
       } else j = [ligneDeTexte(t('sv.juryRepairsKo', { dr: adj }))];
       noteSeaLine(get, set, j);
       return { applique: j };

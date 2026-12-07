@@ -170,11 +170,11 @@ describe('rangeSpecLabel (catalogue : formule sans BF de porteur)', () => {
 });
 
 describe('ammoRangeModLabel (modificateur de Portée d’une munition)', () => {
-  it('{mult} → « ×½ »/« ×¼ » ; {add} → « +50 m »/« -10 m » ; null → null', () => {
+  it('{mult} → « ×½ »/« ×¼ » ; {add} → « +50 m »/« −10 m » ; null → null', () => {
     expect(ammoRangeModLabel({ mult: 0.5 })).toBe('×½');
     expect(ammoRangeModLabel({ mult: 0.25 })).toBe('×¼');
     expect(ammoRangeModLabel({ add: 50 })).toBe('+50 m');
-    expect(ammoRangeModLabel({ add: -10 })).toBe('-10 m');
+    expect(ammoRangeModLabel({ add: -10 })).toBe('−10 m');
     expect(ammoRangeModLabel(null)).toBeNull();
   });
 });

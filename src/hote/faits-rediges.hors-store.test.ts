@@ -115,7 +115,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   // AA 08 l.236
   it('la retenue du gantelet verrouillé se dit par son `effet`, qui nomme la main', () => {
     const retenue: FaitApplique = { genre: 'effet', ...sur, op: { op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'main' }, valeur: 1 };
-    expect(redigerLEntree(fait(retenue, 'Gantelet verrouillé'))).toBe('Cobaye subit -20 aux Tests de Capacité de Combat avec l’arme de sa main principale (Gantelet verrouillé).');
+    expect(redigerLEntree(fait(retenue, 'Gantelet verrouillé'))).toBe('Cobaye subit −20 aux Tests de Capacité de Combat avec l’arme de sa main principale (Gantelet verrouillé).');
   });
 
   it('une application mêlée se rédige dans son ordre, prose et faits', () => {

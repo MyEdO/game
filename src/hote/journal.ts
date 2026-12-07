@@ -3,7 +3,6 @@ import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  avecSigne,
   CHAR_LABELS,
   conditionLabel,
   DIFFICULTY_LABELS,
@@ -62,6 +61,7 @@ import {
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
 } from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
 
 /** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
 export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id });
@@ -182,7 +182,7 @@ export const libelleDuStupefiant = (verdict: VerdictDuJet): string => t(STUPEFIA
 
 /** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant. */
 function drDuCamp(c: CampDuJet, dr: number): string {
-  const signe = `${dr >= 0 ? '+' : ''}${dr}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
+  const signe = `${avecSigne(dr)}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
   return c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
 }
 
@@ -270,7 +270,7 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
   }),
   contreSort: (c, e) => ({
     label: t('contreSort.trace', { name: e.camp.nom ?? '' }),
-    issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: c.net }),
+    issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: avecSigne(c.net) }),
     nomme: false, dr: true,
   }),
   disponibilite: (c, e) => ({
@@ -542,7 +542,7 @@ function effetDeLaFiche(fiche: string): string {
     else if (o.op === 'maxWeaponHands') autres.push(t('tra.effetUneMain'));
     else if (o.op === 'senseLoss') autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
   }
-  const chiffres = [...parMod].map(([mod, noms]) => t('tra.effetMod', { sign: mod >= 0 ? '+' : '−', n: Math.abs(mod), noms: noms.join(', ') }));
+  const chiffres = [...parMod].map(([mod, noms]) => t('tra.effetMod', { n: avecSigne(mod), noms: noms.join(', ') }));
   return [...chiffres, ...autres].join(' · ');
 }
 

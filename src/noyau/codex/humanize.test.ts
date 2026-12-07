@@ -97,12 +97,12 @@ describe('humanize — registre JOUEUR', () => {
   it('`condition` et `charMod` disent leur durée propre à ses trois échelles, accordée au réel', () => {
     expect(humanizeOp({ op: 'condition', id: { id: 'sonne' }, durationHours: 2 } as GameOp, CAT)).toBe("gagne l'État *Sonné* pendant 2 heures");
     expect(humanizeOp({ op: 'condition', id: { id: 'sonne' }, durationRounds: 1 } as GameOp, CAT)).toBe("gagne l'État *Sonné* pendant 1 Round");
-    expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, durationMinutes: 30 } as GameOp, CAT)).toBe('subit -40 en Intelligence pendant 30 minutes');
+    expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, durationMinutes: 30 } as GameOp, CAT)).toBe('subit −40 en Intelligence pendant 30 minutes');
   });
 
   it('`charMod` dit son plancher, et rien sans lui (EDO 11 l.190)', () => {
-    expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 } as GameOp, CAT)).toBe('subit -40 en Intelligence, min 10');
-    expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit -40 en Intelligence');
+    expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 } as GameOp, CAT)).toBe('subit −40 en Intelligence, min 10');
+    expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
   it('humanizeOp : État en libellé italique, jamais l’id', () => {
@@ -227,12 +227,12 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
 
   // AA 08 l.236
   it('le modificateur de Test restreint à l’arme d’une main nomme cette main', () => {
-    expect(dit({ op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'secondaire' })).toBe('subit -20 aux Tests de Capacité de Combat avec l’arme de sa main secondaire');
+    expect(dit({ op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'secondaire' })).toBe('subit −20 aux Tests de Capacité de Combat avec l’arme de sa main secondaire');
     expect(dit({ op: 'testMod', amount: 10, weaponHand: 'main' })).toBe('gagne +10 aux Tests avec l’arme de sa main principale');
   });
 
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
-    expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit -10 aux Tests d’Agilité');
+    expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit −10 aux Tests d’Agilité');
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
     expect(dit({ op: 'testDAgir', characteristic: 'endurance' })).toBe('doit réussir un Test d’Endurance chaque Round pour agir');
     expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
@@ -253,8 +253,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: true })).toBe('peut relancer son prochain Test raté (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');
-    expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, mod: -10 })).toBe('subit -10 aux Tests d’Athlétisme');
-    expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit -10 aux Tests de magie');
+    expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, mod: -10 })).toBe('subit −10 aux Tests d’Athlétisme');
+    expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');
     expect(dit({ op: 'castWard', radius: 4, mod: -20 })).toBe('protège un rayon de 4 m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent −20 aux Tests de Langue (Magick)');
     expect(dit({ op: 'attackWardFM' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${DIFFICULTY_LABELS.accessible} réussi`);
