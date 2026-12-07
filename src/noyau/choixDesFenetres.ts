@@ -144,7 +144,7 @@ export interface ChoixDesFenetres {
     talent: IdDeTalent;
     /** LDB 23 l.132-136 */
     entrainement: IdDEntrainement;
-    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager. */
+    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.364 : la spécialisation de l'objet que donne l'Activité. */
     ouvrage: IdDObjetDuCatalogue;
     /** LDB 23 l.95 : un Atout ou un Défaut que vise l'ouvrage. */
     ajouterLaQualite: IdDeQualiteDArtisanat;

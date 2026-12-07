@@ -1149,6 +1149,17 @@
     "hint": "Par défaut, la rumeur se répand à chaque rupture de Faveur et le Niveau de Carrière baisse de 1 (minimum 0). Si l’option est désactivée, rompre une Faveur n’entraîne pas cette baisse."
   },
   {
+    "id": "ingredients-a-proximite",
+    "type": "reglesOptionnelles",
+    "label": "Ingrédients à proximité (maison)",
+    "ref": "VDM 02 l.800",
+    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve dans la région où se tient le groupe.",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve dans la région où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
+  },
+  {
     "id": "progression-saut-de-niveau",
     "type": "reglesOptionnelles",
     "label": "Sauts de Niveau de Carrière",

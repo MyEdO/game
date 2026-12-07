@@ -174,10 +174,13 @@ export const maniementSchema = enumNomme({
 });
 export type Maniement = z.infer<typeof maniementSchema>;
 
+/** Les libellés des sources de spécialisations d'un objet (`specsSourceDObjetSchema`). */
+const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions' } as const;
+
 /**
  * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource` ;
- * catalogue `SPEC_SOURCES`) — UNE déclaration pour les trois defs qui portent ce champ
- * (`skills`/`talents`/`traits`), qui en tenaient chacune une copie. La couverture est TOTALE (toutes les clés de
+ * catalogue `SPEC_SOURCES`) — UNE déclaration pour les defs qui portent ce champ
+ * (`skills`/`talents`/`traits` ; `trappings`, par `specsSourceDObjetSchema`). La couverture est TOTALE (toutes les clés de
  * `SPEC_SOURCES`, verrouillée par `grammaire/enums-nommes-grammaire.test.ts`) : elle ne peut pas être
  * partielle, les options SONT les clés de la table. `weaponsMelee`/`weaponsRanged` portent le
  * libellé de la catégorie de catalogue que leur `pool()` FILTRE (`trappings.categorie`,
@@ -203,7 +206,11 @@ export const specsSourceSchema = enumNomme({
   weaponsRanged: 'Armes à distance',
   exposureLevels: 'Degrés d’Exposition',
   difficulties: 'Difficultés',
+  ...LIBELLES_DES_SOURCES_D_OBJET,
 });
+/** Les sources de spécialisations d'un objet (`trappings.specsSource`) : celles dont l'univers est un objet de
+ *  `trappings.json`, que lisent l'axe `ouvrage` et le Flow de l'Activité. VDM 12 l.364 */
+export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
 /** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
  *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
  *  `specs[]` maintenues à la main qui dérivaient) : `weaponGroupsMelee`/`weaponGroupsRanged` (Corps à
@@ -1213,7 +1220,11 @@ export const OBJETS_DU_PROJET = {
   retient: [INSTANCIABLE_PAR_ID],
 } as const satisfies PorteeLocale;
 
-export const objetDonneSchema = ref(idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true }));
+const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
+export const objetDonneSchema = ref(idDObjetDonne);
+/** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
+ *  que son trapping déclare (`specsSource`). VDM 12 l.364 */
+export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
 
 type FauteDApparence = { readonly path: readonly (string | number)[]; readonly message: string };
 

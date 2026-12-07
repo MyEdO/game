@@ -80,6 +80,7 @@ import {
   testDeGain,
   refusDeRetrait,
   flowDeLActivite,
+  specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
   preJetDActivite,
@@ -1571,7 +1572,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   if (def.flow) {
     // L'entrée d'offre se prend par le cœur de l'offre, portée par le héros qui la pratique, sur son budget. LDB 23 l.5, l.197
     depenserDesActivites(get, set, heroId, def);
-    prendreUneOffre(get, set, { offre: def, flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy)), nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id } });
+    prendreUneOffre(get, set, { offre: def, flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, get().catalogue)), nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id } });
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {

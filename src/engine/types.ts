@@ -1044,11 +1044,11 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`, pièces de monstre…).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
   trappingId?: string;
-  /** Spécialisation de CETTE possession, telle que le livre l'imprime entre parenthèses — `LDB 08`
-   *  l.1130 « outils de la profession (Maréchal-ferrant) ». DONNÉE, pas affichage : elle vit sur
-   *  l'OBJET parce que deux « Outils professionnels » du même sac doivent rester DISCERNABLES (le
-   *  catalogue, lui, ne connaît que « Outils professionnels »). Posée par `itemFromTrappingRef`
-   *  depuis la `TrappingRef` résolue ; rendue par `itemLabel` via `refLabel`. */
+  /** Spécialisation de CETTE possession : la précision imprimée entre parenthèses d'une dotation — `LDB 08` l.1130
+   *  « outils de la profession (Maréchal-ferrant) » —, ou, d'un objet donné par `giveTrapping`, une entrée du pool que son
+   *  trapping déclare (`specsSource`), jugée au parse de l'op (`objetDonneSpecialisableSchema`). DONNÉE, pas affichage :
+   *  elle vit sur l'OBJET parce que deux objets du même trapping doivent rester DISCERNABLES. Posée par la ref qui donne
+   *  l'objet (`gabaritSpecialise`) ; rendue par `itemLabel` via `refLabel`. VDM 12 l.364 */
   spec?: string;
   label: string;
   kind: ItemKind;
