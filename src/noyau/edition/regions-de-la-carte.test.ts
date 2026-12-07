@@ -11,6 +11,7 @@ import { cadreDeLaSession, editer, ouvrirLEdition, projetEdite, type GesteDEditi
 import { choixDuChamp, type ProjetDEdition } from '../sceneEditLecture';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { GUILDE, bibliothequeAvecLesFactions } from '../../engine/factionsDeTest.testkit';
+import { FORET, PRAIRIE, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
 
 const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
 
@@ -103,5 +104,20 @@ describe('les régions de la carte à l’éditeur (MyEdO/game#5490)', () => {
     expect(carte(sansContour).regions![1]).toEqual({ id: 'region-1', label: 'Nouvelle région', parent: { id: 'region-0' }, tenant: { faction: { id: GUILDE } } });
     const retiree = jouer(sansContour, { geste: 'supprimer' });
     expect([carte(retiree).regions, carte(retiree).places, carte(retiree).routes, retiree.sel]).toEqual([[{ id: 'region-0', label: 'Nouvelle région' }], CARTE.places, CARTE.routes, null]);
+  });
+
+  it('l’inspecteur pose les milieux d’une région et leur provenance, les modifie et les retire (MyEdO/game#5491)', () => {
+    const projet = { scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: CARTE } as ProjetDEdition;
+    const region = jouer(ouvrirLEdition(projet, { duDepot: false }, bibliothequeAvecLesMilieux()), { geste: 'document', document: 'carte' }, { geste: 'ajouter', sorte: 'region' });
+    const maison = { maison: 'la campagne le décide' };
+    const posee = jouer(region, valeur('region', 'region-0', ['provenanceDesMilieux'], {}), valeur('region', 'region-0', ['provenanceDesMilieux', 'maison'], maison.maison),
+      valeur('region', 'region-0', ['milieux'], [FORET]));
+    const modifiee = jouer(posee, valeur('region', 'region-0', ['milieux'], [FORET, PRAIRIE]));
+    const retiree = jouer(modifiee, valeur('region', 'region-0', ['milieux']), valeur('region', 'region-0', ['provenanceDesMilieux']));
+    expect([posee, modifiee, retiree].map((x) => carte(x).regions![0])).toEqual([
+      { id: 'region-0', label: 'Nouvelle région', milieux: [FORET], provenanceDesMilieux: maison },
+      { id: 'region-0', label: 'Nouvelle région', milieux: [FORET, PRAIRIE], provenanceDesMilieux: maison },
+      { id: 'region-0', label: 'Nouvelle région' },
+    ]);
   });
 });

@@ -5938,6 +5938,7 @@ export const fr = {
   'codex.fiche.valeur1EncConserve': 'Valeur (1 Enc, conservé)',
   'codex.fiche.lieux': 'Lieux',
   'codex.fiche.factions': 'Factions',
+  'codex.fiche.milieux': 'Milieux',
   'codex.fiche.plansDeCarriere': 'Plans de carrière',
   'codex.fiche.lieuxServices': 'Établissements',
   'codex.fiche.niveaux': 'Niveaux',
