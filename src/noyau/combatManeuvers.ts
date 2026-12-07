@@ -134,6 +134,10 @@ function floatTag(tgt: Combatant, text: string): void {
  *  voie SILENCIEUSE (non-héros/Surpris) ET la voie CASCADE (héros influençable) tirent à l'identique. */
 export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number) => EntreeDuJournal[] | void;
 
+/** La ligne d'un Sort qui n'atteint plus son NI sur `cible` (`dr` < `ni`). LDB 46 l.24 ; LDB 85 l.302 */
+export const ligneDuSortSousLeNI = (cible: Combatant, sort: string, dr: number, ni: number): EntreeDuJournal =>
+  ligneDeTexte(t('cf.resistanceALaMagieNI', { name: nomDe(cible), spell: sort, dr, ni }));
+
 /**
  * Application des EFFETS d'une manœuvre à UNE cible qui a PERDU l'opposition (ou n'en avait pas) — la
  * conséquence de `hitOne`, extraite en fonction PARTAGÉE : les effets AUTHORÉS (`def.effects`, GameOp :
@@ -142,10 +146,6 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
  * (entraînement de la Langue). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
  * par l'applier de cascade `defenseDeManoeuvre` (héros influençable). Renvoie les lignes de journal.
  */
-/** La ligne d'un Sort qui n'atteint plus son NI sur `cible` (`dr` < `ni`). LDB 46 l.24 ; LDB 85 l.302 */
-export const ligneDuSortSousLeNI = (cible: Combatant, sort: string, dr: number, ni: number): EntreeDuJournal =>
-  ligneDeTexte(t('cf.resistanceALaMagieNI', { name: nomDe(cible), spell: sort, dr, ni }));
-
 export function applyManeuverEffects(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined, rng: RNG,
 ): EntreeDuJournal[] {
