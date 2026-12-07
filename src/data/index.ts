@@ -419,6 +419,12 @@ const STAKE_ENTRY_POOLS = {
   qualities: (id) => qualities.some((q) => q.id === id),
   etats: (id) => etats.some((e) => e.id === id),
   creatures: (id) => creatures.some((c) => c.id === id),
+  // L'espèce de la rangée tirée du Tableau des Races aléatoires (`especesAleatoires`). LDB 04 l.91
+  especes: (id) => !!findSpeciesById(id),
+  // La carrière de la rangée tirée du Tableau des Classes et Carrières aléatoires (`carrieresAleatoires`). LDB 05 l.214
+  careers: (id) => !!findCareerById(id),
+  // Le signe de la rangée tirée du Tableau des Signes astrologiques (`stars.json`). ADE II 03 l.36
+  stars: (id) => stars.some((s) => s.id === id),
   regles: (id) => regles.some((r) => r.id === id),
   actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),

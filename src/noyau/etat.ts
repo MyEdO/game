@@ -1,4 +1,4 @@
-import type { CreationEnCours } from './creation/creationEnCours';
+import type { BrouillonTire, CreationEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -644,6 +644,9 @@ export interface EtatDeJeu {
   /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur, que `net.ownership` attribue au siège qui la
    *  crée, et l'entrée de son engagement ; `null` sans. #6048 */
   creation: CreationEnCours | null;
+  /** La levée en cours d'un générateur (`leverLeBrouillon`, `creationEnCours.ts`) : son brouillon et son porteur, qu'aucun
+   *  siège ne tient ; posée et retirée dans le même appel, jamais sauvée. `null` sans. #6118 */
+  levee: BrouillonTire | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -1075,6 +1078,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     prochainId: 1,
     suiteDesBrouillons: { graine: 0, rang: 0 },
     creation: null,
+    levee: null,
     partyPos: { x: 0, y: 0 },
     lightLevel: null,
     flags: {},

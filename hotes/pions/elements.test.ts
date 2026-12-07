@@ -78,7 +78,11 @@ function ecran(o: PartieDeLHote) {
     if (erreur) throw erreur;
   };
   const appel = (verbe: string, ...args: unknown[]) => (jeu: Jeu) => 'type' in jeu && jeu.type === verbe && args.every((a, i) => jeu.args[i] === a);
-  return { racine, jouant, cliquer, appel, panneau: () => panneau };
+  /** Clique la plaque armée de chaque fenêtre, tant qu'une fenêtre se dessine. */
+  const viderLesFenetres = () => {
+    for (let n = 0; fenetreADessiner(o.partie.etat()) && n < 20; n++) cliquer(racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee'));
+  };
+  return { racine, jouant, cliquer, appel, viderLesFenetres, panneau: () => panneau };
 }
 
 describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
@@ -227,6 +231,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
         const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
         if (tirage) e.cliquer(tirage);
+        e.viderLesFenetres();
       }
       const augmentation = choix().find((c) => c.dataset.id!.startsWith('augmentation/'));
       if (augmentation) e.cliquer(valeurs(augmentation).find((b) => b.textContent === '5'));
@@ -245,7 +250,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const ouverte = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'effets-scriptes', { graine: 7 }), () => {});
     const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
     const e = ecran(o);
-    for (let n = 0; fenetreADessiner(o.partie.etat()) && n < 20; n++) e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee'));
+    e.viderLesFenetres();
     jouerLeJeu(o, { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 6 }] }, null);
     const signer = zonesDeLEtat(o.partie.etat())['exploration.gestes'].find((b) => b.libelle.startsWith('Avis d’enrôlement'));
     expect(signer, 'à portée, l’avis offre son geste d’exploration').toBeDefined();

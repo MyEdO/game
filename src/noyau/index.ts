@@ -710,8 +710,17 @@ export {
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
-export { buildHero, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './creation/brouillon';
-export { fillDraftDefaults } from './creation/defauts';
+export {
+  buildHero,
+  especesOffertes,
+  newDraft,
+  rangeesDuTirageDEspece,
+  recrueDeLaCarriere,
+  withCareer,
+  withSpecies,
+  type CreatorDraft,
+  type StepId,
+} from './creation/brouillon';
 export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, type Faute } from '../data/schemas/validate';
@@ -728,7 +737,6 @@ export {
   type PageDeCreation,
   type RubriqueDeCreation,
 } from './creation/vueDeLaCreation';
-export { tirerUneEspeceOfferte } from './creation/brouillon';
 export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export {

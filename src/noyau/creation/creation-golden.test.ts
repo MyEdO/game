@@ -9,6 +9,7 @@ import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { groupesDe } from '../../engine/groups';
 import { newDraft, withSpecies, withCareer, buildHero, careerSkillEntries, careerAdvTotal, evenCareerSkillAdvances, type CreatorDraft } from './brouillon';
 import { blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { avecLesFaces } from './remplir.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const firstLevel = (id: string) => levelsForCareer(id, cat)[0];
@@ -38,7 +39,7 @@ function empreinte(h: Combatant) {
 
 /** Un témoin sans `skillAdvances` porte la répartition par défaut (`evenCareerSkillAdvances`). */
 const brouillon = (seed: number, speciesId: string, careerId: string, choix: Partial<CreatorDraft>): CreatorDraft => {
-  const d: CreatorDraft = { ...withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId), charsRolled: true, talentsRolled: true, label: 'Témoin', ...choix };
+  const d: CreatorDraft = { ...avecLesFaces(withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId)), talentsRolled: true, label: 'Témoin', ...choix };
   return choix.skillAdvances ? d : { ...d, skillAdvances: evenCareerSkillAdvances(d, cat) };
 };
 

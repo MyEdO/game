@@ -4,7 +4,7 @@
  * et règle l'acte et le Test en choix nommés (`fenetreDuSoin`), chaque option fermée avec sa raison.
  */
 import { describe, it, expect } from 'vitest';
-import { drainer, gestesDessines, table, type Reponse, enFocus } from './pont.testkit';
+import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Bouton, Choix } from '../../../src/hote/elements';
 import { type Suite } from './pont';
@@ -12,19 +12,7 @@ import { clicDuCombattant } from '../../../src/hote/projection';
 
 const { appel } = table();
 
-/** Joue le geste que l'Entrée jouerait, ou la première valeur ouverte d'un choix de la fenêtre, tant qu'une fenêtre tient
- *  la main, réglages compris (le choix d'une étape de cascade). */
-function viderLesFenetres(suite: Suite): Suite {
-  for (let pas = 0; suite.vue.projection.fenetre; pas++) {
-    expect(pas, 'les fenêtres se vident').toBeLessThan(20);
-    const g = gestesDessines(suite.vue);
-    const b = g.find((x): x is Bouton => x.type === 'bouton' && x.focus) ?? g.flatMap((x) => (x.type === 'choix' ? x.valeurs : [])).find((v) => !v.refus)!;
-    ({ suite } = drainer(appel, appel('jouer', b.jeu)));
-  }
-  return suite;
-}
-
-const jouer = (r: Reponse): Suite => viderLesFenetres(drainer(appel, r).suite);
+const jouer = (r: Reponse): Suite => fenetresVidees(appel, drainer(appel, r).suite);
 const offre = (suite: Suite, id: string): Bouton => suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).find((b) => b.id === id)!;
 
 describe('le soin par le pont', () => {

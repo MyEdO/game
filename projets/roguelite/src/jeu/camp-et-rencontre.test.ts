@@ -94,7 +94,8 @@ describe('la rencontre, salle à choix', () => {
     if (intimider.consequence.type !== 'combat') throw new Error('intimider : une conséquence de combat');
     const declares = [...intimider.consequence.adversaires].sort();
     const issues = new Set<boolean>();
-    for (let g = 1; g <= 30 && issues.size < 2; g++) {
+    // Graines mesurées : le premier Test raté, puis le premier réussi, de 1 à 60.
+    for (const g of [1, 46]) {
       const e = devant('rencontre', g);
       const choisi = e.engages[0].c.id;
       const r = recit(agirDansLaSalle(e, 'intimider', choisi));
@@ -120,15 +121,15 @@ describe('la rencontre, salle à choix', () => {
 
   it('le tirage des salles : un combat d’abord, un camp avant le maître, une rencontre (`RENCONTRES`) au plus par expédition, chacune tirée', () => {
     const vues = new Set<string>();
+    const e = nouvellePartie(1);
+    poserLeNiveau(e, 'cartographe', 3);
     for (let g = 1; g <= 60; g++) {
-      const e = nouvellePartie(g);
-      poserLeNiveau(e, 'cartographe', 3);
       for (const d of DESTINATIONS) {
         expect(partir(e, d.id, [e.roster[0].c.id])).toBeNull();
         const types = e.expedition!.salles.map((s) => s.type);
         const rencontres = types.filter((t) => (RENCONTRES as readonly string[]).includes(t));
         expect(rencontres.length).toBeLessThanOrEqual(1);
-        expect([types[0], types[types.length - 2], types[types.length - 1]], `graine ${g}, ${d.id}`).toEqual(['combat', 'camp', 'boss']);
+        expect([types[0], types[types.length - 2], types[types.length - 1]], `départ ${g}, ${d.id}`).toEqual(['combat', 'camp', 'boss']);
         rencontres.forEach((t) => vues.add(t));
         e.modifierContenu((contenu) => { contenu.expedition = null; });
       }

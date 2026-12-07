@@ -36,7 +36,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
 import type { GameOp } from '../engine/ops';
 
-const ENTREES = { graine: 5252, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 7, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
 const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;

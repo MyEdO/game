@@ -4,6 +4,7 @@ import { COND, hasCondition, poserEtatAAuteur } from '../../../../src/engine/con
 import { agirDansLaSalle, EPREUVES, herosDuGroupe, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
+import { relireLaPartie } from './partie.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -20,7 +21,7 @@ describe('la cache piégée, salle à choix', () => {
 
   it('fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
     const issues = new Set<boolean>();
-    for (let g = 1; g <= 30 && issues.size < 2; g++) {
+    for (let g = 1; g <= 60 && issues.size < 2; g++) {
       const e = devant('tresor', g);
       const choisi = e.roster[NONNE].c.id;
       const avant = blessures(e);
@@ -67,9 +68,10 @@ describe('la cache piégée, salle à choix', () => {
   });
 
   it('toute carrière du roster que la carte admet joue son action sans lever', () => {
+    const salle = devant('tresor', 6);
     for (const p of PROFILS) {
       for (const action of ['fouiller', 'desarmer'] as const) {
-        const e = devant('tresor', 6);
+        const e = relireLaPartie(salle);
         const h = recrue(e, p);
         e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
         e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });

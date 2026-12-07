@@ -13,12 +13,12 @@ export const rangee = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   ...plageEntiereSchema.shape,
-  signe: z.string(),
-  classique: z.string(),
-  ascendant: z.string(),
-  dates: z.string(),
-  dieux: z.string(),
-  apparence: z.string(),
+  signe: z.string().optional(),
+  classique: z.string().optional(),
+  ascendant: z.string().optional(),
+  dates: z.string().optional(),
+  dieux: z.string().optional(),
+  apparence: z.string().optional(),
   /** Effet du signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38) — `GameOp[]`, jamais de la prose : la
    *  clé porte le nom du CONCEPT qu'elle contient (`ops`, comme `drunkenness`/`traumas`/les
    *  Critiques), et la langue unique `applyOps`/`GameOpEditor` la lit sans exception d'atelier.
@@ -26,7 +26,7 @@ export const rangee = nommerChamps(z.strictObject({
   ops: executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
   /** ADE II 03 l.63. */
   sub: plageDeSousTirageSchema.optional(),
-  desc: z.string().min(1),
+  desc: z.string().min(1).optional(),
   source: sourceRefSchema,
 }), {
   id: { label: 'identifiant' },
@@ -46,6 +46,9 @@ export const rangee = nommerChamps(z.strictObject({
   desc: { label: 'texte' },
   source: { label: 'source' },
 });
+
+/** Les champs de la rangée imprimée, que ses variantes ne répètent pas. ADE II 03 l.42-63 */
+const CHAMPS_DE_LA_RANGEE = ['signe', 'classique', 'ascendant', 'dates', 'dieux', 'apparence', 'desc'] as const;
 
 const doc = document(
   'stars',
@@ -73,6 +76,14 @@ const doc = document(
         else groupes.set(r.min, [r]);
       }
       const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} : ${message}` });
+      for (const r of table.entries) {
+        const portes = CHAMPS_DE_LA_RANGEE.filter((k) => r[k] !== undefined);
+        if (r.sub ? portes.length : portes.length < CHAMPS_DE_LA_RANGEE.length) {
+          refuser(r.sub
+            ? `la variante « ${r.id} » porte ${portes.join(', ')}, que seule sa rangée porte.`
+            : `la rangée « ${r.id} » ne porte pas ${CHAMPS_DE_LA_RANGEE.filter((k) => r[k] === undefined).join(', ')}.`);
+        }
+      }
       const bandes = [...groupes.values()].map(([r]) => r);
       const ecarts = ecartsDuDeDeLaTable(table, bandes, (r) => `la rangée « ${r.id} »`);
       if (ecarts.length) {
@@ -85,8 +96,8 @@ const doc = document(
           refuser(`${nom} regroupe des rangées de bornes hautes différentes.`);
         }
         if (autres.length === 0 && variantes.length === 0) continue;
-        if (autres.length === 0 || variantes.length !== autres.length + 1) {
-          refuser(`${nom} doit porter un signe simple ou au moins deux variantes ayant chacune un sous-tirage.`);
+        if (variantes.length < 2 || variantes.length !== autres.length) {
+          refuser(`${nom} doit porter un signe simple, ou une rangée sans sous-tirage et au moins deux variantes ayant chacune un sous-tirage.`);
           continue;
         }
         const ecartsDuSousTirage = ecartsDuDeDeLaTable(table.sub, variantes, (r) => `la variante « ${r.id} »`);

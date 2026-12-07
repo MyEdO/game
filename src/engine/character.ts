@@ -98,7 +98,7 @@ export const SPECIES_SKILLS_PLUS5 = 3;
 export const SPECIES_SKILLS_PLUS3 = 3;
 
 /** Étapes aléatoires de la création, chacune son flux (`fluxDeCreation`). */
-export type EtapeDeFlux = 'espece' | 'carriere' | 'niveaux' | 'specialisations' | 'competences-espece' | 'carriere:deux-de-plus' | 'carriere:relance' | 'carriere:variante' | 'caracteristiques' | 'signe' | 'astrologie' | 'talents' | 'bourse' | 'details' | 'possessions' | 'variante';
+export type EtapeDeFlux = 'niveaux' | 'specialisations' | 'competences-espece' | 'caracteristiques' | 'talents' | 'bourse' | 'details' | 'possessions' | 'variante';
 
 /** Le flux figé d'une étape de création, dérivé de la graine racine `seed` (`fluxDerive`). */
 export function fluxDeCreation(seed: number, etape: EtapeDeFlux, ...suite: readonly (string | number)[]): RNG {

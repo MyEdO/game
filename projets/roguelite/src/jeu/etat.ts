@@ -1,11 +1,32 @@
 /** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 ; MyEdO/game#5474 */
 import {
-  agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, LOGEMENT_DU_RELAIS, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
-  ouvrirLaPartieDuRoguelite, PartieDuRoguelite, remiseDuPlanALaRecrue, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
+  agirAuHameau,
+  brouillonDeLaRecrue,
+  dotationsDeCarriere,
+  HAMEAU,
+  idDObjet,
+  LOGEMENT_DU_RELAIS,
+  lireLaRecrue,
+  NOM_DE_VERBE,
+  nouveauContenu,
+  ouvrirLaPartieDuRoguelite,
+  PartieDuRoguelite,
+  remiseDuPlanALaRecrue,
+  especeDeLaRecrue,
+  type HerosEnVue,
+  type InitialisationDuRecrute,
   type Sejour,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
-import { candidatsAuPalier, ESPECES_RECRUTEES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
+import {
+  candidatsAuPalier,
+  estUtile,
+  MUNITIONS,
+  OR_INITIAL,
+  PROFILS,
+  SEMAINE_DE_REPOS,
+  type Profil,
+} from './valeurs';
 import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer } from './outils';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
@@ -52,8 +73,8 @@ function compagnieDeDepart(e: PartieDuRoguelite): Profil[] {
 }
 
 function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
+  const espece = especeDeLaRecrue(e.session.partie, prendreUneGraine(e), p.id);
   const rng = tirer(e);
-  const espece = tirerUneEspece(rng, p.id, ESPECES_RECRUTEES);
   const identite = p.dieux ? { ...p.identite, talent: { ...p.identite.talent, spec: choisir(rng, p.dieux) } } : p.identite;
   return { espece, identite };
 }
@@ -62,7 +83,7 @@ function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
 function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): Heros {
   const { espece, identite } = identiteDeLaRecrue(e, p);
   const graine = prendreUneGraine(e);
-  const brouillon = brouillonDeLaRecrue(graine, p.id, espece, identite, estUtile);
+  const brouillon = brouillonDeLaRecrue(e.session.partie, graine, p.id, espece, identite, estUtile);
   const apercu = lireLaRecrue(brouillon, graine);
   const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e), e.etat.catalogue);
   const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));

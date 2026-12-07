@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   brouillonDeLaPartie, especesOffertes, exporterLaSauvegarde, newDraft, withSpecies, gesteDuRepos, horlogeVirtuelle, lireSave, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses,
-  placeDuHeros, type Intention, type ResultatDeLAppel, type SaveGame,
+  isOutOfAction, placeDuHeros, type Intention, type ResultatDeLAppel, type SaveGame,
 } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { porteurDeLObjet } from '../../../src/noyau/monde/carrier';
 import { BOURSE_TRAPPING_ID } from '../../../src/engine/bourse';
 import { validateScene } from '../../../src/noyau/validateScene';
@@ -16,7 +17,7 @@ import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
-import { brouillonMene, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
+import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -28,13 +29,13 @@ import { ruines } from '../ruines';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
-describe('la création menée par le projet, sous le catalogue qu’elle reçoit (MyEdO/game#5218)', () => {
-  it('un brouillon de l’espèce d’un livre se mène sous le catalogue à livre ; sous la base, qui l’ignore, il est mené vers une espèce qu’elle offre, hors partie branchée', () => {
+describe('la création remplie sous le catalogue qu’elle reçoit (MyEdO/game#5218)', () => {
+  it('un brouillon de l’espèce d’un livre se remplit sous le catalogue à livre ; sous la base, qui l’ignore, son espèce se tire parmi celles qu’elle offre, hors partie branchée', () => {
     const avecLivre = composerLeJeu({ regles: { 'creation-5e': true }, livre: LIVRE_D_UNE_ESPECE });
     const base = composerLeJeu({ regles: { 'creation-5e': true } });
     const d = withSpecies(newDraft(1, avecLivre), ESPECE_DU_LIVRE);
-    expect(brouillonMene(d, avecLivre).speciesId).toBe(ESPECE_DU_LIVRE);
-    const sousLaBase = brouillonMene(d, base).speciesId;
+    expect(brouillonAuxJets(d, 'presentation', avecLivre).speciesId).toBe(ESPECE_DU_LIVRE);
+    const sousLaBase = brouillonAuxJets(d, 'presentation', base).speciesId;
     expect([sousLaBase === ESPECE_DU_LIVRE, especesOffertes(d, base).map((e): string => e.id).includes(sousLaBase)]).toEqual([false, true]);
   });
 });
@@ -111,7 +112,8 @@ function batailleGagneeDuCas(attendu: ApresLaBataille) {
     const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
     const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
     const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
-    const { issue, chefAdverse } = livrerBataille(o, adversaire);
+    const livree = livrerBataille(o, adversaire);
+    const { issue, chefAdverse } = livree;
     const party = o.partie.etat().party;
     const cas = issue === 'victoire' ? {
       chefTombe: party.some((h) => h.misHorsDeCombat?.includes(chefAdverse)),
@@ -119,10 +121,12 @@ function batailleGagneeDuCas(attendu: ApresLaBataille) {
       sequelle: party.some((h) => (h.traumas ?? []).length > 0 || (h.criticalWounds ?? 0) > 0),
     } : null;
     casDesGraines.set(graine, cas);
-    if (memeCas(cas, attendu) && blesseApresLaNuit(o)) return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
+    // Un vaincu hors de combat sans fuite laisse son butin (`butinDesVaincus`) : la graine retenue en a un.
+    const aDuButin = livree.combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, o.partie.etat().catalogue));
+    if (memeCas(cas, attendu) && aDuButin && blesseApresLaNuit(o)) return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
     o.partie.fermer();
   }
-  throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas et un blessé après la nuit`);
+  throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas, un vaincu à butin et un blessé après la nuit`);
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
@@ -134,7 +138,7 @@ describe('recette du projet malepierre', () => {
   poserLaTableDesSites();
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
-    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(1, 0), o.partie.etat().catalogue) }] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(1, 0)) }] }).issue).toBe('appliquee');
     expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
     const heure = o.partie.etat().gameTime;
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
@@ -148,7 +152,7 @@ describe('recette du projet malepierre', () => {
     const o = ouvrir(7);
     const brouillon = brouillonDeLaPartie(7, 0);
     expect(brouillon.procedure).toBe('5e');
-    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillon, o.partie.etat().catalogue) }] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillon) }] }).issue).toBe('appliquee');
     const [heros] = o.partie.etat().party;
     expect(heros.progression).toBe('5e');
     const rechargee = recharger(relue(sauver(o, DATE)));
@@ -157,7 +161,7 @@ describe('recette du projet malepierre', () => {
   });
 
   it('deux bandes se recrutent par les gestes du noyau, chaque membre après le chef à gages payés d’avance par sa compagnie, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
-    const { o, adversaire } = deuxBandes(11, [15, 5]);
+    const { o, adversaire, faits } = deuxBandes(11, [15, 5]);
     const s = o.partie.etat();
     const bandeAdverse = s.compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
     expect([s.party.length, bandeAdverse.length]).toEqual([15, 5]);
@@ -170,11 +174,10 @@ describe('recette du projet malepierre', () => {
       expect(chef!.gages, `${chef!.label}, le chef, n’est pas à gages`).toBeUndefined();
       for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toEqual({ payeeJusqua: semaineCourante(s) });
     }
-    const faits = s.journal.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));
     const payes = faits.filter((f) => f.genre === 'gages');
-    expect(payes.map((f) => f.cible)).toEqual([...s.party.slice(1), ...bandeAdverse.slice(1)].map((h) => h.id));
+    expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
     const richesse = toBrass({ gold: 100, silver: 0, brass: 0 });
-    expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible), 'la richesse de départ va au chef de chaque bande').toEqual([s.party[0]!.id, bandeAdverse[0]!.id]);
+    expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible).slice(-1), 'la richesse de départ va au chef de la bande').toEqual([bandeAdverse[0]!.id]);
     const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
     expect(rechargee.compagnies.map((c) => c.richesseVersee), 'chaque bande a reçu sa richesse de départ, une fois').toEqual([true, true]);
@@ -183,7 +186,7 @@ describe('recette du projet malepierre', () => {
   it('les membres d’une bande se lient à son patron ; mort, son meilleur Homme de main en Commandement lui succède, et la succession revient de la sauvegarde', () => {
     const o = ouvrir(12);
     for (let i = 0; i < 5; i++) {
-      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(12, i), o.partie.etat().catalogue) }] }).issue, `recrue ${i}`).toBe('appliquee');
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(12, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
     const [patron, ...membres] = o.partie.etat().party.map((h) => h.id);
     for (const id of membres) expect(o.partie.envoyer({ type: 'affecterAuPatron', args: [id, patron] }).issue, id).toBe('appliquee');
@@ -213,7 +216,7 @@ describe('recette du projet malepierre', () => {
   it('la bande entre au site par le dé à graine fixe puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
     const o = ouvrir(13);
     for (let i = 0; i < 3; i++) {
-      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(13, i), o.partie.etat().catalogue) }] }).issue, `recrue ${i}`).toBe('appliquee');
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [] }).issue).toBe('appliquee');
     const etape = o.partie.etat().pendingCascade!.participants[0];

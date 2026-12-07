@@ -1,11 +1,11 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { newDraft, validateStep, stepIds, talentsDone, skillsSubMessage, buildHero, type CreatorDraft } from './brouillon';
 
 /** Brouillon complet d'un Prêtre (Niveau 1 : « Béni (Au choix) »), valide à toutes les étapes. */
 function pretreComplet(): CreatorDraft {
-  return fillDraftDefaults({ ...newDraft(4242, cat), speciesId: 'humains-reiklander', careerId: 'pretre' }, 'presentation', cat);
+  return brouillonAuxJets({ ...newDraft(4242, cat), speciesId: 'humains-reiklander', careerId: 'pretre' }, 'presentation', cat);
 }
 /** Première étape que l'assistant refuse de franchir — `Suivant`/`Engager` suivent `validateStep`. */
 const premierRefus = (d: CreatorDraft) => stepIds(d, cat).map((s) => ({ s, err: validateStep(d, s, cat) })).find((x) => x.err);

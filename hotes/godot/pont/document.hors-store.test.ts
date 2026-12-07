@@ -4,7 +4,7 @@
  * la conversation à son nœud.
  */
 import { describe, it, expect } from 'vitest';
-import { drainer, table, enFocus } from './pont.testkit';
+import { drainer, fenetresVidees, table } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Bouton } from '../../../src/hote/elements';
 import { buildScene } from '../../../src/noyau/mapSpec';
@@ -60,9 +60,8 @@ const { appel } = table(undefined, null, { ...contenu, scenarios: [PUPITRE] });
 
 describe('le document par le pont', () => {
   it('lire un document, puis le refermer', () => {
-    let { suite } = drainer(appel, appel('demarrer', { scenario: 'pupitre', graine: 7 }));
-    while (suite.vue.projection.fenetre) ({ suite } = drainer(appel, appel('jouer', enFocus(suite.vue)!.jeu)));
-    ({ suite } = drainer(appel, appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 2 }] })));
+    fenetresVidees(appel, drainer(appel, appel('demarrer', { scenario: 'pupitre', graine: 7 })).suite);
+    let { suite } = drainer(appel, appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 2 }] }));
     const consulter = suite.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Pupitre : Consulter');
     expect(consulter, 'à portée, le pupitre s’offre').toBeDefined();
     ({ suite } = drainer(appel, appel('jouer', consulter!.jeu)));

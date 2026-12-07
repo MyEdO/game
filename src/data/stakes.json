@@ -2746,6 +2746,76 @@
     }
   },
   {
+    "id": "race-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Races aléatoires",
+    "cascade": "flux",
+    "template": "Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.",
+    "form": "descripteur",
+    "entryCategory": "especes",
+    "source": {
+      "book": "livre-de-base",
+      "page": 24,
+      "note": "LDB 04 l.91"
+    }
+  },
+  {
+    "id": "carriere-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Classes et Carrières aléatoires",
+    "cascade": "flux",
+    "template": "Un jet sur la colonne de sa race du Tableau des Classes et Carrières aléatoires : la rangée atteinte est sa carrière ; garder le premier jet, ou l’un des trois, rapporte le gain du tirage accepté.",
+    "form": "descripteur",
+    "entryCategory": "careers",
+    "source": {
+      "book": "livre-de-base",
+      "page": 30,
+      "note": "LDB 05 l.208-214"
+    }
+  },
+  {
+    "id": "variante-de-carriere",
+    "type": "stakes",
+    "label": "Jet optionnel de la carrière",
+    "cascade": "flux",
+    "template": "Le second lancer d’une carrière tirée, sur la table de sa variante : la rangée atteinte est la carrière qui la remplace.",
+    "form": "descripteur",
+    "entryCategory": "careers",
+    "source": {
+      "book": "aux-armes",
+      "page": 9,
+      "note": "AA 02 l.109-113"
+    }
+  },
+  {
+    "id": "signe-astrologique",
+    "type": "stakes",
+    "label": "Tableau des Signes astrologiques",
+    "cascade": "flux",
+    "template": "Un d100 sur le Tableau des Signes astrologiques : la rangée atteinte est le signe du personnage, et le garder rapporte le gain du tirage accepté.",
+    "form": "descripteur",
+    "entryCategory": "stars",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 39,
+      "note": "ADE II 03 l.36"
+    }
+  },
+  {
+    "id": "astrologie",
+    "type": "stakes",
+    "label": "Ascendant et demeures célestes",
+    "cascade": "flux",
+    "template": "Un jet sur le Tableau des Signes astrologiques pour l’ascendant, puis un par demeure céleste : chaque rangée atteinte est le signe qui la gouverne.",
+    "form": "descripteur",
+    "entryCategory": "stars",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 50,
+      "note": "ADE II 03 l.496, l.514"
+    }
+  },
+  {
     "id": "mendier-ennuis",
     "type": "stakes",
     "label": "Ennuis du mendiant",

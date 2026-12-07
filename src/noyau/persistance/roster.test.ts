@@ -11,7 +11,7 @@ import { t } from '../../i18n';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { buildHero, newDraft, rollDraftDetails, withCareer, withSpecies } from '../creation/brouillon';
-import { fillDraftDefaults } from '../creation/defauts';
+import { brouillonAuxJets } from '../creation/remplir.testkit';
 import { brouillonComplet } from '../creation/engagement.testkit';
 
 import { catalogueDuBanc } from '../banc.testkit';
@@ -44,7 +44,7 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
 
   it('restitue les couleurs tirées dans le héros et dans le brouillon du roster et de l’export', () => {
     const original = entry('elfe');
-    const draft = fillDraftDefaults(rollDraftDetails(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat), 'presentation', cat);
+    const draft = brouillonAuxJets(rollDraftDetails(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat), 'presentation', cat);
     const personnage = buildHero(draft, idsDeTest, original.hero.id, cat);
     const porteur: RosterEntry = { ...original, hero: { ...personnage, id: original.hero.id }, draft };
     const dansLeRoster = lireLeRoster(ecrireLeRoster([porteur]), cat)?.heros[0];

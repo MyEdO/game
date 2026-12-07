@@ -1,8 +1,8 @@
 /**
- * Défauts de la création (#518) — PUR : applique étape par étape des choix VALIDES
- * jusqu'à `upto` incluse, en réutilisant les gestes/dérivations de `brouillon.ts` (jamais un chemin
- * parallèle). Consommé par le pilote des compagnies de l'IA, qui complète ainsi le brouillon de ses recrues
- * (`piloteDesCompagnies.ts`), et par les bancs de test.
+ * Défauts de la création (#518) — PUR : applique étape par étape des choix VALIDES jusqu'à `upto` incluse, en
+ * réutilisant les gestes/dérivations de `brouillon.ts` (jamais un chemin parallèle), et s'arrête au tirage qu'une étape
+ * attend de la porte des jets, qu'il nomme. Le défaut d'un tirage est le tirage accepté. Consommé par la levée du noyau
+ * (`creationEnCours.creerLaLevee`) et par le testkit des bancs (`remplir.testkit.ts`). #6118
  */
 import {
   type CreatorDraft,
@@ -12,10 +12,8 @@ import {
   draftLevel,
   carrieresOffertes,
   careerCharKeys,
-  withSpecies,
   withCareer,
-  rollDraftChars,
-  rollDraftStar,
+  caracteristiquesTirees,
   rollDraftTalents,
   rollDraftWealth,
   withEvenCareerSkillAdvances,
@@ -36,14 +34,19 @@ import {
   speciesTalentChoiceEntries,
   attendSaSpec,
   probeHero,
-  especesOffertes,
   repartition,
   dotationsDuBrouillon,
   draftPorteur,
   withTrappingChoice,
   quotasDEspece,
   validateStep,
+  rangeesDuTirageDEspece,
+  rollDraftName,
 } from './brouillon';
+import { hashSeed } from '../../engine/dice';
+import { garanti } from '../../lib/garanti';
+import { rubriquesDeLaPage, type GesteDuBrouillon } from './vueDeLaCreation';
+import { t } from '../../i18n';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
@@ -61,24 +64,42 @@ import {
   type EmplacementDeDotation,
 } from '../../engine/trappingChoices';
 
-function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft {
-  if (draftSpecies(d, cat)) return d;
-  const first = especesOffertes(d, cat)[0];
-  return first ? withSpecies(d, first.id) : d;
+/** Un pas du remplissage : le brouillon rempli, et le tirage qu'il attend de la porte (`null` : aucun) ; ou le refus qui
+ *  l'arrête. */
+export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouillon | null } | { refus: string };
+type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
+
+/** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
+function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 'star', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
+  for (const r of rubriquesDeLaPage(d, page, undefined, cat)) if (r.genre === 'geste' && r.geste.geste === nom && r.refus === null) return r.geste;
+  return undefined;
 }
 
-function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+/** L'espèce : le tirage accepté (LDB 04 l.91 ; CRB 006 l.5-17), refusé si aucune espèce n'offre la carrière choisie. */
+function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
+  if (draftSpecies(d, cat)) return d;
+  if (!rangeesDuTirageDEspece(d, cat).length) return { refus: t('profil.aucuneEspece', { carriere: d.careerId }) };
+  return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
+}
+
+/** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte qui a un niveau 1. */
+function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp || draftLevel(d, 1, cat)) return d;
+  if (!d.careerRolls.length) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
   const pool = carrieresOffertes(d, cat);
   const withLevel = pool.find((c) => levelsForCareer(c.id, cat).some((l) => l.level === 1)) ?? pool[0];
   return withLevel ? withCareer(d, withLevel.id) : d;
 }
 
-function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+/** Les Caractéristiques : les dix 2d10 tirés (LDB 05 l.337), les Augmentations de carrière réparties, le Destin. */
+function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp) return d;
-  let cur = d.charsRolled ? d : rollDraftChars(d);
+  if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) {
+    return { brouillon: d, tirage: garanti(tirageOffert(d, 'chars', 'tirerLesCaracteristiques', cat), d.seed, 'tirage des Caractéristiques offert') };
+  }
+  let cur = d;
   const keys = careerCharKeys(cur, cat);
   const { total, quota } = repartition(cur, 'augmentation', cat);
   if (keys.length && total !== quota) {
@@ -96,8 +117,9 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   return cur;
 }
 
-function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft {
-  return d.star ? d : rollDraftStar(d, cat);
+/** Le signe : le tirage accepté (ADE II 03 l.36). */
+function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
+  return d.star ? d : { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
 }
 
 function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
@@ -172,11 +194,14 @@ function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   return e && v !== undefined ? fillTrappings(withTrappingChoice(cur, e.adresse, v), cat) : cur;
 }
 
-function fillDetails(d: CreatorDraft): CreatorDraft {
-  return d.label.trim() ? d : withEtatCivil(d, { label: 'Aventurier' });
+/** Le nom : tiré à la banque de la race (ADE II 02 l.327), à la graine du brouillon ; « Aventurier » sans banque. */
+function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+  if (d.label.trim()) return d;
+  const nomme = rollDraftName(d, hashSeed(`${d.seed}/nom`), false, cat);
+  return nomme.label.trim() ? nomme : withEtatCivil(d, { label: 'Aventurier' });
 }
 
-const STEP_FILLERS: Record<StepId, (d: CreatorDraft, cat: Catalogue) => CreatorDraft> = {
+const STEP_FILLERS: Record<StepId, Remplisseur> = {
   species: fillSpecies,
   variante: (d, cat) => (validateStep(d, 'variante', cat) === null ? d : { ...d, variante: null }), // LDB 76 l.45 ; #6048
   career: fillCareer,
@@ -188,16 +213,18 @@ const STEP_FILLERS: Record<StepId, (d: CreatorDraft, cat: Catalogue) => CreatorD
   presentation: (d) => d,
 };
 
-/** Applique les défauts de recette étape par étape jusqu'à `upto` INCLUSE — PUR, réutilise
- *  `brouillon.ts` (jamais un chemin parallèle) ; les étapes se relisent à chaque pas, celle qu'un choix fait naître
- *  comprise (#6003). INVARIANT : `validateStep(fillDraftDefaults(d, s), s')` est `null` pour chaque étape `s' <= s` de
- *  `stepIds(d, cat)`. */
-export function fillDraftDefaults(d: CreatorDraft, upto: StepId, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+/** Applique les défauts de recette étape par étape jusqu'à `upto` INCLUSE — PUR, réutilise `brouillon.ts` (jamais un
+ *  chemin parallèle) ; les étapes se relisent à chaque pas, celle qu'un choix fait naître comprise (#6003). S'arrête au
+ *  premier tirage attendu de la porte, qu'il nomme, ou au refus d'une étape. INVARIANT : quand `tirage` est `null`,
+ *  `validateStep(brouillon, s')` est `null` pour chaque étape `s' <= upto` de `stepIds(brouillon, cat)`. #6118 */
+export function remplirJusquAuTirage(d: CreatorDraft, upto: StepId, cat: Catalogue = catalogueDuProcessus()): PasDuRemplissage {
   let cur = d;
   for (let i = 0; ; i++) {
     const order = stepIds(cur, cat);
     const idx = order.indexOf(upto);
-    if (i > (idx === -1 ? order.length - 1 : idx)) return cur;
-    cur = STEP_FILLERS[order[i]](cur, cat);
+    if (i > (idx === -1 ? order.length - 1 : idx)) return { brouillon: cur, tirage: null };
+    const pas = STEP_FILLERS[order[i]](cur, cat);
+    if (!('seed' in pas)) return pas;
+    cur = pas;
   }
 }

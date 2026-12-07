@@ -17,7 +17,7 @@ import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
-import { fillDraftDefaults } from '../noyau/creation/defauts';
+import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { pagesDeCreation } from '../noyau/creation/vueDeLaCreation';
 import { snapshotSave } from '../noyau/index';
 import { engagerSurLeJeu } from './roster.testkit';
@@ -233,7 +233,7 @@ describe('le roster d’un jeu, jugé sous le catalogue de ce jeu (MyEdO/game#52
     const rosterA = { stockage, jeu: JEU_A };
     const tire = ouverte.partie.tirerUnBrouillon();
     expect([tire.procedure, especesOffertes(tire, catA).map((e): string => e.id).includes(ESPECE_DU_LIVRE)], 'A offre l’espèce de son livre, en 5e').toEqual(['5e', true]);
-    const d = fillDraftDefaults(withSpecies(tire, ESPECE_DU_LIVRE), 'presentation', catA);
+    const d = brouillonAuxJets(withSpecies(tire, ESPECE_DU_LIVRE), 'presentation', catA);
     const enCreation = snapshotSave(ouverte.partie.etat(), '2026-12-04T00:00:00.000Z');
     ouverte.partie.fermer();
     const idDeLEntree = rosterDeTest('a')('hero');

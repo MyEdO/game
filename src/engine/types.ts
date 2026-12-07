@@ -230,9 +230,8 @@ export interface HeroDetails {
   /** Ambitions à court / long terme (LDB 05 l.730-736). */
   ambitionShort?: string;
   ambitionLong?: string;
-  /** Astrologie (ADE II 3, optionnel) — flavor pur : signe ascendant + demeures célestes
-   *  (le signe mécanique du Personnage vit sur `Combatant.star`). `house` = id de `celestialHouses` ;
-   *  `sign` = libellé lisible (flavor figé sur la fiche, aucune mécanique n'y référence un signe). */
+  /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`) ;
+   *  le signe astral vit sur `Combatant.star`. ADE II 03 l.490-514 */
   ascendant?: string;
   dwellings?: { house: string; sign: string }[];
 }

@@ -71,6 +71,7 @@ import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';
+import { rangeeDuSigne } from '../../engine/creation';
 import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
@@ -1566,11 +1567,14 @@ const CODEX_SPECS = {
   },
   stars: {
     label: 'codex.fiche.etoiles', group: 'personnage',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('stars', cat).map((s) => depuisEnveloppe(s, {
-      sub: s.signe,
-      meta: facts(fact(tr('codex.fiche.dates'), s.dates), fact(tr('codex.fiche.dieu'), s.dieux), fact(tr('codex.fiche.ascendant'), s.ascendant)),
-      sections: sections(passiveSection(s.ops, tr('codex.fiche.effetDuSigne'), cat)),
-    }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('stars', cat).map((s) => {
+      const r = rangeeDuSigne(s, cat);
+      return depuisEnveloppe({ ...s, desc: r.desc }, {
+        sub: r.signe,
+        meta: facts(fact(tr('codex.fiche.dates'), r.dates), fact(tr('codex.fiche.dieu'), r.dieux), fact(tr('codex.fiche.ascendant'), r.ascendant)),
+        sections: sections(passiveSection(s.ops, tr('codex.fiche.effetDuSigne'), cat)),
+      }, cat);
+    }),
   },
   skills: {
     label: 'codex.fiche.competences', group: 'competences',

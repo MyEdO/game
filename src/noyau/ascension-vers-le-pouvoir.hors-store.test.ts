@@ -18,7 +18,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { engage } from './creation/engagement.testkit';
 import { newDraft, withCareer, withSpecies } from './creation/brouillon';
-import { fillDraftDefaults } from './creation/defauts';
+import { brouillonAuxJets } from './creation/remplir.testkit';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 
@@ -76,7 +76,7 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
   it('un recrutement dans sa compagnie vaut l’offrande de chaque porteur vivant, la recrue exclue ; la montée passe et l’efface', () => {
     const mort = { ...porteur('mort'), dead: true as const };
     const banc = bancDu([porteur('elu'), mort]);
-    const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
+    const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
     banc.getState().recruterLeHeros({ brouillon, id: 'recrue' });
     const offrandes = () => banc.getState().party.map((h) => [h.id, h.offrandeAuNiveau ?? null]);
     expect(offrandes()).toEqual([['elu', true], ['mort', null], ['recrue', null]]);
@@ -110,7 +110,7 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
 
   it('la création au niveau 2 d’une carrière d’ascension en est dispensée', () => {
     const banc = bancDu([]);
-    const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
+    const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
     banc.getState().recruterLeHeros({ brouillon, id: 'ne', niveau: 2 });
     expect(membre(banc, 'ne')?.careerLevel, derniereLigne(banc)).toBe(2);
   });

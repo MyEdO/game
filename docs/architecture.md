@@ -607,8 +607,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (la session d'édition et son réducteur `editer` sur l'union des gestes) ; l'éditeur web
                             appelle le pointeur et l'historique, l'éditeur Godot joue la session par le pont (`editer`).
   creation/                 BROUILLON DE CRÉATION de personnage (LDB 04/05), sans écran : `brouillon.ts` (état pur :
-                            tirages figés, bonus PX, validation, `buildHero`, tirage d’espèce parmi celles qui
-                            offrent une carrière), `defauts.ts` (`fillDraftDefaults`). `vueDeLaCreation.ts` met les
+                            tirages figés, bonus PX, validation, `buildHero`, lecture du jet d’espèce, parmi celles
+                            qui offrent une carrière), `defauts.ts` (`remplirJusquAuTirage`), `creationEnCours.ts`
+                            (création d’un siège et levée d’un générateur, tirages par la porte). `vueDeLaCreation.ts` met les
                             gestes et leurs refus dans les rubriques. Le parcours direct peut élargir les choix aux
                             lignées, carrières et spécialités accessibles et fournir la graine du nom.
   persistance/              documents PERSISTÉS, sans stockage : `elagage.ts` (`elaguerLePersiste`, seul élagage

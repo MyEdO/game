@@ -5,7 +5,7 @@
  * son entrée écrite au roster de l'hôte.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFocus } from './pont.testkit';
+import { drainer, fenetresVidees, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table } from './pont.testkit';
 import { chargerLeRoster } from '../../../src/hote/roster';
 import { zonesDeLaCreation } from '../../../src/hote/creation';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
@@ -34,7 +34,7 @@ describe('la création d’un héros par le pont', () => {
     const { pont, appel, roster, catalogue, stockage } = table();
     ouvert = pont;
     let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 7 })).suite;
-    while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+    s = fenetresVidees(appel, s);
     const avant = s.vue.zones['groupe.heros'].map((c) => c.nom);
     expect(s.vue.zones['creation.corps'], 'sans création, ses zones sont vides').toEqual([]);
     const creer = boutonDe(s, 'groupe.gestes', 'creation');
@@ -48,7 +48,7 @@ describe('la création d’un héros par le pont', () => {
     expect(s.vue.zones['creation.corps'].some((e) => e.type === 'jet'), 'avant le d100, aucun jet n’est dit').toBe(false);
     expect(boutonDe(s, 'creation.gestes', 'suivante').refus, 'la page ne se quitte pas sans race').toBe('Choisissez votre race.');
     expect(erreurDe(appel('creation', boutonDe(s, 'creation.gestes', 'suivante').jeu)), 'la suivante refusée se refuse en règle').toEqual({ categorie: 'regle', message: 'Choisissez votre race.' });
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     const d100 = elementDe(s, 'tirage') as Jet;
     expect(d100.type === 'jet' && /^\d+$/.test(d100.resultat!), 'le d100 tombé se dit').toBe(true);
     const espece = (elementDe(s, 'espece') as Puce).libelle;
@@ -60,7 +60,7 @@ describe('la création d’un héros par le pont', () => {
 
     // Carrière.
     expect(titre(s)).toBe('Carrière · 2/10');
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     const carriere = choixDe(s, 'tirees')!.valeurs.find((v) => v.presse)!.libelle;
     expect(s.vue.zones['creation.corps'].filter((e) => e.id.startsWith('variante/')).map((e) => e.id), `${carriere} n’a pas de variante : aucun second lancer`).toEqual([]);
     expect((elementDe(s, 'px') as Puce).valeur, 'la carrière du premier jet gardée vaut ses PX').toBe('+50 PX');
@@ -69,7 +69,7 @@ describe('la création d’un héros par le pont', () => {
     // Caractéristiques : les dix 2d10, les 5 Augmentations de carrière, Destin et Résilience.
     expect(titre(s)).toBe('Caractéristiques · 3/10');
     expect((elementDe(s, 'carac/capacite-de-combat') as Puce).valeur, 'avant les dés, aucune Caractéristique n’est tirée').toBeNull();
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     const augmentations = s.vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' && e.id.startsWith('augmentation/'));
     expect(augmentations.length, 'les trois Caractéristiques de carrière').toBe(3);
     s = jouer(augmentations[0].valeurs.find((v) => v.libelle === '5')!);
@@ -81,7 +81,13 @@ describe('la création d’un héros par le pont', () => {
 
     // Signe astral.
     expect(titre(s)).toBe('Signe astral · 4/10');
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
+    // L'ascendant et les cinq demeures célestes : chacune une rangée imprimée du Tableau. ADE II 03 l.496, l.514
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'astrologie')));
+    const astres = s.vue.zones['creation.corps'].filter((e): e is Puce => e.type === 'puce' && (e.id === 'ascendant' || e.id.startsWith('demeure/')));
+    const rangees = catalogue['stars.json'].entries.filter((r) => !r.sub).map((r) => r.label);
+    expect(astres.map((p) => p.libelle)).toEqual(['Ascendant', ...catalogue['astrology.json'].map((h) => h.label)]);
+    expect(astres.filter((p) => !rangees.includes(p.valeur ?? '')), 'chaque astre nomme une rangée imprimée').toEqual([]);
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 
     // Compétences de race, de carrière, Talents : chaque choix ouvert tranché par sa première option libre.
@@ -150,16 +156,16 @@ describe('la création d’un héros par le pont', () => {
   it('le second lancer (AA 02 l.109-111 ; VDM 03 l.17-19) : un bouton du jet dont la carrière a une variante, qui ne s’offre qu’une fois', () => {
     const { pont, appel } = table();
     ouvert = pont;
-    let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 3 })).suite;
-    while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+    let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 2 })).suite;
+    s = fenetresVidees(appel, s);
     const jouer = (b: Bouton): Suite => suiteDe(appel('creation', b.jeu));
     s = jouer(boutonDe(s, 'groupe.gestes', 'creation'));
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     const second = boutonDe(s, 'creation.corps', 'variante/0');
-    expect([second.libelle, second.refus], 'le premier jet tire Soldat, qui a une variante').toEqual(['Second lancer : Soldat', null]);
-    s = jouer(second);
+    expect([second.libelle, second.refus], 'à la graine 2, mesurée, le premier jet tire Soldat, qui a une variante').toEqual(['Second lancer : Soldat', null]);
+    s = fenetresVidees(appel, jouer(second));
     expect((elementDe(s, 'tirage') as Jet).resultat, 'le tirage dit le d100 et le second').toMatch(/^\d+ → \d+$/);
     expect(s.vue.zones['creation.corps'].some((e) => e.id === 'variante/0'), 'fait, il ne s’offre plus').toBe(false);
     expect(erreurDe(appel('creation', { creation: { geste: 'tirerLaVariante', args: [0] } })).categorie, 'rejoué, il se refuse').toBe('validation');

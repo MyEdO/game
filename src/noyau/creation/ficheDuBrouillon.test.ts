@@ -4,9 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  buildHero, careersForSpecies, especesOffertes, fabriqueLocale, ficheDeHerosDuBrouillon, fillDraftDefaults, newDraft, porterAuNiveau,
+  buildHero, careersForSpecies, especesOffertes, fabriqueLocale, ficheDeHerosDuBrouillon, newDraft, porterAuNiveau,
   withCareer, withSpecies, type Combatant, type CreatorDraft,
 } from '../index';
+import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT } from '../monde/planDuNiveau';
 import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
@@ -22,7 +23,7 @@ const espece = especesOffertes(vierge, cat)[0];
 const [premiere, suivante] = careersForSpecies(espece, false, cat).map((c) => c.id);
 
 /** Le brouillon complet de l'espèce offerte en tête, à la première carrière qu'elle ouvre. */
-const brouillon: CreatorDraft = fillDraftDefaults(withCareer(withSpecies(vierge, espece.id), premiere), 'presentation', cat);
+const brouillon: CreatorDraft = brouillonAuxJets(withCareer(withSpecies(vierge, espece.id), premiere), 'presentation', cat);
 
 /** Ce que la fiche doit rendre d'un héros : Caractéristiques, Compétences, Talents, sorts et carrière. */
 const mecanique = (c: Combatant) => ({

@@ -175,7 +175,8 @@ func _jouer_une_campagne(nombre: int, campagne: String) -> bool:
 
 
 ## Un héros créé et engagé par le pont, sans l'écran, dans une partie ouverte au groupe puis quittée : chaque page de la
-## création jouée par ses boutons, ses tirages puis chaque choix ouvert tranché par sa première valeur libre. Son nom,
+## création jouée par ses boutons, ses tirages et les fenêtres de jet qu'ils ouvrent, puis chaque choix ouvert tranché
+## par sa première valeur libre. Son nom,
 ## vide s'il n'entre pas au groupe.
 func _creer_un_heros() -> String:
 	var zones: Dictionary = _pont.appeler("ouvrir", {graine = 7}).vue.zones
@@ -214,9 +215,14 @@ func _creer_un_heros() -> String:
 	return nom
 
 
-## Les zones de la vue après le geste de la création que porte le bouton `b` ; `zones` si le pont le refuse.
+## Les zones de la vue après le geste de la création que porte le bouton `b`, chaque fenêtre de jet qu'il ouvre jouée
+## par son geste au focus ; `zones` si le pont le refuse.
 func _creation(zones: Dictionary, b: Dictionary) -> Dictionary:
-	return _pont.appeler("creation", b.jeu).get("vue", {zones = zones}).zones
+	var vue: Dictionary = _pont.appeler("creation", b.jeu).get("vue", {zones = zones})
+	while vue.get("projection", {}).get("fenetre") != null:
+		var focus: Array = vue.zones["fenetre.gestes"].filter(func(g: Dictionary) -> bool: return g.type == Noyau.TypeDElement.BOUTON and g.focus)
+		vue = _pont.appeler("jouer", focus[0].jeu).vue
+	return vue.zones
 
 
 ## L'élément d'id `id` de `elements`, `null` s'il n'y est pas.

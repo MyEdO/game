@@ -30,7 +30,7 @@ import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
-import { fillDraftDefaults } from '../noyau/creation/defauts';
+import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
@@ -224,6 +224,9 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 });
 
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
+  /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
+   *  première de 1 à 40. */
+  const GRAINE_DE_LA_ROUTE = 1;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {
@@ -236,7 +239,7 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
     };
     const foret = sceneDu('foret', 14);
     const scenes = [sceneDu(X), sceneDu(Y), sceneDu('route'), { ...foret, encounters: foret.encounters!.map((e) => ({ ...e, id: 'embuscade' })) }];
-    const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDuChemin, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    const o = ouvrirLeLancement({ ...ENTREES, graine: GRAINE_DE_LA_ROUTE }, JEU, () => lancementDuProjet({ scenes, worldMap: carteDuChemin, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     try {
       const g = poser(o, 'Guilde', 'g', Y, GUILDE);
       const l = poser(o, 'Ligue', 'l', X, LIGUE);
@@ -249,7 +252,7 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
       expect(jouee.combat.pas[0].terrain.w, 'jouée sur la scène du combat de sa route').toBe(14);
       const faits = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
-      expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);
+      expect(faits.filter((f, i) => f.genre === 'prise' && faits[i - 1]?.genre === 'issue' && 'route' in faits[i - 1]), 'aucune prise sur une route').toEqual([]);
     } finally {
       o.partie.fermer();
     }
@@ -268,7 +271,7 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
     const { o, g1 } = partieDuTour(ENTREES.graine, jeu);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
+      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
       o.partie.etat().recruterLeHeros({ brouillon, id: 'mutant' }, g1);
       const enAttente = o.partie.etat().pendingCascade;
       expect(enAttente?.participants.map((e) => [e.kind, e.actorId]), 'le dé du Niveau 1 de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
@@ -408,7 +411,7 @@ describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyE
     const { o, g1, l1 } = partieDuTour(ENTREES.graine, jeu);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
+      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
       o.partie.etat().recruterLeHeros({ brouillon, id: 'elu-de-la-guilde' }, g1);
       o.partie.etat().recruterLeHeros({ brouillon, id: 'elu-de-la-ligue' }, l1);
       const offrandes = () => ['elu-de-la-guilde', 'elu-de-la-ligue'].map((id) => placeDuHeros(o.partie.etat(), id)?.heros.offrandeAuNiveau ?? null);

@@ -28,7 +28,7 @@
 // module `scripts/guards/lib/*.mjs`, la garde dans `src/data/*.test.ts`.
 //
 // Cas 1 (`carriere-borne-partagee`) — doublon avec `src/data/index-moteur-ratchet.test.ts` (« contrat
-// positif rollCareer ») ? DISTINGUÉ, pas absorbé : le test existant verrouille la STRUCTURE exacte de
+// positif carriereAuJet ») ? DISTINGUÉ, pas absorbé : le test existant verrouille la STRUCTURE exacte de
 // la ligne générée (ancre `creation.ts:<ligne>` incluse) — il casse si `build-index-moteur.mjs` dérive.
 // Ce cas-ci verrouille la DÉCOUVRABILITÉ par mots-clefs, robuste à un déplacement de ligne/reformatage
 // (fenêtre de lignes, pas une ligne exacte) — la propriété que #903bis a réellement fait manquer aux
@@ -37,7 +37,7 @@
 //
 // `resolves` se borne STRICTEMENT à la section structurelle « ## Index par concept (français) »
 // (`sectionSlice`), jamais au document entier : le préambule narratif (« Pourquoi ce fichier ») cite
-// `rollCareer` à côté de « carrière »/« aléatoire », et la section « par fichier » nomme aussi le symbole —
+// `carriereAuJet` à côté de « carrière »/« aléatoire », et la section « par fichier » nomme aussi le symbole —
 // l'un ou l'autre garderait le cas VERT sans la ligne de concept générée.
 import spellsJson from '../../../src/data/spells.json' with { type: 'json' };
 
@@ -139,10 +139,10 @@ export const GROUNDING_CASES = [
     resolves(text) {
       const concepts = sectionSlice(text, CONCEPT_HEADING);
       if (concepts == null) return false;
-      return keywordWindowResolves(concepts, this.keywords, /`rollCareer`/);
+      return keywordWindowResolves(concepts, this.keywords, /`carriereAuJet`/);
     },
     // Amputation de la couche entière « Index par concept » — préambule et section « par fichier »
-    // restent intacts (et mentionnent tous deux `rollCareer`) : seule la scope structurelle de
+    // restent intacts (et mentionnent tous deux `carriereAuJet`) : seule la scope structurelle de
     // `resolves` empêche qu'ils sauvent le cas.
     sabotage(text) {
       return sectionRemoved(text, CONCEPT_HEADING);
