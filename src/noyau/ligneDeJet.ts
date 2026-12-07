@@ -80,7 +80,7 @@ interface RollLineBase {
  *    et pénalité d'États en version COMBAT (`conditionModLines` → `combatTestPenaltyParts`), comptée
  *    une seule fois. Le contrat des deux grandeurs est celui du moteur, pas de ce monteur.
  *
- * BRANCHÉ à `volatileCharLines` (`engine/characteristics.ts:68`) sur `'melee'`/`'distance'` (#1153 L3a) :
+ * BRANCHÉ à `volatileCharLines` (`engine/characteristics.ts`) sur `'melee'`/`'distance'` (#1153 L3a) :
  * ces lignes décomposent l'intérieur de la CARACTÉRISTIQUE (`effectiveChar`), donc de la valeur NUE.
  * Le canal les SORT de la base autant qu'il les pose en lignes — la valeur de combat et la cible
  * restent identiques au point près, seule la répartition base/chips change.
@@ -252,7 +252,7 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * fondu, ou fondu ET redéclaré en double — THROW en DEV et se journalise en PROD (patron
  * `rollSansPilote`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
  * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence. Un soutien déclaré porte
- * l'aide de la cible (`cibleSoutenue`) sous le `5e` ; un soutien mesuré sous l'autre cœur est refusé de même.
+ * l'aide de la cible (`cibleSoutenue`) sous le `5e`.
  */
 export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   const t = spec.test ?? {};
@@ -293,13 +293,6 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy();
-  // L'aide d'un soutien est l'Avantage du `5e` et le bonus du `4e`, jamais l'autre : un soutien mesuré sous un autre
-  // cœur que celui du jet est refusé comme une reconstruction ratée. CRB 024 l.144 ; LDB 12 l.187-200
-  if (spec.soutien && (policy.coeur === '5e' ? spec.soutien.bonus !== 0 || !spec.soutien.avantage !== !spec.soutien.count : !!spec.soutien.avantage)) {
-    const msg = `[seam] rollLine : soutien mesuré hors du cœur ${policy.coeur} du jet (bonus ${spec.soutien.bonus}, Avantage ${spec.soutien.avantage ? 'oui' : 'non'}).`;
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
-  }
   const cible = cibleDuTest(value, spec.difficulty, combine, policy);
   return {
     base: split.base - fusedSum,

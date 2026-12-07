@@ -24,7 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
  *
  * BASELINE : les callsites résiduels sont listés ci-dessous avec leur déclencheur (43 au relevé
  * initial du 2026-07-18 : les sorts, les activités de mer/voyage et TOUS les effets déclenchés — traits,
- * talents, qualités, symptômes, États, psychologie, via `effectSourcesOf` — sont désormais ancrés). La
+ * talents, qualités, symptômes, États, psychologie, via `effectSourcesOf` — sont ancrés). La
  * garde échoue sur toute NOUVELLE source non ancrée, et AUSSI quand un callsite listé a été ancré sans
  * être ôté de la liste : la baseline ne peut que DÉCROÎTRE.
  *

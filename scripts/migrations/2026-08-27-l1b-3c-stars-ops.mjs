@@ -4,7 +4,7 @@
  * MOTIF MESURÉ : la valeur portée par ce champ est un `GameOp[]` (`z.array(gameOpSchema)`,
  * `src/data/schemas/defs/stars.ts`) — `charMod` et `grantTalent`, lus par `applyStarOps`
  * (`src/engine/creation.ts`) et rendus par `GameOpEditor`. Le nom `effect` le faisait classer en
- * PROSE par le détecteur de structures (rôle `prose`, cible `desc`) ; il porte désormais le nom du
+ * PROSE par le détecteur de structures (rôle `prose`, cible `desc`) ; `ops` porte le nom du
  * CONCEPT qu'il contient, la même graphie `ops` que `drunkenness`/`traumas`/les Critiques.
  *
  * ENTRÉES : `src/data/stars.json` (la seule donnée lue et écrite).

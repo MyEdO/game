@@ -56,7 +56,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
       const carte = await p.$eval('.socle-compagnie .carte.retrait', (c) => ({ sejour: c.querySelector('.libelle-valeur.mesure')?.textContent ?? '', marque: !!c.querySelector('.au-portrait > .medaillon'), vie: !!c.querySelector('.jauge.cire') }));
       constater(carte.sejour.includes('Hospice') && carte.sejour.includes('3 j') && carte.marque && !carte.vie, `8 : la carte du héros à l’hospice porte la marque du bâtiment et ses jours restants, sans barre de vie (${carte.sejour})`);
     }
-    await clic(p, 'button[data-a="batiment"][data-id="temple"]'); await image(p, '6-chapelle', l);
+    await clic(p, 'button[data-a="batiment"][data-id="hospice"]'); await image(p, '6-chapelle', l);
     await clic(p, '[data-a="fermer-panneau"]'); await clic(p, 'button[data-a="batiment"][data-id="cartographe"]'); await clic(p, '[data-a="preparer"]');
     if (l === 1280) constater(await p.$eval('.socle-compagnie .carte.retrait', (c) => c.disabled), '8 : le héros à l’hospice ne peut pas partir');
     await image(p, '8-depart', l);

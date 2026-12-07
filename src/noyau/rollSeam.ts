@@ -4,7 +4,7 @@
  * `rollFlowFactory.ts`) + `cascade.ts` (séquenceur) — RIEN de parallèle.
  *
  * `openRoll` DÉCRIT un jet (`RollRequest`) et une CONTINUATION enregistrée par `kind`
- * (`applierDe`, `cascade.ts:94`) ; la porte DÉRIVE la surface des PORTEURS RÉELS du jet
+ * (`applierDe`, `cascade.ts`) ; la porte DÉRIVE la surface des PORTEURS RÉELS du jet
  * (#1479) via les prédicats EXISTANTS (`surfaceOf`/`cadenceAuto`/`resoluSousOrdres`) :
  *   M = modale influençable (`startCascade`, propriétaire = l'acteur humain) ;
  *   V = étape visible-lançable MJ (`startCascade`, propriétaire = le siège `gmSeat` — un `actorId`
@@ -41,7 +41,7 @@ import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, OpposedFreeze,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -63,7 +63,9 @@ import {
   rollTableStep,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import type { EntreeDuJournal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../engine/journal';
+import type { VainqueurOppose } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 import { testValue, partyBest, partyAssisted, type SupportDetail, type TestDesigne } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -112,15 +114,15 @@ export interface RollRequest {
     | { partyBest: { assisted?: boolean } }
     | { participants: BatchParticipant[] };
   /** Le NOM DE L'ACTION SEUL (« Forcer le rythme », « Prière », « Désertion »…) — CHAMP STRUCTURÉ
-   *  DISTINCT de `test` (fix de classe #352 : l'ancien `test.label` texte-libre pouvait se confondre
-   *  avec la compétence). Rendu UNIQUEMENT en position de TITRE (`rollTitle`) — jamais recomposé avec
+   *  DISTINCT de `test` (#352 : un libellé texte-libre dans `test` se confondrait avec la
+   *  compétence). Rendu UNIQUEMENT en position de TITRE (`rollTitle`) — jamais recomposé avec
    *  le nom de l'acteur/la compétence/la difficulté au call-site. */
   actionLabel: string;
   /** Le TEST déclaré — SEULE source des ids compétence/carac (réf structurée, passe telle quelle à
    *  `testValue`). AUCUN champ de texte ici : le libellé de compétence affiché est TOUJOURS DÉRIVÉ de
    *  `skill`/`spec`/`characteristic` par `testSkillLabel` (`data`) — insurchargeable,
-   *  un call-site ne peut plus injecter de texte en position de compétence. */
-  /** `noSupport` : Test de résistance (maladie/poison/peur/danger…) — coupe le Soutien du côté
+   *  un call-site n'injecte aucun texte en position de compétence.
+   *  `noSupport` : Test de résistance (maladie/poison/peur/danger…) — coupe le Soutien du côté
    *  `partyBest` (LDB 12 l.197), pour éviter qu'un futur appelant câble un Soutien interdit. */
   test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId; noSupport?: boolean };
   difficulty: Difficulty;
@@ -163,6 +165,22 @@ export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; a
 export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat?: Catalogue): PlayerText | undefined;
 export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
   return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test, cat) : undefined;
+}
+
+type EntreeDOpposition = Extract<EntreeDuJournal, { sorte: 'opposition' }>;
+
+/** L'entrée d'un Test OPPOSÉ à jet FIGÉ, que l'hôte rédige : l'attaquant figé, nommé comme la fenêtre le nomme
+ *  (`opposedAttackerLabel`), contre le jet du `defenseur`, son DR accordé compris (`bonusSL`). LDB 12 l.160 ; LDB 62 l.280 */
+export function entreeDOppositionFigee(
+  opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL'>,
+  defenseur: Omit<EntreeDOpposition['defenseur'], 'drAccorde'>, vainqueur: VainqueurOppose, cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal {
+  return {
+    sorte: 'opposition',
+    attaquant: campDuJet(opp.attackerName, { libelle: garanti(opposedAttackerLabel(opp, cat), opp.attackerName, 'libellé du jet figé') }, opp.aT),
+    defenseur: { ...defenseur, ...(opp.bonusSL ? { drAccorde: opp.bonusSL } : {}) },
+    vainqueur,
+  };
 }
 
 /** Cible Codex du NOM d'un jet (la Compétence ou la Caractéristique lancée) — identité STABLE, jamais un
@@ -614,7 +632,7 @@ function refusSansSujet(ou: string): undefined {
 }
 
 /** Résout un test skill/characteristic SIMPLE (mono, côté `actorId`) en `CascadeStep`
- *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts:308-392`)
+ *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts`)
  *  réduit au cas générique (pas de candidats/mod social : hors périmètre du seam Ronde 0). */
 function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep | undefined {
   const state = get();
@@ -1092,8 +1110,8 @@ interface MonoBase {
   menace?: MenaceId;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
-  /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ n'est plus optionnel, une
-   *  étape mono ne peut PLUS se déclarer sans parler de son enjeu. La valeur peut être `undefined`
+  /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
+   *  étape mono ne se déclare pas sans parler de son enjeu. La valeur peut être `undefined`
    *  (résiduel : un porteur non résoluble, cf. `monoStep`, qui le REFUSE bruyamment) — ce que le type
    *  supprime, c'est l'omission SILENCIEUSE, celle qui ne se voyait qu'au scan textuel.
    *

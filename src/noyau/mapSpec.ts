@@ -141,12 +141,12 @@ export type ReliefSpec =
   | { cell: [number, number]; height: number; z?: number }
   | { ramp: [number, number, number, number]; from: number; to: number; z?: number };
 
-/** Une liaison de marqueur ASCII → pose. `'heroStart'` (départ héros), `{entry}` (point d'entrée),
- *  `{emplacement}` (poste d'artillerie), ou un TEMPLATE partiel de `SceneEntity` (posé par `pasteEntity`). */
 /** Enrôle l'entité posée par un marqueur bind dans la rencontre `enc` (côté/IA/monture) — l'id étant
  *  GÉNÉRÉ à la pose (positions venant de l'ASCII), c'est le SEUL moyen de l'ajouter au roster. */
 export type BindMember = { enc: string; side?: Equipe; ai?: boolean; mount?: boolean };
 
+/** Une liaison de marqueur ASCII → pose. `'heroStart'` (départ héros), `{entry}` (point d'entrée),
+ *  `{emplacement}` (poste d'artillerie), ou un TEMPLATE partiel de `SceneEntity` (posé par `pasteEntity`). */
 export type BindSpec =
   | 'heroStart'
   | { entry: string }
@@ -215,6 +215,7 @@ export interface MapSpec {
   desc?: string;
   ambiance?: Scene['ambiance'];
   weather?: Scene['weather'];
+  visibilite?: Scene['visibilite'];
   ambientLight?: string;
   metresPerTile?: number;
   music?: Scene['music'];
@@ -483,7 +484,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
 
   for (const body of scene.architecture ?? []) {
     // CIEL DÉCLARÉ à la COLONNE : une `roofExclusions` dispense la case de couverture à TOUS ses
-    // étages, comme la dérivation qui n'y pose plus aucune masse (`deriveArchitectureMasses`) —
+    // étages, comme la dérivation qui n'y pose aucune masse (`deriveArchitectureMasses`) —
     // l'exiger à l'étage du dessous réclamerait un toit sous le ciel que l'auteur vient d'ouvrir.
     const sky = new Set<string>();
     for (const cells of roofExclusionsByZ(body).values()) for (const key of cells) sky.add(key);
@@ -638,6 +639,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.desc !== undefined) s.desc = spec.desc;
   if (spec.ambiance !== undefined) s.ambiance = spec.ambiance;
   if (spec.weather !== undefined) s.weather = spec.weather;
+  if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
   if (spec.music !== undefined) s.music = spec.music;
   if (spec.rest !== undefined) s.rest = spec.rest;
   if (spec.startMessage !== undefined) s.startMessage = spec.startMessage;

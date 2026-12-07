@@ -594,6 +594,65 @@
     ]
   },
   {
+    "id": "vomi-bileux",
+    "type": "maneuvers",
+    "label": "Vomi bileux",
+    "kind": "souffle",
+    "activation": "free",
+    "coutEnAvantage": 3,
+    "stat": "capacite-de-tir",
+    "defense": "esquive",
+    "ciblage": "zone",
+    "range": {
+      "bonusOf": "endurance",
+      "plus": 20
+    },
+    "blast": {
+      "bonusOf": "force"
+    },
+    "magic": true,
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT 10 l.169"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "sum": [
+                    {
+                      "bonusOf": "endurance"
+                    },
+                    {
+                      "bonusOf": "force-mentale"
+                    }
+                  ]
+                },
+                "ignoreTB": false,
+                "ignoreAP": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "Esquive — réussie : le vomi est évité. Ratée : Dégâts égaux au Bonus d’Endurance plus le Bonus de Force Mentale de l’attaquant{regleDuType}.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "vomissement"
+    }
+  },
+  {
     "id": "hurlement-fantomatique",
     "type": "maneuvers",
     "label": "Hurlement fantomatique",

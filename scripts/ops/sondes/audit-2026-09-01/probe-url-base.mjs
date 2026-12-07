@@ -1,5 +1,5 @@
 // SONDE (lecture seule) — FUITE de `setupFiles` entre worktrees. Rejoue l'ordre d'essai de vitest
-// 2.1.9 (chunk `resolveConfig`) pour `setupFiles: ['./src/test-setup.ts']` (`vite.config.ts:65`) :
+// 2.1.9 (chunk `resolveConfig`) pour `setupFiles: ['./src/test-setup.ts']` (`vitest.config.ts`) :
 // la base est `new URL(pathToFileURL(root))` SANS slash final, donc `new URL('./src/…', base)`
 // efface le DERNIER segment du chemin — un worktree posé D'UN NIVEAU sous la racine principale
 // résout son setup sur l'arbre PRINCIPAL. Les worktrees plus profonds (`.claude/worktrees/x`)

@@ -71,7 +71,7 @@ export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string
  * ENUM NOMMÉ (#1694) — la FABRIQUE d'un univers fermé dont chaque valeur porte son libellé FR SUR LE
  * NŒUD, à sa déclaration : `z.enum(Object.keys(valeurs)).meta({ valeurs })`. Couverture et ORDRE sont
  * vrais PAR CONSTRUCTION (les options SONT les clés de la table), si bien qu'aucun contrôle externe
- * n'a plus à les vérifier, et qu'un site d'affichage lit le libellé par `libelleDeValeur(noeud, v)`
+ * n'a à les vérifier, et qu'un site d'affichage lit le libellé par `libelleDeValeur(noeud, v)`
  * (`grammaire/meta.ts`) au lieu de tenir sa propre table par valeur.
  *
  * Le porteur est le NŒUD, jamais la clé de premier niveau : un enum niché (`[].outcomes[].on`) ou
@@ -81,7 +81,7 @@ export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string
  * ce que la règle FAIT quand cette valeur est choisie. Une réf nue, jamais une prose de source
  * (règle stricte 5).
  *
- * `.extract`/`.exclude` sont REFUSÉS sur un enum nommé : zod 4.4.3 rend un NOUVEAU nœud dont la
+ * `.extract`/`.exclude` sont REFUSÉS sur un enum nommé : zod rend un NOUVEAU nœud dont la
  * `.meta()` est vide (mesuré) — le sous-univers perdrait ses libellés EN SILENCE. Un sous-univers se
  * déclare par son propre `enumNomme`. Le refus posé ci-dessous n'est PAS un verrou par construction :
  * il ne couvre que l'usage DIRECT de l'instance, un clone (`.describe(…)`, `.meta(…)`, `.optional()`)
@@ -97,7 +97,7 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
   const noeud = z.enum(options).meta({ valeurs, ...(hints ? { hints } : {}) });
   const refuse = (op: string) => (): never => {
     throw new Error(
-      `enumNomme : \`.${op}()\` sur un enum NOMMÉ rendrait un nœud SANS ses libellés de valeurs (zod 4.4.3 : la meta ne suit pas le sous-enum) — déclarer le sous-univers par son propre \`enumNomme\`.`,
+      `enumNomme : \`.${op}()\` sur un enum NOMMÉ rendrait un nœud SANS ses libellés de valeurs (zod : la meta ne suit pas le sous-enum) — déclarer le sous-univers par son propre \`enumNomme\`.`,
     );
   };
   const site = noeud as unknown as Record<string, unknown>;
@@ -893,7 +893,7 @@ export function profilChiffreSchema<V extends z.ZodType>(valeur: V) {
   ), tableTotale(charStatKeySchema.options, cle => ({ label: libelleDeValeur(charStatKeySchema, cle) }))), 'profilChiffreSchema', 'profil');
 }
 
-/** `SizeCategory` (`src/engine/size.ts:14`) — CANON de la Taille (LDB 85), porte UNIQUE des defs qui
+/** `SizeCategory` (`src/engine/size.ts`) — CANON de la Taille (LDB 85), porte UNIQUE des defs qui
  *  nomment une catégorie (`trappings.sizeFor`, `CustomStatblock.size`). */
 export const sizeCategorySchema = enumNomme({
   minuscule: 'Minuscule',
@@ -998,7 +998,7 @@ export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.
 /** La contenance d'un contenant (`container`). */
 export const contenantSchema = nommerChamps(z.strictObject({ capacity: z.number() }), { capacity: { label: 'Capacité' } });
 
-/** `Money` (`src/engine/money.ts:10`) — bourse à 3 dénominations, toutes CHIFFRÉES : la forme des
+/** `Money` (`src/engine/money.ts`) — bourse à 3 dénominations, toutes CHIFFRÉES : la forme des
  *  CATALOGUES (`trappings`/`creatures`/`vehicles`/`mass-battle`), qui impriment un montant complet. */
 export const moneySchema = nommerChamps(z.strictObject({ gold: z.number(), silver: z.number(), brass: z.number() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }, { label: 'montant' });
 
@@ -1063,7 +1063,7 @@ export type ProfilDeVoile = z.output<typeof profilDeVoileSchema>;
 const AXES_DE_LA_METEO_MARINE = {
   precipitations: ref('seaPrecipitation'),
   temperature: ref('seaTemperature'),
-  visibilite: ref('seaVisibility'),
+  visibilite: ref('visibilite'),
   vent: ref('seaWind'),
 };
 const META_DE_LA_METEO_MARINE = {

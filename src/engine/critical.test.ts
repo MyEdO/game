@@ -25,12 +25,10 @@ import { entreeDeFait, faitsDe } from './faits';
 import { campOf } from './relations';
 import type { EntreeDuJournal } from './journal';
 
-/**
- * Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
- * (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 07). Le corps de ce fichier est
- * PARAMÉTRÉ par `jeu` partout où la règle est la même — ce qui reste propre à chacun (le modificateur
- * de SÉVÉRITÉ du d100 et la table de la rangée) est nommé, et le reste est joué deux fois.
- */
+// Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
+// (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 07). Le corps de ce fichier est
+// PARAMÉTRÉ par `jeu` partout où la règle est la même — ce qui reste propre à chacun (le modificateur
+// de SÉVÉRITÉ du d100 et la table de la rangée) est nommé, et le reste est joué deux fois.
 
 /** RNG scripté : renvoie les valeurs dans l'ordre, bornées au domaine demandé. */
 function seq(...values: number[]): RNG {
@@ -475,9 +473,9 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
 
   // LDB 18 l.237.
   it('« Oreille mutilée » (tête 61-65, l.237) : AUCUN dé consommé, un nœud de Résistance Accessible rendu', () => {
-    const r = resolveCritique('aa', cible(), 'tete', seq(63)); // un SEUL dé : la sévérité ; plus aucun jet ici
+    const r = resolveCritique('aa', cible(), 'tete', seq(63)); // un SEUL dé : la sévérité ; aucun autre jet ici
     expect(r.label).toBe('Oreille mutilée');
-    // Les États du Test (À Terre / Sonné / Inconscient, l.237) ne sont plus pré-décidés au moteur : seuls
+    // Les États du Test (À Terre / Sonné / Inconscient, l.237) ne sont pas pré-décidés au moteur : seuls
     // restent les effets IMMÉDIATS que la ligne inflige (Blessures, Assourdi, Hémorragique).
     expect(r.ops.flatMap((o) => (o.op === 'condition' ? [o.id.id] : []))).toEqual(['assourdi', 'hemorragique']);
     expect(r.traumas).toEqual([]);                              // ni plaie ni séquelle pré-posées

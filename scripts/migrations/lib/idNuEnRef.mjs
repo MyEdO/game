@@ -19,11 +19,6 @@
  * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`) ; un projet (`type: 'projet'`), la forme
  * dépôt de `texteDuDepot` (`src/noyau/worldMap.ts`).
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { serializeDataset } from '../../../src/data/schemas/serialize.ts';
-import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
-
 /**
  * @typedef {{ collection: string, ouvreur?: string }} CibleLocale
  * Une PORTÉE LOCALE : la liste `collection` (ids `id`) de l'objet qui l'ouvre, au bout du chemin `ouvreur`
@@ -38,6 +33,10 @@ import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
  * lui-même) et leurs clés porteuses (chemin de champs pointé dans l'entrée, `[]` pour chaque élément d'une
  * liste), avec leur cible : le type d'un catalogue de `catalogues`, une `CibleLocale` ou une `CibleRenommee`.
  */
+import fs from 'node:fs';
+import path from 'node:path';
+import { serializeDataset } from '../../../src/data/schemas/serialize.ts';
+import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
 
 /** Le texte du document `doc` : un projet (`type: 'projet'`) à la forme dépôt, un dataset à la sienne. */
 const serialiser = (doc) => (estObjet(doc) && doc.type === 'projet' ? `${JSON.stringify(doc, null, 1)}\n` : serializeDataset(doc));

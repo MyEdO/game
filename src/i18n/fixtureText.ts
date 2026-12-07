@@ -14,16 +14,9 @@
  * cliquets sont posés dans `src/player-text-ratchet.test.ts` (T4 : le chemin d'import, extension
  * comprise ; T5 : l'appel, sous TOUS ses bindings locaux — un alias n'est pas une porte).
  *
- * CE QUI SE PERD À CE PASSAGE, et qui se dit : le stock de fixtures FR des harnais N'EST PLUS BORNÉ.
- * Le fossile le tenait par un gel décroissant (138 appels, cible 0) ; ici, les tests sont libres de leur
- * outil. C'est le PRIX ASSUMÉ de l'extinction du fossile — les serrures T4/T5 gardent la FRONTIÈRE
- * prod/test, pas le VOLUME. Ce module distingue donc du fossile la nature du verrou, pas sa force :
- * le fossile gelait un stock de PRODUCTION en décroissance, celui-ci est muré par chemin d'import.
- *
- * Pourquoi un module distinct plutôt que le fossile prolongé : `rawText` portait une mort planifiée à 0
- * (registre des fossiles du #1318), et un stock de test qui ne descend pas l'aurait rendue fausse.
- * Séparer l'outil des harnais du fossile de production a rendu les deux comptes vrais — `src/i18n/rawText.ts`
- * est SUPPRIMÉ (#1318 E7-FINAL), et `fixtureText` reste, borné aux tests.
+ * CE QUI SE DIT : le stock de fixtures FR des harnais N'EST PAS BORNÉ, les tests sont libres de leur
+ * outil — les serrures T4/T5 gardent la FRONTIÈRE prod/test, pas le VOLUME : le verrou est muré par
+ * chemin d'import.
  */
 import type { PlayerText } from './playerText';
 

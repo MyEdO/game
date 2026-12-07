@@ -1,6 +1,7 @@
 /** Tests et Degrés de Réussite. LDB 12 ; CRB 024 ; CRB 076 l.85-115 */
 import { d100, RNG } from './dice';
-import { DIFFICULTE_PAR_DEFAUT, Difficulty, modificateurDeDifficulte } from './types';
+import { DIFFICULTE_PAR_DEFAUT, Difficulty, libelleDeDifficulte, modificateurDeDifficulte } from './types';
+import { tableTotale } from '../lib/tableTotale';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
 import { rule } from './policy';
 import type { Coeur } from './modeleDeProgression';
@@ -14,6 +15,10 @@ export const tens = (n: number): number => Math.floor(n / 10);
 
 /** Échelle de Difficulté ORDONNÉE, du plus FACILE (tresFacile +60) au plus difficile (impossible −50, EDO App.2). */
 export const DIFFICULTY_LADDER: Difficulty[] = ['tresFacile', 'facile', 'accessible', 'intermediaire', 'complexe', 'difficile', 'tresDifficile', 'presqueImpossible', 'impossible'];
+
+/** Les libellés des Difficultés de l'échelle sous le cœur `coeur`. */
+export const libellesDesDifficultes = (coeur: Coeur): Record<Difficulty, string> =>
+  tableTotale(DIFFICULTY_LADDER, (d) => libelleDeDifficulte(d, coeur));
 
 /** La Difficulté que désigne l'argument d'instance `arg` d'un porteur, par son id (`LDB 85 l.423`). Un `arg`
  *  qui n'en désigne aucune vaut `DIFFICULTE_PAR_DEFAUT` sans règle qui le fonde — `LDB 85 l.425` ne vise
@@ -575,7 +580,7 @@ export function opposedReasons(opp: OpposedResult): [VerdictReason | undefined, 
 export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict; base?: number }>(t: T, by = 1, policy: TestPolicy = getTestPolicy()): T {
   if (policy.coeur !== '5e') return { ...t, sl: enDR(t.sl + by) } as T;
   const dr = (t.drComptes ?? 0) + by;
-  const composantes = { ...(dr ? { drComptes: enDR(dr) } : {}) };
+  const composantes = dr ? { drComptes: enDR(dr) } : {};
   const { drComptes: _ancien, ...sansDR } = t;
   const brut = cibleBrute(t);
   const e = evaluateTest(t.roll, fabriquerCible(brut.valeur, dr, brut.combat, brut.aide), t.base, policy);

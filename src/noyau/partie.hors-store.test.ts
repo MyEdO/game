@@ -73,8 +73,8 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       const confirmation = partie.envoyer({ type: 'jetValider', args: ['attaque'] });
       expect(confirmation.issue).toBe('appliquee');
       expect(emis(confirmation)).toContain('anim_attack');
-      expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement.kind] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(expect.arrayContaining(['critique', 'mort']));
-      expect(partie.etat().battle!.log.map((l) => l.kind)).toEqual(expect.arrayContaining(['critique', 'mort']));
+      expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(partie.etat().battle!.log.slice(-4));
+      expect(partie.etat().battle!.log.slice(-4).map((l) => l.kind)).toEqual(['attaque', 'critique', 'critique', 'information']);
       expect(combattant(partie, E.id).conditions).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'inconscient' })]));
       expect(confirmation.evenements, 'l’État gagné par l’appel se rend, une fois').toEqual(expect.arrayContaining([{ type: 'marqueGagnee', porteur: E.id, marque: { kind: 'etat', id: 'inconscient' }, perte: null }]));
       expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).evenements.filter((e) => e.type === 'marqueGagnee' && e.marque.id === 'inconscient'), 'un État déjà porté ne se regagne pas').toEqual([]);
@@ -176,8 +176,8 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
   const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined });
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse au journal sans rien jouer ni envoyer', () => {
-    expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
-      .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege', 'poserLeContenuDuProjet']);
+    expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
+      .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
     try {
       const envoi = vi.fn();

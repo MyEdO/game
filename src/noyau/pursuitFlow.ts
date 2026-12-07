@@ -26,7 +26,7 @@
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { nomDe, nomOuAbsence } from '../engine/nom';
+import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { rollTest } from '../engine/tests';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -35,7 +35,6 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { byId, combatStakeRef } from '../data/index';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
-import { porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { testValue } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
@@ -142,9 +141,6 @@ const PURSUIT_CHOICE_KIND = 'choixDePoursuite';
 
 /** Difficulté du Test de Mouvement d'une manche : LDB 15 l.92 n'en pose aucune — le Test est nu. */
 const PURSUIT_DIFFICULTY: Difficulty = 'intermediaire';
-
-/** DR SIGNÉ — la forme sous laquelle la poursuite chiffre un Degré de Réussite (rangée, issue de jet). */
-const drSigne = (sl: number): string => `${sl >= 0 ? '+' : ''}${sl}`;
 
 /** La DISTANCE en cours, telle que les TITRES DE MANCHE la précisent (`SequenceRound.title`). */
 const distanceDite = (p: PursuitPayload): PlayerText => t('pursuit.titreDistance', { distance: p.distance, evasion: p.escapeAt });
@@ -520,19 +516,9 @@ export const GENRES_D_ETAPE = [PURSUIT_MOVE_KIND, PURSUIT_CHOICE_KIND] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Applier de la BANDE de manche : MUET côté conséquence (la résolution de la manche est GLOBALE — elle
-     *  compare tous les DR à la clôture, le réducteur de séquence) ; ne pousse qu'une ligne de journal
-     *  lisible PAR RANGÉE. Une bande sans rangées RENONCE (fail-closed, patron `bandeDeNuit`). */
-    [PURSUIT_MOVE_KIND]: (get, _set, step) => {
-      if (!step.participants) return;
-      const lines: string[] = [];
-      for (const row of step.participants) {
-        const dr = row.result?.sl ?? 0;
-        const who = nomOuAbsence(porteurParId(get(), row.id), 'combattant', row.id);
-        lines.push(t('pursuit.row', { who, label: row.label ?? t('step.pursuitMouvement'), dr: drSigne(dr) }));
-      }
-      return { applique: lines.map((x) => ligneDeTexte(x)) };
-    },
+    /** Applier de la BANDE de manche : l'issue est GLOBALE, le réducteur de séquence compare tous les DR à la clôture ;
+     *  chaque dé est dit par sa rangée. */
+    [PURSUIT_MOVE_KIND]: () => ({}),
     /** Applier de l'étape de DÉCISION (l.94) : la voie choisie est lue par le réducteur de clôture — ici,
      *  seule la phrase de ce qui a été décidé entre au récit. */
     [PURSUIT_CHOICE_KIND]: (_get, _set, step) => {

@@ -20,13 +20,14 @@ import { esc } from '../../../../hotes/kit/kit';
 import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.testkit';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { cibleDuTest } from '../../../../src/engine/tests';
+import { poserLeNiveau } from '../jeu/hameau.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
 /** Une partie à la salle d'armes au palier 1, le Soldat du roster riche de PX. */
 function salle() {
   const e = J.nouvellePartie(3);
-  e.batiments.salle = 1;
+  poserLeNiveau(e, 'salle', 1);
   const h = e.roster.find((x) => x.c.career === 'soldat')!;
   h.c.xp = 900;
   return { e, h };
@@ -36,7 +37,7 @@ function salle() {
  *  riche de `xp` PX. */
 function salle4e(carriere: string, palier: number, xp: number) {
   const e = J.nouvellePartie(3);
-  e.batiments.salle = palier;
+  poserLeNiveau(e, 'salle', palier);
   const h = heros4e(carriere, 3, xp, createHero);
   e.etat.fixerLeGroupe([...e.etat.party, h.c]);
   return { e, h: e.heros(h.c.id)! };
@@ -180,7 +181,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
 
   it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 05 l.84', () => {
     const e = J.nouvellePartie(3);
-    e.batiments.salle = 2;
+    poserLeNiveau(e, 'salle', 2);
     e.etat.fixerLeGroupe([...e.etat.party, alchimiste4eAvecMetiers(10, createHero).c]);
     const h = e.heros(e.etat.party[e.etat.party.length - 1].id)!;
     const html = progressionDuHeros(e, h);

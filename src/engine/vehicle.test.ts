@@ -12,15 +12,16 @@ import {
 } from './vehicle';
 import { modDeRegle, refDeRegle } from './reglesChiffrees';
 import { desEnSuite } from './dice.testkit';
-import { adresseDeTest, catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { adresseDeTest, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const source = { book: 'livre-de-vehicules-du-temoin', page: 1 };
 const vehicule = (id: string, endurance: number, B: number): NonNullable<LivreDeTest['vehicles.json']>[number] =>
   ({ id, type: 'vehicles', label: `Véhicule ${id}`, source, hull: { char: { endurance, B }, bodyShape: 'vehicule', propulsion: 'terrestre' } });
 
-/** Deux coques déclarées, la table des Problèmes de véhicule (EDOC 07 l.259-286) et la fiche du pas de course (EDOC 07 l.229). */
+/** Les règles des Tests, deux coques déclarées, la table des Problèmes de véhicule (EDOC 07 l.259-286) et la fiche du pas de course (EDOC 07 l.229). */
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [vehicule('voiture-temoin', 45, 50), vehicule('charrette-temoin', 25, 10)],
   'problemes-vehicule.json': {
     id: 'problemes-vehicule', type: 'problemes-vehicule', label: 'Problèmes du témoin', die: { n: 1, sides: 100 }, source,

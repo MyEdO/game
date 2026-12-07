@@ -1,6 +1,6 @@
 /**
  * Migration L-monnaie-2 (#1463) — la clé `bronze` d'un montant meurt : la 3ᵉ dénomination de la
- * bourse s'écrit `brass`, comme le porte le moteur depuis toujours (`Money`, `src/engine/money.ts:10`).
+ * bourse s'écrit `brass`, comme le porte le moteur depuis toujours (`Money`, `src/engine/money.ts`).
  * La pièce est un SOU DE CUIVRE (LDB 57 l.7) ; `bronze` est par ailleurs l'ÉCHELON de Statut
  * (`StatusTier`) — deux concepts sous un mot, un seul migre.
  *

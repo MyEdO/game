@@ -363,7 +363,7 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, roll: number)
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
   const ev = evenementDuJet(tableDuHeros(hero), roll, get().catalogue);
-  const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), roll, label: ev.label })];
+  const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), label: ev.label })];
   if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, eventRoll: roll };
   set({ interlude: { ...itl }, party: [...get().party] });
@@ -889,7 +889,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const advanceLabel = trappingLabelOf(h.craft.trappingId, cat);
       if (echoue) { // CRB 076 l.113
         h.craft = { ...h.craft, drDone: 0 };
-        return { lines: [ligneDeTexte(msg('if.craftFailed', { name: nomDe(h), label: advanceLabel }))] };
+        return { lines: [{ sorte: 'etenduEchoue', etendu: 'ouvrage', porteur: nomDe(h), objet: dataLabel(advanceLabel) }] };
       }
       h.craft = { ...h.craft, drDone };
       return {
@@ -914,7 +914,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       }
       if (echoue) { // CRB 076 l.113
         h.ritual = { ...h.ritual, drDone: 0 };
-        return { lines: [ligneDeTexte(msg('if.ritualFailed', { name: nomDe(h), label }))] };
+        return { lines: [{ sorte: 'etenduEchoue', etendu: 'rituel', porteur: nomDe(h), objet: dataLabel(label) }] };
       }
       h.ritual = { ...h.ritual, drDone };
       return {
@@ -937,7 +937,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         return { lines: ligne ? [ligne] : [] };
       }
       depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
-      const learnFails = { ...(st.learnFails ?? {}) };
+      const learnFails = { ...st.learnFails };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLePrix(get, set, tuteur);
       return {
@@ -1445,14 +1445,14 @@ function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null
   set({ bank: (bank ?? []).filter((d) => d.uid !== dep.uid), ...(retrait ? { interlude: retrait } : {}) });
   if (perdu) {
     return [ligneDeTexte(msg('if.bankLost', {
-      name: nomOuAbsence(h, 'heros', dep.heroId), roll, threshold: seuilDePerteBancaire(dep.kind, dep.rate),
+      name: nomOuAbsence(h, 'heros', dep.heroId),
       what: msg(dep.kind === 'investir' ? 'if.bankFailBank' : 'if.bankFailStash'),
       money: formatMoney(fromBrass(dep.brass)),
     }))];
   }
   if (!retrait) creditBourse(get, set, dep.heroId, fromBrass(payout));
   return [ligneDeTexte(msg('if.bankWithdraw', {
-    name: nomOuAbsence(h, 'heros', dep.heroId), money: formatMoney(fromBrass(payout)), roll: roll ?? '—',
+    name: nomOuAbsence(h, 'heros', dep.heroId), money: formatMoney(fromBrass(payout)),
     extra: dep.kind === 'investir' ? msg('if.bankInterest', { rate: dep.rate }) : '',
   }))];
 }
@@ -1462,7 +1462,7 @@ function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJ
   const dep = (get().bank ?? []).find((d) => d.uid === String(step.meta?.depotId ?? ''));
   const roll = step.result?.roll;
   if (!dep || roll == null) return [];
-  if (step.meta?.pour === 'faillite' && !step.result!.success) return [ligneDeTexte(msg('if.bankCrashOk', { roll, rate: dep.rate }))];
+  if (step.meta?.pour === 'faillite' && !step.result!.success) return [ligneDeTexte(msg('if.bankCrashOk'))];
   return solderLeDepot(get, set, dep, roll);
 }
 

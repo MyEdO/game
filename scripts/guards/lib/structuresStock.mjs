@@ -46,8 +46,8 @@ export const STRUCTURES_CIBLES = [
   { concept: "refs", signature: "ids-nus", date: "2026-08-30" },
   { concept: "monnaie", signature: "brass,gold,silver", date: "2026-08-23" },
   // #1463 L-monnaie-3 (2026-09-01) — les 6 sous-signatures NON VIDES d'un montant PARTIEL sortent du
-  // dénominateur. PREUVE : `moneyPartialSchema` (`src/data/schemas/grammaire/valeurs.ts:300`) déclare
-  // les 3 dénominations OPTIONNELLES, et `toMoney` (`src/engine/money.ts:45`) complète à 0 celles qui
+  // dénominateur. PREUVE : `moneyPartialSchema` (`src/data/schemas/grammaire/valeurs.ts`) déclare
+  // les 3 dénominations OPTIONNELLES, et `toMoney` (`src/engine/money.ts`) complète à 0 celles qui
   // manquent : un coût authoré qui n'écrit que ce qu'il chiffre EST à la forme cible. Les variantes
   // `+…` n'y sont PAS : un montant qui cohabite avec d'autres clés sur le MÊME objet est un étalement,
   // et l'étalement se migre, il ne se blanchit pas.
@@ -69,7 +69,7 @@ export const STRUCTURES_CIBLES = [
   // CIBLES, ce sont les formes que `worldmap.ts` et `narratif.ts` valident, rien à migrer.
   { concept: "marchandage-de-billet", signature: "paliers,presetId", date: "2026-10-16" },
   { concept: "marchandage-de-billet", signature: "presetId", date: "2026-10-16" },
-  // #2779 (2026-10-18) — le Test NOMMÉ : `flowTestSchema` (`src/data/schemas/grammaire/mecanique.ts:644`)
+  // #2779 (2026-10-18) — le Test NOMMÉ : `flowTestSchema` (`src/data/schemas/grammaire/mecanique.ts`)
   // désigne sa Compétence (`skill`) ou sa caractéristique (`characteristic`) avec sa `difficulty`, et
   // `testDeRegleSchema` exige `skill` + `difficulty` : ces deux graphies SONT la forme que la porte valide.
   // `char,difficulty` reste historique (`char` → `characteristic`, #1657 B2c).

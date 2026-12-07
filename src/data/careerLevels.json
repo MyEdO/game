@@ -668,7 +668,10 @@
     "trappings": [
       {
         "label": "Maison de ville",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteur",
@@ -742,7 +745,10 @@
       },
       {
         "label": "Maison de ville",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -807,7 +813,10 @@
       },
       {
         "label": "Grand hôtel particulier avec jardins",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteurs",
@@ -1318,7 +1327,10 @@
     "trappings": [
       {
         "label": "Hôtel particulier",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteurs",
@@ -1326,7 +1338,10 @@
       },
       {
         "label": "Entrepôt",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        }
       },
       {
         "monnaie": "gold",
@@ -1402,11 +1417,17 @@
       },
       {
         "label": "Grand domaine",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Entrepôts",
         "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        },
         "count": {
           "fixed": 2
         }
@@ -1623,7 +1644,10 @@
       },
       {
         "label": "Planque",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Disciple indigent",
@@ -1677,7 +1701,10 @@
     "trappings": [
       {
         "label": "Antre",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Groupe important de disciples Mendiants",
@@ -3954,7 +3981,10 @@
       },
       {
         "label": "Résidence de Gouverneur",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteur",
@@ -11492,7 +11522,10 @@
     "trappings": [
       {
         "label": "Grotte ou autre repaire",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Cultistes loyaux de la Gueule",
@@ -12774,7 +12807,10 @@
     "trappings": [
       {
         "label": "Abbaye",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       },
       {
         "label": "Bibliothèque (Théologie)",
@@ -13045,7 +13081,10 @@
       },
       {
         "label": "Temple",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       }
     ],
     "characteristics": [
@@ -14465,7 +14504,10 @@
         "of": [
           {
             "label": "Cabane",
-            "nature": "immeuble"
+            "nature": "immeuble",
+            "sorte": {
+              "id": "demeure"
+            }
           },
           {
             "id": "barge-fluviale",
@@ -16111,7 +16153,10 @@
     "trappings": [
       {
         "label": "Maison de ville avec discrète entrée arrière",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Réseau d'Entremetteurs",
@@ -16394,7 +16439,10 @@
       },
       {
         "label": "Antre",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -16913,7 +16961,10 @@
       },
       {
         "label": "Antre",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -17189,7 +17240,10 @@
     "trappings": [
       {
         "label": "Échoppe de prêteur sur gages",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "boutique"
+        }
       }
     ],
     "characteristics": [
@@ -17247,7 +17301,10 @@
       },
       {
         "label": "Entrepôt",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        }
       }
     ],
     "characteristics": [
@@ -18924,7 +18981,10 @@
         "of": [
           {
             "label": "Ferme",
-            "nature": "immeuble"
+            "nature": "immeuble",
+            "sorte": {
+              "id": "demeure"
+            }
           },
           {
             "label": "Droits de pâturage sur un grand domaine",
@@ -19966,7 +20026,10 @@
       },
       {
         "label": "Cabane isolée",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -20231,7 +20294,10 @@
       },
       {
         "label": "Maison de village",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "id": "atelier"
@@ -26642,7 +26708,10 @@
       },
       {
         "label": "Temple",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       },
       {
         "id": "robes",
@@ -26922,7 +26991,10 @@
       },
       {
         "label": "Cabane",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "id": "lampe-tempete"
@@ -26978,7 +27050,10 @@
     "trappings": [
       {
         "label": "Épave transformée en logis",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -28009,7 +28084,10 @@
     "trappings": [
       {
         "label": "Résidence permanente",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -28124,7 +28202,10 @@
       },
       {
         "label": "Maison de ville",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -30163,7 +30244,10 @@
       },
       {
         "label": "Antre chamanique",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -32596,7 +32680,10 @@
       },
       {
         "label": "Planque",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Disciple indigent",
@@ -32651,7 +32738,10 @@
     "trappings": [
       {
         "label": "Antre",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Groupe important de disciples Mendiants",
@@ -35496,7 +35586,10 @@
       },
       {
         "label": "Échoppe de prêteur sur gages",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "boutique"
+        }
       }
     ],
     "characteristics": [
@@ -35554,7 +35647,10 @@
       },
       {
         "label": "Entrepôt",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        }
       }
     ],
     "characteristics": [
@@ -36650,7 +36746,10 @@
       },
       {
         "label": "Cabane isolée",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -37845,7 +37944,10 @@
       },
       {
         "label": "Maison de ville avec discrète entrée arrière",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -38683,7 +38785,10 @@
       },
       {
         "label": "Hôtel particulier",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteurs",
@@ -38691,7 +38796,10 @@
       },
       {
         "label": "Entrepôt",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        }
       }
     ],
     "characteristics": [
@@ -38756,7 +38864,10 @@
       },
       {
         "label": "Grand domaine",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "monnaie": "gold",
@@ -38771,6 +38882,9 @@
       {
         "label": "Entrepôts",
         "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        },
         "count": {
           "fixed": 2
         }
@@ -40198,7 +40312,10 @@
     "trappings": [
       {
         "label": "Abbaye",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       },
       {
         "label": "Bibliothèque (Théologie)",
@@ -40560,7 +40677,10 @@
       },
       {
         "label": "Antre",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -41980,7 +42100,10 @@
       },
       {
         "label": "Temple",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       }
     ],
     "characteristics": [
@@ -42603,7 +42726,10 @@
       },
       {
         "label": "Antre",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -43538,7 +43664,10 @@
           },
           {
             "label": "Cabane",
-            "nature": "immeuble"
+            "nature": "immeuble",
+            "sorte": {
+              "id": "demeure"
+            }
           }
         ]
       }
@@ -46894,7 +47023,10 @@
     "trappings": [
       {
         "label": "Modeste boutique",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "boutique"
+        }
       }
     ],
     "characteristics": [
@@ -46964,11 +47096,17 @@
         "of": [
           {
             "label": "Auberge",
-            "nature": "immeuble"
+            "nature": "immeuble",
+            "sorte": {
+              "id": "auberge"
+            }
           },
           {
             "label": "Maison de ville",
-            "nature": "immeuble"
+            "nature": "immeuble",
+            "sorte": {
+              "id": "demeure"
+            }
           }
         ]
       },
@@ -47036,7 +47174,10 @@
       },
       {
         "label": "Grand hôtel particulier avec jardins",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteurs",
@@ -47282,7 +47423,10 @@
     "trappings": [
       {
         "label": "Maison de village",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "id": "mule",
@@ -47646,7 +47790,10 @@
       },
       {
         "label": "Résidence de Gouverneur",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "label": "Serviteur",
@@ -48498,7 +48645,10 @@
       },
       {
         "label": "Antre isolé",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       }
     ],
     "characteristics": [
@@ -49918,7 +50068,10 @@
       },
       {
         "label": "Sanctuaire du Rôdeur nocturne",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       },
       {
         "id": "vetements",
@@ -50197,7 +50350,10 @@
       },
       {
         "label": "Sanctuaire de Ranald (portatif ou fixe)",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       }
     ],
     "characteristics": [
@@ -50757,7 +50913,10 @@
       },
       {
         "label": "Sanctuaire de Ranald",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       },
       {
         "label": "Bande de gamins des rues",
@@ -51955,7 +52114,10 @@
     "trappings": [
       {
         "label": "Cottage du domaine",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
       },
       {
         "id": "vetements",
@@ -52485,7 +52647,10 @@
       },
       {
         "label": "Temple",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       }
     ],
     "characteristics": [
@@ -52540,7 +52705,10 @@
       },
       {
         "label": "Entrepôt",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        }
       }
     ],
     "characteristics": [
@@ -52849,7 +53017,10 @@
       },
       {
         "label": "Temple",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       }
     ],
     "characteristics": [
@@ -53077,7 +53248,10 @@
       },
       {
         "label": "Site sacré",
-        "nature": "immeuble"
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
       }
     ],
     "characteristics": [

@@ -227,8 +227,8 @@ fs.writeFileSync(join(tmpdir(), '${dossierClaude(platform)}', '${SLUG}', '${SESS
     ['Bash', `npx vitest run "${P}/dir-ecrit"`, 'juge', null],
     ['Bash', `cd "${P}/fx" && npx vitest run a-sonde`, 'juge', 'deny', 'a-sonde.test.mjs : writeFileSync hors du scratchpad (/hors-banc-2537/a.txt) — canal'],
     ['Bash', `cd "${P}/fx" && npx vitest run A-SONDE`, 'juge', 'deny', 'a-sonde.test.mjs : writeFileSync'],
-    // `--config` absent : vite échoue au chargement ; `dir`, `root` d'un config relatifs au cwd (`node_modules/vite/dist/node/chunks/node.js:37371`,
-    // `node_modules/vitest/dist/chunks/index.DpLw24bj.js:9447`, `:12204`).
+    // `--config` absent : vite échoue au chargement ; `dir`, `root` d'un config relatifs au cwd (`resolveConfig` de vite,
+    // `VitestCorePlugin` et `globTestFiles` de vitest).
     ['Bash', `cd "${P}/fx" && npx vitest run --config autre.config.mts a-sonde`, 'juge', null],
     ['Bash', `cd "${P}/fx" && npx vitest run lit`, 'juge', null],
     ['Bash', `cd "${P}/fx" && npx vitest run "$INCONNUE"`, 'juge', null],
@@ -241,7 +241,7 @@ fs.writeFileSync(join(tmpdir(), '${dossierClaude(platform)}', '${SLUG}', '${SESS
     ['Bash', `cd "${P}" && npx vitest run --config vitest.config.mjs`, 'juge', 'deny', /x.test.mjs : writeFileSync hors du scratchpad/],
     ['Bash', `cd "${P}" && npx vitest run --config vitest.dir.config.mjs`, 'juge', 'deny', /z.test.mjs : writeFileSync hors du scratchpad/],
     ['Bash', `cd "${P}" && npx vitest run --config vitest.calc.config.mjs`, 'juge', null],
-    // `--dir`/`--root` de la ligne l'emportent sur ceux du config ; `--config` relatif se lit contre `--root` (`index.DpLw24bj.js:9530`, `:14825`).
+    // `--dir`/`--root` de la ligne l'emportent sur ceux du config ; `--config` relatif se lit contre `--root` (plugin `vitest:config:cli` et `resolveConfigPath` de vitest).
     ['Bash', `cd "${P}" && npx vitest run --config vitest.config.mjs --dir dir-lit`, 'juge', null],
     ['Bash', `npx vitest run --root "${P}" --dir "${P}/dir-lit" --config ecrit-hors.mjs`, 'juge', 'deny', /ecrit-hors\.mjs : writeFileSync hors du scratchpad/],
     ['Bash', `node "${P}/k.mjs"`, 'juge', 'deny', /k\.mjs : writeFileSync hors du scratchpad/],

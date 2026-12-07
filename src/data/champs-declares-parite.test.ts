@@ -12,14 +12,13 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 
 /**
- * PARITÉ des CHAMPS DÉCLARÉS qui ont remplacé un branchement par id (#1318 E4/C4-δ2).
+ * PARITÉ des CHAMPS DÉCLARÉS qui tiennent lieu de branchement par id (#1318 E4/C4-δ2).
  *
- * Six comportements particuliers vivaient dans le moteur sous forme de test d'identité
- * (`t.id === 'arme'`, `t.id !== 'bestial'`, `builtinId === 'mains-nues'`…). Ils vivent désormais sur
- * l'ENTRÉE du registre — soit par une déclaration NEUVE (`nonTransferable`, `unarmed`, `improvised`,
- * `altChar`, `grantsArcaneDomain`), soit par une déclaration DÉJÀ PORTÉE quand elle dit exactement la
- * précondition du site (`specsSource`). Ce fichier verrouille la MESURE : chaque entrée que le moteur
- * nommait porte la marque (le comportement ne se perd pas en silence) ; « ni une de plus » ne se garde
+ * Six comportements particuliers vivent sur l'ENTRÉE du registre, jamais en test d'identité dans le
+ * moteur (`t.id === 'arme'`, `t.id !== 'bestial'`, `builtinId === 'mains-nues'`…) : soit par une
+ * déclaration propre (`nonTransferable`, `unarmed`, `improvised`, `altChar`, `grantsArcaneDomain`), soit
+ * par une déclaration qui dit exactement la précondition du site (`specsSource`). Ce fichier verrouille
+ * la MESURE : chaque entrée que le comportement vise porte la marque (le comportement ne se perd pas en silence) ; « ni une de plus » ne se garde
  * que là où le test cite la règle du livre qui ferme la liste.
  *
  * C'est le pendant du plafond `src/registry-id-branch-guard.test.ts` : là-bas on compte les

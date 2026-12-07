@@ -3,7 +3,8 @@
  * ce que `changerDeTenant`, `presenceDeFaction`, `poserAttitude` et `changerDeFaction` écrivent dans l'état
  * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.attitudes`, la faction d'une compagnie dans `Jeu.compagnies`,
  * celle du groupe par défaut, #5753), jamais dans le document d'auteur, et leur refus pur. Joué par le canal des ops du
- * monde (`noyau/opsDuMonde.ts`).
+ * monde (`noyau/opsDuMonde.ts`). Les biens d'un héros (`poserLesBiensDuHeros`, MyEdO/game#5484) passent par la même
+ * écriture de `Jeu.tenants` (`avecLeTenant`).
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -15,7 +16,8 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { tenantDesigne } from '../engine/factions';
+import { tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
+import type { Combatant } from '../engine/types';
 import { avecLaCompagnie, compagnieDeLOp, refusDeLaCompagnieDeLOp } from './compagnies';
 import { t } from '../i18n';
 
@@ -38,6 +40,9 @@ const carteRepeuplee = (carte: WorldMap, ref: RefDeLieu, ecrire: (presences: Pre
 /** Le refus d'une op qui désigne la faction `id` : le catalogue de la partie (`catalogueDu`) ne la porte pas. */
 const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): string | null =>
   (entreeDe('factions', id, catalogueDu(s)) ? null : t('op.tenue.factionInconnue', { faction: id }));
+
+/** Les tenants `tenants` où le nœud `ref` est tenu par `tenant` (`null` : personne) : l'unique écriture de `Jeu.tenants`. */
+const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
 
 /** Le tenant que pose `o` sur l'état `s` ; `null` : il retire le tenant ; `undefined` : la désignation ne résout pas. */
 const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
@@ -65,7 +70,7 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
   if (refusDeLOpDeLaTenue(o, s) !== null) return tel;
   switch (o.op) {
     case 'changerDeTenant':
-      return { ...tel, tenants: { ...tenants, [cleDuNoeud(refDeLieuDe(o.lieu))]: tenantPose(o, s) ?? null } };
+      return { ...tel, tenants: avecLeTenant(tenants, refDeLieuDe(o.lieu), tenantPose(o, s) ?? null) };
     case 'presenceDeFaction': {
       const id = o.faction.id;
       return { ...tel, worldMap: carteRepeuplee(worldMap!, refDeLieuDe(o.lieu), (presences) => {
@@ -86,4 +91,27 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
 export function jouerLOpDeLaTenue(get: Get, set: Set, o: OpDeLaTenue): [] {
   set(apresLOpDeLaTenue(o, get()));
   return [];
+}
+
+/** Pose les biens du héros `heros` sur la carte de l'état : chaque mention qui désigne une sorte d'établissement
+ *  (`MentionDuPorteur.sorte`) tient, par bien qu'elle compte (`nombre`), un établissement de cette sorte que la carte réserve au bien d'un héros
+ *  (`PlaceService.bienDeHeros`), le premier sans tenant (`tenantDe`) dans l'ordre des lieux ; ceux qu'il tient déjà
+ *  comptent pour autant de ses mentions. Sans établissement libre, la mention reste une mention. LDB 05 l.572 ;
+ *  MyEdO/game#5484 */
+export function poserLesBiensDuHeros(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'mentions'>): void {
+  const { worldMap } = get();
+  if (!worldMap) return;
+  const sortes = (heros.mentions ?? []).flatMap((m) => (m.sorte ? Array<string>(m.nombre).fill(m.sorte.id) : []));
+  const lui: Tenant = { heros: { id: heros.id } };
+  let { tenants } = get();
+  const tenuPar = (ref: RefDeLieu) => tenantDe({ worldMap, tenants }, ref);
+  for (const sorte of new Set(sortes)) {
+    const reserves = worldMap.places.flatMap((lieu) => (lieu.services ?? [])
+      .filter((sv) => sv.bienDeHeros && sv.kind.id === sorte)
+      .map((sv): RefDeLieu => ({ lieu: lieu.id, etablissement: sv.id })));
+    const tenus = reserves.filter((ref) => { const tenant = tenuPar(ref); return tenant !== null && 'heros' in tenant && tenant.heros.id === heros.id; }).length;
+    const dus = sortes.filter((autre) => autre === sorte).length - tenus;
+    for (const ref of reserves.filter((r) => tenuPar(r) === null).slice(0, Math.max(dus, 0))) tenants = avecLeTenant(tenants, ref, lui);
+  }
+  set({ tenants });
 }

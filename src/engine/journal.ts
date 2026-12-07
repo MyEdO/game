@@ -79,8 +79,7 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
   return { nom, sujet, roll, cible: target, ...palier } as CampDuJet;
 }
 
-/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi` ;
- *  `cargaison`, l'id de la cargaison. */
+/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number }
   | { id: 'marcheForcee'; extenue: number }
@@ -88,7 +87,6 @@ export type ContexteDuJet =
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
-  | { id: 'ragot'; cargaison: string; relation?: 'surplus' | 'produit' }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText };
 
@@ -129,14 +127,14 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'replier'] 
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
- *  marche, `null` : elle tient ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
+ *  marche, `null` : elle tient ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
  *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
  *  clôture du tour. MyEdO/game#5959 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
-  | { genre: 'depart'; compagnie: Designe; vers: Designe; arrivee: number }
+  | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
   | ({ genre: 'rencontre'; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
   | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null } & OuDuFait)
@@ -161,7 +159,9 @@ export type FaitDuTour = { numero: number } & (
  *  à sa naissance. LDB 62 l.335 `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 `peur` : le cumul de DR du Test étendu d'une Peur qui tient vers son Indice, `porteur`
  *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
- *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 */
+ *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
+ *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
+ *  que le groupe les connaît. CRB 076 l.113 */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -183,6 +183,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
+  | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
+  | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

@@ -6245,8 +6245,7 @@
                 "op": "banish",
                 "onlyGroups": [
                   "demon"
-                ],
-                "narration": "unravel"
+                ]
               },
               {
                 "op": "narrative",
@@ -11287,18 +11286,6 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Flot de Corruption : Ce dernier compte comme un Projectile magique avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA."
-              },
-              {
-                "op": "narrative",
-                "text": "Flot de Corruption : L'attaque dispose également des Traits Corrosif et Poison qui viennent s'ajouter à la suite du Trait de Créature Souffle."
-              },
-              {
-                "op": "narrative",
-                "text": "Flot de Corruption : De plus, si une cible reçoit plus de Blessures que son Bonus d'Endurance, elle doit réussir un Test de Résistance Intermédiaire (+0) ou contracter Infection du Sang (voir page 187)."
-              },
-              {
-                "op": "narrative",
                 "text": "Flot de Corruption : Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2."
               }
             ]
@@ -11312,7 +11299,10 @@
     },
     "family": "chaos",
     "missile": true,
-    "breathAttack": true
+    "breathAttack": true,
+    "breathType": {
+      "id": "flot-de-corruption"
+    }
   },
   {
     "id": "consentement",

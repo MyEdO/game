@@ -7,7 +7,7 @@ const inc = (c: Compte, k: string) => { c[k] = (c[k] ?? 0) + 1; };
 /** Les 3 dénominations de `Money` + la graphie HISTORIQUE `bronze`, que la sonde doit voir à ZÉRO. */
 const DENOMINATIONS = ['gold', 'silver', 'brass', 'bronze'];
 
-/** `price` = la colonne Prix TELLE QUE LE LIVRE L'IMPRIME (`money.ts:36-39`) : un montant, la marque « ND », ou rien. */
+/** `price` = la colonne Prix TELLE QUE LE LIVRE L'IMPRIME (`priceToMoney`, `src/engine/money.ts`) : un montant, la marque « ND », ou rien. */
 export const CLASSES_DE_PRICE = ['object', 'null', "'ND'", 'number'];
 export const SIGNATURES_DE_PRICE = [
   'brass,gold,silver', // la colonne Prix chiffrée

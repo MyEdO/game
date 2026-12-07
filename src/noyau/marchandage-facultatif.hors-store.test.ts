@@ -247,7 +247,8 @@ for (const lieu of LIEUX) {
     reprendre();
     expect(get().pendingCascade, 'aucune fenêtre').toBeNull();
     expect(lieu.encTenu(get()), 'l’acheteur trouvé, le lot est vendu').toBe(0);
-    expect(get().journal.filter((e) => e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'marchandage'), 'un Marchandage à l’achat, un à la vente').toHaveLength(2);
+    const marchandages = get().journal.flatMap((e) => (e.sorte === 'opposition' && 'teste' in e.defenseur.sujet && e.defenseur.sujet.teste.skill?.id === 'marchandage' ? [e.attaquant.nom] : []));
+    expect(marchandages, 'le Marchandage du groupe contre le marchand à l’achat, contre l’acheteur à la vente').toEqual([t('cargo.leMarchand'), t('cargo.lAcheteur')]);
   });
 
   it(`${lieu.nom}, coop : les choix d’achat et de vente, et le Test qu’ils insèrent, appartiennent au marchandeur, pas au meneur`, () => {

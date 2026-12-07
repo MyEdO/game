@@ -35,24 +35,23 @@ import { battleRngEngineLeakExcluded } from '../../scripts/guards/lib/battleRngE
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
 import { detenteur } from '../lib/detenteur.testkit';
 
-/**
- * Garde-fou « exclusivité du seam de jet » (#274, DERNIER verrou du programme #276).
- * La porte `openRoll` (`src/noyau/rollSeam.ts`) +
- * `TestOutcome.seal` (`src/engine/testOutcome.ts`) sont le SEUL chemin scellé pour produire une issue
- * de Test — un `rollTest(`/`d100(`/`TestOutcome.seal(` inline hors whitelist forge un jet SANS passer
- * par la policy de surfaçage M/V/I (Décision 3). Un `rollTest` réintroduit dans un flow est rouge ICI
- * (CI) et AVERTI au commit (`scripts/git-hooks/pre-commit.mjs`).
- *
- * Ce qui n'est PAS une violation se décide par la FORME, pas par une liste de noms (#918) :
- *  - `src/engine/**` : moteur PUR, fonctions qui REÇOIVENT un `rng` sans jamais décider du
- *    surfaçage — c'est l'APPELANT (state/) qui choisit modale/MJ/inline (règle du seam elle-même).
- *  - (S) position de spec et (M) dé de monde : reconnues STRUCTURELLEMENT par le scanner (critères
- *    et angles morts en en-tête de `scripts/guards/lib/rollSeamExclusivity.mjs`).
- *  - `ROLL_SEAM_CORE` : les fichiers qui SONT le seam (porte, fabrique, séquenceur, résolveurs de
- *    spec, pont de Test déclenché) — exclusion de principe.
- *  - `ROLL_SEAM_PHASE2_STOCK` : le stock restant à router par `openRoll`, avec son compte par fichier
- *    vérifié plus bas (cf. `scripts/guards/lib/rollSeamWhitelist.mjs`).
- */
+// Garde-fou « exclusivité du seam de jet » (#274, DERNIER verrou du programme #276).
+// La porte `openRoll` (`src/noyau/rollSeam.ts`) +
+// `TestOutcome.seal` (`src/engine/testOutcome.ts`) sont le SEUL chemin scellé pour produire une issue
+// de Test — un `rollTest(`/`d100(`/`TestOutcome.seal(` inline hors whitelist forge un jet SANS passer
+// par la policy de surfaçage M/V/I (Décision 3). Un `rollTest` réintroduit dans un flow est rouge ICI
+// (CI) et AVERTI au commit (`scripts/git-hooks/pre-commit.mjs`).
+//
+// Ce qui n'est PAS une violation se décide par la FORME, pas par une liste de noms (#918) :
+//  - `src/engine/**` : moteur PUR, fonctions qui REÇOIVENT un `rng` sans jamais décider du
+//    surfaçage — c'est l'APPELANT (state/) qui choisit modale/MJ/inline (règle du seam elle-même).
+//  - (S) position de spec et (M) dé de monde : reconnues STRUCTURELLEMENT par le scanner (critères
+//    et angles morts en en-tête de `scripts/guards/lib/rollSeamExclusivity.mjs`).
+//  - `ROLL_SEAM_CORE` : les fichiers qui SONT le seam (porte, fabrique, séquenceur, résolveurs de
+//    spec, pont de Test déclenché) — exclusion de principe.
+//  - `ROLL_SEAM_PHASE2_STOCK` : le stock restant à router par `openRoll`, avec son compte par fichier
+//    vérifié plus bas (cf. `scripts/guards/lib/rollSeamWhitelist.mjs`).
+
 
 /** `docs/registre-jets.md` tel que son générateur le rend (`rendreCible`), jamais le fichier du disque. */
 const DOC_REGISTRE = await rendreCible('docs/registre-jets.md');
@@ -343,7 +342,7 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
   /**
    * CLAUSE DE COMPLÉTUDE (#1426) — le `why` d'une entrée de registre qui invoque « dé de monde » ou
    * « aucun acteur » plaide une prémisse que #1262 (sentinel `worldOwner`) puis #939 (« tout jet qu'on
-   * contrôle — héros / PNJ / environnement ») ont périmée : « personne ne le porte » n'est plus une
+   * contrôle — héros / PNJ / environnement ») ont périmée : « personne ne le porte » n'est pas une
    * raison de rester hors de la porte. Une telle justification doit donc être confrontée au lot qui a
    * redéfini le périmètre, et le DIRE. Sans cette clause, le test ne vérifiait que la FORME du champ.
    */
@@ -578,7 +577,7 @@ describe('REGISTRE des chemins de jet (#1070) — le tri de population est SOLD�
 
 /**
  * LE DOC DÉRIVÉ DÉCRIT CE QUI EST (#1657) — la section « Les N NON routés » raconte un DÉFAUT :
- * des nœuds `test` de la donnée consommés avant tout routeur. À N=0 elle n'a plus de sujet, et un
+ * des nœuds `test` de la donnée consommés avant tout routeur. À N=0 elle est sans sujet, et un
  * doc qui continue de décrire un mal éteint se relit comme s'il durait. Le générateur la rend donc
  * SOUS CONDITION, et ne laisse qu'une LIGNE DE MESURE — c'est ce commutateur que ce contrat tient,
  * dans les DEUX états : la mesure décide, jamais une main.
@@ -885,7 +884,7 @@ const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   'src/noyau/interludeFlow.ts': 2, // PendingActivityFields (type) + `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
-  // ligne que `rollStep` a montée AU MOMENT DÛ (upkeep.ts:202). Le scanner est TEXTUEL : il ne voit pas
+  // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
   // cette provenance, il compte le littéral — la raison la dit.
   // MONTAGES à la main — dette RÉELLE restante hors combat, à router par `rollStep`
   'src/engine/rest.ts': 2, // bilan EAGER de la modale de Repos (2 collectes)
@@ -1199,11 +1198,11 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   });
 
   /**
-   * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts:7`), un
+   * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts`), un
    * `.int()` de schéma zod ne porte rien et ne tire rien. Les deux formes réelles du dépôt sont
-   * reprises à l'octet : `src/noyau/combatSetup.ts:31` (`rng.int(1, 10)` d'Initiative) et
-   * `src/noyau/monde/etalLot.ts:60` (`base.int(min, max)` de peuplement d'étal) restent VUS ; la forme zod de
-   * `src/data/schemas/grammaire/valeurs.ts:394` ne compte pas.
+   * reprises à l'octet : `rollInitiative` (`src/noyau/combatSetup.ts`, `rng.int(1, 10)` d'Initiative) et
+   * `lotEnregistreur` (`src/noyau/monde/etalLot.ts`, `base.int(min, max)` de peuplement d'étal) restent VUS ;
+   * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`) ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
     const zod = "import { z } from 'zod';\nexport const s = z.strictObject({ n: z.number().int().min(1), m: z.number().int().positive() });\n";
@@ -1581,13 +1580,13 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // Un relais rend le retour du coup : son appelant le consomme comme celui d'un point du coup
     // (`appelsPerdus` scanne les noms des relais). Le dispatcher d'ops de `runCombatFlow` consomme le
     // retour de `accorderLAttaqueGratuite` et rompt sa boucle à la première fenêtre ouverte
-    // (`combat/triggeredTest.ts:424`, #1852). Le signal MEURT là : `runCombatFlow` rend `void`
-    // (`combat/triggeredTest.ts:408`), et son appelant `resolveFreeAttacks` le redérive de l'état par
-    // `defenseEnCours` (`combatFlow.ts:4107`, `:4114`).
+    // (`combat/triggeredTest.ts`, #1852). Le signal MEURT là : `runCombatFlow` rend `void`, et son
+    // appelant `resolveFreeAttacks` le redérive de l'état par `defenseEnCours` (`combatFlow.ts`).
     // Une seule représentation jusqu'au dispatcher : #2639.
     expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
       'src/noyau/combatFlow.ts accorderLAttaqueGratuite',
+      'src/noyau/combatFlow.ts attaqueDeLaSerie',
       'src/noyau/combatFlow.ts autoCleave',
       'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
       'src/noyau/combatFlow.ts jouerLApresCoup',

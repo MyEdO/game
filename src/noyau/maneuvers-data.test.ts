@@ -108,10 +108,6 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(e.conditions).toEqual([]);
     expect(souffle().label).toBe(findManeuverById('souffle')!.label);
   });
-  it.each(['bave-gluante', 'soporifique', 'cauchemars'])('le Type « %s » du Zoo impérial ignore les PA (ZI 02 l.56, ZI 03 l.27, ZI 13 l.128)', (id) => {
-    const e = frappe(id);
-    expect(e.wounds.current).toBe(30 - (15 - 3));
-  });
   it('un Type applique sa règle : PA ignorées et son État', () => {
     const e = frappe('perce-fixture');
     expect(e.wounds.current).toBe(30 - (15 - 3));

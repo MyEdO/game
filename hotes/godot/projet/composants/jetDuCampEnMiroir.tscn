@@ -127,7 +127,7 @@ propriete = &"visible"
 [node name="Dessin" type="Node" parent="Pile/Chiffres/Dizaine"]
 script = ExtResource("7_dessin")
 champ = "icone"
-nomme = "navigation/des"
+nomme = "navigation/d10-plein"
 
 [node name="Face" type="Label" parent="Pile/Chiffres/Dizaine"]
 layout_mode = 1
@@ -159,7 +159,7 @@ propriete = &"visible"
 [node name="Dessin" type="Node" parent="Pile/Chiffres/Unite"]
 script = ExtResource("7_dessin")
 champ = "icone"
-nomme = "navigation/des"
+nomme = "navigation/d10-plein"
 
 [node name="Face" type="Label" parent="Pile/Chiffres/Unite"]
 layout_mode = 1

@@ -18,10 +18,11 @@ import { isRoomZone } from './monde/rooms';
 import { coteDeLEmpreinte, entiteFootTiles, footprintTiles } from './monde/footprint';
 import { METRES_PER_LEVEL } from './monde/relief';
 import { borneALaCarte, realFloorAt } from './sceneEdit';
-import { CHAR_LABELS, DIFFICULTY_NAMES, libelleDeDifficulte, type Difficulty } from '../engine/types';
+import { CHAR_LABELS } from '../engine/types';
+import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, spellMoney } from '../engine/money';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
-import { type Condition, walkFlow, walkConditionTimes, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
+import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
 import { individusNommes } from '../engine/psych/ciblage';
 import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
@@ -75,7 +76,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({
   competence: (id) => entreeDe('skills', id, cat)?.label,
   carac: CHAR_LABELS,
-  difficultes: Object.fromEntries((Object.keys(DIFFICULTY_NAMES) as Difficulty[]).map((d) => [d, libelleDeDifficulte(d, coeurDeLaPartie(cat))])),
+  difficultes: libellesDesDifficultes(coeurDeLaPartie(cat)),
   monnaie: { formater: formatMoney, epeler: spellMoney },
 });
 /** Matières de toiture sans couverture dans ce catalogue. Le schéma vérifie déjà l'appartenance à `roof`. */
@@ -553,7 +554,9 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     /** Bornes des fenêtres horaires d'une Condition — chaque site de l'énumérateur unique (`sitesDeLaScene`,
      *  `sites-de-paquet.ts` : `when`, `si`, `gate`, `difficultyBy`, `crossTest`). */
     const checkCondTimes = (cond: Condition, refId: string, scope: Warning['scope']) =>
-      walkConditionTimes(cond, (tc) => {
+      walkConditionLeaves(cond, (feuille) => {
+        if (feuille.kind !== 'time') return;
+        const tc = feuille.window;
         for (const [k, v] of [['afterHour', tc.afterHour], ['beforeHour', tc.beforeHour]] as const)
           if (v != null && (v < 0 || v > 23)) add('error', scope, refId, `Fenêtre horaire « ${refId} » : ${k} ${v} hors 0-23`);
         for (const [k, v] of [['afterMinute', tc.afterMinute], ['beforeMinute', tc.beforeMinute]] as const)

@@ -15,7 +15,7 @@ import { nommerChamps, metaDesChamps, nommerNoeud, type MetaDesChamps } from '..
  * (`./communs.ts` `customStatblockSchema`, `type: 'statblock'`). Son identité est NOMINALE, jamais
  * positionnelle : mesuré sur les 2 racines de `src/scenes` (4 projets, 28 scènes), 28/28 portent
  * `id` ET `label`, et le jeu résout une scène PAR ID — `sceneRegistry` (`src/noyau/monde/registreDesScenes.ts`,
- * `registerScene`), le delta d'instance persisté par `sceneId` (`src/noyau/monde/sceneInstance.ts:9`),
+ * `registerScene`), le delta d'instance persisté par `sceneId` (`SceneMutation`, `src/noyau/monde/sceneInstance.ts`),
  * l'effet `transition: { scene }` et `worldMap.places[].scene`.
  */
 import { tableTotale } from '../../../lib/tableTotale';
@@ -126,7 +126,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
 }), { engin: { label: "pièce" }, side: { label: "côté" }, cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, ammo: { label: "munitions", texte: { regime: "technique" } }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
-/** `SeatOccupant` (`noyau/monde/seating.ts:53`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
+/** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
   nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }),
@@ -464,22 +464,6 @@ export const roofProfileSchema = enumNomme({
   shed: 'Appentis (shed) — 1 pan',
   flat: 'Terrasse (flat) — plat',
 });
-/** Météo AUTHORÉE d'une Scène (`Scene.weather`, `LDB 14 l.68-82`) — lue par `sceneCombatModifiers` et
- *  nommée à l'écran par le hub de ville. */
-export const sceneWeatherSchema = enumNomme(
-  {
-    clair: 'Ciel clair',
-    pluie: 'Pluie',
-    brouillard: 'Brouillard',
-    neige: 'Haute épaisseur de neige',
-    tempete: 'Tempête',
-  },
-  {
-    brouillard: '−20 aux tirs (LDB 14 l.75)',
-    tempete: '−20 aux attaques (LDB 14 l.76)',
-    neige: '−30 à l’attaque et à l’esquive (LDB 14 l.82)',
-  },
-);
 /** Côté d'égout bas (OBLIGATOIRE pour `shed`, ignoré sinon). */
 export const eaveSideSchema = z.enum(['N', 'E', 'S', 'O']);
 /**
@@ -503,7 +487,7 @@ const matiereReliefSchema: z.ZodType<{ id: string }, { id: string }> = ref('mate
  * pilier. Les clés sont EXACTEMENT le vocabulaire `PARTS_RELIEF` de la couche donnée — celui que
  * `noyau/monde/volume/floors.ts` pose en `MaterialRef.part`, jamais une traduction.
  *
- * Le champ est EXIGÉ sur la scène : le builder n'a plus AUCUN choix de matière à faire, donc aucun
+ * Le champ est EXIGÉ sur la scène : le builder n'a AUCUN choix de matière à faire, donc aucun
  * repli à offrir — une scène qui n'en porte pas est refusée AU PARSE, nommément, plutôt que rendue
  * avec une valeur devinée. La face d'un terrain à BLOC PLEIN, elle, tient sa matière du TERRAIN
  * (`terrains.json › matiere`) : ce record ne couvre que le relief du sol lui-même.
@@ -532,7 +516,7 @@ export const PENTE_TOIT_DEG = { min: 5, max: 75 } as const;
  * TOITURE PAR DÉFAUT de la scène (#1715) — les trois valeurs que la dérivation des masses LIT quand
  * ni le corps ni le TYPE de bâtiment ne les surchargent (`toitureEffective`, `noyau/sceneEdit.ts`).
  *
- * Le champ est EXIGÉ sur la scène : la dérivation n'a plus AUCUN choix de toiture à faire, donc aucun
+ * Le champ est EXIGÉ sur la scène : la dérivation n'a AUCUN choix de toiture à faire, donc aucun
  * repli à offrir — une scène qui n'en porte pas est refusée AU PARSE, nommément. Pas de `profile`
  * ici : un profil non posé se choisit par PORTÉE (`ROOF_GABLE_SPAN_MAX_M`), c'est le socle qui le
  * résout ; un `profile` de scène serait soit mort, soit une seconde vérité face à la portée.
@@ -997,7 +981,7 @@ const encountersSchema = listeCle(encounterDefSchema, 'id');
 // ── La scène ────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * `Scene` (`noyau/monde/scene.ts:370`) — l'agrégat. Les collections `layers`/`entities`/`dialogues`/
+ * `Scene` (`noyau/monde/scene.ts`) — l'agrégat. Les collections `layers`/`entities`/`dialogues`/
  * `triggers`/`encounters`/`flags`, requises sur le type manuscrit, sont OPTIONNELLES ici : le
  * schéma voit le document AVANT `normalizeScene`, qui les comble aux portes (`parseProject`,
  * `parseSceneDeProjet`).
@@ -1020,10 +1004,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   zoneJouable: rectDeCasesSchema.optional(),
   /** Classification écologique lue par les attributs de Domaine (`LDB 48 l.690`). */
   environment: z.enum(['rural', 'urbain', 'sauvage']).optional(),
-  /** Météo (`LDB 14 l.68-82`) — l'ABSENCE est une VALEUR : temps non spécifié, aucun modificateur de
-   *  combat et aucune ambiance de météo. Lue SANS REPLI par `noyau/monde/sceneRules.ts`
-   *  (`sceneCombatModifiers`) et par l'ambiance de rendu. */
-  weather: sceneWeatherSchema.optional(),
+  /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
+  weather: ref('weatherCondition').optional(),
+  /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
+  visibilite: ref('visibilite').optional(),
   /** `'auto'`/absent = suit l'horloge via `ambiance`. */
   ambientLight: ouReserve(idDe('lightLevel', undefined, { nue: true }), 'auto').optional(),
   /** NORD de la carte — rotation horaire en degrés `[0,360[` du nord réel (posé par `setNorthDeg`). */
@@ -1053,7 +1037,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   /** Cloisons sur arête — au plus UNE par clé `x,y,side,z` (`cleDArete`). */
   walls: listeCle(wallSegSchema, cleDArete).optional(),
   entities: listeCle(sceneEntitySchema, 'id').optional(),
-  /** `SeatAssignments` (`noyau/monde/seating.ts:65`) — `propId → slotId → occupant` (rang du groupe ou entité). */
+  /** `SeatAssignments` (`noyau/monde/seating.ts`) — `propId → slotId → occupant` (rang du groupe ou entité). */
   seatAssignments: z.record(z.string(), z.record(z.string(), seatOccupantSchema)).optional(),
   architecture: listeCle(architectureBodySchema, 'id').optional(),
   dialogues: dialoguesSchema.optional(),
@@ -1101,7 +1085,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, environment: { label: "environnement"  }, weather: { label: "météo"  }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

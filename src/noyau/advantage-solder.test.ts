@@ -1,19 +1,16 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { AdvantagePools } from '../engine/advantagePool';
 import {
   resolveBattement, battementEligible, battementRemoval,
   resolveDistraire, distraireEligible, distraireAttackValue, distraireDefenseValue,
 } from './combatManeuvers';
-import { resolveGrappleOpposed } from './combatFlow';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { riderFearSize } from './mount';
 import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';
 import type { TestResult } from '../engine/tests';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { issue } from '../engine/tests.testkit';
 
 // Chars de base (BF/BE = 4) — suffisant pour combatValue/effectiveChar sans surprise.
@@ -146,29 +143,6 @@ describe('Cavalier émérite (AA 13 l.25) — Taille = monture face à la Peur d
     // Mais un démon (causesTerreur statbloc) fait TOUJOURS peur, monture ou non (RAW « uniquement par la Taille »).
     const demon = mk('d', 'ennemi', { size: 'grande', causesTerreur: 3 } as never);
     expect(fearSourceFor(self, sourceCombattant(demon), 'grande')).toEqual({ kind: 'terreur', indice: 3 });
-  });
-});
-
-describe('Empoignade opposée (LDB 14 l.161) — le +1 du vainqueur crédite la réserve', () => {
-  it('mode groupe : quand l’actor PERD, foe gagne +1 dans la RÉSERVE de son camp (pas per-combattant)', () => {
-    reglerLaPartie('combat-aa-avantage-groupe', true);
-    // actor (héros) F 5 vs foe (ennemi) F 90 → l’ennemi gagne le Test opposé de Force sur (presque) tout seed.
-    // On balaie des seeds jusqu’à observer UNE défaite de l’actor et on vérifie le crédit de RÉSERVE (adversaires=1),
-    // et que l’Avantage INDIVIDUEL du foe reste 0 (projection = réserve, pas un +1 per-combattant).
-    let sawDefeat = false;
-    for (let seed = 1; seed <= 40 && !sawDefeat; seed++) {
-      seedBattleRng(seed);
-      const actor = mk('h', 'heros', { characteristics: { ...CHARS, force: 5 }, grapplingWith: ['e'] });
-      const foe = mk('e', 'ennemi', { characteristics: { ...CHARS, force: 90 }, grapplingWith: ['h'] });
-      const { get, battle } = makeGet([actor, foe], { allies: 0, adversaires: 0 });
-      const line = resolveGrappleOpposed(get, actor, foe);
-      if (texteDe(line).includes(foe.label) && battle.advantagePools!.adversaires === 1) {
-        sawDefeat = true;
-        expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 1 }); // crédit de RÉSERVE
-        expect(foe.advantage).toBe(1); // projeté depuis la réserve (mirror), pas un +1 direct
-      }
-    }
-    expect(sawDefeat).toBe(true); // une défaite a bien été observée et créditée à la réserve
   });
 });
 

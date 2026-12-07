@@ -12,7 +12,7 @@
  * lorsque vous vous mettez debout. » — UN État, jamais la source entière.
  *
  * CHEMIN RÉEL de bout en bout : le Sort du catalogue est lancé par `applyCast` (`noyau/combatFlow`,
- * l'appel même que la confirmation d'incantation fait, `combatFlow.ts:4980-4988`), la Surincantation de
+ * l'appel même que la confirmation d'incantation fait, `resoudreLeSortDeZone`), la Surincantation de
  * Durée passe par ses pas (`overcast.duration` → `overcastDurationParts`), la Détermination par le
  * noyau (`depenserLaDetermination`) et la fin de Round par ses hooks (`runCombatHooks('onRoundEnd')`,
  * `noyau/combat/roundHooks`).
@@ -79,7 +79,7 @@ const vue = (id: string): Combatant => banc.getState().battle!.combatants.find((
 
 /**
  * Lance Transmutation de Chamon sur `cible`, `steps` pas de Surincantation de DURÉE — MÊME appel que la
- * confirmation d'incantation (`combatFlow.ts:4980-4988` : `overcastDurationParts(overcastSourceOf(spell),
+ * confirmation d'incantation (`resoudreLeSortDeZone`, `noyau/combatFlow.ts` : `overcastDurationParts(overcastSourceOf(spell),
  * pc.overcast?.duration ?? 0)` → `durationMult`/`durationBonusRounds`).
  */
 function lancerChamon(caster: Combatant, cible: Combatant, steps = 0): void {

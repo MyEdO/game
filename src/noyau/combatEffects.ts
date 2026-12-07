@@ -111,7 +111,8 @@ import {
 } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
-import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
+import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { developper, refusDeDevelopper } from './developpement';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -125,7 +126,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
-import { avecSequelles, traumaById, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
+import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
@@ -219,7 +220,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
-import { tenuParUnHumain } from './sieges';
+import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
 import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -229,16 +230,15 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
-/**
- * Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
- * (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
- * (`gearFromEffects`/`applyEffectsLoot`/`attribuerLaLigne`), les déclencheurs de zone
- * (`checkTriggers`) et l'empilement des révélations en étapes d'affichage (`pushReveal`).
- * Module FEUILLE — n'importe RIEN de combatFlow.
- */
+// Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
+// (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
+// (`gearFromEffects`/`applyEffectsLoot`/`attribuerLaLigne`), les déclencheurs de zone
+// (`checkTriggers`) et l'empilement des révélations en étapes d'affichage (`pushReveal`).
+// Module FEUILLE — n'importe RIEN de combatFlow.
+
 /**
  * SÉQUENCE D'ACCUEIL d'une révélation (#942 L8) — évaluée sur l'état qui reçoit l'étape :
  *  - `own` : la révélation ouvre SA séquence, quoi qu'il y ait en vol. La séquence en vol d'un AUTRE
@@ -710,6 +710,9 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   }
   const avant = comptePorteursDeSuite(get());
   const lignes = applyOps(c, rest, ctx);
+  // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
+  base.woundsDealt = ctx.woundsDealt;
+  base.blessuresRecues = ctx.blessuresRecues;
   if (!get().battle) lignes.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (comptePorteursDeSuite(get()) <= avant) return lignes;
   set(touchActors(get()));
@@ -847,10 +850,10 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   return { applique: journal };
 }
 
-/** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 /** Le Test d'Exposition (Résistance). LDB 18 l.327-334 */
 const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
+/** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
 
 /** Les dés TOMBÉS de la grappe de `step`, par clé (`opsDeCle`), relus sur les étapes sœurs jusqu'à elle : rien n'est
@@ -1016,11 +1019,7 @@ export function confierLaSuite(set: SetFn, suite: Suite): void {
   const enFenetre = pousse ? etapesDeLaFenetre().find((x) => x.id === pousse) : undefined;
   if (enFenetre && annoterEtapeDeLaFenetre(enFenetre.id, ajoute(enFenetre.meta))) return;
   set((s: Jeu) => {
-    const geste = gesteOuvert(s);
-    if (geste) {
-      const ouvert = garanti(s[geste], geste, 'geste ouvert');
-      return { [geste]: { ...ouvert, suite: [...(ouvert.suite ?? []), ...suite] } } as Partial<Pick<Jeu, typeof geste>>;
-    }
+    if (gesteOuvert(s)) return suiteDuGeste(s, suite);
     const p = s.pendingCascade;
     const i = p ? indexDeLEtapeQuiAttend(p) : -1;
     if (p && i >= 0) return { pendingCascade: annote(p, i) };
@@ -1034,6 +1033,19 @@ export function confierLaSuite(set: SetFn, suite: Suite): void {
     }
     throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
   });
+}
+
+/** La suite confiée au geste hors cascade ouvert, rejouée à sa fermeture. */
+function suiteDuGeste(s: Jeu, suite: Suite): PatchDeFlux {
+  const geste = garanti(gesteOuvert(s), 'geste', 'geste ouvert');
+  const ouvert = garanti(s[geste], geste, 'geste ouvert');
+  return { [geste]: { ...ouvert, suite: [...(ouvert.suite ?? []), ...suite] } } as PatchDeFlux;
+}
+
+/** Confie `suite` au geste hors cascade ouvert, même pendant l'application d'une étape qui en a poussé une autre :
+ *  c'est ce geste qui tient la main. #6173 */
+export function confierAuGeste(set: SetFn, suite: Suite): void {
+  set((s: Jeu) => suiteDuGeste(s, suite));
 }
 
 /**
@@ -1400,7 +1412,7 @@ function preparerLeTestDeScene(
     return {
       id: actor.id, label: nomDe(actor), value,
       // La LIGNE MONTÉE voyage avec le candidat : base NUE + lignes nommées telles que le monteur les
-      // a émises (famille et fiche comprises). L'affichage n'a plus rien à recomposer.
+      // a émises (famille et fiche comprises). L'affichage n'a rien à recomposer.
       base: line.base, ...(line.mods ? { mods: line.mods } : {}),
       ...cibleMesuree(line),
       psychMod: psychMod || undefined,
@@ -1679,7 +1691,7 @@ export interface EffectEnv {
   set: SetFn;
   pushReveal(entry: RevealEntry): void;
   /** DR (SL) du Test résolu qui a produit ce lot d'Effets (`jetValider('test')`/`pt.sl`, symétrique de
-   *  `opsCtx.sl` en combat, `testDeclenche.ts:159`) — absent hors Test (déclencheur de scène, etc.). */
+   *  `opsCtx.sl` en combat, `applyTriggeredTestBranch`, `combat/triggeredTest.ts`) — absent hors Test (déclencheur de scène, etc.). */
   sl?: number;
   /** Libellé du Flow qui applique ce lot (`runFlow`) : la SOURCE d'un effet durable ou d'un état du navire
    *  qu'une feuille ne nomme pas (`EffectOp.label`). */
@@ -1914,13 +1926,15 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
 
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
- *  nommé avec un groupe engagé (`party`) ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
- *  compagnie inconnue ou nommée deux fois ; sans camp du groupe, la compagnie du groupe nommée, en route, ou une compagnie
- *  qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au lieu de la première nommée ; une compagnie
- *  qui n'engage aucun membre ; un membre hors de sa réserve, en double ou mort.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 */
+ *  nommé avec un groupe engagé (`party`) sans la compagnie du groupe ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
+ *  compagnie inconnue ou nommée deux fois ; une compagnie tenue par un siège (`estTenueParUnSiege`) au camp adverse ; sans
+ *  camp du groupe, une compagnie en route, ou qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au
+ *  lieu de la première nommée ; une compagnie qui n'engage aucun membre ; un membre hors de son effectif
+ *  (`effectifDeLaCompagnie`, `party` compris pour la compagnie du groupe), en double ou mort.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
+ *  MyEdO/game#5221 */
 export function refusDeLancerLeCombat(
-  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan'>,
+  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan' | 'net'>,
   encounterId: string,
   camps?: CampsDeLaRencontre,
 ): string | null {
@@ -1930,7 +1944,7 @@ export function refusDeLancerLeCombat(
   if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
   const { groupe, adverses } = camps;
   if (!adverses.length || groupe?.length === 0) return t('combat.refus.campSansCompagnie');
-  if (groupe && s.party.length) return t('combat.refus.groupeEngage');
+  if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return t('combat.refus.groupeEngage');
   const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
   if (!groupe && nombre > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: nombre, max: s.tailleDuGroupe });
   const nommees = [...(groupe ?? []), ...adverses];
@@ -1941,12 +1955,12 @@ export function refusDeLancerLeCombat(
     if (!compagnie) return t('combat.refus.compagnieInconnue', { id: engagee.compagnie });
     if (vues.has(compagnie.id)) return t('combat.refus.compagnieEnDouble', { nom: compagnie.label });
     vues.add(compagnie.id);
-    if (!groupe && compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
+    if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return t('combat.refus.compagnieTenueParUnSiege', { nom: compagnie.label });
     const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
     if (ailleurs) return ailleurs;
     if (!engagee.membres.length) return t('combat.refus.compagnieSansMembre', { nom: compagnie.label });
     for (const id of engagee.membres) {
-      const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
+      const membre = effectifDeLaCompagnie(s, compagnie.id).find((h) => h.id === id);
       if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
       if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
       if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
@@ -2587,7 +2601,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: '' }),
     refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
     apply: (e, env) => {
-      // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaById`
+      // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaAvecConvalescence`
       // (fiche `traumas.json` résolue par `dechirureFractureFicheId`, effets en-combat + convalescence),
       // amputation via les séquelles permanentes (`permanentAmputations`). criticalWounds suit (compteur LDB 18).
       const cible = env.hero(e.heroId);
@@ -2600,7 +2614,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const ampSequel = e.location === 'tete' ? 'oeil-perdu' : e.location === 'brasG' || e.location === 'brasD' ? 'main-bras-ampute' : 'membre-inferieur-ampute';
       const traumas = e.kind === 'amputation'
         ? permanentAmputations([ampSequel], e.location, undefined, cat)
-        : [traumaById(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
+        : [traumaAvecConvalescence(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
       const labels = traumas.map((tr) => tr.label);
       const who = env.mutateHero(whoId, (h) => ({ ...h, traumas: avecSequelles(h.traumas, structuredClone(traumas)), criticalWounds: (h.criticalWounds ?? 0) + 1 }));
       if (who) {
@@ -2903,6 +2917,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
     refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : t('eff.etablissementAbsent')),
     apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
+  },
+  developper: {
+    group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
+    make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
+    refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
+    apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',

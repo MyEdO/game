@@ -20,10 +20,9 @@ import type { RecapLine } from '../recapLine';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/**
- * Piège-lame en Test opposé cadencé : le héros défenseur peut influencer le Test (l'étape `testDeclenche`), la conséquence
- * suit le Test résolu (op `breakBlade`), dite par ses faits d'objet. LDB 62 l.278, l.280
- */
+// Piège-lame en Test opposé cadencé : le héros défenseur peut influencer le Test (l'étape `testDeclenche`), la conséquence
+// suit le Test résolu (op `breakBlade`), dite par ses faits d'objet. LDB 62 l.278, l.280
+
 /** Les issues des faits d'objet de l'issue du Piège-lame. */
 const issues = (outcome: readonly RecapLine[]) =>
   faitsDe(outcome.map((l) => l.entree)).flatMap((f) => (f.genre === 'objet' ? [f.issue] : []));

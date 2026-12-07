@@ -6,7 +6,7 @@ import { nommerChamps, nommerNoeud, metasExtra, valeursDe, type MetaChamp, type 
  * FENÊTRE du jugement (`parserSousCatalogue`, `jugerSousCatalogue`, `schemas/catalogue/references.ts`), si bien
  * qu'une référence morte casse au chargement, en test et à la sauvegarde du Compendium — sans qu'aucune garde
  * nominative n'ait à l'énumérer ; hors fenêtre, le jugement LÈVE. La fabrique n'expose aucun nœud extensible :
- * zod 4.4.3 perd le registre et la `.meta()` au `.extend`, la composition se fait donc ICI via `extra`.
+ * zod perd le registre et la `.meta()` au `.extend`, la composition se fait donc ICI via `extra`.
  *
  * PORTÉE LOCALE (#2968 P-local) : `ref(portee)` désigne une entrée d'une collection du MÊME document, même
  * graphie `{ id }`, et `refs(portee)` une liste de ses ids. L'objet qui porte cette collection OUVRE la
@@ -129,8 +129,11 @@ export const TYPES = {
   // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
   seaPrecipitation: { espace: 'sea-weather.json#precipitations', catalogue: 'précipitations en mer' },
   seaTemperature: { espace: 'sea-weather.json#temperatures', catalogue: 'températures en mer' },
-  seaVisibility: { espace: 'sea-weather.json#visibilites', catalogue: 'visibilités en mer' },
+  // MDG 13 l.227-243 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
+  visibilite: { espace: 'sea-weather.json#visibilites', catalogue: 'visibilités' },
   seaWind: { espace: 'sea-weather.json#vents', catalogue: 'forces de vent en mer' },
+  // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.weather`).
+  weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les
   // racines du catalogue, une variante nomme sa racine et ses étiquettes de naissance.
   apparence: { espace: 'apparences.json', catalogue: 'apparences' },

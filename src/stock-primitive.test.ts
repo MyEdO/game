@@ -201,7 +201,7 @@ describe('lignesMalQualifiees — lot + date, et lot hors ensemble FERMÉ', () =
 });
 
 /**
- * EN-TÊTE STRUCTURÉ de la garde (#1475) — même schéma que `src/data/slots-contrat.test.ts:24`.
+ * EN-TÊTE STRUCTURÉ de la garde (#1475) — même schéma que la constante `GARDE` de `src/data/slots-contrat.test.ts`.
  */
 const GARDE = {
   question:

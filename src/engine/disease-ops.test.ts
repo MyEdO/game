@@ -132,7 +132,7 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
 
   it('cureCriticalWound sur une amputation seule : sans objet (sa raison le dit), l’op ne produit rien', () => {
     const c = dummy({ traumas: [{ uid: 't2', label: 'Main/bras amputé (brasD)', location: 'brasD' }] });
-    expect(opSansObjet(c, { op: 'cureCriticalWound' })).toMatch(/amputations sont hors d'atteinte/);
+    expect(opSansObjet(c, { op: 'cureCriticalWound' }, contexte)).toMatch(/amputations sont hors d'atteinte/);
     const log = applyOps(c, [{ op: 'cureCriticalWound' }], contexte);
     expect(log.map((e) => texteDe(e))).toEqual([]);
     expect(c.traumas).toHaveLength(1);

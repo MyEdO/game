@@ -93,7 +93,7 @@ function manie(h: Pick<Heros, 'c'>, id: string): boolean {
   return maniement({ ...h.c, skills }, id).maitrise === 'complet';
 }
 /** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`). */
-export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.batiments.forge).filter((id) => manie(h, id)).map(article);
+export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.niveaux.forge).filter((id) => manie(h, id)).map(article);
 
 /** Les armures d'une pièce que le héros porte (`armureRapideDe`). */
 const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>
@@ -113,7 +113,7 @@ export interface ArmureEnVente { id: ArmureDeLaForge; label: string; prix: Money
 /** Les armures que la forge vend au héros `h` : celles dont la Disponibilité est ouverte à son palier, hors de celle qu'il porte. */
 export function armuresEnVente(e: PartieDuRoguelite, h: Pick<Heros, 'c'>): ArmureEnVente[] {
   const portees = new Set(armuresRapidesPortees(h).map((i) => i.trappingId));
-  return auPalier(rayon(ARMURES_DE_LA_FORGE), e.batiments.forge).filter((id) => !portees.has(id)).map((id) => {
+  return auPalier(rayon(ARMURES_DE_LA_FORGE), e.niveaux.forge).filter((id) => !portees.has(id)).map((id) => {
     const neuve = gabaritDObjet(id)!;
     const revetues = [...gardeesSous(h, neuve), neuve];
     return {
@@ -123,7 +123,7 @@ export function armuresEnVente(e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Armur
   });
 }
 /** Les potions et remèdes de l'hospice, rien tant qu'il est en ruine. */
-export const provisionsEnVente = (e: PartieDuRoguelite): Article[] => (enRuine(e.batiments, 'temple') ? [] : auPalier(RAYON_DE_L_HOSPICE, e.batiments.temple).map(article));
+export const provisionsEnVente = (e: PartieDuRoguelite): Article[] => (enRuine(e.niveaux, 'hospice') ? [] : auPalier(RAYON_DE_L_HOSPICE, e.niveaux.hospice).map(article));
 /** Les vivres que le départ vend pour la route. */
 export const vivresEnVente = (): Article[] => VIVRES_DU_DEPART.map(article);
 
@@ -179,7 +179,7 @@ export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDec
 /** Les échoppes du hameau, chacune son archétype de marchand du noyau (`merchants.json`) et ce qu'elle vend au palier
  *  de son bâtiment, à l'échelle des prix du hameau. Valeurs d'adaptation, MyEdO/game#5219. */
 const echoppe = (archetype: string, rayon: readonly string[]): Echoppe => ({ archetype, rayon, majoration: ECHELLE_DES_PRIX });
-const forge = (e: PartieDuRoguelite): Echoppe => echoppe('armurier', auPalier([...RAYON_DE_LA_FORGE, ...rayon(ARMURES_DE_LA_FORGE)], e.batiments.forge));
+const forge = (e: PartieDuRoguelite): Echoppe => echoppe('armurier', auPalier([...RAYON_DE_LA_FORGE, ...rayon(ARMURES_DE_LA_FORGE)], e.niveaux.forge));
 const hospice = (e: PartieDuRoguelite): Echoppe => echoppe('herboriste', provisionsEnVente(e).map((a) => a.id));
 const DEPART = echoppe('avitailleur', VIVRES_DU_DEPART);
 

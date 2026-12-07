@@ -5,7 +5,7 @@ import {
   agirDansLaSalle,
   ameliorer,
   avancerEnAuto,
-  BATIMENTS,
+  ETABLISSEMENTS,
   constater,
   disponible,
   etapeCourante,
@@ -18,6 +18,7 @@ import {
   TAILLE_DU_GROUPE,
   tutorielEnCours,
   type EcranDeQuete,
+  type IdEtablissement,
   type PartieDuRoguelite,
 } from './index';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
@@ -29,8 +30,8 @@ const groupe = (e: PartieDuRoguelite) => e.roster.filter(disponible).slice(0, TA
 const ouvrir = (e: PartieDuRoguelite, ecran: EcranDeQuete) => constater(e, faitDeLEcran(ecran));
 const METIER = 'La compagnie connaît le métier';
 const noteDuMetier = (e: PartieDuRoguelite) => e.journal.filter((l) => l.includes(METIER)).length;
-/** Améliore le bâtiment `id`, l'or et les trophées de son palier posés d'abord. */
-function batir(e: PartieDuRoguelite, id: (typeof BATIMENTS)[number]['id']): void {
+/** Améliore l'établissement `id`, l'or et les trophées de son palier posés d'abord. */
+function batir(e: PartieDuRoguelite, id: IdEtablissement): void {
   poserLaBourse(e, 10000);
   poserLesTrophees(e, 50);
   expect(ameliorer(e, id)).toBeNull();
@@ -62,13 +63,13 @@ describe('la quête d’une partie neuve : le tutoriel, puis les routes jusqu’
       rentrer(e, false);
     }
     expect([quete(e), tutorielEnCours(e), noteDuMetier(e)]).toEqual(['batir', true, 0]);
-    batir(e, 'temple');
+    batir(e, 'hospice');
     expect([quete(e), tutorielEnCours(e), noteDuMetier(e)]).toEqual(['maitre-reikwald', false, 1]);
   });
 
   it('chaque écran se constate au hameau, par son Flow de fait', () => {
     const e = nouvellePartie(9);
-    const ecrans: EcranDeQuete[] = [...BATIMENTS.map((b) => b.id), 'depart'];
+    const ecrans: EcranDeQuete[] = [...ETABLISSEMENTS.map((b) => b.id), 'depart'];
     for (const ecran of ecrans) ouvrir(e, ecran);
     expect(ecrans.filter((ecran) => !e.etat.flags[faitDeLEcran(ecran)])).toEqual([]);
   });
@@ -92,7 +93,7 @@ describe('une étape soldée hors ordre (#5129, #5213)', () => {
   it('la ruine relevée avant son tour quitte la pile, l’étape en cours reste la suivante dans l’ordre', () => {
     const e = nouvellePartie(7);
     ouvrir(e, 'relais'); ouvrir(e, 'forge');
-    batir(e, 'temple');
+    batir(e, 'hospice');
     expect(quete(e)).toBe('route');
     expect(e.etat.objectives.some((o) => o.id === 'batir')).toBe(false);
     ouvrir(e, 'depart');

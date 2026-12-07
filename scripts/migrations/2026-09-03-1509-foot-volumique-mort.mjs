@@ -1,14 +1,14 @@
 /**
  * Migration #1509 — `PropData.foot` MEURT sur les décors à RECETTE.
  *
- * Depuis ce lot, les cases qu'un décor à recette occupe se DÉRIVENT de son corps tourné
- * (`empreinteDeriveeDuProp`, `src/data/schemas/props.types.ts`) : son `foot` n'est plus lu par aucun
- * consommateur de cases. Le laisser en donnée en ferait un CHAMP MORT que le prochain auteur
+ * Les cases qu'un décor à recette occupe se DÉRIVENT de son corps tourné
+ * (`empreinteDeriveeDuProp`, `src/data/schemas/props.types.ts`) : aucun consommateur de cases ne lit
+ * son `foot`. Le laisser en donnée en ferait un CHAMP MORT que le prochain auteur
  * croirait porteur — et qui mentirait au premier cap E/O (le `foot` ne tourne pas, l'empreinte si).
  * `foot` redevient donc ce que le design #1509 point 6 tranche : la vérité d'un BILLBOARD seulement,
  * et son tri-état (absent / présent) y garde tout son sens (`noyau/monde/sceneRules.ts`, porte de blocage).
  *
- * Le refine `affinerEntree` (`src/data/schemas/defs/props.ts`) refuse désormais la co-présence à
+ * Le refine `affinerEntree` (`src/data/schemas/defs/props.ts`) refuse la co-présence à
  * l'entrée : ce script est ce qui rend le catalogue conforme à cette porte.
  *
  * ENTRÉES : `src/data/props.json` (seule donnée lue et écrite).

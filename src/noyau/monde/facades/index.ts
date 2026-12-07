@@ -42,8 +42,8 @@ const BY_ID: ReadonlyMap<string, FacadeAppearanceDef> = new Map(
 export const FACADE_APPEARANCE_IDS: readonly string[] = DEFINITIONS.map((definition) => definition.id);
 
 /**
- * Kinds de feature rendus en DÉCOR ANCRÉ au bâtiment (`builders/props` : recette volumique ou
- * billboard), et JAMAIS dans le plan du mur (`builders/walls`) — leur `appearance` authorable
+ * Kinds de feature rendus en DÉCOR ANCRÉ au bâtiment (recette volumique ou
+ * billboard), et JAMAIS dans le plan du mur — leur `appearance` authorable
  * (`data/schemas/defs-scenes/scene.ts`) nomme alors un DÉCOR, pas une apparence de mur. Le verrou est
  * par CONSTRUCTION : sans lui, une apparence posée par l'auteur ferait sortir la même feature
  * DEUX fois — sa géométrie de décor et un panneau plaqué sur la façade (#1624).

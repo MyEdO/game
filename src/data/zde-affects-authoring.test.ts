@@ -1,7 +1,7 @@
 /**
- * AUTHORING de `SpellTarget.affects` (`src/engine/spellRange.ts:34`) sur les Zones d'Effet dont le
+ * AUTHORING de `SpellTarget.affects` (`src/engine/spellRange.ts`) sur les Zones d'Effet dont le
  * VERBATIM de source réserve le ciblage — le champ est lu par `castCommitZone`
- * (`src/noyau/combatFlow.ts:3526`, contrats `src/noyau/castCommitZone-affects.hors-store.test.ts`).
+ * (`src/noyau/combatFlow.ts`, contrats `src/noyau/castCommitZone-affects.hors-store.test.ts`).
  *
  * Ce test câble la DONNÉE au moteur : chaque `affects` authoré est réellement évalué par
  * `evalCondition` (`src/engine/flowCore.ts`) sur des candidats de camps opposés, et retient
@@ -111,7 +111,7 @@ describe("`affects` — les formes que le verbatim rend PARTICULIÈRES", () => {
       ],
     });
     expect(verdict(area.affects)).toEqual({ lanceur: false, allie: true, ennemi: false, neutre: false });
-    // La spec est comparée à l'identique (`flowCore.ts:339`) : l'id de Domaine de `domains.json`.
+    // La spec est comparée à l'identique (`refCouvre`, lu par `evalCondition`) : l'id de Domaine de `domains.json`.
     const celeste = actor({ id: 'celeste', camp: 'groupe', talents: [{ id: 'magie-des-arcanes', spec: 'cieux' }] });
     const pyromancien = actor({ id: 'pyro', camp: 'groupe', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }] });
     expect(retient(area.affects, celeste)).toBe(false);

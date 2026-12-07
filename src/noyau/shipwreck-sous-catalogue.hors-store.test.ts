@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
-import { libelleDeDifficulte, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { advanceCascade } from './cascade';
 import { beginShipwreck } from './shipwreck';
+import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -81,7 +82,12 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
     pendingCascade: null, suspendedCascades: [], document: null, journal: [],
   });
   journal.length = 0;
+  entrees.length = 0;
 }
+
+/** Les morts que le naufrage a écrites au journal, dans leur ordre. */
+const morts = () => faitsDe(entrees).filter((f) => f.genre === 'mort');
+const noye = (cible: string) => ({ genre: 'mort', cible, camp: 'groupe', cause: 'noyade', valeur: -1 });
 
 function denouerLesTestsDeNatation() {
   const { participants } = get().pendingCascade!;
@@ -92,13 +98,8 @@ function denouerLesTestsDeNatation() {
   expect(get().pendingCascade).toBeNull();
 }
 
-function libelle({ version, diff }: Temoin) {
-  return t('step.sujetPrecision', { sujet: `Nage ${version}`, precision: libelleDeDifficulte(diff, '4e') });
-}
-
 const coque = t('wreck.sinks', { ship: 'Alouette' });
 const cargaison = t('wreck.cargoSinks', { label: 'Cale du banc' });
-const perte = t('wreck.unconscious', { name: 'Marin' });
 
 describe('naufrage sous le catalogue de la partie', () => {
   it('monte le Test du pilote et préroule celui du marin sous A/B/A', () => {
@@ -106,7 +107,9 @@ describe('naufrage sous le catalogue de la partie', () => {
       const { version, diff, mod, cible, issue } = temoin;
       embarquer(cat, [nageur('Pilote'), nageur('Mousse', true), inconscient()]);
       beginShipwreck(get, banc.setState);
-      expect(journal.slice(0, 4)).toEqual([t('wreck.banner'), coque, cargaison, perte]);
+      expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
+      expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
+      expect(faitsDe(entrees.slice(3, 4))).toEqual([noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -125,11 +128,7 @@ describe('naufrage sous le catalogue de la partie', () => {
           { id: 'Marin', issue: 'inconscient' },
         ],
       });
-      for (const name of ['Pilote', 'Mousse']) {
-        expect(journal).toContain(t('wreck.applierLine', {
-          name, test: libelle(temoin), issue: t(issue === 'nage' ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
-        }));
-      }
+      expect(morts(), 'EXACTEMENT une noyade par nageur qui échoue').toEqual(issue === 'nage' ? [noye('Marin')] : [noye('Marin'), noye('Pilote'), noye('Mousse')]);
     }
   });
 
@@ -146,10 +145,11 @@ describe('naufrage sous le catalogue de la partie', () => {
         sorte: 'jet', camp: expect.objectContaining({ nom: 'Mousse', sujet: { teste: { skill: { id: 'natation' } }, difficulte: temoin.diff }, roll: 27, cible: temoin.cible }),
         reussi: temoin.issue === 'nage', contexte: { id: 'naufrage' },
       }));
+      expect(morts(), 'le nageur sans pilote qui échoue se noie').toEqual(temoin.issue === 'nage' ? [] : [noye('Mousse')]);
     }
   });
 
-  it('relit la difficulté et le libellé lors de la résolution d’un Test ouvert sous A', () => {
+  it('relit la difficulté lors de la résolution d’un Test ouvert sous A', () => {
     embarquer(catA, [nageur('Pilote')]);
     beginShipwreck(get, banc.setState);
     catCourant = catB;
@@ -157,7 +157,7 @@ describe('naufrage sous le catalogue de la partie', () => {
     expect(banc.getState().document).toMatchObject({
       genre: 'naufrage', heros: [{ id: 'Pilote', issue: 'nage', test: { roll: 27, target: 44, difficulty: b.diff } }],
     });
-    expect(journal).toContain(t('wreck.applierLine', { name: 'Pilote', test: libelle(b), issue: t('wreck.issueSwims') }));
+    expect(morts()).toEqual([]);
   });
 
   it('refuse l’enjeu absent avant de perdre la coque, la cargaison ou le marin inconscient', () => {
@@ -181,7 +181,9 @@ describe('naufrage sous le catalogue de la partie', () => {
     expect(banc.getState().document).toMatchObject({
       genre: 'naufrage', navire: { nom: 'Alouette' }, heros: [{ id: 'Marin', nom: 'Marin', issue: 'inconscient' }],
     });
-    expect(journal.slice(0, 4)).toEqual([t('wreck.banner'), coque, cargaison, perte]);
+    expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
+    expect(faitsDe(entrees.slice(3, 4))).toEqual([noye('Marin')]);
+    expect(morts()).toEqual([noye('Marin')]);
     expect(banc.getState().partyWiped).toBe(true);
   });
 });

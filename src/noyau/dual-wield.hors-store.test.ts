@@ -52,7 +52,7 @@ function setupBattle(heroOver: Partial<Combatant> = {}) {
   seedBattleRng(1);
   const h = mkHero(heroOver); const f1 = mkFoe('f1', 1); const f2 = mkFoe('f2', 1);
   banc.setState({
-    scene: { ...emptyScene('scene-test', 8, 4), weather: 'clair' },
+    scene: emptyScene('scene-test', 8, 4),
     gameTime: 0,
     battle: { combatants: [h, f1, f2], order: ['h', 'f1', 'f2'], turn: 0, round: 1, log: [],
       acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as any,
@@ -389,7 +389,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
     const f1 = mkFoe('f1', 3); const f2 = mkFoe('f2', 3); f2.pos = { x: 3, y: 1 };
     const loin = mkFoe('loin', 39);
     banc.setState({
-      mode: 'battle', scene: { ...emptyScene('scene-test', 40, 4), weather: 'clair' }, gameTime: 0, party: [h],
+      mode: 'battle', scene: emptyScene('scene-test', 40, 4), gameTime: 0, party: [h],
       battle: { combatants: [h, f1, f2, loin], order: ['h', 'f1', 'f2', 'loin'], baseOrder: ['h', 'f1', 'f2', 'loin'], turn: 0, round: 1, log: [],
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,
     });
@@ -530,7 +530,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     for (const w of porteur.weapons) if (w.type === 'distance') loadWeapon(findTrappingById, porteur, w);
     const tous = [porteur, ...cibles];
     banc.setState({
-      mode: 'battle', scene: { ...emptyScene('scene-test', 40, 12), weather: 'clair' }, gameTime: 0,
+      mode: 'battle', scene: emptyScene('scene-test', 40, 12), gameTime: 0,
       party: tous.filter((c) => c.kind === 'heros'),
       battle: { combatants: tous, order: tous.map((c) => c.id), baseOrder: tous.map((c) => c.id), turn: 0, round: 1, log: [],
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,

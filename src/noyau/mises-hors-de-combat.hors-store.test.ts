@@ -259,7 +259,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 describe('#5347 — sans auteur, ou sur un allié : `onSlain` seul', () => {
   it('la fuite (`sortirDeLaRencontre`, sans auteur) n’émet que `onSlain`', () => {
     const { H, E } = duel('ennemi');
-    sortirDeLaRencontre(E, 'fuite', null, cat());
+    sortirDeLaRencontre(E, 'fuite', null, [], cat());
     checkBattleOver(g, banc.setState);
     expect(aMisHorsDeCombat(E)).toBe(true);
     expect(estMort(E)).toBe(false);
@@ -344,7 +344,7 @@ describe('#5347 — la source d’un État', () => {
 describe('#5347 — le fait se lit par une `Formula` après la victoire', () => {
   it('`onVictory` : Dégâts égaux au nombre de combattants que H a mis hors de combat', () => {
     const { H, E, T } = duel('ennemi');
-    for (const c of [E, T]) constaterDeces(c, { genre: 'coup', assaillantId: H.id }, H.id);
+    for (const c of [E, T]) constaterDeces(c, { genre: 'coup', assaillantId: H.id }, H.id, []);
     banc.setState({ battle: { ...g().battle!, onVictory: flowFromEffects([
       { type: 'ops', on: 'heros', heroId: H.id, ops: [{ op: 'wounds', amount: { misHorsDeCombat: true }, ignoreTB: true, ignoreAP: true }] },
     ] as Effect[]) } });

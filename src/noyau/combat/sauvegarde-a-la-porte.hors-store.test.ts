@@ -340,7 +340,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
 describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON étape (identité, pas position)', () => {
   it('BALAYAGE : 2ᵉ et 3ᵉ cibles sauvegardantes — les trois sont frappées, dans l’ordre', () => {
     // Pendant une application, la poussée entre dans la FENÊTRE d’insertion, pas dans `participants`
-    // (`cascade.ts:961-968`) : un parquage « dernière du tableau » muterait l’étape DÉJÀ résolue et
+    // (`collecterSousFenetre`, `cascade.ts`) : un parquage « dernière du tableau » muterait l’étape DÉJÀ résolue et
     // perdrait la chaîne en silence.
     const demon = { id: 'demoniaque', value: 8 };
     const fort = { ...CHARS, 'capacite-de-combat': 90 };
@@ -429,12 +429,12 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
 
   beforeEach(() => reglerLaPartie('combat-deviation-critique', true)); // la fenêtre de Déviation existe (règle optionnelle)
 
-  /** Les étapes de DÉVIATION de la séquence (même lecture que `deviation-paths.hors-store.test.ts:67`). */
+  /** Les étapes de DÉVIATION de la séquence (même lecture que `devSteps`, `deviation-paths.hors-store.test.ts`). */
   const etapesDeviation = (): CascadeStep[] =>
     (banc.getState().pendingCascade?.participants ?? []).filter((x) => x.kind === 'deviation');
 
   it('la suite du coup traverse la sauvegarde PUIS la DÉVIATION — l’Avantage différé n’est pas crédité à la reprise', () => {
-    // Montage repris de `deviation-paths.hors-store.test.ts:375-387` (« héros blindé subissant un dépassement →
+    // Montage repris de `deviation-paths.hors-store.test.ts` (« héros blindé subissant un dépassement →
     // SUSPEND ») : héros TENU (ni `aiControlled`, ni siège distant), armure DÉVIABLE à la localisation,
     // `res` FORGÉ passé DIRECTEMENT à `applyAttackResult` — ce qui court-circuite `maybeOpenDefense`.
     // S'y ajoute la Protection (6+) du porteur : la SAUVEGARDE s'ouvre d'abord, la DÉVIATION ensuite, sur
@@ -465,7 +465,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     expect(dev[0].kind).toBe('deviation');
     expect(dev[0].critSeverity?.suite, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toEqual({ deferAttackerAdvantage: true });
 
-    // 3) Le joueur joue la fenêtre : d100 de sévérité DANS l'étape (patron `deviation-paths.hors-store.test.ts:356`),
+    // 3) Le joueur joue la fenêtre : d100 de sévérité DANS l'étape (patron `tireLaSeverite`, `deviation-paths.hors-store.test.ts`),
     //    puis « Dévier » — et la reprise finale honore toujours la suite.
     banc.getState().jetLancer('cascadeTirage', dev[0].id);
     const apres = etapesDeviation()[0];
@@ -693,7 +693,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
       const h2 = mk('heros', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
       setBattle(voisine ? [ogre, h1, h2] : [ogre, h1]);
       seedBattleRng(4);
-      aiCreatureFreeAttacks(banc.getState, banc.setState, ogre);
+      aiCreatureFreeAttacks(banc.getState, ogre);
       return { ogre, h1, h2 };
     };
 

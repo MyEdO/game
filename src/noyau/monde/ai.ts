@@ -69,7 +69,7 @@ import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
-import { creatureAttacks } from '../../engine/creatureAttacks';
+import { areGrappling, membreDeLaPrise } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher } from '../../engine/magic';
 import { determinationDe } from '../../engine/talentEffects';
@@ -158,9 +158,9 @@ export interface EnemyTurnInput {
   /** Le tir de l'arme `w` sur `cible` que la porte du tir du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif). Posé par l'appelant ; ABSENT = aucun refus. */
   tirRefuse?: (w: Weapon, cible: Combatant) => boolean;
-  /** L'Action de ce tour est déjà prise (`battle.acted`) : seuls les gestes qui ne la coûtent pas restent candidats
-   *  (`SANS_L_ACTION`). LDB 13 l.14. ABSENT = libre. */
-  actionPrise?: boolean;
+  /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
+   *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
+  sansAction?: boolean;
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -216,8 +216,8 @@ export interface EnemyTurnInput {
   /** Restriction d'armes à distance EFFECTIVE de la rencontre (#537, résolue par `banRangedActive(battle)`
    *  — SOURCE UNIQUE, `ai.ts` reste pur sans `battle`). Sous ban, l'IA ne considère PLUS ses armes à distance
    *  comme jouables (`hasRanged`) : elle bascule mêlée/approche au lieu de télégraphier un tir no-op
-   *  (`resolveAttack` le refuserait silencieusement, combatFlow.ts:620-623). Ne touche PAS aux sorts offensifs
-   *  (NADJ 06 l.181 : la restriction ne vise QUE les projectiles). ABSENT = comportement historique inchangé. */
+   *  (`resolveAttack` le refuserait silencieusement, refus `armeBannie` de `combatFlow.ts`). Ne touche PAS aux sorts offensifs
+   *  (NADJ 06 l.181 : la restriction ne vise QUE les projectiles). ABSENT = aucune restriction. */
   banRanged?: boolean;
   /** MÉMO de Ligne de Vue de la DÉCISION en cours (`makeLosMemo`, `lineOfSight.ts`). L'appelant impur
    *  (`buildAiInput`) en pose un par décision et `aiApproachPlan` le REPASSE à ses deux ré-énumérations
@@ -672,7 +672,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const armes = (meleeDeStructure?.profils(cible) ?? enemy.weapons)
       .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible));
     const combattants = meleeDeStructure?.combattants ?? [];
-    const attaque = !priereImposee && canTakeAction(enemy) && !input.actionPrise
+    const attaque = !priereImposee && !input.sansAction
       ? meleeWeaponInRangeList(scene, combattants, enemy, cible, armes) : undefined;
     const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
     const poussee = meleeDeStructure?.poussee;
@@ -859,7 +859,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   /** Utilité tactique d'une ATTAQUE (mêlée/tir/sort) sur `target` : valeur de l'effet + menace de la cible
    *  + killSecure − overkill. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
-   *  fiabilité × opposition), passée précalculée ; le contrôle n'est PLUS ajouté à part (il est dedans).
+   *  fiabilité × opposition), passée précalculée ; le contrôle ne s'y ajoute pas à part (il est dedans).
    *  En MÊLÉE, le bonus de toucher de SURNOMBRE (feu concentré, Lot 4) est injecté dans l'espérance. */
   const threatOf = (target: Combatant): number => finite(targetThreat(resolveTrapping, enemy, target, mpt), 0);
   const attackUtility = (
@@ -919,28 +919,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     return total;
   };
 
-  /** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos +
-   *  gain de couvert pour soi + respect de la portée préférée (tireur/lanceur reste à distance+LdV ;
-   *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
-  // Empoignade (LDB 14 l.161) : Empoigné au DÉBUT de son tour, son Action EST le Test opposé de Force — une
-  // créature Empoignée ne peut PAS prendre d'action normale (cast/tir/mêlée), son tour est VERROUILLÉ sur la
-  // lutte. Préempte donc le scoring (comme `isActionLocked`). « Briser » (Avantage STRICTEMENT supérieur,
-  // gratuit) n'est BÉNÉFIQUE qu'à un tireur/lanceur (il veut sa distance) : un mêleeur GAGNE à rester Empoigné
-  // (Dégâts BF+DR ignorant les PA + il fixe l'adversaire au sol). La décision break/test est PURE ; le
-  // résolveur impur (`runEnemyAI`) exécute « break » par re-décision (comme `spendResource`) ou le Test opposé.
-  // EXCEPTION Tentacules (LDB 85 l.405) UNIQUEMENT : « Si un tentacule est en Empoignade, vous pouvez utiliser
-  // une Action d'Attaque GRATUITE pour résoudre l'Empoignade AU LIEU de l'Action de la créature » — le tentacule
-  // tient pendant que le CORPS garde son Action normale (résolution gratuite dans aiCreatureFreeAttacks). La
-  // Langue préhensile (p.340) n'a PAS cette dérogation : « le démarrage d'une Empoignade (voir page 163) » → règle
-  // GÉNÉRALE → la créature est VERROUILLÉE comme tout grappleur (LOT B ; un Langue tireur à Avantage supérieur y
-  // « laisse partir la cible » via le Break). Seule la VICTIME (sans trait de tentacule) reste toujours verrouillée.
-  const holdsViaLimb = creatureAttacks(enemy.traits ?? []).some((a) => a.kind === 'tentacules');
+  // Empoigné, son Action est le Test opposé de Force, ou « Briser » s'il veut sa distance (tireur, lanceur) ; une prise
+  // que tient l'un de ses Tentacules se résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action.
+  // LDB 14 l.161 ; LDB 85 l.405
   {
-    const partner = enemy.grapplingWith?.find((id) => heroes.some((h) => h.id === id));
-    if (partner && !holdsViaLimb) {
-      const foe = heroes.find((h) => h.id === partner)!;
+    const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
+    if (foe) {
       const resolution: 'briser' | 'test' = enemy.advantage > foe.advantage && isShooterOrCaster ? 'briser' : 'test';
-      return forced({ kind: 'empoignade', targetId: partner, resolution });
+      return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
   // Meilleur cran de couvert dont la case `from` bénéficie face aux héros (échelle UNIQUE `engine/cover.ts`).
@@ -960,6 +946,9 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Couvert de la case COURANTE : référence commune à toutes les cases candidates (`pos` ne bouge pas
   // pendant la décision) — calculée une fois, jamais par candidat.
   const coverRankIci = coverRank(pos);
+  /** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos +
+   *  gain de couvert pour soi + respect de la portée préférée (tireur/lanceur reste à distance+LdV ;
+   *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
   const positionValue = (to: Pt, target: Combatant): number => {
     let v = 0;
     // Flanc/dos (LDB 14 l.62) : frapper hors du champ de vision avant de la cible (gratuit). Nécessite
@@ -1259,12 +1248,12 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
-    && (!input.actionPrise || SANS_L_ACTION.has(c.kind)));
+    && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells)) : jouables);
   if (chosen) return chosen.action;
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
-  if (hasCondition(enemy, 'empetre') && !priereImposee && !input.actionPrise) return { kind: 'liberation', state: 'empetre' };
+  if (hasCondition(enemy, 'empetre') && !priereImposee && !input.sansAction) return { kind: 'liberation', state: 'empetre' };
   return { kind: 'fin' };
 }

@@ -176,7 +176,7 @@ function achatDuTalent(h: J.Heros, t: Offres['talents'][number], i: number): str
 }
 
 /** La puce d'une ligne : la coche de l'acquis, le losange du reste. */
-const acquis = (fait: boolean) => puce(fait ? icone('interface/fait') : '');
+const acquis = (fait: boolean) => puce(fait ? icone('interface/fait') : undefined);
 /** Combien de fois un Talent est pris, au-delà d'une. */
 const fois = (n: number) => (n > 1 ? `<em class="chiffres">×${n}</em>` : '');
 

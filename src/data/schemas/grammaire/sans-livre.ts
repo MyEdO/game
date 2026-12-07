@@ -21,7 +21,6 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
   props:
     'catalogue des placeables de décor — le DOCUMENT est de l’art (volume, libellé, empreinte, et la solidité physique de l’objet : aucune table ne chiffre qu’un tonneau bloque le passage). Trois de ses CHAMPS sont des règles et ne sont pas couverts par cette exemption : `light` (éclairage, LDB 74 l.43/56/58), `cover` et `opaque` (couvert, LDB 14 l.72/81/86) — les entrées qui en portent un exigent `source` OU `maison` À L’ENTRÉE, par `affinerEntree` de `schemas/defs/props.ts`, et chacune porte son `maison`',
   raceAppearance: 'configuration de rendu — apparences par race, art maison',
-  planDeBestiaire: 'configuration de rendu — le corps 3D et l’échelle d’art de chaque espèce, art maison',
   gabarits: 'configuration de rendu — carrures (facteurs du squelette de référence), art maison',
   'garde-robe': 'configuration de rendu — clés des éléments 3D portés sur le corps (têtes, coiffures, emplacements, pièces et ensembles d’habit), et les emblèmes posés sur leurs surfaces, art maison',
   materials:
@@ -52,7 +51,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
   merchantFamilies:
     'catalogue d’app — familles de PRÉSENTATION du stock marchand (onglets/colonnes du panneau du marchand), mise en page, aucune valeur mécanique',
   'lieux-services':
-    'catalogue d’app — id/label/icône de routage d’écran (hub de lieu) ; port et marché portent leur propre schéma sourcé',
+    'catalogue d’app — id/label/icône de routage d’écran (hub de lieu) ; port et marché portent leur propre schéma sourcé, et chaque niveau d’une sorte qui se développe porte sa provenance (`source` ou `maison`)',
   calendarPhases:
     'découpage horaire d’app (7 phases Aube→Nuit : minute de départ + icône, moteur de lumière/vision) — le Calendrier Impérial RAW vit dans calendarMonths/calendarWeekdays (EDO Annexe 3, folio 149-150, 12/12 et 8/8 sourcés) ; aucune table de phases n’y est imprimée',
 };
@@ -61,7 +60,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
  * Documents dont la provenance est CITÉE EN PROFONDEUR (#1467 L1b V-Src) — régime DISTINCT de
  * `SANS_LIVRE_DEFINITIF` : ceux-ci ONT un livre, plusieurs même, mais pas à la RACINE. Chaque sous-entrée
  * porte son `source: {book,page}` ; la racine, elle, ne doit JAMAIS en porter — `auditDataset`
- * (`scripts/guards/lib/citationCoverage.mjs:83`) rend `{total:1, cited:1}` dès qu'une racine cite,
+ * (`scripts/guards/lib/citationCoverage.mjs`) rend `{total:1, cited:1}` dès qu'une racine cite,
  * ce qui ferait sortir ses sous-entrées du dénominateur de la garde de couverture. Verrouillé par
  * `src/data/source-racine-aveugle.test.ts`.
  *
