@@ -124,6 +124,7 @@ export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
   cibleDuTest,
+  libellesDesDifficultes,
   probabiliteDeReussite,
   type VerdictDuJet,
 } from '../engine/tests';

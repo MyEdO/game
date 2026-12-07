@@ -206,7 +206,7 @@ export function forcedPaceCheck(p: {
 }, cat: Catalogue = catalogueDuProcessus()): ForcedPaceResult {
   const rng = p.rng;
   const ligne = ligneAllureForcee(p.kmDejaCourus, cat);
-  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0, undefined, p.soutienConduite?.avantage);
+  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0, getTestPolicy(cat), p.soutienConduite?.avantage);
   if (conduite.success) return { conduite, ligne, retourAuPas: false, animaux: [] };
   return { conduite, ligne, retourAuPas: true, animaux: p.animaux.map((a) => forcedPaceBeastCheck(a, rng)) };
 }

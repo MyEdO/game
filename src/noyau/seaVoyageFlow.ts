@@ -3624,7 +3624,7 @@ export const TABLES = {
         j = [ligneDeTexte(t('sv.disentangled', { label: ent.label, progress, need: ent.need }))];
       } else if (echoue) { // CRB 076 l.113
         patchSea(get, set, { entangled: { ...ent, progress: 0 } });
-        j = [ligneDeTexte(t('sv.disentangleFailed', { label: ent.label }))];
+        j = [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: dataLabel(ent.label) }];
       } else {
         patchSea(get, set, { entangled: { ...ent, progress } });
         j = [ligneDeTexte(t('sv.disentangleProgress', { label: ent.label, progress, need: ent.need }))];

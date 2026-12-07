@@ -18,7 +18,8 @@ import { isRoomZone } from './monde/rooms';
 import { coteDeLEmpreinte, entiteFootTiles, footprintTiles } from './monde/footprint';
 import { METRES_PER_LEVEL } from './monde/relief';
 import { borneALaCarte, realFloorAt } from './sceneEdit';
-import { CHAR_LABELS, DIFFICULTY_NAMES, libelleDeDifficulte, type Difficulty } from '../engine/types';
+import { CHAR_LABELS } from '../engine/types';
+import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, spellMoney } from '../engine/money';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
 import { type Condition, walkFlow, walkConditionTimes, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
@@ -75,7 +76,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({
   competence: (id) => entreeDe('skills', id, cat)?.label,
   carac: CHAR_LABELS,
-  difficultes: Object.fromEntries((Object.keys(DIFFICULTY_NAMES) as Difficulty[]).map((d) => [d, libelleDeDifficulte(d, coeurDeLaPartie(cat))])),
+  difficultes: libellesDesDifficultes(coeurDeLaPartie(cat)),
   monnaie: { formater: formatMoney, epeler: spellMoney },
 });
 /** Matières de toiture sans couverture dans ce catalogue. Le schéma vérifie déjà l'appartenance à `roof`. */

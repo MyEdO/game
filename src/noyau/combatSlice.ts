@@ -296,6 +296,7 @@ import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/ship
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -3532,7 +3533,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
         set(touchActors(get()));
       } else if (echoue) {
         caster.dispel = undefined; // CRB 076 l.113
-        logLines.push(ligneDeTexte(t('cs.dispelFailed', { spell: pd.label })));
+        logLines.push({ sorte: 'etenduEchoue', etendu: 'dissipation', objet: dataLabel(pd.label) });
       } else {
         caster.dispel = { spellId: pd.spellId, spellCasterId: pd.spellCasterId, total };
         logLines.push(ligneDeTexte(t('cs.dispelProgress', { spell: pd.label, total, ni: pd.ni })));

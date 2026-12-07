@@ -18,7 +18,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { resetRule, rule, setRule } from '../engine/policy';
 import { regle, regleActive } from '../data/schemas/catalogue/catalogue';
 import { composeDifficulty, jeterLAttaque } from '../engine/combat';
-import { libelleDeDifficulte, type Combatant } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';
 import { unarmedWeapon } from '../engine/items';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
@@ -29,7 +29,7 @@ const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
 const issue = (r: Pick<TestResult, 'success' | 'sl'>) => ({ success: r.success, sl: r.sl });
 /** Le d100 `roll` d'un Test de valeur `valeur` à la Difficulté `d`, hors combat. */
-const jet = (roll: number, valeur: number, d: Parameters<typeof cibleDuTest>[1] = 'intermediaire') =>
+const jet = (roll: number, valeur: number, d: Parameters<typeof cibleDuTest>[1] = DIFFICULTE_PAR_DEFAUT) =>
   evaluateTest(roll, cibleDuTest(valeur, d, 0, p5()), undefined, p5());
 
 const heros = (id: string, talents: Combatant['talents'] = []): Combatant => blessuresSurLeProfil({
@@ -158,11 +158,12 @@ describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’
     expect(banc.getState().vessel!.infestation!.progres).toBe(0);
   });
 
-  it('le dégagement des Débris repart de zéro', () => {
+  it('le dégagement des Débris repart de zéro, et le journal le dit', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     banc.setState({ travelPlan: { sea: { lines: [], entangled: { label: 'Débris', progress: 1, need: 6 } } } as never });
-    appliquer('mer-degagement-debris', banc.getState, banc.setState);
+    const issue = appliquer('mer-degagement-debris', banc.getState, banc.setState);
     expect(banc.getState().travelPlan!.sea!.entangled!.progress).toBe(0);
+    expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: 'Débris' }] });
   });
 
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {

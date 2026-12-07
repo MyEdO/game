@@ -889,7 +889,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const advanceLabel = trappingLabelOf(h.craft.trappingId, cat);
       if (echoue) { // CRB 076 l.113
         h.craft = { ...h.craft, drDone: 0 };
-        return { lines: [ligneDeTexte(msg('if.craftFailed', { name: nomDe(h), label: advanceLabel }))] };
+        return { lines: [{ sorte: 'etenduEchoue', etendu: 'ouvrage', porteur: nomDe(h), objet: dataLabel(advanceLabel) }] };
       }
       h.craft = { ...h.craft, drDone };
       return {
@@ -914,7 +914,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       }
       if (echoue) { // CRB 076 l.113
         h.ritual = { ...h.ritual, drDone: 0 };
-        return { lines: [ligneDeTexte(msg('if.ritualFailed', { name: nomDe(h), label }))] };
+        return { lines: [{ sorte: 'etenduEchoue', etendu: 'rituel', porteur: nomDe(h), objet: dataLabel(label) }] };
       }
       h.ritual = { ...h.ritual, drDone };
       return {
@@ -937,7 +937,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         return { lines: ligne ? [ligne] : [] };
       }
       depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
-      const learnFails = { ...(st.learnFails ?? {}) };
+      const learnFails = { ...st.learnFails };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLePrix(get, set, tuteur);
       return {
