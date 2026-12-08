@@ -110,7 +110,7 @@ describe('le sol du plateau (#6426)', () => {
   it('pose le dessin d’une pièce d’arête au milieu de son arête : tel quel le long de x, retourné et à l’ombre le long de y, teint de sa palette', () => {
     const dessin = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -120 80 140"><path class="pan-d-epreuve" fill="var(--corps, #000)" d="M-23,-11L23,11"/></svg>';
     const arete = (cle: string, milieu: { x: number; y: number }, sens: { x: number; y: number }) =>
-      ({ cle, cases: [], milieu, sens, piece: 'mur' as const, famille: 'colombage', palette: { corps: '#a1b2c3' }, dessin });
+      ({ cle, cases: [], milieu, sens, piece: 'mur' as const, famille: 'colombage' as const, palette: { corps: '#a1b2c3' }, dessin });
     const el = document.createElement('div');
     el.innerHTML = dessinerLePlateau({ w: 2, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 2 }, motifs: {}, horsCarte: SANS_SOL, lueurs: [], decors: [],
       cases: Array.from({ length: 4 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 2 as const })),
