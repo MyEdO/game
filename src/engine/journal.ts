@@ -10,6 +10,7 @@ import type { TirageDeFiasco } from './miscast';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
+import type { FavorLevel } from './favor';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -35,6 +36,7 @@ type DetailDeDonnee =
   | { nature: 'fretApporte'; enc: number }
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
+  | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
   | { nature: 'coqueSinistree'; nom: PlayerText };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
@@ -195,6 +197,8 @@ export type EntreeDuJournal = HabitCommun & (
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */
   | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
+  /** Une Faveur due par le héros `nom` acquittée envers `owedTo` (`acquitterLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 */
+  | { sorte: 'faveurAcquittee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }

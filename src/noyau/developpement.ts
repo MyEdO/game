@@ -7,12 +7,12 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type MapPlace, type PlaceService, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, lieuDuGroupe, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type MapPlace, type PlaceService, type WorldMap } from './worldMap';
 import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu } from './worldMapEdit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { etablissementsBatis } from '../engine/croissances';
+import { apportDuNiveau, etablissementsBatis } from '../engine/croissances';
 import { cleDeDe, type DemandeDe, type GameOp } from '../engine/ops';
 import type { Condition } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -22,8 +22,8 @@ import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
-import { avecLaPosition, positionDuGroupe } from './compagnies';
-import { ecrireAuLieu, entreeDeLEtat } from './fretDesLieux';
+import { avecLaPosition } from './compagnies';
+import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 
@@ -63,12 +63,6 @@ export function developper(get: Get, set: Set, ref: RefDeLieu): void {
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })));
 }
 
-/** Le lieu où se tient le groupe sur la carte de l'état ; `undefined` en route ou hors carte. */
-const lieuDuGroupe = (s: Jeu) => {
-  const lieu = positionDuGroupe(s)?.lieu;
-  return lieu === undefined || !s.worldMap ? undefined : placeById(s.worldMap, lieu);
-};
-
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à
  *  part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 */
@@ -80,15 +74,33 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
   return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? t('eff.batir.prerequis', { sorte: entree?.label ?? sorte }) : null;
 }
 
-/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), sauf si
- *  `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui le dit. Lustria 88 l.39-41 */
-export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id']): EntreeDuJournal[] {
+/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
+ *  Bénédiction `benediction` que la composition a choisie, tenu par la compagnie du groupe qui le bâtit, sauf si
+ *  `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ;
+ *  Lustria 88 l.39-41 */
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], benediction?: NonNullable<PlaceService['benediction']>['id']): EntreeDuJournal[] {
   const s = get();
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
-  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1 };
-  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)));
+  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...(benediction === undefined ? {} : { benediction: { id: benediction } }) };
+  const tenu = cleDuNoeud({ lieu: lieu.id, etablissement: neuf.id });
+  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {
+    tenants: { ...s.tenants, [tenu]: { compagnie: { id: s.compagnieDuGroupe } } },
+  });
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
+}
+
+/** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau
+ *  apporte du ravitaillement (`apportDuNiveau`) et qui n'en apporte pas déjà en plus, en apporte 1 en plus ; rend
+ *  l'entrée du journal qui le dit. Sans tel établissement, ou hors de la carte, rien. Lustria 87 l.127 */
+export function ravitaillementEnPlus(get: Get, set: Set, o: Extract<GameOp, { op: 'ravitaillementEnPlus' }>): EntreeDuJournal[] {
+  const s = get();
+  const lieu = lieuDuGroupe(s);
+  const cat = catalogueDu(s);
+  const cible = lieu && etablissementsBatis(lieu, o.sortes, cat).find((sv) => sv.ravitaillementEnPlus === undefined && apportDuNiveau(sv, cat) > 0);
+  if (!lieu || !cible || !s.worldMap) return [];
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, { lieu: lieu.id, etablissement: cible.id }, (noeud) => ({ ...noeud, ravitaillementEnPlus: 1 })));
+  return [entreeDeDonnee({ category: 'lieuxServices', id: cible.kind.id }, { nature: 'ravitaillementEnPlus', lieu: nomDuLieu(s.worldMap, lieu.id) })];
 }
 
 /** Les sortes du catalogue de `s` dont une structure se détruit à la place d'une autre (`detruiteALaPlace`). Lustria 86 l.48 */

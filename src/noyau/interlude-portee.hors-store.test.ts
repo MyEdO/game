@@ -14,7 +14,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDInterlude';
 import type { BankDeposit } from './interludeFlow';
-import { jetSansEffet, pratiquer } from './interlude.testkit';
+import { clore, jetSansEffet, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
 import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -134,7 +134,9 @@ describe('Événements INDIVIDUELS tirés par A : B n’en subit rien', () => {
   it('Un homme averti en vaut deux : seul A gagne +1 au maximum de Chance, pour la prochaine aventure (LDB 22 l.48)', () => {
     const { banc, chance, maxima } = tirage(DE.averti);
     expect(banc.getState().party.map((h) => h.fortune ?? 0), 'la Chance courante ne bouge pas').toEqual(chance);
-    expect(banc.getState().party.map((h) => fortuneMax(h))).toEqual([maxima[0] + 1, maxima[1]]);
+    expect(banc.getState().party.map((h) => fortuneMax(h)), 'rien pendant l’intermède').toEqual(maxima);
+    clore(banc);
+    expect(banc.getState().party.map((h) => fortuneMax(h)), 'à la clôture, pour l’aventure').toEqual([maxima[0] + 1, maxima[1]]);
   });
 
   it('Mise à sac : seule la planque de A est dévalisée (LDB 22 l.107)', () => {

@@ -715,8 +715,9 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
                             hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
                             la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, la coque d'un navire
-                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, sans pion pour un navire montré
-                            par ses ponts (`TerrainEnVue.parLeursPonts`), arêtes par leur pièce, décors, sur le
+                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier
+                            (`VehicleData.vues`), sans pion pour ce que le plateau montre ainsi (`TerrainEnVue.parLeMonde`),
+                            un véhicule en combat par son dessin entier (`CombattantProjete.vue`), arêtes par leur pièce, décors, sur le
                             hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
                             `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
                             `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`

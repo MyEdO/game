@@ -564,6 +564,10 @@ export interface CastPenalty {
   blocked?: boolean;
   /** « Pensez à vos actes » : tout Test de Prière réussi est plafonné à 0 DR. */
   maxZeroDR?: boolean;
+  /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 */
+  sort?: 'ouvert';
+  /** Vaut pour la prochaine aventure, purgée à l'ouverture de l'intermède suivant (`purgeAdventureEffects`). */
+  aventure?: true;
   roundsLeft?: number;
   untilTime?: number;
 }
@@ -777,8 +781,6 @@ export interface ActiveEffect {
   freeReroll?: boolean;
   /** La relance gratuite (`freeReroll`) ne vaut que pour un Test de ces Compétences (ids). CRB 048 l.76, l.96 */
   competencesDeRelance?: string[];
-  /** La relance gratuite (`freeReroll`) ne vaut qu'en aventure, jamais entre deux aventures. CRB 048 l.76 */
-  relanceEnAventure?: true;
   /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
    *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
   critRollTwice?: boolean;
@@ -798,6 +800,16 @@ export interface ActiveEffect {
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;
+  /** Compétence (id) dont le porteur use comme d'une Compétence de base (op `competenceDeBase`), lue par `possesses`
+   *  (engine/skills). Lustria 86 l.82 */
+  competenceDeBase?: string;
+  /** Sort (id) que le porteur lance sans le Talent de sa famille (op `sortOuvert`), lu par `sortsDisponibles` et
+   *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`).
+   *  Lustria 86 l.82 */
+  sortOuvert?: { spell: string; mod?: number };
+  /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
+   *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
+  retraitParDetermination?: string;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
    *  ensemble », MDG 09 l.224 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;
@@ -1882,8 +1894,8 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `aide` : le Test est aidé,
- *  une source d'Avantage (CRB 024 l.144). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; aide?: true }
+ *  une source d'Avantage (CRB 024 l.144). `sort` : le sort dont c'est le Test de lancement. */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; aide?: true; sort?: string }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';
@@ -1891,13 +1903,15 @@ export type SensDuJeton = 'avantage' | 'desavantage';
 /** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique ; `activite` : les seuls
  *  Tests de cette Activité) ; `illimite` : jamais consommé (ACE 12 l.60 « tout Test »). Sans `sens`, l'inversion est
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
- *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
+ *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
+ *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). */
 export interface JetonDInversion extends SujetDuJet {
   contexte?: ContexteDeTest;
   illimite?: true;
   sens?: SensDuJeton;
   activite?: string;
   entreDeuxAventures?: true;
+  sort?: string;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;

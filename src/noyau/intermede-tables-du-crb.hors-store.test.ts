@@ -17,7 +17,7 @@ import { actorStatus } from '../engine/social';
 import { customTrapping, objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
@@ -27,6 +27,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { depenserDesActivites } from './opsDIntermede';
+import { clore } from './interlude.testkit';
 import {
   tableDIntermede, evenementDuJet, modificateursDe, coutDeLActivite, offreDe, standingDesRevenus, modificateursDeLActivite,
   pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
@@ -260,6 +261,14 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const reg = r.consequence === undefined && (tableDIntermede(REGIONAUX).entries as Rangee[]).includes(r);
     return intermede([heros('A', '5e', careerId, gold)], { [REG]: reg ? jetDe(r) : calme(REGIONAUX), [ev('A')]: reg ? calme(PERSONNAGE) : jetDe(r) });
   };
+  /** Les effets `vise` du héros de la rangée `r` « pendant la prochaine aventure » : aucun pendant l'intermède, ceux de
+   *  la clôture (`reporterALaProchaineAventure`). */
+  const aLaCloture = (r: Rangee, vise: (e: ActiveEffect) => unknown): ActiveEffect[] => {
+    const { banc, h } = unHeros5e(r);
+    expect((h('A').activeEffects ?? []).filter(vise)).toEqual([]);
+    clore(banc);
+    return (h('A').activeEffects ?? []).filter(vise);
+  };
 
   it('coût d’une Activité modifié (CRB 046 l.53, l.65)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'coutDActivite' && o.delta < 0));
@@ -345,29 +354,29 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   });
 
   it('−1 DR aux Tests de Sociabilité pendant la prochaine aventure (CRB 046 l.57, l.85)', () => {
-    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'charDRBonus' && o.pourLaProchaineAventure === true));
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'charDRBonus' && o.pourLaProchaineAventure === 'pendant'));
     const o = opDe(r, 'charDRBonus')!;
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.drBonus);
+    const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.map((e) => [e.drBonus, e.duration])).toEqual([[[{ characteristic: o.characteristic, bonus: o.bonus }], { scale: 'adventure' }]]);
   });
 
   it('+DR de Domaine à l’Incantation et à la Focalisation pendant la prochaine aventure (CRB 046 l.17)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domaine' in o && o.domaine !== undefined));
     const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domaine' in o && o.domaine ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domaine.id }] : []));
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.drBonus);
+    const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.flatMap((e) => e.drBonus!)).toEqual(attendus);
     expect(effets.map((e) => e.duration)).toEqual(attendus.map(() => ({ scale: 'adventure' })));
   });
 
   it('Chance interdite aux Tests d’une Caractéristique pendant la prochaine aventure (CRB 047 l.77)', () => {
     const r = rangee(PERSONNAGE, aLOp('chanceInterdite'));
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.chanceInterdite);
+    const effets = aLaCloture(r, (e) => e.chanceInterdite);
     expect(effets.map((e) => [e.chanceInterdite, e.duration])).toEqual([[opDe(r, 'chanceInterdite')!.characteristic, { scale: 'adventure' }]]);
   });
 
   it('première Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () => {
     const r = rangee(PERSONNAGE, aLOp('maladresseIgnoree'));
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.maladresseIgnoree);
+    const effets = aLaCloture(r, (e) => e.maladresseIgnoree);
     expect(effets.map((e) => e.duration)).toEqual([{ scale: 'adventure' }]);
   });
 

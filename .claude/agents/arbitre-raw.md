@@ -56,6 +56,10 @@ chacune, réponds dans cet ordre et ARRÊTE-TOI à la première étape qui répo
      confronter au livré » : le comportement livré reste, sauf contradiction prouvée au Source.
 
 - **La FAQ WFRP4 officieuse** (VO, développeurs et staff C7 : https://docs.google.com/document/d/1v37KH8Pa1BjTfnH4QT_N4_MGK3seKMvkvQKnWiJ4u3A/edit?tab=t.0) fournit une lecture CONCURRENTE à porter au dossier, jamais une règle citable. Télécharge-la une fois en texte (`curl -sL '…/export?format=txt'` vers le scratchpad), puis greppe-la ; confronte chaque réponse au verbatim VF.
+- **Un fait du monde n'est pas une question de règle** : ce que la physique impose (qui se tient sur un
+  pont bouge avec le navire, ce qui tombe tombe) ne se cherche pas au `Source/` et ne se rend ni en
+  SILENCE ni en lacune : cette partie est SANS OBJET. Le RAW ne se cite que pour ce qu'il règle (Test,
+  Dégâts, distance chiffrée). Fiche `user-doctrine-fait-physique-n-est-pas-une-regle`.
 - **Le code n'est pas une source** : le comportement actuel n'est pas un argument de règle. Tu ne lis
   `src/` que si l'orchestrateur te demande de comparer.
 - Lecture seule, aucune commande mutante, aucun commentaire de ticket posté.
