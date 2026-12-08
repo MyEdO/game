@@ -205,7 +205,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(interlude.length, 'l’interlude écrit au journal').toBeGreaterThan(0);
     expect(interlude.filter((l) => adverses.some((n) => l.includes(n))), 'aucun adverse au journal de l’interlude').toEqual([]);
     expect(etat.compagnies.flatMap((c) => c.reserve).map((m) => m.heros.label), 'aucun adverse gardé').toEqual([]);
-  }, 60_000);
+    // #2349 : 52 à 54 s en file à main le 2026-12-07, 61 s avec l'Activité Récolter de #5491 (44 et 46 s au poste).
+  }, 90_000);
 
   it('la page rouvre la bande que le stockage garde ; chaque geste joué la garde, la page rouverte égale à celle qu’on a quittée', () => {
     let ids: string[] = [];
