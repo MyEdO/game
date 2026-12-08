@@ -368,6 +368,14 @@ function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'riches
   }, ecrite);
 }
 
+/** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de sa croissance
+ *  (`croissanceDuLieu`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint. Lustria 86 l.74 */
+export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
+  const monde = ctx.monde;
+  const commerce = monde && croissanceDuLieu(place, monde.cat)?.commerce;
+  return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
+}
+
 /** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 13 l.44-50 : sa Taille écrite (`tailleEcrite`) relevée par les
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
@@ -385,18 +393,19 @@ export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefin
 }
 
 /** Le profil de marché que le moteur reçoit du lieu `place` sous `ctx` : son marché d'auteur à la Taille et à la Richesse
- *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, ou sans l'une d'elles, le document en
- *  cours d'édition que refuse `mapPlaceSchema`. */
+ *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, hors commerce (`commerceDuLieu`), ou sans
+ *  l'une d'elles, le document en cours d'édition que refuse `mapPlaceSchema`. MSRC 13 ; Lustria 86 l.52, l.74 */
 export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProfile | undefined {
   const taille = tailleDuLieu(place, ctx);
   const richesse = richesseDuLieu(place, ctx);
-  return place.market && taille !== undefined && richesse !== undefined ? { ...place.market, taille, richesse } : undefined;
+  return place.market && taille !== undefined && richesse !== undefined && commerceDuLieu(place, ctx) ? { ...place.market, taille, richesse } : undefined;
 }
 
 /** Le profil commercial que le moteur reçoit du port du lieu `place` sous `ctx` : son port résolu à la Taille et à la
- *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port. MDG 15 l.323-383 ; Lustria 86 l.64 */
+ *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port ou hors commerce (`commerceDuLieu`).
+ *  MDG 15 l.323-383 ; Lustria 86 l.64, l.74 */
 export function portDuLieu(place: MapPlace, ctx: ConditionCtx): NonNullable<MapPlace['port']> | undefined {
-  const port = place.port;
+  const port = commerceDuLieu(place, ctx) ? place.port : undefined;
   return port && { ...port, taille: garanti(tailleDuLieu(place, ctx), place.id, 'taille du port'), richesse: garanti(richesseDuLieu(place, ctx), place.id, 'richesse du port') };
 }
 

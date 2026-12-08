@@ -163,6 +163,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
     case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme(cat) }, count: 1 };
     case 'apporterDuFret': return { op: 'apporterDuFret', cargo: { id: marchandiseSemee(cat) ?? '' }, enc: 1 };
+    case 'echangerDuRavitaillement': return { op: 'echangerDuRavitaillement', n: 1 };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };

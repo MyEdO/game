@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { dessinDuCorps, emblemeDuPorteur, emplacementDePiece, estEmplacement, pieceOuVariante, pieceRacine, piecesDEnsemble } from './gardeRobe';
+import {
+  dessinDeLaPiece,
+  dessinDuCorps,
+  emblemeDuPorteur,
+  emplacementDePiece,
+  estEmplacement,
+  pieceOuVariante,
+  pieceRacine,
+  piecesDEnsemble,
+} from './gardeRobe';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CorpsId, EmplacementId, HabilleDEnsemble, PieceId, TenueId } from '../../data/schemas/defs/garde-robe';
 
@@ -11,6 +20,9 @@ const EMPLACEMENT = 'garde-robe-temoin-emplacement' as EmplacementId;
 const EMBLEME = 'garde-robe-temoin-embleme';
 const CORPS = 'garde-robe-temoin-corps' as CorpsId;
 const DESSIN_DU_CORPS = '<svg viewBox="-50 -130 100 150"><path d="M0 0"/></svg>';
+const COIFFE = 'garde-robe-temoin-coiffe' as PieceId;
+const DESSIN_DE_LA_COIFFE = '<svg viewBox="-20 -30 40 60"><path d="M0 -5"/></svg>';
+const DESSIN_DE_LA_VARIANTE = '<svg viewBox="-20 -30 40 60"><path d="M0 -12"/></svg>';
 
 const habilleObjet = { id: TENUE, type: 'trapping' } as const satisfies HabilleDEnsemble;
 const habilleTenue = { id: TENUE, type: 'tenue' } as const satisfies HabilleDEnsemble;
@@ -18,12 +30,16 @@ const habilleTenue = { id: TENUE, type: 'tenue' } as const satisfies HabilleDEns
 const lignes: NonNullable<LivreDeTest['garde-robe.json']> = [
   { type: 'garde-robe', id: TENUE, kind: 'tenue', label: 'Tenue témoin' },
   { type: 'garde-robe', id: EMPLACEMENT, kind: 'emplacement', label: 'Emplacement témoin' },
-  { type: 'garde-robe', id: PIECE, kind: 'piece', label: 'Pièce témoin', categorie: 'accessoire', emplacement: { id: EMPLACEMENT } },
-  { type: 'garde-robe', id: AUTRE_PIECE, kind: 'piece', label: 'Autre pièce', categorie: 'vetement' },
+  { type: 'garde-robe', id: PIECE, kind: 'piece', label: 'Pièce témoin', categorie: 'accessoire', rang: 10, emplacement: { id: EMPLACEMENT } },
+  { type: 'garde-robe', id: AUTRE_PIECE, kind: 'piece', label: 'Autre pièce', categorie: 'vetement', rang: 10 },
   { type: 'garde-robe', id: VARIANTE, kind: 'variante', label: 'Variante témoin', piece: { id: PIECE } },
   { type: 'garde-robe', id: 'garde-robe-ensemble-objet', kind: 'ensemble', label: 'Ensemble de l’objet', habille: habilleObjet, pieces: [PIECE] },
   { type: 'garde-robe', id: 'garde-robe-ensemble-tenue', kind: 'ensemble', label: 'Ensemble de la tenue', habille: habilleTenue, pieces: [AUTRE_PIECE, PIECE] },
   { type: 'garde-robe', id: EMBLEME, kind: 'embleme', label: 'Emblème témoin', svg: '<svg viewBox="0 0 1 1"></svg>' },
+  { type: 'garde-robe', id: COIFFE, kind: 'piece', label: 'Coiffe témoin', categorie: 'vetement', rang: 20, dessins: { tete: DESSIN_DE_LA_COIFFE }, sommet: -6, points: { cimier: { x: 2, y: -3 } } },
+  { type: 'garde-robe', id: 'garde-robe-temoin-coiffe-nue', kind: 'variante', label: 'Coiffe nue', piece: { id: COIFFE } },
+  { type: 'garde-robe', id: 'garde-robe-temoin-coiffe-a-cimier', kind: 'variante', label: 'Coiffe à cimier', piece: { id: COIFFE }, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14, points: { cimier: { x: 0, y: -13 } } },
+  { type: 'garde-robe', id: 'garde-robe-temoin-coiffe-sans-cimier', kind: 'variante', label: 'Coiffe sans cimier', piece: { id: COIFFE }, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14 },
   { type: 'garde-robe', id: CORPS, kind: 'corps', label: 'Corps témoin', svg: DESSIN_DU_CORPS, pointDeTete: { x: 12, y: -40 }, sommet: -90 },
 ];
 
@@ -69,5 +85,14 @@ describe('les emplacements et emblèmes', () => {
 describe('le dessin d’un corps (#6433)', () => {
   it('rend le dessin, le point de tête et le sommet d’un corps', () => {
     expect(dessinDuCorps({ id: CORPS }, cat)).toEqual({ svg: DESSIN_DU_CORPS, pointDeTete: { x: 12, y: -40 }, sommet: -90 });
+  });
+});
+
+describe('le dessin d’une pièce ou de sa variante (#6455)', () => {
+  it('prend les points de la variante qui en porte, ceux de sa pièce sous une variante sans dessin, aucun sous une variante dessinée qui n’en porte pas', () => {
+    expect(dessinDeLaPiece({ id: COIFFE }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_COIFFE }, sommet: -6, points: { cimier: { x: 2, y: -3 } } });
+    expect(dessinDeLaPiece({ id: 'garde-robe-temoin-coiffe-nue' }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_COIFFE }, sommet: -6, points: { cimier: { x: 2, y: -3 } } });
+    expect(dessinDeLaPiece({ id: 'garde-robe-temoin-coiffe-a-cimier' }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14, points: { cimier: { x: 0, y: -13 } } });
+    expect(dessinDeLaPiece({ id: 'garde-robe-temoin-coiffe-sans-cimier' }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14 });
   });
 });

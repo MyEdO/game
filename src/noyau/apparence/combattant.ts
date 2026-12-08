@@ -30,6 +30,7 @@ import {
   porteeDeLaCoiffure,
   porteesDeLaTenue,
   porteesDesObjets,
+  sansLesPiecesMasquees,
   teinteDeLObjet,
   type ObjetPorte,
   type Portee,
@@ -136,6 +137,11 @@ function couvreChefDeLaPiece({ cle }: Portee, cat: Catalogue) {
   return ligneDeGardeRobe('emplacement', emplacement?.id, cat)?.couvreChef;
 }
 
+/** La pièce portée occupe-t-elle la tête : une pièce d'armure qui la couvre (`localisations`), ou un couvre-chef principal. */
+function occupeLaTete(portee: Portee, cat: Catalogue): boolean {
+  return (portee.cle.champ === 'piece' && pieceRacine(portee.cle.id, cat)?.localisations?.includes('tete') === true) || couvreChefDeLaPiece(portee, cat) === 'principal';
+}
+
 /** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
  *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 05 l.716, l.744-768 */
 function couleursTirees(c: Combatant, cat: Catalogue): Couleurs {
@@ -166,8 +172,9 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
- *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
- *  la tenue cède devant un objet de tête ou une armure portée à la tête. Les formes de la tête viennent des Mutations. */
+ *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les
+ *  pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
   if (!race) return null;
@@ -184,18 +191,19 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     ...armures,
   ];
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
-  const { portees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
+  const { portees: apportees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
+  const portees = sansLesPiecesMasquees(apportees, tenue);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
-  const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
+  const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
   const embleme = emblemeDe(c, cat);
   return {
-    portees: uneFoisParPiece([
+    portees: sansLesPiecesMasquees(uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
       ...(coiffure ? [coiffure] : []),
       ...portees,
-      ...piecesDeTenue.filter((p) => !occupeLaTete || couvreChefDeLaPiece(p, cat) === undefined),
-    ]),
+      ...piecesDeTenue.filter((p) => !teteOccupee || couvreChefDeLaPiece(p, cat) === undefined),
+    ]), tenue),
     rapport,
     ...(embleme ? { embleme } : {}),
     ...paletteDuCombattant(c, race, tenue, cat),

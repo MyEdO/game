@@ -71,10 +71,10 @@ const cat = catalogueDeTest({
     { ...gardeRobe, id: COIFFURE, kind: 'coiffure', label: 'Coiffure de test' },
     { ...gardeRobe, id: COIFFURE_DE_TENUE, kind: 'coiffure', label: 'Coiffure de tenue' },
     { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', coiffure: { id: COIFFURE_DE_TENUE } },
-    { ...gardeRobe, id: CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
-    { ...gardeRobe, id: CEINTURE, kind: 'piece', label: 'Ceinture de test', categorie: 'accessoire', emplacement: { id: FLANC } },
-    { ...gardeRobe, id: GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
-    { ...gardeRobe, id: PLASTRON, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
+    { ...gardeRobe, id: CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement', rang: 10 },
+    { ...gardeRobe, id: CEINTURE, kind: 'piece', label: 'Ceinture de test', categorie: 'accessoire', rang: 10, emplacement: { id: FLANC } },
+    { ...gardeRobe, id: GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement', rang: 10 },
+    { ...gardeRobe, id: PLASTRON, kind: 'piece', label: 'Plastron de test', categorie: 'armure', rang: 10, localisations: ['corps'] },
     { ...gardeRobe, id: VARIANTE, kind: 'variante', label: 'Ceinture brodée', piece: { id: CEINTURE } },
     { ...gardeRobe, id: 'composition-uniforme', kind: 'ensemble', label: 'Uniforme de test', habille: { type: 'tenue', id: TENUE }, pieces: [CHEMISE] },
     { ...gardeRobe, id: 'composition-ensemble', kind: 'ensemble', label: 'Ensemble de test', habille: { type: 'trapping', id: OBJET_VETU }, pieces: [GANTS] },
@@ -156,6 +156,12 @@ describe('porteeDeComposition', () => {
     const chemise = (c: Composition) => porteeDeComposition(c, catalogue).portees.find((p) => p.par?.id === TENUE)?.cle;
     expect(chemise(composition)).toEqual({ champ: 'piece', id: BRODEE, racine: CHEMISE });
     expect(chemise({ ...composition, variantesPieces: { [CHEMISE]: { id: RAPIECEE } } })).toEqual({ champ: 'piece', id: RAPIECEE, racine: CHEMISE });
+  });
+
+  it('ne porte pas la pièce d’un objet que masque sa tenue, et porte les autres (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PLASTRON] } : e)) });
+    const { portees } = porteeDeComposition({ ...composition, objets: [ARMURE, OBJET_VETU] }, masquee);
+    expect(portees.filter((p) => p.cle.champ === 'piece' && p.par?.type === 'trapping').map((p) => [p.cle.id, p.par?.id])).toEqual([[GANTS, OBJET_VETU]]);
   });
 
   it('lit la coiffure et les couleurs de la tenue entre les valeurs de la race et celles de la composition', () => {

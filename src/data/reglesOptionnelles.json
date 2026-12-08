@@ -1174,6 +1174,25 @@
     "hint": "Activez cette option pour que toute agglomération qui ne déclare aucune croissance grandisse comme une colonie : sa Taille et sa Richesse montent avec ses structures de colonie. Par défaut, seule une agglomération qui déclare la croissance « Colonie » en est une (Lustria 86 l.5)."
   },
   {
+    "id": "ordre-de-vacance",
+    "type": "reglesOptionnelles",
+    "label": "Ordre de vacance des structures de colonie",
+    "ref": "Lustria 86 l.30",
+    "maison": "Lustria 86 l.30 laisse au MJ le choix des structures vacantes quand le ravitaillement manque (« the GM chooses Colony Structures to be Vacated ») : valeur maison révisable, la dernière bâtie d’abord.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "derniere-batie",
+    "options": [
+      "derniere-batie",
+      "premiere-batie"
+    ],
+    "libelles": {
+      "derniere-batie": "La dernière bâtie d’abord",
+      "premiere-batie": "La première bâtie d’abord"
+    },
+    "hint": "Quand le ravitaillement d’une colonie manque, ses structures qui en consomment deviennent vacantes, une à une, jusqu’à l’équilibre : celle-ci choisit lesquelles. Une structure vacante n’offre plus rien et reprend dès que le ravitaillement revient."
+  },
+  {
     "id": "maladie-du-double-quart",
     "type": "reglesOptionnelles",
     "label": "Maladie du double quart de Déforestation",

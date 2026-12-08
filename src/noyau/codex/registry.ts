@@ -1923,7 +1923,8 @@ const CODEX_SPECS = {
   },
   croissances: {
     label: 'codex.fiche.croissances', group: 'monde',
-    // Les paliers, puis les lieux et les Conditions qui nomment la croissance, en références inverses. MyEdO/game#5480
+    // Les paliers, le commerce extérieur, puis les lieux et les Conditions qui nomment la croissance, en références
+    // inverses. MyEdO/game#5480
     build: (bibliotheque, cat) => collectionDuCatalogue('croissances', cat).map((c) => depuisEnveloppe(c, {
       sections: sections({
         title: tr('codex.fiche.paliers'),
@@ -1932,7 +1933,8 @@ const CODEX_SPECS = {
           k: p.taille !== undefined ? tr('codex.fiche.palierTaille', { valeur: p.taille }) : tr('codex.fiche.palierRichesse', { valeur: garanti(p.richesse, p.id, 'richesse du palier') }),
           v: humanizeCondition(p.prerequis, [], false, cat),
         })),
-      }, ...reverseSections('croissances', c.id, bibliotheque, cat)),
+      }, c.commerce && { title: tr('codex.fiche.commerce'), rows: [{ t: 'kv', k: tr('codex.fiche.commerceSi'), v: humanizeCondition(c.commerce, [], false, cat) }] },
+      ...reverseSections('croissances', c.id, bibliotheque, cat)),
     }, cat)),
   },
   milieux: {
