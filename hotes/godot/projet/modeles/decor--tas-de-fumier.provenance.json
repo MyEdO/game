@@ -1,0 +1,13 @@
+{
+  "model": "decor--tas-de-fumier.glb",
+  "model_sha256": "7a7f6169d0ff128d3f646a9553c7ff53c8db609df86bf3b862d4c61fec4030e4",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

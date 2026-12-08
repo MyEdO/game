@@ -1216,19 +1216,11 @@
     "type": "reglesOptionnelles",
     "label": "Maladie du double quart de Déforestation",
     "ref": "Lustria 88 l.17",
-    "maison": "Lustria 88 l.17 dit qu’un Échec Impressionnant ou Stupéfiant au double quart « may also expose the Character to tropical diseases », sans nommer la maladie : valeur maison révisable, la Pourriture nécrotique du pied, contractée en errant dans les marais et les jungles de Lustria (Lustria 79 l.101).",
+    "maison": "Lustria 88 l.17 dit qu’un Échec Impressionnant ou Stupéfiant au double quart « may also expose the Character to tropical diseases », sans nommer la maladie : choix maison révisable, la Pourriture nécrotique du pied, contractée en errant dans les marais et les jungles de Lustria (Lustria 79 l.101), que nomme le flow du double quart de Déforestation.",
     "group": "Activités",
-    "kind": "mode",
-    "default": "off",
-    "options": [
-      "off",
-      "pourriture-necrotique-du-pied"
-    ],
-    "libelles": {
-      "off": "Aucune",
-      "pourriture-necrotique-du-pied": "Pourriture nécrotique du pied"
-    },
-    "hint": "Désactivée par défaut. Active, un Échec Impressionnant ou Stupéfiant (−4 DR ou pire) au Test d’Endurance du double quart de Déforestation expose le héros à la maladie choisie, qui fait tester sa Contraction."
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, un Échec Impressionnant ou Stupéfiant (−4 DR ou pire) au Test d’Endurance du double quart de Déforestation expose le héros à la Pourriture nécrotique du pied, qui fait tester sa Contraction."
   },
   {
     "id": "progression-saut-de-niveau",
@@ -1521,12 +1513,23 @@
       "page": 32
     },
     "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Si votre groupe apprécie une expérience de voyage plus complexe, augmentez le nombre d’Étapes de 2 ou plus. » Chaque trajet compte le nombre d’Étapes supplémentaires réglé. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "voyage-etapes-supplementaires-nombre",
+    "type": "reglesOptionnelles",
+    "label": "Nombre d’Étapes supplémentaires",
+    "ref": "EDOC 8 l.40",
+    "maison": "EDOC 8 l.40 fixe le minimum (« de 2 ou plus ») sans plafond : le plafond de 4 est maison.",
+    "group": "Voyage",
     "kind": "param",
-    "default": 0,
-    "min": 0,
+    "default": 2,
+    "min": 2,
     "max": 4,
     "step": 1,
-    "hint": "« Si votre groupe apprécie une expérience de voyage plus complexe, augmentez le nombre d’Étapes de 2 ou plus. » +N Étapes par trajet. Sans effet si « Voyage par Étapes » est éteint."
+    "hint": "Les Étapes ajoutées à chaque trajet quand « Étapes supplémentaires » est active : 2 ou plus. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
     "id": "voyage-etapes-groupe-lent",
@@ -1540,6 +1543,20 @@
     "min": 1,
     "max": 2,
     "hint": "« Si [le Mouvement le plus faible des Personnages] est inférieur ou égal à 3, le voyage doit être augmenté de 1 ou 2 Étapes » — le canon ne tranche pas entre 1 et 2. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "voyage-etapes-km-par-etape",
+    "type": "reglesOptionnelles",
+    "label": "Kilomètres par Étape",
+    "ref": "EDOC 8 l.40",
+    "maison": "EDOC 8 l.23 laisse le nombre d’Étapes au MJ et l.40 n’en donne que des repères, sans distance : une Étape par tranche de N km, entre 1 et 4, quand la route ne fixe pas son nombre d’Étapes.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 50,
+    "min": 10,
+    "max": 200,
+    "step": 5,
+    "hint": "Quand la carte ne fixe pas le nombre d’Étapes d’une route, le trajet compte une Étape par tranche de cette distance, au moins 1 et au plus 4. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
     "id": "voyage-allures",

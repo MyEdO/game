@@ -167,6 +167,14 @@ describe('computeVisible — murs bloquent la vue', () => {
   });
 });
 
+describe('computeLightField — un mur d’arête de BORD de carte arrête la lumière d’une source posée hors grille', () => {
+  it('lanterne en (-1,1) derrière le mur (-1,1,E) : la rangée y=1 reste dans l’ombre, comme au Set d’arêtes', () => {
+    const s = scene(4, 3, {}, [{ x: -1, y: 1, side: 'E' }]); // bord ouest de la case (0,1)
+    const f = computeLightField(s, 0, [{ pos: { x: -1, y: 1 }, radiusTiles: 10 }], undefined, undefined, CAT);
+    expect([...f.sourceLit!].sort()).toEqual(['0,0,0', '0,2,0', '1,2,0']);
+  });
+});
+
 describe('computeVisible — obscurité & vision nocturne', () => {
   it('dans le noir sans vision nocturne → ne voit que sa case', () => {
     const v = computeVisible(scene(6, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], DARK, undefined, undefined, CAT);

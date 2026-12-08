@@ -86,8 +86,9 @@ function traitsOctroyesTemporairement(c: Combatant): TraitInstance[] {
     grantedTrait && duration.scale !== 'permanent' ? [grantedTrait] : []);
 }
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207. */
-export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+/** Les sorts que `c` connaît, hors de ceux qu'un effet `sortOuvert` lui ouvre (`sortsOuverts`). EDOC 13 l.245, l.276 ;
+ *  LDB 85 l.207 ; Lustria 86 l.82 */
+export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const connus = c.spells ?? [];
   const domaines = traitsOctroyesTemporairement(c).flatMap((trait) => {
     const admet = ouvertureDuDomaine(trait, cat);
@@ -98,6 +99,16 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
     .filter((sp) => !sp.ritual && domaines.some((admet) => admet(sp)))
     .map((sp) => sp.id);
   return [...new Set([...connus, ...offerts])];
+}
+
+/** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît. Lustria 86 l.82 */
+export function sortsOuverts(c: Combatant): { spell: string; mod?: number }[] {
+  return (c.activeEffects ?? []).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
+}
+
+/** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
+export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c).map((o) => o.spell)])];
 }
 
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou

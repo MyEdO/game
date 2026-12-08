@@ -122,10 +122,19 @@ export function buildOpaque(scene: Scene, cat: Catalogue = catalogueDuProcessus(
 }
 
 /** Prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
- *  rayon : c'est le même pour tous les rayons d'une scène, et il en part un par case regardée. */
-const edgeBlockerOf = memoByRef((occ: Occ) => (ax: number, ay: number, bx: number, by: number): boolean => {
-  const e = edgeOf(ax, ay, bx, by);
-  return e ? occ.walls.has(`${e.x},${e.y},${e.side}`) : false;
+ *  rayon : c'est le même pour tous les rayons d'une scène, et il en part un par case regardée. Les arêtes de
+ *  `occ.walls` y sont cuites en tableau indexé par case et côté, lu à chaque pas sans clé de chaîne ; hors grille, l'arête se lit au Set. */
+const edgeBlockerOf = memoByRef((occ: Occ) => {
+  const murs = new Uint8Array(occ.w * occ.h * 2);
+  const indice = (x: number, y: number, side: 'N' | 'E') => (y * occ.w + x) * 2 + (side === 'E' ? 1 : 0);
+  for (const cle of occ.walls) {
+    const [x, y, side] = cle.split(',');
+    if (caseDansGrille(occ, +x, +y)) murs[indice(+x, +y, side as 'N' | 'E')] = 1;
+  }
+  return (ax: number, ay: number, bx: number, by: number): boolean => {
+    const e = edgeOf(ax, ay, bx, by);
+    return !!e && (caseDansGrille(occ, e.x, e.y) ? murs[indice(e.x, e.y, e.side)] === 1 : occ.walls.has(`${e.x},${e.y},${e.side}`));
+  };
 });
 
 /** Une arête occultante de `occ` entre les cases adjacentes `a` et `b` se dresse-t-elle à la hauteur `h` (m) ? */

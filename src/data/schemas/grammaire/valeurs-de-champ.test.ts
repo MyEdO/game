@@ -377,6 +377,10 @@ const NOMMES = [
   'rencontre|jour|blessureCritique',
   // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
   'unique|aucune',
+  // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
+  'ouvert',
+  // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
+  'pendant|jusquALaFin',
 ].sort();
 
 /**

@@ -123,10 +123,9 @@ export function rejouer(catalogue: readonly TestScenario[], jeu: JeuOuvert<Livre
   }
 }
 
-/** L'empreinte de l'état : FNV-1a 32 bits de ses données (fonctions exclues, `Map` et `Set` par leurs entrées), pour
- *  comparer deux rejeux. */
-export function empreinte(etat: object): string {
-  const texte = JSON.stringify(etat, (_cle, v: unknown) => (typeof v === 'function' ? undefined : v instanceof Map || v instanceof Set ? [...v] : v));
+/** L'empreinte de données JSON : FNV-1a 32 bits (fonctions exclues, `Map` et `Set` par leurs entrées). */
+function fnv1a(donnees: object): string {
+  const texte = JSON.stringify(donnees, (_cle, v: unknown) => (typeof v === 'function' ? undefined : v instanceof Map || v instanceof Set ? [...v] : v));
   let h = 0x811c9dc5;
   for (let i = 0; i < texte.length; i++) {
     h ^= texte.charCodeAt(i);
@@ -139,8 +138,13 @@ export function empreinte(etat: object): string {
  *  opposé au geste (`refusVisible.ts`). Un geste qui ne change qu'eux n'a rien changé à la partie. */
 const PAROLE = ['journal', 'lignesAuJournal', 'refus'] as const satisfies readonly (keyof Jeu)[];
 
+/** L'empreinte de l'état, pour comparer deux rejeux ou l'état d'avant et d'après un geste : ses données hors de son
+ *  catalogue, le contenu que la partie possède (`CatalogueDeLaPartie.catalogue`), que seul `Partie.recomposer` remplace,
+ *  jamais un geste. */
+export const empreinte = (etat: Jeu): string => fnv1a({ ...etat, catalogue: null });
+
 /** L'empreinte des FAITS de l'état : l'état sans sa parole (`PAROLE`). */
-const empreinteDesFaits = (etat: Jeu): string => empreinte({ ...etat, ...tableTotale(PAROLE, () => null) });
+const empreinteDesFaits = (etat: Jeu): string => fnv1a({ ...etat, catalogue: null, ...tableTotale(PAROLE, () => null) });
 
 /** Ce que le jeu a dit d'un geste sans effet : le refus neuf, sinon les lignes du journal de la partie, sinon les événements
  *  informatifs émis (`move_blocked`). */

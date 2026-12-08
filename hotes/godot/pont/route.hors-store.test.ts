@@ -17,6 +17,7 @@ import { noteEvent } from '../../../src/noyau/evenementDuJour';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
 import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
+import { t } from '../../../src/i18n';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -142,6 +143,9 @@ describe('la journée de route par le pont', () => {
 
   it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom et son texte verbatim) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
     const r = enRoute();
+    expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok, 'la partie se sauvegarde en route').toBe(true);
+    const etapes = (JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame).data.travelPlan?.etapes;
+    expect(etapes, 'prémisse : le trajet fixe ses Étapes au départ').toBeGreaterThan(0);
     let s = r.suite;
     for (let pas = 0; s.vue.disposition === 'voyage'; pas++) {
       expect(pas, 'la journée se joue en quelques gestes').toBeLessThan(6);
@@ -149,7 +153,10 @@ describe('la journée de route par le pont', () => {
     }
     expect(s.vue.projection.fenetre?.cle, 'la halte de nuit').toBe('repos');
     const textes = r.lignes.map((l) => l.texte);
-    const carte = textes.indexOf('Cartographie : 2/4 DR.');
+    // La carte vise le double des Étapes du trajet (EDOC 8 l.161) : le bilan dit sa progression vers elle, ou son achèvement.
+    const cible = 2 * etapes!;
+    const bilans = [t('tp.mapDone', { dr: cible }), ...Array.from({ length: cible }, (_, total) => t('tp.mapProgress', { total, target: cible }))];
+    const carte = textes.findIndex((x) => bilans.some((b) => b === x));
     expect(carte, 'le bilan de l’Étape, au journal').toBeGreaterThanOrEqual(0);
     const utile = encounterTable('positives', catalogueDuBanc()).find((e) => e.id === 'utile')!;
     const ligne = noteEvent(() => ({ travelPlan: null }) as never, () => {}, { source: { table: 'rencontres-positives', id: utile.id }, title: utile.label, text: utile.desc });

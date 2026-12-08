@@ -20,6 +20,7 @@ import { avecActivite } from '../engine/activiteMer.testkit';
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { devisDeCloture, refusDeLActivite } from './verdictsDInterlude';
 import { poseSansEffet, pratiquer } from './interlude.testkit';
+import { jouerLOpDIntermede } from './opsDIntermede';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -185,6 +186,12 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
     tirer(banc);
     cloture(banc, 100);
     expect(lui(banc).careerLevel).toBe(3);
+  });
+
+  it('les devoirs du rang levés (op `devoirsDuPouvoirLeves`) : aucun Test de gain à la clôture (Lustria 86 l.100)', () => {
+    const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
+    jouerLOpDIntermede(banc.getState, banc.setState, { op: 'devoirsDuPouvoirLeves' }, [lui(banc).id]);
+    expect(devisDeCloture(banc.getState())!.testsDeGain).toEqual([]);
   });
 
   it('l’Income d’après rend le Standing perdu, jusqu’au maximum du Niveau', () => {

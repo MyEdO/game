@@ -1,0 +1,13 @@
+{
+  "model": "decor--auge.glb",
+  "model_sha256": "35c8ce9509e4b7f3a2e8a7880d7ce3fbec36387a5186485b4366cd2cab9d8153",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
