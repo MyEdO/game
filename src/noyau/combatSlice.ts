@@ -722,7 +722,9 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
     retrait.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
   }
-  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, 1, retrait, cat); // « Retirez un État » (un pion), LDB 17 l.61
+  // LDB 17 l.61 ; Lustria 86 l.90
+  const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
+  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, pions, retrait, cat);
   const retire = stacks(c, conditionName, cat) < avant;
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).

@@ -122,6 +122,37 @@ describe('la croissance d’un lieu sans croissance déclarée, sous la règle `
   });
 });
 
+describe('le commerce d’un lieu, fermé par la croissance qu’il déclare seule (Lustria 86 l.5, l.74)', () => {
+  const PORT_BATI = 'port-bati-de-test';
+  const COMMERCANTE = 'croissance-commercante-de-test';
+  const livre = {
+    'lieux-services.json': [{ id: PORT_BATI, type: 'lieux-services', label: 'Port bâti de test', niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, source }] }],
+    'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Croissance partout de test', ref: 'Lustria 86 l.5', group: 'Activités', kind: 'flag', default: false }],
+    'croissances.json': [{
+      id: COMMERCANTE, type: 'croissances', label: 'Croissance commerçante de test', source, partoutSous: { id: REGLE }, paliers: [],
+      commerce: { kind: 'etablissements', sortes: [PORT_BATI], min: 1, enFonction: true },
+    }],
+  } as never;
+  const sousLaRegle = catalogueAvec(livre, { ...PROCESSUS, regles: { ...PROCESSUS.regles, [REGLE]: true } });
+  const declaree = { id: idDeFixtureSousCatalogue('croissance', COMMERCANTE, undefined, sousLaRegle) };
+  const commerce = (ici: MapPlace) => {
+    const banc = monter(ici, sousLaRegle);
+    return [currentMarket(() => banc.getState()) !== null, currentPort(() => banc.getState()) !== null];
+  };
+
+  it('sous la règle, un bourg à marché sans port et une ville à port gardent marché et port', () => {
+    expect([
+      commerce(lieu(ICI, { taille: 1, richesse: 1, market: MARCHE })),
+      commerce(lieu(ICI, { taille: 1, richesse: 1, market: MARCHE, port: { taille: 1, richesse: 1, production: [] } })),
+    ]).toEqual([[true, false], [true, true]]);
+  });
+
+  it('une colonie qui déclare la croissance, sans Port bâti, ne commerce pas ; son Port bâti le lui rend', () => {
+    const colonie = (services: PlaceService[]) => lieu(ICI, { taille: 1, richesse: 1, market: MARCHE, port: { taille: 1, richesse: 1, production: [] }, croissance: declaree, services });
+    expect([commerce(colonie([])), commerce(colonie(etablissements(PORT_BATI, 1, sousLaRegle, 1)))]).toEqual([[false, false], [true, true]]);
+  });
+});
+
 describe('les Conditions de lieu `etablissements` et `croissance`', () => {
   const colonie = (n: number) => lieu(ICI, { taille: 1, richesse: 1, croissance: croissance(), services: etablissements(SORTE, n) });
   const auPalier: Condition = { kind: 'croissance', croissance: croissance(), palier: PALIER_DE_TAILLE };

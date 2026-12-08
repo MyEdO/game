@@ -1,0 +1,13 @@
+{
+  "model": "decor--bitte-d-amarrage.glb",
+  "model_sha256": "94c673e7df04c89314a6e5352af36ed083392c30e177256dfbded41f3bdb205b",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

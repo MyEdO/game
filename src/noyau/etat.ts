@@ -957,13 +957,13 @@ export interface EtatDeJeu {
    *  catalogue de la partie (`attitudeEnvers`). #5473 */
   attitudes: import('../engine/factions').AttitudesPosees;
   /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
-   *  prennent (`noyau/fretDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
+   *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
   /** L'échange de ravitaillement des lieux de la carte, par id de lieu, signé : les imports (+) et les ventes (−) de
    *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de l'interlude
    *  suivant (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
   ravitaillementEchange: Record<import('../lib/idDeLieu').IdDeLieu, number>;
-  /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (Effet `courtiserUnMecene`), effacée quand elle
+  /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (op `faveurAcquise` à `mecene`), effacée quand elle
    *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
   mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
   /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture

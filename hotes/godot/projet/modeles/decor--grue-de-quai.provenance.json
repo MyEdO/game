@@ -1,0 +1,13 @@
+{
+  "model": "decor--grue-de-quai.glb",
+  "model_sha256": "cb210a51b992f962ff82894437d48e57e0d7a2389209d3b0aa121e6a7a2b1205",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

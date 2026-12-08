@@ -33,6 +33,7 @@ import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../g
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { apportDuNiveau, litLaBenediction } from '../../../engine/croissances';
 import { signalDuPortSchema } from '../defs/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
@@ -110,7 +111,8 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
  *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
- *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ;
+ *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ; `ravitaillementEnPlus` : le ravitaillement qu'il apporte en plus de
+ *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
@@ -119,6 +121,8 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
   niveau: niveauAtteintSchema.optional(),
+  ravitaillementEnPlus: z.literal(1).optional(),
+  benediction: ref('spell').optional(),
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
@@ -130,18 +134,40 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   refuserLAccesMuet(service, ctx, 'un établissement');
   if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
 }), (lire) => {
-  const cat = lire.catalogueLu('serviceDeLieu');
+  const cat = lire.catalogueLu('serviceDeLieu', 'spell');
   return (service, ctx) => {
     const faute = fauteDuNiveau(service, cat());
     if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
+    const enPlus = fauteDuRavitaillementEnPlus(service, cat());
+    if (enPlus) ctx.addIssue({ code: 'custom', path: ['ravitaillementEnPlus'], message: enPlus });
+    const benediction = fauteDeLaBenediction(service, cat());
+    if (benediction) ctx.addIssue({ code: 'custom', path: ['benediction'], message: benediction });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
 export function fauteDuNiveau(service: { kind: { id: string }; niveau?: number }, cat: Catalogue): string | null {
   const declares = entreeDe('lieuxServices', service.kind.id, cat)?.niveaux?.length ?? 0;
   return service.niveau !== undefined && service.niveau > declares ? `niveau ${service.niveau} : la sorte « ${service.kind.id} » en déclare ${declares}.` : null;
+}
+
+/** La faute du ravitaillement en plus d'un établissement : sa sorte n'en apporte pas à son niveau atteint
+ *  (`apportDuNiveau`) ; `null` sans faute. Lustria 87 l.127 */
+export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niveau?: number; ravitaillementEnPlus?: 1 }, cat: Catalogue): string | null {
+  return service.ravitaillementEnPlus !== undefined && apportDuNiveau(service, cat) <= 0
+    ? `ravitaillement en plus : la sorte « ${service.kind.id} » n’apporte aucun ravitaillement à ce niveau.` : null;
+}
+
+/** La faute de la Bénédiction d'un établissement : absente sur une sorte qui la lit (`litLaBenediction`), posée sur une
+ *  autre, ou d'une autre famille que les Bénédictions (`beni`) ; `null` sans faute. Lustria 86 l.82 */
+export function fauteDeLaBenediction(service: { kind: { id: string }; benediction?: { id: string } }, cat: Catalogue): string | null {
+  const lue = litLaBenediction(service.kind.id, cat);
+  if (lue && !service.benediction) return `Bénédiction : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.`;
+  if (!service.benediction) return null;
+  if (!lue) return `Bénédiction : la sorte « ${service.kind.id} » n’en lit aucune.`;
+  const famille = entreeDe('spells', service.benediction.id, cat)?.family;
+  return famille === 'beni' ? null : `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.`;
 }
 
 const libelleDuPoiSchema = z.string();
@@ -265,8 +291,8 @@ function fautesDuBillet(route: { a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; m
   return fautes;
 }
 
-/** Valeurs de route dont la provenance se dit : posées, `perilDie` et `speed` l'exigent. */
-const PROVENANCE_EXIGEE = { perilDie: 'du dé de péril', speed: 'de la vitesse' } as const;
+/** Valeurs de route dont la provenance se dit : posées, `perilDie`, `speed` et `etapes` l'exigent. */
+const PROVENANCE_EXIGEE = { perilDie: 'du dé de péril', speed: 'de la vitesse', etapes: 'du nombre d’Étapes' } as const;
 
 /** `MapRoute` — route entre deux lieux, bidirectionnelle sauf `from` (sens unique d'initiation). */
 export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
@@ -276,6 +302,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   from: ref(LIEUX_DE_LA_CARTE).optional(),
   /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une route `sea`. */
   km: z.number(),
+  /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario ; absent, la règle `voyage-etapes-km-par-etape`. */
+  etapes: z.number().int().min(1).optional(),
   modes: z.array(travelModeSchema),
   /** Billet d'auteur par véhicule (`EDO 01 l.142`), posé sur la première route du trajet couvert. */
   billets: marquerCollection(recordDIds('vehicle', routeBilletSchema), marqueDeRecord()).optional(),
@@ -319,7 +347,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
 }), (lire) => {
   const cat = lire.catalogueLu('vehicle');
   return (route, ctx) => {
-    const posees = { perilDie: route.perilDie !== undefined, speed: Object.keys(route.speed ?? {}).length > 0 };
+    const posees = { perilDie: route.perilDie !== undefined, speed: Object.keys(route.speed ?? {}).length > 0, etapes: route.etapes !== undefined };
     for (const cle of Object.keys(PROVENANCE_EXIGEE) as (keyof typeof PROVENANCE_EXIGEE)[]) {
       if (posees[cle] && !route.provenances?.[cle]) {
         ctx.addIssue({ code: 'custom', path: ['provenances', cle], message: `provenance manquante : cite le livre et la page, ou dis la raison maison ${PROVENANCE_EXIGEE[cle]}.` });
@@ -329,7 +357,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({

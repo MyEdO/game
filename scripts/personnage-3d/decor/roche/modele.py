@@ -3,17 +3,17 @@
 roche est un polyèdre convexe exact (`polyedre`) : ses pans tirés, ses plans nommés, ses écailles et les faces de
 l'enveloppe, sol compris ; ses strates, des bancs empilés, chacun en retrait ; un moellon, un pavé aux coins tirés ;
 une colonne de concrétion, une suite d'anneaux en bourrelets, cannelée ; un tas, un cœur et les pierres et moellons de
-sa pente. Le calcul est en flottants de Python, sans `mathutils` ; l'aléa est semé des codes de caractères de l'id du
+sa pente ; une pièce rapportée d'un autre matériau, profilée dans une boîte de la recette, à son nœud. Le calcul est en flottants de Python, sans `mathutils` ; l'aléa est semé des codes de caractères de l'id du
 décor : deux constructions rendent les mêmes octets."""
 import math
 
 import geometrie
 import habillage
-from geometrie import coque
+from geometrie import HAUT, coque, pave, profilee
 from gabarit import Gabarit, boite
 from maille import Maille, lineaire, objet, tirage
 
-DECORS = ("rocher", "menhir", "stalagmite", "gravats")
+DECORS = ("rocher", "menhir", "stalagmite", "gravats", "trilithe", "cairn", "bouche-de-grotte")
 MAT = "pierre"
 PHI = (1 + 5 ** 0.5) / 2
 PARALLELE = 1e-9
@@ -258,10 +258,18 @@ def construire(D, id_):
         concretion(m, G, K, D["CONCRETION"], a)
     for T in D["TAS"].get(id_, ()):
         tas(m, G, T, D, a)
-    m.v = [tuple(p) for p in G.rentrer(m.v, D["RETRAIT"])]
-    roche = objet(MAT, m, (0.0, 0.0, 0.0), D["ANGLE_LISSE"][id_])
-    if len(roche.data.polygons) > D["BUDGET_TRIANGLES"][id_]:
-        raise ValueError(f"{id_} : {len(roche.data.polygons)} triangles, budget {D['BUDGET_TRIANGLES'][id_]}")
+    pieces = {MAT: m}
+    for R in D["RAPPORTS"].get(id_, ()):
+        c, (lx, ly, lz) = pave(G.primitives[R["porte"]])
+        piece = pieces.setdefault(R["materiau"], Maille([mats[R["materiau"]]]))
+        profilee(piece, c - HAUT * (lz / 2 + lz * R["ancrage"]), c + HAUT * (lz / 2), (lx / 2, ly / 2), R["profil"],
+                 R["materiau"])
+    triangles = 0
+    for nom, piece in pieces.items():
+        piece.v = [tuple(p) for p in G.rentrer(piece.v, D["RETRAIT"])]
+        triangles += len(objet(nom, piece, (0.0, 0.0, 0.0), D["ANGLE_LISSE"][id_]).data.polygons)
+    if triangles > D["BUDGET_TRIANGLES"][id_]:
+        raise ValueError(f"{id_} : {triangles} triangles, budget {D['BUDGET_TRIANGLES'][id_]}")
     return {}
 
 
