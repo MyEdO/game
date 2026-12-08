@@ -288,6 +288,15 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(mainsGriffues(pion(raceAuCorps(allure, false), [...armes])), 'lisse : aucune griffe').toEqual(Array(mains).fill(false));
     });
 
+    it.each(ALLURES.flatMap((allure) => [[allure, 1], [allure, 2]] as const))('l’allure %s, l’arme à %i main(s) passe devant la manche du bras qui la tient, sous son poing (#6492)', (allure, mains) => {
+      const svg = pion(race(allure), [{ ...hacheADeuxMains, mains }]);
+      const lame = svg.indexOf('M17.6,-67C25,-72.4');
+      const poings = [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"/g)].map((m) => m.index);
+      expect(lame, 'la lame dessinée').toBeGreaterThan(0);
+      expect(svg.lastIndexOf('stroke="#15100c" stroke-width="6"') < lame, 'chaque manche sous la lame').toBe(true);
+      expect(poings.filter((i) => i > lame).length, 'le poing de chaque main qui la tient, sur elle').toBe(mains);
+    });
+
     it('sans tenue de carrière, porte la tenue de sa race, sinon rien s’il va nu, sinon la tenue par défaut', () => {
       expect(pion('race-de-tenue-des-figures'), 'la tenue de sa race').toContain(T.deRace);
       expect(pion(race('voute')), 'nu, sans tenue de race : rien').not.toContain(T.parDefaut);
