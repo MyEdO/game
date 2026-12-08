@@ -45,7 +45,6 @@ import {
   HEAL_STAKE,
   passeDeLOperation,
   patientDe,
-  patientsDeLInfirmerie,
   plaiesDeLOperation,
   refusDeLActeALInfirmerie,
   refusDuPatient,
@@ -54,6 +53,7 @@ import {
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
+import { porteursDuGroupe } from './monde/combatants';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -74,7 +74,7 @@ export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: Medic
   if (enCombat) return enCombat;
   if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = patientsDeLInfirmerie(s).find((c) => isHealable(c));
+  const blesse = porteursDuGroupe(s).find((c) => isHealable(c));
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
@@ -83,9 +83,9 @@ export function gesteDeSoins(s: EtatDesPatients, patientId: string): GesteFermab
   return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
-/** Le premier patient que l'infirmerie soigne (`patientsDeLInfirmerie`, `refusDuPatient`, MyEdO/game#5251). */
+/** Le premier patient que l'infirmerie soigne (`porteursDuGroupe`, `refusDuPatient`, MyEdO/game#5251). */
 const patientParDefaut = (s: EtatDesPatients, npc?: MedicNpc): string | undefined =>
-  patientsDeLInfirmerie(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
+  porteursDuGroupe(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
 
 /** Ouvre l'infirmerie (hors combat), tenue par le PNJ soigneur `npc` s'il y en a un (effet `medicalAid`), ou dit son
  *  refus (`refusDeSoins`). Patient : celui demandé, sinon le premier qui s'offre. */

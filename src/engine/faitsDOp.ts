@@ -97,6 +97,17 @@ export const estOpDuFretDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'apport
  *  (`echangerDuRavitaillement`, `noyau/fretDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.37, l.40 */
 export const estOpDuRavitaillementDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'echangerDuRavitaillement' }> => o.op === 'echangerDuRavitaillement';
 
+/** Les ops des LIEUX : jouées au lieu où se tient le groupe sur sa carte et ses états tenus par lieu (structures, ruine,
+ *  blocus, jungle, coques à quai), une fois par la feuille de scène qui les porte (`noyau/opsDuMonde.ts`), inertes dans
+ *  `applyOps`. Lustria 86 l.48 ; Lustria 87 l.11-91 */
+const OPS_DES_LIEUX = ['detruireDesStructures', 'sinistreDesCoques', 'annoncerLaRuine', 'bloquerLePort', 'jungleQuiAvance', 'defricher'] as const satisfies readonly GameOp['op'][];
+export type OpDesLieux = Extract<GameOp, { op: (typeof OPS_DES_LIEUX)[number] }>;
+export const estOpDesLieux = (o: GameOp): o is OpDesLieux => (OPS_DES_LIEUX as readonly string[]).includes(o.op);
+
+/** L'op du TIRAGE COMMUN : une rangée de table tirée une fois à la porte, ses ops jouées sur chaque héros visé ; inerte
+ *  dans `applyOps`. Lustria 87 l.51 */
+export const estOpDeTirageCommun = (o: GameOp): o is Extract<GameOp, { op: 'tirageCommun' }> => o.op === 'tirageCommun';
+
 /** Op du MARCHÉ D'UN PORT : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPort' }> => o.op === 'marcheDuPort';
@@ -135,11 +146,11 @@ export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 /** L'op `o` est-elle une op du trajet terrestre en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
- *  le déplacement, le marché, le paiement en objets, l’apport de fret et l’échange de ravitaillement au lieu du groupe,
- *  le dieu tiré, la dépense
+ *  le déplacement, le marché, le paiement en objets, l’apport de fret, l’échange de ravitaillement et les ops des lieux au
+ *  lieu du groupe, le dieu tiré, le tirage commun, la dépense
  *  d’Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'tirageCommun', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */

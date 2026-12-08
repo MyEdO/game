@@ -236,13 +236,15 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 }
 
 /** Purge les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
- *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement des lieux,
- *  Lustria 86 l.37) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
+ *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
+ *  blocus des lieux, Lustria 86 l.37, Lustria 87 l.75) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const expiredLog: EntreeDuJournal[] = [];
-  if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length) set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {} });
+  if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length) {
+    set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {} });
+  }
   for (const h of get().party) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);

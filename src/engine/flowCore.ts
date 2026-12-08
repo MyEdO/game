@@ -80,7 +80,7 @@ export interface TemporalCondition {
 export interface EffectOp {
   type: 'ops';
   ops: GameOp[];
-  on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
+  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
   /** Cible de scène explicite portant sur les membres hors scène. */
   portee?: 'compagnie';
@@ -210,7 +210,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude` et `mecene`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus` et `jungle`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le groupe en route (`GroupeEnRoute`), lu par les Conditions `mouvementDuGroupe` et `groupeEnSelle`. Absent → elles
@@ -377,6 +377,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'mouvementDuGroupe': return !!ctx.enRoute && applyCompareOp(ctx.enRoute.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.enSelle === true;
+    case 'blocus': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ctx.monde!.blocus[lieu.id] === true;
+    }
+    case 'jungle': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+    }
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];

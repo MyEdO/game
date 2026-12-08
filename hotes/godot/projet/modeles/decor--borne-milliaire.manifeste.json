@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "borne-milliaire"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-battue"
+    }
+  ],
+  "glb": {
+    "sha256": "24155fd853370ee6647a14622acd93543608746edd3c27d28f57dbf6d474deab",
+    "octets": 10712
+  }
+}

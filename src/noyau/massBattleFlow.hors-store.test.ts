@@ -57,7 +57,7 @@ function start(
 ) {
   seedBattleRng(1234);
   const left = opts.interludeLeft ?? 3;
-  const perHero = Object.fromEntries(party.map((h) => [h.id, { eventRoll: 1, left, revenueBrass: 0 }]));
+  const perHero = Object.fromEntries(party.map((h) => [h.id, { left, revenueBrass: 0 }]));
   banc.setState({
     party, battle: null,
     interlude: left > 0 ? { weeks: 3, phase: 'activities', perHero } as any : null,

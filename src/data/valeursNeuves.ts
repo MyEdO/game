@@ -115,6 +115,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'blocus': return cond.kind === kind ? cond : { kind };
+    case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'regle': {
       if (cond.kind === kind) return cond;
       const regle = regleSemee(cat);

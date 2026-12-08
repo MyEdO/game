@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "epouvantail"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-mort"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet1",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "toile",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    }
+  ],
+  "glb": {
+    "sha256": "9966cc435b7f6189985089f9a4977272cf42938fe29d0311365d90aff1bb7ba5",
+    "octets": 22444
+  }
+}

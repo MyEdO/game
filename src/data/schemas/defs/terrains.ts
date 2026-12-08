@@ -20,19 +20,13 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { GLYPHES_RESERVES, glyphesReservesEnClair } from '../grammaire/carte-ascii';
-import { couleurHexSchema, detailRecipeSchema, enumNomme } from '../grammaire/valeurs';
+import { couleurHexSchema, detailRecipeSchema, enumNomme, tuileDeMotifSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
-import { refusDeSvg } from '../grammaire/svg';
 
-/** La face d'une case qu'une tuile de motif habille : le losange du dessus, ou chaque étage des flancs d'une case levée. */
-const faceDuMotif = enumNomme({ dessus: 'Tuile du dessus', flanc: 'Tuile du flanc' });
-
-/** Une tuile de motif : un document SVG nu au repère `motif` (`refusDeSvg`). */
-const tuileDeMotif = z.string().superRefine((svg, ctx) => {
-  const refus = refusDeSvg(svg, 'motif');
-  if (refus) ctx.addIssue({ code: 'custom', message: `la tuile ${refus}` });
-});
+/** La face d'une case qu'une tuile de motif habille : le losange du dessus, chaque étage des flancs d'une case levée, ou
+ *  l'étage du sommet de ces flancs, qui porte ce qui déborde du dessus (gazon, mousse, corniche de neige). */
+const faceDuMotif = enumNomme({ dessus: 'Tuile du dessus', flanc: 'Tuile du flanc', 'flanc-haut': 'Tuile du sommet du flanc' });
 
 export const file = 'terrains.json';
 
@@ -77,7 +71,7 @@ const doc = document(
     solidHeightM: z.number().positive().optional(),
     matiere: ref('material', undefined, 'relief').optional(),
     kitDEscalier: kitDEscalierSchema.optional(),
-    motif: z.partialRecord(faceDuMotif, tuileDeMotif).optional(),
+    motif: z.partialRecord(faceDuMotif, tuileDeMotifSchema).optional(),
   },
   {
     walkable: { label: 'Franchissable', hint: 'Le terrain se traverse à pied' },
@@ -130,7 +124,7 @@ const doc = document(
     },
     motif: {
       label: 'Motif du plateau 2D',
-      hint: 'Les tuiles vectorielles nues, carrées (cadre « 0 0 64 64 », raccord sans couture d’un bord à l’autre), que l’hôte 2D pose sur le dessus de ses cases et sur les flancs de ses cases levées, teintes par les variables CSS --clair et --sombre (ses deux tons) et --teinte (celle de la case). Un terrain sans motif se montre par sa teinte et ses marques.',
+      hint: 'Les tuiles vectorielles nues, carrées (cadre « 0 0 64 64 », raccord sans couture d’un bord à l’autre), que l’hôte 2D pose sur le dessus de ses cases et sur les flancs de ses cases levées (l’étage du sommet de ces flancs prend sa tuile propre s’il en a une, qui porte ce qui déborde du dessus), teintes par les variables CSS --clair et --sombre (ses deux tons) et --teinte (celle de la case). Un terrain sans motif se montre par sa teinte et ses marques.',
     },
   },
   {

@@ -301,7 +301,7 @@ export {
   lireComposition,
   lireSurchargesDEmblemes,
   porteeDeComposition,
-  porteesDeLaTenueParDefaut,
+  porteesDeLaTenueDeRace,
   presetDeComposition,
   type Composition,
   type LectureAuSchema,
@@ -401,7 +401,9 @@ export {
   type RetraitDuMonde,
   type VolumeDuMonde,
 } from './monde/volume/volume';
-export { couleurDeMatiere, nomDeMatiere, solDuTerrain } from './monde/volume/matieres';
+export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
+export { buildRoofs } from './monde/volume/toits';
+export { capsSolid } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';

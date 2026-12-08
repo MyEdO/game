@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche que le regard `plateau` du noyau
- * montre (`masqueDuRegard`), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
+ * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche que le regard `tactique` du
+ * noyau montre (`masqueDuRegard`, MyEdO/game#6476), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
  * hauteur de sa case, rangé à la profondeur de sa case au sol ; les cases jouables clefées à leur couche
  * (`cleDeLaCase`) ; la coque d'un navire dessiné posée sous ses ponts, peinte devant ce qui est derrière eux, sans pion
  * pour lui mais à sa place dans l'ordre du tour et le rang des héros ; une coque terrestre gardant son pion ; les
@@ -36,7 +36,7 @@ describe('le plateau d’une scène à barge, le groupe à bord (MyEdO/game#6461
       const vus = ponts.map((p) => terrainEnVue({ ...etat, partyPos: { x: p.x, y: p.y, z: 1 } }));
       const terrain = vus.find((t) => (parCouche(t)[0] ?? 0) > 0);
       expect(terrain, 'une case du pont d’où le groupe voit l’eau').toBeDefined();
-      expect(Object.keys(parCouche(terrain!)).map(Number).sort()).toEqual([0, 1]);
+      expect(Object.keys(parCouche(terrain!)).map(Number)).toEqual(expect.arrayContaining([0, 1]));
       for (const t of vus) {
         t.cases.forEach((c, i) => {
           if (c?.z === 0) expect(ponts.some((p) => p.x === i % t.w && p.y === Math.floor(i / t.w)), `la case ${i} sous un pont montrée à l’eau`).toBe(false);

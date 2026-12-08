@@ -365,7 +365,8 @@
         },
         "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
       }
-    ]
+    ],
+    "detruiteALaPlace": true
   },
   {
     "id": "port-de-colonie",
@@ -516,11 +517,17 @@
             {
               "kind": "contenanceAFlot",
               "min": 10
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "blocus"
+              }
             }
           ]
         },
         "refus": {
-          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, et l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe."
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
         }
       },
       {
@@ -560,11 +567,17 @@
             {
               "kind": "ravitaillement",
               "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "blocus"
+              }
             }
           ]
         },
         "refus": {
-          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; vendre le ravitaillement d’une ferme demande un excédent et 10 points d’Encombrement libres sur les coques à flot du groupe."
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; vendre le ravitaillement d’une ferme demande un excédent, 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
         }
       }
     ]
