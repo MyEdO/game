@@ -29,6 +29,8 @@ import {
   fenetreDuJeu,
   distanceDeCombat,
   footprintN,
+  coteDeLEmpreinte,
+  definitionDeVehicule,
   entiteFootTiles,
   etatDeLaBarre,
   offresDeLActif,
@@ -48,7 +50,6 @@ import {
   stepInteraction,
   porteesDuTour,
   tileFromKey,
-  seMontreParLeMonde,
   capEnCombat,
   fermeturesDeLaFenetre,
   libelleDeLaFermeture,
@@ -328,14 +329,14 @@ export interface TerrainEnVue {
    *  (`displayHeightAt`) : celle où se pose ce qui s'y tient. */
   hauteursParCouche: Record<number, number[]>;
   /** Les coques dessinées de la scène (`coquesDeLaScene`) dont une case est montrée : celle d'un navire posé par ses
-   *  ponts, sa seule coque (`VehicleData.dessins`) sous eux, et une coque terrestre posée, le véhicule entier
-   *  (`VehicleData.vues`). Pour chacune, l'id de son entité, le centre de ses ponts ou de son empreinte en cases
+   *  ponts, sa seule coque (`VehicleData.dessins`) sous eux, et une coque terrestre ou un engin de siège posé, le corps
+   *  entier (`vues`). Pour chacune, l'id de son entité, le centre de ses ponts ou de son empreinte en cases
    *  continues, la hauteur en mètres où il se pose (`hM` : 0 à la flottaison, le sol de sa case sinon), son dessin au
    *  cap (`vueAuCap`), et la case la plus au fond de ses ponts ou de son empreinte (`depth` la plus petite) : il se
-   *  peint juste avant elle. MyEdO/game#6461 MyEdO/game#6491 */
+   *  peint juste avant elle. MyEdO/game#6461 MyEdO/game#6491 MyEdO/game#6522 */
   coques: { id: string; centre: [x: number, y: number]; hM: number; fond: [x: number, y: number]; dessin: VueDuVehicule }[];
-  /** Les ids des véhicules que le plateau montre lui-même, sans pion : les navires posés par leurs ponts
-   *  (`provenanceDesNavires`), ses cases, et les coques dessinées (`coques`). MyEdO/game#6461 MyEdO/game#6491 */
+  /** Les ids des corps que le plateau montre lui-même, sans pion : les navires posés par leurs ponts
+   *  (`provenanceDesNavires`), ses cases, et les coques et engins dessinés (`coques`). MyEdO/game#6461 MyEdO/game#6491 */
   parLeMonde: string[];
   /** Les arêtes dessinées de la scène, ponts des navires compris (`toutesLesAretesDeLaScene`), dont une case est montrée
    *  et connue à leur couche ou au-dessus (le mur d'un étage sous le plancher du dessus), chacune avec son pied, ses
@@ -513,7 +514,7 @@ export interface Projection {
     /** Les héros du groupe, le meneur (`meneurDuMonde`) d'abord, chacun à la case du groupe. */
     heros: CombattantProjete[];
     /** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case : décors, PNJ, objets ; hors
-     *  des coques qui se montrent par le monde (`seMontreParLeMonde`). */
+     *  des corps que le plateau montre lui-même (`TerrainEnVue.parLeMonde`). */
     entites: { liste: EntiteProjetee[]; enPlus: number };
   };
   refus: { texte: string; nonce: number } | null;
@@ -638,12 +639,13 @@ export function plateauEnVue(etat: Jeu): CombattantProjete[] {
   return (etat.battle?.combatants ?? []).filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
 }
 
-/** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case, hors des coques qui se montrent
- *  par le monde (`seMontreParLeMonde`) ; aucune sans scène. */
+/** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case, hors des corps que le plateau
+ *  montre lui-même (`TerrainEnVue.parLeMonde`) ; aucune sans scène. */
 export function entitesConnues(etat: Jeu): EntiteProjetee[] {
   const { scene } = etat;
   if (!scene) return [];
-  return scene.entities.filter((e) => !seMontreParLeMonde(scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
+  const { parLeMonde } = formesDeLaScene(scene);
+  return scene.entities.filter((e) => !parLeMonde.includes(e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
 }
 
 /** Le hors-carte d'une carte au pourtour de `terrain` (`TerrainEnVue.horsCarte`). */
@@ -674,10 +676,10 @@ export const vueAuCap = (dessins: Partial<Record<'S' | 'N', string>> | undefined
   return svg ? { svg, miroir: cap === 'E' || cap === 'O' } : null;
 };
 
-/** Le dessin du véhicule entier `definition` (`VehicleData.vues`) au cap `cap` (`vueAuCap`), et son sommet
- *  (`sommetDesVues`). MyEdO/game#6491 */
+/** Le dessin entier de la coque ou de l'engin `definition` (`definitionDeVehicule`, `vues`) au cap `cap` (`vueAuCap`), et
+ *  son sommet (`sommetDesVues`). MyEdO/game#6491 MyEdO/game#6522 */
 const vueDuVehicule = ({ definition, cap }: VehiculeDuCombattant): CombattantProjete['vue'] => {
-  const fiche = entreeDe('vehicles', definition, catalogueDuProcessus());
+  const fiche = definitionDeVehicule(definition, catalogueDuProcessus());
   const vue = vueAuCap(fiche?.vues, cap);
   return vue && { ...vue, sommet: fiche!.sommetDesVues! };
 };
@@ -689,7 +691,8 @@ const vueDuVehicule = ({ definition, cap }: VehiculeDuCombattant): CombattantPro
  *  posées (`sourcesPoseesDeLaScene`) ; son hors-carte (`horsCarteEnVue`) ; le motif de chaque terrain de ses cases et de
  *  son pourtour qui en porte un ; la coque de chaque navire dessiné (`coquesDeLaScene`, `VehicleData.dessins`) avec les
  *  cases qu'il pose (`provenanceDesNavires`) et son pont le plus bas au-dessus de sa cale (`coqueDesPonts`), le pied
- *  des flancs de chacune de ces cases. Mémoïsé par scène (`memoByRef`). */
+ *  des flancs de chacune de ces cases ; le dessin entier (`vues`) de chaque coque terrestre et de chaque engin de siège
+ *  posé (`engin`), sous le centre de son empreinte (`coteDeLEmpreinte`). Mémoïsé par scène (`memoByRef`). */
 const formesDeLaScene = memoByRef((scene: Scene) => {
   const { w, h } = scene.dimensions;
   const cat = catalogueDuProcessus();
@@ -716,11 +719,16 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
   const motifs = Object.fromEntries([...new Set([...[...couches.values()].flat().map((c) => c.terrain), ...(horsCarte.sol ? [horsCarte.sol.terrain] : [])])]
     .flatMap((terrain) => { const motif = entreeDe('terrains', terrain, cat)?.motif; return motif ? [[terrain, motif] as const] : []; }));
   const posees = [...provenanceDesNavires(scene, cat).cases];
-  const coques = coquesDeLaScene(scene, cat).flatMap(({ id, vehicule: { definition, cap }, centre }) => {
-    const fiche = entreeDe('vehicles', definition, cat);
+  const engins = scene.entities.flatMap((e) => {
+    if (!e.engin) return [];
+    const demi = (coteDeLEmpreinte(e, cat) - 1) / 2;
+    return [{ id: e.id, vehicule: { definition: e.engin.id, cap: e.facing ?? 'N' }, centre: { x: e.pos.x + demi, y: e.pos.y + demi } }];
+  });
+  const coques = [...coquesDeLaScene(scene, cat), ...engins].flatMap(({ id, vehicule: { definition, cap }, centre }) => {
     const ponts = posees.flatMap(([cle, navire]) => (navire === id ? [tileFromKey(cle)] : []));
-    const coque = ponts.length && fiche?.ponts ? coqueDesPonts(fiche.ponts) : null;
-    const dessin = vueAuCap(ponts.length ? fiche?.dessins : fiche?.vues, cap);
+    const navire = ponts.length ? entreeDe('vehicles', definition, cat) : undefined;
+    const coque = navire?.ponts ? coqueDesPonts(navire.ponts) : null;
+    const dessin = vueAuCap(ponts.length ? navire?.dessins : definitionDeVehicule(definition, cat)?.vues, cap);
     if (!dessin || (ponts.length && !coque)) return [];
     const entite = garanti(scene.entities.find((e) => e.id === id), id, 'entité de la coque');
     const cases = ponts.length ? ponts : entiteFootTiles(entite, sceneMetresPerTile(scene), cat).map((c) => ({ ...c, z: entite.z ?? 0 }));
@@ -805,7 +813,7 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
       cle, cases: bords, milieu, sens, pied, piece, famille, palette, dessin: dessinsDArete.get(cle) ?? null,
       etages: bords.some(couverte) ? Math.max(1, Math.round(hauteurM / metresParCase)) : 1,
     }));
-  const decors = connus.filter((e) => montree(...e.pos)).map((e) => ({ ...e, faces: faces.get(e.id) ?? null, dessin: dessins.get(e.id) ?? null, piedM: pieds.get(e.id) ?? 0 }));
+  const decors = connus.filter((e) => montree(...e.pos) && !couverte({ x: e.pos[0], y: e.pos[1], z: e.pos[2] })).map((e) => ({ ...e, faces: faces.get(e.id) ?? null, dessin: dessins.get(e.id) ?? null, piedM: pieds.get(e.id) ?? 0 }));
   const allumees = lueurs.filter((l) => montree(Math.round(l.x), Math.round(l.y), l.z)).map(({ x, y, rayonCases, couleur }) => ({ x, y, rayonCases, couleur }));
   const coques = dessinees.filter((c) => c.cases.some((p) => montree(p.x, p.y, p.z ?? 0))).map(({ id, centre, hM, fond, dessin }) => ({ id, centre, hM, fond, dessin }));
   return {

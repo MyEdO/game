@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
-import { cadreDeLaCoque, cadreDuVehicule } from '../../src/data/schemas/grammaire/svg';
+import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
 import type { Pas } from '../../src/hote/combat';
 import { casesAtteignables, cleDeLaCase, plateauEnVue, terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
@@ -213,7 +213,7 @@ describe('une coque terrestre dessinée sur l’écran de combat des pions (MyEd
   poserLEcranDeJsdom();
   /** Chaque véhicule porte une vue d'épreuve, à chaque cap, au cadre de son empreinte. */
   poserLeDataset('vehicles', (livre) => livre.map((v) => {
-    const { x, y, largeur, hauteur } = cadreDuVehicule(v.hull?.footprint ?? 1);
+    const { x, y, largeur, hauteur } = cadreDeLEmpreinte(v.hull?.footprint ?? 1);
     const svg = (cap: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${largeur} ${hauteur}"><path class="vue-d-epreuve-${cap}" d="M0,0L10,10"/></svg>`;
     return { ...v, vues: { S: svg('S'), N: svg('N') }, sommetDesVues: y / 2 };
   }));

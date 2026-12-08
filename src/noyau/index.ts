@@ -276,7 +276,7 @@ export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
 export type { LigneDeGardeRobe } from '../data/index';
-export { libelleDeCleDElement } from './apparence/cleDElement';
+export { definitionDeVehicule, libelleDeCleDElement } from './apparence/cleDElement';
 export {
   pieceRacine,
   emblemeDuPorteur,
@@ -333,7 +333,7 @@ export {
 export type { Sexe } from '../data/schemas/grammaire/valeurs';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
-export { distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
+export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';

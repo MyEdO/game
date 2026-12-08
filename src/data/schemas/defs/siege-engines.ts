@@ -3,6 +3,7 @@ import { document } from '../grammaire/document';
 import { metaDesChamps } from '../grammaire/meta';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { availabilitySchema, moneySchema } from '../grammaire/valeurs';
+import { champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
 import { categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
 
 export const file = 'siege-engines.json';
@@ -19,6 +20,8 @@ const doc = document(
     enc: z.number().optional(),
     availability: availabilitySchema,
     price: moneySchema,
+    /** Le dessin de l'engin entier, que l'hôte 2D pose sur le plateau. MyEdO/game#6522 */
+    ...champsDesVues,
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -28,6 +31,7 @@ const doc = document(
     enc: { label: 'Encombrement' },
     availability: { label: 'Disponibilité' },
     price: { label: 'Prix' },
+    ...metaDesVues,
   },
   {
     codex: { keys: ['siegeEngines', 'massBattleWarMachines'] },
@@ -39,7 +43,8 @@ const doc = document(
       affinerAvecCatalogues(entree, (lire) => {
         const estGroupeDeSiege = lireLesGroupesDeSiege(lire);
         return (v, ctx) => {
-          const { subType, qualities } = v as z.output<typeof profilDArmeDeCatalogueSchema> & { subType: { id: string } };
+          const { subType, qualities, siegeFootprint } = v as z.output<typeof profilDArmeDeCatalogueSchema> & { subType: { id: string }; siegeFootprint?: number };
+          refuserLesVues(v as Parameters<typeof refuserLesVues>[0], siegeFootprint ?? 1, ctx);
           if (!estGroupeDeSiege(subType.id)) {
             ctx.addIssue({ code: 'custom', path: ['subType', 'id'], message: 'Un engin de siège appartient à un Groupe de siège' });
           }
