@@ -25,7 +25,6 @@ const doc = document(
     codex: { keys: ['lisieres'] },
     edit: { dataset: 'lisieres' },
   },
-  { exiges: ['maison'] },
 );
 
 export const schema = doc.schema;
