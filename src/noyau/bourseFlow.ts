@@ -177,7 +177,7 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'vessel' | 'possessions'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
@@ -193,7 +193,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
-    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, enInterlude: !!s.interlude,
+    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     contenanceAFlot: position ? contenanceAFlot({ vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
   };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };

@@ -4,7 +4,9 @@
  * échange de ravitaillement (`EtatDeJeu.ravitaillementEchange`), signé. L'op `apporterDuFret` pose des lots au lieu où se
  * tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ fret, enc }`) les y prend, tout ou rien, par la couture du prix
  * (`refusDuPrix`, `payerLePrix`, `noyau/bourseFlow.ts`) ; l'op `echangerDuRavitaillement` y importe ou y vend du
- * ravitaillement. Seul écrivain des états tenus par lieu (`ecrireAuLieu`). Lustria 86 l.37, l.38, l.40
+ * ravitaillement. Les états des événements de colonie : la ruine annoncée (`ruinesAnnoncees`), le blocus (`blocus`) et la
+ * jungle qui avance (`jungle`, en Déforestations restantes). Seul écrivain des états tenus par lieu (`ecrireAuLieu`).
+ * Lustria 86 l.37, l.38, l.40 ; Lustria 87 l.15, l.75, l.91
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -13,7 +15,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { cargoTotalEnc, removeCargo, type CargoLot } from '../engine/cargo';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { nomDuLieu } from './worldMap';
 import { t } from '../i18n';
@@ -53,7 +55,7 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
 };
 
 /** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
-type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes';
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'jungle';
 
 /** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
  *  SEUL écrivain des états tenus par lieu. */
@@ -103,4 +105,47 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeD
   if (lieu === undefined || n === 0) return [];
   ecrireAuLieu(get, set, 'ravitaillementEchange', lieu, (echange) => ((echange ?? 0) + n) || undefined);
   return [{ sorte: 'ravitaillementEchange', lieu: nomDuLieu(get().worldMap, lieu), n }];
+}
+
+/** Le refus d'une op qui pose un état au lieu du groupe (`annoncerLaRuine`, `bloquerLePort`, `jungleQuiAvance`,
+ *  `defricher`) : le groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 87 l.15, l.75, l.91 */
+export const refusDeLEtatDuLieu = (s: EtatDuFret): string | null => (lieuDuFret(s) === undefined ? t('eff.etatDuLieu.sansLieu') : null);
+
+/** L'entrée du journal qui dit l'état `etat` du lieu `lieu`. */
+export const entreeDeLEtat = (s: Pick<Jeu, 'worldMap'>, etat: EtatDuLieuJournalise, lieu: IdDeLieu, n?: number): EntreeDuJournal =>
+  ({ sorte: 'etatDuLieu', etat, lieu: nomDuLieu(s.worldMap, lieu), ...(n === undefined ? {} : { n }) });
+
+/** Pose au lieu du groupe l'état `champ` (`true`), sans position rien ; rend l'entrée du journal qui le dit.
+ *  Lustria 87 l.15, l.75 */
+export function poserAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus'): EntreeDuJournal[] {
+  const lieu = lieuDuFret(get());
+  if (lieu === undefined) return [];
+  ecrireAuLieu(get, set, champ, lieu, () => true);
+  return [entreeDeLEtat(get(), champ === 'blocus' ? 'blocus' : 'ruineAnnoncee', lieu)];
+}
+
+/** Lève au lieu `lieu` l'état `champ` posé (l'Effet de scène `leverLaRuine` ou `leverLeBlocus`) ; rend l'entrée du
+ *  journal qui le dit, aucune s'il n'était pas posé. Lustria 87 l.15, l.75 */
+export function leverAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus', lieu: IdDeLieu): EntreeDuJournal[] {
+  if (!get()[champ][lieu]) return [];
+  ecrireAuLieu(get, set, champ, lieu, () => undefined);
+  return [entreeDeLEtat(get(), champ === 'blocus' ? 'blocusLeve' : 'ruineLevee', lieu)];
+}
+
+/** Porte à `n` les Déforestations dues au lieu du groupe avant toute Construction (`EtatDeJeu.jungle`), jamais à moins
+ *  qu'il n'en doit déjà. Lustria 87 l.91 */
+export function jungleQuiAvance(get: Get, set: Set, n: number): EntreeDuJournal[] {
+  const lieu = lieuDuFret(get());
+  if (lieu === undefined) return [];
+  ecrireAuLieu(get, set, 'jungle', lieu, (dues) => Math.max(dues ?? 0, n));
+  return [entreeDeLEtat(get(), 'jungle', lieu, get().jungle[lieu])];
+}
+
+/** Une Déforestation due de moins au lieu du groupe (`EtatDeJeu.jungle`) ; l'état s'efface à 0. Rien sans jungle.
+ *  Lustria 87 l.91 */
+export function defricher(get: Get, set: Set): EntreeDuJournal[] {
+  const lieu = lieuDuFret(get());
+  if (lieu === undefined || !get().jungle[lieu]) return [];
+  ecrireAuLieu(get, set, 'jungle', lieu, (dues) => ((dues ?? 0) - 1) || undefined);
+  return [entreeDeLEtat(get(), 'defriche', lieu, get().jungle[lieu] ?? 0)];
 }

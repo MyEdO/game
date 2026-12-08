@@ -13,6 +13,9 @@ import { baseDeTest, elementSchema3, glbDElement, vehiculeDeTest } from '../asse
 import { empreinte } from '../asset/empreinte.ts';
 import { emplacementsDeRangement, gardeRobe } from '../../../src/noyau/index';
 import { tableTotale } from '../../../src/lib/tableTotale';
+import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
+import type { LigneDeGardeRobe } from '../../../src/noyau/index';
+import type { Id } from '../../../src/data/schemas/grammaire/ref';
 import { modelesDeLAtelier } from './atelier';
 
 const dos = { os: 'spine', position: [0, 0.1, 0], rotation: [0, 0, 0] };
@@ -98,7 +101,7 @@ describe('modelesDeLAtelier', () => {
 
   it('un vêtement lié au squelette est servi sur la ligne de sa pièce, et nulle autre', () => {
     expect(lignes.filter((l) => 'id' in l && l.elements.length > 0)).toEqual([
-      { sorte: 'piece', variantes: false, id: 'chemise', label: gardeRobe.find(({ id }) => id === 'chemise')?.label, elements: ['chemise'] },
+      expect.objectContaining({ sorte: 'piece', id: 'chemise', label: gardeRobe.find(({ id }) => id === 'chemise')?.label, elements: ['chemise'] }),
       { sorte: 'emplacement', id: 'epaule_d', label: gardeRobe.find(({ id }) => id === 'epaule_d')?.label, elements: ['broche'] },
     ]);
   });
@@ -172,5 +175,19 @@ describe('modelesDeLAtelier', () => {
       { baliste: [], 'baliste-ade2': [] },
     );
     expect(libelles).toEqual({ baliste: 'Baliste (AA)', 'baliste-ade2': 'Baliste (ADE II)' });
+  });
+});
+
+describe('modelesDeLAtelier : la ligne d’une pièce dit si la pièce a des variantes', () => {
+  const variee = 'piece-variee-de-l-atelier' as Id<'gardeRobe', 'piece'>;
+  const piece = (id: string) => ({ type: 'garde-robe', id: id as Id<'gardeRobe', 'piece'>, kind: 'piece', label: id, categorie: 'vetement', rang: 20 }) as LigneDeGardeRobe<'piece'>;
+  poserLeDataset('gardeRobe', (livre) => [...livre, piece(variee), piece('piece-unique-de-l-atelier'),
+    { type: 'garde-robe', id: 'variante-de-l-atelier' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante', piece: { id: variee } } as LigneDeGardeRobe<'variante'>]);
+
+  it('une pièce qu’une variante nomme a des variantes, une pièce qu’aucune ne nomme n’en a pas', () => {
+    const lignes = modelesDeLAtelier({ humanoide }, { humanoide: [] }).bases[0].lignes;
+    const ligne = (id: string) => lignes.find((l) => 'id' in l && l.id === id);
+    expect(ligne('piece-variee-de-l-atelier')).toEqual(expect.objectContaining({ sorte: 'piece', variantes: true }));
+    expect(ligne('piece-unique-de-l-atelier')).toEqual(expect.objectContaining({ sorte: 'piece', variantes: false }));
   });
 });

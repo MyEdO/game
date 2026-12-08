@@ -5846,6 +5846,9 @@
                   "id": "bois-mer"
                 },
                 "enc": 10
+              },
+              {
+                "op": "defricher"
               }
             ]
           }
@@ -5998,7 +6001,7 @@
       }
     },
     "maison": "Timber : la marchandise Bois (`bois-mer`), 1 Timber pesant 1 Encombrement (Lustria 86 l.40, l.52). Double quart (Lustria 88 l.17) : le Test d’Endurance conditionne les +10 Timber ; un échec ne les donne pas et pose l’État Exténué, lecture révisable de la règle laissée ouverte. La maladie d’un Échec Impressionnant ou Stupéfiant suit la règle optionnelle « Maladie du double quart de Déforestation ».",
-    "stake": "10 Bois au fret de la colonie. Double quart, Test d’Endurance Accessible : +10 Bois sur une réussite, l’État Exténué sur un échec. Équipe de bûcherons, Test de Commandement Accessible : +20 Bois sur une réussite, +10 sur un échec.",
+    "stake": "10 Bois au fret de la colonie. Double quart, Test d’Endurance Accessible : +10 Bois sur une réussite, l’État Exténué sur un échec. Équipe de bûcherons, Test de Commandement Accessible : +20 Bois sur une réussite, +10 sur un échec. Chaque Déforestation repousse d’un cran la jungle qui avance.",
     "stakeForm": "descripteur"
   },
   {
@@ -6046,13 +6049,24 @@
       "activites": 1
     },
     "when": {
-      "kind": "croissance",
-      "croissance": {
-        "id": "colonie"
-      }
+      "kind": "all",
+      "of": [
+        {
+          "kind": "croissance",
+          "croissance": {
+            "id": "colonie"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "jungle"
+          }
+        }
+      ]
     },
     "refus": {
-      "texte": "Seul un interlude passé dans une colonie permet d’y bâtir une structure.",
+      "texte": "Seul un interlude passé dans une colonie permet d’y bâtir une structure, et la jungle qui avance doit d’abord être repoussée par des Déforestations.",
       "adapteDe": {
         "book": "lustria",
         "page": 216

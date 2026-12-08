@@ -40,7 +40,7 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { refusEnCombat } from './verrousDeFiche';
-import { membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { placeDuHeros } from './compagnies';
 import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
 
 /** PNJ soigneur payant (effet `medicalAid`) : sa compétence + son tarif PAR ACTE. La Compétence est
@@ -163,10 +163,6 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
 export type EtatDesPatients = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
-
-/** Les patients de l'infirmerie, fermée en combat : les membres de la compagnie du groupe, puis les bêtes qui le
- *  suivent (`betesHorsRencontre`). LDB 09 l.521 ; MyEdO/game#5251 ; #6145 */
-export const patientsDeLInfirmerie = (s: EtatDesPatients): Combatant[] => [...membresDeLaCompagnieDuGroupe(s), ...betesHorsRencontre(s)];
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */

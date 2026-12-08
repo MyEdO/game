@@ -5,7 +5,7 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-robe';
-import type { CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
+import type { CorpsDeRaceId, CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
 import type { Allure } from '../../data/schemas/defs/raceAppearance';
 import { garanti } from '../../lib/garanti';
 
@@ -100,14 +100,23 @@ export function dessinDeLaPiece({ id }: { id: string }, cat: Catalogue = catalog
   return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, manches, mains, pose }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
 }
 
-/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), si elle va nue, et la coiffure que
- *  porte chaque sexe. */
-export type SilhouetteDeLaRace = { allure: Allure; nu: boolean; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']> };
+/** Le dessin d'un corps de race : ses dessins par partie, la couleur de ses bras et de ses mains, et ses griffes. */
+export type DessinDuCorpsDeRace = Pick<LigneDeGardeRobe<'corps-de-race'>, 'dessins' | 'manches' | 'mains' | 'griffes'>;
 
-/** La silhouette de la race de rendu `race`. MyEdO/game#6432 */
+/** Le dessin du corps de race `corps` de la garde-robe. MyEdO/game#6464 */
+export function dessinDuCorpsDeRace({ id }: { id: CorpsDeRaceId }, cat: Catalogue = catalogueDuProcessus()): DessinDuCorpsDeRace {
+  const { dessins, manches, mains, griffes } = garanti(ligneDeGardeRobe('corps-de-race', id, cat), id, 'corps de race de la garde-robe');
+  return { dessins, ...(manches && { manches }), ...(mains && { mains }), ...(griffes && { griffes }) };
+}
+
+/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), la coiffure que porte chaque sexe et
+ *  le dessin de son corps (`dessinDuCorpsDeRace`), absent sans corps de race. */
+export type SilhouetteDeLaRace = { allure: Allure; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']>; corps?: DessinDuCorpsDeRace };
+
+/** La silhouette de la race de rendu `race`. MyEdO/game#6432 #6464 */
 export function silhouetteDeLaRace({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): SilhouetteDeLaRace {
-  const { allure, nu, coiffures } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
-  return { allure: allure ?? 'debout', nu: nu ?? false, coiffures: coiffures ?? {} };
+  const { allure, coiffures, corps } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
+  return { allure: allure ?? 'debout', coiffures: coiffures ?? {}, ...(corps && { corps: dessinDuCorpsDeRace(corps, cat) }) };
 }
 
 export function emblemeDuPorteur(
