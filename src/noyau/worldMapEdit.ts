@@ -147,9 +147,9 @@ export function etablissementNeuf(lieu: MapPlace, kind: PlaceService['kind']['id
   return { id: idDEtablissementSchema.parse(uniqueSlugId(kind, pris)), kind: { id: kind } };
 }
 
-/** Le patch du lieu `lieu` où un établissement neuf du type `kind` s'ajoute à ses services (`etablissementNeuf`). #4277 */
-export function etablissementAjoute(lieu: MapPlace, kind: PlaceService['kind']['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu {
-  return { services: [...(lieu.services ?? []), etablissementNeuf(lieu, kind, cat)] };
+/** Le patch du lieu `lieu` où l'établissement neuf `neuf` (`etablissementNeuf`) s'ajoute à ses services. #4277 */
+export function etablissementAjoute(lieu: MapPlace, neuf: PlaceService): PatchDeLieu {
+  return { services: [...(lieu.services ?? []), neuf] };
 }
 
 /** Le point d'intérêt du lieu `lieu` qui vise son service `id` (`PlacePoi.service`), le premier. */

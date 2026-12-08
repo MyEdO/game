@@ -3904,6 +3904,65 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "recolter",
+    "type": "activities",
+    "label": "Récolter",
+    "icon": "magie/composante",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "herbes"
+        },
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "recolter",
+          "coutEnDR": {
+            "commune": 1,
+            "limitee": 2,
+            "rare": 3,
+            "exotique": 4
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.57-63"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouvelle-activite-recolter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6caeee7bdaf5f8d2"
+        }
+      ]
+    },
+    "stake": "Réussite : le DR obtenu se dépense en herbes de saison des zones à une journée de voyage, une dose de chacune au plus ; le DR non dépensé est perdu. Échec : aucune herbe.",
+    "stakeForm": "descripteur"
+  },
+  {
     "id": "alchimie-ordinaire",
     "type": "activities",
     "label": "L'alchimie ordinaire",

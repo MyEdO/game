@@ -1835,8 +1835,8 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | ColonnesDeMutation | readonly import('./bourseFlow').ObjetsDuPrix[]
-    | readonly import('./fretDesLieux').FretDuPrix[] | undefined;
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
+    | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./fretDesLieux').FretDuPrix[] | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1860,6 +1860,8 @@ export interface CascadeStepMeta {
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
+  /** La dépense en cours d'une récolte. MSRC 04 l.63 */
+  recolte?: import('./recolte').EtatDeRecolte;
   /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites

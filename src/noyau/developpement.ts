@@ -8,7 +8,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { carteAvecLeNoeud, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type PlaceService, type WorldMap } from './worldMap';
-import { etablissementNeuf } from './worldMapEdit';
+import { etablissementAjoute, etablissementNeuf, majLieu } from './worldMapEdit';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -41,13 +41,18 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
   return suivant.apporte?.rest ? refusDesSejoursDus(s, ref) : null;
 }
 
+/** Écrit la carte de l'état par `ecrire` ; sans carte, rien. */
+const ecrireLaCarte = (get: Get, set: Set, ecrire: (carte: WorldMap) => WorldMap) => {
+  const carte = get().worldMap;
+  if (carte) set({ worldMap: ecrire(carte) });
+};
+
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
  *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`). */
 export function developper(get: Get, set: Set, ref: RefDeLieu): void {
   if (refusDeDevelopper(get(), ref)) return;
   const niveau = niveauDe(get(), ref) + 1;
-  const carte = get().worldMap;
-  if (carte) set({ worldMap: carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })) });
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })));
 }
 
 /** Le lieu où se tient le groupe sur la carte de l'état ; `undefined` en route ou hors carte. */
@@ -74,6 +79,6 @@ export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id']): En
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
   const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1 };
-  set({ worldMap: { ...s.worldMap, places: s.worldMap.places.map((p) => (p.id === lieu.id ? { ...p, services: [...(p.services ?? []), neuf] } : p)) } });
+  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)));
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
 }

@@ -49,15 +49,17 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
   return somme;
 };
 
+/** Écrit le fret du lieu `lieu` par `ecrire`, depuis ses lots (aucun : `[]`). */
+const ecrireLeFret = (get: Get, set: Set, lieu: IdDeLieu, ecrire: (lots: CargoLot[]) => CargoLot[]) =>
+  set({ fretDesLieux: { ...get().fretDesLieux, [lieu]: ecrire(get().fretDesLieux[lieu] ?? []) } });
+
 /** Prend les lignes `lignes` au fret du lieu du groupe, tout ou rien : un refus (`refusDuFret`) laisse le fret tel quel et
  *  se rend. */
 export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[]): string | null {
   const refus = refusDuFret(get(), lignes);
   if (refus || !lignes.length) return refus;
   const lieu = lieuDuFret(get())!;
-  let lots: CargoLot[] = get().fretDesLieux[lieu] ?? [];
-  for (const [cargo, enc] of sommeDesLignes(lignes)) lots = removeCargo(lots, cargo, enc).lots;
-  set({ fretDesLieux: { ...get().fretDesLieux, [lieu]: lots } });
+  ecrireLeFret(get, set, lieu, (lots) => [...sommeDesLignes(lignes)].reduce((reste, [cargo, enc]) => removeCargo(reste, cargo, enc).lots, lots));
   return null;
 }
 
@@ -71,6 +73,6 @@ export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number): 
   const lieu = lieuDuFret(get());
   if (lieu === undefined || enc < 1) return [];
   const lot: CargoLot = { uid: get().forgerUnId('it'), cargoId: cargo, enc, basePriceGold: 0 };
-  set({ fretDesLieux: { ...get().fretDesLieux, [lieu]: [...(get().fretDesLieux[lieu] ?? []), lot] } });
+  ecrireLeFret(get, set, lieu, (lots) => [...lots, lot]);
   return [entreeDeDonnee({ category: 'cargoes', id: cargo }, { nature: 'fretApporte', enc })];
 }

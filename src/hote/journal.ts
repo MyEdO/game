@@ -140,6 +140,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
     case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
+    case 'recolteVide': return t('recolte.rien', { name: e.preneur });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
@@ -503,7 +504,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': return 'neutre';
-    case 'mefiance': case 'etenduEchoue': return 'echec';
+    case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }
 

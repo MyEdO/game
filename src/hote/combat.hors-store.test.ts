@@ -83,16 +83,27 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
 });
 
 describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
-  /** Une souche d'un mètre, le décor que la lisière sème. */
+  const BLOC = { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] } as const satisfies PropData['volume'];
+  /** Une souche d'un mètre et son dessin, le décor que la lisière sème. */
   const SOUCHE: PropData = {
     id: idDeFixtureSousCatalogue('prop', 'souche-de-la-lisiere', undefined, catalogueDeTest({})),
     type: 'props',
     label: 'Souche d’épreuve',
     solid: true,
-    volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path d="M-10,0L-10,-20L10,-20L10,0Z"/></svg>',
+    volume: BLOC,
   };
-  poserLeDataset('props', (livre) => [...livre, SOUCHE]);
-  const LISIERE: Lisiere = { largeur: 3, bords: ['nord', 'ouest', 'sud', 'est'], densite: 0.4, decors: [{ decor: SOUCHE.id, poids: 1 }] };
+  /** Un feu de trois mètres de rayon, le repère de la lisière. */
+  const FEU: PropData = {
+    id: idDeFixtureSousCatalogue('prop', 'feu-de-la-lisiere', undefined, catalogueDeTest({})),
+    type: 'props',
+    label: 'Feu d’épreuve',
+    light: { radiusM: 3 },
+    maison: 'rayon d’épreuve',
+    volume: BLOC,
+  };
+  poserLeDataset('props', (livre) => [...livre, SOUCHE, FEU]);
+  const LISIERE: Lisiere = { largeur: 3, bords: ['nord', 'ouest', 'sud', 'est'], bandes: [{ de: 1, a: 3, densite: 0.4, decors: [{ decor: SOUCHE.id, poids: 1 }] }], reperes: [{ decor: FEU.id, x: -1, y: 1 }] };
 
   it('le groupe voit la lisière en décor autour de la zone jouable, et le combat, joué jusqu’à son issue, ne la quitte pas', () => {
     const groupe = [heros('h1', 60, ['epee-batarde']), heros('h2', 60, ['epee-batarde'])];
@@ -103,7 +114,11 @@ describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
     try {
       const terrain = terrainEnVue(o.partie.etat());
       expect(terrain.zoneJouable).toEqual(zone);
-      expect(terrain.decors.filter((d) => !dedans(d.pos)).length, 'aucun décor de la lisière en vue').toBeGreaterThan(0);
+      const semes = terrain.decors.filter((d) => !dedans(d.pos) && !d.id.startsWith('lisiere-repere'));
+      expect(semes.length, 'aucun décor de la lisière en vue').toBeGreaterThan(0);
+      expect(new Set(semes.map((d) => d.dessin?.svg)), 'un décor de la lisière ne porte pas le dessin de son type').toEqual(new Set([SOUCHE.svg]));
+      const feu = [zone.x - 1, zone.y + 1];
+      expect(terrain.lueurs.map(({ x, y }) => [Math.round(x), Math.round(y)]), 'le feu de la lisière ne luit pas à sa case').toEqual([feu]);
       const issue = jouerLeCombat(o, [o.lancement]);
       expect(issue.issue, 'le combat ne va pas à son issue').not.toBe('impasse');
       const sortis = issue.pas.flatMap((p) => p.plateau.filter((c) => c.pos && !dedans(c.pos)).map((c) => `${c.id} (${c.pos}) au round ${p.round}`));

@@ -20,7 +20,7 @@ import { terrainOpaque, terrainWalkable } from './monde/terrain';
 import { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 import { catalogEntry, MISSING_ID, MISSING_LABEL, MISSING_TONE } from './monde/volume/missing';
 import { shelterField, shelterSectionAt } from './monde/volume/toits';
-import { ambientScalar, FLAME_LIFT_M } from './monde/vision';
+import { ambientScalar, FLAME_LIFT_M, mapLights, type LightSource } from './monde/vision';
 import { sceneSun } from './monde/soleil';
 import { sceneLightSources } from './visionState';
 import type { Jeu } from './etat';
@@ -82,6 +82,24 @@ export function sourceDuTon(ton: LightToneDef, foyer: Pick<SourceDeLumiere, 'cle
     son: ton.son ? sonDEffet(ton.son.id) : null,
   };
 }
+
+/** La source de lumière de `scene` qu'émet `s` (`sceneLightSources`), au ton qu'elle nomme (`lightTones.json`, la flamme
+ *  à défaut), son foyer à sa hauteur au-dessus de sa case. */
+function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere {
+  const ton = catalogEntry((id) => entreeDe('lightTones', id, cat), s.tone ?? TON_PAR_DEFAUT, 'lightTones', TON_HORS_CATALOGUE);
+  const z = s.z ?? 0;
+  return sourceDuTon(ton, {
+    cle: `${s.carried ? 'portee' : 'posee'}/${s.srcId ?? ''}`,
+    x: s.pos.x + (s.foyer?.x ?? 0),
+    y: s.pos.y + (s.foyer?.y ?? 0),
+    z,
+    hM: heightAt(scene, s.pos.x, s.pos.y, z) + (s.foyer?.h ?? FLAME_LIFT_M),
+  }, s.radiusTiles);
+}
+
+/** Les sources de lumière posées de `scene` (`mapLights` : ses décors qui éclairent), sans la vision du groupe. */
+export const sourcesPoseesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere[] =>
+  mapLights(scene, cat).map((s) => sourceDeLaScene(scene, s, cat));
 
 /** Le sol du hors-carte : la matière du terrain qu'il prolonge (`terrain--<id>`) et sa couleur de base. */
 interface SolDuHorsCarte {
@@ -207,16 +225,8 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & Entr
     },
     sources: sceneLightSources(vue, cat).flatMap((s): SourceDeLumiere[] => {
       if (s.carried && s.srcId && !porteurEnVue(vue, s.srcId)) return [];
-      const ton = catalogEntry((id) => entreeDe('lightTones', id, cat), s.tone ?? TON_PAR_DEFAUT, 'lightTones', TON_HORS_CATALOGUE);
-      const z = s.z ?? 0;
-      const source = sourceDuTon(ton, {
-        cle: `${s.carried ? 'portee' : 'posee'}/${s.srcId ?? ''}`,
-        x: s.pos.x + (s.foyer?.x ?? 0),
-        y: s.pos.y + (s.foyer?.y ?? 0),
-        z,
-        hM: heightAt(scene, s.pos.x, s.pos.y, z) + (s.foyer?.h ?? FLAME_LIFT_M),
-      }, s.radiusTiles);
-      return [s.carried || caseEnVue(vue, { x: s.pos.x, y: s.pos.y, z }) ? source : { ...source, visuel: null, son: null }];
+      const source = sourceDeLaScene(scene, s, cat);
+      return [s.carried || caseEnVue(vue, { x: s.pos.x, y: s.pos.y, z: source.z }) ? source : { ...source, visuel: null, son: null }];
     }),
   };
 }
