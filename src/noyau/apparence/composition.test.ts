@@ -8,6 +8,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import { CAP_IDENTITE_PROP } from '../../data/schemas/props.types';
 import { noeudDuChamp } from '../../data/schemas/validate';
+import { tableTotale } from '../../lib/tableTotale';
 import { serializeDataset } from '../../data/schemas/serialize';
 import { BUILD_NEUTRE } from '../../lib/corpulence';
 import { ecartsDeCleDElement, libelleDeCleDElement } from './cleDElement';
@@ -161,7 +162,7 @@ describe('porteeDeComposition', () => {
   it('porte chaque pièce, de sa tenue, de ses pièces ou d’un objet, sous la variante de la tenue de sa race, par-dessus la sienne (#6464)', () => {
     const TENUE_DE_RACE = 'composition-tenue-de-race' as Id<'gardeRobe', 'tenue'>;
     const variante = (piece: Id<'gardeRobe', 'piece'>, de: string) => ({ type: 'garde-robe', id: `${piece}-${de}` as Id<'gardeRobe', 'variante'>, kind: 'variante', label: `Variante ${de}`, piece: { id: piece } }) as const;
-    const variantes = (de: string) => Object.fromEntries([CHEMISE, CEINTURE, GANTS].map((piece) => [piece, { id: variante(piece, de).id }]));
+    const variantes = (de: string) => tableTotale([CHEMISE, CEINTURE, GANTS], (piece) => ({ id: variante(piece, de).id }));
     const catalogue = catalogueDeTest({ ...livreDe(cat),
       'raceAppearance.json': cat['raceAppearance.json'].map((e) => (e.id === RACE ? { ...e, tenue: { id: TENUE_DE_RACE } } : e)),
       'garde-robe.json': [
