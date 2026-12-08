@@ -78,12 +78,12 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   if (!attaquant || !defenseur) return null;
   const cat = catalogueDu(s);
   const jete = !!pd.result;
-  // LDB 09 l.207, l.287
-  const substitut = pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
+  // LDB 09 l.207, l.287 ; CRB 021 l.262
+  const substitut = pd.feinte && pd.substituteSkillId ? { skillId: pd.substituteSkillId } : pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
   const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }, undefined, cat) } : null;
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd);
-  const ouvert = (m: 'parade' | 'esquive') => !pd.modes || pd.modes.includes(m);
+  const ouvert = (m: 'parade' | 'esquive') => !pd.feinte && (!pd.modes || pd.modes.includes(m));
   const dodgeMods = mountedDodgeMods(defenseur);
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {

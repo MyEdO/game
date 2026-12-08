@@ -6,7 +6,8 @@
  * combattant. Aucune lecture du corpus de données, hors les États que pose `tombeDeTest`.
  */
 import { ELAN_NUL } from './elan';
-import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type Characteristics, type Combatant } from './types';
+import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ActiveEffect, type Characteristics, type Combatant } from './types';
+import { EFFET_DISTRAIT } from './effetsActifs';
 import { blessuresPosees } from './characteristics';
 import { applyZeroWounds } from './conditions';
 import { tableTotale } from '../lib/tableTotale';
@@ -72,3 +73,7 @@ export function tombeDeTest(c: Combatant): Combatant {
   applyZeroWounds(c, null, []);
   return c;
 }
+
+/** L'effet distrait que pose un Distraire du LDB gagné (`effetDurable` des `effects` du Talent `distraire`), `left` Rounds à
+ *  courir, borné à la rencontre. LDB 10 l.364 */
+export const distraitDeTest = (left = 2): ActiveEffect => ({ label: 'Distrait', effectId: EFFET_DISTRAIT, bonus: 0, duration: { scale: 'rounds', left }, finDeRencontre: true });

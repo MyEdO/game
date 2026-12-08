@@ -10,6 +10,9 @@ import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type 
 import type { HitLocation } from './types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc, cat);
 import type { Combatant } from './types';
+import { applyOps, type GameOp } from './ops';
+import { idsDeTest } from './idsDeTest.testkit';
+import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -61,6 +64,16 @@ describe('persistence — carryOverState', () => {
     expect(s.conditions!.find((x) => x.id === 'hemorragique')?.value).toBe(2);
     expect(s.conditions!.some((x) => x.id === 'extenue')).toBe(true);
     expect(s.conditions!.some((x) => x.id === 'surpris')).toBe(false);
+  });
+  it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.364 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
+    const c = baseCombatant({ activeEffects: [] });
+    const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds });
+    poser([{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }]);
+    poser([{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }]);
+    poser([{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }]);
+    poser([{ op: 'ap', amount: 2 }], 3);
+    expect(c.activeEffects!.map((e) => e.duration.scale), 'prémisse : quatre effets posés').toEqual(['rounds', 'tours', 'tours', 'rounds']);
+    expect(carryOverState(c, [], cat).activeEffects?.map((e) => [e.apAll, e.duration])).toEqual([[2, { scale: 'rounds', left: 3 }]]);
   });
   it('reporte la mort ; l’éjection de la RENCONTRE n’en fait pas partie (LDB 17 l.31/l.35)', () => {
     expect(carryOverState(baseCombatant({ dead: true }), [], cat).dead).toBe(true);

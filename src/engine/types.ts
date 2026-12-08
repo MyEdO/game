@@ -664,6 +664,8 @@ export interface ActiveEffect {
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 08 l.236 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
+  /** L'effet ne sort pas de la rencontre : la fin du combat le retire (`carryOverState`). CRB 021 l.63 ; CRB 021 l.199 */
+  finDeRencontre?: true;
   /** Caractéristique modifiée, le cas échéant. */
   characteristic?: CharKey;
   /** Posé par un `charMod` dont la liste d'ops porte un `attrMod` de Blessures `auTotal` (#3060) : `characteristic`
@@ -1765,11 +1767,6 @@ export interface Combatant {
   /** Ripostes jouées ce Round, plafonnées par `ContreSurDefense.plafond` (LDB 10 l.1037). Purgé au
    *  franchissement de Round. */
   ripostesThisRound?: number;
-  /** Distraire (LDB 10 l.364 / AA 13 l.51) : distrait par un adversaire → ne peut gagner AUCUN Avantage
-   *  (mode groupe : sa réserve) jusqu'à la FIN de ce Round de bataille. Compteur de Rounds restants
-   *  décrémenté au franchissement de Round (2 = « jusqu'à la fin du PROCHAIN Round » quand posé en cours
-   *  de Round courant). `campGain` refuse tout gain tant qu'il est > 0. */
-  distractedRounds?: number;
   /** « Sur la défensive » : +20 à tous les Tests de défense jusqu'au début du prochain tour (LDB Combat l.118). */
   defensiveStance?: boolean;
   /** Maniement de deux armes (LDB 10 l.767-773) : pénalité à TOUTES ses défenses jusqu'au début de son

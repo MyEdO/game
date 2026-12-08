@@ -9,15 +9,11 @@ import type { Scene } from '../monde/scene';
 import type { BattleState } from '../etat';
 import type { Get } from '../flowTypes';
 import type { ReactionDeBouclier } from '../pendings';
-import { isShieldItem } from '../../engine/items';
-import { isOutOfAction } from '../../engine/conditions';
-import { applyActiveEffect } from '../../engine/effetsActifs';
-import type { Applique } from '../../engine/faits';
+import { bouclierTenu } from '../../engine/items';
 import { regleDElanJoue, type RegleDElan } from '../../engine/elan';
-import { featuresOf, shieldReactionCost } from '../../engine/combatFeatures/dispatch';
-import { protectriceAP } from '../../engine/qualities/dispatch';
+import { shieldReactionCost } from '../../engine/combatFeatures/dispatch';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { campAuContact } from '../monde/combatGeometry';
+import { alliesAuContactParmi } from './surnombre';
 import { campSpend, spendableAdvantage } from './advantagePool';
 
 /** La poussée de la réaction, en mètres. AA 13 l.84 ; CRB 021 l.592 */
@@ -26,8 +22,6 @@ const METRES_DE_LA_POUSSEE = 2;
 /** La poussée de la réaction en cases de `scene`, une au moins. AA 13 l.84 ; CRB 021 l.592 */
 export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Math.round(METRES_DE_LA_POUSSEE / sceneMetresPerTile(scene)));
 
-/** Le bouclier que tient `c`. */
-export const bouclierTenu = (c: Combatant): Weapon | undefined => c.weapons.find(isShieldItem);
 
 /** Le bouclier de la réaction en défense de `defenseur`, `parade` l'arme de sa Parade quand il pare : sous
  *  `porteBouclierApresOpposeGagne`, celui qu'il tient, quel que soit son Test opposé ; sinon l'arme de sa Parade.
@@ -58,20 +52,9 @@ export function payerLaReaction(get: Get, c: Combatant, cout: number): void {
   c.usedShieldReactionRound = true;
 }
 
-/** Les alliés adjacents de `c` qui ne tiennent pas de bouclier. CRB 021 l.592 */
-export const alliesSansBouclier = (scene: Scene | null, battle: BattleState, c: Combatant): Combatant[] =>
-  campAuContact(scene, battle, c).filter((a) => a.id !== c.id && !isOutOfAction(a) && !bouclierTenu(a));
-
-/** `c` prête à `allie` les PA de son bouclier (`protectriceAP`) jusqu'à la fin du Round, au prix de sa réaction.
- *  CRB 021 l.592 ; #6163 (lecture maison : un effet actif d'un Round) */
-export function preterLaProtection(get: Get, c: Combatant, allie: Combatant, cout: number, cat: Catalogue): Applique {
-  const bouclier = bouclierTenu(c)!;
-  const source = featuresOf(c, cat).find(({ def }) => def.advantageDefenseReaction)!.ctx.source;
-  payerLaReaction(get, c, cout);
-  const sortie: Applique = [];
-  applyActiveEffect(allie, { label: bouclier.label, source, bonus: 0, duration: { scale: 'rounds', left: 1 }, apAll: protectriceAP(bouclier, undefined, cat) }, sortie, cat);
-  return sortie;
-}
+/** Les alliés adjacents de `c` (`alliesAuContactParmi`) qui ne tiennent pas de bouclier. CRB 021 l.592 */
+export const alliesSansBouclier = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Combatant[] =>
+  alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => !bouclierTenu(a));
 
 /** Les réactions qu'offre la défense au bouclier : les Dégâts sous `porteBouclierDegats`, la poussée. AA 13 l.84 ;
  *  CRB 021 l.592 */

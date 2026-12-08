@@ -497,6 +497,8 @@ export interface PendingAttack {
    *  MÊLÉE seulement, jamais avec une arme *En flammes*. Le moteur (`applyHit`) ignore le drapeau hors
    *  mêlée ; il retire Empaleuse/Percutante/Perforante + l'Atout Taille et supprime le Critique sauf mise à 0. */
   withhold?: boolean;
+  /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
+  feinte?: boolean;
   /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
@@ -608,15 +610,19 @@ export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
   (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
-/** Distraire en attente (LDB 10 l.364 / AA 13 l.51) : Mouvement, Test OPPOSÉ Athlétisme (mover) vs
- *  Calme (foe). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet de Calme du
- *  foe (`defRoll`) est FIGÉ à l'ouverture ; seul le jet d'Athlétisme du mover (`atk`) se (re)joue.
- *  Sur victoire, `resolveDistraire` pose `distractedRounds`. Consomme le MOUVEMENT (pas l'Action). */
+/** Distraire en attente : Mouvement, Test OPPOSÉ du Test `test` du mover contre celui que son Talent oppose au foe
+ *  (`DistraireDuTalent`). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet du foe (`defRoll`)
+ *  est FIGÉ à l'ouverture ; seul celui du mover (`atk`) se (re)joue. Sur victoire, `resolveDistraire` pose l'effet
+ *  distrait. Consomme le MOUVEMENT (pas l'Action). LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
 export interface PendingDistraire {
   moverId: string; // héros qui distrait (actif)
   foeId: string; // adversaire distrait
-  atk: TestResult | null; // jet d'Athlétisme du mover (mover = « attaquant » du Test opposé) — null = pas lancé
-  defRoll: TestResult; // jet de Calme du foe, figé à l'ouverture (jamais relancé)
+  /** Le Test que le mover mène (`testsDuDistraire`), réglé `jetRegler('distraire', 'test', …)`. CRB 021 l.199 */
+  test: RefDesignee;
+  /** Le Test que le foe a jeté (`DistraireDuTalent.contre`). */
+  contre: RefDesignee;
+  atk: TestResult | null; // jet du mover (mover = « attaquant » du Test opposé) — null = pas lancé
+  defRoll: TestResult; // jet du foe, figé à l'ouverture (jamais relancé)
   result: IssueOpposee | null; // 'reussite' = le mover l'emporte ; 'egalite' = statu quo
   /** Relance par Chance de l'Athlétisme déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
@@ -1192,9 +1198,9 @@ export interface QueueDuCoup {
   res: AttackResult;
   suite?: SuiteDeCoup;
   depuis: TempsDApresCoup;
-  /** La cible regagne le Momentum à l'ouverture de l'après-coup, après les États et Critiques du coup
-   *  (`conserveLElanSiReussi`). CRB 021 l.522 */
-  elanConserve?: true;
+  /** La cible avait le Momentum avant la touche : l'événement `onToucheMalgreLaDefense` de l'après-coup le dit
+   *  (`elanEnJeu`), après les États et Critiques du coup. CRB 021 l.522 */
+  elanAvantLaTouche?: true;
 }
 
 /** CE QUE LE DÉ D'UNE CASSE D'ARME RE-JOUE (#1508 T3b-4) — union par SITE DE REPRISE, patron
@@ -1312,6 +1318,9 @@ export interface PendingDefense {
    *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles
    *  (finishRanged). */
   modes?: ('parade' | 'esquive')[];
+  /** L'attaquant feinte : la défense se fait dans la Compétence substituée (`substituteSkillId`), seule offerte.
+   *  CRB 021 l.262 */
+  feinte?: true;
   distanceTiles?: number;
   /** Contexte d'OPPOSITION de l'attaque figée, transporté À L'IDENTIQUE de l'appel inline
    *  (`resolveAttack` → `resolveMelee`/`finishMelee`) : sans lui, la MÊME attaque n'infligerait pas les
@@ -1849,11 +1858,10 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
 /** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
- *  déjà lâché par son lanceur ; ou l'arme tenue qu'un désarmement fait perdre à `porteurId`. LDB 14 l.142-151 ;
- *  CRB 021 l.195 */
+ *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
 export type ChuteDispersee =
   | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
-  | { genre: 'armeDesarmee'; attaquantId: string; porteurId: string; arme: Weapon };
+  | { genre: 'armeDesarmee'; objet: ItemInstance };
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée, et ce qui tombe à l'arrivée. LDB 14 l.142-151 ; CRB 036 l.257-259 */

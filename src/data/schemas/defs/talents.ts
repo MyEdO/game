@@ -13,8 +13,12 @@ import {
   sujetDuJetSchema,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
+import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
+
+/** Les déclencheurs dont l'émetteur pose `elanEnJeu`. CRB 021 l.518 ; CRB 021 l.522 */
+const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'onToucheMalgreLaDefense'];
 
 export const file = 'talents.json';
 export const famille = 'entite';
@@ -81,7 +85,7 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 10 l.506, l.548 */
     confereTrait: ref('trait').optional(),
-    /** `elanEnJeu` (CRB 021 l.518) n'y est admise qu'au gain d'un État (`affinerEntree`). */
+    /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
@@ -90,6 +94,7 @@ const doc = document(
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
+    ...champsDeMarqueFacultative,
   },
   {
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
@@ -117,6 +122,7 @@ const doc = document(
     },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['talents'] },
@@ -129,8 +135,8 @@ const doc = document(
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
-        if (porteLaCondition(e.flow, 'elanEnJeu') && e.trigger !== 'onGainCondition') {
-          ctx.addIssue({ code: 'custom', message: `Condition « elanEnJeu » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au gain d'un État (onGainCondition, CRB 021 l.518).` });
+        if (porteLaCondition(e.flow, 'elanEnJeu') && !DECLENCHEURS_DE_L_ELAN_EN_JEU.includes(e.trigger)) {
+          ctx.addIssue({ code: 'custom', message: `Condition « elanEnJeu » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au gain d'un État et à la touche malgré la défense (${DECLENCHEURS_DE_L_ELAN_EN_JEU.join(', ')}, CRB 021 l.518, l.522).` });
         }
       }
     }),

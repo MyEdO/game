@@ -339,6 +339,9 @@ export const isShieldTrapping = (id: string | undefined, resolveTrapping: Trappi
 /** LDB 62 l.33-35 */
 export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === true;
 
+/** Le bouclier que tient `c`. */
+export const bouclierTenu = (c: Pick<Combatant, 'weapons'>): Weapon | undefined => c.weapons.find(isShieldItem);
+
 /** #2967 */
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
 

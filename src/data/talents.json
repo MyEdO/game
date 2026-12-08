@@ -509,7 +509,27 @@
         },
         "combat": {
           "armeLeModeDeTouche": "battement"
-        }
+        },
+        "effects": [
+          {
+            "trigger": "onBattement",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "battue",
+                    "jusquALaFinDuProchainTour": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -1347,6 +1367,10 @@
           "book": "core-rulebook-5e",
           "page": 119,
           "note": "CRB 021 l.228"
+        },
+        "combat": {
+          "couvreLeDesengagement": true,
+          "transmetLElanAuRang": true
         }
       }
     ]
@@ -1432,7 +1456,60 @@
         },
         "combat": {
           "armeLeModeDeTouche": "desarmement"
-        }
+        },
+        "effects": [
+          {
+            "trigger": "onDesarmement",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "disarm"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onSaisieEnLAir",
+            "on": "victime",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "spendAdvantage",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "disarm",
+                        "saisie": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },
@@ -1655,7 +1732,16 @@
       "bonusOf": "agilite"
     },
     "combat": {
-      "distraire": true
+      "distraire": {
+        "tests": [
+          {
+            "id": "athletisme"
+          }
+        ],
+        "contre": {
+          "id": "calme"
+        }
+      }
     },
     "test": {
       "raw": "Athlétisme pour Distraire",
@@ -1708,9 +1794,74 @@
           "page": 118,
           "note": "CRB 021 l.199"
         },
-        "combat": {}
+        "combat": {
+          "distraire": {
+            "tests": [
+              {
+                "id": "athletisme"
+              },
+              {
+                "id": "representation"
+              },
+              {
+                "id": "escamotage"
+              }
+            ],
+            "contre": {
+              "id": "perception"
+            },
+            "portee": 2
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onDistraction",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "distrait",
+                    "jusquALaFinDuProchainTour": true
+                  },
+                  {
+                    "op": "spendAdvantage"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onDistraction",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "distrait",
+                "durationRounds": 2,
+                "finDeRencontre": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null,
+    "marqueCouleur": "#e8b830",
+    "marqueVisuel": "sursaut"
   },
   {
     "id": "disciple-du-changement",
@@ -2244,6 +2395,11 @@
           "book": "core-rulebook-5e",
           "page": 119,
           "note": "CRB 021 l.262"
+        },
+        "combat": {
+          "feinte": {
+            "id": "intuition"
+          }
         }
       }
     ]
@@ -4286,7 +4442,29 @@
           "advantageDefenseReaction": {
             "avantage": 1
           }
-        }
+        },
+        "effects": [
+          {
+            "trigger": "onProtectionPretee",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "ap",
+                    "amount": {
+                      "paDuBouclier": true
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -4498,9 +4676,32 @@
           "page": 124,
           "note": "CRB 021 l.522"
         },
-        "combat": {
-          "conserveLElanSiReussi": true
-        }
+        "combat": {},
+        "effects": [
+          {
+            "trigger": "onToucheMalgreLaDefense",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "elanEnJeu"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "gainAdvantage",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },

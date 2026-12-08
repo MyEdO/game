@@ -114,7 +114,7 @@ export const REPORT_DE_COMBATTANT = {
   xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
-  gainedAdvThisRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR), distractedRounds: rencontre(TOUR),
+  gainedAdvThisRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), aiming: rencontre(TOUR),
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
@@ -133,12 +133,12 @@ const etatsDeRencontre = (c: Combatant, cat: Catalogue): ((x: ConditionInstance)
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie dont les États de rencontre sont purgés (`purgerEtats`),
- *  et les effets qui durent jusqu'à la fin d'un Turn (`tours`, CRB 021 l.63) retirés, leurs sorties émises dans `a`,
- *  sans réaction de combat. Copie défensive. */
+ *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
+ *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, conditions: c.conditions.map((x) => ({ ...x })) };
   sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie, cat), a, cat));
-  removeActiveEffects(copie, (e) => e.duration.scale === 'tours', a, cat);
+  removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', a, cat);
   return champsQuiSortent(copie);
 }
 

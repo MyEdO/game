@@ -490,8 +490,6 @@ const TESTS_FIXES = {
   'corps-a-corps': testFixeDeCompetence({ id: 'corps-a-corps' }),
   'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, (cat) => stepPrecision(refLabel('skills', { id: 'corps-a-corps' }, undefined, cat), t('casc.dansLeDos'))),
   esquive: testFixeDeCompetence({ id: 'esquive' }),
-  athletisme: testFixeDeCompetence({ id: 'athletisme' }),
-  calme: testFixeDeCompetence({ id: 'calme' }),
   chant: testFixeDeCompetence({ id: 'divertissement', spec: 'chant' }),
   focalisation: testFixeDeCompetence({ id: 'focalisation' }),
   'langue-magick': testFixeDeCompetence({ id: 'langue', spec: 'magick' }),
@@ -680,13 +678,15 @@ const drNet = (a: JetLu, b: JetLu): number => Math.abs((a?.sl ?? 0) - (b?.sl ?? 
  *  verdict du calendrier sur le jet figé (`jetFigeRevele`). */
 function opposeBinaire(
   flux: FlowKey,
-  foe: { qui: string; test: TestFixe; r: JetLu },
-  acteur: { qui: string; test: TestFixe; r: JetLu },
+  foe: { qui: string; test: TestFixe | Pick<TestNomme, 'skill'>; r: JetLu },
+  acteur: { qui: string; test: TestFixe | Pick<TestNomme, 'skill'>; r: JetLu },
   issue: IssueOpposee | null,
   revele: boolean,
   cat: Catalogue,
 ): JetLuEnVue {
-  const lignes = [ligneFixe(foe.qui, foe.test, foe.r, null, { masque: revele ? undefined : 'roll' }, cat), ligneFixe(acteur.qui, acteur.test, acteur.r, undefined, undefined, cat)];
+  const ligneDuTest = (qui: string, test: TestFixe | Pick<TestNomme, 'skill'>, r: JetLu, cible: null | undefined, options: ReglagesDeLigne | undefined): LigneLue =>
+    (typeof test === 'string' ? ligneFixe(qui, test, r, cible, options, cat) : ligne(qui, libelleDuTestNomme(test, cat), r, cible, { reference: referenceDuSujet(test), ...options }, cat));
+  const lignes = [ligneDuTest(foe.qui, foe.test, foe.r, null, { masque: revele ? undefined : 'roll' }), ligneDuTest(acteur.qui, acteur.test, acteur.r, undefined, undefined)];
   const oppose = revele && acteur.r && foe.r && issue ? { gagnante: issue === 'egalite' ? null : issue === 'reussite' ? 1 : 0, drNet: drNet(foe.r, acteur.r) } : null;
   return vue(flux, lignes, oppose, undefined, 'oppose');
 }
@@ -875,7 +875,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   distraire: (s, cat) => {
     const pd = s.pendingDistraire;
     if (!pd) return null;
-    return opposeBinaire('distraire', { qui: pd.foeId, test: 'calme', r: pd.defRoll }, { qui: pd.moverId, test: 'athletisme', r: pd.atk }, pd.result, jetFigeRevele(s, JET_FIGE.distraire(pd)), cat);
+    return opposeBinaire('distraire', { qui: pd.foeId, test: { skill: pd.contre }, r: pd.defRoll }, { qui: pd.moverId, test: { skill: pd.test }, r: pd.atk }, pd.result, jetFigeRevele(s, JET_FIGE.distraire(pd)), cat);
   },
   battement: (s, cat) => s.pendingBattement && vue('battement', [ligneFixe(s.pendingBattement.attackerId, 'corps-a-corps', s.pendingBattement.result, undefined, undefined, cat)]),
   manoeuvre: (s, cat) => {

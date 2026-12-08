@@ -28,6 +28,7 @@ import { bumpSL, evaluateTest, reverseRoll, type Cible, type TestResult } from '
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
+import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
 import { removeActiveEffects } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -168,14 +169,15 @@ const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success
  *  d'Avantage, −1 de Désavantage) ; et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
  *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Les sources sont
  *  les jetons à `sens` (`JetonDInversion`), le Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`)
- *  et celles que porte la cible (`Cible.sources`), seules comptées sans porteur résolu (`c` à `null`).
- *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 */
+ *  et celles que porte la cible (`Cible.sources`), seules comptées sans porteur résolu (`c` à `null`) ; un porteur distrait
+ *  (`estDistrait`) n'en compte aucune d'Avantage. CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
 export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
   const sources = c ? (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
   const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;
-  const net = pour.length + momentum + cible.sources.length - contre.length;
+  const distrait = !!c && estDistrait(c);
+  const net = (distrait ? 0 : pour.length + momentum + cible.sources.length) - contre.length;
   if (!net) return null;
   const policy = getTestPolicy(cat);
   const actuel = rangDeLIssue(evaluateTest(roll, cible, undefined, policy));

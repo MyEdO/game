@@ -29,16 +29,12 @@ import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
 import { armeADesarmer, toucheAvecPrise, type AttackResult, type IssueDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { sizeGap } from '../../engine/size';
-import { jusquALaFinDuProchainTourDe } from '../../engine/duration';
-import { applyActiveEffect, EFFET_BATTU } from '../../engine/effetsActifs';
-import { featuresOf } from '../../engine/combatFeatures/dispatch';
-import { t } from '../../i18n';
 import { reactionDeBouclierOuverte } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
 import { wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { tablesPosees } from '../tablesPosees';
 import { canPushback } from '../../engine/qualities/dispatch';
-import { isOutOfAction, loseWounds, isMagicallyAsleep, wakeSleeper, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction, loseWounds, isMagicallyAsleep, wakeSleeper } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { woundsFromHit } from '../../engine/woundsCalc';
@@ -201,24 +197,11 @@ function repousseAuBouclier({ attacker, target, res }: LectureDeTouche): ReturnT
   return { issue: { id: 'repousseAuBouclier', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'repousseAuBouclier' };
 }
 
-/** Beat Blade : l'adversaire porte l'effet battu (`EFFET_BATTU`) jusqu'à la fin du prochain Turn de l'attaquant, un
- *  Battement du même attaquant remplaçant le précédent ; contre un adversaire de Taille supérieure, la touche garde ses
- *  Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
-function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
+/** Beat Blade : la touche renonce à ses Dégâts, et son après-coup joue l'événement `onBattement` ; contre un adversaire
+ *  de Taille supérieure, la touche garde ses Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
+function battement({ attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (sizeGap(target.size, attacker.size) > 0) return null;
-  const battle = etat.battle;
-  const duration = jusquALaFinDuProchainTourDe(attacker.id, !!battle && battle.order[battle.turn] === attacker.id);
-  const cat = catalogueDu(etat);
-  const source = featuresOf(attacker, cat).find(({ def }) => def.armeLeModeDeTouche === 'battement')?.ctx.source;
-  return {
-    issue: { id: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) },
-    ecrire: () => {
-      const sortie: Applique = [];
-      removeActiveEffects(target, (e) => e.effectId === EFFET_BATTU && e.duration.scale === 'tours' && e.duration.par === attacker.id, sortie, cat);
-      applyActiveEffect(target, { label: t('ecran.jet.battue'), effectId: EFFET_BATTU, ...(source ? { source } : {}), bonus: 0, duration }, sortie, cat);
-      return sortie;
-    },
-  };
+  return { issue: { id: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
 }
 
 /** Le DR final du Test opposé (CRB 036 l.40) à partir duquel la frappe désarme. CRB 021 l.195 */

@@ -133,14 +133,17 @@ import {
   startDistraire,
   resolveBattement,
   resolveDistraire,
+  meilleurTestDuDistraire,
+  testsDuDistraire,
   battementFoes,
   distraireFoes,
   adversairesDuBattement,
   adversairesADistraire,
+  alliesDuRang,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { hasBattement, hasDistraire, dualStrikeDefensePenalty } from '../engine/combatFeatures/dispatch';
+import { hasBattement, dualStrikeDefensePenalty } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
@@ -155,6 +158,7 @@ import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, moun
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
+import { refKey } from '../engine/careerSlots';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evDuGesteDeLEntite, evLines, journaliser } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
@@ -177,6 +181,7 @@ import {
   jouerLesClotures,
   gesteOuvert,
   confierLaSuite,
+  runFlow,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
@@ -187,8 +192,8 @@ import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
-import { avantageDiffere, campGain, campSpend, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
-import { alliesSansBouclier, preterLaProtection, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
+import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
+import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/desengagement';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
@@ -1345,19 +1350,17 @@ export function createCombatSlice(get: Get, set: Set) {
       startBattement(get, set, active, foe);
     },
 
-    // ── Distraire (LDB 10 l.364 / AA 13 l.51) : MOUVEMENT, Test OPPOSÉ Athlétisme vs Calme. Le jet de
-    //    Calme du foe est figé à l'ouverture (`startDistraire`) ; l'Athlétisme du mover passe par
-    //    FLOWS.distraire (Lancer/Chance/Pacte/Résilience) ; « Appliquer » pose `distractedRounds` et
-    //    consomme le MOUVEMENT (pas l'Action). ──
+    // LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199
     tenterDeDistraire: (foeId?: string) => {
       const { battle } = get();
-      if (!battle || battle.over || battle.movementUsed > 0) return; // le Distraire coûte le Mouvement
+      if (!battle || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
-      if (!active || !active.pos || !hasDistraire(active, get().catalogue)) return;
-      const foes = distraireFoes(active, battle, get().catalogue);
-      const foe = foeId ? foes.find((c) => c.id === foeId) : foes[0]; // défaut = 1er éligible ; picker via réglage `distraire.adversaire`
+      const test = active?.pos && meilleurTestDuDistraire(active, get().catalogue);
+      if (!active || !test) return;
+      const foes = distraireFoes(get().scene, active, battle, get().catalogue);
+      const foe = foeId ? foes.find((c) => c.id === foeId) : foes[0];
       if (!foe) return;
-      startDistraire(get, set, active, foe);
+      startDistraire(get, set, active, foe, test);
     },
 
 
@@ -1576,12 +1579,24 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || !regleDElanJoue('leadership', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
       if (!allie) return;
-      campSpend(get, active, 1);
+      const onSuccess = cederLeMomentum(get, active, [allie]);
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'transmettre-le-momentum', { id: active.id, nom: nomDe(active) })] });
-      const onSuccess: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: allie.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } };
       openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.leadershipTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
+    },
+    // CRB 021 l.228
+    transmettreLeMomentumAuRang: () => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active || spendableAdvantage(battle, active) <= 0) return;
+      const allies = alliesDuRang(get().scene, battle, active, get().catalogue);
+      if (!allies.length) return;
+      const don = cederLeMomentum(get, active, allies);
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'momentum-au-rang', { id: active.id, nom: nomDe(active) })] });
+      bus.emit(EVT.SCENE_DIRTY);
+      jouerFlowEntier(runFlow(get, set, don));
     },
     // CRB 021 l.592
     transmettreLaProtection: (allieId: string) => {
@@ -1590,9 +1605,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       const cat = get().catalogue;
       const cout = active && prixDeLaReaction(battle, active, 'porteBouclierPreteSesPa', cat);
-      const allie = active && alliesSansBouclier(get().scene, battle, active).find((c) => c.id === allieId);
+      const allie = active && alliesSansBouclier(get().scene, battle, active, cat).find((c) => c.id === allieId);
       if (!active || cout == null || !allie) return;
-      const sortie = preterLaProtection(get, active, allie, cout, cat);
+      payerLaReaction(get, active, cout);
+      const sortie: EntreeDuJournal[] = [];
+      emitCombatEvent('onProtectionPretee', { get, set, battle: get().battle, self: active, audience: [active], sink: (e) => sortie.push(e), triggerCtx: { victim: allie, rng: battleRng() } });
       journaliser(get, set, sortie, 'information', { extra: [evDuGeste('information', 'protection-du-bouclier', { id: active.id, nom: nomDe(active) })] });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -2490,7 +2507,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
 export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'contreSort' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'distraire' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
-  const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
+  const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
     if (pa) set({ pendingAttack: { ...pa, [champ]: v } });
   };
@@ -2572,6 +2589,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       sansLaCorde: attaque('harpoonRopeCut'),
       retenirSesCoups: attaque('withhold'),
+      feinte: attaque('feinte'),
       empoigner: attaque('grapple'),
       localisationDuCritique: (loc) => {
         const s = get();
@@ -2590,7 +2608,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     defense: {
       reaction: (mode) => {
         const { pendingDefense: pd, battle, catalogue: cat } = get();
-        if (!pd || !battle || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
+        if (!pd || !battle || pd.feinte || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287
@@ -2911,14 +2929,21 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
     },
     distraire: {
-      /** Re-fige le Calme de l'adversaire choisi. */
+      /** Re-fige le jet de l'adversaire choisi. */
       adversaire: (foeId) => {
         const { battle, pendingDistraire: pd } = get();
         if (!battle || !pd) return;
         const mover = inBattleId(battle, pd.moverId);
         const foe = adversairesADistraire(get()).find((c) => c.id === foeId);
         if (!mover || !foe) return;
-        startDistraire(get, set, mover, foe);
+        startDistraire(get, set, mover, foe, pd.test);
+      },
+      // CRB 021 l.199
+      test: (cle) => {
+        const { battle, pendingDistraire: pd } = get();
+        const mover = pd && battle ? inBattleId(battle, pd.moverId) : undefined;
+        const test = mover && testsDuDistraire(mover, get().catalogue).find((r) => refKey(r.id, r.spec) === cle);
+        if (pd && test && !pd.atk) set({ pendingDistraire: { ...pd, test: structuredClone(test) } }); // #2097
       },
     },
     manoeuvre: {
@@ -3148,9 +3173,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
     },
-    // « Lancer » : jet d'Athlétisme du mover, opposé au jet de Calme figé du foe (spec `distraire`).
-    // Cycle Chance/+1 DR/Pacte/Résilience : foe (defRoll) figé, seul l'Athlétisme du mover se (re)joue.
-    // « Appliquer » : `resolveDistraire` pose `distractedRounds` sur une victoire ; consomme le MOUVEMENT.
+    // LDB 10 l.364 ; CRB 021 l.199
     distraire: () => {
       const { battle, pendingDistraire: pd } = get();
       if (!battle || !pd) return;
@@ -3159,8 +3182,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const foe = inBattleId(battle, pd.foeId);
       set({ pendingDistraire: null });
       if (!mover || !foe) return;
-      const line = resolveDistraire(mover, foe, lance, pd.defRoll); // MUTE le foe (distractedRounds) sur une victoire
-      set({ battle: { ...get().battle!, action: null, movementUsed: mountMovement(get().battle!, mover, sceneMetresPerTile(get().scene)), reachable: new Map(), log: [...get().battle!.log, evDAction('attaque', 'distraire', line, mover.id, foe.id)] } });
+      const { ligne, sortie } = resolveDistraire(get, set, mover, foe, lance, pd.defRoll);
+      set({ battle: { ...get().battle!, action: null, movementUsed: mountMovement(get().battle!, mover, sceneMetresPerTile(get().scene)), reachable: new Map(), log: [...get().battle!.log, evDAction('attaque', 'distraire', ligne, mover.id, foe.id), ...evLines(sortie, 'information', foe.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
     },

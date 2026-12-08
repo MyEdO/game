@@ -543,6 +543,17 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
  *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
+/** L'échéance qu'une op pose en donnée : ses Rounds, ou la fin du prochain Tour de son auteur ; aucune, celle de son
+ *  porteur (`dureeDeclaree`, `engine/ops.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
+const CHAMPS_D_ECHEANCE = { durationRounds: formulaSchema.optional(), jusquALaFinDuProchainTour: z.literal(true).optional() };
+const META_D_ECHEANCE = {
+  durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+  jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
+} as const;
+const uneSeuleEcheance = (o: { durationRounds?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
+  !(o.jusquALaFinDuProchainTour && (o.durationRounds !== undefined || o.finDeRencontre));
+const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
+
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
  * vérifié sur toutes les occurrences réelles de l'op dans les 2 racines authorées. Une entrée est un
@@ -555,7 +566,8 @@ const DECLARATIONS_D_OPS = {
   attackWardFM: nommerChamps(z.strictObject({ op: z.literal('attackWardFM') }), { op: { label: "opération" } }),
   breakBlade: nommerChamps(z.strictObject({ op: z.literal('breakBlade') }), { op: { label: "opération" } }),
   critTwice: nommerChamps(z.strictObject({ op: z.literal('critTwice') }), { op: { label: "opération" } }),
-  disarm: nommerChamps(z.strictObject({ op: z.literal('disarm') }), { op: { label: "opération" } }),
+  /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
+  disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" } }),
   /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences ; `enAventure`, qu'en aventure. */
   freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), enAventure: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, enAventure: { label: "en aventure seulement" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate') }), { op: { label: "opération" } }),
@@ -737,7 +749,8 @@ const DECLARATIONS_D_OPS = {
     atHitLocation: z.boolean().optional(),
     /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
     attackType: genreDArmeSchema.optional(),
-  }), { op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
+    ...CHAMPS_D_ECHEANCE,
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -1203,9 +1216,15 @@ const DECLARATIONS_D_OPS = {
   charDRBonus: nommerChamps(z.strictObject({ op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema, durationRounds: formulaSchema.optional(), ...champsDuModExecute }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Aucun point de Chance dépensé aux Tests de la Caractéristique `characteristic` (sa Compétence comprise). CRB 047 l.77 */
   chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema, ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
-  /** Un effet durable nommé `effet` (id stable) posé sur le porteur, sans échéance, jusqu'à ce que `leverLEffetDurable` le
-   *  lève, que la Condition `effetDurable` lit. CRB 047 l.89 */
-  effetDurable: nommerChamps(z.strictObject({ op: z.literal('effetDurable'), effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
+  /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
+   *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
+   *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
+   *  ne sort pas de la rencontre, comme toute échéance au Turn. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 */
+  effetDurable: nommerChamps(z.strictObject({
+    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, finDeRencontre: z.literal(true).optional(),
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
+    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_D_ECHEANCE, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' },
+  }),
   /** Le porteur connaît un expert (`Combatant.expertConnu`). LDB 23 l.126 ; CRB 048 l.88 */
   expertTrouve: nommerChamps(z.strictObject({ op: z.literal('expertTrouve') }), { op: { label: "opération" } }),
   /** Lève l'effet durable `effet` du porteur. CRB 047 l.89 */
@@ -2493,6 +2512,19 @@ export const effectTriggerSchema = enumNomme({
   onAttackResolved: 'Après une attaque résolue',
   onCastResolved: 'Après une incantation résolue',
   onMiscast: 'Sur une Imparfaite',
+  /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
+  onDistraction: 'En distrayant un adversaire',
+  /** La touche du PORTEUR en mode Battement vient de battre la lame de la victime (`hitModifiers`). CRB 021 l.63 */
+  onBattement: 'En battant la lame d’un adversaire',
+  /** Le PORTEUR vient de prêter la protection de son bouclier à la victime, un allié (`transmettreLaProtection`). CRB 021 l.592 */
+  onProtectionPretee: 'En prêtant la protection de son bouclier',
+  /** Le PORTEUR vient de désarmer la victime, dont l'arme tenue (`armeVisee`) tombe par `onLacher` (`jouerLeDesarmement`). CRB 021 l.195 */
+  onDesarmement: 'En désarmant un adversaire',
+  /** Le PORTEUR vient de désarmer la victime et saisit au vol son arme tenue (`armeVisee`). CRB 021 l.195 */
+  onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
+  /** Le PORTEUR est touché en mêlée alors que son Test opposé de défense a réussi (`jouerLApresCoup`) ; `elanEnJeu` dit s'il
+   *  avait le Momentum avant la touche. CRB 021 l.522 */
+  onToucheMalgreLaDefense: 'Touché malgré sa défense réussie',
   /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.margin` = le
    *  DR de l'échec (négatif). Les paliers de gravité s'expriment en DONNÉE via la Condition `slThreshold`
    *  (jamais de bande codée en dur au moteur) : Crampes abdominales (MSRC 16 l.152-158) réagissent à

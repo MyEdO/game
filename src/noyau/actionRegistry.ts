@@ -42,11 +42,11 @@ import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
 import { compatibleAmmo, activeLoadout, itemLabel, loadoutLabel } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
-import { armeLeModeDeTouche, hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, hasBattement } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
-  battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
@@ -293,10 +293,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  a un adversaire à traiter, sinon refusée AVEC sa raison. */
   'battement-cible-eligible': (ctx) =>
     battementFoes(ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noBattementTarget')),
-  /** Distraire (`LDB 10 l.364` · `AA 13 l.46-51`) : même prédicat que le verbe (`distraireFoes`) —
+  /** Distraire (`LDB 10 l.364` · `AA 13 l.46-51` · CRB 021 l.199) : même prédicat que le verbe (`distraireFoes`) —
    *  offerte si et seulement si `tenterDeDistraire` a un adversaire à traiter. */
   'distraire-cible-eligible': (ctx) =>
-    distraireFoes(ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDistraireTarget')),
+    distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDistraireTarget')),
   /** Focalisation (`LDB 46` — fiche `regles/focalisation-etendue`) : le SORT visé vient des ARGS de
    *  l'alvéole (le geste secondaire de la case d'un sort), et le verdict porte donc sur CE sort.
    *  MÊMES prédicats que le verbe `focaliserLeSort` (`isArcaneSpell`, `castBlockedBy`) et que
@@ -364,7 +364,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
       ? ok : no(t('agate.aucuneArmeADesarmer'))),
   engage: ({ active, battle }) => (isEngaged(active, battle.combatants) ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
-  'distraire-connu': (ctx) => (hasDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
+  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
   'frenesie-possible': ({ active }) => (isFrenzyCapable(active) && !isFrenzied(active) ? ok : no(t('agate.noFrenzy'))),
   'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no(t('agate.noTeamToAid'))),
   monte: ({ active }) => (active.mountId ? ok : no(t('agate.notMounted'))),
@@ -389,6 +389,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'regle-de-leadership': (ctx) => (regleDElanJoue('leadership', catalogueDu(ctx)) ? ok : no(t('agate.noLeadership'))),
   /** L'actif a le Momentum. CRB 037 l.29 */
   'momentum-transmissible': ({ active, battle }) => (spendableAdvantage(battle, active) > 0 ? ok : no(t('agate.noMomentum'))),
+  /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
+  'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no(t('agate.noRank'))),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
   'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no(t('agate.noShieldsman'))),
   /** La réaction de ce Round libre et payable. CRB 021 l.592 */
@@ -401,7 +403,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'porte-bouclier-du-crb',
+  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'frenesie-possible', 'equipe-a-aider', 'regle-de-leadership', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
@@ -485,7 +487,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'cibles-aspersion': ({ active, battle, scene }) =>
     hasWaterContainer(active) ? waterSprayCandidates(active, campAuContact(scene, battle, active)) : [],
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
-  'allies-sans-bouclier-adjacents': ({ active, battle, scene }) => alliesSansBouclier(scene, battle, active),
+  'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : sans elle, rien n'est dissipable par ce porteur. Le
    *  mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
   'sorts-dissipables': sortsDissipables,
@@ -795,7 +797,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   seRemettreDeLEtat: { args: [{ entree: etatDeclare }] },
   seRelever: {},
   faireUnBattement: { args: [{ cle: 'targetId', defaut: (ctx) => battementFoes(ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
-  tenterDeDistraire: { args: [{ cle: 'targetId', defaut: (ctx) => distraireFoes(ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  tenterDeDistraire: { args: [{ cle: 'targetId', defaut: (ctx) => distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
@@ -806,6 +808,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   aiderLEquipe: {},
   transmettreLeMomentum: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   transmettreLaProtection: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
+  transmettreLeMomentumAuRang: {},
   // La barre : le barreur la tient, ou la coque elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre).
   manoeuvrerLeNavire: { args: [{ cle: 'crewId', defaut: lActif }] },
   chanterLaChanson: { args: [{ cle: 'shipId', defaut: lActif }] },

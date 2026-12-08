@@ -27,7 +27,12 @@ Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
 - **Fichiers temporaires : dans le scratchpad de la session, sous un préfixe propre à ton lot**, jamais
   dans `/tmp`. Jamais de `rm` à motif glob (`rm -f /tmp/sk.*`) : il efface les fichiers des autres
   sessions (#1595 S11).
-- Réutilise les primitives nommées au brief (`docs/primitives.md`). Un skill de domaine que ta tâche
+- Réutilise les primitives nommées au brief (`docs/primitives.md`), et celles qu'il ne nomme pas : la liste
+  du brief, invariant compris, n'est jamais complète. **Chaque symbole neuf** de ton diff (fonction, type,
+  champ, constante, op, verbe, réglage) entre au rendu dans une table « neuf → canonique » : l'existant
+  qu'il étend ou dont il est une instance (`fichier:ligne`), ou la preuve d'absence (`docs/primitives.md`,
+  `docs/vocabulaire-mecanique.md`, `docs/index-moteur.md`, `git grep` de 2-3 variantes du concept, sortie
+  collée). Un canonique trouvé se réutilise, même si le brief décrit le geste sans le nommer. Un skill de domaine que ta tâche
   déclenche (sa description le dit) se charge par l'outil `Skill` avant le premier geste. Spec
   contredite par le code réel ou par le `Source/` → arrête-toi et rapporte l'écart, jamais improviser ni
   coder la règle fausse.

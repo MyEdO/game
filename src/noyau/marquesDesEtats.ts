@@ -47,7 +47,7 @@ export interface MarqueDEtat {
 export const TEINTE_DE_LA_MARQUE = '#d8d0b8';
 
 /** Le dataset de chaque nature d'entité dont les entrées composent les champs de marque (`champsDeMarque`). */
-const DATASET_DE_MARQUE = { etat: 'etats', psychologie: 'psychologies', action: 'actions' } as const satisfies Partial<typeof CATEGORY_BY_SOURCE_KIND>;
+const DATASET_DE_MARQUE = { etat: 'etats', psychologie: 'psychologies', action: 'actions', talent: 'talents' } as const satisfies Partial<typeof CATEGORY_BY_SOURCE_KIND>;
 
 const familleDuVisuel = (visuel: VisuelDeMarque): 'flammes' | 'marques' =>
   visuelDeLumiereSchema.safeParse(visuel).success ? 'flammes' : 'marques';
@@ -116,7 +116,6 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId })] : []),
-    ...((c.distractedRounds ?? 0) > 0 ? [marqueDeLEntite(actionJouee(cat, 'tenterDeDistraire'), cat)] : []),
     ...pertesDuTour(c).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();

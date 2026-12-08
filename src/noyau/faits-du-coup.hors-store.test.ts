@@ -20,7 +20,7 @@ import { setRule, resetRule } from '../engine/policy';
 import { advantageCampOf } from '../engine/advantagePool';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
@@ -163,7 +163,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
   });
 
   it('le vainqueur Distrait ne gagne rien, mais son gain du Round est marqué (LDB 10 l.364)', () => {
-    poserLAttaque(hardi({ distractedRounds: 1 }), brute(), TOUCHE);
+    poserLAttaque(hardi({ activeEffects: [distraitDeTest(1)] }), brute(), TOUCHE);
     const { faits, applique } = preverPuisValider();
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'h1'), 'aucun Avantage gagné').toBe(false);
     expect(applique.avantage.h1).toBeUndefined();

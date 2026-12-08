@@ -458,6 +458,12 @@ export interface DefenseSub { base: number; label: string }
 /** La substitution sociale d'une défense JETÉE (`rollMeleeDefender`) : la Compétence substituée, par son id. */
 export interface SubstitutionJetee extends DefenseSub { readonly skillId: string }
 
+/** La défense de `defender` substituée par la Compétence `skillId` : sa valeur nue (`skillBaseValue`) et son nom.
+ *  LDB 09 l.207, l.287 ; CRB 021 l.262 */
+export function substitutionJetee(defender: Combatant, skillId: string, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee {
+  return { base: skillBaseValue(defender, { skill: { id: skillId } }, cat), label: entreeDe('skills', skillId, cat)?.label ?? skillId, skillId };
+}
+
 /** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.151 */
 const EN_OPPOSITION = { enOpposition: true } as const;
 
@@ -695,7 +701,7 @@ export interface AttackResult {
 }
 
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.592 ; CRB 021 l.195 */
-export type SuiteDuMode = 'repousseAuBouclier' | 'desarmement';
+export type SuiteDuMode = 'repousseAuBouclier' | 'desarmement' | 'battement';
 
 export function sommeDesModificateursDR(mods: readonly ModLine[] | undefined): number {
   return mods?.reduce((somme, mod) => somme + mod.value, 0) ?? 0;
@@ -1117,6 +1123,8 @@ export function baseTestMods(c: Combatant, ck: CharKey | undefined = undefined, 
 
 export interface AttackOptions {
   defense?: DefenseMode | 'aucune';
+  /** La Compétence substituée à la défense `social`. LDB 09 l.207 ; CRB 021 l.262 */
+  sub?: SubstitutionJetee;
   /** Localisation visée (Difficile −20 au Test, LDB 14 l.73 ; sinon localisation = jet inversé). */
   location?: HitLocation;
   /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combatFlow. */
@@ -1492,8 +1500,8 @@ export function resolveMelee(
   if (defenseMode === 'aucune') {
     res = resolveMeleePassive(attacker, defender, weapon, atk, { rng, catalogue: cat }, opts.location, opts.env, opts.dmgProxy, opts.withhold, compo);
   } else {
-    const def = rollMeleeDefender(defender, defenseMode, rng, opts.dodgeMods, defaultParryWeapon(defender), weapon, undefined, cat);
-    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.dodgeMods, opts.dmgProxy, defaultParryWeapon(defender), opts.withhold, undefined, compo, opts.bouclierDuBinome, cat);
+    const def = rollMeleeDefender(defender, defenseMode, rng, opts.dodgeMods, defaultParryWeapon(defender), weapon, opts.sub, cat);
+    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.dodgeMods, opts.dmgProxy, defaultParryWeapon(defender), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
   }
   if (autoKill && res.hit) res.autoKill = true;
   return res;

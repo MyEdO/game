@@ -6,7 +6,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -272,6 +272,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
 });
 
 describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CRB 021 l.524-526)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); });
   const tient = (id: string, uid: string): boolean => cur(id).weapons.some((w) => w.uid === uid);
   const toucheADR4: AttackResult = {
     hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
@@ -281,6 +282,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
   it('la Riposte à 4 DR du défenseur armé du Désarmement blesse sans désarmer', () => {
     monte({ pbAttaquant: 30 });
+    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
     coup(defenseGagnee(RAPIERE));
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
@@ -289,6 +291,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
   it('la même touche à 4 DR, portée par l’attaquant, désarme', () => {
     monte({ pbAttaquant: 30 });
+    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
     applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');

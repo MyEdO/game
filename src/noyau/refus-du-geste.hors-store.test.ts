@@ -33,7 +33,7 @@ const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: 
   rechargerLArme: (a, b) => [{ omis: [], designe: rechargeDuTour(a, b, undefined)?.arme.uid }],
   aspergerDEau: (a, b) => [{ omis: [], designe: waterSprayCandidates(a, b.combatants.filter((c) => c.kind === a.kind))[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
-  tenterDeDistraire: (a, b, _scene, s) => [{ omis: [], designe: distraireFoes(a, b, s.catalogue)[0]?.id }],
+  tenterDeDistraire: (a, b, scene, s) => [{ omis: [], designe: distraireFoes(scene, a, b, s.catalogue)[0]?.id }],
   monterEnSelle: (a, b, scene, s) => [{ omis: [], designe: mountablesNear(s, b, scene, a)[0]?.id }],
   servirLePoste: (a, b, scene) => [{ omis: [], designe: servablePostes(scene, a, b.combatants)[0]?.poste.item.uid }],
   chanterLaChanson: (a) => [{ omis: [], designe: a.id }],

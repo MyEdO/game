@@ -67,12 +67,12 @@ describe('Talents du Momentum', () => {
   });
 
   describe('Reversal (CRB 021 l.522)', () => {
-    /** Le Momentum de H après le coup `coupPare(paradeReussie)` de E, H à 1 avant lui. */
-    function apresLeCoup(cat: Catalogue | undefined, talent: boolean, paradeReussie: boolean, etatDuCoup = false): number {
+    /** Le Momentum de H après le coup `coupPare(paradeReussie)` de E, H à `elanAvant` avant lui. */
+    function apresLeCoup(cat: Catalogue | undefined, talent: boolean, paradeReussie: boolean, etatDuCoup = false, elanAvant = 1): number {
       const { H, E } = duel(cat);
       if (talent) apprendre(vif(H), 'renversement');
       if (etatDuCoup) vif(E).traits = [...(vif(E).traits ?? []), { id: 'enflammee' }];
-      poserLElan(vif(H), 1);
+      poserLElan(vif(H), elanAvant);
       const avant = vif(H).wounds.current;
       applyAttackResult(banc.getState, banc.setState, vif(E), vif(H), MELEE, coupPare(paradeReussie));
       expect(vif(H).wounds.current, 'prémisse : H est touché et blessé').toBeLessThan(avant);
@@ -86,6 +86,10 @@ describe('Talents du Momentum', () => {
 
     it('touché, sa Parade réussie, un État infligé par le coup : le porteur garde le Momentum', () => {
       expect(apresLeCoup(CAT_5E, true, true, true)).toBe(1);
+    });
+
+    it('touché, sa Parade réussie, sans Momentum avant le coup : il n’en gagne pas', () => {
+      expect(apresLeCoup(CAT_5E, true, true, false, 0)).toBe(0);
     });
 
     it('touché, sa Parade ratée : le porteur perd le Momentum', () => {

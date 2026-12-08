@@ -245,7 +245,8 @@ export interface ConditionCtx {
   engaged?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
-  /** La pose de l'État que le porteur gagne met-elle son élan en jeu (`FaitsDeLaPose`) — lu par `elanEnJeu`. */
+  /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
+   *  défense réussie — lu par `elanEnJeu`. */
   elanEnJeu?: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;

@@ -61,6 +61,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(gameOpSchema.safeParse({ op: 'kill', cible: 'x' }).success).toBe(false);
   });
 
+  it('une échéance au Turn est seule : ni Rounds, ni fin de rencontre, qu’elle porte déjà (CRB 021 l.63 ; CRB 021 l.199)', () => {
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true, finDeRencontre: true }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true, durationRounds: 1 }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true, durationRounds: 1 }).success).toBe(false);
+  });
+
   it('statusMod exige une formule et refuse un champ étranger', () => {
     const op = { op: 'statusMod', amount: 1 };
     expect(gameOpSchema.parse(op)).toEqual(op);

@@ -143,6 +143,9 @@ describe('provenance 3 — câblage combatFlow (Frappe blessante variante AA →
   });
 });
 
+/** Le Distraire du LDB, que la variante d'Aux Armes garde. LDB 10 l.364 ; AA 13 l.51 */
+const DISTRAIRE_DU_LDB: CombatFeature['distraire'] = { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } };
+
 /**
  * provenance 4 — NON-RÉGRESSION du passage à la sémantique REPLACE (#564). La `CombatFeature` effective
  * attendue de CHAQUE talent à variante, dans les DEUX modes, est figée ici telle qu'elle était produite
@@ -154,7 +157,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'battement': { off: { battement: true }, on: { battement: true } },
   'cavalier-emerite': { off: undefined, on: { fearSizeAsMount: true } },
   'coude-a-coude': { off: undefined, on: { transferWeight: 2 } },
-  'distraire': { off: { distraire: true }, on: { distraire: true } },
+  'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, critRollTwice: true } },
   'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, pursuitTargetBonus: true } },
   'impitoyable': {

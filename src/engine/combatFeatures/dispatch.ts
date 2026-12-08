@@ -248,10 +248,6 @@ export function stealsOneAdvantage(c: Combatant, cat: Catalogue = catalogueDuPro
   return featuresOf(c, cat).some(({ def }) => def.stealOne);
 }
 
-/** CRB 021 l.522 */
-export function conserveLElanSiReussi(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.conserveLElanSiReussi);
-}
 
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 11 l.44) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (l.4387, « compte comme deux combattants »). */
@@ -301,10 +297,28 @@ export function armeLeModeDeTouche(c: Combatant, mode: ModeDeTouche, cat: Catalo
   return featuresOf(c, cat).some(({ def }) => def.armeLeModeDeTouche === mode);
 }
 
-/** Distraire (LDB 10 / AA 13 l.51) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre de
- *  Distraction (Mouvement, Test opposé Athlétisme/Calme empêchant la cible de gagner de l'Avantage). */
-export function hasDistraire(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.distraire);
+/** Le Distraire d'un Talent (`CombatFeature.distraire`). */
+export type DistraireDuTalent = NonNullable<CombatFeature['distraire']>;
+
+/** Le Distraire que le combattant déclare, celui de son Talent ; `undefined` sans lui. LDB 10 l.364 ; CRB 021 l.199 */
+export function distraireDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): DistraireDuTalent | undefined {
+  return featuresOf(c, cat).find(({ def }) => def.distraire)?.def.distraire;
+}
+
+/** La Compétence en laquelle la cible d'une Melee Attack de `c` défend quand il la feinte ; `undefined` sans Talent.
+ *  CRB 021 l.262 */
+export function feinteDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<CombatFeature['feinte']> | undefined {
+  return featuresOf(c, cat).find(({ def }) => def.feinte)?.def.feinte;
+}
+
+/** `c` couvre-t-il le désengagement de ses alliés. CRB 021 l.228 */
+export function couvreLeDesengagement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.couvreLeDesengagement);
+}
+
+/** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
+export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
 }
 
 /** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */

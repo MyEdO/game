@@ -112,6 +112,8 @@ export interface VerbesDeLaBarre {
   aiderLEquipe: () => void;
   /** « Transmettre le Momentum » à l'allié `allieId` (`alliesAPorteeDeVoix`). CRB 037 l.29 */
   transmettreLeMomentum: (allieId: IdDeCombattant) => void;
+  /** L'actif perd le Momentum pour le donner à ses alliés du rang (`alliesDuRang`). CRB 021 l.228 */
+  transmettreLeMomentumAuRang: () => void;
   /** Prête les PA du bouclier de l'actif à l'allié adjacent `allieId`, qui n'en tient pas (`alliesSansBouclier`). CRB 021 l.592 */
   transmettreLaProtection: (allieId: IdDeCombattant) => void;
   /** Manœuvre navale (MDG 13) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */

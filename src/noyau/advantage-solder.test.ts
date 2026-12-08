@@ -5,7 +5,7 @@ import type { Combatant } from '../engine/types';
 import type { AdvantagePools } from '../engine/advantagePool';
 import {
   resolveBattement, battementEligible, battementRemoval,
-  resolveDistraire, distraireEligible, distraireAttackValue, distraireDefenseValue,
+  distraireEligible, meilleurTestDuDistraire,
 } from './combatManeuvers';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { riderFearSize } from './mount';
@@ -13,6 +13,7 @@ import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdv
 import type { TestResult } from '../engine/tests';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
+import { testValue } from '../engine/skills';
 
 // Chars de base (BF/BE = 4) — suffisant pour combatValue/effectiveChar sans surprise.
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as const;
@@ -95,25 +96,13 @@ describe('Distraire (LDB 10 l.364 / AA 13 l.51)', () => {
     expect(distraireEligible(a, mk('h2', 'heros'))).toBe(false);
   });
 
-  it('victoire de l’attaquant → cible distraite (2 Rounds)', () => {
-    const a = mk('h', 'heros');
-    const e = mk('e', 'ennemi');
-    resolveDistraire(a, e, roll(true, 3), roll(false, -1)); // atk gagne
-    expect(e.distractedRounds).toBe(2);
-  });
+  const distrayeur = (over: Partial<Combatant> = {}): Combatant => mk('h', 'heros', { talents: [{ talentId: 'distraire', times: 1 }] as never, ...over });
 
-  it('défaite de l’attaquant → aucun effet', () => {
-    const a = mk('h', 'heros');
-    const e = mk('e', 'ennemi');
-    resolveDistraire(a, e, roll(false, -2), roll(true, 1)); // def gagne
-    expect(e.distractedRounds).toBeUndefined();
-  });
-
-  it('les valeurs de Test lisent Ag/Athlétisme (attaquant) et FM/Calme (défenseur)', () => {
-    const a = mk('h', 'heros', { skills: [{ id: 'athletisme', advances: 10 }] as never });
-    const e = mk('e', 'ennemi', { skills: [{ id: 'calme', advances: 5 }] as never });
-    expect(distraireAttackValue(a)).toBe(CHARS.agilite + 10);
-    expect(distraireDefenseValue(e)).toBe(CHARS['force-mentale'] + 5);
+  it('le meneur teste Ag/Athlétisme', () => {
+    const a = distrayeur({ skills: [{ id: 'athletisme', advances: 10 }] as never });
+    const test = meilleurTestDuDistraire(a);
+    expect(test).toEqual({ id: 'athletisme' });
+    expect(testValue(a, { skill: test })).toBe(CHARS.agilite + 10);
   });
 });
 

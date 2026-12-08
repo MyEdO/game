@@ -13,9 +13,10 @@ import { possesses, testValue } from '../../engine/skills';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { departSansDesengagement, engagesDe } from '../../engine/engagement';
+import { departSansDesengagement, engagesDe, isEngagedWith } from '../../engine/engagement';
+import { isOutOfAction } from '../../engine/conditions';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { canDisengageWithLessAdvantage, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
+import { canDisengageWithLessAdvantage, couvreLeDesengagement, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
 import { canMove } from '../mount';
 import { defenseTestOf, defenseValue } from '../../engine/combat';
@@ -37,10 +38,30 @@ export function adversairesEngages({ active, battle }: CtxDeDesengagement): Comb
   return engagesDe(active, battle.combatants);
 }
 
-/** Départ libre : LDB 85 l.373-374 ; Nuée : LDB 85 l.253. */
-export function departLibre(ctx: CtxDeDesengagement): boolean {
+/** `foe` est-il Engagé avec un allié de l'acteur qui couvre sa retraite (`couvreLeDesengagement`). CRB 021 l.228 */
+function retraiteCouverte({ active, battle }: CtxDeDesengagement, foe: Combatant, cat: Catalogue): boolean {
+  return battle.combatants.some((c) => c.id !== active.id && c.kind === active.kind && !isOutOfAction(c, cat) && isEngagedWith(c, foe, cat) && couvreLeDesengagement(c, cat));
+}
+
+/** La voie du départ libre de l'acteur : il quitte chacun de ses Engagés sans se Désengager (`departSansDesengagement`), ou
+ *  un allié couvre sa retraite de ceux qui restent (`retraiteCouverte`) ; `null` sans départ libre. LDB 85 l.373-374 ;
+ *  Nuée : LDB 85 l.253 ; CRB 021 l.228 */
+export function voieDeDepartLibre(ctx: CtxDeDesengagement, cat: Catalogue): 'sans-desengagement' | 'retraite-couverte' | null {
   const foes = adversairesEngages(ctx);
-  return foes.length > 0 && departSansDesengagement(ctx.active, foes);
+  if (!foes.length) return null;
+  if (departSansDesengagement(ctx.active, foes)) return 'sans-desengagement';
+  return foes.every((f) => departSansDesengagement(ctx.active, [f]) || retraiteCouverte(ctx, f, cat)) ? 'retraite-couverte' : null;
+}
+
+/** Les adversaires Engagés de l'acteur dont un allié couvre la retraite (`retraiteCouverte`) : il les quitte librement,
+ *  et ne se Désengage que des autres. CRB 021 l.228 ; CRB 035 l.47 */
+export function adversairesCouverts(ctx: CtxDeDesengagement, cat: Catalogue): Combatant[] {
+  return adversairesEngages(ctx).filter((f) => retraiteCouverte(ctx, f, cat));
+}
+
+/** L'acteur a-t-il un départ libre (`voieDeDepartLibre`). */
+export function departLibre(ctx: CtxDeDesengagement, cat: Catalogue): boolean {
+  return voieDeDepartLibre(ctx, cat) !== null;
 }
 
 /** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.591 ; Retraite stratégique
@@ -93,5 +114,5 @@ export function peutFuir(ctx: CtxDeFuite): boolean {
 
 /** Une option qui ne coûte pas l'Action reste-t-elle ouverte (Avantage, départ libre ou Fuite) ? */
 export function desengagementSansAction(ctx: CtxDeFuite, cat: Catalogue): boolean {
-  return peutSacrifierLAvantage(ctx, cat) || departLibre(ctx) || peutFuir(ctx);
+  return peutSacrifierLAvantage(ctx, cat) || departLibre(ctx, cat) || peutFuir(ctx);
 }

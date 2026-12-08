@@ -227,7 +227,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   auContact: opposedFixture('pendingAuContact', { moverId: 'H', foeId: 'E' }),
   empoignade: opposedFixture('pendingGrapple', { actorId: 'H', targetId: 'E' }),
   distraire: {
-    state: { pendingDistraire: { moverId: 'H', targetId: 'E', atk: rateTR, defRoll: { roll: 20, target: 50, success: true, sl: 3, isDouble: false }, result: 'fail' } },
+    state: { pendingDistraire: { moverId: 'H', targetId: 'E', test: { id: 'athletisme' }, contre: { id: 'calme' }, atk: rateTR, defRoll: { roll: 20, target: 50, success: true, sl: 3, isDouble: false }, result: 'fail' } },
     read: (s) => ({ roll: P<{ atk: { roll: number } }>(s, 'pendingDistraire').atk.roll, success: P<{ result: string }>(s, 'pendingDistraire').result === 'reussite' }),
   },
   manoeuvre: { state: { pendingManeuver: { attackerId: 'H', targetId: 'E', attaque: 'm', kind: 'souffle', result: rateTR } }, read: resultRead('pendingManeuver') },

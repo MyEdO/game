@@ -600,9 +600,7 @@
       "book": "livre-de-base",
       "page": 136
     },
-    "rendu": null,
-    "marqueCouleur": "#e8b830",
-    "marqueVisuel": "sursaut"
+    "rendu": null
   },
   {
     "id": "frenesie",
@@ -855,6 +853,27 @@
       "book": "core-rulebook-5e",
       "page": 169,
       "note": "CRB 037 l.29"
+    },
+    "rendu": null
+  },
+  {
+    "id": "momentum-au-rang",
+    "type": "actions",
+    "label": "Transmettre le Momentum au rang",
+    "icon": "action/commander",
+    "surface": "grille",
+    "gate": "rang-a-transmettre",
+    "run": "transmettreLeMomentumAuRang",
+    "coutAction": "gratuit",
+    "maison": "« shoulder to shoulder » se lit au contact (#6163).",
+    "rule": {
+      "id": "coude-a-coude",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 119,
+      "note": "CRB 021 l.228"
     },
     "rendu": null
   },

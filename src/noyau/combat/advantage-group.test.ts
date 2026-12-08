@@ -21,7 +21,7 @@ import type { AdvantagePools } from '../../engine/advantagePool';
 import { creatures } from '../../data';
 import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../monde/spawn';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
@@ -128,8 +128,8 @@ describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => 
 });
 
 describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage', () => {
-  it('campGain refuse tout gain tant que distractedRounds > 0', () => {
-    const a = mk('h1', 'heros', { distractedRounds: 2 });
+  it('campGain refuse tout gain tant que l’effet distrait dure', () => {
+    const a = mk('h1', 'heros', { activeEffects: [distraitDeTest(2)] });
     const { get } = makeGet([a]);
     campGain(get, a, 3, 'contenu');
     expect(a.advantage).toBe(0); // aucun gain (LDB : ni pour lui, ni pour sa réserve)
@@ -137,7 +137,7 @@ describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage
 
   it('mode groupe : un distrait ne crédite pas la réserve de son camp', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const a = mk('h1', 'heros', { distractedRounds: 1 });
+    const a = mk('h1', 'heros', { activeEffects: [distraitDeTest(1)] });
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
     campGain(get, a, 2, 'contenu'); // a est distrait → rien
@@ -201,7 +201,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
 
   it('mode groupe : la réserve adverse garde son Avantage, aucun fait', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const thief = renverseur({ distractedRounds: 1 });
+    const thief = renverseur({ activeEffects: [distraitDeTest(1)] });
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
     const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
@@ -212,7 +212,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
   });
 
   it('par combattant : le distrait ne prend pas l’Avantage du vaincu, qui le garde', () => {
-    const thief = renverseur({ distractedRounds: 1, advantage: elanFixe(1)});
+    const thief = renverseur({ activeEffects: [distraitDeTest(1)], advantage: elanFixe(1)});
     const victim = mk('e1', 'ennemi', { advantage: elanFixe(3)});
     const { get, battle } = makeGet([thief, victim]);
     const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());

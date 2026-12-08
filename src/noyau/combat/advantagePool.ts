@@ -12,6 +12,7 @@ import type { PendingAttack } from '../pendings';
 import { entreeDeFait, sourceDuLot, type FaitDAvantage } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import type { Get } from '../flowTypes';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
@@ -20,6 +21,7 @@ import {
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
+import { estDistrait } from '../../engine/effetsActifs';
 import {
   groupAdvantage, advantageCampOf, emptyPools, addToPool, mirrorPools, dominationTransfer,
   initialAdvantagePools, type AdvantageCamp, type AdvantagePools, type InitialAdvantageCircumstances,
@@ -53,12 +55,9 @@ function variation(c: Combatant, de: number, total: number): FaitDAvantage | nul
   return total === de ? null : { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: total - de, total };
 }
 
-/** `c` est-il distrait. LDB 10 l.364 ; AA 13 l.51 */
-const estDistrait = (c: Combatant): boolean => (c.distractedRounds ?? 0) > 0;
-
 /** Le gain de `n` Avantages par `c`, qui en tient `avant`, par la règle `regle` : en mode groupe (`reserve`), à la
  *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.364 ;
- *  AA 13 l.51 ; LDB 14 l.197-198 ; AA 11 l.11-13. PUR. */
+ *  AA 13 l.51 ; CRB 021 l.199 ; LDB 14 l.197-198 ; AA 11 l.11-13. PUR. */
 function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
   if (n <= 0 || estDistrait(c) || !regleDElanJoue(regle, cat)) return null;
   if (reserve) return variation(c, reserve[advantageCampOf(c)], Math.max(0, reserve[advantageCampOf(c)] + n));
@@ -225,6 +224,16 @@ export function campSpend(get: Get, c: Combatant, n: number): void {
   mirrorPools(pools, battle.combatants);
 }
 
+/** SEUL transfert de Momentum : `donneur` le perd (`campSpend`), et le Flow rendu le donne à chacun des `receveurs`.
+ *  CRB 037 l.29 ; CRB 021 l.228 */
+export function cederLeMomentum(get: Get, donneur: Combatant, receveurs: readonly Combatant[]): Flow {
+  campSpend(get, donneur, 1);
+  return {
+    kind: 'sequence',
+    etapes: receveurs.map((r) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } })),
+  };
+}
+
 /** La clé de `freeAttacksThisTurn` de l'attaque achetée du Turn. CRB 037 l.21 */
 const ATTAQUE_ACHETEE = 'momentum';
 
@@ -270,9 +279,12 @@ export function remettreLesAttaquesAchetees(combatants: readonly Combatant[], ca
 }
 
 /** Fournisseur des hooks d'Avantage d'`OpsCtx` (`engine/ops.ts`) : l'op `gainAdvantage` gagne par
- *  `campGain`. */
-export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage'>> {
-  return { onGainAdvantage: (c, n) => campGain(get, c, n, 'contenu') };
+ *  `campGain`, l'op `spendAdvantage` dépense par `campSpend`. CRB 116 l.15 */
+export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage' | 'onSpendAdvantage'>> {
+  return {
+    onGainAdvantage: (c, n) => campGain(get, c, n, 'contenu'),
+    onSpendAdvantage: (c, n) => campSpend(get, c, n === 'tout' ? spendableAdvantage(get().battle, c) : n),
+  };
 }
 
 /** Les pertes d'élan d'une manche de séquence (`sequenceRoundOps`) : tout, par chaque règle de `pertes`, et le fait

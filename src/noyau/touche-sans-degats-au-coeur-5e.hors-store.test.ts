@@ -30,6 +30,7 @@ import { effetActif } from '../engine/conditions';
 import { EFFET_BATTU } from '../engine/effetsActifs';
 import { t } from '../i18n';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 
 const CAT_5E = catalogueDuJeu5e();
@@ -130,6 +131,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it('le héros battu n’a que l’Esquive à sa fenêtre de Défense', () => {
       const { H: [H], E } = duel(CAT_5E);
       vif(E).size = vif(H).size;
+      apprendre(vif(E), 'battement');
       vif(E).modeDeTouche = 'battement';
       frapper(E, H, coup(true));
       expect(battu(H), 'prémisse : H battu').toBe(true);
@@ -182,6 +184,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it('la fin du combat retire l’effet battu', () => {
       const { H: [H], E } = duel(CAT_5E);
       vif(E).size = vif(H).size;
+      apprendre(vif(E), 'battement');
       vif(E).modeDeTouche = 'battement';
       frapper(E, H, coup(true));
       expect(battu(H), 'prémisse : H battu').toBe(true);
@@ -296,7 +299,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(o?.porteurId, 'l’allié adjacent sans bouclier').toBe(A.id);
       const { verbe, args } = o!.geste!;
       (banc.getState()[verbe] as (...a: unknown[]) => void)(...args);
-      expect(vif(A).activeEffects?.map((e) => e.apAll), 'les PA du bouclier').toEqual([2]);
+      expect(vif(A).activeEffects?.map((e) => [e.apAll, e.source]), 'les PA du bouclier, au nom du Talent').toEqual([[2, { kind: 'talent', id: 'porte-bouclier' }]]);
       expect([elanDe(vif(H)), vif(H).usedShieldReactionRound]).toEqual([0, true]);
       poserLElan(vif(H), 1);
       expect(offre(H, 'protection-du-bouclier')?.gate).toEqual({ ok: false, reason: t('defense.refus.bouclierUtilise') });
@@ -304,6 +307,15 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const round = banc.getState().battle!.round;
       while (banc.getState().battle!.round === round) advanceTurn(banc.getState, banc.setState);
       expect([vif(A).activeEffects ?? [], vif(H).usedShieldReactionRound]).toEqual([[], false]);
+    });
+
+    it('l’allié adjacent qui tient un bouclier ne reçoit pas la protection', () => {
+      const A = allieAdjacent();
+      const { H: [H] } = porteBouclier(CAT_5E, 1, [heroDuDuel(), A]);
+      placerLAllie(H, A);
+      expect(offre(H, 'protection-du-bouclier')?.porteurId, 'témoin : sans bouclier, il la reçoit').toBe(A.id);
+      vif(A).weapons = [MELEE, { ...BOUCLIER, uid: 'bouclier-a' }];
+      expect(offre(H, 'protection-du-bouclier')).toBeUndefined();
     });
 
     it('sans bouclier, rien ne s’offre, même un allié adjacent sans bouclier', () => {
@@ -382,6 +394,55 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(auSol()).toEqual([{ pos: arrivee, uids: [lame] }]);
     });
 
+    it('la cible perd l’arme qui a paré, pas celle de sa main principale', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      const lame = armerE(H, E);
+      const dague: ItemInstance = { ...structuredClone(vif(E).items![0]), uid: 'dague-e' };
+      Object.assign(vif(E), { items: [...vif(E).items!, dague], loadouts: [{ id: 'set-e', main: lame, secondaire: dague.uid }] });
+      recomputeLoadout(vif(E), CAT_5E);
+      vif(E).size = vif(H).size;
+      banc.getState().basculerLeModeDeTouche('desarmement');
+      frapper(H, E, { ...coupA(4), parryWeapon: vif(E).weapons.find((w) => w.uid === dague.uid) });
+      draineCascade(banc.getState, 30, dispersion, (e) => (e.kind === 'saisieEnLAir' ? 'laisser' : undefined));
+      expect([tient(E, lame), tient(E, dague.uid)]).toEqual([true, false]);
+    });
+
+    it.each([[false, 'sans le mode'], [true, 'au Désarmement, l’après-coup suspendu par la saisie puis repris']])(
+      'une touche malgré la Parade réussie déclenche une fois `onToucheMalgreLaDefense` (%s : %s) (CRB 021 l.522)', (desarme) => {
+        const compteur = { id: 'compteur-de-test', type: 'talents', label: 'Compteur de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, rendu: null,
+          effects: [{ trigger: 'onToucheMalgreLaDefense', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'corruption', amount: 1 }] } } }] };
+        const { H: [H], E } = duel(catalogueAvec({ 'talents.json': [compteur] } as never, CAT_5E.composition));
+        apprendre(vif(H), 'desarmer');
+        apprendre(vif(E), compteur.id);
+        const lame = armerE(H, E);
+        vif(E).size = vif(H).size;
+        if (desarme) banc.getState().basculerLeModeDeTouche('desarmement');
+        const avant = vif(E).corruption ?? 0;
+        frapper(H, E, { ...coupA(4), defenderRoll: 34, defenderDetail: jet(true, 34), parryWeapon: vif(E).weapons.find((w) => w.uid === lame) });
+        draineCascade(banc.getState, 30, dispersion, (e) => (e.kind === 'saisieEnLAir' ? 'laisser' : undefined));
+        expect([(vif(E).corruption ?? 0) - avant, tient(E, lame)]).toEqual([1, !desarme]);
+      });
+
+    it('l’arme partie tombe à l’arrivée de sa Dispersion, même quand le désarmeur a quitté le combat entre-temps', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      const lame = armerE(H, E);
+      vif(E).size = vif(H).size;
+      banc.getState().basculerLeModeDeTouche('desarmement');
+      frapper(H, E, coupA(4));
+      const s0 = banc.getState();
+      const arrivee = scatter(vif(H).pos!, vif(E).pos!, DIRECTION, PIEDS * 0.3048, sceneMetresPerTile(s0.scene), s0.scene?.dimensions, CAT_5E);
+      draineCascade(banc.getState, 30, (e) => {
+        if (e.kind === 'dispersionDe' && banc.getState().battle!.combatants.some((c) => c.id === H.id)) {
+          const b = banc.getState().battle!;
+          banc.setState({ battle: { ...b, combatants: b.combatants.filter((c) => c.id !== H.id) }, party: banc.getState().party.filter((c) => c.id !== H.id) });
+        }
+        return dispersion(e);
+      }, (e) => (e.kind === 'saisieEnLAir' ? 'laisser' : undefined));
+      expect([tient(E, lame), auSol()]).toEqual([false, [{ pos: arrivee, uids: [lame] }]]);
+    });
+
     it('à +3 DR : Dégâts normaux, l’arme gardée', () => {
       const { H: [H], E } = duel(CAT_5E);
       apprendre(vif(H), 'desarmer');
@@ -408,6 +469,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it('l’attaquant PNJ qui a le Momentum saisit l’arme au vol', () => {
       const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(E), 'desarmer');
       vif(E).size = vif(H).size;
       vif(E).modeDeTouche = 'desarmement';
       const arme = armeDeMainPrincipale(vif(H), CAT_5E).uid!;
