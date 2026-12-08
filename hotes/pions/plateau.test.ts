@@ -94,14 +94,17 @@ describe('le sol du plateau (#6426)', () => {
     expect(new Set([...degrade.querySelectorAll('stop')].map((e) => e.getAttribute('stop-color')))).toEqual(new Set(['#ff9a3a']));
   });
 
-  it('dessine un décor qui a son dessin à sa case, dans le cadre de son repère, au lieu de son volume', () => {
+  it('dessine un décor qui a son dessin à sa case, dans le cadre de son repère, au lieu de son volume ; un dessin posé deux fois n’est défini qu’une', () => {
     const dessin = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path class="dessin-d-epreuve" d="M0,0L0,-100"/></svg>';
     const el = document.createElement('div');
     el.innerHTML = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], horsCarte: SANS_SOL, lueurs: [], cases: [0, 0].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
-      decors: [{ id: 'dessine', genre: 'prop', nom: null, pos: [1, 0, 0], faces: null, dessin: { svg: dessin, miroir: false } }] }).svg;
-    const imbrique = el.querySelector('.decor[data-cle="dessine"] svg')!;
+      decors: ['dessine', 'redessine'].map((id, x) => ({ id, genre: 'prop', nom: null, pos: [x, 0, 0] as [number, number, number], faces: null, dessin: { svg: dessin, miroir: false } })) }).svg;
+    const renvois = ['dessine', 'redessine'].map((id) => el.querySelector(`.decor[data-cle="${id}"] use`)!.getAttribute('href')!);
+    expect(renvois[0]).toBe(renvois[1]);
+    const imbrique = el.querySelector(`${renvois[0]} > svg`)!;
     expect(imbrique.querySelector('.dessin-d-epreuve')).not.toBeNull();
     expect(['x', 'y', 'width', 'height'].map((a) => imbrique.getAttribute(a))).toEqual(['-90', '-200', '180', '220']);
+    expect(el.querySelectorAll('.dessin-d-epreuve')).toHaveLength(1);
   });
 
   it('borde les cases jouables d’un liseré', () => {
