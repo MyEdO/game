@@ -45,7 +45,7 @@ import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
   stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
-  isColdSeason, weatherCondition, type Weather, type Season,
+  isColdSeason, weatherCondition, type Weather, type Season, type GroupeEnRoute,
 } from '../engine/travelStages';
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
@@ -156,23 +156,22 @@ function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Ca
   return mods.length ? mods : undefined;
 }
 
-/** Mouvement le plus faible du groupe pour le mode de voyage courant (EDOC 8 l.25, modificateur du
- *  nombre d'Étapes) : à pied = Mouvement effectif le plus lent (`partyWalkSpeed`) ; en selle = M le
- *  plus faible des montures possédées ; en véhicule = Déplacement du véhicule. `undefined` si non
- *  déterminable (ex. mode `monture` sans aucune bête) — `stageCount` n'applique alors aucun modificateur. */
-function groupMinMovement(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue): number | undefined {
+/** Le groupe en route pour le mode de voyage courant (`GroupeEnRoute`) : à pied, le Mouvement effectif le plus lent
+ *  (`partyWalkSpeed`) ; en selle, le M le plus faible des montures possédées ; en véhicule, le Déplacement du véhicule.
+ *  `undefined` si non déterminable (mode `monture` sans aucune bête). EDOC 8 l.25 */
+function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue): GroupeEnRoute | undefined {
   if (mode === 'monture') {
     const mounts = partyMounts(party, possessions, cat);
-    return mounts.length ? Math.min(...mounts.map((m) => m.profile.m)) : undefined;
+    return mounts.length ? { mouvementMin: Math.min(...mounts.map((m) => m.profile.m)), enSelle: true } : undefined;
   }
-  if (mode !== 'pied') return vehicleTravel(mode, cat)?.movement;
-  const speed = partyWalkSpeed(party);
-  return speed > 0 ? speed : undefined;
+  const mouvementMin = mode === 'pied' ? partyWalkSpeed(party) : vehicleTravel(mode, cat)?.movement;
+  return mouvementMin ? { mouvementMin, enSelle: false } : undefined;
 }
 
-/** Le nombre d'Étapes du trajet `plan` (`stageCount`). EDOC 8 l.25 */
+/** Le nombre d'Étapes du trajet `plan` (`stageCount`), sur la base de sa route (`MapRoute.etapes`). EDOC 8 l.23, l.25 */
 function etapesDuTrajet(s: Jeu & { catalogue: Catalogue }, plan: NonNullable<Jeu['travelPlan']>): number {
-  return stageCount(plan.km, undefined, groupMinMovement(s.party, s.possessions, plan.mode, s.catalogue), s.catalogue);
+  const route = s.worldMap?.routes.find((r) => r.id === plan.routeId);
+  return stageCount({ km: plan.km, etapes: route?.etapes }, groupeEnRoute(s.party, s.possessions, plan.mode, s.catalogue), s.catalogue);
 }
 
 /**

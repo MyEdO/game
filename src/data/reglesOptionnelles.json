@@ -1523,6 +1523,20 @@
     "hint": "« Si [le Mouvement le plus faible des Personnages] est inférieur ou égal à 3, le voyage doit être augmenté de 1 ou 2 Étapes » — le canon ne tranche pas entre 1 et 2. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
+    "id": "voyage-etapes-km-par-etape",
+    "type": "reglesOptionnelles",
+    "label": "Kilomètres par Étape",
+    "ref": "EDOC 8 l.40",
+    "maison": "EDOC 8 l.23 laisse le nombre d’Étapes au MJ et l.40 n’en donne que des repères, sans distance : une Étape par tranche de N km, entre 1 et 4, quand la route ne fixe pas son nombre d’Étapes.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 50,
+    "min": 10,
+    "max": 200,
+    "step": 5,
+    "hint": "Quand la carte ne fixe pas le nombre d’Étapes d’une route, le trajet compte une Étape par tranche de cette distance, au moins 1 et au plus 4. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
     "id": "voyage-allures",
     "type": "reglesOptionnelles",
     "label": "Montures et attelages (allures)",

@@ -66,23 +66,23 @@ export function weatherFromRoll(roll: number, seasonId: string, cat: Catalogue =
   return findTableEntry(weatherRanges(seasonId, cat), roll).weather;
 }
 
-/** EDOC 08 l.23-25, l.38-40 */
+/** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 08 l.25 */
+export interface GroupeEnRoute {
+  mouvementMin: number;
+  enSelle: boolean;
+}
+
+/** EDOC 08 l.23, l.25, l.40 ; règle `voyage-etapes-km-par-etape` */
 export function stageCount(
-  distanceKm: number,
-  countBonus: number | undefined = undefined,
-  groupMinMovement: number | undefined = undefined,
+  trajet: { km: number; etapes?: number },
+  groupe: GroupeEnRoute | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const km = Math.max(0, distanceKm);
-  let base: number;
-  if (km <= 25) base = 1;
-  else if (km <= 150) base = Math.min(4, 2 + Math.floor((km - 25) / 50));
-  else base = 4 + Math.ceil((km - 150) / 50);
-  const bonus = countBonus === undefined ? regle('voyage-etapes-supplementaires', cat) : countBonus;
-  let stages = base + Math.max(0, Math.floor(bonus));
-  if (groupMinMovement != null) {
-    if (groupMinMovement <= 3) stages += Math.max(0, Math.floor(regle('voyage-etapes-groupe-lent', cat)));
-    else if (groupMinMovement >= 6) stages = Math.floor(stages / 2);
+  const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
+  let stages = base + Math.max(0, Math.floor(regle('voyage-etapes-supplementaires', cat)));
+  if (groupe) {
+    if (groupe.mouvementMin <= 3) stages += Math.max(0, Math.floor(regle('voyage-etapes-groupe-lent', cat)));
+    else if (groupe.enSelle && groupe.mouvementMin >= 6) stages = Math.floor(stages / 2);
   }
   return Math.max(1, stages);
 }

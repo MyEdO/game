@@ -484,9 +484,12 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 
 **Source :** EDOC 08 l.21-27+40
 
-- Déterminé par le MJ ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = davantage.
-- **M ≤ 3** du plus lent → +1-2 Étapes.
-- **M ≥ 6** pour toute la troupe → ÷2 Étapes (min 1).
+- Déterminé par le MJ (l.23) ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = divisés (l.40).
+  Le jeu lit la base sur la route (`MapRoute.etapes`, valeur de scénario) ; sans elle, une Étape par tranche de
+  `voyage-etapes-km-par-etape` km (maison, défaut 50), entre 1 et 4.
+- **M ≤ 3** du plus lent, à pied, à cheval ou dans un véhicule → +1-2 Étapes (l.25 ; 1 en maison,
+  `voyage-etapes-groupe-lent`).
+- **M ≥ 6** de toutes les **montures** → ÷2 Étapes (min 1) (l.25) ; le Mouvement d'un véhicule ne divise pas.
 - Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1).
 - Carte correcte de l'itinéraire → Test **Accessible (+20)**.
 
@@ -804,7 +807,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 |---|---|
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `forcedMarchTest`/`applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), cascade de sur-endurance (+Exténué, Test de Résistance, effondrement/mort, l.146) et Incidents de monte (l.148-174, `resolveMountIncident`/`resolveMountedDay`). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (bonus lu sur la règle `voyage-etapes-supplementaires`), météo (`weatherRanges`), `stageExposureDifficulty`, `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions`) : `WeatherCondition`, `weatherRangedMod`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus lu sur la règle `voyage-etapes-supplementaires` ; moitié pour les seules montures), météo (`weatherRanges`), `stageExposureDifficulty`, `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions`) : `WeatherCondition`, `weatherRangedMod`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |

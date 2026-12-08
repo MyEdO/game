@@ -265,8 +265,8 @@ function fautesDuBillet(route: { a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; m
   return fautes;
 }
 
-/** Valeurs de route dont la provenance se dit : posées, `perilDie` et `speed` l'exigent. */
-const PROVENANCE_EXIGEE = { perilDie: 'du dé de péril', speed: 'de la vitesse' } as const;
+/** Valeurs de route dont la provenance se dit : posées, `perilDie`, `speed` et `etapes` l'exigent. */
+const PROVENANCE_EXIGEE = { perilDie: 'du dé de péril', speed: 'de la vitesse', etapes: 'du nombre d’Étapes' } as const;
 
 /** `MapRoute` — route entre deux lieux, bidirectionnelle sauf `from` (sens unique d'initiation). */
 export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
@@ -276,6 +276,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   from: ref(LIEUX_DE_LA_CARTE).optional(),
   /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une route `sea`. */
   km: z.number(),
+  /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario ; absent, la règle `voyage-etapes-km-par-etape`. */
+  etapes: z.number().int().min(1).optional(),
   modes: z.array(travelModeSchema),
   /** Billet d'auteur par véhicule (`EDO 01 l.142`), posé sur la première route du trajet couvert. */
   billets: marquerCollection(recordDIds('vehicle', routeBilletSchema), marqueDeRecord()).optional(),
@@ -319,7 +321,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
 }), (lire) => {
   const cat = lire.catalogueLu('vehicle');
   return (route, ctx) => {
-    const posees = { perilDie: route.perilDie !== undefined, speed: Object.keys(route.speed ?? {}).length > 0 };
+    const posees = { perilDie: route.perilDie !== undefined, speed: Object.keys(route.speed ?? {}).length > 0, etapes: route.etapes !== undefined };
     for (const cle of Object.keys(PROVENANCE_EXIGEE) as (keyof typeof PROVENANCE_EXIGEE)[]) {
       if (posees[cle] && !route.provenances?.[cle]) {
         ctx.addIssue({ code: 'custom', path: ['provenances', cle], message: `provenance manquante : cite le livre et la page, ou dis la raison maison ${PROVENANCE_EXIGEE[cle]}.` });
@@ -329,7 +331,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({
