@@ -10,6 +10,7 @@ import * as J from '../jeu';
 import {
   arena,
   avecLaLisiere,
+  sceneEnJeu,
   deElide,
   ficheDuSort,
   formatMoney,
@@ -38,10 +39,10 @@ import type { PanneauDeService } from './services';
 /** Les cases jouables du fond de l'expédition. */
 const FOND = { w: 7, h: 4 };
 
-/** Le fond de l'expédition vers la destination `d` : une arène de son terrain entourée de sa lisière, toute en vue
+/** Le fond de l'expédition vers la destination `d` : une arène de son terrain entourée de sa lisière semée (`sceneEnJeu`), toute en vue
  *  (`terrainDeLaScene`), sur son hors-carte, où se tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const plateau = dessinerLePlateau(terrainDeLaScene(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere)));
+  const plateau = dessinerLePlateau(terrainDeLaScene(sceneEnJeu(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere))));
   const { x: x0, y: y0 } = plateau.terrain.zoneJouable;
   const places = heros.map((_, i) => placeDuPion(plateau, x0 + 2 + (i % 2) * 2, y0 + i, 1));
   const pions = heros.map((h, i) => {

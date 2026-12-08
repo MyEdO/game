@@ -315,7 +315,7 @@ export interface TerrainEnVue {
    *  pénombre où il se perd. MyEdO/game#6438 */
   horsCarte: { sol: { teintes: [clair: string, sombre: string]; bati: boolean } | null; fonduCases: number; penombre: string };
   /** Le rectangle de cases où se joue la scène (`rectJouable`) ; ses cases au-delà sont du décor, sa lisière
-   *  (`avecLaLisiere`). MyEdO/game#6441 */
+   *  (`Scene.lisiere`, semée par `sceneEnJeu`). MyEdO/game#6441 MyEdO/game#6459 */
   zoneJouable: RectDeCases;
 }
 

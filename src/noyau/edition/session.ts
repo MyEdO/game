@@ -8,6 +8,7 @@
  * scène. Ce qu'elle montre est la vue de la scène éditée, ses navires posés par leurs ponts (`vueDeLaScene`). L'éditeur
  * Godot la reçoit par le pont.
  */
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type {
   ArchitectureBody,
@@ -98,6 +99,7 @@ import {
   patchStation,
   removeStation,
   setSceneMusic,
+  setLisiere,
   setZoneJouable,
   type EcritureDuPorteur,
   type PatchDeZone,
@@ -131,6 +133,7 @@ import {
 import { champ, cheminOffert, type EcritureDeValeur, type RefusDeValeur, type Segment } from './formulaire';
 import { applyStairFlight, planStairFlight, type StairFlightPlan } from '../stairFlight';
 import { flottaisonDuNavire, poserLesNavires, poserUnNavire } from '../planDeNavire';
+import { sceneEnJeu } from '../lisiere';
 import { refusDePoseDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -261,6 +264,8 @@ export interface PatchDeScene {
   musique?: { piste: keyof NonNullable<Scene['music']>; id?: string | null };
   stations?: { ajouter: string } | { rang: number; sceneId?: string; pos?: SceneStationAnchor['pos'] } | { retirer: number };
   zoneJouable?: null;
+  /** La lisière semée hors de la zone jouable (`setLisiere`), `null` : aucune. MyEdO/game#6459 */
+  lisiere?: Id<'lisiere'> | null;
 }
 
 /** Les groupes que le lieu déclare (`Scene.groups`), chacun sa valeur et son libellé (`choixDuNoeud`). */
@@ -431,6 +436,7 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
   if (patch.musique) sc = setSceneMusic(sc, patch.musique.piste, patch.musique.id);
   if (patch.stations) sc = stationsPatchees(sc, patch.stations);
   if (patch.zoneJouable === null) sc = setZoneJouable(sc, null);
+  if (patch.lisiere !== undefined) sc = setLisiere(sc, patch.lisiere);
   return sc;
 }
 
@@ -679,19 +685,20 @@ const sceneDuCran = (c: CranDEdition): Scene => c.projet.scenes.find((sc) => sc.
 /** La scène éditée : celle qui s'écrit. */
 export const sceneEditee = (s: SessionDEdition): Scene => sceneDuCran(s.historique.present);
 
-/** La vue de la scène éditée de la session `s` : ses navires posés par leurs ponts (`poserLesNavires`), comme en jeu.
- *  L'hôte la montre, le pointeur y vise les ponts, ses couches sont celles qu'on édite ; les écritures vont à la scène
- *  éditée, qui ne porte de chaque navire que son entité. */
-export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(sceneEditee(s), s.catalogue);
+/** La vue de la scène éditée de la session `s`, comme en jeu (`sceneEnJeu`) : ses navires posés par leurs ponts, sa
+ *  lisière semée. L'hôte la montre, le pointeur y vise les ponts, ses couches sont celles qu'on édite ; les écritures
+ *  vont à la scène éditée, qui ne porte de chaque navire que son entité et de sa lisière que son type. */
+export const vueDeLaScene = (s: SessionDEdition): Scene => sceneEnJeu(sceneEditee(s), s.catalogue);
 
-/** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
+/** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche (ses navires posés, sans le semis de sa
+ *  lisière, que les copies recouvrent) et la flottaison des coques éditées. MyEdO/game#6459 */
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
-  return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
+  return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: poserLesNavires(scene, s.catalogue), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
 }
 
-/** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
-const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => poserLesNavires(scene, cat).layers.some((l) => l.z === z);
+/** La couche `z` est-elle l'une de la vue de `scene` (`sceneEnJeu`) ? */
+const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => sceneEnJeu(scene, cat).layers.some((l) => l.z === z);
 
 /** La session `s` où le lieu sélectionné de la carte du monde reçoit le patch `patch(lieu)` (`majLieu`), telle quelle sans
  *  lieu sélectionné ou quand `patch` refuse (`undefined`). */

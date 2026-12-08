@@ -7,6 +7,7 @@
  * vit hors du store. Les lectures (outil, sélection, picking, emprise du pinceau) vivent dans
  * `./sceneEditLecture`. NE JAMAIS importer `../ui/` ni `../gameIso/` ici.
  */
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import type { EntreeNommee } from '../data/schemas/source/dossier';
 import {
@@ -191,6 +192,13 @@ function boundedRect(scene: Scene, rect: RectDeCases): RectDeCases {
     w,
     h,
   };
+}
+
+/** Pose la lisière de `scene` (`Scene.lisiere`) à l'id `id` de `lisieres.json`, ou la retire (`null`). MyEdO/game#6459 */
+export function setLisiere(scene: Scene, id: Id<'lisiere'> | null): Scene {
+  const { lisiere: _avant, ...sans } = scene;
+  if (id === null) return _avant ? sans : scene;
+  return _avant?.id === id ? scene : { ...scene, lisiere: { id } };
 }
 
 /** Pose la zone jouable de `scene` au rectangle `rect` plafonné à la grille (`boundedRect`) ; `null`, ou un rectangle qui

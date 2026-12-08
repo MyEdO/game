@@ -802,12 +802,17 @@ function optionsDeLaVolee(s: SessionDEdition, toZ: number): (Choix | Ligne | Bou
 }
 
 /** Les options de la zone jouable de `scene` : son rectangle, s'il est posé, et le bouton qui la retire (« Toute la
- *  carte », `PatchDeScene.zoneJouable`), pressé quand toute la carte se joue. */
-function optionsDeLaZoneJouable(scene: Scene): (Ligne | Bouton)[] {
+ *  carte », `PatchDeScene.zoneJouable`), pressé quand toute la carte se joue ; puis la lisière semée au-delà
+ *  (`PatchDeScene.lisiere`) : aucune, ou chacune du catalogue. MyEdO/game#6459 */
+function optionsDeLaZoneJouable(scene: Scene, cat: Catalogue): (Choix | Ligne | Bouton)[] {
   const zone = scene.zoneJouable;
   return [
     ...(zone ? [ligne('zone/jouable', t('ecran.editeur.zone.jouable.rect', { ...zone }))] : []),
     boutonDEdition('zone/jouable/toute', t('ecran.editeur.zone.jouable.toute'), { geste: 'scene', patch: { zoneJouable: null } }, !zone),
+    choix('lisiere', t('ecran.editeur.lisiere'), [
+      boutonDEdition('lisiere/aucune', t('ecran.editeur.lisiere.aucune'), { geste: 'scene', patch: { lisiere: null } }, !scene.lisiere),
+      ...collectionDuCatalogue('lisieres', cat).map((l) => boutonDEdition(`lisiere/${l.id}`, libelleDAuteur(l, cat), { geste: 'scene', patch: { lisiere: l.id } }, scene.lisiere?.id === l.id)),
+    ], 'liste'),
   ];
 }
 
@@ -826,7 +831,7 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   if (outil.mode === 'zone') {
     const zones = choix('zones', t('ecran.editeur.zones'),
       ZONE_VARIANTS.map((zone) => boutonDEdition(`zone/${zone}`, t(`ecran.editeur.zone.${zone}`), { geste: 'outil', outil: { mode: 'zone', zone } }, outil.zone === zone)));
-    return outil.zone === 'jouable' ? [zones, ...optionsDeLaZoneJouable(sceneEditee(s))] : [zones];
+    return outil.zone === 'jouable' ? [zones, ...optionsDeLaZoneJouable(sceneEditee(s), s.catalogue)] : [zones];
   }
   if (outil.mode === 'architecture') return optionsDArchitecture(s, outil.action);
   if (outil.mode === 'casesDeZone') return [...emprise(outil.zoneId, outil), boutonDEdition('emprise/finir', t('ecran.editeur.zone.emprise.finir'), { geste: 'outil', outil: { mode: 'selection' } })];

@@ -1,82 +1,106 @@
 /**
- * LA LISIÈRE D'UNE SCÈNE GÉNÉRÉE (MyEdO/game#6441) : le décor extérieur qu'un lieu sème autour du rectangle où se joue
- * une scène bâtie par le code (l'arène d'un combat). La scène s'agrandit de la lisière, son rectangle jouable reste
- * l'arène (`Scene.zoneJouable`, #4392 : la marche s'y borne), et les décors du catalogue (`props.json`) se posent au-delà,
- * en entités de la scène que les deux hôtes dessinent comme tout décor. Une scène écrite à la main pose les siens à
- * l'éditeur.
+ * LA LISIÈRE D'UNE SCÈNE (MyEdO/game#6441, MyEdO/game#6459) : le décor du dehors qu'une scène déclare (`Scene.lisiere`,
+ * une entrée de `lisieres.json`) et qui se sème hors de son rectangle jouable (`Scene.zoneJouable`, #4392) quand elle
+ * entre en jeu (`sceneEnJeu`). Une scène générée par le code (l'arène d'un combat) s'entoure de sa lisière par
+ * `avecLaLisiere` ; une scène écrite la déclare à l'éditeur.
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { DIR4_ORDER } from '../geometry/dir8';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { hash32, seedStream } from '../lib/hash';
 import { terrainDuPourtour } from './lumiereDeLaScene';
-import { tileAt, type Scene, type SceneEntity } from './monde/scene';
+import { entiteFootTiles } from './monde/footprint';
+import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import { rectJouable, solPraticable, tileAt, type Scene, type SceneEntity } from './monde/scene';
+import { memoByRefDeps } from './monde/sceneMemo';
+import { terrainOpaque } from './monde/terrain';
+import { poserLesNavires } from './planDeNavire';
 import { putLayer, resizeGrid } from './sceneEdit';
 
-/** Un bord de la scène : le nord (y vers 0) et l'ouest (x vers 0) sont au fond du plateau vu de haut. */
-export type BordDeLaScene = 'nord' | 'ouest' | 'sud' | 'est';
+/** Un bord de la scène (`lisieres.json`) : le nord (y vers 0) et l'ouest (x vers 0) sont au fond du plateau vu de haut. */
+type BordDeLaScene = EntreeDuDataset<'lisieres'>['bords'][number];
 
-/** Une bande de la lisière : de la profondeur `de` à la profondeur `a` (en cases au-delà de l'arène, 1 la plus proche),
- *  la part `densite` de ses cases porte un décor tiré au poids parmi `decors` (ids de `props.json`). */
-export interface BandeDeLaLisiere {
-  de: number;
-  a: number;
-  densite: number;
-  decors: readonly { decor: string; poids: number }[];
-}
-
-/** La lisière qu'un lieu déclare autour de ses scènes générées : sa largeur en cases au-delà de chaque bord, les bords
- *  où le décor pousse, ses bandes, et ses repères, chacun posé à sa case, comptée depuis le coin nord-ouest de l'arène
- *  (négative au-delà de son bord nord ou ouest). */
+/** La lisière dont s'entoure une scène générée : son type (`lisieres.json`), sa largeur en cases au-delà de chaque bord,
+ *  et ses repères, chacun posé à sa case comptée depuis le coin nord-ouest de l'arène (négative au-delà de son bord
+ *  nord ou ouest). */
 export interface Lisiere {
+  lisiere: Id<'lisiere'>;
   largeur: number;
-  bords: readonly BordDeLaScene[];
-  bandes: readonly BandeDeLaLisiere[];
   reperes?: readonly { decor: string; x: number; y: number }[];
 }
 
-/** Les bords de la case (x, y) d'une grille dont l'arène de `w` × `h` cases commence à (`l`, `l`). */
-function bordsDe(x: number, y: number, l: number, w: number, h: number): BordDeLaScene[] {
+/** Les bords du rectangle `r` au-delà desquels est la case (x, y). */
+function bordsDe(x: number, y: number, r: RectDeCases): BordDeLaScene[] {
   return [
-    ...(y < l ? ['nord' as const] : []),
-    ...(x < l ? ['ouest' as const] : []),
-    ...(y >= l + h ? ['sud' as const] : []),
-    ...(x >= l + w ? ['est' as const] : []),
+    ...(y < r.y ? ['nord' as const] : []),
+    ...(x < r.x ? ['ouest' as const] : []),
+    ...(y >= r.y + r.h ? ['sud' as const] : []),
+    ...(x >= r.x + r.w ? ['est' as const] : []),
   ];
 }
 
-/** La profondeur de la case (x, y) au-delà de l'arène de `w` × `h` cases qui commence à (`l`, `l`), 0 dedans. */
-const profondeurDe = (x: number, y: number, l: number, w: number, h: number) => Math.max(0, l - x, l - y, x - (l + w - 1), y - (l + h - 1));
+/** La profondeur de la case (x, y) au-delà du rectangle `r` (distance de Tchebychev), 0 dedans. */
+const profondeurDe = (x: number, y: number, r: RectDeCases) => Math.max(0, r.x - x, r.y - y, x - (r.x + r.w - 1), y - (r.y + r.h - 1));
 
-/** `scene` entourée de sa `lisiere` : sa grille agrandie de `largeur` cases de chaque côté (`resizeGrid`), couverte au
- *  dehors du terrain de son pourtour (`terrainDuPourtour`), son rectangle jouable borné à l'ancienne grille, et les
- *  décors de la lisière posés dehors : ses repères à leur case, puis, à graine tirée de la scène, sur les cases de ses
- *  bords, ceux de la bande qui couvre leur profondeur, chacun tourné vers un point cardinal tiré. */
-export function avecLaLisiere(scene: Scene, lisiere: Lisiere, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const { largeur: l } = lisiere;
+const decor = (id: string, decorId: string, x: number, y: number): SceneEntity => ({ id, kind: 'prop', decor: { id: decorId }, pos: { x, y } });
+
+/** `scene` entourée de sa `lisiere` : sa grille agrandie de `largeur` cases de chaque côté (`resizeGrid`), son
+ *  rectangle jouable borné à l'ancienne grille, le dehors couvert du sol de la case de bord la plus proche (celui du
+ *  pourtour, `terrainDuPourtour`, si elle ne porte pas), ses repères posés, et sa lisière déclarée, que `sceneEnJeu`
+ *  sème. */
+export function avecLaLisiere(scene: Scene, { lisiere, largeur: l, reperes = [] }: Lisiere, cat: Catalogue = catalogueDuProcessus()): Scene {
   const { w, h } = scene.dimensions;
-  const sol = terrainDuPourtour(scene, cat) ?? tileAt(scene, 0, 0, 0, cat);
+  const pourtour = terrainDuPourtour(scene, cat);
   const agrandie = resizeGrid(scene, w + 2 * l, h + 2 * l, { x: l, y: l }, cat);
-  const [W, H] = [w + 2 * l, h + 2 * l];
-  const tiles: Terrain[] = Array.from({ length: W * H }, (_, i) => {
+  const arene = { x: l, y: l, w, h };
+  const W = w + 2 * l;
+  const tiles: Terrain[] = Array.from({ length: W * (h + 2 * l) }, (_, i) => {
     const [x, y] = [i % W, Math.floor(i / W)];
-    return bordsDe(x, y, l, w, h).length ? sol : tileAt(agrandie, x, y, 0, cat);
+    if (!bordsDe(x, y, arene).length) return tileAt(agrandie, x, y, 0, cat);
+    const bord = tileAt(scene, Math.max(0, Math.min(w - 1, x - l)), Math.max(0, Math.min(h - 1, y - l)), 0, cat);
+    return terrainOpaque(bord, cat) ? pourtour ?? bord : bord;
   });
-  const bornee: Scene = { ...putLayer(agrandie, 0, tiles), zoneJouable: agrandie.zoneJouable ?? { x: l, y: l, w, h } };
-  const decor = (id: string, decorId: string, x: number, y: number): SceneEntity => ({ id, kind: 'prop', decor: { id: decorId }, pos: { x, y } });
-  const reperes = (lisiere.reperes ?? []).map((r, i) => decor(`lisiere-repere-${i}`, r.decor, l + r.x, l + r.y));
-  const prises = new Set(reperes.map((e) => `${e.pos.x},${e.pos.y}`));
-  const tirage = seedStream(hash32('lisiere', scene.id, w, h));
+  return {
+    ...putLayer(agrandie, 0, tiles),
+    zoneJouable: agrandie.zoneJouable ?? arene,
+    lisiere: { id: lisiere },
+    entities: [...agrandie.entities, ...reperes.map((r, i) => decor(`lisiere-repere-${i}`, r.decor, l + r.x, l + r.y))],
+  };
+}
+
+/** `scene` sans sa lisière, son décor semé à graine tirée de la scène sur les cases au-delà des bords de son type,
+ *  chacune du décor tiré au poids dans la bande qui couvre sa profondeur, tourné vers un point cardinal tiré ; une case
+ *  où une entité tient déjà (`entiteFootTiles`) ou dont le sol ne porte pas (`solPraticable`) reste nue. */
+function semerLaLisiere(scene: Scene, cat: Catalogue): Scene {
+  const { lisiere, ...semee } = scene;
+  const type = lisiere && entreeDe('lisieres', lisiere.id, cat);
+  if (!type) return lisiere ? semee : scene;
+  const { bords, bandes } = type;
+  const zone = rectJouable(scene);
+  const { w: W, h: H } = scene.dimensions;
+  const mpt = sceneMetresPerTile(scene);
+  const tenues = new Set(scene.entities.filter((e) => (e.z ?? 0) === 0).flatMap((e) => entiteFootTiles(e, mpt, cat)).map((c) => `${c.x},${c.y}`));
+  const tirage = seedStream(hash32('lisiere', scene.id, W, H));
   const semes: SceneEntity[] = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const p = profondeurDe(x, y, l, w, h);
-    const bande = lisiere.bandes.find((b) => b.de <= p && p <= b.a);
-    if (!bande || !bordsDe(x, y, l, w, h).some((b) => lisiere.bords.includes(b)) || prises.has(`${x},${y}`)) continue;
+    const p = profondeurDe(x, y, zone);
+    const bande = bandes.find((b) => b.min <= p && p <= b.max);
+    if (!bande || !bordsDe(x, y, zone).some((b) => bords.includes(b)) || tenues.has(`${x},${y}`) || !solPraticable(scene, x, y, 0, undefined, cat)) continue;
     if (tirage() >= bande.densite) continue;
     let reste = tirage() * bande.decors.reduce((s, d) => s + d.poids, 0);
     const choisi = bande.decors.find((d) => (reste -= d.poids) < 0) ?? bande.decors[bande.decors.length - 1];
-    semes.push({ ...decor(`lisiere-${x}-${y}`, choisi.decor, x, y), facing: DIR4_ORDER[Math.floor(tirage() * DIR4_ORDER.length)] });
+    semes.push({ ...decor(`lisiere-${x}-${y}`, choisi.decor.id, x, y), facing: DIR4_ORDER[Math.floor(tirage() * DIR4_ORDER.length)] });
   }
-  return { ...bornee, entities: [...bornee.entities, ...reperes, ...semes] };
+  return { ...semee, entities: [...semee.entities, ...semes] };
+}
+
+/** La scène `scene` telle qu'elle entre en jeu : les ponts de ses navires posés (`poserLesNavires`), puis sa lisière
+ *  semée (`semerLaLisiere`) ; la dériver de nouveau rend la même scène. Retenue par `scene` et le catalogue. */
+const memoriserLaSceneEnJeu = memoByRefDeps<Scene, Scene>();
+export function sceneEnJeu(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return memoriserLaSceneEnJeu(scene, [cat], () => semerLaLisiere(poserLesNavires(scene, cat), cat));
 }

@@ -713,8 +713,9 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
                             `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors, sur le
                             hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
-                            `TerrainEnVue.zoneJouable`, la lisière qu'une arène reçoit de `avecLaLisiere`
-                            (`src/noyau/lisiere.ts`), en décor sans geste ; un décor au dessin en donnée
+                            `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
+                            `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`
+                            sème (`src/noyau/lisiere.ts`), en décor sans geste ; un décor au dessin en donnée
                             (`PropData.svg`, repère `decor`) se dessine tel quel, et chaque source de lumière posée
                             (`TerrainEnVue.lueurs`) étend sa flaque sur les cases, sous ce qui s'y dresse ;
                             `terrainDeLaScene` projette une scène entière hors de toute partie, pour un fond),
