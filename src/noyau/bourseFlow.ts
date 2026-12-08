@@ -25,6 +25,8 @@ import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './fretDesLieux';
+import { contenanceAFlot } from './carriers';
+import type { MondeEnLecture } from '../engine/factions';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -174,19 +176,26 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
-export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'>
+  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'vessel' | 'possessions'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
- *  lieu (`MondeEnLecture.lieuEvalue`). Forme PURE, pour un verdict sur un état.
- *  MyEdO/game#5214 */
+ *  lieu (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`). Forme PURE, pour un verdict
+ *  sur un état. MyEdO/game#5214 ; MyEdO/game#5480 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
   const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites });
   const porteurs = effectifDeLaCompagnie(s, compagnie);
   const position = compagnieParId(s, compagnie)?.position ?? null;
-  const monde = { worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: compagnie, positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}) };
+  const cat = catalogueDu(s);
+  const monde: MondeEnLecture = {
+    worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
+    positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
+    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, enInterlude: !!s.interlude,
+    contenanceAFlot: position ? contenanceAFlot({ vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
+  };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }
 

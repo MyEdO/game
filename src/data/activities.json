@@ -6058,5 +6058,50 @@
         "page": 216
       }
     }
+  },
+  {
+    "id": "courtiser-un-mecene",
+    "type": "activities",
+    "label": "Courtiser un mécène",
+    "icon": "interface/balance",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.38"
+    },
+    "maison": "Lustria 86 l.38 ne dit pas comment se courtise le mécène d’une colonie : valeur maison révisable, une Activité d’interlude passée dans la colonie, dont le héros sort débiteur d’une Faveur importante (« a Significant Favour ») envers le mécène ; la colonie n’a qu’un mécène à la fois.",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "courtiserUnMecene",
+        "level": "importante"
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "croissance",
+          "croissance": {
+            "id": "colonie"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "mecene"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie sans mécène permet d’en courtiser un."
+    }
   }
 ]

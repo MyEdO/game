@@ -6,7 +6,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { NOM_DE_LA_PIECE } from '../data/schemas/defs/structureAppearance';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { emptyScene, facesDuDecor, setDoorOpen, setStructureDown, type Catalogue, type Scene } from '../noyau';
+import { emptyScene, facesDuDecor, porteAuteur, setDoorOpen, setStructureDown, type Catalogue, type Scene } from '../noyau';
 import { terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /** Une vignette de la galerie : l'id et le libellé de ce qu'elle montre, ses plateaux, et ce qui y manque de dessin. */
@@ -61,7 +61,7 @@ function plateauDeLaPiece(a: Apparence, piece: Piece, largeur: number, structure
   const walls = Array.from({ length: n }, (_, i) => (i === 0 || i === n - 1 ? bord : milieu))
     .flatMap((genre, i): WallSeg[] => [{ x: i + 1, y: 1, side: 'N', ...genre }, { x: 0, y: i + 1, side: 'E', ...genre }]);
   let s: Scene = { ...scene(`${a.id}-${piece}-${largeur}`, n + 1, n + 1), walls };
-  for (const seg of walls.filter((w) => w.door || w.structure)) {
+  for (const seg of walls.filter((w) => porteAuteur(w) || w.structure)) {
     s = piece === 'breche' ? setStructureDown(s, seg.x, seg.y, seg.side, 0, true) : setDoorOpen(s, seg.x, seg.y, seg.side, 0, piece === 'porte-ouverte');
   }
   return terrainDeLaScene(s);

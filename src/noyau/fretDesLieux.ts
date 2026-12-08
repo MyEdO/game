@@ -1,8 +1,10 @@
 /**
- * LE FRET DES LIEUX (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : les lots de marchandise
- * (`CargoLot`) que tient un lieu de la carte (`EtatDeJeu.fretDesLieux`), en points d'Encombrement. L'op `apporterDuFret` y
- * pose des lots au lieu où se tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ fret, enc }`) les y prend, tout ou
- * rien, par la couture du prix (`refusDuPrix`, `payerLePrix`, `noyau/bourseFlow.ts`). Lustria 86 l.40
+ * LE FRET ET LE RAVITAILLEMENT DES LIEUX (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : les lots de
+ * marchandise (`CargoLot`) que tient un lieu de la carte (`EtatDeJeu.fretDesLieux`), en points d'Encombrement, et son
+ * échange de ravitaillement (`EtatDeJeu.ravitaillementEchange`), signé. L'op `apporterDuFret` pose des lots au lieu où se
+ * tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ fret, enc }`) les y prend, tout ou rien, par la couture du prix
+ * (`refusDuPrix`, `payerLePrix`, `noyau/bourseFlow.ts`) ; l'op `echangerDuRavitaillement` y importe ou y vend du
+ * ravitaillement. Seul écrivain des états tenus par lieu (`ecrireAuLieu`). Lustria 86 l.37, l.38, l.40
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -13,6 +15,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
+import { nomDuLieu } from './worldMap';
 import { t } from '../i18n';
 
 /** Ce que lit le fret : le fret des lieux, la position du groupe et le catalogue de la partie. */
@@ -49,9 +52,21 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
   return somme;
 };
 
+/** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes';
+
+/** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
+ *  SEUL écrivain des états tenus par lieu. */
+export function ecrireAuLieu<K extends EtatParLieu>(get: Get, set: Set, champ: K, lieu: IdDeLieu, ecrire: (valeur: Jeu[K][IdDeLieu] | undefined) => Jeu[K][IdDeLieu] | undefined): void {
+  const etats: { readonly [C in EtatParLieu]: Readonly<Record<IdDeLieu, Jeu[C][IdDeLieu]>> } = get();
+  const { [lieu]: actuelle, ...autres } = etats[champ];
+  const neuve = ecrire(actuelle);
+  set({ [champ]: neuve === undefined ? autres : { ...autres, [lieu]: neuve } } as Partial<Pick<Jeu, EtatParLieu>>);
+}
+
 /** Écrit le fret du lieu `lieu` par `ecrire`, depuis ses lots (aucun : `[]`). */
 const ecrireLeFret = (get: Get, set: Set, lieu: IdDeLieu, ecrire: (lots: CargoLot[]) => CargoLot[]) =>
-  set({ fretDesLieux: { ...get().fretDesLieux, [lieu]: ecrire(get().fretDesLieux[lieu] ?? []) } });
+  ecrireAuLieu(get, set, 'fretDesLieux', lieu, (lots) => ecrire(lots ?? []));
 
 /** Prend les lignes `lignes` au fret du lieu du groupe, tout ou rien : un refus (`refusDuFret`) laisse le fret tel quel et
  *  se rend. */
@@ -75,4 +90,17 @@ export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number): 
   const lot: CargoLot = { uid: get().forgerUnId('it'), cargoId: cargo, enc, basePriceGold: 0 };
   ecrireLeFret(get, set, lieu, (lots) => [...lots, lot]);
   return [entreeDeDonnee({ category: 'cargoes', id: cargo }, { nature: 'fretApporte', enc })];
+}
+
+/** Le refus de l'op `echangerDuRavitaillement` : le groupe ne se tient en aucun lieu ; `null` : elle se joue. */
+export const refusDEchangerDuRavitaillement = (s: EtatDuFret): string | null =>
+  (lieuDuFret(s) === undefined ? t('eff.ravitaillementSansLieu') : null);
+
+/** Ajoute `n` (signé : un import, une vente) à l'échange de ravitaillement du lieu du groupe, que `ravitaillementDuLieu`
+ *  additionne ; refusée (`refusDEchangerDuRavitaillement`), ou à 0, elle ne pose rien. Lustria 86 l.37, l.40 */
+export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeDuJournal[] {
+  const lieu = lieuDuFret(get());
+  if (lieu === undefined || n === 0) return [];
+  ecrireAuLieu(get, set, 'ravitaillementEchange', lieu, (echange) => ((echange ?? 0) + n) || undefined);
+  return [{ sorte: 'ravitaillementEchange', lieu: nomDuLieu(get().worldMap, lieu), n }];
 }
