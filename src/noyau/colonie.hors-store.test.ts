@@ -20,7 +20,8 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { conditionCtxDe, payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
-import { fretDuLieu } from './fretDesLieux';
+import { fretDuLieu } from './etatsDesLieux';
+import { refusDOpDuMonde } from './opsDuMonde';
 import { runFlow } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
@@ -71,6 +72,8 @@ const A_L_INTERLUDE = { kind: 'interlude' } as const;
 const A_FLOT = { kind: 'contenanceAFlot', min: 10 } as const;
 const REFUS_DU_COMMERCE = 'Fixture : commerce refusé.';
 const MECENE = { kind: 'mecene' } as const;
+/** La Faveur importante due au mécène du lieu, qu'elle lui donne (Lustria 86 l.38). */
+const COURTISER = { op: 'faveurAcquise', level: 'importante', sens: 'due', mecene: true } as const;
 const auGroupe = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
 const DIX_CO = { montant: { brass: 2400 }, payeur: 'groupe' };
 const DIX_SOUS = { op: 'money', montant: { brass: 120 }, groupe: true };
@@ -113,7 +116,7 @@ const LIVRE = {
   }],
   'reglesOptionnelles.json': [{
     type: 'reglesOptionnelles', id: REGLE, label: 'Maladie de fixture', ref: 'Lustria 88 l.17', maison: 'fixture', group: 'Activités',
-    kind: 'mode', default: 'off', options: ['off', MALADIE],
+    kind: 'flag', default: false,
   }],
   'maladies.json': [{
     id: MALADIE, type: 'maladies', label: 'Fièvre de fixture', desc: 'Fixture.', contractDifficulty: 'accessible',
@@ -124,7 +127,7 @@ const LIVRE = {
     flow: { kind: 'effet', effet: { type: 'batir', sortes: [FERME, CONSOMMATRICE, SIEGE, REMISE] } },
   }, {
     type: 'activities', id: MECENAT, label: 'Mécénat de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
-    flow: { kind: 'effet', effet: { type: 'courtiserUnMecene', level: 'importante' } },
+    flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [COURTISER] } },
     when: { kind: 'all', of: [{ kind: 'croissance', croissance: { id: CROISSANCE } }, { kind: 'not', of: MECENE }] }, refus: { texte: 'Fixture : pas de mécène à courtiser.' },
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
@@ -137,7 +140,7 @@ const ABATTAGE: Flow = {
     fret(10),
     { kind: 'choix', invite: 'Double quart', oui: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' } }] } },
-      { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: MALADIE }] },
+      { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: true }] },
         alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS) } }] } } },
     ] } } },
     { kind: 'choix', invite: 'Équipe', oui: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } },
@@ -148,7 +151,7 @@ const ABATTAGE: Flow = {
 type Ordre = 'derniere-batie' | 'premiere-batie';
 
 /** Le catalogue de la suite, la règle de maladie posée à `regle`, l'ordre de vacance à `ordre`. */
-const catalogue = (regle: string = 'off', ordre: Ordre = 'derniere-batie'): Catalogue => {
+const catalogue = (regle = false, ordre: Ordre = 'derniere-batie'): Catalogue => {
   const { composition } = catalogueDuProcessus();
   return catalogueAvec(LIVRE, { ...composition, regles: { ...composition.regles, [REGLE]: regle, 'ordre-de-vacance': ordre } });
 };
@@ -166,7 +169,7 @@ const lieu = (id: typeof ICI, services: PlaceService[] = []): MapPlace => ({
 
 /** Le banc sous la règle de maladie `regle` et l'ordre de vacance `ordre`, un héros à 20 CO, le comptoir fait de `services`,
  *  le groupe posé à `ou`, `bois` points de Bois de fixture au fret du comptoir. */
-function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle = 'off', ordre = 'derniere-batie' as Ordre }: { services?: PlaceService[]; ou?: typeof ICI | null; bois?: number; regle?: string; ordre?: Ordre } = {}): Banc {
+function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle = false, ordre = 'derniere-batie' as Ordre }: { services?: PlaceService[]; ou?: typeof ICI | null; bois?: number; regle?: boolean; ordre?: Ordre } = {}): Banc {
   const cat = catalogue(regle, ordre);
   const h = withBourseMoney(combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' }), { gold: 20, silver: 0, brass: 0 }, idsDeTest, cat);
   const banc = ouvrirLeBanc({ catalogue: cat, graine: 3, desFixes: true, etat: { party: [h] } });
@@ -249,7 +252,7 @@ describe('le prérequis d’un Capitole (Lustria 86 l.94, l.98)', () => {
 describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
   const repondre = (banc: Banc, cle: 'oui' | 'non') => avanceEtapeCascade(banc.getState, undefined, () => cle);
   /** Le banc après l'abattage : double quart et équipe répondus, leurs Tests tombés à `quart` et `equipe` (DR). */
-  function abattre(choix: { quart?: number; equipe?: number }, regle = 'off'): Banc {
+  function abattre(choix: { quart?: number; equipe?: number }, regle = false): Banc {
     const banc = monter({ regle });
     jouer(banc, ABATTAGE);
     repondre(banc, choix.quart === undefined ? 'non' : 'oui');
@@ -279,8 +282,8 @@ describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
   it('la Contraction de la maladie de la règle ne se teste que règle active et à −4 DR ou pire', () => {
     expect([
       expose(abattre({ quart: -4 })),
-      expose(abattre({ quart: -3 }, MALADIE)),
-      expose(abattre({ quart: -4 }, MALADIE)),
+      expose(abattre({ quart: -3 }, true)),
+      expose(abattre({ quart: -4 }, true)),
     ]).toEqual([false, false, true]);
   });
 });
@@ -652,7 +655,9 @@ describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
       .toEqual([false, true, 'importante', 'due', 'colon']);
     const faveurs = banc.getState().favors.length;
     pratiquer(banc.getState, 'colon', MECENAT);
-    expect(banc.getState().favors).toHaveLength(faveurs);
+    jouer(banc, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [COURTISER] } });
+    expect([banc.getState().favors.length, faveur(banc)?.owedTo, refusDOpDuMonde(sans.getState(), COURTISER), refusDOpDuMonde(banc.getState(), COURTISER)])
+      .toEqual([faveurs, t('favor.mecene.owedTo', { lieu: ICI }), null, t('favor.mecene.deja', { lieu: ICI })]);
   });
 
   it('la Faveur acquittée par une Activité garde le mécène ; rompue, la colonie perd sa Réputation établie', () => {

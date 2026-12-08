@@ -136,27 +136,24 @@ export interface RollInfluenceView {
 /** La Compétence (id) d'un Test, ou `undefined`. */
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
 
-/** Relance GRATUITE armée sur l'acteur pour le Test `teste`, entre deux aventures ou non (`horsAventure`). LDB 41 ;
- *  CRB 048 l.76, l.96 */
-export function freeRerollAvailable(actor: Combatant | null | undefined, teste: CeQueTeste | undefined, horsAventure: boolean): boolean {
-  return freeRerollOf(actor, competenceDuTest(teste), horsAventure);
+/** Relance GRATUITE armée sur l'acteur pour le Test `teste`. LDB 41 ; CRB 048 l.76, l.96 */
+export function freeRerollAvailable(actor: Combatant | null | undefined, teste: CeQueTeste | undefined): boolean {
+  return freeRerollOf(actor, competenceDuTest(teste));
 }
 
 /** Construit la vue de ressources — CONSTRUCTEUR UNIQUE : l'acteur fait foi, les primitives ne
- *  servent qu'aux vues sans `Combatant` et priment quand elles sont fournies. `horsAventure` : le jet se joue entre deux
- *  aventures. */
+ *  servent qu'aux vues sans `Combatant` et priment quand elles sont fournies. */
 export function actorInfluenceView(
   actor?: Combatant | null,
   over?: { fortune?: number; resilience?: number },
   teste?: CeQueTeste,
-  horsAventure = false,
   cat: Catalogue = catalogueDuProcessus(),
 ): RollActorView {
   return {
     peutPactiser: !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor ? resilienceDe(actor) : 0),
-    freeReroll: freeRerollAvailable(actor, teste, horsAventure),
+    freeReroll: freeRerollAvailable(actor, teste),
     chanceInterdite: !!actor && !!teste && !('puissance' in teste) && chanceInterdite(actor, teste, cat),
   };
 }
@@ -541,14 +538,13 @@ export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
   reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
-  const { interlude, catalogue: cat } = get();
-  const horsAventure = !!interlude;
-  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, horsAventure, cat), { rolled, failed, rerolled: slot.rerolled })) return;
-  const free = freeRerollAvailable(actor, teste, horsAventure);
+  const { catalogue: cat } = get();
+  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled })) return;
+  const free = freeRerollAvailable(actor, teste);
   const patch = reresolve();
   if (!patch) return;
   if (free) {
-    const label = consommerLaRelance(actor, competenceDuTest(teste), horsAventure);
+    const label = consommerLaRelance(actor, competenceDuTest(teste));
     get().ecrireAuJournal(ligneDeTexte(t('roll.freeReroll', { name: nomDe(actor), src: label ?? t('roll.blessingFallback') })));
     commit(patch, { rerolled: true, touch: true });
     return;
@@ -570,7 +566,7 @@ export function opBonusSL<P extends PendingBase>(
   derive: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste: CeQueTeste | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
-  if (!allowed || !actor || fermetureDuBonus(actorInfluenceView(actor, undefined, teste, false, cat), { rolled, failed: false })) return;
+  if (!allowed || !actor || fermetureDuBonus(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed: false })) return;
   const patch = derive();
   if (!patch) return;
   depenserLaChance(actor, get, set, (depense) => commit(patch, { touch: true, depense }));
@@ -857,7 +853,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot, s);
       const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled };
-      const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste, !!s.interlude, cat);
+      const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste, cat);
       const impose = !!spec.jetImpose?.(slot);
       const temoin = passive(slot, s, get, p);
       const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (actor ? f(actor) : 'sansActeur');

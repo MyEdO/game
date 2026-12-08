@@ -16,6 +16,7 @@ import type {
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
 import type { FlowKey } from './flowVerbs';
@@ -161,6 +162,10 @@ export interface ChoixDesFenetres {
     discipline: IdDeDisciplineDeDressage;
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
+    /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
+    benediction: IdDeSort;
+    /** Lustria 88 l.27 : l'établissement dont l'Activité vise la Bénédiction. */
+    etablissement: IdDEtablissement;
     /** LDB 23 l.5 : l'Activité composée se pratique. */
     pratiquer: true;
   };
@@ -286,7 +291,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, pratiquer: figeDuHeros,
+    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, benediction: duHeros, etablissement: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

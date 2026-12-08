@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
-import { cadreDeLaCoque } from '../../src/data/schemas/grammaire/svg';
+import { cadreDeLaCoque, cadreDuVehicule } from '../../src/data/schemas/grammaire/svg';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
 import type { Pas } from '../../src/hote/combat';
 import { casesAtteignables, cleDeLaCase, plateauEnVue, terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
@@ -94,7 +94,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       expect(barge, 'la barge, un combattant montré par le monde').toBeDefined();
       expect(plateauEnVue(etat).map((c) => c.id), 'la barge au plateau du pas').toContain(barge.id);
       const terrain = terrainEnVue(etat);
-      expect(terrain.parLeursPonts).toEqual([barge.id]);
+      expect(terrain.parLeMonde).toEqual([barge.id]);
       expect(terrain.coques.map((c) => [c.id, c.dessin.miroir])).toEqual([[barge.id, true]]);
       const conteneur = document.createElement('div');
       poserLePas(conteneur, pasDe(etat));
@@ -179,25 +179,52 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
   });
 });
 
-describe('une coque terrestre sur l’écran de combat des pions (MyEdO/game#6461)', () => {
+/** La diligence de « coque-terrestre », posée à l'écran de combat des pions : son id, la vue de son terrain et ce que le
+ *  pas pose. */
+function diligenceALEcran(): { id: string; terrain: TerrainEnVue; conteneur: HTMLElement } {
+  const o = partieDuScenario('coque-terrestre', 7, 'auto');
+  try {
+    (o.partie.etat() as unknown as { lancerLeCombat(id: string): void }).lancerLeCombat('enc-diligence');
+    const etat = o.partie.etat();
+    const diligence = etat.battle!.combatants.find((c) => seMontreParLeMonde(etat.scene, c.id))!;
+    expect(diligence, 'la diligence, une coque montrée par le monde').toBeDefined();
+    const conteneur = document.createElement('div');
+    poserLePas(conteneur, pasDe(etat));
+    return { id: diligence.id, terrain: terrainEnVue(etat), conteneur };
+  } finally {
+    o.partie.fermer();
+  }
+}
+
+describe('une coque terrestre sans dessin sur l’écran de combat des pions (MyEdO/game#6461)', () => {
   sousLaCadence();
   poserLEcranDeJsdom();
+  poserLeDataset('vehicles', (livre) => livre.map(({ vues: _vues, sommetDesVues: _sommet, ...v }) => v));
 
-  it('pose le pion de la diligence, qu’aucun pont ne montre', () => {
-    const o = partieDuScenario('coque-terrestre', 7, 'auto');
-    try {
-      (o.partie.etat() as unknown as { lancerLeCombat(id: string): void }).lancerLeCombat('enc-diligence');
-      const etat = o.partie.etat();
-      const diligence = etat.battle!.combatants.find((c) => seMontreParLeMonde(etat.scene, c.id))!;
-      expect(diligence, 'la diligence, une coque montrée par le monde').toBeDefined();
-      const terrain = terrainEnVue(etat);
-      expect(terrain.parLeursPonts).toEqual([]);
-      const conteneur = document.createElement('div');
-      poserLePas(conteneur, pasDe(etat));
-      expect(conteneur.querySelector(`.pion[data-id="${diligence.id}"]`), 'le pion de la diligence').not.toBeNull();
-    } finally {
-      o.partie.fermer();
-    }
+  it('pose le pion de la diligence, qu’aucun pont ni dessin ne montre', () => {
+    const { id, terrain, conteneur } = diligenceALEcran();
+    expect(terrain.parLeMonde).toEqual([]);
+    expect(conteneur.querySelector(`.pion[data-id="${id}"]`), 'le pion de la diligence').not.toBeNull();
+  });
+});
+
+describe('une coque terrestre dessinée sur l’écran de combat des pions (MyEdO/game#6491)', () => {
+  sousLaCadence();
+  poserLEcranDeJsdom();
+  /** Chaque véhicule porte une vue d'épreuve, à chaque cap, au cadre de son empreinte. */
+  poserLeDataset('vehicles', (livre) => livre.map((v) => {
+    const { x, y, largeur, hauteur } = cadreDuVehicule(v.hull?.footprint ?? 1);
+    const svg = (cap: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${largeur} ${hauteur}"><path class="vue-d-epreuve-${cap}" d="M0,0L10,10"/></svg>`;
+    return { ...v, vues: { S: svg('S'), N: svg('N') }, sommetDesVues: y / 2 };
+  }));
+
+  it('dessine la diligence entière par le plateau, à son cap, sans pion pour elle', () => {
+    const { id, terrain, conteneur } = diligenceALEcran();
+    expect(terrain.parLeMonde).toEqual([id]);
+    expect(terrain.coques.map((c) => c.id)).toEqual([id]);
+    expect(conteneur.querySelector(`.pion[data-id="${id}"]`), 'aucun pion pour la diligence').toBeNull();
+    expect(conteneur.querySelector(`.plateau-sol .coque[data-cle="${id}"] use`), 'son dessin posé').not.toBeNull();
+    expect(conteneur.querySelector('.plateau-sol [class^="vue-d-epreuve-"]'), 'sa vue définie au plateau').not.toBeNull();
   });
 });
 
@@ -209,8 +236,8 @@ const SOL = { terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string
 const plateauAuPont = () => dessinerLePlateau(terrainDeTest({
   w: 3, h: 3, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 3 }, aretes: [], motifs: {}, decors: [], lueurs: [],
   horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' },
-  coques: [{ id: 'navire', centre: [1, 1], fond: [1, 1], dessin: { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0,0"/></svg>', miroir: false } }],
-  parLeursPonts: ['navire'],
+  coques: [{ id: 'navire', centre: [1, 1], hM: 0, fond: [1, 1], dessin: { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0,0"/></svg>', miroir: false } }],
+  parLeMonde: ['navire'],
   cases: Array.from({ length: 9 }, (_, i) => (i === 4 ? { ...SOL, z: 1, hauteurM: 1.95, piedM: 1.95 } : i === 0 ? { ...SOL, hauteurM: 2 } : { ...SOL, hauteurM: 0 })),
 }));
 
