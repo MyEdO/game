@@ -32,7 +32,8 @@ import { emblemeMonte, cleDe, type BaseDeLAtelier, type LigneDePiece } from './a
  * nomme le chemin de chaque faute. Ce qu'elle porte vient du noyau
  * (`porteeDeComposition`, `src/noyau/apparence/composition.ts`), dans cet ordre : la tête, la coiffure, les pièces de
  * l'ensemble de la tenue, les `pieces`, chaque pièce sous sa variante (`variantesPieces`, une clé par pièce portée,
- * la valeur une variante de cette pièce, #3446 ; celles de la composition par-dessus celles qu'apporte sa tenue, #6434),
+ * la valeur une variante de cette pièce, #3446 ; celles de la composition par-dessus celles qu'apporte sa tenue, #6434,
+ * puis celles de la tenue de sa race (`variantesDeLaRace`), par-dessus, #6464),
  * avec sa pièce racine si elle en est une variante (`cle.racine` de sa `Portee`), puis chaque objet, tenu (`prises`) puis porté (`objets`). Un objet
  * apporte ses pièces (`piecesDeLObjet`, `src/data/index.ts`, #3456) : celles de l'ensemble de la garde-robe qui
  * habille son trapping, à défaut les pièces d'armure dont une `localisations` est une des siennes (celles du

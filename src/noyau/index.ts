@@ -301,7 +301,7 @@ export {
   lireComposition,
   lireSurchargesDEmblemes,
   porteeDeComposition,
-  porteesDeLaTenueParDefaut,
+  porteesDeLaTenueDeRace,
   presetDeComposition,
   type Composition,
   type LectureAuSchema,
