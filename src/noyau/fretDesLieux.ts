@@ -115,8 +115,8 @@ export const refusDeLEtatDuLieu = (s: EtatDuFret): string | null => (lieuDuFret(
 export const entreeDeLEtat = (s: Pick<Jeu, 'worldMap'>, etat: EtatDuLieuJournalise, lieu: IdDeLieu, n?: number): EntreeDuJournal =>
   ({ sorte: 'etatDuLieu', etat, lieu: nomDuLieu(s.worldMap, lieu), ...(n === undefined ? {} : { n }) });
 
-/** Pose au lieu du groupe l'état `champ` (`true`), sans position rien ; rend l'entrée du journal qui le dit. Lustria 87
- *  l.15, l.75 */
+/** Pose au lieu du groupe l'état `champ` (`true`), sans position rien ; rend l'entrée du journal qui le dit.
+ *  Lustria 87 l.15, l.75 */
 export function poserAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus'): EntreeDuJournal[] {
   const lieu = lieuDuFret(get());
   if (lieu === undefined) return [];
