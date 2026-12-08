@@ -24,7 +24,7 @@
  *   les `points` qu'elle offre et celui où elle se `pose`.
  * - `variante` (#3446) : une autre apparence de la `piece` qu'elle nomme, sans en recopier la catégorie ni
  *   l'emplacement ; un élément 3D de variante porte la clé `{ piece: <id de variante> }` ; ses `dessins` et leur `sommet`
- *   remplacent ceux de sa pièce, qu'elle montre sans eux (#6455).
+ *   remplacent ceux de sa pièce, qu'elle montre sans eux, et ses `points` ceux de sa pièce (#6455).
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
  * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément (`hotes/godot/pont/CONTRAT.md`,
  *   « Atelier 3D ») ; `svg` est un document SVG complet, couleurs comprises, à `viewBox` carré.
@@ -82,7 +82,7 @@ const chargeParDiscriminant = {
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'parDefaut'],
   emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'pose'],
-  variante: ['piece', 'dessins', 'sommet'],
+  variante: ['piece', 'dessins', 'sommet', 'points'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg'],
   corps: ['svg', 'pointDeTete', 'sommet'],
@@ -135,7 +135,7 @@ const dessinsSchema = nommerChamps(
   { dos: { label: 'Dos' }, torse: { label: 'Torse' }, jambes: { label: 'Jambes' }, tete: { label: 'Tête' } },
 );
 
-/** Les points qu'une pièce offre dans le repère de sa partie : son cimier, son emblème et la taille de celui-ci. */
+/** Les points qu'une pièce ou une variante offre dans le repère de sa partie : son cimier, son emblème et la taille de celui-ci. */
 const pointsSchema = nommerChamps(
   z.strictObject({
     cimier: pointDuPlanSchema.optional(),
@@ -237,7 +237,7 @@ const doc = document(
     couvreLeTorse: { label: 'Couvre le torse', hint: 'La pièce couvre le torse : qui la porte ne va pas torse nu' },
     manches: { label: 'Manches', hint: 'L’emplacement de palette dont se peignent les bras de qui la porte' },
     mains: { label: 'Mains', hint: 'L’emplacement de palette dont se peignent les mains de qui la porte' },
-    points: { label: 'Points', hint: 'Les points que la pièce offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur et sa taille' },
+    points: { label: 'Points', hint: 'Les points que la pièce ou la variante offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur et sa taille' },
     pose: { label: 'Se pose', hint: 'Le point qu’offre une autre pièce où celle-ci se dessine ; sans pièce qui l’offre, elle ne se dessine pas' },
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
   },

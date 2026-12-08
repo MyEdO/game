@@ -731,6 +731,12 @@
     "sommet": -13.8,
     "dessins": {
       "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-6.6,-4.6C-6.8,-12.6 6.8,-12.6 6.6,-4.6Z\" fill=\"var(--metal, #9aa0a6)\"/><path d=\"M-6.6,-4.6C-6.7,-9.6 -4.8,-11 -2.6,-11.2C-4.2,-9.2 -4.6,-6.6 -4.4,-4.6Z\" fill=\"var(--metal-ombre, #6b7075)\"/><path d=\"M-6.6,-4.6C-6.8,-12.6 6.8,-12.6 6.6,-4.6Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-9.2C-3,-15 3,-15 5.2,-9.2C3,-11.8 -3,-11.8 -5.2,-9.2Z\" fill=\"var(--metal, #9aa0a6)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-12.4,-8.4Q-7,-2.2 0,-3Q7,-2.2 12.4,-8.4Q6.5,-5.8 0,-6.2Q-6.5,-5.8 -12.4,-8.4Z\" fill=\"var(--metal, #9aa0a6)\"/><path d=\"M-12.4,-8.4Q-7,-2.2 0,-3Q7,-2.2 12.4,-8.4Q7,-3.6 0,-4.4Q-7,-3.6 -12.4,-8.4Z\" fill=\"var(--metal-ombre, #6b7075)\"/><path d=\"M-12.4,-8.4Q-7,-2.2 0,-3Q7,-2.2 12.4,-8.4Q6.5,-5.8 0,-6.2Q-6.5,-5.8 -12.4,-8.4Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/></svg>"
+    },
+    "points": {
+      "cimier": {
+        "x": 0,
+        "y": -13
+      }
     }
   },
   {
@@ -744,6 +750,12 @@
     "sommet": -11.2,
     "dessins": {
       "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-7.2,-3C-7.6,-13.2 7.6,-13.2 7.2,-3L7.2,5.4L1,10L-5.4,7.4L-7.2,5.4Z\" fill=\"var(--metal, #9aa0a6)\"/><path d=\"M-7.2,-3C-7.5,-9 -5,-11.6 -2,-12.2C-4.4,-9 -4.6,-2 -4.4,3L-3.6,8.2L-5.4,7.4L-7.2,5.4Z\" fill=\"var(--metal-ombre, #6b7075)\"/><path d=\"M-7.2,-3C-7.6,-13.2 7.6,-13.2 7.2,-3L7.2,5.4L1,10L-5.4,7.4L-7.2,5.4Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-.7L6.6,-.7L6.6,.9L-5.2,.9Z\" fill=\"#15100c\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linejoin=\"round\"/><path d=\"M1,-10.6V-1M1,1.2V9.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3,3.4h.1M4.6,3.4h.1M3,5.2h.1M4.6,5.2h.1\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    "points": {
+      "cimier": {
+        "x": 0,
+        "y": -10.6
+      }
     }
   },
   {
@@ -757,6 +769,12 @@
     "sommet": -19.6,
     "dessins": {
       "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-7.2,-3L-8.2,6.6Q-6,8.2 -5,5L-5.4,-3ZM7.2,-3L8.2,6.6Q6,8.2 5,5L5.4,-3Z\" fill=\"var(--metal-ombre, #6b7075)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-7.2,-2.8C-7.6,-12.6 7.6,-12.6 7.2,-2.8Q0,-5.8 -7.2,-2.8Z\" fill=\"var(--metal, #9aa0a6)\"/><path d=\"M-7.2,-2.8C-7.5,-8.6 -5,-10.6 -2.4,-11.2C-4.4,-8.6 -4.8,-6 -4.6,-4Z\" fill=\"var(--metal-ombre, #6b7075)\"/><path d=\"M-7.2,-2.8C-7.6,-12.6 7.6,-12.6 7.2,-2.8Q0,-5.8 -7.2,-2.8Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-1.3,-9.8L0,-19L1.3,-9.8Z\" fill=\"var(--metal, #9aa0a6)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-7,-4.4Q0,-7.4 7,-4.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    "points": {
+      "cimier": {
+        "x": 0,
+        "y": -18.6
+      }
     }
   },
   {
@@ -898,6 +916,12 @@
     "sommet": -16.4,
     "dessins": {
       "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-7,-5C-13,-7 -13,-15.6 -3,-15.8C6,-16 13.4,-12 11,-6.6C10,-4.6 8,-4.4 7,-5Q0,-7.8 -7,-5Z\" fill=\"var(--vet1, #8a684d)\"/><path d=\"M-7,-5C-13,-7 -13,-15.6 -3,-15.8C-8,-13.6 -9,-9 -5.6,-5.6Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-7,-5C-13,-7 -13,-15.6 -3,-15.8C6,-16 13.4,-12 11,-6.6C10,-4.6 8,-4.4 7,-5Q0,-7.8 -7,-5Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-4,-13.6L-2.6,-8.4M0,-14.4L1,-8.6M4,-14L4.6,-8.4M8,-12.4L7.6,-7.6\" fill=\"none\" stroke=\"var(--vet2, #5e4630)\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7,-5Q0,-7.8 7,-5L6.9,-3Q0,-5.8 -6.9,-3Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/></svg>"
+    },
+    "points": {
+      "cimier": {
+        "x": 5,
+        "y": -9
+      }
     }
   },
   {

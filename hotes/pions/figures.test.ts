@@ -188,7 +188,9 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id, label: 'Race de test', gabarit: { id: 'moyen' }, allure: 'voute', nu: true },
       { type: 'raceAppearance', id: vetue, label: 'Race vêtue de test', gabarit: { id: 'moyen' }, allure: 'voute' }]);
     const couvrant = 'piece-couvrante-des-figures' as Id<'gardeRobe', 'piece'>;
-    poserLeDataset('gardeRobe', (livre) => [...livre, { type: 'garde-robe', id: couvrant, kind: 'piece', label: 'Pièce couvrante', categorie: 'vetement', rang: 10, couvreLeTorse: true }]);
+    const decouvrant = 'piece-decouvrante-des-figures' as Id<'gardeRobe', 'piece'>;
+    poserLeDataset('gardeRobe', (livre) => [...livre, { type: 'garde-robe', id: couvrant, kind: 'piece', label: 'Pièce couvrante', categorie: 'vetement', rang: 10, couvreLeTorse: true },
+      { type: 'garde-robe', id: decouvrant, kind: 'piece', label: 'Pièce découvrante', categorie: 'vetement', rang: 10 }]);
     const peau = '#a0c8f0';
     const torse = 'M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z';
     const jambes = 'M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z';
@@ -208,6 +210,15 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(enChemise).toContain(`d="${torse}" fill="url(#f-8a684d)"`);
       expect(enChemise).not.toContain(`d="${torse}" fill="${peau}"`);
     });
+
+    it('une race vêtue qui porte une pièce de sa tenue ne prend pas la tenue par défaut, qu’une pièce d’objet lui laisse', () => {
+      const decouvrante = (par?: Element['par']): Element => ({ cle: { champ: 'piece', id: decouvrant }, label: 'Pièce découvrante', ...(par ? { par } : {}) });
+      const deLaTenue = decouvrante({ type: 'tenue', id: 'tenue-des-figures', label: 'Tenue' });
+      const nu = `d="${torse}" fill="${peau}"`;
+      expect(voute(vetue, [deLaTenue]), 'la tenue ne couvre pas le torse : torse nu').toContain(nu);
+      expect(voute(vetue, [decouvrante()]), 'sans tenue, la tenue par défaut couvre le torse').toContain(`d="${torse}" fill="url(#f-8a684d)"`);
+      expect(voute(vetue, [decouvrante({ type: 'trapping', id: 'objet-des-figures', label: 'Objet' })]), 'une pièce d’objet n’est pas une tenue').toContain(`d="${torse}" fill="url(#f-8a684d)"`);
+    });
   });
 
   describe('les pièces dessinées, chacune de sa ligne de garde-robe (#6455)', () => {
@@ -215,7 +226,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const fig = (d: string) => doc('-50 -130 100 150', d), tete = (d: string) => doc('-20 -30 40 60', d);
     const T = {
       dessous: 'M1,-40L2,-41', dessus: 'M3,-40L4,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', propre: 'M9,-40L10,-41',
-      cimier: 'M0,-5L1,-6', plumet: 'M0,-10L1,-12', insigne: 'M-4,-46L-5,-47',
+      cimier: 'M0,-5L1,-6', plumet: 'M0,-10L1,-12', insigne: 'M-4,-46L-5,-47', visage: 'M0,0L1,1', meche: 'M0,-8L2,-9',
     };
     const id = (nom: string) => `piece-${nom}-des-figures` as Id<'gardeRobe', 'piece'>;
     const ligne = (nom: string, champs: Omit<LigneDeGardeRobe<'piece'>, 'type' | 'id' | 'kind' | 'label' | 'categorie'>) =>
@@ -230,9 +241,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ligne('manches', { rang: 40, couvreLeTorse: true, manches: 'vet2' }),
       ligne('couvre', { rang: 40, couvreLeTorse: true }),
       ligne('insigne', { rang: 70, dessins: { torse: fig(T.insigne) }, points: { embleme: { x: -4.6, y: -46.8, taille: 5.6 } } }),
+      { type: 'garde-robe', id: 'tete-des-figures' as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: doc('-20 -30 40 40', T.visage) },
+      { type: 'garde-robe', id: 'coiffure-des-figures' as Id<'gardeRobe', 'coiffure'>, kind: 'coiffure', label: 'Coiffure de test', sommet: -10, svg: tete(T.meche) },
       { type: 'garde-robe', id: 'variante-nue-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante nue', piece: { id: id('dessus') } } as LigneDeGardeRobe<'variante'>,
       { type: 'garde-robe', id: 'variante-dessinee-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante dessinée', piece: { id: id('dessus') }, dessins: { torse: fig(T.propre) } } as LigneDeGardeRobe<'variante'>,
     ]);
+    poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id: 'tete-des-figures', label: 'Race de test', gabarit: { id: 'moyen' } }]);
     const piece = (nom: string): Element => ({ cle: { champ: 'piece', id: id(nom) }, label: nom });
     const variante = (nom: string): Element => ({ cle: { champ: 'piece', id: `variante-${nom}-des-figures`, racine: id('dessus') }, label: nom });
     const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
@@ -251,6 +265,11 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const dessinee = figurine(humain([variante('dessinee')]), 'heros');
       expect(dessinee).toContain(T.propre);
       expect(dessinee).not.toContain(T.dessus);
+    });
+
+    it('dessine les pièces de la tête par-dessus la tête et ses coiffures', () => {
+      const pion = figurine(humain([{ cle: { champ: 'tete', id: 'tete-des-figures' }, label: 'Tête' }, { cle: { champ: 'coiffure', id: 'coiffure-des-figures' }, label: 'Coiffure' }, piece('cimier')]), 'heros');
+      expect(avant(pion, T.visage, T.meche, T.cimier), 'la tête dessinée, ses coiffures, puis la pièce de tête').toBe(true);
     });
 
     it('pose le plumet au cimier qu’une pièce offre, et l’omet sans elle', () => {
