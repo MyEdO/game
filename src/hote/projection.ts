@@ -124,7 +124,7 @@ import {
   dessinDeLaTete,
   dessinDeLaCoiffure,
   dessinDeLaPiece,
-  porteesDeLaTenueParDefaut,
+  porteesDeLaTenueDeRace,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLaTete,
@@ -505,8 +505,8 @@ export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefine
 export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined): DessinDuCorps | undefined =>
   forme?.corps && dessinDuCorps(forme.corps);
 
-/** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure de sa race et si elle va nue, et le dessin
- *  de chaque coiffure portée. */
+/** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure de sa race, et le dessin de chaque coiffure
+ *  portée. */
 export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[] };
 
 /** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
@@ -522,16 +522,16 @@ export function teteDessineePortee(portee: PorteeDeComposition | null | undefine
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
- *  portée ; celles de la tenue par défaut (`porteesDeLaTenueParDefaut`) en plus pour une tête de race qui ne va pas nue,
- *  sans pièce de tenue, chacune hors des pièces déjà portées. MyEdO/game#6455 */
+ *  portée ; sans pièce de tenue, celles que porte la race de sa tête sans tenue de carrière (`porteesDeLaTenueDeRace`) en
+ *  plus, chacune hors des pièces déjà portées. MyEdO/game#6455 #6464 */
 export function piecesDessineesPortees(portee: PorteeDeComposition | null | undefined): DessinDeLaPiece[] {
   const pieces = (portee?.portees ?? []).filter(({ cle }) => cle.champ === 'piece');
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
-  const vetue = !tete || silhouetteDeLaRace(tete.cle).nu || portee!.portees.some(({ par }) => par?.type === 'tenue');
+  const vetue = !tete || portee!.portees.some(({ par }) => par?.type === 'tenue');
   const racine = ({ cle }: (typeof pieces)[number]) => ('racine' in cle ? cle.racine : undefined) ?? cle.id;
   const portees = new Set(pieces.map(racine));
-  const parDefaut = vetue ? [] : porteesDeLaTenueParDefaut().filter((p) => !portees.has(racine(p)));
-  return [...pieces, ...parDefaut].map(({ cle }) => dessinDeLaPiece(cle));
+  const deRace = vetue ? [] : porteesDeLaTenueDeRace(tete.cle.id).filter((p) => !portees.has(racine(p)));
+  return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
 /** Les données d’apparence d’un combattant pour les hôtes. */

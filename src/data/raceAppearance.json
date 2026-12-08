@@ -86,7 +86,10 @@
       }
     },
     "allure": "brute",
-    "nu": true
+    "nu": true,
+    "tenue": {
+      "id": "harnais-de-brute"
+    }
   },
   {
     "id": "gnome",
@@ -149,7 +152,10 @@
         "id": "yeux-gris-pale"
       }
     },
-    "allure": "voute"
+    "allure": "voute",
+    "tenue": {
+      "id": "habit-voute"
+    }
   },
   {
     "id": "guerrier-du-chaos",
@@ -278,6 +284,9 @@
       "peau": {
         "id": "peau-brun-fauve"
       }
+    },
+    "tenue": {
+      "id": "harnais-de-brute"
     }
   },
   {
@@ -415,6 +424,9 @@
       "peau": {
         "id": "os-blanchi"
       }
+    },
+    "tenue": {
+      "id": "hardes-d-os"
     }
   },
   {
@@ -429,6 +441,9 @@
       "peau": {
         "id": "peau-vert-de-gris"
       }
+    },
+    "tenue": {
+      "id": "harnais-de-brute"
     }
   },
   {
@@ -482,6 +497,9 @@
       "peau": {
         "id": "peau-cireuse"
       }
+    },
+    "tenue": {
+      "id": "habit-voute"
     }
   }
 ]

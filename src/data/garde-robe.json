@@ -2297,6 +2297,74 @@
     }
   },
   {
+    "id": "tunique-voutee",
+    "type": "garde-robe",
+    "label": "Tunique voûtée",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 20,
+    "couvreLeTorse": true,
+    "manches": "peau",
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4,-44l5,3M1,-36l4,2\" stroke=\"#000\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" opacity=\".3\"/></svg>"
+    }
+  },
+  {
+    "id": "braies-voutees",
+    "type": "garde-robe",
+    "label": "Braies voûtées",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 20,
+    "dessins": {
+      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z\" fill=\"var(--vet2, #3a3228)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "pagne-de-brute",
+    "type": "garde-robe",
+    "label": "Pagne de brute",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 20,
+    "dessins": {
+      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-12.6,-34L-14,-19.6L-9,-22L-5,-17L0,-21.6L5,-17L9,-22L14,-19.6L12.6,-34Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "baudrier-de-brute",
+    "type": "garde-robe",
+    "label": "Baudrier de brute",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 60,
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-13,-56L10,-32.6\" stroke=\"var(--cuir, #3a2a1c)\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+    }
+  },
+  {
+    "id": "ceinture-de-brute",
+    "type": "garde-robe",
+    "label": "Ceinture de brute",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 65,
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-12.7,-33Q0,-30 12.7,-33\" stroke=\"var(--cuir-ombre, #24170e)\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+    }
+  },
+  {
+    "id": "pagne-d-os",
+    "type": "garde-robe",
+    "label": "Pagne d’os",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 20,
+    "dessins": {
+      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-7,-35L-9,-24L-5,-27L-3,-21L0,-27L3,-22L5,-27L9,-24L7,-35Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
     "id": "crete",
     "type": "garde-robe",
     "label": "Crête",
@@ -5835,6 +5903,24 @@
     "parDefaut": true
   },
   {
+    "id": "habit-voute",
+    "type": "garde-robe",
+    "label": "Habit voûté",
+    "kind": "tenue"
+  },
+  {
+    "id": "harnais-de-brute",
+    "type": "garde-robe",
+    "label": "Harnais de brute",
+    "kind": "tenue"
+  },
+  {
+    "id": "hardes-d-os",
+    "type": "garde-robe",
+    "label": "Hardes d’os",
+    "kind": "tenue"
+  },
+  {
     "id": "tenue-habit-de-chasseur",
     "type": "garde-robe",
     "label": "Habit de chasseur",
@@ -8417,6 +8503,48 @@
       "haut-de-chausses",
       "bottes",
       "ceinture"
+    ]
+  },
+  {
+    "id": "tenue-habit-voute",
+    "type": "garde-robe",
+    "label": "Habit voûté",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-voute",
+      "type": "tenue"
+    },
+    "pieces": [
+      "tunique-voutee",
+      "braies-voutees"
+    ]
+  },
+  {
+    "id": "tenue-harnais-de-brute",
+    "type": "garde-robe",
+    "label": "Harnais de brute",
+    "kind": "ensemble",
+    "habille": {
+      "id": "harnais-de-brute",
+      "type": "tenue"
+    },
+    "pieces": [
+      "pagne-de-brute",
+      "baudrier-de-brute",
+      "ceinture-de-brute"
+    ]
+  },
+  {
+    "id": "tenue-hardes-d-os",
+    "type": "garde-robe",
+    "label": "Hardes d’os",
+    "kind": "ensemble",
+    "habille": {
+      "id": "hardes-d-os",
+      "type": "tenue"
+    },
+    "pieces": [
+      "pagne-d-os"
     ]
   },
   {

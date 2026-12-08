@@ -100,14 +100,13 @@ export function dessinDeLaPiece({ id }: { id: string }, cat: Catalogue = catalog
   return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, manches, mains, pose }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
 }
 
-/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), si elle va nue, et la coiffure que
- *  porte chaque sexe. */
-export type SilhouetteDeLaRace = { allure: Allure; nu: boolean; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']> };
+/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée) et la coiffure que porte chaque sexe. */
+export type SilhouetteDeLaRace = { allure: Allure; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']> };
 
 /** La silhouette de la race de rendu `race`. MyEdO/game#6432 */
 export function silhouetteDeLaRace({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): SilhouetteDeLaRace {
-  const { allure, nu, coiffures } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
-  return { allure: allure ?? 'debout', nu: nu ?? false, coiffures: coiffures ?? {} };
+  const { allure, coiffures } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
+  return { allure: allure ?? 'debout', coiffures: coiffures ?? {} };
 }
 
 export function emblemeDuPorteur(

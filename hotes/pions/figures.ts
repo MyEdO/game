@@ -276,13 +276,19 @@ function sommetDeLaTete(g: Gabarit): number {
 }
 
 type Corps = Gabarit['corps'];
+type Cote = 1 | -1;
 
-/** Par corps humanoïde, le centre du visage et l'ordonnée de la hanche, au-dessus de laquelle tout se pose sur les
- *  jambes. */
-const CARRURES: Readonly<Record<Corps, { visage: readonly [number, number]; hanche: number }>> = {
-  debout: { visage: [0, -62], hanche: -36 },
-  voute: { visage: [5, -56], hanche: -26 }, brute: { visage: [0, -58], hanche: -30 }, os: { visage: [0, -62], hanche: -32 },
-};
+/** Le squelette d'une allure humanoïde : le centre de son visage, l'ordonnée de sa hanche, au-dessus de laquelle tout se
+ *  pose sur les jambes, et son épaule droite, d'où pend un bras, la gauche en miroir ; puis sa peau unie : ses jambes,
+ *  son tronc, et le bras pendant de chaque côté, vide s'il n'en montre pas. */
+interface Carrure {
+  visage: readonly [number, number];
+  hanche: number;
+  epaule: readonly [number, number];
+  jambes: (g: Gabarit) => string;
+  tronc: (g: Gabarit) => string;
+  bras: (g: Gabarit, cote: Cote) => string;
+}
 
 /** De combien le haut d'un corps humanoïde descend quand ses jambes s'allongent de `jambes` sous sa hanche. */
 const leve = (g: Gabarit): number => +(CARRURES[g.corps].hanche * (g.jambes - 1)).toFixed(2);
@@ -295,15 +301,12 @@ const tete = (g: Gabarit): readonly [number, number] => {
   return [x, y + leve(g)];
 };
 
-/** L'épaule d'où pend un bras. */
-const EPAULE = -52.5;
-
-/** Le bras `s`, attaché à l'épaule d'abscisse `x`, allongé des `bras` de `g`, et son poing de centre `poing` et de rayon
- *  `rayon`, porté au bout du bras sans s'allonger. */
-const allonge = (g: Gabarit, x: number, s: string, poing?: readonly [number, number, number]): string => {
-  const k = g.bras;
-  const bras = k === 1 ? s : `<g transform="translate(${x},${EPAULE}) scale(1,${k}) translate(${-x},${-EPAULE})">${s}</g>`;
-  return poing ? bras + rond(poing[0], +(EPAULE + k * (poing[1] - EPAULE)).toFixed(2), poing[2], g.mains, C) : bras;
+/** Le bras `s` du côté `cote`, attaché à l'épaule de l'allure de `g`, allongé des `bras` de `g`, et son poing de centre
+ *  `poing` et de rayon `rayon`, porté au bout du bras sans s'allonger. */
+const allonge = (g: Gabarit, cote: Cote, s: string, poing?: readonly [number, number, number]): string => {
+  const k = g.bras, [ex, ey] = CARRURES[g.corps].epaule, x = cote * ex;
+  const bras = k === 1 ? s : `<g transform="translate(${x},${ey}) scale(1,${k}) translate(${-x},${-ey})">${s}</g>`;
+  return poing ? bras + rond(poing[0], +(ey + k * (poing[1] - ey)).toFixed(2), poing[2], g.mains, C) : bras;
 };
 
 const JAMBES = 'M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.6,-3.4L8.4,-36Z';
@@ -312,8 +315,63 @@ const HAUT = 'M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10
 const JUPE = 'M-11,-34.6L-12.8,-20.6Q0,-18 12.8,-20.6L11,-34.6Q0,-32.6 -11,-34.6Z';
 const BRAS_G = 'M-9.6,-54.6C-15,-52 -16.4,-43 -15,-35.4L-10.8,-36C-11.4,-42 -10.4,-48 -8,-51Z';
 const BRAS_D = 'M9.6,-54.6C15,-52.6 17,-45 15.8,-37L11.6,-37C11.6,-43 10.6,-48.6 8,-51Z';
+const BRUTE_G = 'M-17,-53C-24,-49 -25.6,-38 -22.6,-28L-16.4,-29.4C-18.4,-37 -16.6,-44 -13,-48.6Z';
+const BRUTE_D = 'M17,-53C24,-49 25.6,-38 22.6,-28L16.4,-29.4C18.4,-37 16.6,-44 13,-48.6Z';
+
+/** Les allures humanoïdes, chacune à son squelette et dans sa peau unie. */
+const CARRURES: Readonly<Record<Corps, Carrure>> = {
+  debout: {
+    visage: [0, -62], hanche: -36, epaule: [10.5, -52.5],
+    jambes: (g) => p(JAMBES, assombrir(g.peau, 0.8)),
+    tronc: (g) => p(HAUT, g.peau) + trait('M-7,-46.4Q-3.4,-44 0,-46.4Q3.4,-44 7,-46.4M0,-46V-37', assombrir(g.peau, 0.7), 0.7),
+    bras: (g, cote) => (cote === 1 ? allonge(g, 1, p(BRAS_D, g.manches), [13.6, -35, 2.4]) : allonge(g, -1, p(BRAS_G, g.manches), [-12.9, -33.6, 2.3])),
+  },
+  voute: {
+    visage: [5, -56], hanche: -26, epaule: [10, -48],
+    jambes: (g) => p('M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z', assombrir(g.peau, 0.8)),
+    tronc: (g) => p('M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z', g.peau)
+      + trait('M-4,-44l5,3M1,-36l4,2', '#000', 0.8, 'opacity=".3"'),
+    bras: (g, cote) => (cote === 1
+      ? allonge(g, 1, p('M10,-48C18,-46 23.6,-40 24.6,-33L20.6,-31.4C19,-37 15,-40.6 9,-42Z', g.manches) + trait('M24.6,-33l3.6,.8M24,-31.4l3.2,2.8M22.4,-30.8l1.6,3.6', ENCRE, 1))
+      : ''),
+  },
+  brute: {
+    visage: [0, -58], hanche: -30, epaule: [15, -51],
+    jambes: (g) => p('M-11.6,-30L-13,-3V0H-1.4L-2.6,-3L-1.6,-28ZM1.6,-28L2.4,-3V0H14L12.6,-3L11.6,-30Z', assombrir(g.peau, 0.72)),
+    tronc: (g) => p('M-17,-53C-21,-45 -17,-37 -12.6,-32Q0,-29 12.6,-32C17,-37 21,-45 17,-53C10,-59.6 -10,-59.6 -17,-53Z', g.peau)
+      + trait('M-10,-45Q-5,-42 0,-45Q5,-42 10,-45M0,-44.6V-33', assombrir(g.peau, 0.72), 0.8),
+    bras: (g, cote) => (cote === 1 ? allonge(g, 1, p(BRUTE_D, g.manches), [19.6, -26.6, 3.6]) : allonge(g, -1, p(BRUTE_G, g.manches), [-19.6, -26.4, 3.5])),
+  },
+  os: {
+    visage: [0, -62], hanche: -32, epaule: [9, -54],
+    jambes: (g) => cerne('M-4,-32L-5,-16L-4.4,-2M4,-32L5,-16L5.4,-2M-4.4,-1h4.6M5.4,-1h4.6', g.peau, 2.2),
+    tronc: (g) => cerne('M0,-55V-35', g.peau, 2.2) + cerne('M-7,-51Q0,-53.8 7,-51M-7.6,-47Q0,-49.8 7.6,-47M-7,-43Q0,-45.8 7,-43M-5.6,-39Q0,-41.6 5.6,-39', g.peau, 1.5)
+      + cerne('M-9,-54.4H9', g.peau, 2.2),
+    bras: (g, cote) => allonge(g, cote, cerne(cote === 1 ? 'M9,-54L12.8,-45L13.6,-35' : 'M-9,-54L-12.6,-44L-12.8,-34', g.manches, 2)),
+  },
+};
+
+/** L'allure étalon, au squelette de laquelle se dessinent l'armure, les bras armés et les pièces. */
+const ETALON = CARRURES.debout;
+
+/** `s`, dessiné au squelette de l'allure étalon, posé à celui de l'allure de `g` : l'épaule sur son épaule, la hanche sur
+ *  sa hanche. */
+function auTorse(g: Gabarit, s: string): string {
+  const { epaule: [ex, ey], hanche } = CARRURES[g.corps];
+  const sx = ex / ETALON.epaule[0], sy = (hanche - ey) / (ETALON.hanche - ETALON.epaule[1]), ty = ey - sy * ETALON.epaule[1];
+  return s === '' || (sx === 1 && sy === 1 && ty === 0) ? s : `<g transform="matrix(${+sx.toFixed(3)} 0 0 ${+sy.toFixed(3)} 0 ${+ty.toFixed(2)})">${s}</g>`;
+}
+
+/** `s`, dessiné aux jambes de l'allure étalon, posé à celles de l'allure de `g` : le pied au pied, la hanche sur sa
+ *  hanche, à la largeur de son épaule. */
+function auxJambes(g: Gabarit, s: string): string {
+  const { epaule: [ex], hanche } = CARRURES[g.corps];
+  const sx = ex / ETALON.epaule[0], sy = hanche / ETALON.hanche;
+  return s === '' || (sx === 1 && sy === 1) ? s : `<g transform="scale(${+sx.toFixed(3)},${+sy.toFixed(3)})">${s}</g>`;
+}
 
 const CUIR = '#8a5a34', MAILLE = '#9a9fa8';
+
 const EPAULES = 'M-10,-56C-17.6,-57.6 -19.6,-50 -16,-45.6L-8.6,-49ZM10,-56C17.6,-57.6 19.6,-50 16,-45.6L8.6,-49Z';
 const COL = 'M-7,-57Q0,-52.4 7,-57L8.6,-53.2Q0,-47.6 -8.6,-53.2Z';
 
@@ -372,19 +430,20 @@ const POIGNEES: Record<Arme, [number, number, number]> = {
 };
 const HASTES: ReadonlySet<Arme> = new Set(['lance', 'hallebarde', 'baton']);
 
-/** Les bras d'un héros et ce qu'ils tiennent : `[le bras gauche, l'arme et le bras droit]`. La garde dans le poing,
- *  la lame vers le haut ; l'arme à deux mains tenue des deux, la main gauche en travers du corps. Chaque bras s'allonge
+/** Les bras d'un héros et ce qu'ils tiennent : `[le bras gauche, l'arme et le bras droit]`, partis des épaules de son
+ *  allure. La garde dans le poing, la lame vers le haut ; l'arme à deux mains tenue des deux, la main gauche en travers du corps. Chaque bras s'allonge
  *  des `bras` de `g` depuis son épaule, l'arme qu'il tient suit son poing sans changer de taille ; l'arme à deux mains
  *  suit le bras droit. */
 function enArmes(g: Gabarit): [string, string] {
-  const dx = 10.5 * (g.carrure - 1), bras = g.armure.bras, k = g.bras;
+  const [x0, y0] = ETALON.epaule, [epx, epy] = CARRURES[g.corps].epaule;
+  const dx = epx * g.carrure - x0, bras = g.armure.bras, k = g.bras;
   const manche = bras && bras !== 'armure-legere' ? { 'armure-moyenne': MAILLE, 'armure-lourde': '#b4b8c0' }[bras] : g.manches;
   const etire = (cote: 1 | -1, [x, y]: [number, number]): [number, number] => {
-    const ex = cote * (10.5 + dx);
-    return k === 1 ? [x, y] : [+(ex + k * (x - ex)).toFixed(2), +(EPAULE + k * (y - EPAULE)).toFixed(2)];
+    const ex = cote * (x0 + dx);
+    return k === 1 ? [x, y] : [+(ex + k * (x - ex)).toFixed(2), +(y0 + k * (y - y0)).toFixed(2)];
   };
   const membre = (cote: 1 | -1, coude: [number, number], poing: [number, number]) => {
-    const d = `M${cote * (10.5 + dx)},${EPAULE}L${etire(cote, coude)}L${poing}`;
+    const d = `M${cote * (x0 + dx)},${y0}L${etire(cote, coude)}L${poing}`;
     return trait(d, ENCRE, 6) + trait(d, manche, 4.4) + rond(poing[0], poing[1], 2.5, g.mains, C);
   };
   const poser = (a: Arme, [x, y]: [number, number], pente: number, forme = g.forme) => {
@@ -401,16 +460,18 @@ function enArmes(g: Gabarit): [string, string] {
   const brandie: [number, number] = [19 + dx, -50], coude: [number, number] = [15.6 + dx, -43];
   const bas: [number, number] = [17.6 + dx, -39.6];
   const gauche = g.secondaire ? `<g transform="scale(-1,1)">${tient(1, g.secondaire.arme, bas, 38, [16.4 + dx, -45.6], g.secondaire.forme)}</g>` : auRepos(-1);
+  /** Les bras, tracés à l'épaule de l'allure étalon, posés à celle de l'allure de `g`. */
+  const aLEpaule = (s: string) => (s === '' || epy === y0 ? s : `<g transform="translate(0,${+(epy - y0).toFixed(2)})">${s}</g>`);
   const a = g.arme;
-  if (!a) return [gauche, auRepos(1)];
-  if (a === 'arc' && g.prise === 'une-main') return [gauche, tient(1, a, [21 + dx, -43], 0, [16 + dx, -46.4])];
-  if (g.prise === 'une-main') return [gauche, tient(1, a, brandie, a === 'fronde' ? 0 : 10, coude)];
+  if (!a) return [aLEpaule(gauche), aLEpaule(auRepos(1))];
+  if (a === 'arc' && g.prise === 'une-main') return [aLEpaule(gauche), aLEpaule(tient(1, a, [21 + dx, -43], 0, [16 + dx, -46.4]))];
+  if (g.prise === 'une-main') return [aLEpaule(gauche), aLEpaule(tient(1, a, brandie, a === 'fronde' ? 0 : 10, coude))];
   const pente = HASTES.has(a) || a === 'arbalete' || a === 'fusil' || a === 'arc' ? POIGNEES[a]![2] : 24, r = (pente * Math.PI) / 180;
   const poing: [number, number] = [(HASTES.has(a) ? 14.5 : 8) + dx, -37], pied = etire(1, poing);
   const haut: [number, number] = [pied[0] + 11 * Math.sin(r), pied[1] - 11 * Math.cos(r)];
   /** La hampe garde sa hauteur, le poing du bras allongé glisse le long d'elle. */
   const glisse = HASTES.has(a) ? (pied[1] - poing[1]) / Math.cos(r) : 0;
-  return ['', poser(a, [pied[0] + glisse * Math.sin(r), pied[1] - glisse * Math.cos(r)], pente) + membre(1, [17.4 + dx, -43.4], haut) + membre(-1, [-8 - dx, -41], pied)];
+  return ['', aLEpaule(poser(a, [pied[0] + glisse * Math.sin(r), pied[1] - glisse * Math.cos(r)], pente) + membre(1, [17.4 + dx, -43.4], haut) + membre(-1, [-8 - dx, -41], pied))];
 }
 
 /** Les couches d'un corps humanoïde : derrière la tenue, les jambes sous la hanche, la tenue, par-dessus la main
@@ -422,64 +483,36 @@ interface Couches {
   main: string;
 }
 
-/** Le corps debout, en peau sous les pièces qu'il porte : les jambes, puis le torse sous son armure, chacun sous les
- *  pièces dessinées sur sa partie (`partie`). */
-function debout(g: Gabarit): Couches {
-  const greves = g.armure.jambes === 'armure-lourde' ? p(JAMBES, '#7a7e86') + p(GREVES, '#5a5e66') : '';
-  const jambes = p(JAMBES, assombrir(g.peau, 0.8)) + partie(g, 'jambes', greves);
-  const s = (g.prise ? '' : allonge(g, -10.5, p(BRAS_G, g.manches), [-12.9, -33.6, 2.3])) + p(HAUT, g.peau)
-    + trait('M-7,-46.4Q-3.4,-44 0,-46.4Q3.4,-44 7,-46.4M0,-46V-37', assombrir(g.peau, 0.7), 0.7) + partie(g, 'torse', cuirasse(g) + tassettes(g));
-  return { dos: partie(g, 'dos') + auDos(g), jambes, tenue: s + aLaCeinture(g), main: g.prise ? '' : allonge(g, 10.5, p(BRAS_D, g.manches), [13.6, -35, 2.4]) };
-}
-
-function squelette(g: Gabarit): Couches {
-  const o = (d: string, e: number) => cerne(d, g.peau, e);
+/** Le corps humanoïde de `g`, dans la peau unie de son allure sous les pièces qu'il porte : les jambes, puis le torse sous
+ *  son armure, chacun sous les pièces dessinées sur sa partie (`partie`), l'armure posée à son squelette (`auTorse`,
+ *  `auxJambes`). */
+function corps(g: Gabarit): Couches {
+  const { jambes, tronc, bras } = CARRURES[g.corps];
+  const greves = g.armure.jambes === 'armure-lourde' ? auxJambes(g, p(JAMBES, '#7a7e86') + p(GREVES, '#5a5e66')) : '';
   return {
-    dos: auDos(g),
-    jambes: o('M-4,-32L-5,-16L-4.4,-2M4,-32L5,-16L5.4,-2M-4.4,-1h4.6M5.4,-1h4.6', 2.2),
-    tenue: (g.prise ? '' : allonge(g, -9, o('M-9,-54L-12.6,-44L-12.8,-34', 2)))
-      + p('M-7,-35L-9,-24L-5,-27L-3,-21L0,-27L3,-22L5,-27L9,-24L7,-35Z', g.tenue) + o('M0,-55V-35', 2.2)
-      + o('M-7,-51Q0,-53.8 7,-51M-7.6,-47Q0,-49.8 7.6,-47M-7,-43Q0,-45.8 7,-43M-5.6,-39Q0,-41.6 5.6,-39', 1.5) + o('M-9,-54.4H9', 2.2) + aLaCeinture(g),
-    main: g.prise ? '' : allonge(g, 9, o('M9,-54L12.8,-45L13.6,-35', 2)),
+    dos: partie(g, 'dos') + auDos(g),
+    jambes: jambes(g) + partie(g, 'jambes', greves),
+    tenue: (g.prise ? '' : bras(g, -1)) + tronc(g) + partie(g, 'torse', auTorse(g, cuirasse(g) + tassettes(g))) + aLaCeinture(g),
+    main: g.prise ? '' : bras(g, 1),
   };
 }
-
-function voute(g: Gabarit): Couches {
-  const t = g.torseNu ? g.peau : g.tenue;
-  const jambes = p('M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z', g.tete?.nu ? assombrir(g.peau, 0.8) : '#3a3228');
-  const s = p('M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z', t)
-    + trait('M-4,-44l5,3M1,-36l4,2', '#000', 0.8, 'opacity=".3"');
-  return { dos: auDos(g), jambes, tenue: s + aLaCeinture(g), main: g.prise ? '' : allonge(g, 10, p('M10,-48C18,-46 23.6,-40 24.6,-33L20.6,-31.4C19,-37 15,-40.6 9,-42Z', g.peau) + trait('M24.6,-33l3.6,.8M24,-31.4l3.2,2.8M22.4,-30.8l1.6,3.6', ENCRE, 1)) };
-}
-
-function brute(g: Gabarit): Couches {
-  const o = assombrir(g.peau, 0.72), t = g.tenue;
-  const jambes = p('M-11.6,-30L-13,-3V0H-1.4L-2.6,-3L-1.6,-28ZM1.6,-28L2.4,-3V0H14L12.6,-3L11.6,-30Z', o);
-  const s = (g.prise ? '' : allonge(g, -15, p('M-17,-53C-24,-49 -25.6,-38 -22.6,-28L-16.4,-29.4C-18.4,-37 -16.6,-44 -13,-48.6Z', g.peau), [-19.6, -26.4, 3.5]))
-    + p('M-12.6,-34L-14,-19.6L-9,-22L-5,-17L0,-21.6L5,-17L9,-22L14,-19.6L12.6,-34Z', t)
-    + p('M-17,-53C-21,-45 -17,-37 -12.6,-32Q0,-29 12.6,-32C17,-37 21,-45 17,-53C10,-59.6 -10,-59.6 -17,-53Z', g.peau)
-    + trait('M-10,-45Q-5,-42 0,-45Q5,-42 10,-45M0,-44.6V-33', o, 0.8) + trait('M-13,-56L10,-32.6', '#3a2a1c', 2.6)
-    + trait('M-12.7,-33Q0,-30 12.7,-33', '#24170e', 2.6);
-  return { dos: auDos(g), jambes, tenue: s + aLaCeinture(g), main: g.prise ? '' : allonge(g, 15, p('M17,-53C24,-49 25.6,-38 22.6,-28L16.4,-29.4C18.4,-37 16.6,-44 13,-48.6Z', g.peau), [19.6, -26.6, 3.6]) };
-}
-
-const CORPS: Record<Corps, (g: Gabarit) => Couches> = { debout, os: squelette, voute, brute };
 
 /** Un humanoïde : ses jambes allongées sous sa hanche, le reste posé dessus (`leve`), sa tête dessinée à son point de
  *  tête, à la taille de sa tête, ses coiffures et les pièces de sa tête par-dessus. */
 function humanoide(g: Gabarit): string {
   const [hx, hy] = tete(g), c = g.carrure, dy = leve(g);
-  const { dos, jambes, tenue, main } = CORPS[g.corps](g);
+  const { dos, jambes, tenue, main } = corps(g);
   const [dessin, coiffures] = teteDessinee(g);
   const figure = `<g transform="translate(${hx},${hy}) scale(${g.chef})">${dessin}${coiffures}${partie(g, 'tete')}</g>`;
   const large = (s: string) => (c === 1 ? s : `<g transform="scale(${c},1)">${s}</g>`);
   const pose = (s: string) => (dy === 0 ? s : `<g transform="translate(0,${dy})">${s}</g>`);
   const bas = c === 1 && g.jambes === 1 ? jambes : `<g transform="scale(${c},${g.jambes})">${jambes}</g>`;
+  const epaules = large(auTorse(g, epaulieres(g)));
   if (g.prise) {
     const [gauche, armes] = enArmes(g);
-    return pose(large(dos)) + bas + pose(large(tenue)) + figure + pose(gauche + (g.bouclier ? bouclier(g) : '') + armes + large(epaulieres(g)));
+    return pose(large(dos)) + bas + pose(large(tenue)) + figure + pose(gauche + (g.bouclier ? bouclier(g) : '') + armes + epaules);
   }
-  return pose(large(dos)) + bas + pose(large(tenue)) + figure + pose((g.bouclier ? bouclier(g) : '') + large(main) + large(epaulieres(g)));
+  return pose(large(dos)) + bas + pose(large(tenue)) + figure + pose((g.bouclier ? bouclier(g) : '') + large(main) + epaules);
 }
 
 /** Le corps d'une créature, dans le repère de la figurine. */

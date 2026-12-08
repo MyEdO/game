@@ -292,6 +292,24 @@ describe('porteeDuCombattant', () => {
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), masquee).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
+  it('porte la pièce d’un objet sous la variante qu’en porte la tenue de sa race, après celle de sa carrière (#6464)', () => {
+    const MORION = 'combattant-morion' as Id<'gardeRobe', 'variante'>;
+    const BOURGUIGNOTE = 'combattant-bourguignote' as Id<'gardeRobe', 'variante'>;
+    const TENUE_DE_RACE = 'combattant-tenue-de-race' as Id<'gardeRobe', 'tenue'>;
+    const varie = catalogueDeTest({ ...livreDe(cat),
+      'raceAppearance.json': cat['raceAppearance.json'].map((e) => (e.id === RACE ? { ...e, tenue: { id: TENUE_DE_RACE } } : e)),
+      'garde-robe.json': [
+        ...cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, variantesPieces: { [PIECE_CASQUE]: { id: BOURGUIGNOTE } } } : e)),
+        { ...gardeRobe, id: TENUE_DE_RACE, kind: 'tenue', label: 'Tenue de race de test', variantesPieces: { [PIECE_CASQUE]: { id: MORION } } },
+        { ...gardeRobe, id: MORION, kind: 'variante', label: 'Morion de test', piece: { id: PIECE_CASQUE } },
+        { ...gardeRobe, id: BOURGUIGNOTE, kind: 'variante', label: 'Bourguignote de test', piece: { id: PIECE_CASQUE } },
+      ] });
+    const casque = objet(OBJET_CASQUE, { kind: 'armor' });
+    expect(pieces(heros({ items: [casque] }), varie).map((p) => [p.piece, p.par])).toEqual([[MORION, OBJET_CASQUE]]);
+    expect(pieces(heros({ career: CARRIERE, items: [casque] }), varie).map((p) => [p.piece, p.par]))
+      .toEqual([[MORION, OBJET_CASQUE], [PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
+  });
+
   it('ne porte pas la pièce d’un objet que masque la tenue de sa carrière, et porte les autres (#6455)', () => {
     const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
     const casque = objet(OBJET_CASQUE, { kind: 'armor' });
