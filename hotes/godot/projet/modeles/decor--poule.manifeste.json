@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "poule"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "plume",
+      "palette": "corps",
+      "matiere": "prop--plume"
+    },
+    {
+      "nom": "corne",
+      "palette": "accent",
+      "matiere": "prop--corne"
+    }
+  ],
+  "glb": {
+    "sha256": "d3468db3665b721db3713690d72d47634e22057c347689eb9fccd4e8d9f8c331",
+    "octets": 10388
+  }
+}

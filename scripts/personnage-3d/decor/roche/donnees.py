@@ -1,5 +1,5 @@
-"""Données des roches (#4335) : un GLB par décor `rocher`, `menhir`, `stalagmite` et `gravats` de
-`src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
+"""Données des roches (#4335) : un GLB par décor `rocher`, `menhir`, `stalagmite`, `gravats`, `trilithe`, `cairn`
+et `bouche-de-grotte` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
 corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
 repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés
 dans le plan du sol, de +x vers +y.
@@ -12,17 +12,30 @@ dans le plan du sol, de +x vers +y.
   qui s'effile en pointe ; sa petite voisine, et des bosses naissantes à leur pied.
 - `gravats` : un tas de démolition : un monticule et trois bosses de moellons équarris jetés de travers, mêlés de
   pierres anguleuses et de cailloux, et des moellons tombés à l'écart.
+- `trilithe` : deux monolithes dressés, à pans presque verticaux, qui entrent dans un linteau en dalle posé en
+  travers, à lits plats et bouts taillés de biais.
+- `cairn` : trois tas de pierres empilés, chacun un cœur couvert des pierres de sa pente, de plus en plus grosses
+  vers la tête, sous deux pierres de faîte posées l'une sur l'autre, deux autres à leur pied ; la perche de bois mort de la recette, plantée dans le tas.
+- `bouche-de-grotte` : un affleurement en bancs : deux parois inégales aux faces du dedans dressées, un fond, un toit
+  en dalle qui les coiffe et avance en auvent, une tête à l'ouest et une épaule en dévers à l'est ; l'ombre de la
+  recette, une nappe au sol sous le toit.
 
-Matière : `pierre-atre`, que nomme chaque recette. Le catalogue n'a ni calcite humide de grotte pour la stalagmite, ni
+Matière : `pierre-atre`, que nomme chaque recette ; `bois-mort` pour la perche du cairn et `ombre` pour la nappe de la
+grotte, que nomment les leurs. Le catalogue n'a ni calcite humide de grotte pour la stalagmite, ni
 mousse ou lichen pour le rocher et le menhir, ni mortier pour les gravats. Aucun emplacement de palette ne nomme la
-pierre : elle prend `corps`."""
+pierre : elle prend `corps` ; l'ombre, `accent`."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
-MATERIAUX = {id_: {"pierre": ("corps", "pierre-atre")} for id_ in ("rocher", "menhir", "stalagmite", "gravats")}
+ROCHE = {"pierre": ("corps", "pierre-atre")}
+MATERIAUX = {"rocher": ROCHE, "menhir": ROCHE, "stalagmite": ROCHE, "gravats": ROCHE, "trilithe": ROCHE,
+             "cairn": {**ROCHE, "bois": ("bois", "bois-mort")},
+             "bouche-de-grotte": {**ROCHE, "ombre": ("accent", "ombre")}}
 
-BUDGET_TRIANGLES = {"rocher": 1000, "menhir": 500, "stalagmite": 3000, "gravats": 4000}
+BUDGET_TRIANGLES = {"rocher": 1000, "menhir": 500, "stalagmite": 3000, "gravats": 4000, "trilithe": 600, "cairn": 3600,
+                    "bouche-de-grotte": 2600}
 
-ANGLE_LISSE = {"rocher": 12, "menhir": 12, "stalagmite": 50, "gravats": 12}
+ANGLE_LISSE = {"rocher": 12, "menhir": 12, "stalagmite": 50, "gravats": 12, "trilithe": 12, "cairn": 12,
+               "bouche-de-grotte": 12}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : la roche cassée reste à facettes, la
 concrétion est polie par l'eau."""
 
@@ -50,6 +63,10 @@ TAILLES = {
                   "strates": None, "ancrage": 0.3},
     "monticule": {"jeu": 0.35, "coupe": (0.80, 1.0), "aplomb": 1.0, "fruit": 0.10, "arrondi": 1.4, "ecailles": (4, (0.05, 0.15)),
                   "strates": None, "ancrage": 0.0},
+    "paroi": {"jeu": 0.35, "coupe": (0.82, 1.0), "aplomb": 0.6, "fruit": 0.08, "arrondi": 1.4, "ecailles": (8, (0.04, 0.14)),
+              "strates": (0.30, 0.12, 0.15, 0.15, 0.5), "ancrage": 0.3},
+    "dalle": {"jeu": 0.30, "coupe": (0.85, 1.0), "aplomb": 1.0, "fruit": 0.0, "arrondi": 1.4, "ecailles": (8, (0.03, 0.10)),
+              "strates": None, "ancrage": 0.3},
 }
 
 # Éclats nommés d'un décor : la primitive qui le porte, son centre et ses demi-côtés en fractions des demi-côtés de
@@ -74,6 +91,38 @@ BLOCS = {
         {"porte": 0, "centre": (-0.72, 0.55, -0.97), "demi": (0.28, 0.40, 0.09), "taille": "pierre"},
         {"porte": 0, "centre": (-0.30, -0.80, -0.97), "demi": (0.30, 0.18, 0.05), "taille": "pierre"},
         {"porte": 0, "centre": (0.35, 0.82, -0.975), "demi": (0.26, 0.16, 0.045), "taille": "pierre"},
+    ],
+    "trilithe": [
+        {"porte": 0, "centre": (0.04, 0.0, 0.0), "demi": (1.16, 1.14, 1.10), "taille": "monolithe",
+         "plans": [((0.10, 0.05, 1.0), 0.94), ((1.0, 0.0, 0.12), 0.80), ((-1.0, 0.0, 0.10), 0.84)]},
+        {"porte": 1, "centre": (-0.04, 0.0, 0.0), "demi": (1.16, 1.14, 1.10), "taille": "monolithe",
+         "plans": [((-0.08, -0.06, 1.0), 0.94), ((1.0, 0.0, 0.10), 0.84), ((-1.0, 0.0, 0.12), 0.80)]},
+        {"porte": 2, "centre": (0.0, 0.0, 0.0), "demi": (1.30, 1.25, 1.30), "taille": "dalle",
+         "plans": [((0.04, 0.0, 1.0), 0.72), ((-0.03, 0.02, -1.0), 0.72), ((1.0, 0.0, 0.25), 0.74),
+                   ((-1.0, 0.0, -0.20), 0.75), ((0.0, 1.0, 0.10), 0.76), ((0.0, -1.0, 0.08), 0.76)]},
+        {"porte": 0, "centre": (-0.95, -0.85, -0.97), "demi": (0.30, 0.34, 0.06), "taille": "pierre"},
+        {"porte": 1, "centre": (0.90, 0.80, -0.97), "demi": (0.32, 0.30, 0.07), "taille": "pierre"},
+    ],
+    "cairn": [
+        {"porte": 2, "centre": (0.0, 0.0, -0.60), "demi": (0.95, 0.95, 1.60), "taille": "pierre"},
+        {"porte": 3, "centre": (0.0, 0.0, -0.60), "demi": (1.30, 1.30, 1.60), "taille": "pierre"},
+        {"porte": 1, "centre": (0.45, 0.30, 0.55), "demi": (0.50, 0.45, 0.60), "taille": "pierre"},
+        {"porte": 1, "centre": (-0.40, -0.35, 0.50), "demi": (0.48, 0.50, 0.60), "taille": "pierre"},
+    ],
+    "bouche-de-grotte": [
+        {"porte": 0, "centre": (0.15, 0.0, -0.20), "demi": (1.55, 1.10, 1.40), "taille": "paroi",
+         "plans": [((1.0, 0.0, 0.15), 0.70)]},
+        {"porte": 1, "centre": (-0.15, 0.0, -0.25), "demi": (1.55, 1.10, 1.50), "taille": "paroi",
+         "plans": [((-1.0, 0.0, 0.20), 0.70)]},
+        {"porte": 2, "centre": (0.0, 0.0, -0.15), "demi": (1.45, 1.60, 1.25), "taille": "paroi",
+         "plans": [((0.0, -1.0, 0.10), 0.60)]},
+        {"porte": 3, "centre": (0.0, 0.0, 0.0), "demi": (1.16, 1.16, 1.45), "taille": "dalle",
+         "plans": [((0.03, 0.02, -1.0), 0.62), ((0.0, -1.0, 0.35), 0.80)]},
+        {"porte": 4, "centre": (-0.10, 0.0, -0.60), "demi": (1.10, 1.05, 2.20), "taille": "bloc",
+         "plans": [((0.40, 0.0, 1.0), 0.70)]},
+        {"porte": 5, "centre": (0.0, 0.0, -0.50), "demi": (1.10, 1.05, 2.00), "taille": "bloc"},
+        {"porte": 0, "centre": (1.30, -0.85, -0.93), "demi": (0.40, 0.16, 0.10), "taille": "pierre"},
+        {"porte": 1, "centre": (-1.25, -0.80, -0.92), "demi": (0.36, 0.18, 0.12), "taille": "pierre"},
     ],
 }
 
@@ -118,6 +167,23 @@ TAS = {
         {"porte": 4, "etale": 1.0, "coeur": (0.55, 0.60), "taille_du_coeur": "pierre", "niveau": (0.5, 1.0),
          "pierres": [(1, (0.30, 0.50), "pierre"), (3, (0.15, 0.28), "caillou")], "moellons": 2, "tailles_des_moellons": (0.50, 0.70)},
     ],
+    "cairn": [
+        {"porte": 0, "etale": 0.90, "coeur": (0.80, 0.90), "taille_du_coeur": "pierre", "niveau": (0.80, 1.0),
+         "pierres": [(22, (0.20, 0.32), "pierre"), (8, (0.08, 0.14), "caillou")], "moellons": 0, "tailles_des_moellons": (0.0, 0.0)},
+        {"porte": 1, "etale": 0.90, "coeur": (0.80, 0.85), "taille_du_coeur": "pierre", "niveau": (0.80, 1.0),
+         "pierres": [(16, (0.26, 0.40), "pierre")], "moellons": 0, "tailles_des_moellons": (0.0, 0.0)},
+        {"porte": 2, "etale": 0.90, "coeur": (0.80, 0.80), "taille_du_coeur": "pierre", "niveau": (0.85, 1.0),
+         "pierres": [(11, (0.36, 0.55), "pierre")], "moellons": 0, "tailles_des_moellons": (0.0, 0.0)},
+    ],
+}
+
+# Pièces rapportées d'un décor, d'un autre matériau que la pierre : son matériau ; la boîte de la recette qui la porte ;
+# `ancrage`, ce dont elle descend sous cette boîte (fraction de sa hauteur) ; son profil (`geometrie.profilee`).
+RAPPORTS = {
+    "cairn": [{"materiau": "bois", "porte": 4, "ancrage": 0.9,
+               "profil": ((0.0, 1.0, 1.0, 0.3), (0.90, 0.85, 0.85, 0.3), (1.0, 0.55, 0.55, 0.3))}],
+    "bouche-de-grotte": [{"materiau": "ombre", "porte": 6, "ancrage": 0.0,
+                          "profil": ((0.0, 1.0, 1.0, 0.45), (1.0, 0.98, 0.98, 0.45))}],
 }
 
 PIERRE = ((0.8, 1.3), (0.8, 1.3), (0.5, 0.9))

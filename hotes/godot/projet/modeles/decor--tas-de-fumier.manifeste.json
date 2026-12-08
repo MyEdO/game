@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tas-de-fumier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-battue"
+    },
+    {
+      "nom": "paille",
+      "palette": "vegetal",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "7a7f6169d0ff128d3f646a9553c7ff53c8db609df86bf3b862d4c61fec4030e4",
+    "octets": 17736
+  }
+}

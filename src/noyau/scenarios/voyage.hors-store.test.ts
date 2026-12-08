@@ -9,7 +9,6 @@ import { AUTHOR_PERIL_KIND } from '../../noyau/authorPerils';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { setDesFixes, resetDesFixes } from '../../engine/fixedDie';
 import { scenario } from '../../scenes/test-scenarios/voyage';
-import { texteDe } from '../../engine/journal.testkit';
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../compagnies';
@@ -75,12 +74,13 @@ describe('16-voyage — intégration Voyage par Étapes', () => {
     expect(plan?.vehicle?.bodyShape).toBe('vehicule'); // diligence E45/B50
     // Les jets d'Étape du jour sont une cascade influençable (`travelDay`) : la drainer pour que les
     // lignes de postes/Exposition arrivent au journal (comme la halte de nuit du fluvial).
-    draineCascade(banc.getState);
+    const joues = draineCascade(banc.getState);
+    // Le premier jour ouvre ses Étapes (EDOC 08 l.9) : chacune tire sa Météo (l.50), puis joue ses postes (l.131).
+    const ouvertes = banc.getState().travelPlan?.etapesOuvertes ?? 0;
+    expect(ouvertes, 'prémisse : le premier jour ouvre une Étape au moins').toBeGreaterThan(0);
     const j = banc.getState().journal;
-    expect(j.filter((l) => l.sorte === 'donnee' && l.cible.category === 'weatherConditions'), 'la Météo d’Étape est au journal, désignée par sa donnée').toHaveLength(1);
-    // Postes résolus : leurs conséquences arrivent au journal en lignes STRUCTURÉES (batch #328 + #295) —
-    // Exténué DÉRIVÉ de l'op, carte d'itinéraire (Test étendu cumulé), ou ration fourragée à l'agrégation.
-    expect(j.some((l) => texteDe(l).includes('Exténué') || texteDe(l).includes('itinéraire') || texteDe(l).includes('ration'))).toBe(true);
+    expect(j.filter((l) => l.sorte === 'donnee' && l.cible.category === 'weatherConditions'), 'la Météo de chaque Étape ouverte est au journal, désignée par sa donnée').toHaveLength(ouvertes);
+    expect(joues.filter((k) => k === 'etapePosteEnBande'), 'chaque Étape ouverte joue la bande de ses postes').toHaveLength(ouvertes);
   });
 });
 

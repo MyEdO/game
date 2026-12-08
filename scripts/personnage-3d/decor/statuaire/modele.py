@@ -16,7 +16,7 @@ from geometrie import (AXES, COTES, CYLINDRE, FRONT, HAUT, X, Y, apotheme, bosse
 from gabarit import boite
 from maille import lineaire, tore, tour, tube
 
-DECORS = ("statue", "gargouille", "idole-chaos", "urne", "oeuf-dragon", "crane-monstre", "trophee-cranes", "ossements")
+DECORS = ("statue", "statue-d-ancetre-nain", "gargouille", "idole-chaos", "urne", "oeuf-dragon", "crane-monstre", "trophee-cranes", "ossements")
 
 
 def pose(primitive, cote, stations):
@@ -170,6 +170,45 @@ def statue(D, G, pieces, a):
     tournee(marbre, h - HAUT * (hz / 2 + hz * M["pommeau"]), h + HAUT * (hz / 2 + hz * M["emmanche"]), X, Y, hx / 2,
             M["manche"], M["cotes"], "marbre")
     profile(marbre, G.primitives[S["masse"]], "y", M["tete"], "marbre")
+
+
+def ancetre(D, G, pieces, a):
+    """Une statue d'ancêtre nain d'après `ANCETRE` : socle à deux corps, tronc trapu, tête casquée à deux cornes,
+    barbe, un bras sur un bouclier rond, l'autre sur une hache à deux fers."""
+    S, m = D["ANCETRE"], pieces["sculpture"]
+    for rang, profil in S["socle"]:
+        profile(pieces["pierre"], G.primitives[rang], "h", profil, "pierre")
+    corps, tete = G.primitives[S["corps"]], G.primitives[S["tete"]]
+    modelee(m, *boite(corps), S["tronc"], "sculpture")
+    modelee(m, *boite(tete), D["STATUE"]["visage"], "sculpture")
+    t, (tx, _, tz) = pave(tete)
+    bord, calotte, cotes = S["casque"]
+    tournee(m, t + HAUT * (tz / 2 * bord), t + HAUT * (tz / 2), X, Y, tx / 2, calotte, cotes, "sculpture")
+    C = S["cornes"]
+    for rang in C["rangs"]:
+        prisme = G.primitives[rang]
+        descend, _, egout, long, large = rampant(prisme)
+        _, (_, _, haut) = pave(prisme)
+        fil = lisse([egout - descend * (long * part) + HAUT * (haut * z) for part, z in C["points"]], C["pas"])
+        courbee(m, fil, Y, tuple(large * r for r in C["rayons"]), C["cotes"], "sculpture")
+    lieu, B = cadre(tete, 1), S["barbe"]
+    froncee(m, [(lieu(p), (tx / 2 * du, tx / 2 * dv), creux) for p, du, dv, creux in B["stations"]], B["plis"],
+            B["pas"], a, "sculpture", lieu(B["pointe"]))
+    for cote, bras in zip(COTES, S["bras"]):
+        membre(m, *pose(corps, cote, bras), FRONT, S["taille"], "sculpture")
+
+    bouclier = G.primitives[S["bouclier"]]
+    b, _, epais = rond(bouclier)
+    cotes, umbo = S["umbo"]
+    tournee(m, b - FRONT * (epais / 2), b + FRONT * (epais / 2), HAUT, X, apotheme(bouclier), umbo, cotes, "sculpture")
+    h, (hx, _, hz) = pave(G.primitives[S["manche"]])
+    hampe, cotes = S["hampe"]
+    tournee(m, h - HAUT * (hz / 2), h + HAUT * (hz / 2), X, Y, hx / 2, hampe, cotes, "sculpture")
+    f, (fx, fy, fz) = pave(G.primitives[S["fer"]])
+    for cote in COTES:
+        contour = [Vector((f.x + cote * px * fx / 2, 0, f.z + pz * fz / 2)) for px, pz in S["lame"]]
+        decoupee(m, contour, Y, (f.y - fy / 2 * S["epaisseur"], f.y + fy / 2 * S["epaisseur"]), fy * S["arete"],
+                 "sculpture")
 
 
 def gargouille(D, G, pieces, a):
@@ -392,7 +431,7 @@ def ossements(D, G, pieces, a):
                    [(rayon * r, rayon * r) for _, _, r in K["stations"]], long, K["taille"], "os", assise=pied.z)
 
 
-BATIR = {"statue": statue, "gargouille": gargouille, "idole-chaos": idole, "urne": urne, "oeuf-dragon": oeuf,
+BATIR = {"statue": statue, "statue-d-ancetre-nain": ancetre, "gargouille": gargouille, "idole-chaos": idole, "urne": urne, "oeuf-dragon": oeuf,
          "crane-monstre": crane_monstre, "trophee-cranes": trophee, "ossements": ossements}
 
 
