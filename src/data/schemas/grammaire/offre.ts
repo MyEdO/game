@@ -13,7 +13,8 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estUneCle } from '../../../i18n';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { PORTEES_DE_LA_SCENE } from '../defs-scenes/communs';
-import { formuleSansTirageSchema } from './valeurs';
+import { enumNomme, formuleSansTirageSchema } from './valeurs';
+import { walkFlow } from '../../../engine/flowCore';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le temps d'une offre : les minutes d'horloge qu'elle avance, une formule lue avant tout jet (`{ rule }` compris).
@@ -54,6 +55,28 @@ export const offreSchema = nommerChamps(z.strictObject({
 /** Une offre (`offreSchema`). */
 export type Offre = z.output<typeof offreSchema>;
 
+/** Le montant qu'un Marchandage module doit être un littéral : le prix d'un achat (`negoce: 'achat'`), chaque `money` du
+ *  Flow d'une vente (`negoce: 'vente'`). Lustria 86 l.40 ; LDB 59 l.43 */
+function refuserLeNegoceNonLitteral(offre: z.output<typeof offreSchema> & { negoce?: 'achat' | 'vente' }, ctx: z.RefinementCtx): void {
+  if (offre.negoce === 'achat' && typeof offre.prix?.montant.brass !== 'number')
+    ctx.addIssue({ code: 'custom', path: ['prix'], message: 'un achat marchandé porte un prix au montant littéral.' });
+  if (offre.negoce !== 'vente') return;
+  walkFlow(offre.flow, (n) => {
+    if (n.kind !== 'effet' || n.effet.type !== 'ops' || n.effet.ops.every((op) => op.op !== 'money' || typeof op.montant.brass === 'number')) return undefined;
+    ctx.addIssue({ code: 'custom', path: ['flow'], message: 'une vente marchandée crédite des montants littéraux.' });
+    return 'stop';
+  });
+}
+
+/** L'offre d'un établissement de la carte ou de son type au catalogue : une offre (`offreSchema`), et le sens de son
+ *  Marchandage (`negoce`), qui module le prix de l'achat ou le gain de la vente à la prise. Lustria 86 l.40 ; LDB 59 l.43 */
+export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
+  negoce: enumNomme({ achat: 'Achat', vente: 'Vente' }).optional(),
+}).superRefine(refuserLeNegoceNonLitteral), { ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' } });
+
+/** Une offre d'établissement (`offreDEtablissementSchema`). */
+export type OffreDEtablissement = z.output<typeof offreDEtablissementSchema>;
+
 /** Les offres d'un établissement de la carte ou de son type au catalogue, une par `id`. Hors de toute scène, chacune en
  *  ouvre les portées VIDES (`ouvrirPortees`, source `'vide'`) : aucune référence locale d'une scène n'y résout. */
-export const offresDEtablissementSchema = listeCle(nommerChamps(ouvrirPortees(offreSchema, PORTEES_DE_LA_SCENE, 'vide'), metaDesChamps(offreSchema, { exigees: true })), 'id');
+export const offresDEtablissementSchema = listeCle(nommerChamps(ouvrirPortees(offreDEtablissementSchema, PORTEES_DE_LA_SCENE, 'vide'), metaDesChamps(offreDEtablissementSchema, { exigees: true })), 'id');

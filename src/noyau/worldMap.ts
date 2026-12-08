@@ -30,7 +30,7 @@ import type {
   worldMapParamsSchema,
 } from '../data/schemas/defs-scenes/worldmap';
 import type { Acces } from '../data/schemas/grammaire/acces';
-import type { Offre } from '../data/schemas/grammaire/offre';
+import type { Offre, OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -524,7 +524,7 @@ interface ServiceResolu {
   merchantArchetype?: string;
   /** Ce que le service offre au groupe : les offres de son type (catalogue `lieux-services.json`) puis les siennes, la
    *  sienne remplaçant celle du type sous le même id (`offresDuService`). */
-  offres: readonly Offre[];
+  offres: readonly OffreDEtablissement[];
   /** L'accès réservé de l'établissement déclaré (`PlaceService`), référencé ; absent : toujours ouvert. */
   acces?: Acces;
   /** La scène de l'établissement déclaré (`PlaceService.scene`). */
@@ -590,7 +590,7 @@ export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge'
 
 /** Les offres d'un service : celles de son type `duType`, puis les siennes `siennes`, la sienne remplaçant celle du type
  *  sous le même id. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
-function offresDuService(duType: readonly Offre[] = [], siennes: readonly Offre[] = []): Offre[] {
+function offresDuService(duType: readonly OffreDEtablissement[] = [], siennes: readonly OffreDEtablissement[] = []): OffreDEtablissement[] {
   const ids = new Set(siennes.map((o) => o.id));
   return [...duType.filter((o) => !ids.has(o.id)), ...siennes];
 }
