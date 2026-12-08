@@ -90,6 +90,8 @@ const NOMMES = [
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
+  // `capDuDessinDeCoque` (MyEdO/game#6461) : les caps dessinés de la coque d'un navire, `vehicles.json` › `dessins`.
+  'S|N',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
   'accuse-de-sorcellerie',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.

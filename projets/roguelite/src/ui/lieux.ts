@@ -44,7 +44,7 @@ const FOND = { w: 7, h: 4 };
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
   const plateau = dessinerLePlateau(terrainDeLaScene(sceneEnJeu(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere))));
   const { x: x0, y: y0 } = plateau.terrain.zoneJouable;
-  const places = heros.map((_, i) => placeDuPion(plateau, x0 + 2 + (i % 2) * 2, y0 + i, 1));
+  const places = heros.map((_, i) => placeDuPion(plateau, x0 + 2 + (i % 2) * 2, y0 + i, 1, 0));
   const pions = heros.map((h, i) => {
     const q = places[i];
     return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(apparenceDuCombattant(h.c), 'heros')}</div>`;

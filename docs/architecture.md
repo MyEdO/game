@@ -711,7 +711,10 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
 hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, zone `pions`) : la carte tactique d'une
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
-                            `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors, sur le
+                            `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
+                            `plateau` du noyau montre (`masqueDuRegard`) et levée à sa hauteur, la coque d'un navire
+                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, sans pion pour un navire montré
+                            par ses ponts (`TerrainEnVue.parLeursPonts`), arêtes par leur pièce, décors, sur le
                             hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
                             `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
                             `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`

@@ -320,6 +320,7 @@ export {
   CAPS_DES_PONTS,
   estPoseParSesPonts,
   coquesDeLaScene,
+  provenanceDesNavires,
   seMontreParLeMonde,
   stationsDuNavire,
   typesDeNavire,
@@ -362,7 +363,7 @@ export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
 export { toneOf, type CombatEvent } from './combatLog';
-export { tileFromKey, type Pt } from './monde/path';
+export { tileFromKey, tileKey, type Pt } from './monde/path';
 export {
   areteDessinee,
   aretesDeLaCouche,
@@ -373,6 +374,7 @@ export {
   plateauDeLaScene,
   regardDuJeu,
   REGARDS,
+  toutesLesAretesDeLaScene,
   type AreteDessinee,
   type PlateauDeLaScene,
   type Regard,
@@ -545,6 +547,7 @@ export {
   tileAt,
   heightAt,
   idDuCorps,
+  plancherPresent,
   porteAuteur,
   rectJouable,
   reposDeScene,
