@@ -39,6 +39,7 @@ import {
   libelleDuStatut,
   libelleDeCouleur,
   makeRNG,
+  offreDuRoleDeMJ,
   listesDeSorts,
   choixOuvertsDuGabarit,
   choixParDefautDuGabarit,
@@ -1243,13 +1244,20 @@ export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: r
 
 /** Ouvre à la graine `graine` la rencontre des `camps`, sans héros : chaque PNJ passé en ennemi authoré
  *  (`ennemiAuthoreDe`), les alliés du camp du groupe, sur l'arène commune en plein jour (`areneDuCombat`), à la cadence
- *  et aux dés fixés des préférences (`entreesDuJeu`) ; rend la partie, que l'appelant ferme à l'issue, et le résultat de
- *  l'entrée en rencontre. L'issue se lit pour le camp allié. MyEdO/game#5706, MyEdO/game#6541 */
-export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number): { partie: PartieDeLHote; entree: ResultatDeLAppel } {
+ *  et aux dés fixés des préférences (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège
+ *  de la page pris au rôle de MJ que le noyau offre (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les
+ *  résultats de ses appels. L'issue se lit pour le camp allié. MyEdO/game#5706, MyEdO/game#6541 */
+export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
   const adversaires = [...camps.ennemis.map(ennemiAuthoreDe), ...camps.allies.map((ent) => ({ ...ennemiAuthoreDe(ent), side: 'allie' as const }))];
   const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
   const o = ouvrirLeLancement(entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
-  return { partie: { ...o, lignes: 0, jour: null }, entree: o.lancement };
+  const recus = [o.lancement];
+  if (ennemisALaMain) {
+    const { net } = o.partie.etat();
+    const auSiege = offreDuRoleDeMJ(net).choix.find((c) => c.siege === net.mySeat);
+    if (auSiege) recus.push(o.partie.envoyer(auSiege.intention));
+  }
+  return { partie: { ...o, lignes: 0, jour: null }, recus };
 }
 
 /** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */
