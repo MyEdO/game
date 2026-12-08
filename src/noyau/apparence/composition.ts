@@ -187,11 +187,11 @@ export const variantesDeLaRace = (race: Pick<EntreeDuDataset<'raceAppearance'>, 
 
 /** Les pièces que porte sans tenue de carrière un membre de la race de rendu `race` : celles de la tenue de sa race
  *  (`tenue`), sinon aucune s'il va nu, sinon celles de la tenue `parDefaut` de la garde-robe (`tenueParDefaut`), chacune
- *  sous sa variante (`variantesDeLaRace`). MyEdO/game#6455 #6464 */
+ *  sous la variante qu'en déclare la tenue (`variantesPieces`). MyEdO/game#6455 #6464 */
 export function porteesDeLaTenueDeRace(race: string, cat: Catalogue = catalogueDuProcessus()): Portee[] {
   const ligne = entreeDe('raceAppearance', race, cat);
   const tenue = ligneDeGardeRobe('tenue', ligne?.tenue?.id, cat) ?? (ligne?.nu ? undefined : tenueParDefaut(cat));
-  return tenue ? porteesDeLaTenue(tenue.id, variantesDeLaRace(ligne, tenue.variantesPieces, cat), cat) : [];
+  return tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
 }
 
 /** `liste` sans les pièces que masque la tenue `tenue` (`masque`, #6455), quoi qui les apporte : une pièce variante se

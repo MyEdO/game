@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const champs = {
-  'raceAppearance.json': ['palette', 'paletteF', 'legs', 'dropHeadgear', 'tirageIndividuel', 'featureKeys', 'pose', 'tenue', 'sex', 'extremites'],
+  'raceAppearance.json': ['palette', 'paletteF', 'legs', 'dropHeadgear', 'tirageIndividuel', 'featureKeys', 'pose', 'sex', 'extremites'],
   'mutations.json': ['nonVisual'],
 };
 

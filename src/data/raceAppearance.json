@@ -86,7 +86,6 @@
       }
     },
     "allure": "brute",
-    "nu": true,
     "tenue": {
       "id": "harnais-de-brute"
     }
@@ -279,7 +278,6 @@
       "legs": 0.9
     },
     "allure": "brute",
-    "nu": true,
     "couleurs": {
       "peau": {
         "id": "peau-brun-fauve"
