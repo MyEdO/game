@@ -292,7 +292,7 @@ const lieuEcrit = (r: RefDeLieuEcrite): string =>
   (r.etablissement ? t('codex.lieu.etablissement', { etablissement: r.etablissement.id, lieu: r.lieu.id }) : t('codex.lieu', { lieu: r.lieu.id }));
 
 /** Le lieu d'une Condition de lieu, par son id ; absent, le lieu évalué (`MondeEnLecture.lieuEvalue`). MyEdO/game#5480 */
-const lieuDeLaConditionEcrit = (lieu: { id: string } | undefined): string => (lieu ? t('codex.lieu', { lieu: lieu.id }) : t('codex.lieuEvalue'));
+const lieuDeLaConditionEcrit = (lieu: RefDeLieuEcrite | undefined): string => (lieu ? lieuEcrit(lieu) : t('codex.lieuEvalue'));
 
 /** La compagnie que désigne une op du monde, par son id ; absente, celle du groupe. #5753 */
 const compagnieEcrite = (c: { id: string } | undefined): string =>

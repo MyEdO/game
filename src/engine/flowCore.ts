@@ -55,7 +55,7 @@ import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
 import { croissanceDuLieu, etablissementsBatis } from './croissances';
-import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -293,8 +293,8 @@ export function flagTerms(expr: string): { flag: string; negated: boolean }[] {
 
 /** Le lieu de la carte de l'état que désigne une Condition de lieu : son `lieu`, sinon le lieu évalué du monde
  *  (`MondeEnLecture.lieuEvalue`) ; `undefined` sans l'un ni l'autre, ou hors de la carte. MyEdO/game#5480 */
-function lieuDeLaCondition(lieu: { id: string } | undefined, monde: MondeEnLecture | undefined): CarteTenue['places'][number] | undefined {
-  const id = lieu?.id ?? monde?.lieuEvalue;
+function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLecture | undefined): CarteTenue['places'][number] | undefined {
+  const id = (lieu && refDeLieuDe(lieu).lieu) ?? monde?.lieuEvalue;
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 

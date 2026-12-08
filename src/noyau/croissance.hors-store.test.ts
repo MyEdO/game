@@ -134,6 +134,6 @@ describe('les Conditions de lieu `etablissements` et `croissance`', () => {
 
   it('sans `lieu`, elles lisent le lieu où se tient le groupe ; avec `lieu`, celui-là', () => {
     const ailleurs = monter(colonie(5), CATALOGUE, AILLEURS);
-    expect([vraie(monter(colonie(5)), cinq), vraie(ailleurs, cinq), vraie(ailleurs, { ...auPalier, lieu: { id: ICI } })]).toEqual([true, false, true]);
+    expect([vraie(monter(colonie(5)), cinq), vraie(ailleurs, cinq), vraie(ailleurs, { ...auPalier, lieu: { lieu: { id: ICI } } })]).toEqual([true, false, true]);
   });
 });
