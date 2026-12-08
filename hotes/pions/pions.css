@@ -46,6 +46,7 @@
 .pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #b9412c; transition: width .3s; }
 .pion.couche .corps { transform: var(--gisant); }
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
+.pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }

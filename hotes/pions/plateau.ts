@@ -385,7 +385,7 @@ const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boole
 
 /** La coque `c` (`TerrainEnVue.coques`) posée à sa hauteur sous le centre de ses ponts ou de son empreinte, à
  *  l'échelle des figurines, retournée si son cap le demande : un renvoi à son dessin (`renvoiAuDessin`), dans le cadre
- *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDuVehicule`, `src/data/schemas/grammaire/svg.ts`). */
+ *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDeLEmpreinte`, `src/data/schemas/grammaire/svg.ts`). */
 const dessinDeLaCoque = ({ id, centre: [x, y], hM, dessin: { svg, miroir } }: TerrainEnVue['coques'][number], projete: (x: number, y: number, hM: number) => [number, number], dessins: Map<string, string>) => {
   const [cx, cy] = projete(x, y, hM);
   const k = +ECHELLE_DES_FIGURINES.toFixed(4);
