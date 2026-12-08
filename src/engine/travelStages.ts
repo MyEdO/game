@@ -10,6 +10,8 @@ import type { ExposureSeverity } from './exposure';
 import { toDate } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
+import { evalCondition, type ConditionCtx } from './flowCore';
+import { valeurSansActeur } from './formule';
 
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
@@ -72,19 +74,26 @@ export interface GroupeEnRoute {
   enSelle: boolean;
 }
 
-/** EDOC 08 l.23, l.25, l.40 ; règle `voyage-etapes-km-par-etape` */
+/** Un profil du voyage par Étapes (`profils-de-voyage.json`). MyEdO/game#6498 */
+export type ProfilDeVoyage = EntreeDuDataset<'profilsDeVoyage'>;
+
+/** Le nombre d'Étapes du `trajet` : sa base, les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
+ *  ordre, chacun quand sa Condition sur le `groupe` en route est vraie ; une division arrondit à l'inférieur (maison).
+ *  EDOC 08 l.23, l.25, l.40 ; règle `voyage-etapes-km-par-etape` */
 export function stageCount(
   trajet: { km: number; etapes?: number },
   groupe: GroupeEnRoute | undefined,
+  profil: ProfilDeVoyage,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
-  let stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
-  if (groupe) {
-    if (groupe.mouvementMin <= 3) stages += Math.max(0, Math.floor(regle('voyage-etapes-groupe-lent', cat)));
-    else if (groupe.enSelle && groupe.mouvementMin >= 6) stages = Math.floor(stages / 2);
-  }
-  return Math.max(1, stages);
+  const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
+  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: groupe } : {}) };
+  const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {
+    if (!evalCondition(quand, ctx, cat)) return n;
+    return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
+  }, stages);
+  return Math.max(1, modifie);
 }
 
 /** EDOC 08 l.90 */

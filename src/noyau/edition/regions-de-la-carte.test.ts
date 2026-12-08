@@ -12,6 +12,7 @@ import { choixDuChamp, type ProjetDEdition } from '../sceneEditLecture';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { GUILDE, bibliothequeAvecLesFactions } from '../../engine/factionsDeTest.testkit';
 import { FORET, PRAIRIE, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
+import { EMPIRE, JUNGLE, avecLesProfils } from '../../engine/profilsDeVoyageDeTest.testkit';
 
 const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
 
@@ -117,6 +118,21 @@ describe('les régions de la carte à l’éditeur (MyEdO/game#5490)', () => {
     expect([posee, modifiee, retiree].map((x) => carte(x).regions![0])).toEqual([
       { id: 'region-0', label: 'Nouvelle région', milieux: [FORET], provenanceDesMilieux: maison },
       { id: 'region-0', label: 'Nouvelle région', milieux: [FORET, PRAIRIE], provenanceDesMilieux: maison },
+      { id: 'region-0', label: 'Nouvelle région' },
+    ]);
+  });
+
+  it('l’inspecteur pose le profil de voyage d’une région et sa provenance, le modifie et le retire (MyEdO/game#6498)', () => {
+    const projet = { scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: CARTE } as ProjetDEdition;
+    const region = jouer(ouvrirLEdition(projet, { duDepot: false }, avecLesProfils(bibliothequeAvecLesFactions())), { geste: 'document', document: 'carte' }, { geste: 'ajouter', sorte: 'region' });
+    const maison = { maison: 'la campagne le décide' };
+    const posee = jouer(region, valeur('region', 'region-0', ['provenanceDuProfilDeVoyage'], {}), valeur('region', 'region-0', ['provenanceDuProfilDeVoyage', 'maison'], maison.maison),
+      valeur('region', 'region-0', ['profilDeVoyage'], { id: EMPIRE }));
+    const modifiee = jouer(posee, valeur('region', 'region-0', ['profilDeVoyage', 'id'], JUNGLE));
+    const retiree = jouer(modifiee, valeur('region', 'region-0', ['profilDeVoyage']), valeur('region', 'region-0', ['provenanceDuProfilDeVoyage']));
+    expect([posee, modifiee, retiree].map((x) => carte(x).regions![0])).toEqual([
+      { id: 'region-0', label: 'Nouvelle région', profilDeVoyage: { id: EMPIRE }, provenanceDuProfilDeVoyage: maison },
+      { id: 'region-0', label: 'Nouvelle région', profilDeVoyage: { id: JUNGLE }, provenanceDuProfilDeVoyage: maison },
       { id: 'region-0', label: 'Nouvelle région' },
     ]);
   });
