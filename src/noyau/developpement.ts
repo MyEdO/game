@@ -74,14 +74,15 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
   return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? t('eff.batir.prerequis', { sorte: entree?.label ?? sorte }) : null;
 }
 
-/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), tenu par la
- *  compagnie du groupe qui le bâtit, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui
- *  le dit. Lustria 86 l.13 ; Lustria 88 l.39-41 */
-export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id']): EntreeDuJournal[] {
+/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
+ *  Bénédiction `benediction` que la composition a choisie, tenu par la compagnie du groupe qui le bâtit, sauf si
+ *  `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ;
+ *  Lustria 88 l.39-41 */
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], benediction?: NonNullable<PlaceService['benediction']>['id']): EntreeDuJournal[] {
   const s = get();
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
-  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1 };
+  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...(benediction === undefined ? {} : { benediction: { id: benediction } }) };
   const tenu = cleDuNoeud({ lieu: lieu.id, etablissement: neuf.id });
   ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {
     tenants: { ...s.tenants, [tenu]: { compagnie: { id: s.compagnieDuGroupe } } },

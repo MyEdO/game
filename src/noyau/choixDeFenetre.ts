@@ -43,7 +43,7 @@ import { ciblesDeDressage } from './dressageDInterlude';
 import { fromBrass, type Money } from '../engine/money';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, refusDeLaComposition, refusDeLaValeur, sortesABatir, type AxeDuBrouillon,
+  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, type AxeDuBrouillon,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -68,6 +68,8 @@ import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { LootGear } from './pendings';
+import type { PlaceService } from './worldMap';
+import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers } from './carriers';
@@ -262,6 +264,18 @@ const SPECIALISATION: CibleDeLaComposition<string> = {
 const BATIMENT: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
+};
+/** Les Bénédictions que choisit la structure bâtie qui la lit (`benedictionsABatir`). Lustria 86 l.82 */
+const BENEDICTION: CibleDeLaComposition<string> = {
+  lue: (d) => sortesABatir(d).length > 0,
+  liste: (_h, _def, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat) : []),
+  valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('spells', id, cat), id, 'Bénédiction').label,
+};
+/** Les établissements dont l'Activité vise la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 */
+const ETABLISSEMENT: CibleDeLaComposition<PlaceService> = {
+  lue: laisseLaBenedictionALEtablissement,
+  liste: (_h, _def, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
+  valeur: (sv) => sv.id, libelle: (sv, cat) => sv.label ?? garanti(entreeDe('lieuxServices', sv.kind.id, cat), sv.kind.id, 'établissement').label,
 };
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
@@ -509,6 +523,10 @@ export const OUVERTS_DU_CHOIX = {
     }),
     // Lustria 88 l.39-41
     batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
+    // Lustria 86 l.82
+    benediction: reglage('interlude', 'benediction', valeursDeLaCible('benediction', BENEDICTION), (s, pid, cat) => composee(s, pid, BENEDICTION.lue, cat)?.c.benediction ?? null),
+    // Lustria 88 l.27
+    etablissement: reglage('interlude', 'etablissement', valeursDeLaCible('etablissement', ETABLISSEMENT), (s, pid, cat) => composee(s, pid, ETABLISSEMENT.lue, cat)?.c.etablissement ?? null),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];

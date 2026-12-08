@@ -35,7 +35,7 @@ import {
 import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
 import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
 import { jouerLaRangee } from './rangeesDeTable';
-import { depenserDesActivites, type ModificateurDIntermede } from './opsDIntermede';
+import { depenserDesActivites, differerALaCloture, reporterALaProchaineAventure, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, Cloture } from './pendings';
 import type { TableStepDef } from './cascade';
@@ -56,7 +56,7 @@ import {
 } from './bourseFlow';
 import { lieuDuGroupe } from './worldMap';
 import { evalCondition } from '../engine/flowCore';
-import { apportAtteint, etablissementsBatis, structuresVacantes } from '../engine/croissances';
+import { apportAtteint, avecLaBenediction, etablissementsBatis, structuresVacantes } from '../engine/croissances';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
@@ -84,6 +84,7 @@ import {
   refusDeConfirmerLActivite,
   testDeGain,
   refusDeRetrait,
+  benedictionDeLaComposition,
   flowDeLActivite,
   prixDeLaComposition,
   specialisationChoisie,
@@ -124,7 +125,7 @@ import {
 } from '../engine/activities';
 import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
-import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
+import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { isFumble } from '../engine/oups';
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
@@ -376,9 +377,9 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
 }
 
 /** Les séjours que vaut l'interlude ouvert au lieu où se tient le groupe : pour chaque établissement bâti en fonction du
- *  lieu, la rangée `auSejour` de son niveau atteint (`apportAtteint`), jouée une fois par `jouerLaRangee` sur les
- *  participants quand son `when` est vrai au lieu, toutes évaluées avant d'en jouer aucune. Rend les lignes du journal.
- *  Lustria 86 l.82, l.90, l.100 */
+ *  lieu, la rangée `auSejour` de son niveau atteint (`apportAtteint`), la Bénédiction de l'établissement nommée dans ses ops
+ *  (`avecLaBenediction`), jouée une fois par `jouerLaRangee` sur les participants quand son `when` est vrai au lieu, toutes
+ *  évaluées avant d'en jouer aucune. Rend les lignes du journal. Lustria 86 l.82, l.90, l.100 */
 function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
   const ici = lieuDuGroupe(get());
   const ctx = conditionCtxDe(get());
@@ -388,7 +389,8 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
   const dus = etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), cat).flatMap((sv) => {
     const sorte = entreeDe('lieuxServices', sv.kind.id, cat);
     const sejour = vacants.has(sv.id) ? undefined : apportAtteint(sorte?.niveaux, sv.niveau, 'auSejour');
-    return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops: sejour.ops }] : [];
+    const ops = sv.benediction ? avecLaBenediction(sejour?.ops ?? [], sv.benediction.id) : sejour?.ops ?? [];
+    return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops }] : [];
   });
   const heros = get().party.filter((h) => !h.dead && get().interlude?.perHero[h.id]);
   return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros));
@@ -851,14 +853,13 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
     genre: 'standing', cible: h.id, camp: campOf(h), valeur: 1, statut: actorStatus(h, cat), raison: 'revenus',
   }));
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
-  const closeOps = [...(st.closeOps ?? [])];
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
     const issue = jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, 0);
     lines.push(...issue.lines);
-    if (issue.closeOps.length) closeOps.push({ ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: comptee.label, source: { kind: 'activite', id } }) });
+    differerALaCloture(get, set, h.id, { ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: comptee.label, source: { kind: 'activite', id } }) });
   }
-  return { lines, patch: { didRevenus: true, revenueBrass: st.revenueBrass + brass, ...(closeOps.length ? { closeOps } : {}) } };
+  return { lines, patch: { didRevenus: true, revenueBrass: st.revenueBrass + brass } };
 }
 
 /** Les Revenus que vaut l'Activité `pa` pour le héros dont la carrière la compte comme telle (`compteCommeRevenus`) :
@@ -890,12 +891,10 @@ const coutDeReputation = (h: Combatant, cat: Catalogue): number => {
  *  clôture ; le choix `pratiquer` l'a jugée (`refusDeLaComposition`). CRB 048 l.188 */
 function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef): void {
   const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
-  const st = garanti(heroState(get(), heroId), heroId, 'héros de l’interlude');
   const r = depenserPourLaReputation(get, set, h, coutDeReputation(h, get().catalogue), 1);
   const source: EffectSource = { kind: 'activite', id: def.id };
-  depenserDesActivites(get, set, heroId, def, {
-    closeOps: [...(st.closeOps ?? []), { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) }],
-  });
+  differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) });
+  depenserDesActivites(get, set, heroId, def);
   set({ party: [...get().party] });
   for (const l of r.lines) get().ecrireAuJournal(l);
 }
@@ -1309,19 +1308,16 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
 
 /** Joue sur `h` les ops d'issue `ops` de l'Activité `def` au DR `sl` : une issue sans objet se DIT (`applyOps` la tait),
  *  les ÉTATS sont rendus pour la clôture (les semaines ne s'écoulent qu'à la fermeture, et son repos dissiperait un État
- *  posé maintenant), le reste s'applique tout de suite. ACE 12 l.15 */
+ *  posé maintenant), celles « pendant la prochaine aventure » y partent (`reporterALaProchaineAventure`), le reste
+ *  s'applique tout de suite. ACE 12 l.15 */
 function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, sl: number): { lines: EntreeDuJournal[]; closeOps: GameOp[] } {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { sl, source });
   if (sansObjet) lines.push(ligneDeTexte(sansObjet));
-  const immediate = ops.filter((o) => o.op !== 'condition');
-  if (immediate.length) {
-    lines.push(...applyOps(h, immediate, { idNeuf: get().forgerUnId, auteurId: null,
-      rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue,
-      ...crochetsDeCorruption(get, set),
-    }));
-  }
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set) };
+  const immediate = reporterALaProchaineAventure(get, set, h.id, ops.filter((o) => o.op !== 'condition'), ctx);
+  if (immediate.length) lines.push(...applyOps(h, immediate, ctx));
   return { lines, closeOps: ops.filter((o) => o.op === 'condition') };
 }
 
@@ -1401,11 +1397,9 @@ function appliquerLActivite(get: Get, set: Set): void {
     lines.push(...fireOwnTestFailed(get, pa.heroId, { sl: pa.sl, rng: battleRng(), set }));
     lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   }
-  // Écriture UNIQUE : consomme l'Activité + fusionne closeOps différés + patch des résolveurs.
-  depenserDesActivites(get, set, pa.heroId, def, {
-    ...(closeOps.length ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) }] } : {}),
-    ...patch,
-  });
+  // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
+  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) });
+  depenserDesActivites(get, set, pa.heroId, def, patch);
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
 }
@@ -1633,7 +1627,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const cat = get().catalogue;
     conclureLaPrise(get, set, {
       offre: { ...def, prix: prixDeLaComposition(def, c, cat) },
-      flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), c.batiment),
+      flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), c.batiment, benedictionDeLaComposition(get(), def, c)),
       nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
     }, 0);
     depenserDesActivites(get, set, heroId, def);
@@ -1686,6 +1680,8 @@ export function choixDInterlude(get: Get, set: Set) {
       animal: poser('animal'),
       discipline: poser('discipline'),
       batiment: poser('batiment'),
+      benediction: poser('benediction'),
+      etablissement: poser('etablissement'),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },
   } satisfies Partial<CorpsDesChoix>;

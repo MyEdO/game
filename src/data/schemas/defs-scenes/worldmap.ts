@@ -33,7 +33,7 @@ import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../g
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
-import { apportDuNiveau } from '../../../engine/croissances';
+import { apportDuNiveau, litLaBenediction } from '../../../engine/croissances';
 import { signalDuPortSchema } from '../defs/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
@@ -122,6 +122,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   label: z.string().optional(),
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
+  benediction: ref('spell').optional(),
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
@@ -133,14 +134,16 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   refuserLAccesMuet(service, ctx, 'un établissement');
   if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
 }), (lire) => {
-  const cat = lire.catalogueLu('serviceDeLieu');
+  const cat = lire.catalogueLu('serviceDeLieu', 'spell');
   return (service, ctx) => {
     const faute = fauteDuNiveau(service, cat());
     if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
     const enPlus = fauteDuRavitaillementEnPlus(service, cat());
     if (enPlus) ctx.addIssue({ code: 'custom', path: ['ravitaillementEnPlus'], message: enPlus });
+    const benediction = fauteDeLaBenediction(service, cat());
+    if (benediction) ctx.addIssue({ code: 'custom', path: ['benediction'], message: benediction });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -154,6 +157,17 @@ export function fauteDuNiveau(service: { kind: { id: string }; niveau?: number }
 export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niveau?: number; ravitaillementEnPlus?: 1 }, cat: Catalogue): string | null {
   return service.ravitaillementEnPlus !== undefined && apportDuNiveau(service, cat) <= 0
     ? `ravitaillement en plus : la sorte « ${service.kind.id} » n’apporte aucun ravitaillement à ce niveau.` : null;
+}
+
+/** La faute de la Bénédiction d'un établissement : absente sur une sorte qui la lit (`litLaBenediction`), posée sur une
+ *  autre, ou d'une autre famille que les Bénédictions (`beni`) ; `null` sans faute. Lustria 86 l.82 */
+export function fauteDeLaBenediction(service: { kind: { id: string }; benediction?: { id: string } }, cat: Catalogue): string | null {
+  const lue = litLaBenediction(service.kind.id, cat);
+  if (lue && !service.benediction) return `Bénédiction : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.`;
+  if (!service.benediction) return null;
+  if (!lue) return `Bénédiction : la sorte « ${service.kind.id} » n’en lit aucune.`;
+  const famille = entreeDe('spells', service.benediction.id, cat)?.family;
+  return famille === 'beni' ? null : `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.`;
 }
 
 const libelleDuPoiSchema = z.string();

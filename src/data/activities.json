@@ -2354,8 +2354,7 @@
               "corps-a-corps",
               "projectiles"
             ],
-            "enAventure": true,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       }
@@ -2466,7 +2465,7 @@
               "competences": [
                 "savoir"
               ],
-              "pourLaProchaineAventure": true
+              "pourLaProchaineAventure": "jusquALaFin"
             },
             {
               "op": "expertTrouve"
@@ -2493,7 +2492,7 @@
                 "competences": [
                   "savoir"
                 ],
-                "pourLaProchaineAventure": true
+                "pourLaProchaineAventure": "jusquALaFin"
               },
               {
                 "op": "expertTrouve"
@@ -2561,7 +2560,7 @@
                   "competences": [
                     "savoir"
                   ],
-                  "pourLaProchaineAventure": true
+                  "pourLaProchaineAventure": "jusquALaFin"
                 },
                 {
                   "op": "expertTrouve"
@@ -2606,7 +2605,7 @@
                     "competences": [
                       "savoir"
                     ],
-                    "pourLaProchaineAventure": true
+                    "pourLaProchaineAventure": "jusquALaFin"
                   },
                   {
                     "op": "expertTrouve"
@@ -6003,6 +6002,71 @@
     "maison": "Timber : la marchandise Bois (`bois-mer`), 1 Timber pesant 1 Encombrement (Lustria 86 l.40, l.52). Double quart (Lustria 88 l.17) : le Test d’Endurance conditionne les +10 Timber ; un échec ne les donne pas et pose l’État Exténué, lecture révisable de la règle laissée ouverte. La maladie d’un Échec Impressionnant ou Stupéfiant suit la règle optionnelle « Maladie du double quart de Déforestation ».",
     "stake": "10 Bois au fret de la colonie. Double quart, Test d’Endurance Accessible : +10 Bois sur une réussite, l’État Exténué sur un échec. Équipe de bûcherons, Test de Commandement Accessible : +20 Bois sur une réussite, +10 sur un échec. Chaque Déforestation repousse d’un cran la jungle qui avance.",
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "communion-avec-les-anciens",
+    "type": "activities",
+    "label": "Communion avec les Anciens",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attuning-with-the-ancients",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0557156309b1feca"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 216,
+      "note": "Lustria 88 l.21-27"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "skill": {
+              "id": "priere"
+            },
+            "deLaBenediction": true,
+            "illimite": true,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "monument"
+      ],
+      "min": 1,
+      "enFonction": true
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie qui a un Monument en fonction permet cette Activité.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 216
+      }
+    },
+    "maison": "Attuning With the Ancients : « any Pray Test rolls » donne un jeton jamais consommé pour l’aventure suivante, sur la seule Bénédiction du Monument choisi."
   },
   {
     "id": "construction",

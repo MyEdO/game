@@ -88,7 +88,7 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], enAventure: true, pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
     return hero;
   }
 
@@ -106,13 +106,5 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
     openFailedTest(hero.id, { skill: { id: 'charme' } });
     banc.getState().jetRelancer('test');
     expect([banc.getState().pendingTest!.rerolled ?? false, hasActiveFlag(banc.getState().party[0], 'freeReroll')]).toEqual([false, true]);
-  });
-
-  it('entre deux aventures, le Test de Corps à corps ne se relance pas', () => {
-    const hero = entraine();
-    banc.setState({ party: [hero], interlude: { weeks: 1, phase: 'activities', perHero: {} } as never });
-    openFailedTest(hero.id, { skill: { id: 'corps-a-corps', spec: 'base' } });
-    banc.getState().jetRelancer('test');
-    expect(banc.getState().pendingTest!.rerolled ?? false).toBe(false);
   });
 });

@@ -251,7 +251,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
-    expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: true })).toBe('peut relancer son prochain Test raté (Calme, Athlétisme) pour la prochaine aventure');
+    expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer son prochain Test raté (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, mod: -10 })).toBe('subit −10 aux Tests d’Athlétisme');
     expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');

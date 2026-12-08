@@ -286,17 +286,19 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
  *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
 export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
 
-/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, sur le prérequis de ce
- *  niveau, sans rien payer : la composition de l'interlude en a payé le coût (`prixDeLaComposition`). Une Activité l'écrit
- *  sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit sur la sorte choisie (`flowDeLActivite`) :
- *  exactement l'un des deux. Lustria 88 l.39-41 */
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, avec sa Bénédiction
+ *  `benediction`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
+ *  (`prixDeLaComposition`). Une Activité l'écrit sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit
+ *  sur la sorte et la Bénédiction choisies (`flowDeLActivite`) : exactement l'un des deux. Lustria 86 l.82 ;
+ *  Lustria 88 l.39-41 */
 export const batirSchema = nommerChamps(z.strictObject({
   type: z.literal('batir'),
   sortes: refs('serviceDeLieu', { min: 1 }).optional(),
   sorte: ref('serviceDeLieu').optional(),
+  benediction: ref('spell').optional(),
 }).superRefine((v, ctx) => {
   if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
-}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" } });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, benediction: { label: "Bénédiction" } });
 
 /** MSRC 04 l.57-70 */
 export const recolterSchema = nommerChamps(z.strictObject({

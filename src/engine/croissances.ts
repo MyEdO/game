@@ -9,6 +9,7 @@ import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, ty
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ApportDuNiveau, NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { GameOp } from './ops';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
  *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`). Lustria 87 l.127 */
@@ -65,6 +66,28 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
  *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau. Lustria 86 l.30 */
 export const apportAtteint = <K extends keyof ApportDuNiveau>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
   (niveaux ?? []).slice(0, niveau ?? 0).reduce<ApportDuNiveau[K] | undefined>((apport, n) => n.apporte?.[cle] ?? apport, undefined);
+
+/** L'op `o` laisse-t-elle son sort à la Bénédiction d'un établissement (`PlaceService.benediction`) : un `sortOuvert` sans
+ *  `spell`, un jeton `deLaBenediction`. Lustria 86 l.82 ; Lustria 88 l.27 */
+export const laisseLaBenediction = (o: GameOp): boolean =>
+  (o.op === 'sortOuvert' && o.spell === undefined) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
+
+/** La sorte `sorte` lit-elle la Bénédiction de l'établissement : un séjour de l'un de ses niveaux laisse son sort à la
+ *  Bénédiction (`laisseLaBenediction`). SEULE lecture, du validateur de l'établissement et de la composition qui le bâtit.
+ *  Lustria 86 l.82 */
+export const litLaBenediction = (sorte: string, cat: Catalogue): boolean =>
+  (entreeDe('lieuxServices', sorte, cat)?.niveaux ?? []).some((n) => (n.apporte?.auSejour?.ops ?? []).some(laisseLaBenediction));
+
+/** Les ops `ops` où la Bénédiction `benediction` (id de sort) d'un établissement nomme le sort qu'elles lui laissent
+ *  (`laisseLaBenediction`). Lustria 86 l.82 ; Lustria 88 l.27 */
+export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benediction: Id<'spell'>): O[] {
+  return ops.map((o): O => {
+    if (o.op === 'sortOuvert' && !o.spell) return { ...o, spell: { id: benediction } };
+    if (o.op !== 'grantReverseToken' || !o.deLaBenediction) return o;
+    const { deLaBenediction: _, ...jeton } = o;
+    return { ...jeton, sort: { id: benediction } } as O;
+  });
+}
 
 /** L'apport du niveau atteint de l'établissement `s` au ravitaillement de son lieu (`apportAtteint`) ; 0 sans.
  *  Lustria 86 l.30 */

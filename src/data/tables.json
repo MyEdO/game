@@ -3927,7 +3927,7 @@
             "op": "attrMod",
             "attr": "fortune",
             "mod": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -4807,7 +4807,7 @@
               "id": "cieux"
             },
             "bonus": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           },
           {
             "op": "skillDRBonus",
@@ -4818,7 +4818,7 @@
               "id": "cieux"
             },
             "bonus": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -5115,7 +5115,7 @@
             "op": "charDRBonus",
             "characteristic": "sociabilite",
             "bonus": -1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ],
         "maison": "Inclement Weather : Tests sociaux = Tests de Sociabilité du moteur (`isSocialTest`)"
@@ -5348,7 +5348,7 @@
             "op": "charDRBonus",
             "characteristic": "sociabilite",
             "bonus": -1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ],
         "maison": "Glorious Weather : Tests sociaux = Tests de Sociabilité du moteur (`isSocialTest`)"
@@ -6343,7 +6343,7 @@
         "ops": [
           {
             "op": "maladresseIgnoree",
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -6463,7 +6463,7 @@
             "op": "attrMod",
             "attr": "fortune",
             "mod": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -6845,7 +6845,7 @@
             "op": "attrMod",
             "attr": "fortune",
             "mod": -1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -6872,7 +6872,7 @@
           {
             "op": "chanceInterdite",
             "characteristic": "sociabilite",
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -8170,7 +8170,7 @@
                   "op": "attrMod",
                   "attr": "resolve",
                   "mod": 1,
-                  "pourLaProchaineAventure": true
+                  "pourLaProchaineAventure": "pendant"
                 }
               ]
             }
@@ -8404,7 +8404,26 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "priere"
+                },
+                "mod": 20,
+                "sort": "ouvert",
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "maison": "Favour of the Heavens : « Characters gain » vaut pour chaque héros du groupe ; les Bénédictions « provided by Monuments » sont celles qu’un séjour ouvre (effet `sortOuvert`)"
       }
     ]
   }

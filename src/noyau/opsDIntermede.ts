@@ -4,9 +4,9 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { OpDIntermede } from '../engine/ops';
+import { gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
-import type { InterludeHeroState } from './interludeFlow';
+import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource } from '../engine/faits';
@@ -221,4 +221,26 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
   const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id);
   const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}) } } } });
+}
+
+/** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */
+const pendantLaProchaineAventure = (o: GameOp): boolean => 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure === 'pendant';
+
+/** Ajoute le lot `lot` aux issues que la clôture de l'interlude applique au héros `heroId` (`closeOps`, `cloreLInterlude`),
+ *  sur l'état du moment : POINT UNIQUE d'écriture des issues différées. */
+export function differerALaCloture(get: Get, set: Set, heroId: string, lot: LotDeCloture): void {
+  const itl = get().interlude;
+  const st = itl?.perHero[heroId];
+  if (!itl || !st || !lot.ops.length) return;
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, closeOps: [...(st.closeOps ?? []), lot] } } } });
+}
+
+/** Pendant un interlude, les ops de `ops` « pendant la prochaine aventure » qui visent le héros `heroId` de l'interlude partent
+ *  à ses issues différées sous le contexte gelé de `ctx` (`differerALaCloture`), pour qu'aucune n'agisse avant l'aventure ;
+ *  rend celles qui s'appliquent maintenant. POINT UNIQUE de routage des rangées, des séjours et des issues d'Activité.
+ *  LDB 23 l.209 ; Lustria 86 l.82, l.90 */
+export function reporterALaProchaineAventure(get: Get, set: Set, heroId: string, ops: readonly GameOp[], ctx: OpsCtx): GameOp[] {
+  const aReporter = get().interlude?.perHero[heroId] ? ops.filter(pendantLaProchaineAventure) : [];
+  if (aReporter.length) differerALaCloture(get, set, heroId, { ops: aReporter, ctx: gelerOpsCtx(ctx) });
+  return ops.filter((o) => !aReporter.includes(o));
 }

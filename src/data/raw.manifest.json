@@ -207,13 +207,6 @@
     "bloque": "Lustria 85 l.7 : l’acheteur préféré ; le marchand n’a aucune catégorie d’acheteur"
   },
   {
-    "id": "4e/lustrie#evenements-lustriens-lustrian-events",
-    "type": "raw.manifest",
-    "label": "Événements lustriens (Lustrian Events)",
-    "ticket": "#5480",
-    "bloque": "Lot E : Faveur des cieux (Lustria 87 l.143), sa rangée 99-100 n’a encore aucune op."
-  },
-  {
     "id": "4e/lustrie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Campagne en Lustrie (Lustria)",
