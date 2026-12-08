@@ -557,81 +557,27 @@
       0,
       0,
       0,
-      4,
-      4,
-      4,
-      2,
-      2,
-      2,
-      2,
-      3,
-      3,
-      3,
       0,
       0,
-      4,
-      4,
-      4,
-      4,
-      3,
-      3,
-      3,
       0,
       0,
       0,
       0,
       0,
-      4.6,
-      4.6,
-      4.6,
-      2.6,
-      2.6,
-      2.6,
-      2.6,
-      3.6,
-      3.6,
-      3.6,
       0,
       0,
-      4.9,
-      4.9,
-      4.9,
-      4.9,
-      3.6,
-      3.6,
-      3.6,
       0,
       0,
       0,
       0,
       0,
-      4,
-      4,
-      4,
-      2,
-      2,
-      2,
-      2,
-      3,
-      3,
-      3,
       0,
       0,
-      4,
-      4,
-      4,
-      4,
-      3,
-      3,
-      3,
       0,
       0,
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -653,9 +599,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -677,9 +620,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -701,9 +641,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -773,9 +710,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
       0,
       0,
       0,
@@ -797,9 +731,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
       0,
       0,
       0,
@@ -821,9 +752,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
       0,
       0,
       0,
@@ -845,9 +773,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
       0,
       0,
       0,
@@ -869,9 +794,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -893,9 +815,87 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -1686,6 +1686,222 @@
      "side": "E",
      "appearance": "mur-a-ossature-en-bois",
      "window": true
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 17,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 19,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 1,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 2,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 0,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
     }
    ],
    "entryPoints": {
@@ -1702,7 +1918,298 @@
    },
    "lisiere": {
     "id": "rue-de-ville"
-   }
+   },
+   "architecture": [
+    {
+     "id": "place",
+     "label": "Les maisons de la place",
+     "storeys": [
+      {
+       "id": "maison-du-coin-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-du-coin-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 1,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "echoppe-nord-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "echoppe-nord-z0-volume",
+         "foot": {
+          "x": 4,
+          "y": 1,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-a-pignon-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-a-pignon-z0-volume",
+         "foot": {
+          "x": 8,
+          "y": 1,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "halle-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "halle-z0-volume",
+         "foot": {
+          "x": 13,
+          "y": 1,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-nord-est-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-est-z0-volume",
+         "foot": {
+          "x": 17,
+          "y": 1,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-ouest-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 4,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-enduite-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-enduite-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 10,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "echoppe-sud-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "echoppe-sud-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 14,
+          "w": 3,
+          "h": 2
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "maison-du-coin",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 1,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "hip",
+       "pitchDeg": 50,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "echoppe-nord",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 4,
+         "y": 1,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-a-pignon",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 8,
+         "y": 1,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 55,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "halle",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 13,
+         "y": 1,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 52,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-nord-est",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 17,
+         "y": 1,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 50,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "maison-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 4,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "maison-enduite",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 10,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 50,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "echoppe-sud",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 14,
+         "w": 3,
+         "h": 2
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -2247,81 +2754,24 @@
       0,
       0,
       0,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
-      3,
-      3,
-      3,
-      3,
-      3,
-      2,
-      2,
-      2,
-      2,
       0,
       0,
       0,
       0,
       0,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
       0,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      2.6,
-      2.6,
-      2.6,
-      2.6,
       0,
       0,
       0,
       0,
       0,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
-      3,
-      3,
-      3,
-      3,
-      3,
-      2,
-      2,
-      2,
-      2,
       0,
       0,
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -2343,9 +2793,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -2367,9 +2814,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -2391,9 +2835,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -2463,9 +2904,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -2487,9 +2925,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -2511,9 +2946,81 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -3552,6 +4059,210 @@
      "y": 12,
      "side": "E",
      "appearance": "mur-en-bois"
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 17,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 18,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 19,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 1,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 2,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-bois"
     }
    ],
    "entryPoints": {
@@ -3568,7 +4279,228 @@
    },
    "lisiere": {
     "id": "quai-de-fleuve"
-   }
+   },
+   "architecture": [
+    {
+     "id": "quai",
+     "label": "Les entrepôts du quai",
+     "storeys": [
+      {
+       "id": "entrepot-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "entrepot-ouest-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "grand-entrepot-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "grand-entrepot-z0-volume",
+         "foot": {
+          "x": 5,
+          "y": 1,
+          "w": 5,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "comptoir-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "comptoir-z0-volume",
+         "foot": {
+          "x": 11,
+          "y": 1,
+          "w": 5,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "taverne-du-quai-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "taverne-du-quai-z0-volume",
+         "foot": {
+          "x": 16,
+          "y": 1,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "hangar-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "hangar-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 4,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "cabane-du-passeur-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "cabane-du-passeur-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 10,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "entrepot-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 1,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "hip",
+       "pitchDeg": 42,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "grand-entrepot",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 5,
+         "y": 1,
+         "w": 5,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "comptoir",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 11,
+         "y": 1,
+         "w": 5,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 50,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "taverne-du-quai",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 16,
+         "y": 1,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "hangar",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 4,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 42,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "cabane-du-passeur",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 10,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "shed",
+       "pitchDeg": 25,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "eaveSide": "E"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -4071,84 +5003,21 @@
       0,
       0,
       0,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
       0,
       0,
       0,
       0,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
       0,
       0,
       0,
       0,
       0,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
       0,
       0,
       0,
       0,
-      4,
-      4.6,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
       0,
       0,
       0,
@@ -4159,18 +5028,6 @@
       0,
       0,
       0,
-      4,
-      4.6,
-      4,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
       0,
       0,
       0,
@@ -4181,18 +5038,6 @@
       0,
       0,
       0,
-      4,
-      4.6,
-      4,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
       0,
       0,
       0,
@@ -4203,18 +5048,6 @@
       0,
       0,
       0,
-      4,
-      4.6,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
       0,
       0,
       0,
@@ -4225,13 +5058,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
       0,
       0,
@@ -4247,13 +5073,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
       0,
       0,
       0,
@@ -4269,13 +5088,6 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
       0,
       0,
       0,
@@ -4291,13 +5103,133 @@
       0,
       0,
       0,
-      3,
-      3.6,
-      3,
-      3,
-      3,
-      3,
-      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -5077,8 +6009,8 @@
      "x": 2,
      "y": 12,
      "side": "N",
-     "appearance": "mur-a-ossature-en-bois",
-     "window": true
+     "door": true,
+     "appearance": "porte"
     },
     {
      "x": 3,
@@ -5371,6 +6303,174 @@
      "y": 9,
      "side": "E",
      "appearance": "cloture-en-clayonnage"
+    },
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 17,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
     }
    ],
    "entryPoints": {
@@ -5387,7 +6487,333 @@
    },
    "lisiere": {
     "id": "rue-de-ville"
-   }
+   },
+   "architecture": [
+    {
+     "id": "ilot",
+     "label": "L’îlot de la ruelle",
+     "storeys": [
+      {
+       "id": "maison-du-coin-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-du-coin-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 1,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-nord-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-z0-volume",
+         "foot": {
+          "x": 4,
+          "y": 1,
+          "w": 5,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-haute-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-haute-z0-volume",
+         "foot": {
+          "x": 9,
+          "y": 1,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-nord-est-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-est-z0-volume",
+         "foot": {
+          "x": 13,
+          "y": 1,
+          "w": 5,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-ouest-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 4,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-du-fond-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-du-fond-z0-volume",
+         "foot": {
+          "x": 4,
+          "y": 4,
+          "w": 4,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-de-l-angle-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-de-l-angle-z0-volume",
+         "foot": {
+          "x": 8,
+          "y": 4,
+          "w": 5,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-sud-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-sud-ouest-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 8,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-a-pignon-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-a-pignon-z0-volume",
+         "foot": {
+          "x": 4,
+          "y": 8,
+          "w": 4,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "maison-du-coin",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 1,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "hip",
+       "pitchDeg": 45,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-nord",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 4,
+         "y": 1,
+         "w": 5,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-haute",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 9,
+         "y": 1,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-nord-est",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 13,
+         "y": 1,
+         "w": 5,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 4,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "maison-du-fond",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 4,
+         "y": 4,
+         "w": 4,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 38,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-de-l-angle",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 8,
+         "y": 4,
+         "w": 5,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 38,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-sud-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 8,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "maison-a-pignon",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 4,
+         "y": 8,
+         "w": 4,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 42,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -5938,14 +7364,6 @@
       0,
       0,
       0,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
       0,
       0,
@@ -5962,17 +7380,6 @@
       0,
       0,
       0,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      2,
-      2,
-      2,
       0,
       0,
       0,
@@ -5986,17 +7393,6 @@
       0,
       0,
       0,
-      4.4,
-      4.4,
-      4.4,
-      4.4,
-      4.4,
-      4.4,
-      4.4,
-      4.4,
-      2.6,
-      2.6,
-      2.6,
       0,
       0,
       0,
@@ -6010,17 +7406,6 @@
       0,
       0,
       0,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      3.7,
-      2,
-      2,
-      2,
       0,
       0,
       0,
@@ -6028,20 +7413,8 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2.6,
-      2,
       0,
       0,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
       0,
       0,
       0,
@@ -6052,10 +7425,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -6076,10 +7445,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -6100,10 +7465,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -6124,10 +7485,6 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2.6,
-      2,
       0,
       0,
       0,
@@ -6148,10 +7505,79 @@
       0,
       0,
       0,
-      2,
-      2.6,
-      2.6,
-      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -7157,6 +8583,162 @@
      "y": 4,
      "side": "N",
      "appearance": "palissade-de-pieux"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 16,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 17,
+     "y": 2,
+     "side": "N",
+     "appearance": "mur-enduit"
+    },
+    {
+     "x": 1,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-bois"
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-bois"
     }
    ],
    "entryPoints": {
@@ -7173,7 +8755,149 @@
    },
    "lisiere": {
     "id": "oree-des-bois"
-   }
+   },
+   "architecture": [
+    {
+     "id": "relais",
+     "label": "Le relais de poste",
+     "storeys": [
+      {
+       "id": "auberge-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "auberge-z0-volume",
+         "foot": {
+          "x": 7,
+          "y": 1,
+          "w": 8,
+          "h": 5
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "cuisine-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "cuisine-z0-volume",
+         "foot": {
+          "x": 15,
+          "y": 2,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "ecurie-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "ecurie-z0-volume",
+         "foot": {
+          "x": 1,
+          "y": 5,
+          "w": 4,
+          "h": 6
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [
+      {
+       "id": "auberge-facade-sud",
+       "z": 0,
+       "edges": [
+        {
+         "x": 10,
+         "y": 6,
+         "side": "N"
+        }
+       ],
+       "appearance": "auberge-relais-imperiale",
+       "features": [
+        {
+         "id": "enseigne-auberge",
+         "kind": "sign",
+         "edge": {
+          "x": 10,
+          "y": 6,
+          "side": "N"
+         },
+         "offset": 0.5,
+         "width": 1.2
+        }
+       ]
+      }
+     ],
+     "masses": [
+      {
+       "id": "auberge",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 7,
+         "y": 1,
+         "w": 8,
+         "h": 5
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 42,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "cuisine",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 15,
+         "y": 2,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "ecurie",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 1,
+         "y": 5,
+         "w": 4,
+         "h": 6
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "y"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -7987,27 +9711,6 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
-      0,
-      0,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
-      0,
-      0,
-      0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
-      0,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
@@ -8019,27 +9722,6 @@
       0,
       0,
       0,
-      3.9,
-      3.9,
-      3.9,
-      3.9,
-      0,
-      0,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      0,
-      0,
-      0,
-      3.9,
-      3.9,
-      3.9,
-      3.9,
-      0,
-      3.9,
-      3.9,
-      3.9,
       0,
       0,
       0,
@@ -8051,27 +9733,62 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       6.5,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
@@ -8111,9 +9828,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8133,9 +9847,6 @@
       0,
       0,
       0,
-      3.9,
-      3.9,
-      3.9,
       0,
       0,
       0,
@@ -8143,9 +9854,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8165,9 +9873,6 @@
       0,
       0,
       0,
-      3.9,
-      3.9,
-      3.9,
       0,
       0,
       0,
@@ -8175,9 +9880,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8207,9 +9909,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8303,9 +10002,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8335,9 +10031,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8367,9 +10060,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -8399,9 +10089,43 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -8626,17 +10350,6 @@
    ],
    "entities": [
     {
-     "id": "decor-0",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 7,
-      "y": 3
-     }
-    },
-    {
      "id": "decor-1",
      "kind": "prop",
      "decor": {
@@ -8645,39 +10358,6 @@
      "pos": {
       "x": 16,
       "y": 4
-     }
-    },
-    {
-     "id": "decor-2",
-     "kind": "prop",
-     "decor": {
-      "id": "epi-de-faite"
-     },
-     "pos": {
-      "x": 12,
-      "y": 3
-     }
-    },
-    {
-     "id": "decor-3",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 21,
-      "y": 3
-     }
-    },
-    {
-     "id": "decor-4",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 3,
-      "y": 7
      }
     },
     {
@@ -10083,7 +11763,288 @@
    },
    "lisiere": {
     "id": "village-du-reikland"
-   }
+   },
+   "architecture": [
+    {
+     "id": "village",
+     "label": "Le village",
+     "storeys": [
+      {
+       "id": "maison-nord-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-ouest-z0-volume",
+         "foot": {
+          "x": 6,
+          "y": 2,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "chapelle-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "chapelle-z0-volume",
+         "foot": {
+          "x": 12,
+          "y": 2,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-nord-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-z0-volume",
+         "foot": {
+          "x": 19,
+          "y": 2,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-nord-est-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-est-z0-volume",
+         "foot": {
+          "x": 24,
+          "y": 2,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "grange-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "grange-z0-volume",
+         "foot": {
+          "x": 24,
+          "y": 6,
+          "w": 3,
+          "h": 2
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-ouest-z0-volume",
+         "foot": {
+          "x": 2,
+          "y": 6,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-sud-ouest-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-sud-ouest-z0-volume",
+         "foot": {
+          "x": 2,
+          "y": 12,
+          "w": 3,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [
+      {
+       "id": "chapelle-facade-sud",
+       "z": 0,
+       "edges": [
+        {
+         "x": 14,
+         "y": 5,
+         "side": "N"
+        }
+       ],
+       "appearance": "chapelle",
+       "features": [
+        {
+         "id": "clocheton-chapelle",
+         "kind": "belfry",
+         "edge": {
+          "x": 14,
+          "y": 5,
+          "side": "N"
+         },
+         "offset": 0.5
+        }
+       ]
+      }
+     ],
+     "masses": [
+      {
+       "id": "maison-nord-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 6,
+         "y": 2,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 48,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "chapelle",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 12,
+         "y": 2,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 55,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-nord",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 19,
+         "y": 2,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-nord-est",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 24,
+         "y": 2,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 50,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "grange",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 24,
+         "y": 6,
+         "w": 3,
+         "h": 2
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 2,
+         "y": 6,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 48,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "y"
+      },
+      {
+       "id": "maison-sud-ouest",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 2,
+         "y": 12,
+         "w": 3,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "hip",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -10899,21 +12860,9 @@
       0,
       0,
       0,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
       0,
       0,
       0,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
       0,
       0,
       0,
@@ -10931,21 +12880,9 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
-      5,
-      5,
-      5,
       0,
       0,
       0,
-      3.5,
-      3.5,
-      3.5,
-      3.5,
-      3.5,
-      3.5,
       0,
       0,
       0,
@@ -10963,21 +12900,9 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
-      5,
-      5,
-      5,
       0,
       0,
       0,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
-      2.9,
       0,
       0,
       0,
@@ -10995,12 +12920,6 @@
       0,
       0,
       0,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
-      3.8,
       0,
       0,
       0,
@@ -11053,10 +12972,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -11085,10 +13000,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -11117,10 +13028,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -11149,10 +13056,6 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.9,
-      3.2,
       0,
       0,
       0,
@@ -11181,10 +13084,68 @@
       0,
       0,
       0,
-      3.2,
-      3.9,
-      3.9,
-      3.2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -11535,17 +13496,6 @@
     }
    ],
    "entities": [
-    {
-     "id": "decor-0",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 3,
-      "y": 8
-     }
-    },
     {
      "id": "decor-1",
      "kind": "prop",
@@ -12543,7 +14493,123 @@
    },
    "lisiere": {
     "id": "bocage"
-   }
+   },
+   "architecture": [
+    {
+     "id": "ferme",
+     "label": "La ferme",
+     "storeys": [
+      {
+       "id": "grange-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "grange-z0-volume",
+         "foot": {
+          "x": 8,
+          "y": 2,
+          "w": 6,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "longere-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "longere-z0-volume",
+         "foot": {
+          "x": 17,
+          "y": 2,
+          "w": 6,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "logis-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "logis-z0-volume",
+         "foot": {
+          "x": 2,
+          "y": 7,
+          "w": 4,
+          "h": 5
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "grange",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 8,
+         "y": 2,
+         "w": 6,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "longere",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 17,
+         "y": 2,
+         "w": 6,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 40,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "logis",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 2,
+         "y": 7,
+         "w": 4,
+         "h": 5
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 50,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "y"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -13371,11 +15437,6 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
@@ -13403,11 +15464,6 @@
       0,
       0,
       0,
-      3.9,
-      3.9,
-      3.9,
-      3.9,
-      3.9,
       0,
       0,
       0,
@@ -13435,11 +15491,6 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
@@ -13502,10 +15553,6 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
@@ -13534,10 +15581,6 @@
       0,
       0,
       0,
-      3.9,
-      3.9,
-      3.9,
-      3.9,
       0,
       0,
       0,
@@ -13566,10 +15609,6 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
@@ -13730,9 +15769,6 @@
       0,
       0,
       0,
-      2.6,
-      2.6,
-      2.6,
       0,
       0,
       0,
@@ -13762,9 +15798,6 @@
       0,
       0,
       0,
-      3.1,
-      3.1,
-      3.1,
       0,
       0,
       0,
@@ -13794,9 +15827,42 @@
       0,
       0,
       0,
-      2.6,
-      2.6,
-      2.6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -13995,28 +16061,6 @@
     }
    ],
    "entities": [
-    {
-     "id": "decor-0",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 21,
-      "y": 3
-     }
-    },
-    {
-     "id": "decor-1",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 25,
-      "y": 7
-     }
-    },
     {
      "id": "decor-2",
      "kind": "prop",
@@ -16126,7 +18170,8 @@
      "x": 26,
      "y": 14,
      "side": "E",
-     "appearance": "mur-en-bois"
+     "door": true,
+     "appearance": "solide-porte-en-bois"
     },
     {
      "x": 29,
@@ -16185,7 +18230,123 @@
    },
    "lisiere": {
     "id": "village-du-reikland"
-   }
+   },
+   "architecture": [
+    {
+     "id": "hameau",
+     "label": "Le hameau de l’orée",
+     "storeys": [
+      {
+       "id": "maison-nord-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-nord-z0-volume",
+         "foot": {
+          "x": 20,
+          "y": 2,
+          "w": 5,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "maison-du-puits-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-du-puits-z0-volume",
+         "foot": {
+          "x": 23,
+          "y": 6,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "remise-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "remise-z0-volume",
+         "foot": {
+          "x": 27,
+          "y": 13,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "maison-nord",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 20,
+         "y": 2,
+         "w": 5,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 48,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "maison-du-puits",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 23,
+         "y": 6,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "hip",
+       "pitchDeg": 45,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "remise",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 27,
+         "y": 13,
+         "w": 3,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 38,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -23118,18 +25279,6 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
-      0,
-      0,
-      0,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
       0,
       0,
       0,
@@ -23150,18 +25299,6 @@
       0,
       0,
       0,
-      3.9,
-      3.9,
-      3.9,
-      3.9,
-      0,
-      0,
-      0,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
-      4.6,
       0,
       0,
       0,
@@ -23182,18 +25319,42 @@
       0,
       0,
       0,
-      3.2,
-      3.2,
-      3.2,
-      3.2,
       0,
       0,
       0,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
-      3.6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -23754,17 +25915,6 @@
     }
    ],
    "entities": [
-    {
-     "id": "decor-0",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee"
-     },
-     "pos": {
-      "x": 9,
-      "y": 3
-     }
-    },
     {
      "id": "decor-1",
      "kind": "prop",
@@ -25093,7 +27243,88 @@
    },
    "lisiere": {
     "id": "bocage"
-   }
+   },
+   "architecture": [
+    {
+     "id": "ferme",
+     "label": "La ferme des champs",
+     "storeys": [
+      {
+       "id": "logis-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "logis-z0-volume",
+         "foot": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "grange-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "grange-z0-volume",
+         "foot": {
+          "x": 15,
+          "y": 2,
+          "w": 5,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "logis",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 8,
+         "y": 2,
+         "w": 4,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 48,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "grange",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 15,
+         "y": 2,
+         "w": 5,
+         "h": 3
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 42,
+       "material": {
+        "id": "chaume"
+       },
+       "ridge": "x"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -26007,6 +28238,445 @@
       0,
       0,
       0
+     ],
+     "crenellated": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-chateau",
+      "mur-de-chateau",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
      ]
     }
    ],
@@ -26383,20 +29053,6 @@
      "appearance": "herse"
     },
     {
-     "x": 10,
-     "y": 5,
-     "side": "N",
-     "door": true,
-     "appearance": "porte-de-ville"
-    },
-    {
-     "x": 11,
-     "y": 5,
-     "side": "N",
-     "door": true,
-     "appearance": "porte-de-ville"
-    },
-    {
      "x": 13,
      "y": 5,
      "side": "E",
@@ -26429,7 +29085,88 @@
    },
    "lisiere": {
     "id": "bosquets-de-feuillus"
-   }
+   },
+   "architecture": [
+    {
+     "id": "communs",
+     "label": "Les communs de la cour",
+     "storeys": [
+      {
+       "id": "ecuries-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "ecuries-z0-volume",
+         "foot": {
+          "x": 13,
+          "y": 5,
+          "w": 6,
+          "h": 1
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "forge-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "forge-z0-volume",
+         "foot": {
+          "x": 19,
+          "y": 5,
+          "w": 2,
+          "h": 2
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "ecuries",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 13,
+         "y": 5,
+         "w": 6,
+         "h": 1
+        }
+       ],
+       "levels": 1,
+       "profile": "shed",
+       "pitchDeg": 30,
+       "material": {
+        "id": "tuile"
+       },
+       "eaveSide": "S"
+      },
+      {
+       "id": "forge",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 19,
+         "y": 5,
+         "w": 2,
+         "h": 2
+        }
+       ],
+       "levels": 1,
+       "profile": "shed",
+       "pitchDeg": 30,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "eaveSide": "S"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -26546,8 +29283,8 @@
       "mur",
       "mur",
       "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -26569,8 +29306,8 @@
       "mur",
       "mur",
       "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
       "roche",
       "herbe",
       "herbe",
@@ -26985,8 +29722,8 @@
       13,
       13,
       13,
-      4,
-      4,
+      0,
+      0,
       0,
       0,
       0,
@@ -27008,8 +29745,8 @@
       13,
       16,
       13,
-      4,
-      4,
+      0,
+      0,
       0,
       0,
       0,
@@ -27343,6 +30080,445 @@
       0,
       0,
       0
+     ],
+     "crenellated": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-en-pierre",
+      "mur-en-pierre",
+      "mur-en-pierre",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-en-pierre",
+      "mur-en-pierre",
+      "mur-en-pierre",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-en-pierre",
+      "mur-en-pierre",
+      "mur-en-pierre",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
      ]
     }
    ],
@@ -27712,13 +30888,6 @@
    "desc": "Le pied d’une tour isolée sur la lande : son enclos de pierres sèches, ses ronces et ses rochers.",
    "walls": [
     {
-     "x": 8,
-     "y": 6,
-     "side": "N",
-     "door": true,
-     "appearance": "solide-porte-en-bois"
-    },
-    {
      "x": 5,
      "y": 10,
      "side": "N",
@@ -27801,6 +30970,55 @@
      "y": 9,
      "side": "E",
      "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 3,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 5,
+     "side": "N",
+     "door": true,
+     "appearance": "solide-porte-en-bois"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
     }
    ],
    "entryPoints": {
@@ -27817,7 +31035,53 @@
    },
    "lisiere": {
     "id": "lande-desolee"
-   }
+   },
+   "architecture": [
+    {
+     "id": "tour",
+     "label": "La tour",
+     "storeys": [
+      {
+       "id": "appentis-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "appentis-z0-volume",
+         "foot": {
+          "x": 10,
+          "y": 3,
+          "w": 2,
+          "h": 2
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [],
+     "masses": [
+      {
+       "id": "appentis",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 10,
+         "y": 3,
+         "w": 2,
+         "h": 2
+        }
+       ],
+       "levels": 1,
+       "profile": "shed",
+       "pitchDeg": 35,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "eaveSide": "E"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -27934,10 +31198,10 @@
       "mur",
       "mur",
       "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "mur",
       "mur",
       "mur",
@@ -27957,10 +31221,10 @@
       "mur",
       "mur",
       "mur",
-      "fosse",
-      "fosse",
-      "fosse",
-      "fosse",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "mur",
       "mur",
       "mur",
@@ -28373,10 +31637,10 @@
       6,
       6,
       8,
-      8,
-      8,
-      8,
-      8,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
       8,
       6,
       6,
@@ -28396,10 +31660,10 @@
       6,
       6,
       8,
-      5,
-      5,
-      5,
-      5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
       8,
       6,
       6,
@@ -28731,6 +31995,445 @@
       0,
       0,
       0
+     ],
+     "crenellated": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      null,
+      null,
+      null,
+      null,
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      null,
+      null,
+      null,
+      null,
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      "mur-de-forteresse-naine",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "mur-de-forteresse-naine",
+      null,
+      null,
+      null,
+      null,
+      "mur-de-forteresse-naine",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
      ]
     }
    ],
@@ -29218,15 +32921,15 @@
       "herbe",
       "herbe",
       "herbe",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -29241,15 +32944,15 @@
       "herbe",
       "herbe",
       "herbe",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -29264,15 +32967,15 @@
       "herbe",
       "mur",
       "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -29287,15 +32990,15 @@
       "mur",
       "mur",
       "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -29304,9 +33007,6 @@
       "herbe",
       "herbe",
       "herbe",
-      "mur",
-      "mur",
-      "mur",
       "dalle",
       "dalle",
       "dalle",
@@ -29323,36 +33023,39 @@
       "dalle",
       "dalle",
       "dalle",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "mur",
-      "mur",
-      "mur",
       "dalle",
-      "mur",
-      "dalle",
-      "mur",
-      "dalle",
-      "mur",
-      "dalle",
-      "dalle",
-      "dalle",
-      "mur",
-      "dalle",
-      "mur",
-      "dalle",
-      "mur",
       "dalle",
       "dalle",
       "herbe",
       "herbe",
       "herbe",
       "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "mur",
+      "dalle",
       "mur",
+      "dalle",
       "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "mur",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
       "dalle",
       "dalle",
       "herbe",
@@ -29373,9 +33076,9 @@
       "herbe",
       "herbe",
       "herbe",
-      "mur",
-      "mur",
-      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
       "dalle",
       "mur",
       "herbe",
@@ -29396,101 +33099,9 @@
       "herbe",
       "herbe",
       "herbe",
-      "mur",
-      "mur",
-      "mur",
       "dalle",
       "dalle",
-      "herbe",
-      "terre",
-      "terre",
-      "herbe",
-      "herbe",
-      "route",
-      "route",
-      "herbe",
-      "herbe",
-      "terre",
-      "terre",
-      "herbe",
       "dalle",
-      "dalle",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "mur",
-      "mur",
-      "mur",
-      "dalle",
-      "dalle",
-      "route",
-      "route",
-      "route",
-      "route",
-      "route",
-      "dalle",
-      "dalle",
-      "route",
-      "route",
-      "route",
-      "route",
-      "route",
-      "dalle",
-      "dalle",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "mur",
-      "mur",
-      "mur",
-      "dalle",
-      "dalle",
-      "route",
-      "route",
-      "route",
-      "route",
-      "route",
-      "dalle",
-      "dalle",
-      "route",
-      "route",
-      "route",
-      "route",
-      "route",
-      "dalle",
-      "dalle",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "mur",
-      "mur",
-      "mur",
-      "dalle",
-      "mur",
-      "herbe",
-      "terre",
-      "terre",
-      "herbe",
-      "herbe",
-      "route",
-      "route",
-      "herbe",
-      "herbe",
-      "terre",
-      "terre",
-      "herbe",
-      "dalle",
-      "dalle",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "mur",
-      "mur",
-      "mur",
       "dalle",
       "dalle",
       "herbe",
@@ -29511,9 +33122,101 @@
       "herbe",
       "herbe",
       "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "route",
+      "route",
+      "route",
+      "route",
+      "route",
+      "dalle",
+      "dalle",
+      "route",
+      "route",
+      "route",
+      "route",
+      "route",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "route",
+      "route",
+      "route",
+      "route",
+      "route",
+      "dalle",
+      "dalle",
+      "route",
+      "route",
+      "route",
+      "route",
+      "route",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "mur",
-      "mur",
-      "mur",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
       "dalle",
       "mur",
       "herbe",
@@ -29657,15 +33360,6 @@
       0,
       0,
       0,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
       0,
       0,
       0,
@@ -29680,15 +33374,24 @@
       0,
       0,
       0,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -29703,15 +33406,15 @@
       0,
       13,
       13,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -29726,26 +33429,6 @@
       5,
       13,
       13,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      7,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -29766,9 +33449,29 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       2.5,
       0,
@@ -29789,9 +33492,6 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -29812,9 +33512,12 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       2.5,
       0,
@@ -29835,9 +33538,6 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -29858,9 +33558,6 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -29881,9 +33578,6 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -29904,9 +33598,18 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       2.5,
       0,
@@ -29927,9 +33630,6 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -29950,9 +33650,12 @@
       0,
       0,
       0,
-      5,
-      5,
-      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       2.5,
       0,
@@ -30596,6 +34299,300 @@
      "y": 14,
      "side": "E",
      "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 14,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 15,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 16,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 15,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 15,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 15,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
     }
    ],
    "entryPoints": {
@@ -30612,7 +34609,113 @@
    },
    "lisiere": {
     "id": "bosquets-de-feuillus"
-   }
+   },
+   "architecture": [
+    {
+     "id": "monastere",
+     "label": "Le monastère",
+     "storeys": [
+      {
+       "id": "eglise-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "eglise-z0-volume",
+         "foot": {
+          "x": 8,
+          "y": 1,
+          "w": 9,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": []
+      },
+      {
+       "id": "aile-des-moines-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "aile-des-moines-z0-volume",
+         "foot": {
+          "x": 2,
+          "y": 5,
+          "w": 3,
+          "h": 10
+         }
+        }
+       ],
+       "roomZoneIds": []
+      }
+     ],
+     "facades": [
+      {
+       "id": "eglise-facade-sud",
+       "z": 0,
+       "edges": [
+        {
+         "x": 12,
+         "y": 5,
+         "side": "N"
+        }
+       ],
+       "appearance": "chapelle",
+       "features": [
+        {
+         "id": "clocheton-eglise",
+         "kind": "belfry",
+         "edge": {
+          "x": 12,
+          "y": 5,
+          "side": "N"
+         },
+         "offset": 0.5
+        }
+       ]
+      }
+     ],
+     "masses": [
+      {
+       "id": "eglise",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 8,
+         "y": 1,
+         "w": 9,
+         "h": 4
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 58,
+       "material": {
+        "id": "toit-ardoise"
+       },
+       "ridge": "x"
+      },
+      {
+       "id": "aile-des-moines",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 2,
+         "y": 5,
+         "w": 3,
+         "h": 10
+        }
+       ],
+       "levels": 1,
+       "profile": "gable",
+       "pitchDeg": 45,
+       "material": {
+        "id": "tuile"
+       },
+       "ridge": "y"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "scene",
@@ -30817,6 +34920,8 @@
       "herbe",
       "herbe",
       "herbe",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -30838,10 +34943,8 @@
       "herbe",
       "herbe",
       "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
+      "dalle",
+      "dalle",
       "herbe",
       "herbe",
       "herbe",
@@ -31256,8 +35359,8 @@
       1.2,
       2.4,
       3.6,
-      4.4,
-      4.4,
+      0,
+      0,
       3.6,
       2.4,
       1.2,
@@ -31279,8 +35382,8 @@
       1.2,
       2.4,
       3.6,
-      3.6,
-      3.6,
+      0,
+      0,
       3.6,
       2.4,
       1.2,
@@ -32062,6 +36165,42 @@
      "y": 9,
      "side": "E",
      "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
     }
    ],
    "entryPoints": {
