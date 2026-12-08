@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /**
  * Les toits du plateau des pions (MyEdO/game#6476) : la projection sert chaque nappe de toit montrée avec ses faces et
- * la tuile de couverture de sa matière, et dresse jusqu'à sa hauteur le mur qu'un toit couvre ; le plateau découpe
+ * la tuile de couverture de sa matière, et dresse jusqu'à sa hauteur, et jusqu'à l'égout du toit, le mur qu'un toit couvre ; le plateau découpe
  * chaque pan par case, trié après ce que la case porte, couvert de sa tuile posée sur son plan, et empile les pans d'une
- * arête couverte, le mur porteur au-dessus de sa pièce ; un décor qu'un toit gardé couvre ne se montre pas.
+ * arête couverte, le mur porteur au-dessus de sa pièce ; un décor qu'un toit gardé couvre ne se montre pas ; seuls les
+ * pans tournés vers le regard se peignent.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
@@ -31,6 +32,15 @@ describe('la projection des toits (#6476)', () => {
       expect(t.faces).toHaveLength(nappes[i].faces.length);
       expect(t.tuile).toBe(roofMaterial(nappes[i].material).motif ?? null);
     });
+  });
+
+  it('dresse le mur couvert jusqu’à l’égout de son toit, qu’un socle de relief hausse au-dessus de sa hauteur (MyEdO/game#6515)', () => {
+    const { w, h } = scene().dimensions;
+    const socle = Array.from({ length: w * h }, (_, k) => (k % w >= 2 && k % w <= 5 && Math.floor(k / w) >= 2 && Math.floor(k / w) <= 3 ? 4 : 0));
+    const surLeSocle = terrainDeLaScene({ ...scene(), layers: [{ ...scene().layers[0], height: socle }] });
+    const egout = buildRoofs({ ...scene(), layers: [{ ...scene().layers[0], height: socle }] })[0].eaveHeightM;
+    expect(surLeSocle.aretes.find((a) => a.cle === '2,2,N,0')?.etages).toBe(Math.round(egout / surLeSocle.metresParCase));
+    expect(egout / surLeSocle.metresParCase, 'plus haut que le mur seul').toBeGreaterThan(terrain.aretes.find((a) => a.cle === '2,2,N,0')!.etages);
   });
 
   it('dresse sur plusieurs pans le mur que le toit couvre, sur un seul celui qui est à ciel ouvert', () => {
@@ -106,5 +116,14 @@ describe('ce qu’un toit gardé couvre (MyEdO/game#6522)', () => {
 
   it('ne montre pas le décor posé sous un toit que le regard ne lève pas : le toit le cache', () => {
     expect(terrainDeLaScene(avecDecors()).decors.map((d) => d.id)).toEqual(['a-ciel-ouvert']);
+  });
+});
+
+describe('les pans que le regard voit (MyEdO/game#6515)', () => {
+  it('ne couvre de sa tuile que les pans tournés vers le regard : les pans qui lui font face couvrent celui qu’il voit par-dessous', () => {
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau(terrainDeLaScene(scene())).svg;
+    const couverts = [...el.querySelectorAll('path.toit')].filter((p) => p.getAttribute('fill')?.startsWith('url(')).map((p) => p.getAttribute('data-cle'));
+    expect(new Set(couverts)).toEqual(new Set(['roof:corps:nef:s-0']));
   });
 });

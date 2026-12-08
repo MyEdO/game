@@ -287,7 +287,8 @@ function normaleVersLeCiel(poly: readonly Sommet[], metresParCase: number): [num
 }
 
 /** Les nappes de toit `toits` (`TerrainEnVue.toits`) en morceaux à trier avec ce qui se dresse sur le plateau, chacun
- *  à sa profondeur : un pan découpé par case (`decoupeParLaCase`), trié après ce que porte sa case ; une face debout
+ *  à sa profondeur : un pan découpé par case (`decoupeParLaCase`), trié après ce que porte sa case, sauf le pan que le
+ *  regard voit par-dessous, que les pans tournés vers lui couvrent (MyEdO/game#6515) ; une face debout
  *  (rive, pignon) entière, à la profondeur de son milieu. Un pan porte la tuile de couverture de sa nappe, le faîtage
  *  vers le haut de la pente, un motif (`<pattern>`, `defs`) par pan qui la pose sur son plan ; teinte de sa matière,
  *  plus claire tourné vers le regard. Une face debout prend le ton de son flanc (`TONS`). Chaque morceau est voilé
@@ -306,6 +307,7 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
       morceaux.push([profondeur(cx + 0.375, cy + 0.375), hauteur(face.sommets), `<path class="toit" data-cle="${cle}" d="${chemin(face.sommets)}" fill="${TONS[ton](face.couleur)}" ${TRAIT}${voile(cx, cy, vue)}/>`]);
       return;
     }
+    if (nx + ny + (nz * TH) / HAUTEUR_D_ARETE <= 0) return;
     const teinte = melange(face.couleur, '#000000', Math.max(0, Math.min(0.45, 0.22 - (0.3 * (nx + ny)) / longueur)));
     let remplissage = teinte;
     if (tuile) {
