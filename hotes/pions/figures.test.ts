@@ -168,7 +168,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(long).toContain('<g transform="translate(14.0,-12.5) rotate(-5.0,13.5,-35)"><path d="M13.2,-38.6L16,-37.6');
       expect(figurine(humain([epee]), 'heros')).toContain('cx="19" cy="-50" r="2.5"');
       const auRepos = figurine(humain([], bras(2)), 'heros');
-      expect(auRepos, 'le poing au repos, rond, au bout du bras allongé').toContain('<g transform="translate(10.5,-52.5) scale(1,2) translate(-10.5,52.5)"><path d="M9.6,-54.6C15,-52.6 17,-45 15.8,-37L11.6,-37C11.6,-43 10.6,-48.6 8,-51Z" fill="#d6b596" stroke="#15100c" stroke-width=".8" stroke-linejoin="round"/></g><circle cx="13.6" cy="-17.5" r="2.4"');
+      expect(auRepos, 'le bras au repos, allongé depuis l’épaule').toContain('<g transform="translate(10.5,-52.5) scale(1,2) translate(-10.5,52.5)"><path d="M9.6,-54.6C15,-52.6 17,-45 15.8,-37L11.6,-37C11.6,-43 10.6,-48.6 8,-51Z" fill="#d6b596" stroke="#15100c" stroke-width=".8" stroke-linejoin="round"/></g>');
+      expect(auRepos, 'son poing, rond, au bout du bras allongé').toContain('<circle cx="13.6" cy="-17.5" r="2.4"');
     });
 
     it('tient la hallebarde du troll à sa taille, la hampe à la hauteur que lui donnent des bras sans allonge', () => {
@@ -181,43 +182,138 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
   });
 
-  describe('le corps voûté nu (#6444)', () => {
-    const id = 'race-voutee-des-figures', vetue = 'race-voutee-vetue-des-figures';
-    const teteDeTest = (race: string) => ({ type: 'garde-robe', id: race as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40"><path d="M0 0"/></svg>' } as const);
-    poserLeDataset('gardeRobe', (livre) => [...livre, teteDeTest(id), teteDeTest(vetue)]);
-    poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id, label: 'Race de test', gabarit: { id: 'moyen' }, allure: 'voute', nu: true },
-      { type: 'raceAppearance', id: vetue, label: 'Race vêtue de test', gabarit: { id: 'moyen' }, allure: 'voute' }]);
-    const couvrant = 'piece-couvrante-des-figures' as Id<'gardeRobe', 'piece'>;
-    const decouvrant = 'piece-decouvrante-des-figures' as Id<'gardeRobe', 'piece'>;
-    poserLeDataset('gardeRobe', (livre) => [...livre, { type: 'garde-robe', id: couvrant, kind: 'piece', label: 'Pièce couvrante', categorie: 'vetement', rang: 10, couvreLeTorse: true },
-      { type: 'garde-robe', id: decouvrant, kind: 'piece', label: 'Pièce découvrante', categorie: 'vetement', rang: 10 }]);
-    const peau = '#a0c8f0';
-    const torse = 'M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z';
-    const jambes = 'M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z';
-    const voute = (race: string, portees: Element[] = []) => figurine(humain([{ cle: { champ: 'tete', id: race }, label: 'Tête' }, ...portees], { palette: { peau } }), 'heros');
+  describe('toute allure porte ses pièces et son armure, à son squelette (#6464)', () => {
+    const ALLURES = ['debout', 'voute', 'brute', 'os'] as const;
+    const doc = (d: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${d}" fill="var(--vet1, #8a684d)"/></svg>`;
+    const T = { torse: 'M1,-40L2,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', deRace: 'M11,-40L12,-41', parDefaut: 'M13,-40L14,-41' };
+    const PEAU = { torse: 'M21,-40L22,-41', jambes: 'M25,-10L26,-11', dos: 'M27,-50L28,-51' };
+    const corpsDeRace = (griffes: boolean) => ({
+      type: 'garde-robe', id: `corps-${griffes ? 'griffu' : 'lisse'}-des-figures` as Id<'gardeRobe', 'corps-de-race'>, kind: 'corps-de-race', label: 'Corps de test',
+      dessins: { torse: doc(PEAU.torse), jambes: doc(PEAU.jambes), dos: doc(PEAU.dos) }, mains: 'peau', ...(griffes ? { griffes: true } : {}),
+    }) as LigneDeGardeRobe<'corps-de-race'>;
+    const raceAuCorps = (allure: string, griffes: boolean) => `race-${allure}-${griffes ? 'griffue' : 'lisse'}-des-figures`;
+    const race = (allure: string, nu = true) => `race-${allure}${nu ? '' : '-vetue'}-des-figures`;
+    const tenueDeRace = 'tenue-de-race-des-figures' as Id<'gardeRobe', 'tenue'>, tenueParDefaut = 'tenue-par-defaut-des-figures' as Id<'gardeRobe', 'tenue'>;
+    const piece = (nom: string) => `piece-${nom}-des-figures` as Id<'gardeRobe', 'piece'>;
+    const lignePiece = (nom: keyof typeof T, partie: 'torse' | 'jambes' | 'dos') =>
+      ({ type: 'garde-robe', id: piece(nom), kind: 'piece', label: nom, categorie: 'vetement', rang: 20, dessins: { [partie]: doc(T[nom]) } }) as LigneDeGardeRobe<'piece'>;
+    const tete = (id: string) => ({ type: 'garde-robe', id: id as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40"><path d="M0 0"/></svg>' } as const);
+    const ensemble = (tenue: Id<'gardeRobe', 'tenue'>, nom: keyof typeof T) =>
+      ({ type: 'garde-robe', id: `ensemble-${tenue}` as Id<'gardeRobe', 'ensemble'>, kind: 'ensemble', label: 'Ensemble de test', habille: { type: 'tenue', id: tenue }, pieces: [piece(nom)] }) as LigneDeGardeRobe<'ensemble'>;
+    poserLeDataset('gardeRobe', (livre) => [
+      ...livre.map((e) => (e.kind === 'tenue' && e.parDefaut ? { ...e, parDefaut: undefined } : e)),
+      ...ALLURES.flatMap((allure) => [tete(race(allure)), tete(race(allure, false)), tete(raceAuCorps(allure, true)), tete(raceAuCorps(allure, false))]), tete('race-de-tenue-des-figures'),
+      corpsDeRace(true), corpsDeRace(false),
+      lignePiece('torse', 'torse'), lignePiece('jambes', 'jambes'), lignePiece('dos', 'dos'), lignePiece('deRace', 'torse'), lignePiece('parDefaut', 'torse'),
+      { type: 'garde-robe', id: tenueDeRace, kind: 'tenue', label: 'Tenue de race de test' }, ensemble(tenueDeRace, 'deRace'),
+      { type: 'garde-robe', id: tenueParDefaut, kind: 'tenue', label: 'Tenue par défaut de test', parDefaut: true }, ensemble(tenueParDefaut, 'parDefaut'),
+    ]);
+    poserLeDataset('raceAppearance', (livre) => [...livre,
+      ...ALLURES.flatMap((allure) => [true, false].map((nu) => ({ type: 'raceAppearance', id: race(allure, nu), label: 'Race de test', gabarit: { id: 'moyen' }, allure, ...(nu ? { nu } : {}) }) as const)),
+      { type: 'raceAppearance', id: 'race-de-tenue-des-figures', label: 'Race vêtue de test', gabarit: { id: 'moyen' }, nu: true, tenue: { id: tenueDeRace } },
+      ...ALLURES.flatMap((allure) => [true, false].map((griffes) =>
+        ({ type: 'raceAppearance', id: raceAuCorps(allure, griffes), label: 'Race au corps de test', gabarit: { id: 'moyen' }, allure, nu: true, corps: { id: corpsDeRace(griffes).id } }) as const)),
+    ]);
+    const porte = (nom: keyof typeof T, par?: Element['par']): Element => ({ cle: { champ: 'piece', id: piece(nom) }, label: nom, ...(par ? { par } : {}) });
+    const pion = (id: string, portees: Element[] = []) => figurine(humain([{ cle: { champ: 'tete', id }, label: 'Tête' }, ...portees], { palette: { peau: '#a0c8f0' } }), 'heros');
+    const avant = (svg: string, ...traces: string[]) => traces.map((t) => svg.indexOf(t)).every((i, k, l) => i >= 0 && (k === 0 || l[k - 1]! < i));
+    const cuir = 'M-1.8,-49h3.6M-1.8,-45h3.6';
+    const plastron: Element = { cle: { champ: 'piece', id: 'plastron' }, label: 'Armure', groupeDArmure: 'cuir-souple' };
 
-    it('peint son torse et ses jambes de la peau de sa palette', () => {
-      const pion = voute(id);
-      expect(pion).toContain(`d="${torse}" fill="${peau}"`);
-      expect(pion, 'la peau assombrie aux jambes').toContain(`d="${jambes}" fill="#80a0c0"`);
+    it.each(ALLURES)('l’allure %s dessine le dos, les jambes, puis le torse sous son armure, chacun de ses pièces', (allure) => {
+      const svg = pion(race(allure), [porte('torse'), porte('jambes'), porte('dos'), plastron]);
+      expect(avant(svg, T.dos, T.jambes, T.torse, cuir), 'le dos, les jambes, puis le torse et son armure').toBe(true);
     });
 
-    it('couvre le torse d’une race voûtée vêtue, ou d’une race nue qui porte une pièce qui le couvre', () => {
-      const vetu = voute(vetue);
-      expect(vetu).toContain(`d="${torse}" fill="url(#f-8a684d)"`);
-      expect(vetu, 'les jambes brunes').toContain(`d="${jambes}" fill="#3a3228"`);
-      const enChemise = voute(id, [{ cle: { champ: 'piece', id: couvrant }, label: 'Pièce couvrante' }]);
-      expect(enChemise).toContain(`d="${torse}" fill="url(#f-8a684d)"`);
-      expect(enChemise).not.toContain(`d="${torse}" fill="${peau}"`);
+    const TRONC = { debout: 'M-10,-55C-12.6,-48', voute: 'M-11,-27C-15.6,-37', brute: 'M-17,-53C-21,-45', os: 'M0,-55V-35' } as const;
+    const JAMBES_UNIES = { debout: 'M-8.4,-36L-9.6,-9', voute: 'M-9,-26L-11,-3', brute: 'M-11.6,-30L-13,-3', os: 'M-4,-32L-5,-16' } as const;
+    const echappe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    it.each(ALLURES)('l’allure %s va nue en peau unie, sans étoffe ni métal, le tronc peint de sa peau', (allure) => {
+      const nu = pion(race(allure));
+      expect([nu.includes('url(#f-'), nu.includes('var(--vet')], 'ni métal ni étoffe').toEqual([false, false]);
+      expect(nu, 'le tronc peint de la peau').toMatch(new RegExp(`d="${echappe(TRONC[allure])}[^"]*" (fill|stroke)="#a0c8f0"`));
     });
 
-    it('une race vêtue qui porte une pièce de sa tenue ne prend pas la tenue par défaut, qu’une pièce d’objet lui laisse', () => {
-      const decouvrante = (par?: Element['par']): Element => ({ cle: { champ: 'piece', id: decouvrant }, label: 'Pièce découvrante', ...(par ? { par } : {}) });
-      const deLaTenue = decouvrante({ type: 'tenue', id: 'tenue-des-figures', label: 'Tenue' });
-      const nu = `d="${torse}" fill="${peau}"`;
-      expect(voute(vetue, [deLaTenue]), 'la tenue ne couvre pas le torse : torse nu').toContain(nu);
-      expect(voute(vetue, [decouvrante()]), 'sans tenue, la tenue par défaut couvre le torse').toContain(`d="${torse}" fill="url(#f-8a684d)"`);
-      expect(voute(vetue, [decouvrante({ type: 'trapping', id: 'objet-des-figures', label: 'Objet' })]), 'une pièce d’objet n’est pas une tenue').toContain(`d="${torse}" fill="url(#f-8a684d)"`);
+    it.each([
+      ['debout', [10.5, -52.5], -36], ['voute', [10, -48], -26], ['brute', [15, -51], -30], ['os', [9, -54], -32],
+    ] as const)('l’allure %s pose la cuirasse, les grèves et le bras armé à son épaule et sa hanche', (allure, [ex, ey], hanche) => {
+      const plate = (id: string): Element => ({ cle: { champ: 'piece', id }, label: 'Armure', groupeDArmure: 'plate' });
+      const hache: Element = { cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains: 1 };
+      const svg = pion(race(allure), [plate('plastron'), plate('tassettes'), hache]);
+      const [, sx = '1', sy = '1', ty = '0'] = /(?:<g transform="matrix\(([\d.]+) 0 0 ([\d.]+) 0 (-?[\d.]+)\)">)?<path d="M-10,-55C-12\.6,-48[^"]*" fill="url\(#f-acier\)"/.exec(svg) ?? [];
+      const [, dy = '0', bx, by] = /(?:<g transform="translate\(0,(-?[\d.]+)\)">)?<path d="M(-?[\d.]+),(-?[\d.]+)L[^"]*" stroke="#15100c" stroke-width="6"/.exec(svg) ?? [];
+      const pose = (x: number, y: number) => [+(+sx * x).toFixed(1), +(+sy * y + +ty).toFixed(1)];
+      expect([...pose(10.5, -52.5), pose(0, -36)[1]], 'l’épaule et la hanche de l’étalon, sur celles de l’allure').toEqual([ex, ey, hanche]);
+      expect([+bx!, +(+by! + +dy).toFixed(1)], 'le bras gauche part de son épaule').toEqual([-ex, ey]);
+      const [, gx = '1', gy = '1'] = /(?:<g transform="scale\(([\d.]+),([\d.]+)\)">)?<path d="M-8\.4,-36L-9\.6,-9[^"]*" fill="#7a7e86"/.exec(svg) ?? [];
+      expect([+(+gx * 10.5).toFixed(1), +(+gy * -36).toFixed(1)], 'les grèves, de la largeur de son épaule à sa hanche').toEqual([ex, hanche]);
+    });
+
+    it.each(ALLURES)('l’allure %s, sans arme, porte des manches d’acier sous des brassards de plate', (allure) => {
+      const brassards: Element = { cle: { champ: 'piece', id: 'brassards' }, label: 'Armure', groupeDArmure: 'plate' };
+      expect(pion(race(allure), [brassards])).toMatch(/(fill|stroke)="#b4b8c0"/);
+    });
+
+    const plate = (id: string): Element => ({ cle: { champ: 'piece', id }, label: 'Armure', groupeDArmure: 'plate' });
+    const tenue = (id: string, point: 'main' | 'secondaire', mains: 1 | 2 = 1, racine?: string): Element =>
+      ({ cle: { champ: 'apparence', id, ...(racine ? { racine } : {}) }, label: 'Objet', point, mains });
+    const EPAULIERE = 'M-10,-56C-17.6,-57.6', LAME = 'M17.6,-67C25,-72.4', RONDACHE = 'rx="10.6" ry="12.6"';
+    it.each(ALLURES.flatMap((allure) => [
+      [allure, 'sans arme', [], []],
+      [allure, 'à une main', [tenue('hache_naine', 'main', 1, 'hache')], [LAME]],
+      [allure, 'à deux mains', [tenue('hache_naine', 'main', 2, 'hache')], [LAME]],
+      [allure, 'à une main et au bouclier', [tenue('hache_naine', 'main', 1, 'hache'), tenue('rond', 'secondaire')], [LAME, RONDACHE]],
+    ] as const))('l’allure %s, %s, porte ses épaulières sur ses manches, sous son arme, son bouclier et ses poings (#6492)', (allure, _, portees, dessus) => {
+      const svg = pion(race(allure), [plate('epaulieres'), ...portees]);
+      const epaule = svg.indexOf(EPAULIERE), manche = svg.lastIndexOf('="#b4b8c0"');
+      const poings = [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"/g)].map((m) => m.index);
+      expect(manche >= 0 && manche < epaule, 'chaque manche d’acier sous l’épaulière').toBe(true);
+      expect(poings.length > 0 && poings.every((i) => i > epaule), 'chaque poing sur l’épaulière').toBe(true);
+      expect(dessus.map((t) => svg.indexOf(t) > epaule), 'l’arme et le bouclier sur l’épaulière').toEqual(dessus.map(() => true));
+    });
+
+    it.each(ALLURES)('l’allure %s prend la peau de chaque partie au corps de sa race, sous les pièces de cette partie, à la place de sa peau unie', (allure) => {
+      const svg = pion(raceAuCorps(allure, false), [porte('torse'), porte('jambes'), porte('dos')]);
+      expect(avant(svg, PEAU.dos, T.dos, PEAU.jambes, T.jambes, PEAU.torse, T.torse), 'chaque partie : sa peau dessinée, puis ses pièces').toBe(true);
+      expect(svg, 'le tronc uni de l’allure cède au torse dessiné').not.toContain(`d="${TRONC[allure]}`);
+      expect(svg, 'les jambes unies de l’allure cèdent aux jambes dessinées').not.toContain(`d="${JAMBES_UNIES[allure]}`);
+    });
+
+    const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
+    const hacheADeuxMains: Element = { cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains: 2 };
+    /** Chaque main peinte de la peau, et si des griffes d'encre la suivent. */
+    const mainsGriffues = (svg: string) => [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"[^>]*\/>(<path d="[^"]*" stroke="#15100c" stroke-width="1")?/g)].map((m) => m[1] !== undefined);
+    it.each(ALLURES.flatMap((allure) => [
+      [allure, 'au repos', [], allure === 'voute' ? 1 : 2], [allure, 'à l’épée', [epee], 2], [allure, 'à la hache à deux mains', [hacheADeuxMains], 2],
+    ] as const))('l’allure %s, %s, porte des griffes à chaque main sous un corps de race griffu, et sous lui seul', (allure, _, armes, mains) => {
+      expect(mainsGriffues(pion(raceAuCorps(allure, true), [...armes])), 'griffu : chaque main griffue').toEqual(Array(mains).fill(true));
+      expect(mainsGriffues(pion(raceAuCorps(allure, false), [...armes])), 'lisse : aucune griffe').toEqual(Array(mains).fill(false));
+    });
+
+    it.each(ALLURES.flatMap((allure) => [[allure, 1], [allure, 2]] as const))('l’allure %s, l’arme à %i main(s) passe devant la manche du bras qui la tient, sous son poing (#6492)', (allure, mains) => {
+      const svg = pion(race(allure), [{ ...hacheADeuxMains, mains }]);
+      const lame = svg.indexOf('M17.6,-67C25,-72.4');
+      const poings = [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"/g)].map((m) => m.index);
+      expect(lame, 'la lame dessinée').toBeGreaterThan(0);
+      expect(svg.lastIndexOf('stroke="#15100c" stroke-width="6"') < lame, 'chaque manche sous la lame').toBe(true);
+      expect(poings.filter((i) => i > lame).length, 'le poing de chaque main qui la tient, sur elle').toBe(mains);
+    });
+
+    it('sans tenue de carrière, porte la tenue de sa race, sinon rien s’il va nu, sinon la tenue par défaut', () => {
+      expect(pion('race-de-tenue-des-figures'), 'la tenue de sa race').toContain(T.deRace);
+      expect(pion(race('voute')), 'nu, sans tenue de race : rien').not.toContain(T.parDefaut);
+      expect(pion(race('voute', false)), 'vêtu, sans tenue de race : la tenue par défaut').toContain(T.parDefaut);
+      expect(pion(race('voute', false), [porte('torse', { type: 'trapping', id: 'objet-des-figures', label: 'Objet' })]), 'une pièce d’objet n’est pas une tenue').toContain(T.parDefaut);
+    });
+
+    it('une tenue de carrière passe devant celle de sa race et la tenue par défaut', () => {
+      const deCarriere = porte('torse', { type: 'tenue', id: 'tenue-des-figures', label: 'Tenue' });
+      for (const id of ['race-de-tenue-des-figures', race('voute', false)]) {
+        const svg = pion(id, [deCarriere]);
+        expect(svg, id).toContain(T.torse);
+        expect([svg.includes(T.deRace), svg.includes(T.parDefaut)], id).toEqual([false, false]);
+      }
     });
   });
 
@@ -307,5 +403,22 @@ describe('figurines depuis l’apparence de l’hôte', () => {
         expect(pretre.split(trace)).toHaveLength(3);
       });
     });
+  });
+});
+
+describe('la figurine d’un véhicule entier (MyEdO/game#6491)', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -400 360 440"><path class="caisse-temoin" d="M0,0"/></svg>';
+  const vehicule = (miroir: boolean): Apparence & Pick<CombattantProjete, 'vue'> => ({ portee: null, forme: null, vue: { svg, miroir, sommet: -150 } });
+
+  it('montre son dessin au cap dans le cadre de son empreinte, retourné s’il le demande, haut jusqu’à son sommet', () => {
+    expect(figurine(vehicule(false), 'heros')).toContain(imbriquee(svg, -180, -400, 360, 440));
+    expect(figurine(vehicule(false), 'heros')).toContain('scale(1,1)');
+    expect(figurine(vehicule(true), 'ennemi')).toContain('scale(-1,1)');
+    expect(hauteurDeLaFigurine(vehicule(false))).toBe(150);
+    expect(teteDeLaFigurine(vehicule(false), 'heros')).toEqual([0, -150]);
+  });
+
+  it('se cadre en buste de son sommet au bas de son cadre', () => {
+    expect(buste(vehicule(false), 'heros')).toMatch(/viewBox="-180 -150 360 190"[^>]*>.*caisse-temoin/);
   });
 });

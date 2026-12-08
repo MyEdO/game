@@ -38,8 +38,11 @@ const FROZEN_SRC_DATA = [
   'src/data/careerLevels.json',
   'src/data/creatures.json',
   'src/data/garde-robe.json',
+  'src/data/props.json',
   'src/data/spells.json',
+  'src/data/structureAppearance.json',
   'src/data/trappings.json',
+  'src/data/vehicles.json',
 ];
 
 /** Parcourt `dir` récursivement et rend les chemins relatifs à ROOT (séparateur `/`) des fichiers > seuil. */

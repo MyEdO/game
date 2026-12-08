@@ -1,5 +1,5 @@
-"""Données des arbres (#4335) : un GLB par décor `arbre`, `hetre`, `orme`, `pin`, `arbre-mort`, `souche` et `buisson` de
-`src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
+"""Données des arbres (#4335) : un GLB par décor `arbre`, `hetre`, `orme`, `saule`, `pin`, `arbre-mort`, `souche` et
+`buisson` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
 corpus : proportions d'adaptation, en mètres dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y,
 z vers le haut, origine à l'ancre) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 
@@ -11,6 +11,9 @@ z vers le haut, origine à l'ancre) ; un azimut est un angle en degrés dans le 
   houppier ovoïde haut (de 2,3 à 5,3 m) et dense, ses masses hautes et jointives, le bois caché.
 - `orme` : en vase. Fût trapu qui se divise vers 1,8 m en charpentières dressées puis ouvertes, nues sur deux mètres ;
   le houppier est en haut, large et plat (0,95 m de rayon de 3,6 à 4,4 m), ses masses basses et étalées.
+- `saule` : le saule pleureur. Fût épais et court, cinq charpentières en arc qui s'ouvrent vers 2 m ; chaque masse de
+  feuillage, au dessous étiré quatre fois et demie plus bas que son dessus, retombe en rideau sous le bout du bois qui la
+  porte, jusque sous le houppier, dans le cône que l'enveloppe laisse entre le pied du fût et le bas du feuillage.
 - `pin` : long fût nu, roux, à moignons de branches mortes ; houppier court, en trois plateaux d'aiguilles séparés, le
   fût visible entre eux, portés par des branches presque horizontales.
 - `arbre-mort` : un chicot. Tronc vrillé qui garde au pied des lanières d'écorce, creusé d'une cavité, fourchu : une
@@ -33,24 +36,26 @@ MATERIAUX = {
     "arbre": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
     "hetre": {"ecorce": ("bois", "ecorce-hetre"), "feuillage": ("vegetal", "feuillage")},
     "orme": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
+    "saule": {"ecorce": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
     "pin": {"ecorce": ("bois", "ecorce-pin"), "feuillage": ("vegetal", "feuillage")},
     "arbre-mort": {"bois-mort": ("bois", "bois-mort")},
     "souche": {"bois-mort": ("bois", "bois-mort")},
     "buisson": {"tiges": ("bois", "ecorce"), "feuillage": ("vegetal", "feuillage")},
 }
 
-CADUCS = ("arbre", "hetre", "orme", "buisson")
+CADUCS = ("arbre", "hetre", "orme", "saule", "buisson")
 """Les décors qui perdent leurs feuilles en hiver."""
 
 SELON = {
     "arbre": {"printemps": {"palette": {"vegetal": "#68a23e"}}, "automne": {"palette": {"vegetal": "#8c5229"}}, "hiver": {}},
     "hetre": {"printemps": {"palette": {"vegetal": "#74ac44"}}, "automne": {"palette": {"vegetal": "#b8642a"}}, "hiver": {}},
     "orme": {"printemps": {"palette": {"vegetal": "#62a03a"}}, "automne": {"palette": {"vegetal": "#d8ac34"}}, "hiver": {}},
+    "saule": {"printemps": {"palette": {"vegetal": "#8fb84a"}}, "automne": {"palette": {"vegetal": "#c9b13a"}}, "hiver": {}},
     "buisson": {"printemps": {"palette": {"vegetal": "#5e9c42"}}, "automne": {"palette": {"vegetal": "#7a2422"}}, "hiver": {}},
 }
 
 # Triangles montrés à la fois : d'un décor caduc, la plus lourde de ses deux tenues, en feuilles ou en ramure d'hiver.
-BUDGET_TRIANGLES = {"arbre": 4000, "hetre": 4000, "orme": 4000, "pin": 4000, "arbre-mort": 1500, "souche": 1200, "buisson": 2000}
+BUDGET_TRIANGLES = {"arbre": 4000, "hetre": 4000, "orme": 4000, "saule": 6000, "pin": 4000, "arbre-mort": 1500, "souche": 1200, "buisson": 2000}
 
 ANGLE_LISSE = {"ecorce": 40, "bois-mort": 40, "tiges": 40, "feuillage": 5}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : le feuillage reste facetté."""
@@ -107,6 +112,9 @@ FEUILLAGE = {
     "orme": {"variation": 0.20, "hauteur": 0.68, "aplati": 0.50, "lobes": (4, 0.30, 2.0), "creux": (2, 0.24, 3.0),
              "amplitude": (0.4, 1.0), "grain": 0.10, "assise": 0.40,
              "satellites": ((0.30, 0.34), 0.68, (-0.05, 0.25), (0.55, 0.80))},
+    "saule": {"variation": 0.15, "hauteur": 0.45, "aplati": 4.5, "lobes": (4, 0.26, 2.0), "creux": (2, 0.22, 3.0),
+              "amplitude": (0.4, 1.0), "grain": 0.10, "assise": 0.35,
+              "satellites": ((0.38, 0.50), 0.75, (-1.20, -0.30), (0.60, 0.85))},
     "pin": {"variation": 0.22, "hauteur": 0.36, "aplati": 0.40, "lobes": (5, 0.30, 2.0), "creux": (2, 0.25, 3.0),
             "amplitude": (0.4, 1.0), "grain": 0.10, "assise": 0.45,
             "satellites": ((0.14, 0.19, 0.23), 0.78, (-0.10, 0.14), (0.60, 0.85))},
@@ -148,6 +156,32 @@ ARBRES = {
         "arc": ((0.40, 0.12), (0.80, 0.55)),
         "rayons_charpentiere": (1.0, 0.80, 0.55, 0.30),
         "rayons_rameau": (0.022, 0.014, 0.007),
+        "enfoui": 0.5,
+        "moignons": [],
+    },
+    "saule": {
+        "tronc": "tronc",
+        "chemin": [(0.0, 0.0, 0.0), (0.05, -0.03, 0.90), (-0.05, 0.04, 1.90), (0.04, 0.03, 3.00), (-0.03, -0.03, 4.10), (0.0, 0.0, 5.00)],
+        "rayons": [0.300, 0.265, 0.230, 0.160, 0.085, 0.030],
+        "contreforts": ((15, 85, 160, 235, 305), 0.30, 0.30, 3),
+        "cime": 0.50,
+        "charpentieres": [
+            {"depart": 2.00, "azimut": 20, "portee": 1.05, "montee": 1.95, "rayon": 0.115, "masse": 0.54,
+             "rameaux": [(0.55, -65, 0.55, -0.20, 0.40), (0.80, 60, 0.50, -0.20, 0.42)]},
+            {"depart": 2.20, "azimut": 95, "portee": 1.00, "montee": 1.80, "rayon": 0.105, "masse": 0.55,
+             "rameaux": [(0.50, 60, 0.55, -0.20, 0.40), (0.80, -60, 0.45, -0.20, 0.38)]},
+            {"depart": 2.05, "azimut": 170, "portee": 1.08, "montee": 1.95, "rayon": 0.115, "masse": 0.60,
+             "rameaux": [(0.55, 65, 0.55, -0.20, 0.42), (0.80, -55, 0.50, -0.20, 0.40)]},
+            {"depart": 2.30, "azimut": 245, "portee": 1.00, "montee": 1.75, "rayon": 0.105, "masse": 0.55,
+             "rameaux": [(0.50, -60, 0.55, -0.20, 0.40), (0.80, 60, 0.45, -0.20, 0.38)]},
+            {"depart": 2.15, "azimut": 315, "portee": 1.04, "montee": 1.90, "rayon": 0.110, "masse": 0.58,
+             "rameaux": [(0.55, 60, 0.50, -0.20, 0.40)]},
+        ],
+        "fleche": [(3.50, 55, 0.60, 0.60, 0.50), (3.90, 200, 0.55, 0.55, 0.48), (4.30, 320, 0.40, 0.45, 0.40)],
+        "coude": (0.5, 0.15, 0.06),
+        "arc": ((0.40, 0.30), (0.80, 0.85)),
+        "rayons_charpentiere": (1.0, 0.80, 0.55, 0.30),
+        "rayons_rameau": (0.040, 0.026, 0.012),
         "enfoui": 0.5,
         "moignons": [],
     },

@@ -1,0 +1,13 @@
+{
+  "model": "decor--poule.glb",
+  "model_sha256": "d3468db3665b721db3713690d72d47634e22057c347689eb9fccd4e8d9f8c331",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

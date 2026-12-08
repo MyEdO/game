@@ -22,7 +22,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { couleurHexSchema, enumNomme, surchargePaletteSchema } from '../grammaire/valeurs';
+import { couleurHexSchema, enumNomme, surchargePaletteSchema, tuileDeMotifSchema } from '../grammaire/valeurs';
 import { type MaterialDomain } from '../materials.types';
 import { estObjet } from '../../../lib/objet.mjs';
 import { kitDeToitSchema } from './structureAppearance';
@@ -54,7 +54,7 @@ const chargeParDiscriminant = {
   prop: ['color', 'roughness', 'metalness', 'opacity'],
   roof: [
     'couverture', 'vueDeDessus', 'N', 'E', 'S', 'O', 'line',
-    'eaveOverhangM', 'soffite', 'fasciaDropM', 'fasciaThickM', 'fascia', 'ridgeCap', 'kit',
+    'eaveOverhangM', 'soffite', 'fasciaDropM', 'fasciaThickM', 'fascia', 'ridgeCap', 'kit', 'motif',
   ],
   relief: ['built', 'face', 'foot', 'slopeTop', 'shadeDark'],
 } as const satisfies Record<MaterialDomain, readonly string[]>;
@@ -93,6 +93,7 @@ const doc = document(
     fascia: z.string().optional(),
     ridgeCap: z.string().optional(),
     kit: kitDeToitSchema.optional(),
+    motif: tuileDeMotifSchema.optional(),
     // ── domaine `relief`
     built: z.boolean().optional(),
     face: z.string().optional(),
@@ -135,6 +136,10 @@ const doc = document(
     kit: {
       label: 'Famille du kit de toit',
       hint: 'Les pièces 3D (faîtière) que l’hôte Godot pose sur les faîtes d’une nappe de cette couverture',
+    },
+    motif: {
+      label: 'Tuile de couverture',
+      hint: 'La tuile vectorielle nue, carrée (cadre « 0 0 64 64 », raccord sans couture d’un bord à l’autre), que l’hôte 2D pose sur chaque pan de toit de cette couverture : deux mètres de pan vus de face, le faîtage en haut et l’égout en bas, teinte par les variables CSS --teinte, --clair et --sombre. Une couverture sans tuile se montre par la couleur de son pan.',
     },
     built: { label: 'Relief bâti', hint: 'Ouvrage maçonné (vs relief naturel type talus)' },
     face: { label: 'Couleur de face', hint: 'Teinte de la face principale du relief' },

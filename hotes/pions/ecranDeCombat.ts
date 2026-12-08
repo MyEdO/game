@@ -92,7 +92,8 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus, avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  première pose, retiré quand le pas ne le montre plus, aucun pour un véhicule que le plateau montre lui-même
+ *  (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
@@ -104,7 +105,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
-  const pions = pionsDu(pas);
+  const pions = pionsDu(pas).filter((c) => !pas.terrain.parLeMonde.includes(c.id));
   for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
   for (const c of pions) {
     let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
@@ -115,14 +116,14 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
       calque.append(el);
     }
     poserLaFigurine(el, c);
-    const [x, y] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte);
+    const [x, y, z] = c.pos!;
+    const place = placeDuPion(plateau, x, y, c.empreinte, z);
     el.dataset.px = String(place.px);
     el.dataset.py = String(place.py);
     el.style.left = `${place.gauche}px`;
     el.style.top = `${place.haut}px`;
     el.style.zIndex = String(place.rang);
-    el.style.setProperty('--s', String(place.echelle));
+    el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
@@ -202,7 +203,7 @@ const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
  *  (`gisant`). */
-interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
+interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
   id: string;
   label: string;
   camp: 'heros' | 'ennemi';
@@ -210,6 +211,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
   max: number;
   x: number;
   y: number;
+  z: number;
   hors: boolean;
   /** Sa figure est couchée (`seCouche`). */
   couche: boolean;
@@ -219,7 +221,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
     id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme,
+    x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
 
@@ -385,7 +387,7 @@ function basculerLesOptionsDuSon(bouton: HTMLElement) {
 
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
-  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
+  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y || a.z !== q.z); });
   const effets = dureeDesEffets(p.effets);
   const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / (enCours?.vitesse ?? 1);
@@ -446,7 +448,7 @@ const VIE_DU_FLOTTANT_MS = 1500;
 
 /** Un repère sans figure à la place d'un pion sur la case `c`, d'où monte un flottant porté par une case. */
 function repere(c: CaseDEffet): HTMLElement {
-  const place = placeDuPion(plateau!, c.x, c.y, 1);
+  const place = placeDuPion(plateau!, c.x, c.y, 1, c.z ?? 0);
   const el = document.createElement('div');
   el.className = 'repere';
   el.style.left = `${place.gauche}px`;
@@ -675,7 +677,7 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
 function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(de ? echelleDe(de) : ECHELLE_DES_FIGURINES);
-  const centre = plateau!.centre(e.centre.x, e.centre.y, 1);
+  const centre = plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0);
   let arrivee = t0;
   if (de) {
     const pied = piedDe(de);
@@ -689,7 +691,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
     }
   }
   const nappe = e.nappe?.visuel;
-  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
+  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1, c.z ?? 0), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
   sonner(e.nappe?.son, arrivee);
 }
 
@@ -700,7 +702,7 @@ function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
   const qui = figureDe(e.qui);
   const nom = e.trainee?.visuel;
   if (!qui || !nom) return;
-  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1));
+  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1, c.z ?? 0));
   peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * enCours!.vitesse }), t0);
 }
 

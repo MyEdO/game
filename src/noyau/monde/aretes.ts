@@ -57,7 +57,7 @@ import { DIR8_DELTA } from '../../geometry/dir8';
 import { wallPartColor } from './volume/structures';
 import type { WallPart } from '../../data/schemas/structureAppearance.types';
 import type { Slot } from '../../lib/palette';
-import type { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from './piecesDArete';
+import type { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from '../../data/schemas/piecesDArete';
 
 /** La pièce qu'une arête porte, l'une de `PIECES_D_ARETE`. */
 export type PieceDArete = (typeof PIECES_D_ARETE)[number];
@@ -278,6 +278,30 @@ export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catal
     hauteurM,
     bloc: blocDeLaCase({ x: seg.x, y: seg.y, z }),
   };
+}
+
+/** Le sens des bouts `[a, b]` descend-il les coordonnées de la grille ? */
+const descend = ([a, b]: [Pt, Pt]): boolean => b.x - a.x + b.y - a.y < 0;
+
+/** La place de l'autre bout d'une ouverture. */
+const PLACE_OPPOSEE = { seule: 'seule', gauche: 'droite', milieu: 'milieu', droite: 'gauche' } as const satisfies Record<PositionDansLOuverture, PositionDansLOuverture>;
+
+/** Par clé d'arête (`edgeKey`), les dessins que porte chaque arête de `scene`, ponts de ses navires compris
+ *  (`toutesLesAretesDeLaScene`), pris aux `dessins` de son apparence (`apparenceDArete`) : celui de sa pièce
+ *  (`pieceDArete`) à sa place dans son ouverture (`ouverturesDeLaScene`), sinon celui de sa pièce ; et celui du mur qui
+ *  la porte (`mur` du porteur de son ouverture, sinon de son apparence, sinon celui de sa pièce), qui monte au-dessus
+ *  d'elle ; aucune entrée pour une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la
+ *  grille, sa gauche au bout le plus bas : la place d'une ouverture dont le sens les descend se lit à l'autre bout. */
+export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Map<string, { piece: string; mur: string }> {
+  const ouvertures = ouverturesDeLaScene(scene, cat);
+  return new Map((scene.walls ?? []).flatMap((seg) => {
+    const dessins = apparenceDe(apparenceDArete(scene, seg), cat)?.dessins;
+    const piece = pieceDArete(scene, seg);
+    const ouverture = ouvertures.get(edgeKey(seg));
+    const place = ouverture === undefined ? 'seule' : descend(ouverture.bouts) ? PLACE_OPPOSEE[ouverture.position] : ouverture.position;
+    const dessin = (place === 'seule' ? undefined : dessins?.[`${piece}--${place}`]) ?? dessins?.[piece];
+    return dessin ? [[edgeKey(seg), { piece: dessin, mur: ouverture?.porteur?.dessins?.mur ?? dessins?.mur ?? dessin }] as const] : [];
+  }));
 }
 
 /** Les arêtes dessinées de la couche `z` de `scene`, hors des ponts de ses navires, que leur modèle montre
@@ -527,7 +551,7 @@ export interface PlateauDeLaScene {
 
 /**
  * Les arêtes de toutes les couches de `scene` hors des ponts de ses navires, que la marche garde et que le modèle du
- * navire montre (`aretesHorsDesNavires`, `src/noyau/planDeNavire.ts`), chacune dessinée (`areteDessinee`), et leur
+ * navire montre (`aretesHorsDesNavires`, `src/noyau/planDeNavire.ts`), chacune dessinée (`toutesLesAretesDeLaScene`), et leur
  * empreinte avec celles des côtés de marches et des pièces de toit de la scène (`cle`, `hash32`, `cotesDeMarchesDeLaScene`,
  * `piecesDeToitDeLaScene`). Retenues par scène et catalogue : les ponts d'un navire se lisent à la fiche de son
  * véhicule, le pied d'une arête et les côtés de marches au catalogue des terrains.
@@ -535,12 +559,21 @@ export interface PlateauDeLaScene {
 const aretesRetenues = memoByRefDeps<Scene, { aretes: AreteDessinee[]; cle: string }>();
 
 const aretesEtEmpreinte = (scene: Scene, cat: Catalogue) => aretesRetenues(scene, [cat], () => {
-  const aretes = aretesHorsDesNavires(scene, cat).map((seg) => areteDessinee(scene, seg, cat));
+  const { aretes: duNavire } = provenanceDesNavires(scene, cat);
+  const toutes = toutesLesAretesDeLaScene(scene, cat);
+  const aretes = (scene.walls ?? []).flatMap((seg, i) => (duNavire.has(edgeKey(seg)) ? [] : [toutes[i]]));
   return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene, cat).map(jsonCanonique), ...piecesDeToitDeLaScene(scene, cat).map(jsonCanonique)).toString(36) };
 });
 
 /** Les arêtes dessinées de toutes les couches de `scene` hors des ponts de ses navires (`aretesEtEmpreinte`). */
 export const aretesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] => aretesEtEmpreinte(scene, cat).aretes;
+
+const toutesRetenues = memoByRefDeps<Scene, AreteDessinee[]>();
+
+/** Les arêtes dessinées (`areteDessinee`) de toutes les couches de `scene`, ponts de ses navires compris : celles qu'un
+ *  hôte qui ne montre pas un navire par son modèle dessine (`hotes/pions`). Retenues par scène et catalogue. */
+export const toutesLesAretesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] =>
+  toutesRetenues(scene, [cat], () => (scene.walls ?? []).map((seg) => areteDessinee(scene, seg, cat)));
 
 const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
 

@@ -1,0 +1,13 @@
+{
+  "model": "decor--borne-milliaire.glb",
+  "model_sha256": "24155fd853370ee6647a14622acd93543608746edd3c27d28f57dbf6d474deab",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

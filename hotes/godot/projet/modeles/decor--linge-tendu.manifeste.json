@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "linge-tendu"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "toile",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "osier",
+      "palette": "corps",
+      "matiere": "prop--osier"
+    }
+  ],
+  "glb": {
+    "sha256": "333f059a5a65a1c050a81e9782f20c6510b2e98465958f6f7a4803cb155efbe3",
+    "octets": 30152
+  }
+}

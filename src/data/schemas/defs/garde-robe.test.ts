@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { cleDHabille, schema, type HabilleDEnsemble, type TenueId } from './garde-robe';
+import { schema as schemaDesRaces } from './raceAppearance';
 import gardeRobeJson from '../../garde-robe.json';
 import raceAppearanceJson from '../../raceAppearance.json';
 import speciesJson from '../../species.json';
@@ -292,6 +293,32 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       expect(refus(avecTemoin(ligne, { svg: dessin('<path id="p" d="M0 0"/>') }))).toContain(`${nature} « ${ligne.id} » porte un attribut id, document nu attendu`);
       expect(refus(avecTemoin(ligne, { svg: dessin('', ' xmlns:c2pa="http://c2pa.org/manifest"') }))).toContain(`${nature} « ${ligne.id} » déclare l’espace de noms « c2pa », document nu attendu`);
       parse(ligne, { svg: dessin('<path d="M0 0"/>') });
+    });
+  });
+
+  describe('les corps de race (#6464)', () => {
+    const FIGURINE = '<svg viewBox="-50 -130 100 150"></svg>', COIFFURE = '<svg viewBox="-20 -30 40 60"></svg>';
+    const CORPS = { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, manches: 'peau', mains: 'peau', griffes: true };
+    const avecCorps = (champs: Record<string, unknown>): Entree[] => [...structuredClone(gardeRobeJson), { ...CORPS, ...champs }];
+
+    it('chaque dessin d’un corps de race tient au repère de la figurine, et aucun ne dessine la tête', () => {
+      expect(refus(avecCorps({ dessins: { jambes: COIFFURE } }))).toContain('le dessin « jambes » de « corps-de-race-temoin » porte le viewBox « -20 -30 40 60 », « -50 -130 100 150 » attendu');
+      expect(refus(avecCorps({ dessins: { torse: FIGURINE, tete: COIFFURE } }))).toContain('le corps de race « corps-de-race-temoin » ne dessine pas la tête');
+      const r = parserSousCatalogue(schema, avecCorps({ dessins: { dos: FIGURINE, torse: FIGURINE, jambes: FIGURINE } }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    });
+
+    it('la race nomme en `corps` un corps de race, et rien d’autre', () => {
+      const ajouts = [
+        { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE } },
+        { id: 'tenue-temoin-du-corps' as TenueId, type: 'garde-robe', label: 'Tenue témoin', kind: 'tenue' },
+      ] satisfies NonNullable<LivreDeTest['garde-robe.json']>;
+      const cat = catalogueAvec({ 'garde-robe.json': ajouts });
+      const races = (corps: string) => [...structuredClone(raceAppearanceJson), { id: 'race-temoin-du-corps', type: 'raceAppearance', label: 'Race témoin', gabarit: { id: 'moyen' }, corps: { id: corps } }];
+      const refusee = parserSousCatalogue(schemaDesRaces, races('tenue-temoin-du-corps'), cat);
+      expect(refusee.success ? '' : refusee.error.issues.map((i) => i.message).join(' ')).toContain('« tenue-temoin-du-corps » est hors de la sous-liste « corps-de-race »');
+      const r = parserSousCatalogue(schemaDesRaces, races('corps-de-race-temoin'), cat);
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
     });
   });
 

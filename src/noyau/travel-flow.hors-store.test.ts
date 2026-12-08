@@ -411,10 +411,10 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     const h = hero({ wounds: blessuresDeBase(12, 5), conditions: [{ id: 'extenue', value: 1 }] });
     set({ party: [h], worldMap: map({ perilDie: 0 }), journal: [], pendingCascade: null, travelPlan: {
-      routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false,
+      routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { [h.id]: { activityId: 'plein-air' } },
     } });
-    const steps = buildStageSteps(get, set, 'beau', 'ete');
+    const steps = buildStageSteps(get, set, 'beau', 'ete', 0);
     const plan = garanti(get().travelPlan, 'r1', 'trajet');
     const stage = garanti(plan.stage, plan.routeId, 'étape');
     set({ travelPlan: { ...plan, stage: { ...stage, results: [{
@@ -627,7 +627,8 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     const rhume = () => contractDisease('rhume-commun', makeRNG(2), { incubation: 1, duration: 5 })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
-    setup(map({ km: 30 }), [auDepart, enRoute]);
+    // 60 km : le lendemain de la halte est encore en route.
+    setup(map({ km: 60 }), [auDepart, enRoute]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     drainCascade();
     expect(get().pendingRest).toBeTruthy();
@@ -726,7 +727,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
     const h1 = hero({ id: 'h1' });
     const h2 = hero({ id: 'h2' });
     set({ party: [h1, h2] });
-    const steps = buildWeatherResistanceSteps(get, 'neige');
+    const steps = buildWeatherResistanceSteps(get, 'neige', 0);
     expect(steps.length).toBe(1);
     const step = steps[0];
     expect(step.kind).toBe('resistanceALaMeteo');
@@ -743,15 +744,15 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
 
   it('Blizzard sans Test de traversée pour beau temps : aucune météo clémente ne produit de pas', () => {
     set({ party: [hero({ id: 'h1' })] });
-    expect(buildWeatherResistanceSteps(get, 'blizzard').length).toBe(1); // Intermédiaire (+0)
-    expect(buildWeatherResistanceSteps(get, 'beau').length).toBe(0);
-    expect(buildWeatherResistanceSteps(get, 'pluie').length).toBe(0);
+    expect(buildWeatherResistanceSteps(get, 'blizzard', 0).length).toBe(1); // Intermédiaire (+0)
+    expect(buildWeatherResistanceSteps(get, 'beau', 0).length).toBe(0);
+    expect(buildWeatherResistanceSteps(get, 'pluie', 0).length).toBe(0);
   });
 
   it('échec du Test de Résistance (Neige) → Exténué APPLIQUÉ, ligne DÉRIVÉE (op condition) sur la rangée', () => {
     const h = hero({ id: 'h' });
     set({ party: [h], pendingCascade: null, journal: [] });
-    const steps = buildWeatherResistanceSteps(get, 'neige');
+    const steps = buildWeatherResistanceSteps(get, 'neige', 0);
     // Jet FORCÉ en échec (déterministe) : la rangée est prête → jetValider('cascade') commit → applier.
     steps[0].participants![0].result = { roll: 99, target: steps[0].participants![0].target, sl: drFixe(-4), success: verdictFixe(false) };
     set({ pendingCascade: cascadeDeTest(steps, { title: 'Traversée', icon: 'repos/froid' }) });
@@ -768,10 +769,10 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
-      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false,
+      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
-    const steps = buildStageSteps(get, set, 'pluie-diluvienne', 'ete');
+    const steps = buildStageSteps(get, set, 'pluie-diluvienne', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const outPart = batch.participants!.find((p) => p.id === 'hOut')!;
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
@@ -787,10 +788,10 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
-      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false,
+      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
-    const batch = buildStageSteps(get, set, 'pluie-diluvienne', 'ete').find((s) => s.kind === 'etapePosteEnBande')!;
+    const batch = buildStageSteps(get, set, 'pluie-diluvienne', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     expect(batch.participants!.length).toBeGreaterThan(1);
     for (const part of batch.participants!) {
       const st = { base: part.base, target: part.target, mods: part.mods, difficulty: part.difficulty, clamped: part.clamped } as never;
@@ -1286,12 +1287,12 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   };
   /** Les rangées du nœud telles qu'elles se valident, jets compris. */
   let rangeesDuNoeud: readonly BatchParticipant[] = [];
-  /** Le nœud au slot, le jour en pile derrière sa Rencontre, devant sa seule fin d'Étape (EDOC 08 l.90) ; joué jusqu'à sa
-   *  clôture, le jour se dénoue. */
-  const jouerLeNoeud = (cas: string, etape: string) => {
+  /** Le nœud au slot, le jour en pile derrière sa Rencontre, devant `reste` : la seule fin d'Étape le jour de l'arrivée,
+   *  rien un jour sans arrivée, où l'Étape tient (EDOC 08 l.9, l.90) ; joué jusqu'à sa clôture, le jour se dénoue. */
+  const jouerLeNoeud = (cas: string, etape: string, reste: readonly string[]) => {
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `le nœud tient le slot (${cas}, ${etat()})`).toBe(etape);
     const jour = get().suspendedCascades.map((c) => [c.purpose, c.participants.slice(c.cursor).map((st) => st.kind)]);
-    expect(jour, `le jour attend en pile, devant sa fin d'Étape (${cas}, ${etat()})`).toEqual([['travelDay', ['etapeFinDEtape']]]);
+    expect(jour, `le jour attend en pile, devant ${reste.join(', ') || 'rien'} (${cas}, ${etat()})`).toEqual([['travelDay', reste]]);
     let tours = 0;
     for (; tours < 20 && (get().pendingTest || get().pendingCascade); tours++) {
       expect(jours(), `aucune journée comptée sous le nœud (${cas}, ${etat()})`).toBe(0);
@@ -1319,7 +1320,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     const passages = rencontreQuiOuvre(flow);
     partir(30, graine);
     expect(passages.n, `prémisse (${cas}) : le pilote a joué l’applier de la Rencontre`).toBe(1);
-    jouerLeNoeud(cas, etape);
+    jouerLeNoeud(cas, etape, []);
     expect(brancheJouee(ouvreur), `l’effet du nœud est joué (${cas})`).toBe(true);
     expect(passages.n, `la Rencontre n’est pas rejouée (${cas})`).toBe(1);
     expect(jours(), `une journée comptée (${cas})`).toBe(1);
@@ -1341,7 +1342,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     const passages = rencontreQuiOuvre(flow);
     partir(12, 7);
     expect(passages.n, `prémisse (${ouvreur}) : le pilote a joué l’applier de la Rencontre`).toBe(1);
-    jouerLeNoeud(ouvreur, etape);
+    jouerLeNoeud(ouvreur, etape, ['etapeFinDEtape']);
     expect(brancheJouee(ouvreur), `l’effet du nœud est joué (${ouvreur})`).toBe(true);
     expect(passages.n, `la Rencontre n’est pas rejouée (${ouvreur})`).toBe(1);
     expect(arrivee(), `le même dénouement que le témoin (${ouvreur})`).toEqual(ARRIVEE);
@@ -1669,12 +1670,13 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
   };
   const finDuJour = () => !!get().pendingRest || !get().travelPlan;
   const choixAuSlot = () => { const p = get().pendingCascade; const st = p?.participants[p.cursor]; return st?.kind === 'choixDActiviteSupplementaire' ? st : undefined; };
-  const partir = (groupe: Combatant[], orders?: { cadence: 'commande' | 'jourParJour' }, pluie = false) => {
+  /** Un trajet d'une Étape : 30 km, la halte du soir la laisse ouverte ; 12 km, l'arrivée du soir la clôt. EDOC 08 l.9 */
+  const partir = (groupe: Combatant[], orders?: { cadence: 'commande' | 'jourParJour' }, pluie = false, km = 30) => {
     for (const k of Object.keys(offertes)) delete offertes[k];
     banc.recomposer(livreDuTempsLibre(pluie));
     relever();
     seedBattleRng(7);
-    setup(map({ km: 30, perilDie: 0 }), groupe);
+    setup(map({ km, perilDie: 0 }), groupe);
     get().partirEnVoyage('r1', 'pied', orders);
   };
 
@@ -1693,9 +1695,9 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     ] as const;
     beforeEach(() => { reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', true); });
     afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
-    for (const [nom, poserLaCadence, orders] of CADENCES) it(`cadence ${nom} : le choix s’ouvre sans défaut, puis la bande supplémentaire, son bilan, la fin d’Étape`, () => {
+    for (const [nom, poserLaCadence, orders] of CADENCES) it(`cadence ${nom} : le choix s’ouvre sans défaut, puis la bande supplémentaire, son bilan, la fin d’Étape à l’arrivée`, () => {
       poserLaCadence();
-      partir(groupe(), orders, true);
+      partir(groupe(), orders, true, 12);
       desA70();
       jouer(() => !!choixAuSlot() || finDuJour());
       const choix = garanti(choixAuSlot(), 'r1', `le choix du premier héros tient le slot (${nom})`);
@@ -1715,7 +1717,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         ['etapeExposition', 'c', null],
       ]);
       expect(jouees.filter((j) => j.kind === 'etapeRencontre'), `une seule Rencontre à l’Étape (${nom}) ; EDOC 09 l.5`).toHaveLength(1);
-      expect(get().pendingRest, `la halte s’ouvre (${nom})`).toBeTruthy();
+      expect(positionDuGroupe(get())?.lieu, `le trajet arrive (${nom})`).toBe('pb');
     });
   });
 
@@ -1754,7 +1756,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       partir([
         hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'approvisionnement' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
         hero({ id: 'b', label: 'Bert', travelRole: { activityId: 'approvisionnement' }, items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
-      ], { cadence: 'jourParJour' }, true);
+      ], { cadence: 'jourParJour' }, true, 12);
       jouer(finDuJour, choisir({ a: choix, b: 'renoncer' }), poser({}));
       expect(jouees.some((j) => j.kind === 'etapeFinDEtape'), 'prémisse : la fin d’Étape est jouée').toBe(true);
       expect(jouees.filter((j) => j.kind === 'etapeExposition').map((j) => j.actorId), 'un Plein air supplémentaire réussi dispense le groupe').toEqual(attendues);
@@ -2037,8 +2039,9 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     }));
   });
 
-  it('après la halte, la réussite de l’Étape précédente ne couvre plus le groupe', () => {
-    miseEnPlace({ ...embuscade, km: 30 });
+  it('après la halte, la réussite de l’Étape précédente ne couvre plus la suivante', () => {
+    // 60 km, deux Étapes : la seconde s'ouvre le jour qui passe ses 30 km, le lendemain de la halte. EDOC 08 l.9
+    miseEnPlace({ ...embuscade, km: 60 });
     expect(draineCascade(get, 40, poser(21, 92, 1))).toContain('etapePosteEnBande');
     expect(get().battle).toBeNull();
     expect(get().pendingRest?.travelHalt).toBe(true);

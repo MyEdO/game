@@ -411,7 +411,7 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
       expect(terrainEnVue({ ...etat })).toBe(terrain);
       const ailleurs = terrainEnVue({ ...etat, partyPos: { ...etat.partyPos, z: autre } });
       expect(ailleurs).not.toBe(terrain);
-      expect(ailleurs.decors.filter((d) => d.pos[2] !== autre)).toEqual([]);
+      expect(ailleurs.decors.filter(({ pos: [x, y, z] }) => ailleurs.cases[y * ailleurs.w + x]?.z !== z), 'chaque décor à la couche montrée de sa case').toEqual([]);
       expect(terrainEnVue(etat)).toEqual(terrain);
     } finally {
       partie.fermer();

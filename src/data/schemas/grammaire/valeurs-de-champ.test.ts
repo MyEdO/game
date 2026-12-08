@@ -90,6 +90,8 @@ const NOMMES = [
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
+  // `capDuDessin` (MyEdO/game#6461, #6491) : les caps dessinés d'un véhicule, `vehicles.json` › `dessins` et `vues`.
+  'S|N',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
   'accuse-de-sorcellerie',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
@@ -138,6 +140,8 @@ const NOMMES = [
   // (`structures.taille`, `trappings.sizeFor`, `talents.size`, `CustomStatblock.size`), nommée avec
   // les 7 libellés de la table LDB 85 l.346-354.
   'minuscule|tresPetite|petite|moyenne|grande|enorme|monstrueuse',
+  // `structureAppearance.dessins` (#6457) : la pièce d'arête dessinée, et sa place dans une ouverture de plusieurs arêtes.
+  'mur|mur--gauche|mur--milieu|mur--droite|porte-fermee|porte-fermee--gauche|porte-fermee--milieu|porte-fermee--droite|porte-ouverte|porte-ouverte--gauche|porte-ouverte--milieu|porte-ouverte--droite|fenetre|fenetre--gauche|fenetre--milieu|fenetre--droite|fenetre-close|fenetre-close--gauche|fenetre-close--milieu|fenetre-close--droite|breche|breche--gauche|breche--milieu|breche--droite|echelle|echelle--gauche|echelle--milieu|echelle--droite',
   'nord|sud|est|ouest',
   // `tablesDeCiblesSchema` : les tables de Cibles d'un Trait octroyé (EDOC 12 l.170).
   'obsessions',
@@ -218,6 +222,8 @@ const NOMMES = [
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
+  // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
+  'dessus|flanc|flanc-haut',
   // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11).
   'qualite|haute',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
@@ -327,7 +333,7 @@ const NOMMES = [
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
-  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps',
+  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.

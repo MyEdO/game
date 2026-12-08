@@ -19,7 +19,7 @@ from geometrie import HAUT, a_la_hauteur, anneau, autour, cap, coque, lisse, nor
 from gabarit import Gabarit
 from maille import Maille, lineaire, objet, tirage
 
-DECORS = ("arbre", "hetre", "orme", "pin", "arbre-mort", "souche", "buisson")
+DECORS = ("arbre", "hetre", "orme", "saule", "pin", "arbre-mort", "souche", "buisson")
 NOEUD_DU_FEUILLAGE = "sans-hiver"
 NOEUD_DE_LA_RAMURE = "avec-hiver"
 

@@ -15,8 +15,9 @@ import { hash32, seedStream } from '../lib/hash';
 import { terrainDuPourtour } from './lumiereDeLaScene';
 import { entiteFootTiles } from './monde/footprint';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
-import { rectJouable, solPraticable, tileAt, type Scene, type SceneEntity } from './monde/scene';
+import { heightAt, rectJouable, solPraticable, tileAt, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
+import { isSheltered, shelterField } from './monde/volume/toits';
 import { terrainOpaque } from './monde/terrain';
 import { poserLesNavires } from './planDeNavire';
 import { putLayer, resizeGrid } from './sceneEdit';
@@ -74,7 +75,8 @@ export function avecLaLisiere(scene: Scene, { lisiere, largeur: l, reperes = [] 
 
 /** `scene` sans sa lisière, son décor semé à graine tirée de la scène sur les cases au-delà des bords de son type,
  *  chacune du décor tiré au poids dans la bande qui couvre sa profondeur, tourné vers un point cardinal tiré ; une case
- *  où une entité tient déjà (`entiteFootTiles`) ou dont le sol ne porte pas (`solPraticable`) reste nue. */
+ *  où une entité tient déjà (`entiteFootTiles`), dont le sol ne porte pas (`solPraticable`) ou qu'un toit couvre
+ *  (`isSheltered`) reste nue. */
 function semerLaLisiere(scene: Scene, cat: Catalogue): Scene {
   const { lisiere, ...semee } = scene;
   const type = lisiere && entreeDe('lisieres', lisiere.id, cat);
@@ -84,12 +86,13 @@ function semerLaLisiere(scene: Scene, cat: Catalogue): Scene {
   const { w: W, h: H } = scene.dimensions;
   const mpt = sceneMetresPerTile(scene);
   const tenues = new Set(scene.entities.filter((e) => (e.z ?? 0) === 0).flatMap((e) => entiteFootTiles(e, mpt, cat)).map((c) => `${c.x},${c.y}`));
+  const couvert = shelterField(scene, cat);
   const tirage = seedStream(hash32('lisiere', scene.id, W, H));
   const semes: SceneEntity[] = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = profondeurDe(x, y, zone);
     const bande = bandes.find((b) => b.min <= p && p <= b.max);
-    if (!bande || !bordsDe(x, y, zone).some((b) => bords.includes(b)) || tenues.has(`${x},${y}`) || !solPraticable(scene, x, y, 0, undefined, cat)) continue;
+    if (!bande || !bordsDe(x, y, zone).some((b) => bords.includes(b)) || tenues.has(`${x},${y}`) || !solPraticable(scene, x, y, 0, undefined, cat) || isSheltered(couvert, x, y, heightAt(scene, x, y, 0))) continue;
     if (tirage() >= bande.densite) continue;
     let reste = tirage() * bande.decors.reduce((s, d) => s + d.poids, 0);
     const choisi = bande.decors.find((d) => (reste -= d.poids) < 0) ?? bande.decors[bande.decors.length - 1];

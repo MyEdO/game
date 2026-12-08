@@ -301,7 +301,7 @@ export {
   lireComposition,
   lireSurchargesDEmblemes,
   porteeDeComposition,
-  porteesDeLaTenueParDefaut,
+  porteesDeLaTenueDeRace,
   presetDeComposition,
   type Composition,
   type LectureAuSchema,
@@ -323,6 +323,7 @@ export {
   CAPS_DES_PONTS,
   estPoseParSesPonts,
   coquesDeLaScene,
+  provenanceDesNavires,
   seMontreParLeMonde,
   stationsDuNavire,
   typesDeNavire,
@@ -332,7 +333,7 @@ export {
 export type { Sexe } from '../data/schemas/grammaire/valeurs';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
-export { distanceDeCombat, footprintN } from './monde/footprint';
+export { distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
@@ -365,16 +366,18 @@ export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
 export { toneOf, type CombatEvent } from './combatLog';
-export { tileFromKey, type Pt } from './monde/path';
+export { tileFromKey, tileKey, type Pt } from './monde/path';
 export {
   areteDessinee,
   aretesDeLaCouche,
   aretesDeLaScene,
+  dessinsDesAretes,
   masqueDuRegard,
   paletteDeLApparence,
   plateauDeLaScene,
   regardDuJeu,
   REGARDS,
+  toutesLesAretesDeLaScene,
   type AreteDessinee,
   type PlateauDeLaScene,
   type Regard,
@@ -398,7 +401,9 @@ export {
   type RetraitDuMonde,
   type VolumeDuMonde,
 } from './monde/volume/volume';
-export { couleurDeMatiere, nomDeMatiere, solDuTerrain } from './monde/volume/matieres';
+export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
+export { buildRoofs } from './monde/volume/toits';
+export { capsSolid } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -541,7 +546,20 @@ export {
   type SorteDeRepere,
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
-export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, rectJouable, reposDeScene, secretAuteur } from './monde/scene';
+export {
+  crenellatedAt,
+  emptyScene,
+  tileAt,
+  heightAt,
+  idDuCorps,
+  plancherPresent,
+  porteAuteur,
+  rectJouable,
+  reposDeScene,
+  secretAuteur,
+  setDoorOpen,
+  setStructureDown,
+} from './monde/scene';
 export { sceneMetresPerTile } from '../geometry/grid';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';

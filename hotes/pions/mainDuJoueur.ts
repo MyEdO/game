@@ -12,7 +12,16 @@ import type { PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { casesAtteignables, casesDesCiblesDe, champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
+import {
+  casesAtteignables,
+  casesDesCiblesDe,
+  champDuClic,
+  cleDeLaCase,
+  clicDuCombattant,
+  occupantsEnVue,
+  projeter,
+  PROJECTION_SANS_BORNE,
+} from '../../src/hote/projection';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc } from '../kit/kit';
@@ -37,7 +46,7 @@ export function poserLaMain(racine: HTMLElement, o: PartieDeLHote, panneau: Pann
   const champ = champDuClic(etat, projection);
   const designation = { projection, champ, occupants: occupantsEnVue(etat, projection) };
   const cibles = casesDesCiblesDe(etat, projection.combat);
-  const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [`${c.case.x},${c.case.y}`, c.case]));
+  const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c.case]));
   for (const el of racine.querySelectorAll<SVGElement>('.plateau .case')) {
     const c = atteignables.get(el.dataset.cle!);
     el.classList.toggle('jouable', !!c);
