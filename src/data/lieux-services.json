@@ -377,6 +377,7 @@
       "page": 212,
       "note": "Lustria 86 l.66"
     },
+    "maison": "Imports et exports (Lustria 86 l.36-40) : par lots de 10 Bois (10 CO l’import, 10 s l’export), toutes les quantités de Bois du livre étant des multiples de 10 ; à l’interlude seulement, l’encadré relevant de « Between Expeditions » ; les « boats » de l’export sont les coques du groupe à flot au lieu (son navire à quai et ses navires laissés au lieu), les bateaux des colons n’étant pas modélisés. Timber : la marchandise Bois (`bois-mer`).",
     "niveaux": [
       {
         "cout": {
@@ -406,6 +407,161 @@
           "note": "Lustria 86 l.68, l.30"
         },
         "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ],
+    "offres": [
+      {
+        "id": "importer-du-bois",
+        "label": "Importer 10 Bois",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "apporterDuFret",
+                "cargo": {
+                  "id": "bois-mer"
+                },
+                "enc": 10
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "interlude"
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude."
+        }
+      },
+      {
+        "id": "importer-du-ravitaillement",
+        "label": "Importer le ravitaillement d’une ferme",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "echangerDuRavitaillement",
+                "n": 1
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "interlude"
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude."
+        }
+      },
+      {
+        "id": "exporter-du-bois",
+        "label": "Exporter 10 Bois",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 120
+                },
+                "groupe": true
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 10
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "contenanceAFlot",
+              "min": 10
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, et l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe."
+        }
+      },
+      {
+        "id": "exporter-du-ravitaillement",
+        "label": "Vendre l’excédent de ravitaillement d’une ferme",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "echangerDuRavitaillement",
+                "n": -1
+              },
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 120
+                },
+                "groupe": true
+              }
+            ]
+          }
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "contenanceAFlot",
+              "min": 10
+            },
+            {
+              "kind": "ravitaillement",
+              "min": 1
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; vendre le ravitaillement d’une ferme demande un excédent et 10 points d’Encombrement libres sur les coques à flot du groupe."
+        }
       }
     ]
   },
