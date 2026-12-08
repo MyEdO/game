@@ -37,6 +37,10 @@ export function tenueDeLaCarriere(carriere: string | null | undefined, dieu: str
   return tenues.find((e) => e.dieux?.some((id) => id === dieu)) ?? tenues.find((e) => e.dieux === undefined);
 }
 
+/** La tenue `parDefaut` de la garde-robe de `cat`, celle du pion d'un humanoïde sans tenue (#6455). */
+export const tenueParDefaut = (cat: Catalogue): LigneDeNature<'tenue'> | undefined =>
+  collectionDuCatalogue('gardeRobe', cat).find((e): e is LigneDeNature<'tenue'> => e.kind === 'tenue' && e.parDefaut === true);
+
 /** Les pièces d'armure de la garde-robe de `cat` qui couvrent une des localisations `locs` (`localisations`, #3456),
  *  dans l'ordre de la garde-robe. */
 const piecesCouvrant = (locs: readonly HitLocation[], cat: Catalogue): PieceId[] =>

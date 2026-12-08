@@ -95,14 +95,14 @@ const cat = catalogueDeTest({
     { ...gardeRobe, id: TENUE_DU_CULTE, kind: 'tenue', label: 'Tenue de culte', carrieres: [CARRIERE_DU_CULTE],
       dieux: [CULTE], couleurs: { vet1: { id: AUTRE_TEINTE } }, coiffure: { id: COIFFURE_DU_CULTE } },
     { ...gardeRobe, id: COIFFURE_DU_CULTE, kind: 'coiffure', label: 'Coiffure de culte' },
-    { ...gardeRobe, id: PIECE_CAPUCHE, kind: 'piece', label: 'Capuche de test', categorie: 'vetement', emplacement: { id: POINT_DU_COIFFANT } },
-    { ...gardeRobe, id: PIECE_CHAPEAU, kind: 'piece', label: 'Chapeau de test', categorie: 'accessoire', emplacement: { id: POINT_DU_COIFFANT } },
-    { ...gardeRobe, id: PIECE_PLUMET, kind: 'piece', label: 'Plumet de test', categorie: 'accessoire', emplacement: { id: POINT_DE_L_ORNEMENT } },
-    { ...gardeRobe, id: PIECE_CASQUE, kind: 'piece', label: 'Casque de test', categorie: 'armure', localisations: ['tete'] },
-    { ...gardeRobe, id: PIECE_VESTE, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
-    { ...gardeRobe, id: PIECE_MANCHE, kind: 'piece', label: 'Manche de test', categorie: 'armure', localisations: ['brasG'] },
-    { ...gardeRobe, id: PIECE_GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
-    { ...gardeRobe, id: PIECE_CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
+    { ...gardeRobe, id: PIECE_CAPUCHE, kind: 'piece', label: 'Capuche de test', categorie: 'vetement', rang: 10, emplacement: { id: POINT_DU_COIFFANT } },
+    { ...gardeRobe, id: PIECE_CHAPEAU, kind: 'piece', label: 'Chapeau de test', categorie: 'accessoire', rang: 10, emplacement: { id: POINT_DU_COIFFANT } },
+    { ...gardeRobe, id: PIECE_PLUMET, kind: 'piece', label: 'Plumet de test', categorie: 'accessoire', rang: 10, emplacement: { id: POINT_DE_L_ORNEMENT } },
+    { ...gardeRobe, id: PIECE_CASQUE, kind: 'piece', label: 'Casque de test', categorie: 'armure', rang: 10, localisations: ['tete'] },
+    { ...gardeRobe, id: PIECE_VESTE, kind: 'piece', label: 'Plastron de test', categorie: 'armure', rang: 10, localisations: ['corps'] },
+    { ...gardeRobe, id: PIECE_MANCHE, kind: 'piece', label: 'Manche de test', categorie: 'armure', rang: 10, localisations: ['brasG'] },
+    { ...gardeRobe, id: PIECE_GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement', rang: 10 },
+    { ...gardeRobe, id: PIECE_CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement', rang: 10 },
     { ...gardeRobe, id: 'combattant-ensemble-tenue', kind: 'ensemble', label: 'Uniforme de test', habille: { type: 'tenue', id: TENUE }, pieces: [PIECE_CHEMISE, PIECE_GANTS] },
     { ...gardeRobe, id: 'combattant-ensemble-tenue-de-base', kind: 'ensemble', label: 'Ensemble de base',
       habille: { type: 'tenue', id: TENUE_DE_BASE }, pieces: [PIECE_CHEMISE, PIECE_CAPUCHE, PIECE_PLUMET] },
@@ -288,6 +288,27 @@ describe('porteeDuCombattant', () => {
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), varie).map((p) => [p.piece, p.par]))
       .toEqual([[MORION, OBJET_CASQUE], [PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
     expect(pieces(heros({ career: CARRIERE }), varie).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
+    const masquee = catalogueDeTest({ ...livreDe(varie), 'garde-robe.json': varie['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
+    expect(pieces(heros({ career: CARRIERE, items: [casque] }), masquee).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
+  });
+
+  it('ne porte pas la pièce d’un objet que masque la tenue de sa carrière, et porte les autres (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
+    const casque = objet(OBJET_CASQUE, { kind: 'armor' });
+    expect(pieces(heros({ career: CARRIERE, items: [casque, gants] }), masquee).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_GANTS, OBJET_GANTS], [PIECE_CHEMISE, TENUE]]);
+  });
+
+  it('garde le couvre-chef de la tenue devant un objet de tête dont elle masque la pièce (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE_DE_BASE ? { ...e, masque: [PIECE_CHAPEAU] } : e)) });
+    expect(pieces(heros({ career: CARRIERE_DU_CULTE, items: [objet(OBJET_CHAPEAU)] }), masquee).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_CHEMISE, TENUE_DE_BASE], [PIECE_CAPUCHE, TENUE_DE_BASE], [PIECE_PLUMET, TENUE_DE_BASE]]);
+  });
+
+  it('garde le couvre-chef de la tenue devant une armure de tête dont elle masque le casque (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE_DE_BASE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
+    expect(pieces(heros({ career: CARRIERE_DU_CULTE, items: [objet(OBJET_CASQUE, { kind: 'armor' })] }), masquee).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_CHEMISE, TENUE_DE_BASE], [PIECE_CAPUCHE, TENUE_DE_BASE], [PIECE_PLUMET, TENUE_DE_BASE]]);
   });
 
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {

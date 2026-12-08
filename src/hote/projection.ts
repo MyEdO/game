@@ -124,10 +124,13 @@ import {
   dessinDuCorps,
   dessinDeLaTete,
   dessinDeLaCoiffure,
+  dessinDeLaPiece,
+  porteesDeLaTenueParDefaut,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type DessinDeLaPiece,
   type SilhouetteDeLaRace,
 } from '../noyau/index';
 
@@ -517,6 +520,19 @@ export function teteDessineePortee(portee: PorteeDeComposition | null | undefine
   const deLaRace = coiffures[portee.sex]?.id;
   const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
   return { ...dessinDeLaTete(tete.cle), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+}
+
+/** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
+ *  portée ; celles de la tenue par défaut (`porteesDeLaTenueParDefaut`) en plus pour une tête de race qui ne va pas nue,
+ *  sans pièce de tenue, chacune hors des pièces déjà portées. MyEdO/game#6455 */
+export function piecesDessineesPortees(portee: PorteeDeComposition | null | undefined): DessinDeLaPiece[] {
+  const pieces = (portee?.portees ?? []).filter(({ cle }) => cle.champ === 'piece');
+  const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
+  const vetue = !tete || silhouetteDeLaRace(tete.cle).nu || portee!.portees.some(({ par }) => par?.type === 'tenue');
+  const racine = ({ cle }: (typeof pieces)[number]) => ('racine' in cle ? cle.racine : undefined) ?? cle.id;
+  const portees = new Set(pieces.map(racine));
+  const parDefaut = vetue ? [] : porteesDeLaTenueParDefaut().filter((p) => !portees.has(racine(p)));
+  return [...pieces, ...parDefaut].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
 /** Les données d’apparence d’un combattant pour les hôtes. */
