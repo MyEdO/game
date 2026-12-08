@@ -51,6 +51,7 @@ import {
   type EffectSource,
   type Main,
   type DiseaseExposure,
+  type ItemInstance,
 } from '../engine/types';
 import { brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
@@ -70,7 +71,9 @@ import { t as tr } from '../i18n';
 import {
   entreeDeFait,
   faitsDe,
+  faitDAcquisition,
   faitDObjet,
+  objetRecu,
   nomDeSource,
   type Applique,
   type FaitApplique,
@@ -147,6 +150,8 @@ import {
   attackTestOf,
   jeterLAttaque,
   tueDOffice,
+  armeADesarmer,
+  type SuiteDuMode,
 } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDeRegle, modDeRegle, testDeRegle } from '../engine/reglesChiffrees';
@@ -445,6 +450,7 @@ import {
   objetTenu,
   lierLaRetenue,
   isOffHandEligible,
+  recevoirEnMainLibre,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { bouclierDeLaDefense, bouclierTenu, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
@@ -549,7 +555,7 @@ import {
   sansEquipe,
   type WeaponContext,
 } from '../engine/weaponDamage';
-import { scatter } from '../engine/scatter';
+import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
 import { dissipateSpell } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -706,7 +712,7 @@ import {
 } from './monde/ai';
 import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue, spellIsOffensive } from './monde/aiSpellValue';
 import { chargeReach } from '../engine/movement';
-import type { RNG } from '../engine/dice';
+import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
@@ -844,7 +850,7 @@ import type {
   QueueDuCoup,
   Suite,
 } from './pendings';
-import { APRES_COUP, type FuiteDuCRB, type IssueOpposee, type PendingApproach } from './pendings';
+import { APRES_COUP, type DispersionDifferee, type FuiteDuCRB, type IssueOpposee, type PendingApproach } from './pendings';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
@@ -3719,12 +3725,6 @@ function appliquerLaTouche(
   const log = [ev(evKind, coupApplique(res), attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
   // LDB 14 l.142-151 ; #4330
   if (isThrownWeapon(weapon, cat) && attacker.pos && target.pos) {
-    const land = res.hit ? target.pos : scatter(attacker.pos, target.pos, battleRng(), sceneMetresPerTile(get().scene), get().scene?.dimensions);
-    if (!res.hit) {
-      bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
-      log.push(ev(evKind, ligneDeTexte(tr('cf.dispersion', { name: nomDe(attacker) })), attacker.id, target.id));
-      poserLesZonesALArrivee(get, set, attacker, target, weapon, land);
-    }
     const lancee = laisserTomber(attacker, weapon, get().forgerUnId, cat);
     // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
     const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
@@ -3733,7 +3733,15 @@ function appliquerLaTouche(
       const retraits = dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
       log.push(...evLines(portes, 'etat', attacker.id), ev('sort', ligneDeFinDEffet(attacker, sort.label), attacker.id));
       for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus), 'sort', porteur.id));
-    } else if (lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
+    }
+    const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
+    if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else {
+      ouvrirLaDispersion(set, {
+        depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',
+        plafondM: demiDistance(attacker.pos, target.pos, sceneMetresPerTile(get().scene)),
+        chute: { genre: 'armeLancee', attaquantId: attacker.id, cibleId: target.id, arme: weapon, ...(objet ? { objet } : {}) },
+      }, cat);
+    }
   }
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).
   log.push(...evLines(critLog, 'critique', attacker.id, target.id), ...drainPendingLog(get, set));
@@ -3807,7 +3815,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
   const attacker = porteurParId(s, q.attackerId);
   const target = porteurParId(s, q.targetId);
   if (!attacker || !target) {
-    journaliser(get, set, [ligneDeTexte(tr('cascade.cibleDisparue', { label: q.weapon.label }))], 'information');
+    journaliser(get, set, [consequencePerdue(q.weapon.label)], 'information');
     return false;
   }
   if (elanConserve) {
@@ -3829,8 +3837,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         if (riposteDeclaree(attacker, target, q, get().catalogue)) return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'riposte' });
         if (reactionDeBouclierEnDegats(get, set, attacker, target, q))
           return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
-        // CRB 021 l.592
-        if (q.res.issue.id === 'repousseAuBouclier') applyShieldReaction(get, set, attacker, target, 'repousser', bouclierTenu(attacker), true);
+        if (q.res.suiteDuMode && SUITES_DU_MODE[q.res.suiteDuMode](get, set, attacker, target, q, suivant)) return true;
         break;
       case 'suite': {
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
@@ -3842,6 +3849,13 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
   }
   return false;
 }
+
+/** Ce que joue l'après-coup pour la conséquence que le mode de touche a déclarée (`AttackResult.suiteDuMode`) : `true`
+ *  quand une étape attend, à qui la suite `suivant` est confiée. CRB 021 l.592 ; CRB 021 l.195 */
+const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup) => boolean>> = {
+  repousseAuBouclier: (get, set, attacker, target) => { applyShieldReaction(get, set, attacker, target, 'repousser', bouclierTenu(attacker), true); return false; },
+  desarmement: jouerLeDesarmement,
+};
 
 /** La réaction de Porte-bouclier part-elle en Dégâts ? Déclarée par le défenseur surfacé, la première du cœur
  *  (`reactionsDuBouclier`) sinon, au bouclier de sa défense (`bouclierDeLaDefense`) ; coût, réserve et défense gagnée
@@ -5475,7 +5489,7 @@ function resumeMeleeAfterSuspension(
   const attacker = porteurParId(get(), attackerId);
   const target = porteurParId(get(), targetId);
   if (!attacker || !target) {
-    journaliser(get, set, [ligneDeTexte(tr('cascade.cibleDisparue', { label: weapon.label }))], 'information');
+    journaliser(get, set, [consequencePerdue(weapon.label)], 'information');
     return;
   }
   // RE-SUSPENDU par la fenêtre SUIVANTE (sauvegarde ratée → Critique à dévier) : la suite lui est
@@ -5496,7 +5510,7 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
   const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, etapeId);
   const target = porteurParId(get(), dev.targetId);
   if (!target) {
-    journaliser(get, set, [ligneDeTexte(tr('cascade.cibleDisparue', { label: tr('step.critDevier') }))], 'information');
+    journaliser(get, set, [consequencePerdue(tr('step.critDevier'))], 'information');
     return;
   }
   const log: EntreeDuJournal[] = [];
@@ -5544,7 +5558,7 @@ function reprendreLeCoup(get: Get, set: SetFn, dev: PendingDeviation & CoupSuspe
   const appliquee = appliquerToucheDeProjectile(get, set, { ...dev.touche, critiques });
   const target = porteurParId(get(), dev.targetId);
   if (!target) {
-    journaliser(get, set, [ligneDeTexte(tr('cascade.cibleDisparue', { label: dev.touche.spell.label }))], 'information');
+    journaliser(get, set, [consequencePerdue(dev.touche.spell.label)], 'information');
     return;
   }
   const log = appliquee.issue === 'appliquee' ? [...appliquee.lignes, ...jouerLeRebond(get, set, dev.touche)] : appliquee.lignes;
@@ -7084,7 +7098,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   const caster = actorIn(get(), ch.casterId);
   const cible = actorIn(get(), ch.targetId);
   // Protagoniste disparu entre l'ouverture du dé et sa reprise : la conséquence se DIT (patron `operationsDe`).
-  if (!caster || !cible) return { issue: 'cible-absente', lignes: [ligneDeTexte(tr('cascade.cibleDisparue', { label: ch.spell.label }))] };
+  if (!caster || !cible) return { issue: 'cible-absente', lignes: [consequencePerdue(ch.spell.label)] };
   const spell = ch.spell;
   let mres = ch.mres;
   // Un Projectile qui ne touche pas n'a pas de coup : rien ne se dit ni ne s'applique sur cette cible.
@@ -7195,7 +7209,7 @@ function localisationRelanceeDuProjectile(touche: ToucheDeProjectile, cible: Com
  */
 function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche: ToucheDeProjectile): ToucheAppliquee {
   const caster = actorIn(get(), touche.casterId);
-  if (!caster) return { issue: 'cible-absente', lignes: [ligneDeTexte(tr('cascade.cibleDisparue', { label: touche.spell.label }))] };
+  if (!caster) return { issue: 'cible-absente', lignes: [consequencePerdue(touche.spell.label)] };
   const spell = touche.spell;
   // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28) :
   // ses Dégâts ET ses effets sont sautés sur cette cible.
@@ -7669,6 +7683,116 @@ function poserLesZonesALArrivee(get: Get, set: SetFn, attacker: Combatant, targe
     if (!flowHasImpureOp(zones)) continue;
     runCombatFlow({ get, set, target, caster: attacker, label: weapon.label, opsCtx: { caster: attacker, source: eff.source ?? source, centreDeZone: land } }, zones);
   }
+}
+
+/** La conséquence de `label` non appliquée : ce qu'elle visait n'est plus en jeu. */
+const consequencePerdue = (label: string): EntreeDuJournal => ligneDeTexte(tr('cascade.cibleDisparue', { label }));
+
+/** Les dés de distance d'une arme de jet dispersée, en mètres. LDB 14 l.151 */
+const DISTANCE_DE_DISPERSION: DiceSpec = { n: 2, sides: 10 };
+/** La distance d'une arme désarmée, en pieds. CRB 021 l.195 */
+const DISTANCE_DU_DESARMEMENT: DiceSpec = { n: 1, sides: 10 };
+/** Mètres par unité de distance d'une Dispersion. CRB 021 l.195 */
+const METRES_PAR_UNITE: Readonly<Record<DispersionDifferee['unite'], number>> = { m: 1, pieds: 0.3048 };
+
+/**
+ * OUVRE à la porte de dé de monde la Dispersion `d` (#1508) : le dé de direction du diagramme, puis, si sa rangée décale,
+ * celui de distance ; l'applier `dispersionDe` pose ce qui tombe à la case d'arrivée (`scatter`) et la suite de l'appelant
+ * attend ses dés. LDB 14 l.142-151 ; CRB 036 l.257-259
+ */
+function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catalogue): void {
+  const direction = d.direction === undefined;
+  pushDie(set, {
+    id: `dispersion-${direction ? 'direction' : 'distance'}`,
+    kind: 'dispersionDe',
+    label: tr(direction ? 'step.dispersion.direction' : 'step.dispersion.distance'),
+    icon: 'navigation/des',
+    spec: structuredClone(direction ? deDeDispersion(cat) : d.distance), // #2097
+    worldOwner: true,
+    ...(direction ? {} : { unite: d.unite }),
+    meta: { differeLaSuite: true, dispersion: d },
+  }, revealPurpose('sequence', false));
+}
+
+/** Pose ce qui tombe de la Dispersion `d` à sa case d'arrivée, la rangée `direction` décalée de `metres`. LDB 14 l.142-151 ;
+ *  CRB 021 l.195 */
+function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): Applique {
+  const s = get();
+  const land = scatter(d.depuis, d.vers, direction, metres, sceneMetresPerTile(s.scene), s.scene?.dimensions, s.catalogue);
+  const chute = d.chute;
+  if (chute.genre === 'armeDesarmee') {
+    const porteur = porteurParId(s, chute.porteurId);
+    if (!porteur) return [consequencePerdue(chute.arme.label)];
+    return perdreLArme(get, set, porteur, chute.arme, (_c, objet) => lacherAuSol(get, set, objet, land));
+  }
+  const attacker = porteurParId(s, chute.attaquantId);
+  const target = porteurParId(s, chute.cibleId);
+  bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
+  if (attacker && target) poserLesZonesALArrivee(get, set, attacker, target, chute.arme, land);
+  if (chute.objet) lacherAuSol(get, set, chute.objet, land);
+  return attacker ? [ligneDeTexte(tr('cf.dispersion', { name: nomDe(attacker) }))] : [];
+}
+
+/** `porteur` perd l'arme tenue `arme` (`armeADesarmer`), que reçoit `onLacher` ; un gantelet verrouillé la retient. Rend
+ *  ce qui s'est écrit. CRB 021 l.195 ; AA 08 l.236 */
+function perdreLArme(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, onLacher: (c: Combatant, objet: ItemInstance) => void): Applique {
+  const cat = get().catalogue;
+  const tenue = porteur.weapons.find((w) => w.uid === arme.uid);
+  if (!tenue || !armeADesarmer(porteur, tenue, cat)) return [consequencePerdue(arme.label)];
+  const sortie: Applique = [];
+  if (!ganteletRetient(porteur, tenue, sortie, cat)) sortie.push(entreeDeFait(porteur, lacherLaTenue(porteur, tenue, get().forgerUnId, onLacher, cat)));
+  set(touchActors(get()));
+  return sortie;
+}
+
+/** L'attaquant attrape au vol l'arme que perd la cible, au prix de son Momentum (`campSpend`) : elle va dans sa main libre,
+ *  sinon dans son inventaire (`recevoirEnMainLibre`). CRB 021 l.195 ; CRB 116 l.15 */
+function saisirEnLAir(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon): Applique {
+  const cat = get().catalogue;
+  campSpend(get, attaquant, 1);
+  const saisies: Applique = [];
+  const lignes = perdreLArme(get, set, porteur, arme, (_c, objet) => {
+    recevoirEnMainLibre(attaquant, objet, cat);
+    saisies.push(entreeDeFait(attaquant, faitDAcquisition(attaquant, objetRecu(objet), 1)));
+  });
+  set(touchActors(get()));
+  return [...lignes, ...saisies];
+}
+
+/**
+ * L'APRÈS-COUP d'un désarmement (`issue` `desarmement`) : l'arme que perd la cible vole à 1d10 pieds dans une direction de la
+ * Dispersion ; l'attaquant qui a le Momentum peut la saisir au vol, offert au joueur (étape `saisieEnLAir`), pris par l'IA.
+ * Rend `true` quand une étape attend, à qui la suite du coup `suivant` est confiée. CRB 021 l.195 ; CRB 036 l.259
+ */
+function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
+  const cat = get().catalogue;
+  const arme = armeADesarmer(target, q.res.parryWeapon, cat);
+  if (!arme) return false;
+  if (spendableAdvantage(get().battle, attacker) > 0) {
+    if (!tenuParUnHumain(get(), attacker.id)) {
+      journaliser(get, set, saisirEnLAir(get, set, attacker, target, arme), 'etat', { actorId: attacker.id });
+      return false;
+    }
+    pushChoice(set, (index) => ({
+      id: `saisieEnLAir-${attacker.id}-${index}`, kind: 'saisieEnLAir', actorId: attacker.id, icon: 'melee/au-contact',
+      label: tr('step.saisieEnLAir', { item: arme.label }),
+      options: [{ key: 'saisir', label: tr('step.saisieEnLAir.saisir') }, { key: 'laisser', label: tr('step.saisieEnLAir.laisser') }],
+      defaultChoice: 'saisir',
+      meta: { differeLaSuite: true, desarmement: { attaquantId: attacker.id, porteurId: target.id, arme } },
+    }));
+  } else ouvrirLaDispersionDuDesarmement(set, attacker, target, arme, cat);
+  confierLaSuite(set, [{ verbe: 'apresCoup', queue: suivant }]);
+  return true;
+}
+
+/** OUVRE la Dispersion de l'arme `arme` que perd `porteur`, désarmé par `attaquant` : la rangée du diagramme lue entre eux,
+ *  à 1d10 pieds. CRB 021 l.195 ; CRB 036 l.259 */
+function ouvrirLaDispersionDuDesarmement(set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, cat: Catalogue): void {
+  const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
+  ouvrirLaDispersion(set, {
+    depuis: attaquant.pos ?? vers, vers, distance: DISTANCE_DU_DESARMEMENT, unite: 'pieds',
+    chute: { genre: 'armeDesarmee', attaquantId: attaquant.id, porteurId: porteur.id, arme },
+  }, cat);
 }
 
 /** Le crochet d'`applyOps` qui POSE la zone d'une op `zone` portant sa durée (`OpsCtx.onZone`) : au point
@@ -10275,7 +10399,8 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
-  'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies',
+  'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
+  'saisieEnLAir',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10303,7 +10428,7 @@ export const TABLES = {
       const ws = step.wardSave;
       if (!ws || !step.de?.result) return;
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `operationsDe`/`chuteDe`).
-      if (!porteur) return { applique: [ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!porteur) return { applique: [consequencePerdue(step.label ?? '')] };
       const { sauve, ligne } = lireEnSeuil(ws.seuils[0], step.de.result, nomDe(porteur));
       const reste = ws.seuils.slice(1);
       if (!sauve && reste.length) {
@@ -10328,9 +10453,9 @@ export const TABLES = {
       const tirage = de?.total ?? step.table?.result?.die;
       if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
-      if (!porteur) return { applique: [ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!porteur) return { applique: [consequencePerdue(step.label ?? '')] };
       const arme = armeDeLaCasse(get, casse);
-      if (!arme) return { applique: [ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!arme) return { applique: [consequencePerdue(step.label ?? '')] };
       const des = new Map(casse.des);
       const lignes: EntreeDuJournal[] = [];
       const seuil = step.de?.seuil;
@@ -10351,19 +10476,42 @@ export const TABLES = {
       des.set(demande.cle, tirage);
       if (casse.reprise.mode === 'piegeALame') {
         const defenseur = porteurParId(get(), casse.reprise.defenderId);
-        if (!defenseur) return dit([ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))]);
+        if (!defenseur) return dit([consequencePerdue(step.label ?? '')]);
         // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
         // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
         nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.defenderSL, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
         return dit();
       }
       const c = porteurParId(get(), casse.reprise.actorId);
-      if (!c) return dit([ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))]);
+      if (!c) return dit([consequencePerdue(step.label ?? '')]);
       const issue = applyOups(get, set, c, casse.reprise.weapon, casse.reprise.r, des, casse.reprise.coup);
       // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
       // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
       if (issue !== MAIN_RENDUE && casse.reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, casse.reprise.coup) ? MAIN_RENDUE : undefined);
       return dit([], issue === MAIN_RENDUE ? [] : issue.faits);
+    },
+    /** Le dé de direction de la Dispersion est tombé : la rangée qui décale ouvre le dé de distance, sinon ce qui tombe se
+     *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.142-151 ; CRB 021 l.195 */
+    dispersionDe: (get, set, step) => {
+      const d = step.meta?.dispersion;
+      if (!d || !step.de?.result) return;
+      const total = step.de.result.total;
+      if (d.direction !== undefined) return { applique: faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity)) };
+      if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) return { applique: faireTomber(get, set, d, total, 0) };
+      ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
+      return { applique: [] };
+    },
+    /** La saisie au vol de l'arme désarmée est décidée : saisie, l'arme va à l'attaquant contre son Momentum ; sinon, ou
+     *  sans Momentum à la décision, elle vole. CRB 021 l.195 */
+    saisieEnLAir: (get, set, step) => {
+      const dz = step.meta?.desarmement;
+      if (!dz || (step.chosen !== 'saisir' && step.chosen !== 'laisser')) return;
+      const attaquant = porteurParId(get(), dz.attaquantId);
+      const porteur = porteurParId(get(), dz.porteurId);
+      if (!attaquant || !porteur) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0) return { applique: saisirEnLAir(get, set, attaquant, porteur, dz.arme) };
+      ouvrirLaDispersionDuDesarmement(set, attaquant, porteur, dz.arme, get().catalogue);
+      return { applique: [] };
     },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
      *  le membre de l'équipage de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape (`suiteGardee`). Héros
@@ -10373,7 +10521,7 @@ export const TABLES = {
       if (!op || !step.de?.result) return;
       const poste = posteDeLEtape(step.meta);
       const cible: CibleDeLaSerie | undefined = poste ? { poste } : heros && { heros };
-      if (!cible) return { applique: [ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!cible) return { applique: [consequencePerdue(step.label ?? '')] };
       jouerFlowEntier(ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite));
       return { applique: [], suiteGardee: true };
     },
@@ -10388,7 +10536,7 @@ export const TABLES = {
     deviation: (get, set, step) => {
       const dev = step.deviation;
       // Le pli n'a pas posé le Critique : sa cible est introuvable, la conséquence se DIT (patron `sauvegarde`).
-      if (!dev) return step.critSeverity ? { applique: [ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))] } : undefined;
+      if (!dev) return step.critSeverity ? { applique: [consequencePerdue(step.label ?? '')] } : undefined;
       // Les faits de la Blessure critique de rang k vont à l'étape de la fenêtre k, que sa prévision annonçait
       // (`faitsPrevusDuCritique`) : celle-ci, ou une fenêtre d'avant, validée sans rien appliquer.
       const parRang = recueillirLaReprise(() => {
@@ -10476,7 +10624,7 @@ export const TABLES = {
       const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, step.id);
       const defender = porteurParId(get(), pbt.defenderId);
       const attacker = porteurParId(get(), pbt.attackerId);
-      if (!defender || !attacker) return { applique: [ligneDeTexte(tr('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!defender || !attacker) return { applique: [consequencePerdue(step.label ?? '')] };
       if (step.chosen !== 'piege') {
         // Coup Critique normal sur la défense (le défenseur place le Critique sur l'attaquant).
         const parryWeaponObj = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
@@ -10616,7 +10764,7 @@ export const TABLES = {
       const { label } = c;
       // Cible ou coque disparue : CE maillon est perdu et se DIT (applier `operationsDe`) ; les suivants jouent.
       const cible = actorIn(get(), c.cibleId);
-      if (!cible) { journaliser(get, set, [ligneDeTexte(tr('cascade.cibleDisparue', { label }))], 'information'); return; }
+      if (!cible) { journaliser(get, set, [consequencePerdue(label)], 'information'); return; }
       const opsCtx = ctxRepris(get, set, c.ctx);
       if (!opsCtx) { journaliser(get, set, [ligneDeTexte(tr('cascade.coqueDisparue', { label }))], 'information'); return; }
       runCombatFlow({ get, set, target: cible, caster: opsCtx.caster ?? cible, label, opsCtx }, c.flow);

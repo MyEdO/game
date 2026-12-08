@@ -14,7 +14,7 @@ import { resolveMeleePassive, type AttackResult } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
-import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { itemFromTrappingById, unarmedWeapon, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
@@ -268,5 +268,30 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social' } }); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
     expect(cur('a').criticalWounds ?? 0).toBe(0);
+  });
+});
+
+describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CRB 021 l.524-526)', () => {
+  const tient = (id: string, uid: string): boolean => cur(id).weapons.some((w) => w.uid === uid);
+  const toucheADR4: AttackResult = {
+    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 5, mods: [] },
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
+  } as unknown as AttackResult;
+
+  it('la Riposte à 4 DR du défenseur armé du Désarmement blesse sans désarmer', () => {
+    monte({ pbAttaquant: 30 });
+    cur('d').modeDeTouche = 'desarmement';
+    coup(defenseGagnee(RAPIERE));
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([cur('a').wounds.current < 30, tient('a', 'epee')]).toEqual([true, true]);
+  });
+
+  it('la même touche à 4 DR, portée par l’attaquant, désarme', () => {
+    monte({ pbAttaquant: 30 });
+    cur('d').modeDeTouche = 'desarmement';
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([cur('a').wounds.current, tient('a', 'epee')]).toEqual([30, false]);
   });
 });

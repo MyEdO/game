@@ -186,6 +186,31 @@
     "rendu": null
   },
   {
+    "id": "desarmement",
+    "type": "actions",
+    "label": "Désarmement",
+    "icon": "melee/au-contact",
+    "surface": "deduite-du-set",
+    "gate": [
+      "desarmement-connu",
+      "adversaire-a-desarmer"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "desarmement",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack à +4 DR désarme au lieu de blesser) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "desarmer",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.195"
+    },
+    "rendu": null
+  },
+  {
     "id": "protection-du-bouclier",
     "type": "actions",
     "label": "Prêter son bouclier",

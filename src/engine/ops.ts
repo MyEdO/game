@@ -120,7 +120,7 @@ import {
   lacherLaTenue,
   armeNaturelleAccordee,
   estUneVraieArme,
-  ficheDObjetPorte,
+  objetDeLaTenue,
   ganteletRetient,
   objetDeSlot,
   objetTenu,
@@ -133,7 +133,7 @@ import {
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
 import { itemCapability } from './capabilities';
-import { isWeaponActive, objetSourceDeLArme } from './weaponLoad';
+import { isWeaponActive } from './weaponLoad';
 import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
 import { cibleDeRef, estCibleType, identiteDeCiblage } from './psych/ciblage';
 import { traitOctroye } from './psych/opsPsy';
@@ -2527,8 +2527,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const hand: Main = mainDuBras(ctx.location) ?? (rng.int(0, 1) === 0 ? 'main' : 'secondaire');
         const tenue = (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null
           && (w.hands === 2 || (w.hand === 'secondaire') === (hand === 'secondaire')));
-        const objet = tenue && (objetSourceDeLArme(target, tenue)
-          ?? ficheDObjetPorte(tenue, resoudreTrapping));
+        const objet = tenue && objetDeLaTenue(target, tenue, resoudreTrapping);
         if (objet && itemCapability(objet, 'disarmImmune')) {
           // ADE II 02 l.738.
           lines.push(ligneDeTexte(t('op.desarmementImmunise', { name: nomDe(target), item: objet.label })));

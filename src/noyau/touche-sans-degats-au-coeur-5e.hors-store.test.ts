@@ -1,6 +1,7 @@
 /**
  * La touche sans Dégâts sous le cœur `5e` (#6163), jouée sous le jeu des tests 5e (`JEU_DE_TEST_5E`), depuis le CRB : le
- * mode de touche armé (`Combatant.modeDeTouche`), Beat Blade (CRB 021 l.63) et Shieldsman (CRB 021 l.592). Leurs formes
+ * mode de touche armé (`Combatant.modeDeTouche`), Beat Blade (CRB 021 l.63), Shieldsman (CRB 021 l.592) et Disarm
+ * (CRB 021 l.195). Leurs formes
  * du LDB et d'Aux Armes restent au cœur 4e (#1816).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
@@ -14,7 +15,11 @@ import { offresDeLActif } from './actionRegistry';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { rollMeleeAttacker, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { armeDeMainPrincipale, rollMeleeAttacker, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { recomputeLoadout } from '../engine/items';
+import { scatter } from '../engine/scatter';
+import { sceneMetresPerTile } from '../geometry/grid';
+import type { CascadeStep } from './pendings';
 import { elanDe, poserLElan } from '../engine/elan';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -25,7 +30,7 @@ import { effetActif } from '../engine/conditions';
 import { EFFET_BATTU } from '../engine/effetsActifs';
 import { t } from '../i18n';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 
 const CAT_5E = catalogueDuJeu5e();
 const BOUCLIER: Weapon = { label: 'Bouclier', type: 'melee', shield: true, damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }], uid: 'bouclier', hand: 'secondaire' };
@@ -314,6 +319,112 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H] } = porteBouclier(undefined, 1, [heroDuDuel(), A]);
       placerLAllie(H, A);
       expect([offre(H, 'repousse'), offre(H, 'protection-du-bouclier')]).toEqual([undefined, undefined]);
+    });
+  });
+
+  describe('Disarm (CRB 021 l.195)', () => {
+    /** Les dés de la Dispersion que le banc pose : la direction, puis la distance en pieds. */
+    const DIRECTION = 5;
+    const PIEDS = 10;
+    const dispersion = (e: CascadeStep): number | undefined => (e.kind !== 'dispersionDe' ? undefined : e.meta?.dispersion?.direction === undefined ? DIRECTION : PIEDS);
+    /** Une Melee Attack qui touche au DR final `sl` du Test opposé (CRB 036 l.40). */
+    const coupA = (sl: number): AttackResult => ({ ...coup(true), netSL: sl });
+    /** Les objets au sol, à la case de leur décor. */
+    const auSol = (): { pos: { x: number; y: number }; uids: string[] }[] => {
+      const s = banc.getState();
+      return Object.entries(s.objetsAuSol).map(([id, lot]) => ({ pos: { ...s.scene!.entities.find((e) => e.id === id)!.pos! }, uids: lot.map((i) => i.uid) }));
+    };
+    const tient = (c: Combatant, uid: string): boolean => vif(c).weapons.some((w) => w.uid === uid);
+    /** E tient en main une lame, objet de son inventaire (copie de celle de H), `fixee` à sa main ou non. */
+    function armerE(H: Combatant, E: Combatant, fixee = false): string {
+      const lame: ItemInstance = { ...structuredClone(vif(H).items!.find((i) => i.uid === armeDeMainPrincipale(vif(H), CAT_5E).uid)!), uid: 'lame-e', ...(fixee ? { capabilities: { disarmImmune: true } } : {}) };
+      Object.assign(vif(E), { items: [lame], loadouts: [{ id: 'set-e', main: lame.uid }], activeLoadoutId: 'set-e' });
+      recomputeLoadout(vif(E), CAT_5E);
+      return lame.uid;
+    }
+
+    it('le Talent arme le Désarmement contre un adversaire Engagé armé de même Taille ; témoin 4e : il ne s’offre pas', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      armerE(H, E);
+      vif(E).size = vif(H).size;
+      expect(offre(H, 'desarmement')?.gate.ok).toBe(true);
+      const { H: [H4], E: E4 } = duel();
+      apprendre(vif(H4), 'desarmer');
+      armerE(H4, E4);
+      expect(offre(H4, 'desarmement')).toBeUndefined();
+    });
+
+    it.each<[string, (H: Combatant, E: Combatant) => void]>([
+      ['plus grand', (H, E) => { armerE(H, E); vif(E).size = 'grande'; }],
+      ['sans arme', (_H, E) => { vif(E).weapons = []; }],
+      ['dont l’arme est fixée à la main', (H, E) => { armerE(H, E, true); }],
+    ])('contre un adversaire %s, l’offre se ferme', (_nom, poser) => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      poser(H, E);
+      expect(offre(H, 'desarmement')?.gate).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+    });
+
+    it('à +4 DR : sans Dégâts, l’arme tenue de la cible vole à 1d10 pieds dans la direction de la Dispersion, dés posés à la porte ; la saisie refusée garde le Momentum', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      const lame = armerE(H, E);
+      vif(E).size = vif(H).size;
+      banc.getState().basculerLeModeDeTouche('desarmement');
+      const blessures = vif(E).wounds.current;
+      frapper(H, E, coupA(4));
+      const kinds = draineCascade(banc.getState, 30, dispersion, (e) => (e.kind === 'saisieEnLAir' ? 'laisser' : undefined));
+      const s = banc.getState();
+      const arrivee = scatter(vif(H).pos!, vif(E).pos!, DIRECTION, PIEDS * 0.3048, sceneMetresPerTile(s.scene), s.scene?.dimensions, CAT_5E);
+      expect(kinds, 'la saisie offerte, puis direction et distance à la porte').toEqual(['saisieEnLAir', 'dispersionDe', 'dispersionDe']);
+      expect([vif(E).wounds.current, tient(E, lame), vif(H).modeDeTouche, elanDe(vif(H))], 'pas de Dégâts, désarmé, mode consommé, Momentum gardé').toEqual([blessures, false, undefined, 1]);
+      expect(auSol()).toEqual([{ pos: arrivee, uids: [lame] }]);
+    });
+
+    it('à +3 DR : Dégâts normaux, l’arme gardée', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      const lame = armerE(H, E);
+      vif(E).size = vif(H).size;
+      banc.getState().basculerLeModeDeTouche('desarmement');
+      const blessures = vif(E).wounds.current;
+      frapper(H, E, coupA(3));
+      expect(draineCascade(banc.getState, 30, dispersion)).toEqual([]);
+      expect([vif(E).wounds.current < blessures, tient(E, lame), vif(H).modeDeTouche, auSol()]).toEqual([true, true, undefined, []]);
+    });
+
+    it('la saisie au vol, offerte au joueur qui a le Momentum (gagné par la touche, CRB 037 l.11) : l’arme lui revient, le Momentum perdu', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      apprendre(vif(H), 'desarmer');
+      const lame = armerE(H, E);
+      vif(E).size = vif(H).size;
+      banc.getState().basculerLeModeDeTouche('desarmement');
+      frapper(H, E, coupA(4));
+      const kinds = draineCascade(banc.getState, 30, dispersion, (e) => (e.kind === 'saisieEnLAir' ? 'saisir' : undefined));
+      expect(kinds).toEqual(['saisieEnLAir']);
+      expect([tient(E, lame), vif(H).items?.some((i) => i.uid === lame), elanDe(vif(H)), auSol()]).toEqual([false, true, 0, []]);
+    });
+
+    it('l’attaquant PNJ qui a le Momentum saisit l’arme au vol', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      vif(E).size = vif(H).size;
+      vif(E).modeDeTouche = 'desarmement';
+      const arme = armeDeMainPrincipale(vif(H), CAT_5E).uid!;
+      frapper(E, H, coupA(5));
+      expect(draineCascade(banc.getState, 30, dispersion), 'aucune étape : ni offre, ni Dispersion').toEqual([]);
+      expect([tient(H, arme), vif(E).items?.some((i) => i.uid === arme), elanDe(vif(E))]).toEqual([false, true, 0]);
+    });
+
+    it('contre un adversaire devenu plus grand à la frappe, le mode ne joue pas : la touche inflige ses Dégâts', () => {
+      const { H: [H], E } = duel(CAT_5E);
+      vif(E).modeDeTouche = 'desarmement';
+      vif(E).size = 'petite';
+      const arme = armeDeMainPrincipale(vif(H), CAT_5E).uid!;
+      const blessures = vif(H).wounds.current;
+      frapper(E, H, coupA(6));
+      draineCascade(banc.getState, 30, dispersion);
+      expect([vif(H).wounds.current < blessures, tient(H, arme), vif(E).modeDeTouche]).toEqual([true, true, undefined]);
     });
   });
 });

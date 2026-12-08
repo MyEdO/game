@@ -113,7 +113,9 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     const centre = zones[0].centre;
     expect(centre).not.toEqual({ x: 8, y: 7 });
     expect(zs[0].tiles).toContainEqual({ x: centre.x, y: centre.y });
-    expect(zs[0].rounds).toBe(DUREE_POSEE);
+    // Le dé de durée s'ouvre à la porte sous la Dispersion, à la cible PNJ, qui le jette d'office.
+    expect(zs[0].rounds).toBeGreaterThanOrEqual(1);
+    expect(zs[0].rounds).toBeLessThanOrEqual(10);
   });
 });
 

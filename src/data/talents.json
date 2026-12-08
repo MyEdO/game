@@ -1429,6 +1429,9 @@
           "book": "core-rulebook-5e",
           "page": 118,
           "note": "CRB 021 l.195"
+        },
+        "combat": {
+          "armeLeModeDeTouche": "desarmement"
         }
       }
     ]

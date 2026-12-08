@@ -601,8 +601,9 @@ export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'ben
 /** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 */
 export const genreDeDeuxJetsSchema = z.enum(['mutation']);
 
-/** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 */
-export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement' });
+/** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
+ *  CRB 021 l.195 */
+export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement' });
 export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 
 export const combatFeatureSchema = z.lazy(() =>

@@ -36,6 +36,7 @@ import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { engagesDe, isEngaged } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
+import { armeADesarmer } from '../engine/combat';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
@@ -355,6 +356,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
   'adversaire-a-battre': (ctx) =>
     (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size) <= 0) ? ok : no(t('agate.adversairesPlusGrands'))),
+  /** CRB 021 l.195 */
+  'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no(t('agate.noDesarmement'))),
+  /** Un adversaire Engagé qui n'est pas de Taille supérieure et tient une arme à perdre. CRB 021 l.195 ; CRB 115 l.204-215 */
+  'adversaire-a-desarmer': (ctx) =>
+    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size) <= 0 && !!armeADesarmer(f, undefined, catalogueDu(ctx)))
+      ? ok : no(t('agate.aucuneArmeADesarmer'))),
   engage: ({ active, battle }) => (isEngaged(active, battle.combatants) ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': (ctx) => (hasDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
@@ -394,7 +401,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'porte-bouclier-du-crb',
+  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'porte-bouclier-du-crb',
   'frenesie-possible', 'equipe-a-aider', 'regle-de-leadership', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 

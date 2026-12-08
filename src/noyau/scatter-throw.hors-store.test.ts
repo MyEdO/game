@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -63,6 +64,7 @@ describe('Dispersion — câblage d’un raté de Lancer (LDB 14 l.144-151)', ()
   it('tir de LANCER raté → ligne de journal de Dispersion', () => {
     setBattle([hero({ weapons: [thrown] }), enemy({})]);
     applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], thrown, missRes());
+    draineCascade(banc.getState, 20, poseSurDeNonTombe(4));
     expect(logText()).toMatch(/Dispersion/);
   });
 

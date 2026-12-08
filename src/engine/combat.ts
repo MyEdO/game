@@ -103,6 +103,8 @@ import {
   damageArmour,
   impenetrableAt,
   casserLaPieceBaclee,
+  estUneVraieArme,
+  fixeeALaMain,
   type TrappingResolver,
 } from './items';
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
@@ -685,7 +687,15 @@ export interface AttackResult {
   autoKill?: boolean;
   /** Ce que le coup a fait, que l'hôte rédige (`coupAuJet`, `coupApplique`). */
   issue: IssueDuCoup;
+  /** La conséquence que le mode de touche déclare à l'après-coup (`modificateursDeTouche`). CRB 021 l.592 ; CRB 021 l.195 */
+  suiteDuMode?: SuiteDuMode;
+  /** Frappe passive du défenseur, portée par son Test de défense gagné (`toucheDuTestDeDefense`). LDB 10 l.1037 ;
+   *  AA 13 l.84 */
+  frappePassive?: true;
 }
+
+/** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.592 ; CRB 021 l.195 */
+export type SuiteDuMode = 'repousseAuBouclier' | 'desarmement';
 
 export function sommeDesModificateursDR(mods: readonly ModLine[] | undefined): number {
   return mods?.reduce((somme, mod) => somme + mod.value, 0) ?? 0;
@@ -1241,6 +1251,14 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
   return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? unarmedWeapon(undefined, cat);
 }
 
+/** L'arme tenue que `cible` perd à un désarmement : celle qui a paré (`parade`), sinon celle de sa main principale ; aucune
+ *  pour une attaque naturelle, des Mains nues, une arme dérivée ou une arme fixée à la main (`fixeeALaMain`).
+ *  CRB 021 l.195 ; ADE II 02 l.738 */
+export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  const arme = parade ?? armeDeMainPrincipale(cible, cat);
+  return estUneVraieArme(arme) && arme.derivedFromItem == null && !fixeeALaMain(cible, arme, cat) ? arme : undefined;
+}
+
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la
  *  gratuite lu par tous les écrans ; groupe d'armes (`def.subType`) ; Dégâts de la manœuvre (`def.damage`),
  *  sinon l'Indice de l'instance du trait (BF inclus). STAMPE `attackKind` → la pose/Condition lit le champ
@@ -1702,7 +1720,7 @@ export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon
  *  double de la défense est le Critique d'`applyCoupCritiqueSec` (LDB 14 l.3). LDB 10 l.1037 ; LDB 85 l.71 ;
  *  AA 13 l.84 ; LDB 13 l.123, l.151, l.183 ; LDB 62 l.248 ; #1595 c.6234104573. */
 export function toucheDuTestDeDefense(defenseur: Combatant, attaquant: Combatant, arme: Weapon, defBd: RollBreakdown, dr: number, tirage: TirageDeLocalisation): AttackResult {
-  return applyHit(defenseur, attaquant, arme, defBd, dr, false, tirage);
+  return { ...applyHit(defenseur, attaquant, arme, defBd, dr, false, tirage), frappePassive: true };
 }
 
 /** LDB 18 l.30 ; AA 07 l.61 ; AA 06 l.556. */
@@ -1850,10 +1868,10 @@ export interface ToucheDuCoup extends CampsDuCoup {
   sort?: { id: string };
 }
 
-/** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 */
+/** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { id: 'manque' | 'rateEtAvantage' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' })
+  | (CampsDuCoup & { id: 'manque' | 'rateEtAvantage' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' })
   | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
   | { id: 'horsDePortee'; attaquant: PlayerText };
 

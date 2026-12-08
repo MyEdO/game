@@ -48,7 +48,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'engine/grid.ts', texte: 'export const porteeEnCases = (metres: number, metresPerTile: number): number => Math.max(1, Math.ceil(metres / metresPerTile));', role: 'SEUIL « au moins » (Avantage de Charge) et PORTÉE d’une aura/d’un effet d’aire → cases (arrondi haut, plancher 1)' },
   { fichier: 'noyau/combat/porteBouclier.ts', texte: 'export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Math.round(METRES_DE_LA_POUSSEE / sceneMetresPerTile(scene)));', role: 'recul de 2 m de la poussée au bouclier → cases' },
   { fichier: 'engine/movement.ts', texte: 'return Math.ceil((2 * Math.max(0, metres)) / metresPerTile);', role: 'coût d’ESCALADE (mètres de dénivelé) → budget de Marche en cases' },
-  { fichier: 'engine/scatter.ts', texte: 'const distTiles = Math.max(0, Math.round(distM / metresPerTile));', role: 'DISPERSION d’un tir (mètres) → cases' },
+  { fichier: 'engine/scatter.ts', texte: 'const distTiles = Math.max(0, Math.round(distanceM / metresPerTile));', role: 'DISPERSION d’un tir (mètres) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)

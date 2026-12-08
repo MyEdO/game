@@ -366,6 +366,8 @@ function teteDuCoup(e: EntreeDuCoup): string {
     case 'repousseAuBouclier': return t('cf.repousseAuBouclier', { name: i.attaquant, foe: i.cible });
     // CRB 021 l.63
     case 'battement': return t('cf.battement', { name: i.attaquant, foe: i.cible });
+    // CRB 021 l.195
+    case 'desarmement': return t('cf.desarmement', { name: i.attaquant, foe: i.cible });
   }
 }
 

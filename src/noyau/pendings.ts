@@ -1848,6 +1848,32 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
+/** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
+ *  déjà lâché par son lanceur ; ou l'arme tenue qu'un désarmement fait perdre à `porteurId`. LDB 14 l.142-151 ;
+ *  CRB 021 l.195 */
+export type ChuteDispersee =
+  | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
+  | { genre: 'armeDesarmee'; attaquantId: string; porteurId: string; arme: Weapon };
+
+/** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
+ *  distance en mètres, la direction déjà tombée, et ce qui tombe à l'arrivée. LDB 14 l.142-151 ; CRB 036 l.257-259 */
+export interface DispersionDifferee {
+  depuis: Pt;
+  vers: Pt;
+  distance: DiceSpec;
+  unite: 'm' | 'pieds';
+  plafondM?: number;
+  direction?: number;
+  chute: ChuteDispersee;
+}
+
+/** Le désarmement dont l'attaquant décide la saisie en l'air (`combatFlow`, étape `saisieEnLAir`). CRB 021 l.195 */
+export interface DesarmementEnSuspens {
+  attaquantId: string;
+  porteurId: string;
+  arme: Weapon;
+}
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1855,7 +1881,8 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | ColonnesDeMutation | readonly import('./bourseFlow').ObjetsDuPrix[] | undefined;
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | ColonnesDeMutation | readonly import('./bourseFlow').ObjetsDuPrix[]
+    | DispersionDifferee | DesarmementEnSuspens | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1865,6 +1892,10 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** LDB 14 l.142-151 ; CRB 021 l.195 */
+  dispersion?: DispersionDifferee;
+  /** CRB 021 l.195 */
+  desarmement?: DesarmementEnSuspens;
   /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
