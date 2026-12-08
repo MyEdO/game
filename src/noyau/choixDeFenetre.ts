@@ -98,15 +98,15 @@ const reglage = <F extends FenetreAChoix>(
 });
 
 /** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de la borne
- *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée, la
- *  forme de l'axe le dit. */
+ *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée,
+ *  fermé : seule une rangée le borne. */
 const quantite = <F extends FenetreAChoix>(
   fenetre: F, axe: AxeDe<F>,
   bornes: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => { min: number; max: number } | null,
   courant: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => number,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
   const base = { geste: { verbe: VERBE_DE_CHOIX, fenetre, axe: axe as AxeDuChoix }, libelle: libelleDuChoix(fenetre, axe), note: null };
-  if (pid === undefined) return { ...base, courant: null, valeurs: null, bornes: null };
+  if (pid === undefined) return { ...base, courant: null, valeurs: [], bornes: null };
   const b = bornes(s, pid, cat);
   return b === null
     ? { ...base, courant: null, valeurs: [], bornes: null }
