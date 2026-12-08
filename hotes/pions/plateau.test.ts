@@ -155,8 +155,10 @@ describe('le sol du plateau (#6426)', () => {
     const symbole = (classe: string) => el.querySelector(`symbol:has(.${classe})`)!;
     const poses = (classe: string) => [...el.querySelectorAll(`use[href="#${symbole(classe).id}"]`)];
     expect(symbole('dessus-d-epreuve').getAttribute('viewBox')).toBe('0 0 64 64');
-    expect(poses('dessus-d-epreuve')).toHaveLength(1);
-    expect(poses('dessus-d-epreuve')[0].getAttribute('style')).toMatch(/--clair:#a7a39d;--sombre:#7c7872;--teinte:#/);
+    const pavage = el.querySelector(el.querySelector('.case[fill^="url("]')!.getAttribute('fill')!.slice(4, -1))!;
+    expect(pavage.tagName.toLowerCase()).toBe('pattern');
+    expect(pavage.getAttribute('style')).toMatch(/--clair:#a7a39d;--sombre:#7c7872;--teinte:#/);
+    expect(poses('dessus-d-epreuve').map((u) => u.closest('pattern'))).toEqual([pavage]);
     const etages = poses('flanc-d-epreuve').length;
     expect(etages % 2, 'autant d’étages sur chacun des deux flancs vus').toBe(0);
     expect(etages).toBeGreaterThanOrEqual(4);
