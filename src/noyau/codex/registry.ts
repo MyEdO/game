@@ -311,9 +311,12 @@ function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
   const brass = n.cout.montant.brass;
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
-    ...(n.cout.objets ?? []).map((o) => tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })),
+    ...(n.cout.objets ?? []).map((o) => ('objet' in o
+      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })
+      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.fret.id, cat)?.label ?? o.fret.id }))),
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
-    ...(n.apporte ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
   ].join(' · ');
 }
 
@@ -1920,7 +1923,8 @@ const CODEX_SPECS = {
   },
   croissances: {
     label: 'codex.fiche.croissances', group: 'monde',
-    // Les paliers, puis les lieux et les Conditions qui nomment la croissance, en références inverses. MyEdO/game#5480
+    // Les paliers, le commerce extérieur, puis les lieux et les Conditions qui nomment la croissance, en références
+    // inverses. MyEdO/game#5480
     build: (bibliotheque, cat) => collectionDuCatalogue('croissances', cat).map((c) => depuisEnveloppe(c, {
       sections: sections({
         title: tr('codex.fiche.paliers'),
@@ -1929,13 +1933,19 @@ const CODEX_SPECS = {
           k: p.taille !== undefined ? tr('codex.fiche.palierTaille', { valeur: p.taille }) : tr('codex.fiche.palierRichesse', { valeur: garanti(p.richesse, p.id, 'richesse du palier') }),
           v: humanizeCondition(p.prerequis, [], false, cat),
         })),
-      }, ...reverseSections('croissances', c.id, bibliotheque, cat)),
+      }, c.commerce && { title: tr('codex.fiche.commerce'), rows: [{ t: 'kv', k: tr('codex.fiche.commerceSi'), v: humanizeCondition(c.commerce, [], false, cat) }] },
+      ...reverseSections('croissances', c.id, bibliotheque, cat)),
     }, cat)),
   },
   milieux: {
     label: 'codex.fiche.milieux', group: 'monde',
     // Les milieux fils, les herbes, les potions et les régions qui nomment le milieu, en références inverses. MyEdO/game#5491
     build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
+  },
+  lisieres: {
+    label: 'codex.fiche.lisieres', group: 'monde',
+    // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459
+    build: (bibliotheque, cat) => collectionDuCatalogue('lisieres', cat).map((l) => depuisEnveloppe(l, { sections: sections(...reverseSections('lisieres', l.id, bibliotheque, cat)) }, cat)),
   },
   factions: {
     label: 'codex.fiche.factions', group: 'monde',

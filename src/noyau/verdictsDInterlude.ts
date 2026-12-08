@@ -4,7 +4,8 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import { positionDuGroupe } from './compagnies';
-import { milieuxDe, ouSeTient, regionDe, trouveDans } from './worldMap';
+import { milieuxDe, niveauQuiSuit, ouSeTient, regionDe, trouveDans } from './worldMap';
+import { refusDeBatir } from './developpement';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
@@ -33,12 +34,12 @@ import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { totalDuDe } from '../engine/dice';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDeLOffre } from './interactionsDExploration';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
 import type {
-  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDePossession, IdDeDisciplineDeDressage,
+  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDePossession, IdDeDisciplineDeDressage,
 } from './designations';
 import { possesses, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
@@ -67,7 +68,7 @@ import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ciblesDeDressage, type EtatDesBetesDInterlude } from './dressageDInterlude';
-import { prixDeLEtape, refusDeBourse, refusDuPrix, resoudreLePrix, type MetaDuPrix } from './bourseFlow';
+import { prixDeLEtape, prixHorsChoix, refusDeBourse, refusDuPrix, resoudreLePrix, type MetaDuPrix } from './bourseFlow';
 import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
@@ -549,11 +550,14 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specia
   });
 }
 
-/** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise` et `specialisation` : chaque feuille d'ops
- *  passée par `opsCiblees`, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand elle a un enjeu et que le
- *  Test ne porte pas déjà le sien, et modifié par la Difficulté des ingrédients de l'ouvrage quand elle n'est pas nulle.
- *  Immuable. ADE II 09 l.33 ; #1117 ; VDM 12 l.364 */
-export function flowDeLActivite(def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): FlowDeScene {
+/** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et `batiment` : chaque feuille
+ *  d'ops passée par `opsCiblees`, chaque Effet `batir` écrit sur la sorte choisie `batiment`, chacun de ses Tests enjeué à
+ *  l'Activité (`activityStakeRef`) quand elle a un enjeu et que le Test ne porte pas déjà le sien, et modifié par la
+ *  Difficulté des ingrédients de l'ouvrage quand elle n'est pas nulle. Immuable. ADE II 09 l.33 ; #1117 ; VDM 12 l.364 ;
+ *  Lustria 88 l.39-41 */
+export function flowDeLActivite(
+  def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, batiment?: IdDeSorteDEtablissement,
+): FlowDeScene {
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : [];
@@ -562,8 +566,33 @@ export function flowDeLActivite(def: Pick<ActivityDef, 'id' | 'stake'> & { flow:
       const test = poserEnjeu(n.test, enjeu);
       return { ...n, test: situation.length ? { ...test, modificateurs: [...(test.modificateurs ?? []), ...situation] } : test };
     }
+    const sorte = n.kind === 'effet' && n.effet.type === 'batir' ? n.effet.sortes?.find((x) => x === batiment) : undefined;
+    if (sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte } } };
     return n.kind === 'effet' && n.effet.type === 'ops' ? { ...n, effet: { ...n.effet, ops: opsCiblees(n.effet.ops, vise, specialisation) } } : n;
   });
+}
+
+/** Les sortes d'établissement que bâtit le Flow de `def` (Effet `batir`, `sortes`) : la composition en choisit une
+ *  (`batiment`). Lustria 88 l.39-41 */
+export function sortesABatir(def: Pick<ActivityDef, 'flow'>): IdDeSorteDEtablissement[] {
+  const sortes: IdDeSorteDEtablissement[] = [];
+  if (def.flow) walkFlow(def.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'batir') sortes.push(...(n.effet.sortes ?? [])); });
+  return sortes;
+}
+
+/** Le prix de l'entrée composée `c` de `def` : son prix fixe, sinon le coût du niveau 1 de la sorte qu'elle bâtit
+ *  (`batiment`) ; `undefined` sans l'un ni l'autre. Payé à la prise de l'entrée (`conclureLaPrise`). Lustria 88 l.41 */
+export function prixDeLaComposition(def: Pick<ActivityDef, 'prix'>, c: Pick<CompositionDActivite, 'batiment'>, cat: Catalogue): PrixSansTirage | undefined {
+  return def.prix ?? (c.batiment === undefined ? undefined : niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.cout);
+}
+
+/** Refus de la structure `batiment` que bâtit l'entrée composée `c` de `def` : structure à choisir (`conclue`), puis celui de
+ *  la bâtir au lieu du groupe (`refusDeBatir`), puis le prix de la composition que les bourses et le fret du lieu ne
+ *  couvrent pas (`prixDeLaComposition`). Lustria 88 l.39-41 */
+function refusDuBatiment(s: EtatDeComposition, def: ActivityDef, c: CompositionDActivite, conclue: boolean): string | null {
+  if (c.batiment === undefined) return conclue ? t('interlude.choisir.batiment') : null;
+  const prix = prixDeLaComposition(def, c, catalogueDu(s));
+  return refusDeBatir(s, c.batiment) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
 }
 
 /** La spécialisation que la composition de `def` choisit, l'ouvrage `ouvrage` posé : l'objet que donne son Flow
@@ -760,6 +789,7 @@ export interface CompositionDActivite {
   cibles: Omit<CiblesChoisies, 'depotId'>;
   entrainement?: IdDEntrainement;
   ouvrage?: IdDObjetDuCatalogue;
+  batiment?: IdDeSorteDEtablissement;
   atouts: IdDeQualiteDArtisanat[];
   defauts: IdDeQualiteDArtisanat[];
 }
@@ -768,8 +798,9 @@ export interface CompositionDActivite {
 export const brouillonDe = (c: CompositionDActivite | undefined, activite: IdDActivite): CompositionDActivite =>
   (c?.activite === activite ? c : { activite, cibles: {}, atouts: [], defauts: [] });
 
-/** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage. */
-const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', entrainement: null, ouvrage: null } as const;
+/** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage, la
+ *  structure à bâtir. */
+const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', entrainement: null, ouvrage: null, batiment: null } as const;
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
@@ -801,7 +832,8 @@ function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDAc
   if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement);
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.talent');
   const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
-  const refus = objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue) : null;
+  const refus = objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
+    : sortesABatir(def).length ? refusDeLActivite(s, heroId, def) ?? refusDuBatiment(s, def, c, conclue) : null;
   return refus ?? refusDOuvertureDActivite(s, heroId, def, c.cibles, conclue);
 }
 

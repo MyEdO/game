@@ -417,6 +417,12 @@
         },
         {
           "files": [
+            "lisieres.json"
+          ],
+          "desc": "Lisières : le décor du dehors (`bords`, `bandes` de décors de `props.json`) qu'une scène sème autour de sa zone jouable ; désignées par `ref('lisiere')` depuis la scène"
+        },
+        {
+          "files": [
             "weather.json"
           ],
           "desc": "Saisons / météo terrestre"

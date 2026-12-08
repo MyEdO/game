@@ -175,6 +175,8 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  // MyEdO/game#6459
+  lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },

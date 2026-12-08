@@ -1,0 +1,228 @@
+[
+  {
+    "id": "foret-de-pins",
+    "type": "lisieres",
+    "label": "Forêt de pins",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 62
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 18
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tertres-funeraires",
+    "type": "lisieres",
+    "label": "Tertres funéraires",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.35,
+        "decors": [
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "tombe"
+            },
+            "poids": 40
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 10
+          },
+          {
+            "decor": {
+              "id": "ossements"
+            },
+            "poids": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pierres-de-harde",
+    "type": "lisieres",
+    "label": "Pierres de harde",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 36
+          },
+          {
+            "decor": {
+              "id": "palissade"
+            },
+            "poids": 38
+          },
+          {
+            "decor": {
+              "id": "trophee-cranes"
+            },
+            "poids": 14
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "autel-du-chaos",
+    "type": "lisieres",
+    "label": "Autel du Chaos",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 40
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 30
+          }
+        ]
+      }
+    ]
+  }
+]

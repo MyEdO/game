@@ -14,10 +14,12 @@ import { structureDuDomaine } from './interne/domaine';
 /** L'admission des nœuds des niveaux : `lieux-services.json` seul les compose. */
 const ADMISSION = { raison: 'les niveaux d’une sorte d’établissement : seul le catalogue des sortes (`lieux-services.json`) les déclare', ticket: 5479 };
 
-/** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos. */
+/** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, et son apport au ravitaillement du
+ *  lieu (`ravitaillementDuLieu`, positif s'il nourrit, négatif s'il consomme). Lustria 86 l.30 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION),
-}), { rest: { label: 'repos' } }), ADMISSION);
+  rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
+  ravitaillement: z.number().int().optional(),
+}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' } }), ADMISSION);
 
 /** Un niveau d'une sorte d'établissement : son coût, payé par l'offre qui développe, le prérequis qui l'ouvre, ce qu'il
  *  fixe sur l'établissement (`placeServices`) et sa provenance, `source` ou `maison`. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */

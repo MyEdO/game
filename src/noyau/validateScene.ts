@@ -62,7 +62,7 @@ import { scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './pl
 import { seatAssignmentDefects } from './monde/seating';
 import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { poserLesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 
 /** Ce que l'auteur lit d'un appui qui ne tient pas (`fauteDAppui`). */
@@ -334,8 +334,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       message: string,
       architectureRef?: ArchitectureWarningRef,
     ) => out.push({ level, sceneId: s.id, scope, refId, message, architectureRef });
-    // Le monde où l'on marche et où l'on pose : la scène et les ponts de ses navires, comme au jeu (`poserLesNavires`).
-    const vue = poserLesNavires(s, cat);
+    // Le monde où l'on marche et où l'on pose : la scène comme au jeu (`sceneEnJeu`).
+    const vue = sceneEnJeu(s, cat);
     // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {
