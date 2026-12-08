@@ -581,7 +581,7 @@ export function sortesABatir(def: Pick<ActivityDef, 'flow'>): IdDeSorteDEtabliss
 }
 
 /** Le prix de l'entrée composée `c` de `def` : son prix fixe, sinon le coût du niveau 1 de la sorte qu'elle bâtit
- *  (`batiment`) ; `undefined` sans l'un ni l'autre. Payé à la prise de l'entrée (`prendreUneOffre`). Lustria 88 l.41 */
+ *  (`batiment`) ; `undefined` sans l'un ni l'autre. Payé à la prise de l'entrée (`conclureLaPrise`). Lustria 88 l.41 */
 export function prixDeLaComposition(def: Pick<ActivityDef, 'prix'>, c: Pick<CompositionDActivite, 'batiment'>, cat: Catalogue): PrixSansTirage | undefined {
   return def.prix ?? (c.batiment === undefined ? undefined : niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.cout);
 }

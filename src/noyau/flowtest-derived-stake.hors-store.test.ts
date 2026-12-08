@@ -91,7 +91,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   'rencontres-edoc.json': () => (['positives', 'fortuites', 'dangereuses'] as const satisfies readonly EncounterCategory[]).flatMap((c) => encounterTable(c, catalogueNaval)).flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
-  // passe tel quel à `prendreUneOffre`.
+  // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
   // `effets` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27) : `souffleDuType` les compose dans la manœuvre qui prend le
   // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
