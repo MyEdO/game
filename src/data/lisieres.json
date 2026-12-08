@@ -229,15 +229,14 @@
     "id": "rue-de-ville",
     "type": "lisieres",
     "label": "Rue de ville",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "sud",
       "est"
     ],
     "bandes": [
       {
-        "de": 1,
-        "a": 2,
+        "min": 1,
+        "max": 2,
         "densite": 0.1,
         "decors": [
           {
@@ -284,15 +283,14 @@
     "id": "quai-de-fleuve",
     "type": "lisieres",
     "label": "Quai de fleuve",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "sud",
       "est"
     ],
     "bandes": [
       {
-        "de": 1,
-        "a": 3,
+        "min": 1,
+        "max": 3,
         "densite": 0.14,
         "decors": [
           {
@@ -345,14 +343,13 @@
     "id": "oree-des-bois",
     "type": "lisieres",
     "label": "Orée des bois",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "sud"
     ],
     "bandes": [
       {
-        "de": 1,
-        "a": 2,
+        "min": 1,
+        "max": 2,
         "densite": 0.22,
         "decors": [
           {
@@ -376,8 +373,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 4,
+        "min": 3,
+        "max": 4,
         "densite": 0.3,
         "decors": [
           {
@@ -412,15 +409,14 @@
     "id": "bosquets-de-feuillus",
     "type": "lisieres",
     "label": "Bosquets de feuillus",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 2,
-        "a": 3,
+        "min": 2,
+        "max": 3,
         "densite": 0.45,
         "decors": [
           {
@@ -450,8 +446,8 @@
         ]
       },
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 0.8,
         "decors": [
           {
@@ -480,15 +476,14 @@
     "id": "lande-desolee",
     "type": "lisieres",
     "label": "Lande désolée",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 1,
-        "a": 2,
+        "min": 1,
+        "max": 2,
         "densite": 0.3,
         "decors": [
           {
@@ -512,8 +507,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 5,
+        "min": 3,
+        "max": 5,
         "densite": 0.6,
         "decors": [
           {
@@ -548,15 +543,14 @@
     "id": "eboulis-de-montagne",
     "type": "lisieres",
     "label": "Éboulis de montagne",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 1,
-        "a": 1,
+        "min": 1,
+        "max": 1,
         "densite": 0.55,
         "decors": [
           {
@@ -591,15 +585,14 @@
     "id": "lande-aux-tertres",
     "type": "lisieres",
     "label": "Lande aux tertres",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 3,
-        "a": 3,
+        "min": 3,
+        "max": 3,
         "densite": 0.5,
         "decors": [
           {
@@ -629,8 +622,8 @@
         ]
       },
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 0.7,
         "decors": [
           {
@@ -659,15 +652,14 @@
     "id": "lande-de-bruyere",
     "type": "lisieres",
     "label": "Lande de bruyère",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 1,
-        "a": 2,
+        "min": 1,
+        "max": 2,
         "densite": 0.3,
         "decors": [
           {
@@ -691,8 +683,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 5,
+        "min": 3,
+        "max": 5,
         "densite": 0.55,
         "decors": [
           {
@@ -727,15 +719,14 @@
     "id": "village-du-reikland",
     "type": "lisieres",
     "label": "Abords d’un village du Reikland",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 5,
-        "a": 5,
+        "min": 5,
+        "max": 5,
         "densite": 0.9,
         "decors": [
           {
@@ -759,8 +750,8 @@
         ]
       },
       {
-        "de": 4,
-        "a": 4,
+        "min": 4,
+        "max": 4,
         "densite": 0.6,
         "decors": [
           {
@@ -795,15 +786,14 @@
     "id": "bocage",
     "type": "lisieres",
     "label": "Bocage",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 5,
-        "a": 5,
+        "min": 5,
+        "max": 5,
         "densite": 0.7,
         "decors": [
           {
@@ -833,8 +823,8 @@
         ]
       },
       {
-        "de": 4,
-        "a": 4,
+        "min": 4,
+        "max": 4,
         "densite": 0.4,
         "decors": [
           {
@@ -863,15 +853,14 @@
     "id": "foret-du-reikwald",
     "type": "lisieres",
     "label": "Forêt du Reikwald",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 3,
-        "a": 5,
+        "min": 3,
+        "max": 5,
         "densite": 0.95,
         "decors": [
           {
@@ -901,8 +890,8 @@
         ]
       },
       {
-        "de": 1,
-        "a": 2,
+        "min": 1,
+        "max": 2,
         "densite": 0.45,
         "decors": [
           {
@@ -943,15 +932,14 @@
     "id": "rocaille",
     "type": "lisieres",
     "label": "Rocaille des collines",
-    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 0.5,
         "decors": [
           {
@@ -975,8 +963,8 @@
         ]
       },
       {
-        "de": 1,
-        "a": 3,
+        "min": 1,
+        "max": 3,
         "densite": 0.2,
         "decors": [
           {
