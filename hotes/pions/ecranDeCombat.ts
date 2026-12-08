@@ -11,8 +11,8 @@
  * d'un combat déjà joué, close par le récit de son issue (`recitDeLIssue`) ; vivante, la rencontre ouverte d'une partie,
  * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en tête, la main
- * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
- * habillage, le stockage de ses préférences et sa fin. Aucune règle n'y entre.
+ * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, le
+ * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
@@ -43,7 +43,7 @@ import {
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau } from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -90,14 +90,14 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   sourcesDesFigurines.set(el, dessin);
 }
 
-/** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`), habillé de `habillage` : son plateau, redessiné si
+/** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif ; rend le plateau posé. */
-export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habillage): Plateau {
+export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
-    plateau = dessinerLePlateau(pas.terrain, habillage);
+    plateau = dessinerLePlateau(pas.terrain);
     dessines.set(conteneur, plateau);
     const sol = conteneur.querySelector(':scope > .plateau-sol');
     if (sol) sol.outerHTML = plateau.svg;
@@ -157,19 +157,17 @@ export interface SourceVivante {
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
- *  l'`habillage` du plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
+ *  les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
  *  ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son, la cadence ; `null` sans). */
 export type CombatDuProjet = (SourceFigee | SourceVivante) & {
-  habillage?: Habillage;
   icones?: { combat: DessinDIcone; journal: DessinDIcone };
   gloser?: (el: HTMLElement) => void;
   stockage?: Stockage | null;
 };
 
-/** Les défauts de l'écran de combat : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
+/** Les défauts de l'écran de combat : les icônes du combat et du journal, le glossaire du
  *  livre (`gloserLeLivre`), le stockage de la page. */
-const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser' | 'stockage'>> = {
-  habillage: {},
+const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'icones' | 'gloser' | 'stockage'>> = {
   icones: { combat: dessinDeLIcone('action/attaquer'), journal: dessinDeLIcone('navigation/journal') },
   gloser: gloserLeLivre,
   stockage: STOCKAGE_DE_LA_PAGE,
@@ -192,7 +190,7 @@ interface Vus { pas: Pas | null; journal: number; coups: number; effets: number 
  *  qui en est posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
-let enCours: (Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser'>> & {
+let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; vitesse: number; minuteur: number;
   minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
 }) | null = null;
@@ -294,7 +292,7 @@ function brancherLesClics(ecran: HTMLElement) {
 
 /** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert. */
 export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
-  const { habillage, icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
+  const { icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) arreterLesEffets();
   scene = ecran;
   brancherLesClics(ecran);
@@ -319,7 +317,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     </div>
   </div>`;
   brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, stockage, accorderLeSon);
-  const etat = { scene: ecran, habillage, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
+  const etat = { scene: ecran, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserDeLaFile();
@@ -762,7 +760,7 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
-  plateau = poserLePas($('.plateau'), p, r.habillage);
+  plateau = poserLePas($('.plateau'), p);
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ-de-bataille');

@@ -6,11 +6,14 @@
  * règle ne se calcule ici : un champ est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance :
  * `scripts/docs/build-hote-texte.mjs`). Chaque champ est une donnée, que chaque hôte met en forme à sa façon.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
+  ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
   ECU,
@@ -76,6 +79,7 @@ import {
   memoByRef,
   posesDesDecors,
   rectJouable,
+  sourcesPoseesDeLaScene,
   tileAt,
   visionDuMonde,
   type AreteDessinee,
@@ -294,8 +298,14 @@ export interface TerrainEnVue {
   /** Les arêtes dessinées de la couche (`aretesDeLaScene`) dont une case est connue. */
   aretes: Pick<AreteDessinee, 'cle' | 'cases' | 'milieu' | 'sens' | 'piece' | 'famille' | 'palette'>[];
   /** Les décors connus de la couche (`entitesConnues`, genre `prop`), chacun avec les faces de son volume
-   *  (`posesDesDecors`, `facesDuDecor`) ; `null` : un décor sans volume. */
-  decors: (EntiteProjetee & { faces: FaceEnVue[] | null })[];
+   *  (`posesDesDecors`, `facesDuDecor`), `null` pour un décor sans volume, et son dessin (`PropData.svg`), retourné quand
+   *  son cap (`PoseDeDecor.cap`) regarde l'ouest ou le nord, `null` pour un décor sans dessin. */
+  decors: (EntiteProjetee & { faces: FaceEnVue[] | null; dessin: { svg: string; miroir: boolean } | null })[];
+  /** Le palier de la lumière ambiante de la scène (`ambientScalar`, de 0 les ténèbres à 1 le plein jour). MyEdO/game#6441 */
+  palier: number;
+  /** Les sources de lumière posées de la couche dont la case est connue (`sourcesPoseesDeLaScene`), celles que Godot
+   *  allume : leur foyer en cases, leur rayon en cases et leur couleur. MyEdO/game#6441 */
+  lueurs: { x: number; y: number; rayonCases: number; couleur: string }[];
   /** Ce qui se voit au-delà des bords de la carte (`horsCarteEnVue`, le hors-carte que Godot pose) : le sol du
    *  pourtour (`solDuTerrain` de son terrain, `null` en intérieur), la largeur en cases du fondu où il se perd, et la
    *  pénombre où il se perd. MyEdO/game#6438 */
@@ -574,7 +584,8 @@ export function horsCarteEnVue(terrain: string | null): TerrainEnVue['horsCarte'
 
 /** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, son sol
  *  (`solDuTerrain`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
- *  décor posé (`posesDesDecors`, `facesDuDecor`) ; son hors-carte (`horsCarteEnVue`). Mémoïsé par scène
+ *  décor posé (`posesDesDecors`, `facesDuDecor`) et son dessin ; ses sources de lumière posées
+ *  (`sourcesPoseesDeLaScene`) ; son hors-carte (`horsCarteEnVue`). Mémoïsé par scène
  *  (`memoByRef`). */
 const formesDeLaScene = memoByRef((scene: Scene) => {
   const { w, h } = scene.dimensions;
@@ -584,11 +595,17 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
     return { terrain, ...solDuTerrain(terrain), hauteurM: displayHeightAt(scene, x, y, z) };
   })]));
   const metresParCase = sceneMetresPerTile(scene);
-  const faces = new Map(posesDesDecors(scene).flatMap((pose) => {
+  const poses = posesDesDecors(scene);
+  const faces = new Map(poses.flatMap((pose) => {
     const volume = pose.entId === undefined ? null : facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, baseHeightM: pose.piedM }, metresParCase);
     return volume ? [[pose.entId!, volume.map((f): FaceEnVue => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: couleurDeMatiere(f.material) }))] as const] : [];
   }));
-  return { couches, faces, horsCarte: horsCarteEnVue(terrainDuPourtour(scene)) };
+  const dessins = new Map(poses.flatMap((pose) => {
+    const svg = pose.entId === undefined ? undefined : entreeDe('props', pose.prop, catalogueDuProcessus())?.svg;
+    return svg ? [[pose.entId!, { svg, miroir: pose.cap === 'O' || pose.cap === 'N' }] as const] : [];
+  }));
+  const lueurs = sourcesPoseesDeLaScene(scene).map(({ x, y, z, rayonCases, couleur }) => ({ x, y, z, rayonCases, couleur }));
+  return { couches, faces, dessins, lueurs, horsCarte: horsCarteEnVue(terrainDuPourtour(scene)) };
 });
 
 /** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand sa couche, le masque de la vision ou ses décors connus
@@ -603,20 +620,36 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
   const z = etat.partyPos.z ?? 0;
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z);
-  return terrainRetenu(scene, [z, masque, JSON.stringify(connus)], () => {
+  const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel);
+  return terrainRetenu(scene, [z, masque, JSON.stringify(connus), palier], () => {
     const { w, h } = scene.dimensions;
     const rang = scene.layers.findIndex((l) => l.z === z);
-    const vue = depuisBase64(masque).subarray(rang * w * h, (rang + 1) * w * h);
-    const connue = (x: number, y: number) => vue[y * w + x] > 0;
-    const { couches, faces, horsCarte } = formesDeLaScene(scene);
-    const sol = couches.get(z) ?? [];
-    const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
-    const aretes = aretesDeLaScene(scene)
-      .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
-      .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
-    const decors = connus.map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
-    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors, horsCarte, zoneJouable: rectJouable(scene) };
+    return terrainConnu(scene, z, depuisBase64(masque).subarray(rang * w * h, (rang + 1) * w * h), connus, palier);
   });
+}
+
+/** Le terrain de `scene` tout en vue, à la couche 0, tous ses décors posés compris, sous son éclairage ambiant à
+ *  l'heure 0 : ce qu'un écran montre d'un lieu hors de la partie. */
+export function terrainDeLaScene(scene: Scene): TerrainEnVue {
+  const decors = scene.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === 0)
+    .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, 0] }));
+  return terrainConnu(scene, 0, new Uint8Array(scene.dimensions.w * scene.dimensions.h).fill(255), decors, ambientScalar(scene, 0));
+}
+
+/** Le terrain de `scene` à la couche `z` (`TerrainEnVue`) que connaît le masque `vue` (un octet par case de la couche :
+ *  0 inconnue, 128 explorée, 255 vue), avec ses décors `connus`. */
+function terrainConnu(scene: Scene, z: number, vue: Uint8Array, connus: readonly EntiteProjetee[], palier: number): TerrainEnVue {
+  const { w, h } = scene.dimensions;
+  const connue = (x: number, y: number) => vue[y * w + x] > 0;
+  const { couches, faces, dessins, lueurs, horsCarte } = formesDeLaScene(scene);
+  const sol = couches.get(z) ?? [];
+  const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
+  const aretes = aretesDeLaScene(scene)
+    .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
+    .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
+  const decors = connus.map((e) => ({ ...e, faces: faces.get(e.id) ?? null, dessin: dessins.get(e.id) ?? null }));
+  const allumees = lueurs.filter((l) => l.z === z && connue(Math.round(l.x), Math.round(l.y))).map(({ x, y, rayonCases, couleur }) => ({ x, y, rayonCases, couleur }));
+  return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors, lueurs: allumees, horsCarte, zoneJouable: rectJouable(scene), palier };
 }
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */

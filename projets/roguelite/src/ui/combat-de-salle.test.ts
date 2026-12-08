@@ -33,7 +33,7 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       const combat = avancer(e);
       if (!combat || !('solder' in combat)) throw new Error('la salle de combat rend son combat entré');
       let recit: RecitDeSalle | null = null;
-      ouvrirLeCombatDeSalle(e, combat, 'reikwald', (r) => { recit = r; });
+      ouvrirLeCombatDeSalle(e, combat, (r) => { recit = r; });
       expect([ecran.hidden, preferenceDef('combat-cadence')!.get()]).toEqual([false, 'manuel']);
       const compte = jouerAuClic(ecran, () => !!recit);
       expect(compte.case + compte.cible + compte.offre, JSON.stringify(compte)).toBeGreaterThan(0);
@@ -55,7 +55,7 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       const rencontre = e.etat.battle!.combatants.map((c) => c.id).sort();
       const butin = e.expedition!.salles[0].butin;
       const recits: RecitDeSalle[] = [];
-      ouvrirLeCombatDeSalle(e, combat, 'reikwald', (r) => recits.push(r));
+      ouvrirLeCombatDeSalle(e, combat, (r) => recits.push(r));
       let clics = 0;
       jouerAuClic(ecran, () => clics++ >= 3);
       e.session.partie.fermer();
@@ -63,7 +63,7 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       const repris = relue && combatRepris(relue);
       expect(repris, 'la partie rechargée a sa bataille ouverte').toBeTruthy();
       expect(relue!.etat.battle!.combatants.map((c) => c.id).sort(), 'la même rencontre').toEqual(rencontre);
-      ouvrirLeCombatDeSalle(relue!, repris!, 'reikwald', (r) => recits.push(r));
+      ouvrirLeCombatDeSalle(relue!, repris!, (r) => recits.push(r));
       expect([ecran.hidden, [...ecran.querySelectorAll<HTMLElement>('.pion')].map((p) => p.dataset.id).sort()], 'l’écran rouvert sur ses pions').toEqual([false, rencontre]);
       jouerAuClic(ecran, () => recits.length > 0);
       expect(recits, 'une solde').toHaveLength(1);
@@ -88,13 +88,13 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       const combat = avancer(e);
       if (!combat || !('solder' in combat)) throw new Error('la salle de combat rend son combat entré');
       let recit: RecitDeSalle | null = null;
-      ouvrirLeCombatDeSalle(e, combat, 'reikwald', (r) => { recit = r; });
+      ouvrirLeCombatDeSalle(e, combat, (r) => { recit = r; });
       jouerAuClic(ecran, () => !!recit);
       const joue = (recit as RecitDeSalle | null)?.combat;
       expect([joue?.issue, joue?.pas.length]).toEqual(['victoire', releves!.length]);
       expect(joue!.pas, 'les pas du combat joué, relevés par l’écran vivant').toBe(releves);
       let revu = false;
-      revoirLeCombat(joue!, 'reikwald', () => { revu = true; });
+      revoirLeCombat(joue!, () => { revu = true; });
       expect([ecran.hidden, !!ecran.querySelector('.main'), !!ecran.querySelector('.cadence')], 'la source figée : ni main ni cadence').toEqual([false, false, false]);
       cliquer(ecran.querySelector('[data-v="0"]')!);
       expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('.ecran-plein [data-piece="issue"] .banniere')?.textContent])
