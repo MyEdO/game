@@ -94,7 +94,7 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
- *  d'actif ; rend le plateau posé. */
+ *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus) ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
@@ -128,6 +128,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
+    el.classList.toggle('sans-blessures', c.pb[1] === 0);
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);

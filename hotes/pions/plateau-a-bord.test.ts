@@ -238,7 +238,7 @@ describe('une structure de siège sur l’écran de combat des pions (MyEdO/game
   sousLaCadence();
   poserLEcranDeJsdom();
 
-  it('réduit le pion de chaque structure à son jeton : le plateau la dessine par la pièce de son arête', () => {
+  it('réduit le pion de chaque structure à son jeton : le plateau la dessine par la pièce de son arête ; un corps sans Blessures ne porte aucune jauge', () => {
     const o = partieDuScenario('siege-enceinte', 1, 'auto');
     try {
       const etat = o.partie.etat();
@@ -247,6 +247,9 @@ describe('une structure de siège sur l’écran de combat des pions (MyEdO/game
       const conteneur = document.createElement('div');
       poserLePas(conteneur, pasDe(etat));
       for (const c of structures) jetonSansFigure(conteneur.querySelector(`.pion[data-id="${c.id}"]`));
+      const sansBlessures = plateauEnVue(etat).filter((c) => c.pos && c.pb[1] === 0);
+      expect(sansBlessures.length, 'les engins du scénario, sans Blessures').toBeGreaterThan(0);
+      for (const c of sansBlessures) expect(conteneur.querySelector(`.pion[data-id="${c.id}"]`)!.classList, `${c.id} : aucune jauge à vider`).toContain('sans-blessures');
     } finally {
       o.partie.fermer();
     }
