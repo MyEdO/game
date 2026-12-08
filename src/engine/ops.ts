@@ -314,7 +314,7 @@ export type FormuleDe<J> =
   /** PA PORTÉS par le référent, sommés sur ses Localisations (`paPortes`, `engine/armourBypass`). Lustria 53 l.73 */
   | { paPortes: true }
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
-   *  l'Activité qui la lit (`flowDeLActivite`) ; évaluée sans lieu figé, elle lève (`lieuNonFige`). LDB 23 l.118 */
+   *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
   | { tailleDuLieu: true }
   | SurLaCible<J>;
 
