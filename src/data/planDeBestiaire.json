@@ -33,7 +33,10 @@
     "id": "babrakkos",
     "type": "planDeBestiaire",
     "label": "Babrakkos",
-    "omis": "deux formes successives, spectrale puis incarnée (Middenheim p.159) : son corps se tranche sur planche",
+    "corps": {
+      "id": "babrakkos"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -142,8 +145,8 @@
     "id": "chamane-brey",
     "type": "planDeBestiaire",
     "label": "Chamane-Brey",
-    "race": {
-      "id": "homme-bete"
+    "corps": {
+      "id": "chamane-brey"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -233,7 +236,7 @@
     "type": "planDeBestiaire",
     "label": "Choses du Bois Mort",
     "race": {
-      "id": "humain"
+      "id": "choses-du-bois-mort"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -303,8 +306,8 @@
     "id": "demonette-de-slaanesh",
     "type": "planDeBestiaire",
     "label": "Démonette de Slaanesh",
-    "race": {
-      "id": "demon"
+    "corps": {
+      "id": "demonette-de-slaanesh"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -344,7 +347,10 @@
     "id": "elementaire-incarne-du-feu",
     "type": "planDeBestiaire",
     "label": "Élémentaire incarné du Feu",
-    "omis": "forme non décrite, une « apparence maigre » de braises (VDM 13 l.42) : son corps se tranche sur planche",
+    "corps": {
+      "id": "elementaire-incarne-du-feu"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -371,7 +377,10 @@
     "id": "fabrique-par-magie",
     "type": "planDeBestiaire",
     "label": "Fabriqué",
-    "omis": "le sorcier façonne son corps de matériaux bruts (VDM 02 l.444) : aucune forme commune",
+    "corps": {
+      "id": "fabrique-par-magie"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -383,7 +392,10 @@
     "id": "familier-de-combat",
     "type": "planDeBestiaire",
     "label": "Familier de combat",
-    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)",
+    "corps": {
+      "id": "familier-de-combat"
+    },
+    "echelle": 0.8,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -395,7 +407,10 @@
     "id": "familier-de-pouvoir",
     "type": "planDeBestiaire",
     "label": "Familier de pouvoir",
-    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)",
+    "corps": {
+      "id": "familier-de-pouvoir"
+    },
+    "echelle": 0.9,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -407,7 +422,10 @@
     "id": "familier-de-sorts",
     "type": "planDeBestiaire",
     "label": "Familier de sorts",
-    "omis": "forme propre à chaque familier, de l’oiseau de bronze à la volute de fumée (VDM 13 l.225)",
+    "corps": {
+      "id": "familier-de-sorts"
+    },
+    "echelle": 0.8,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -464,8 +482,8 @@
     "id": "fr-hough-mournbreath",
     "type": "planDeBestiaire",
     "label": "Fr’hough Mournbreath",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "fr-hough-mournbreath"
     },
     "echelle": 1.35,
     "localisations": "humanoide",
@@ -479,8 +497,8 @@
     "id": "furie-du-chaos",
     "type": "planDeBestiaire",
     "label": "Furie du Chaos",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "furie-du-chaos"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -495,9 +513,9 @@
     "type": "planDeBestiaire",
     "label": "Géant",
     "race": {
-      "id": "humain"
+      "id": "geant"
     },
-    "echelle": 1.2,
+    "echelle": 1.6,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -569,10 +587,10 @@
     "id": "grain-d-achillee",
     "type": "planDeBestiaire",
     "label": "Grain d'achillée le lutin",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "grain-d-achillee"
     },
-    "echelle": 0.5,
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -704,10 +722,10 @@
     "id": "horreur-bleue",
     "type": "planDeBestiaire",
     "label": "Horreur bleue",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "horreur-bleue"
     },
-    "echelle": 0.8,
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -719,8 +737,8 @@
     "id": "horreur-rose",
     "type": "planDeBestiaire",
     "label": "Horreur rose",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "horreur-rose"
     },
     "echelle": 1.15,
     "localisations": "humanoide",
@@ -981,10 +999,10 @@
     "id": "peau-de-loup",
     "type": "planDeBestiaire",
     "label": "Peau-de-Loup",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "loup-metamorphe"
     },
-    "echelle": 1,
+    "echelle": 1.1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1056,10 +1074,10 @@
     "id": "predateur-sanglant",
     "type": "planDeBestiaire",
     "label": "Prédateur sanglant",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "predateur-sanglant"
     },
-    "echelle": 1.08,
+    "echelle": 1.3,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1116,10 +1134,10 @@
     "id": "rat-ogre",
     "type": "planDeBestiaire",
     "label": "Rat ogre",
-    "race": {
-      "id": "skaven"
+    "corps": {
+      "id": "rat-ogre"
     },
-    "echelle": 1,
+    "echelle": 1.25,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1176,10 +1194,10 @@
     "id": "singe",
     "type": "planDeBestiaire",
     "label": "Singe",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "singe"
     },
-    "echelle": 0.7,
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1191,8 +1209,8 @@
     "id": "sirene",
     "type": "planDeBestiaire",
     "label": "Sirène",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "sirene"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -1221,8 +1239,8 @@
     "id": "slenderthigh-whiptongue",
     "type": "planDeBestiaire",
     "label": "Slenderthigh Whiptongue",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "slenderthigh-whiptongue"
     },
     "echelle": 1.15,
     "localisations": "humanoide",
@@ -1353,7 +1371,7 @@
     "type": "planDeBestiaire",
     "label": "Ungor",
     "race": {
-      "id": "homme-bete"
+      "id": "ungor"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -1472,7 +1490,10 @@
     "id": "colosse-necrofex",
     "type": "planDeBestiaire",
     "label": "Colosse Necrofex",
-    "omis": "assemblage de cadavres invoqué (HCVM p.561) : aucune forme commune",
+    "corps": {
+      "id": "colosse-necrofex"
+    },
+    "echelle": 2.4,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1510,7 +1531,10 @@
     "id": "culchan",
     "type": "planDeBestiaire",
     "label": "Culchan",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "culchan"
+    },
+    "echelle": 1.1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1538,7 +1562,7 @@
     "type": "planDeBestiaire",
     "label": "Homme-lézard",
     "race": {
-      "id": "humain"
+      "id": "homme-lezard"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -1553,9 +1577,9 @@
     "type": "planDeBestiaire",
     "label": "Skink",
     "race": {
-      "id": "humain"
+      "id": "skink"
     },
-    "echelle": 0.8,
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1567,10 +1591,10 @@
     "id": "kroxigor",
     "type": "planDeBestiaire",
     "label": "Kroxigor",
-    "race": {
-      "id": "ogre"
+    "corps": {
+      "id": "kroxigor"
     },
-    "echelle": 1.1,
+    "echelle": 1.5,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1582,7 +1606,10 @@
     "id": "slann",
     "type": "planDeBestiaire",
     "label": "Slann",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "slann"
+    },
+    "echelle": 1.3,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1624,7 +1651,10 @@
     "id": "horreur-de-la-couvee",
     "type": "planDeBestiaire",
     "label": "Horreur de la couvée",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "horreur-de-la-couvee"
+    },
+    "echelle": 1.6,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1636,7 +1666,10 @@
     "id": "abomination-de-malefosse",
     "type": "planDeBestiaire",
     "label": "Abomination de Malefosse",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "abomination-de-malefosse"
+    },
+    "echelle": 2.2,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1648,7 +1681,10 @@
     "id": "mere-rat",
     "type": "planDeBestiaire",
     "label": "Mère-rat",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "mere-rat"
+    },
+    "echelle": 1.6,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1675,7 +1711,10 @@
     "id": "ronce-de-sang",
     "type": "planDeBestiaire",
     "label": "Ronce de sang",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "ronce-de-sang"
+    },
+    "echelle": 1.2,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1717,7 +1756,10 @@
     "id": "elementaire",
     "type": "planDeBestiaire",
     "label": "Élémentaire",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "elementaire"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1751,10 +1793,10 @@
     "id": "harpie",
     "type": "planDeBestiaire",
     "label": "Harpie",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "harpie"
     },
-    "echelle": 0.9,
+    "echelle": 0.95,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1766,7 +1808,10 @@
     "id": "palourde-des-sables",
     "type": "planDeBestiaire",
     "label": "Palourde des sables",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "palourde-des-sables"
+    },
+    "echelle": 1,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
@@ -1849,7 +1894,10 @@
     "id": "nuee",
     "type": "planDeBestiaire",
     "label": "Nuée",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "nuee"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1861,10 +1909,10 @@
     "id": "homme-arbre",
     "type": "planDeBestiaire",
     "label": "Homme-arbre",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "homme-arbre"
     },
-    "echelle": 1.4,
+    "echelle": 1.6,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1876,7 +1924,10 @@
     "id": "zoat",
     "type": "planDeBestiaire",
     "label": "Zoat",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "zoat"
+    },
+    "echelle": 1.2,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1903,7 +1954,10 @@
     "id": "bete-de-nurgle",
     "type": "planDeBestiaire",
     "label": "Bête de Nurgle",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "bete-de-nurgle"
+    },
+    "echelle": 1.3,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
@@ -1911,7 +1965,10 @@
     "id": "disque-de-tzeentch",
     "type": "planDeBestiaire",
     "label": "Disque de Tzeentch",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "disque-de-tzeentch"
+    },
+    "echelle": 1,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
@@ -1919,7 +1976,10 @@
     "id": "bete-de-slaanesh",
     "type": "planDeBestiaire",
     "label": "Bête de Slaanesh",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "bete-de-slaanesh"
+    },
+    "echelle": 1.2,
     "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
@@ -1931,7 +1991,10 @@
     "id": "hurleur-de-tzeentch",
     "type": "planDeBestiaire",
     "label": "Hurleur de Tzeentch",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "hurleur-de-tzeentch"
+    },
+    "echelle": 1.1,
     "localisations": "oiseau",
     "maison": "raie volante : ses ailes, seuls membres, sur les Bras, comme un oiseau (LDB 76 l.17)"
   },
@@ -1939,7 +2002,10 @@
     "id": "monture-de-slaanesh",
     "type": "planDeBestiaire",
     "label": "Monture de Slaanesh",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "monture-de-slaanesh"
+    },
+    "echelle": 1.2,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1951,8 +2017,8 @@
     "id": "armure-animee",
     "type": "planDeBestiaire",
     "label": "Armure animée",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "armure-animee"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -1966,7 +2032,10 @@
     "id": "ambull",
     "type": "planDeBestiaire",
     "label": "Ambull",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "ambull"
+    },
+    "echelle": 1.3,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1978,7 +2047,10 @@
     "id": "charogneur",
     "type": "planDeBestiaire",
     "label": "Charogneur",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "charogneur"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -1990,7 +2062,10 @@
     "id": "taureau-centaure",
     "type": "planDeBestiaire",
     "label": "Taureau centaure",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "taureau-centaure"
+    },
+    "echelle": 1.15,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2002,7 +2077,10 @@
     "id": "corail-des-cavernes",
     "type": "planDeBestiaire",
     "label": "Corail des cavernes",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "corail-des-cavernes"
+    },
+    "echelle": 1,
     "localisations": "serpent",
     "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
@@ -2010,7 +2088,10 @@
     "id": "centigor",
     "type": "planDeBestiaire",
     "label": "Centigor",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "centigor"
+    },
+    "echelle": 1.15,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2037,7 +2118,10 @@
     "id": "dragon-ogre",
     "type": "planDeBestiaire",
     "label": "Dragon ogre",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "dragon-ogre"
+    },
+    "echelle": 1.3,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2049,10 +2133,10 @@
     "id": "gargouille",
     "type": "planDeBestiaire",
     "label": "Gargouille",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "gargouille"
     },
-    "echelle": 0.7,
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2105,7 +2189,10 @@
     "id": "grignoteur",
     "type": "planDeBestiaire",
     "label": "Grignoteur",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "grignoteur"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2118,7 +2205,7 @@
     "type": "planDeBestiaire",
     "label": "Ostrix",
     "race": {
-      "id": "humain"
+      "id": "ostrix"
     },
     "echelle": 1,
     "localisations": "humanoide",
@@ -2132,7 +2219,10 @@
     "id": "monstre-de-la-pourriture",
     "type": "planDeBestiaire",
     "label": "Monstre de la pourriture",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "monstre-de-la-pourriture"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2144,7 +2234,10 @@
     "id": "gardien-runique",
     "type": "planDeBestiaire",
     "label": "Gardien runique",
-    "omis": "forme propre au livre, sans voisin au plan : son corps se tranche sur planche",
+    "corps": {
+      "id": "gardien-runique"
+    },
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
@@ -2182,10 +2275,10 @@
     "id": "farfadet",
     "type": "planDeBestiaire",
     "label": "Farfadet",
-    "race": {
-      "id": "humain"
+    "corps": {
+      "id": "farfadet"
     },
-    "echelle": 0.4,
+    "echelle": 1,
     "localisations": "humanoide",
     "source": {
       "book": "livre-de-base",
