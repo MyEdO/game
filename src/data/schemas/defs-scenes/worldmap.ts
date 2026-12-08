@@ -33,6 +33,7 @@ import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../g
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { apportDuNiveau } from '../../../engine/croissances';
 import { signalDuPortSchema } from '../defs/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
@@ -110,7 +111,8 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
  *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
- *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ;
+ *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ; `ravitaillementEnPlus` : le ravitaillement qu'il apporte en plus de
+ *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
@@ -119,6 +121,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
   niveau: niveauAtteintSchema.optional(),
+  ravitaillementEnPlus: z.literal(1).optional(),
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
@@ -134,14 +137,23 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   return (service, ctx) => {
     const faute = fauteDuNiveau(service, cat());
     if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
+    const enPlus = fauteDuRavitaillementEnPlus(service, cat());
+    if (enPlus) ctx.addIssue({ code: 'custom', path: ['ravitaillementEnPlus'], message: enPlus });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
 export function fauteDuNiveau(service: { kind: { id: string }; niveau?: number }, cat: Catalogue): string | null {
   const declares = entreeDe('lieuxServices', service.kind.id, cat)?.niveaux?.length ?? 0;
   return service.niveau !== undefined && service.niveau > declares ? `niveau ${service.niveau} : la sorte « ${service.kind.id} » en déclare ${declares}.` : null;
+}
+
+/** La faute du ravitaillement en plus d'un établissement : sa sorte n'en apporte pas à son niveau atteint
+ *  (`apportDuNiveau`) ; `null` sans faute. Lustria 87 l.127 */
+export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niveau?: number; ravitaillementEnPlus?: 1 }, cat: Catalogue): string | null {
+  return service.ravitaillementEnPlus !== undefined && apportDuNiveau(service, cat) <= 0
+    ? `ravitaillement en plus : la sorte « ${service.kind.id} » n’apporte aucun ravitaillement à ce niveau.` : null;
 }
 
 const libelleDuPoiSchema = z.string();

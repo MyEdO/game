@@ -9,8 +9,9 @@ import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, ty
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
-/** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte et son niveau atteint. */
-export interface EtablissementCompte { readonly id: string; readonly kind: { readonly id: string }; readonly niveau?: number }
+/** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
+ *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`). Lustria 87 l.127 */
+export interface EtablissementCompte { readonly id: string; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
 
 /** Ce que lit le ravitaillement d'un lieu hors de sa carte : le catalogue de la partie (l'ordre de vacance) et l'échange
  *  de ravitaillement de chaque lieu (`EtatDeJeu.ravitaillementEchange`), signé. */
@@ -59,10 +60,14 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
     && (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux === undefined || (s.niveau ?? 0) >= 1));
 }
 
-/** L'apport de l'établissement `s` au ravitaillement de son lieu : celui que fixe le plus haut niveau atteint qui en
- *  déclare un (`apporte.ravitaillement`) ; 0 sans niveau atteint. Lustria 86 l.30 */
-const apportDe = (s: EtablissementCompte, cat: Catalogue): number =>
+/** L'apport du niveau atteint de l'établissement `s` au ravitaillement de son lieu : celui que fixe le plus haut niveau
+ *  atteint qui en déclare un (`apporte.ravitaillement`) ; 0 sans niveau atteint. Lustria 86 l.30 */
+export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, cat: Catalogue): number =>
   (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux ?? []).slice(0, s.niveau ?? 0).reduce((apport, n) => n.apporte?.ravitaillement ?? apport, 0);
+
+/** L'apport de l'établissement `s` au ravitaillement de son lieu : celui de son niveau (`apportDuNiveau`) et celui qu'il
+ *  apporte en plus (`ravitaillementEnPlus`). Lustria 86 l.30 ; Lustria 87 l.127 */
+const apportDe = (s: EtablissementCompte, cat: Catalogue): number => apportDuNiveau(s, cat) + (s.ravitaillementEnPlus ?? 0);
 
 /** Les établissements vacants du lieu `place`, par id : tant que la somme des apports des établissements en fonction et
  *  de l'échange du lieu est négative, la consommatrice suivante dans l'ordre de la règle `ordre-de-vacance` (la dernière

@@ -15,7 +15,7 @@ import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
-import { remplacementDeTableSchema } from '../grammaire/campagne';
+import { conditionCondCtxSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 
 export const file = 'tables.json';
 export const famille = 'entite';
@@ -60,13 +60,16 @@ const doc = document(
   famille,
   // L'enjeu du tirage de la table (`enjeu`) : son texte et la règle dont la table est l'outil. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5
   // La table qu'elle remplace (`remplace`), quand sa Condition est vraie au lieu du groupe (`tableDuHeros`). Lustria 87 l.7 ; Lustria 86 l.5
+  // L'inversion de son jet d'intermède (`inversion`), qu'un héros par interlude prend quand sa Condition est vraie au lieu du groupe (`inversionOfferte`). Lustria 86 l.100
   {
     borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema.optional(),
+    inversion: conditionCondCtxSchema.optional(),
   },
   {
     borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' },
     remplace: { label: 'Remplace', hint: 'Les tables d’intermède qu’elle remplace pour un héros, quand la condition est vraie au lieu du groupe' },
+    inversion: { label: 'Inversion du jet', hint: 'Un héros par interlude peut inverser les dizaines et les unités de son jet d’intermède sur cette table, quand la condition est vraie au lieu du groupe' },
   },
   {
     // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/schemas/catalogue/effectTables.ts`), une fiche chacune.

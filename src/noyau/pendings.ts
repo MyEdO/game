@@ -1852,6 +1852,9 @@ export interface CascadeStepMeta {
   demeure?: string;
   /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 03 l.63 */
   jetDuSigne?: number;
+  /** La table et le jet d'intermède tombés dont l'étape offre l'inversion. Lustria 86 l.100 */
+  tableDInterlude?: string;
+  jetDInterlude?: number;
   /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */

@@ -30,6 +30,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
+import { reverseRoll } from '../engine/tests';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
@@ -219,6 +220,16 @@ export function tableQuiRemplace(s: EtatDesConditions, tableId: string): string 
 export function tableDuHeros(h: Pick<Combatant, 'progression'>, s: EtatDesConditions): string {
   const tableId = modeleDe(h).intermede.tableDuPersonnage;
   return tableQuiRemplace(s, tableId) ?? tableId;
+}
+
+/** Le jet inversé (`reverseRoll`) que l'état `s` offre au héros dont le jet d'intermède `roll` est tombé sur la table
+ *  `tableId` : la table le déclare (`inversion`), sa Condition est vraie au lieu du groupe, nul héros ne l'a pris cet
+ *  interlude (`InterludeState.inversion`), et l'inverser change le jet ; `undefined` sinon. Lustria 86 l.100 */
+export function inversionOfferte(s: EtatDesConditions, tableId: string, roll: number): number | undefined {
+  const cat = catalogueDu(s);
+  const quand = entreeDe('effectTables', tableId, cat)?.inversion;
+  const inverse = reverseRoll(roll);
+  return quand && s.interlude && s.interlude.inversion === undefined && inverse !== roll && evalCondition(quand, conditionCtxDe(s), cat) ? inverse : undefined;
 }
 
 /** Les ids des tables d'intermède du catalogue `cat`, sans doublon : celles de tous les modèles de progression, et celles

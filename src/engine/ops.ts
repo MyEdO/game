@@ -2286,6 +2286,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'apporterDuFret':
       case 'echangerDuRavitaillement':
       case 'detruireDesStructures':
+      case 'ravitaillementEnPlus':
       case 'sinistreDesCoques':
       case 'annoncerLaRuine':
       case 'bloquerLePort':
@@ -2314,6 +2315,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'testDExposition':
       case 'argentParEchelon':
       case 'faveurAcquise':
+      case 'faveurAcquittee':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':

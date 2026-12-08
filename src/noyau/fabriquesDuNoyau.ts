@@ -193,7 +193,7 @@ export type VerrouDesMots<S extends string> = Verrou<Exclude<Mots<S>, `${number}
  *  `partieLue`, scripts/docs/lib/verbesDeLaPartie.mjs) : les actions du lexique, et les mots que ses domaines nomment
  *  (#3614), et ceux des littéraux du noyau, du moteur, des ids de raccourci et des clés `codex.op.*` (#3924, #3928, #3938). */
 type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | ActionDeJet | Mots<Availability>
-  | '4e' | '5e' | 'a' | 'abandon' | 'abandonner' | 'abregee' | 'abri' | 'absence' | 'absent' | 'accepter' | 'achat' | 'acheteur' | 'acquise'
+  | '4e' | '5e' | 'a' | 'abandon' | 'abandonner' | 'abregee' | 'abri' | 'absence' | 'absent' | 'accepter' | 'achat' | 'acheteur' | 'acquise' | 'acquittee'
   | 'acteur' | 'action' | 'active' | 'activite' | 'activites' | 'adapte' | 'adversaire' | 'adversaires' | 'adverse' | 'affaler' | 'aggrave' | 'agir'
   | 'aide' | 'alea' | 'aleatoire' | 'aliments' | 'allie' | 'allies' | 'alors' | 'ambition' | 'amis' | 'amputer' | 'aneantissement' | 'animal' | 'animaux' | 'animosite'
   | 'anneau' | 'annoncer' | 'annulation' | 'apercu' | 'approche' | 'apres' | 'architecture' | 'arete' | 'argent' | 'arme' | 'armee' | 'armes' | 'armure' | 'arriere' | 'article'
@@ -206,7 +206,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'chapitre' | 'charge' | 'charges' | 'chavirage' | 'chef' | 'chemin' | 'chercher' | 'chirurgie' | 'choisie' | 'choix' | 'chute'
   | 'cible' | 'cibles' | 'classes' | 'cle' | 'clore' | 'close' | 'cloture' | 'codex' | 'colere' | 'coller' | 'collision' | 'combat' | 'commandant' | 'commande'
   | 'commandes' | 'commun' | 'commission' | 'compagnie' | 'competence' | 'complet' | 'concernes' | 'conclusion' | 'condition' | 'confirmer' | 'conjuree'
-  | 'connecte' | 'connexion' | 'connu' | 'conseil' | 'constructeur' | 'contact' | 'contagion' | 'contamine' | 'contour'
+  | 'connecte' | 'connexion' | 'connu' | 'conseil' | 'constructeur' | 'contact' | 'contagion' | 'contamine' | 'continent' | 'contour'
   | 'contractee' | 'coques' | 'contre' | 'controle' | 'convalescence' | 'copier' | 'corde' | 'cornes' | 'corps' | 'correct'
   | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creation' | 'creature' | 'crenelage' | 'critique'
   | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'debut' | 'decaler' | 'declaration'
@@ -214,7 +214,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'deroute' | 'des'
   | 'desarmement' | 'destructions' | 'desavantage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'destinee' | 'detail' | 'detection'
   | 'determination' | 'deux' | 'deviation' | 'dexterite' | 'dialogue' | 'dieux' | 'differe' | 'direction' | 'discipline' | 'discret' | 'disponibilite'
-  | 'dissipation' | 'distance' | 'distraire' | 'divin' | 'divinite' | 'document' | 'domaine' | 'dome' | 'double' | 'dr' | 'dressage' | 'droite' | 'du' | 'dupliquer' | 'durable'
+  | 'dissipation' | 'distance' | 'distraire' | 'divin' | 'divinite' | 'document' | 'domaine' | 'dome' | 'double' | 'dr' | 'dressage' | 'droite' | 'du' | 'due' | 'dupliquer' | 'durable'
   | 'duree' | 'eau' | 'echap' | 'echec' | 'echelle' | 'echelon' | 'echouage' | 'ecran' | 'editeur' | 'effacement' | 'effet' | 'effets'
   | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'empetrer' | 'emplacement' | 'empoignade' | 'empoigne' | 'empoigner' | 'en' | 'encaisse'
   | 'encombrement' | 'endommage' | 'endommagee' | 'energie' | 'engage' | 'engages' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entree'

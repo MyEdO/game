@@ -7202,7 +7202,7 @@
     "id": "evenements-de-lustrie",
     "type": "tables",
     "label": "Événements de Lustrie",
-    "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant.",
+    "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant. Sous un Capitole en fonction que tient la compagnie du groupe ou une faction alliée de celle du groupe (Lustria 86 l.100), un héros par interlude peut inverser son jet ; le chef fantoche relève de la compagnie qui tient le Capitole.",
     "source": {
       "book": "lustria",
       "page": 213,
@@ -7396,7 +7396,85 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Payer les extorqueurs ?",
+          "prix": {
+            "montant": {
+              "brass": 4800
+            },
+            "payeur": "groupe"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "choix",
+            "invite": "Un notable de la colonie couvre-t-il le paiement ?",
+            "oui": {
+              "kind": "choix",
+              "invite": "Payer la moitié contre une Faveur Majeure ?",
+              "prix": {
+                "montant": {
+                  "brass": 2400
+                },
+                "payeur": "groupe"
+              },
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "majeure",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "importante",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "detruireDesStructures",
+                    "n": 1,
+                    "sortes": [
+                      "ferme",
+                      "fortification",
+                      "port-de-colonie",
+                      "monument",
+                      "lieu-de-divertissement",
+                      "capitole"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Extortion : un notable fortuné de la colonie est toujours connu des personnages ; la Faveur lui est due (« Notable de » la colonie) ; la structure détruite suit la règle « Choix des destructions » et peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48)"
       },
       {
         "id": "lustrie-raz-de-maree",
@@ -7760,7 +7838,76 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "faveurDue",
+            "niveaux": [
+              "majeure",
+              "importante"
+            ],
+            "continent": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activitesDIntermede",
+                  "delta": -1
+                },
+                {
+                  "op": "faveurAcquittee",
+                  "niveaux": [
+                    "majeure",
+                    "importante"
+                  ],
+                  "continent": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "faveurDue",
+              "niveaux": [
+                "majeure",
+                "importante"
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 10,
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      },
+                      {
+                        "op": "faveurAcquittee",
+                        "niveaux": [
+                          "majeure",
+                          "importante"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Can't Run Forever : « le continent de Lustrie » est la région racine du lieu de l’interlude, définie pour la Faveur comme pour ce lieu ; une Faveur sans lieu, ou contractée en un lieu sans région, est hors de Lustrie ; sans dette sur le continent, celle d’ailleurs est rappelée sur un d100 de 10 ou moins ; la dette rappelée est acquittée : la plus haute Faveur, ex aequo la plus ancienne"
       },
       {
         "id": "lustrie-chair-fraiche",
@@ -8099,7 +8246,15 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "ravitaillementEnPlus",
+            "sortes": [
+              "ferme"
+            ]
+          }
+        ],
+        "maison": "Agricultural Diversification : la ferme qui compte pour deux est la première bâtie qui ne compte pas déjà pour deux"
       },
       {
         "id": "lustrie-une-lettre-du-pays",
@@ -8206,7 +8361,49 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "capitole"
+                ],
+                "min": 1,
+                "enFonction": true
+              },
+              {
+                "kind": "tenant",
+                "sorte": {
+                  "id": "capitole"
+                },
+                "tenant": {
+                  "compagnie": "groupe"
+                },
+                "allie": true
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": 1200
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Tribute : le chef de la colonie est la compagnie du groupe qui tient le Capitole, celle qui l’a bâti, un chef fantoche compris, ou une faction alliée de celle du groupe qui le tient ; chaque héros du groupe gagne les 5 couronnes d’or ; les alliés PNJ du groupe ne sont pas modélisés"
       },
       {
         "id": "lustrie-faveur-des-cieux",
@@ -8229,6 +8426,29 @@
         },
         "ops": []
       }
-    ]
+    ],
+    "inversion": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "capitole"
+          ],
+          "min": 1,
+          "enFonction": true
+        },
+        {
+          "kind": "tenant",
+          "sorte": {
+            "id": "capitole"
+          },
+          "tenant": {
+            "compagnie": "groupe"
+          },
+          "allie": true
+        }
+      ]
+    }
   }
 ]

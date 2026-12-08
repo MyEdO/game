@@ -27,6 +27,7 @@ import { activitesNettes } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './fretDesLieux';
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
+import { lignee, regionDe } from './worldMap';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -177,12 +178,13 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
- *  lieu (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`). Forme PURE, pour un verdict
- *  sur un état. MyEdO/game#5214 ; MyEdO/game#5480 */
+ *  lieu (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
+ *  partie, et le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`). Forme PURE, pour un verdict
+ *  sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
@@ -195,6 +197,8 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     contenanceAFlot: position ? contenanceAFlot({ vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
+    faveursDues: (s.favors ?? []).filter((f) => f.sens === 'due'),
+    continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
   };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }

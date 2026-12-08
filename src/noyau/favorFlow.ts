@@ -7,7 +7,8 @@
  * et rompable au prix d'un Niveau de Carrière (l.141, canal existant `fenetreValider('interlude')`). La Faveur due au
  * mécène d'une colonie (Lustria 86 l.38) se pose par `courtiserUnMecene` ; la rompre efface le mécène.
  */
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
 import { favorRequiredActivities, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
@@ -25,9 +26,10 @@ import { lieuDuGroupe, nomDuLieu } from './worldMap';
 import type { Jeu } from './etat';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
- *  ou Effet d'éditeur `grantFavor`). */
+ *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`). Lustria 87 l.83 */
 export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur): Favor {
-  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0 };
+  const lieu = lieuDuGroupe(get())?.id;
+  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }) };
   set({ favors: [...(get().favors ?? []), favor] });
   const h = get().party.find((x) => x.id === heroId);
   get().ecrireAuJournal(ligneDeTexte(t(sens === 'due' ? 'favor.granted' : 'favor.acquise', { name: nomOuAbsence(h, 'heros', heroId), level, owedTo })));
@@ -46,16 +48,24 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
   const required = favor && favorRequiredActivities(favor.level);
   if (!itl || !st || !h || !favor || required == null) return;
   const progress = favor.progress + 1;
-  const done = progress >= required;
-  set({
-    favors: done
-      ? (get().favors ?? []).filter((f) => f.id !== favorId)
-      : (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, progress } : f)),
-  });
   depenserDesActivites(get, set, heroId, activiteDuVerbe(h, 'rachatDeFaveur'), { favorProgress: [...(st.favorProgress ?? []), favorId] });
-  get().ecrireAuJournal(ligneDeTexte(done
-    ? t('favor.settled', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo })
-    : t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));
+  if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
+  set({ favors: (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, progress } : f)) });
+  get().ecrireAuJournal(ligneDeTexte(t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));
+}
+
+/** Acquitte la Faveur `favor` : retirée des Faveurs de la partie ; le mécène qu'elle paie reste (Lustria 86 l.38). Rend
+ *  l'entrée du journal qui le dit. Seul chemin d'acquittement : par Activités (`settleFavorActivity`) ou rappelée par son
+ *  créancier (`faveurAcquittee`). LDB 23 l.147-149 ; Lustria 87 l.83 */
+export function acquitterLaFaveur(get: Get, set: Set, favor: Favor): EntreeDuJournal {
+  retirerLaFaveur(get, set, favor.id);
+  const h = get().party.find((x) => x.id === favor.heroId);
+  return { sorte: 'faveurAcquittee', nom: nomOuAbsence(h, 'heros', favor.heroId), level: favor.level, owedTo: dataLabel(favor.owedTo) };
+}
+
+/** Retire la Faveur `favorId` des Faveurs de la partie : acquittée (`acquitterLaFaveur`) ou rompue (`breakFavor`). */
+function retirerLaFaveur(get: Get, set: Set, favorId: string): void {
+  set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
 }
 
 /** Remet à 0 la progression des Faveurs qui n'ont PAS reçu d'Activité cet interlude — appelé par
@@ -91,7 +101,7 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;
-  set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
+  retirerLaFaveur(get, set, favorId);
   // Lustria 86 l.38
   for (const { id } of get().worldMap?.places ?? []) if (get().mecenes[id]?.faveur === favorId) ecrireAuLieu(get, set, 'mecenes', id, () => undefined);
   const faveur = { name: nomDe(h), level: favor.level, owedTo: favor.owedTo };

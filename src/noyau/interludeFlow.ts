@@ -101,6 +101,7 @@ import {
   enjeuDuTirage,
   tableDIntermede,
   tableDuHeros,
+  inversionOfferte,
   tableQuiRemplace,
   libelleDuModificateur,
   tablesDIntermedeDe,
@@ -149,7 +150,7 @@ import { t, t as msg, type MsgKey } from '../i18n'; // `msg` : alias local — `
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { idDansLaSequence, monoStep, stepDetail, worldStep } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, stepDetail, worldStep } from './rollSeam';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -227,6 +228,8 @@ export interface InterludeState {
   /** L'événement régional (CRB 046 l.5) : la table tirée, les héros que ses effets visent (ceux dont le modèle la porte)
    *  et son jet, ABSENT tant que le dé n'est pas tombé ; absent sans héros dont le modèle porte une table régionale. */
   regional?: { tableId: string; heros: string[]; roll?: number };
+  /** Le héros qui a inversé son jet d'intermède cet interlude (`inversionOfferte`) ; un seul le peut. Lustria 86 l.100 */
+  inversion?: string;
 }
 
 /** Dépôt bancaire (Opérations bancaires, LDB 23 l.164-176 ; `mecenat` = variante d'ACE 12 l.45-49,
@@ -368,9 +371,10 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé et la table de l'étape sont
- *  l'autorité : ils sont persistés (`evenement`) et la rangée se résout sur cette table. Renvoie les lignes de journal.
- *  LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
-function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { tableId: string; roll: number }): Applique {
+ *  l'autorité : ils sont persistés (`evenement`) et la rangée se résout sur cette table ; `inverse`, le jet est celui que
+ *  le héros a inversé, et nul autre ne l'inversera cet interlude. Renvoie les lignes de journal.
+ *  LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 ; Lustria 86 l.100 */
+function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { tableId: string; roll: number }, inverse = false): Applique {
   const itl = get().interlude;
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
@@ -378,8 +382,23 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), label: ev.label })];
   if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, evenement };
-  set({ interlude: { ...itl }, party: [...get().party] });
+  set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
   return [...lines.map((x) => ligneDeTexte(x)), ...jouerLaRangee(get, set, ev, [hero])];
+}
+
+/** Le choix du héros `hero` dont le jet d'intermède `evenement` est tombé, quand l'inverser lui est offert (`inverse`) :
+ *  garder ou inverser, le garder par défaut ; l'étape porte le jet tombé. Lustria 86 l.100 */
+function choixDInverser(hero: Combatant, evenement: { tableId: string; roll: number }, inverse: number): ReturnType<typeof choiceStep> {
+  return choiceStep({
+    id: `interlude-inversion-${hero.id}`, kind: 'inversionDEvenement', actorId: hero.id, icon: 'navigation/des',
+    label: t('step.inversionDEvenement'),
+    options: [
+      { key: 'garder', label: t('if.inversion.garder', { roll: evenement.roll }) },
+      { key: 'inverser', label: t('if.inversion.inverser', { roll: inverse }) },
+    ],
+    defaultChoice: 'garder',
+    meta: { tableDInterlude: evenement.tableId, jetDInterlude: evenement.roll },
+  });
 }
 
 /** DÉNOUEMENT de l'événement régional, appelé par l'applier de son étape : le dé persisté (`regional.roll`), la rangée
@@ -1663,7 +1682,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
@@ -1695,11 +1714,25 @@ export const TABLES = {
       if (!rolled) return;
       return { applique: finishRegionalEvent(get, set, rolled.roll) };
     },
-    /** La LIGNE tirée résout l'Événement du héros de l'étape. */
+    /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
+     *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */
     evenementDInterlude: (get, set, step, hero) => {
       const rolled = step.table?.result;
       if (!rolled || !hero || !step.table) return;
-      return { applique: finishInterludeEvent(get, set, hero, { tableId: step.table.tableId, roll: rolled.roll }) };
+      const evenement = { tableId: step.table.tableId, roll: rolled.roll };
+      const inverse = inversionOfferte(get(), evenement.tableId, evenement.roll);
+      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse);
+      return choix ? { insert: [choix] } : { applique: finishInterludeEvent(get, set, hero, evenement) };
+    },
+    /** Le héros garde son jet ou l'inverse ; inversé, nul autre ne l'inversera cet interlude. Lustria 86 l.100 */
+    inversionDEvenement: (get, set, step, hero) => {
+      const tableId = step.meta?.tableDInterlude;
+      const roll = step.meta?.jetDInterlude;
+      if (!hero || tableId === undefined || roll === undefined) return;
+      const evenement = { tableId, roll };
+      const inverse = step.chosen === 'inverser' ? inversionOfferte(get(), evenement.tableId, evenement.roll) : undefined;
+      if (inverse === undefined) return { applique: finishInterludeEvent(get, set, hero, evenement) };
+      return { applique: finishInterludeEvent(get, set, hero, { ...evenement, roll: inverse }, true) };
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);

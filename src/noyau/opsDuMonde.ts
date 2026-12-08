@@ -65,7 +65,7 @@ import {
   refusDEchangerDuRavitaillement,
   refusDeLEtatDuLieu,
 } from './fretDesLieux';
-import { choixDesDestructions, detruireDesStructures } from './developpement';
+import { choixDesDestructions, detruireDesStructures, ravitaillementEnPlus } from './developpement';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -219,6 +219,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
 
 function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): LigneDuMonde[] {
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
+  if (o.op === 'parChance') return jouerParChance(get, set, o, ctx);
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), sourceDuLot({ label: ctx.label }));
@@ -263,6 +264,16 @@ function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 't
   return [entreeDeDonnee({ category: 'gods', id: dieu }, { nature: 'diviniteTiree', devots: devots.map(nomDe) })];
 }
 
+/** Les ops de `o` jouées sur chaque héros visé vivant quand le d100 posé (`des`, clé de `demandesDeDesDuMonde`) tombe à sa
+ *  chance ou moins. Lustria 87 l.83 */
+function jouerParChance(get: Get, set: Set, o: Extract<GameOp, { op: 'parChance' }>, ctx: ContexteDuMonde): [] {
+  const [demande] = demandesDeDesDuMonde([o]);
+  if (ctx.des!.get(demande.cle)! > o.chance) return [];
+  const vises = get().party.filter((h) => !h.dead && ctx.heros().includes(h.id));
+  for (const h of vises) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
+  return [];
+}
+
 /** Les lignes d'une op à dés tirés selon l'état (`DemandeDe`) : la demande s'ouvre à la porte dans la grappe de
  *  `ctx.groupe`, et l'op se rejoue à la chute du dé. */
 function lignesOuDe(set: Set, o: GameOp, ctx: ContexteDuMonde, r: EntreeDuJournal[] | DemandeDe): EntreeDuJournal[] {
@@ -271,7 +282,7 @@ function lignesOuDe(set: Set, o: GameOp, ctx: ContexteDuMonde, r: EntreeDuJourna
   return [];
 }
 
-/** L'op `o` sur l'état du lieu du groupe. Lustria 87 l.11, l.15-47, l.75, l.91 */
+/** L'op `o` sur l'état du lieu du groupe. Lustria 87 l.11, l.15-47, l.75, l.91, l.127 */
 function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieux['op'] }>, ctx: ContexteDuMonde): LigneDuMonde[] {
   switch (o.op) {
     case 'detruireDesStructures': {
@@ -280,6 +291,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
       jouerFlowEntier(runFlow(get, set, flow, ctx.label, undefined, { heroId: garanti(ctx.heros()[0], o.op, 'héros visé'), ...(ctx.source ? { source: ctx.source } : {}) }));
       return [];
     }
+    case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);
     case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des));
     case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
     case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');

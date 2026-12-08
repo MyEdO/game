@@ -53,9 +53,10 @@ import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
-import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import { attitudeEnvers, factionsPresentes, memeTenant, tenantAllieDuGroupe, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
 import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu, structuresVacantes } from './croissances';
-import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
+import { faveursDuesDe } from './favor';
+import { cleDuNoeud, refDeLieuDe, type RefDeLieu, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -209,7 +210,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus` et `jungle`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle` et `faveurDue`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
@@ -333,9 +334,16 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return party.length > 0 && (cond.who === 'all' ? party.every((h) => h.dead) : party.some((h) => h.dead));
     }
     case 'tenant': {
-      if (!ctx.monde) return false;
-      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
-      return designe !== undefined && memeTenant(tenantDe(ctx.monde, refDeLieuDe(cond.lieu)), designe);
+      const monde = ctx.monde;
+      const designe = monde && tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: monde.compagnieDuGroupe });
+      if (!monde || designe === undefined) return false;
+      const compte = (ref: RefDeLieu) => memeTenant(tenantDe(monde, ref), designe) || (cond.allie === true && tenantAllieDuGroupe(monde, tenantDe(monde, ref)));
+      if (cond.sorte === undefined) {
+        const ref = cond.lieu ? refDeLieuDe(cond.lieu) : monde.lieuEvalue && { lieu: monde.lieuEvalue };
+        return !!ref && compte(ref);
+      }
+      const lieu = lieuDeLaCondition(cond.lieu, monde);
+      return !!lieu && etablissementsBatis(lieu, [cond.sorte.id], monde.cat).some((sv) => compte({ lieu: lieu.id, etablissement: sv.id }));
     }
     case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
     case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
@@ -370,6 +378,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'mecene': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.mecenes[lieu.id] !== undefined;
+    }
+    case 'faveurDue': {
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
     }
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);

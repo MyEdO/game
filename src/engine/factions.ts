@@ -7,9 +7,10 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { EtablissementCompte, LieuQuiCroit, VueDuRavitaillement } from './croissances';
+import type { VueDesFaveurs } from './favor';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -19,7 +20,7 @@ export interface NoeudTenu {
 
 /** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly services?: readonly (NoeudTenu & EtablissementCompte)[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -30,15 +31,15 @@ export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Pa
 
 /** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte) et sa
  *  faction. */
-interface CompagniePosee { readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
+interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
  *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
- *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, et l'Encombrement libre des coques au lieu du groupe
- *  (`contenanceAFlot`). MyEdO/game#5480 */
-export interface MondeEnLecture extends VueDuRavitaillement {
+ *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
+ *  (`contenanceAFlot`), et les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`). MyEdO/game#5480 */
+export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
   readonly tenants: TenantsPoses;
@@ -93,6 +94,15 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
   const tenant = tenantDe(monde, { lieu });
   if (tenant !== null && 'faction' in tenant && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie')) return true;
   return noeudDe(monde.worldMap, { lieu })?.presences?.includes(faction) ?? false;
+}
+
+/** Le tenant `tenant` est-il une faction alliée du groupe : la faction de la compagnie du groupe (`compagnieDuGroupe`), ou
+ *  une faction qui la tient pour alliée (`attitudeEnvers`, `allie`) ? Sans faction du groupe, aucune ne l'est.
+ *  Lustria 86 l.100 ; Lustria 87 l.139 */
+export function tenantAllieDuGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
+  const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
+  return groupe !== undefined && tenant !== null && 'faction' in tenant
+    && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');
 }
 
 /** Le tenant `a` (`null` : personne) est-il le tenant `b` ? */

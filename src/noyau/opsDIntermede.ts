@@ -16,16 +16,18 @@ import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine
 import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
-import { creditBourse } from './bourseFlow';
+import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { acquitterLaFaveur } from './favorFlow';
+import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
-import { dansLaRegion, ouSeTient, regionDe, type Region } from './worldMap';
+import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
- *  Activités du groupe, l'argent par Échelon et la Faveur acquise). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'modificateurDuMarche' }>;
+ *  Activités du groupe, l'argent par Échelon, la Faveur acquise et la Faveur acquittée). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
@@ -47,8 +49,9 @@ export type ModificateurDIntermede = (OpModulante extends infer O ? O extends un
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros ; la Faveur acquise est gagnée de la rangée `source`. Rend les lignes du journal. Hors intermède, l'op n'a pas
- *  d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 */
+ *  héros ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable du lieu du groupe ; la Faveur rappelée
+ *  est acquittée. Rend les lignes du journal. Hors intermède, l'op n'a pas d'objet : elle crie. LDB 22 l.5, l.12, l.107,
+ *  l.111 ; CRB 047 l.85 ; Lustria 87 l.31, l.83 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
@@ -61,9 +64,13 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
   if (o.op === 'faveurAcquise') {
     const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
-    for (const id of heroIds) get().accorderLaFaveur(id, o.level, deQui, deQui, 'acquise');
+    const ici = lieuDuGroupe(get());
+    // Lustria 87 l.31
+    const creancier = o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
+    for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
     return [];
   }
+  if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (groupe || o.op === 'failliteBancaire') {
@@ -75,6 +82,15 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), m] };
   set({ interlude: { ...itl, perHero } });
   return [];
+}
+
+/** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDuesDe`, la plus haute, ex aequo la plus
+ *  ancienne), acquittée (`acquitterLaFaveur`) ; rend l'entrée du journal qui le dit, aucune sans telle Faveur.
+ *  Lustria 87 l.83 */
+function rappelerLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'faveurAcquittee' }>, heroId: string): EntreeDuJournal[] {
+  const [rappelee] = faveursDuesDe(conditionCtxDe(get()).monde!, [heroId], o.niveaux, o.continent);
+  const favor = rappelee && get().favors.find((f) => f.id === rappelee.id);
+  return favor ? [acquitterLaFaveur(get, set, favor)] : [];
 }
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */

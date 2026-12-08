@@ -12,7 +12,7 @@ import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu }
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { etablissementsBatis } from '../engine/croissances';
+import { apportDuNiveau, etablissementsBatis } from '../engine/croissances';
 import { cleDeDe, type DemandeDe, type GameOp } from '../engine/ops';
 import type { Condition } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -80,15 +80,32 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
   return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? t('eff.batir.prerequis', { sorte: entree?.label ?? sorte }) : null;
 }
 
-/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), sauf si
- *  `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui le dit. Lustria 88 l.39-41 */
+/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), tenu par la
+ *  compagnie du groupe qui le bâtit, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui
+ *  le dit. Lustria 86 l.13 ; Lustria 88 l.39-41 */
 export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id']): EntreeDuJournal[] {
   const s = get();
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
   const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1 };
-  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)));
+  const tenu = cleDuNoeud({ lieu: lieu.id, etablissement: neuf.id });
+  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {
+    tenants: { ...s.tenants, [tenu]: { compagnie: { id: s.compagnieDuGroupe } } },
+  });
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
+}
+
+/** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau
+ *  apporte du ravitaillement (`apportDuNiveau`) et qui n'en apporte pas déjà en plus, en apporte 1 en plus ; rend
+ *  l'entrée du journal qui le dit. Sans tel établissement, ou hors de la carte, rien. Lustria 87 l.127 */
+export function ravitaillementEnPlus(get: Get, set: Set, o: Extract<GameOp, { op: 'ravitaillementEnPlus' }>): EntreeDuJournal[] {
+  const s = get();
+  const lieu = lieuDuGroupe(s);
+  const cat = catalogueDu(s);
+  const cible = lieu && etablissementsBatis(lieu, o.sortes, cat).find((sv) => sv.ravitaillementEnPlus === undefined && apportDuNiveau(sv, cat) > 0);
+  if (!lieu || !cible || !s.worldMap) return [];
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, { lieu: lieu.id, etablissement: cible.id }, (noeud) => ({ ...noeud, ravitaillementEnPlus: 1 })));
+  return [entreeDeDonnee({ category: 'lieuxServices', id: cible.kind.id }, { nature: 'ravitaillementEnPlus', lieu: nomDuLieu(s.worldMap, lieu.id) })];
 }
 
 /** Les sortes du catalogue de `s` dont une structure se détruit à la place d'une autre (`detruiteALaPlace`). Lustria 86 l.48 */
