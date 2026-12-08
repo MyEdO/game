@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "filet"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "osier",
+      "palette": "corps",
+      "matiere": "prop--osier"
+    }
+  ],
+  "glb": {
+    "sha256": "e5ea226b81e7039e3e9d3ac6a9662c762e3b061fd8396ea2876126f7afa6a2cc",
+    "octets": 35732
+  }
+}

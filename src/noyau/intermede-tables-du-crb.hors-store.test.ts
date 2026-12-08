@@ -111,7 +111,7 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
     const regional = evenementDuJet(REGIONAUX, roll);
     let constates = 0;
     for (const [i, h] of s.party.entries()) {
-      const perso = evenementDuJet(PERSONNAGE, s.interlude!.perHero[h.id].eventRoll!);
+      const perso = evenementDuJet(PERSONNAGE, s.interlude!.perHero[h.id].evenement!.roll);
       for (const r of [regional, perso]) {
         for (const o of r.ops) {
           if (o.op === 'px') { expect((h.xp ?? 0) - (xp0[i] ?? 0)).toBe(o.amount); constates++; }
@@ -128,7 +128,7 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
         }
       }
     }
-    expect(constates, `la graine tire des rangées à effet constatable : ${roll} ${s.party.map((h) => s.interlude!.perHero[h.id].eventRoll).join(' ')}`).toBeGreaterThanOrEqual(2);
+    expect(constates, `la graine tire des rangées à effet constatable : ${roll} ${s.party.map((h) => s.interlude!.perHero[h.id].evenement?.roll).join(' ')}`).toBeGreaterThanOrEqual(2);
   });
 
   it('groupe mixte : une seule étape régionale, en tête, dont les ops ne visent que le héros 5e ; chacun tire la table de son modèle', () => {

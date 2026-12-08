@@ -1,0 +1,13 @@
+{
+  "model": "decor--saule.glb",
+  "model_sha256": "0035034e63952b0aa274c236e146d6abdb3d4dcf78946be6c91f6d616a7f38b3",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

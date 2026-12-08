@@ -37,12 +37,12 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn, avecLaBataille } from './monde/combatants';
+import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
-import { patientsDeLInfirmerie, plaiesDeLOperation } from './acteDeSoin';
+import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf, libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
@@ -59,7 +59,7 @@ export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
  *  des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
-/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`patientsDeLInfirmerie`). #6145 */
+/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
 export type IdDeHerosPlace = string;
@@ -327,7 +327,7 @@ export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
-  IdDePatient: { mot: 'id de patient', lire: (s) => ids(patientsDeLInfirmerie(s)), nom: (s) => parLabel(patientsDeLInfirmerie(s)) },
+  IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },

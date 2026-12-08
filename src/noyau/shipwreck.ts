@@ -17,6 +17,7 @@ import { startCascade } from './cascade';
 import { rollSansPilote, rollStep } from './rollSeam';
 import { humanControlled } from './netOwnership';
 import { possessionLabel } from '../engine/possession';
+import { perdreLeNavireDeCampagne } from './possessionsFlow';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -128,20 +129,13 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const opening: EntreeDuJournal[] = [ligneDeTexte(t('wreck.sinks', { ship: navire.nom }))];
   let cargaison: DocumentDeNaufrage['cargaison'] = null;
   if (vessel) {
-    const sunk = get().possessions.find((p) => p.nature === 'navire' && p.vehicleId === vessel.vehicleId && !p.destroyed);
+    const sunk = perdreLeNavireDeCampagne(get, set, vessel);
     if (sunk) {
-      set({
-        possessions: get().possessions.map((p) => {
-          if (p.uid === sunk.uid) return { ...p, destroyed: true };
-          if (p.location.kind === 'embarquee' && p.location.hostUid === sunk.uid) return { ...p, destroyed: true };
-          return p;
-        }),
-      });
       cargaison = { nom: possessionLabel(sunk, cat) };
       opening.push(ligneDeTexte(t('wreck.cargoSinks', { label: cargaison.nom })));
     }
   }
-  set({ party, vessel: null, travelPlan: null, travelRecap: null, worldMapOpen: false });
+  set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
   get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...noyades]);
 
   const naufrage: NaufrageEnCours = { navire, cargaison, inconscients, rivage: shore };

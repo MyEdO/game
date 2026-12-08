@@ -1,0 +1,13 @@
+{
+  "model": "decor--tas-de-bois.glb",
+  "model_sha256": "8bdd3b2593db3d28de1f2a235c56e4392280ce53c440955a8f141a67ce1bdb2b",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

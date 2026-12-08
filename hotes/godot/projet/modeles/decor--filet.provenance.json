@@ -1,0 +1,13 @@
+{
+  "model": "decor--filet.glb",
+  "model_sha256": "e5ea226b81e7039e3e9d3ac6a9662c762e3b061fd8396ea2876126f7afa6a2cc",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
