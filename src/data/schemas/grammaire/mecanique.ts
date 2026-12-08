@@ -2007,6 +2007,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Pendant un interlude', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlude') }), { kind: { label: "type" } }), 'conditionDe', 'condition.interlude')),
     // Lustria 86 l.38
     variante('Mécène d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mecene'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.mecene')),
+    // EDOC 08 l.25 ; MyEdO/game#6498
+    variante('Mouvement du groupe en route', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mouvementDuGroupe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.mouvementDuGroupe')),
+    // EDOC 08 l.25 ; MyEdO/game#6498
+    variante('Groupe en route tout en selle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('groupeEnSelle') }), { kind: { label: "type" } }), 'conditionDe', 'condition.groupeEnSelle')),
     variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), regle: ref('regleOptionnelle'), valeur: ruleValueSchema }), { kind: { label: "type" }, regle: { label: "règle" }, valeur: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),

@@ -31,32 +31,33 @@ export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Con
   'all', 'any', 'not',
 ]);
 
-/** Kinds hors portée rencontrés dans une `Condition` authored (récursif : `all`/`any`/`not`). */
-function kindsHorsCarte(cond: unknown, out: Set<string> = new Set()): Set<string> {
+/** Kinds hors de l'ensemble `admis` rencontrés dans une `Condition` authored (récursif : `all`/`any`/`not`). */
+function kindsHors(cond: unknown, admis: ReadonlySet<Condition['kind']>, out: Set<string> = new Set()): Set<string> {
   if (!cond || typeof cond !== 'object') return out;
   const c = cond as { kind?: unknown; of?: unknown };
   // La Condition arrive ICI encore NON VALIDÉE (`unknown`) : son `kind` est une chaîne quelconque.
-  if (typeof c.kind === 'string' && !(CONDITION_KINDS_CARTE as ReadonlySet<string>).has(c.kind)) out.add(c.kind);
-  if (Array.isArray(c.of)) for (const sub of c.of) kindsHorsCarte(sub, out);
-  else if (c.of) kindsHorsCarte(c.of, out);
+  if (typeof c.kind === 'string' && !(admis as ReadonlySet<string>).has(c.kind)) out.add(c.kind);
+  if (Array.isArray(c.of)) for (const sub of c.of) kindsHors(sub, admis, out);
+  else if (c.of) kindsHors(c.of, admis, out);
   return out;
 }
+
+/** La `Condition` évaluée au contexte qui ne nourrit que les kinds `admis` : l'algèbre complète, tout autre kind REFUSÉ
+ *  à l'authoring (`evalCondition` le rendrait FAUX en silence), son refus dit par `refus(kinds hors de l'ensemble)`. */
+export const conditionAuxKinds = (admis: ReadonlySet<Condition['kind']>, refus: (hors: readonly string[]) => string) =>
+  conditionSchema.superRefine((cond, ctx) => {
+    const hors = [...kindsHors(cond, admis)];
+    if (hors.length) ctx.addIssue({ code: 'custom', message: refus(hors) });
+  });
 
 /** `Condition` d'un `when` évalué au contexte HORS COMBAT (`condCtx`) — l'algèbre complète,
  *  restreinte aux kinds évaluables là : le `when` d'un lieu/trajet de carte, et celui de la CLÔTURE
  *  d'un chapitre (#717), qui passe par le MÊME `condCtx`. */
-export const conditionCondCtxSchema = conditionSchema.superRefine((cond, ctx) => {
-  const hors = [...kindsHorsCarte(cond)];
-  if (hors.length) {
-    ctx.addIssue({
-      code: 'custom',
-      message:
-        `Condition : « ${hors.join(' », « ')} » n'est pas évaluable au contexte hors combat ` +
-        `(drapeaux, états de campagne, horloge, groupe, bourse — « condCtx », src/noyau/bourseFlow.ts) : la Condition serait ` +
-        `FAUSSE en silence. Kinds admis : ${[...CONDITION_KINDS_CARTE].join(', ')}.`,
-    });
-  }
-});
+export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (hors) =>
+  `Condition : « ${hors.join(' », « ')} » n'est pas évaluable au contexte hors combat ` +
+  `(drapeaux, états de campagne, horloge, groupe, bourse — « condCtx », src/noyau/bourseFlow.ts) : la Condition serait ` +
+  `FAUSSE en silence. Kinds admis : ${[...CONDITION_KINDS_CARTE].join(', ')}.`);
+
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
