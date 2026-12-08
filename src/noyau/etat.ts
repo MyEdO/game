@@ -966,6 +966,18 @@ export interface EtatDeJeu {
   /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (Effet `courtiserUnMecene`), effacée quand elle
    *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
   mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
+  /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture
+   *  du prochain interlude (`tomberLesRuines`), où qu'il se tienne, à moins qu'un Effet `leverLaRuine` ne les lève.
+   *  Lustria 87 l.15 ; MyEdO/game#5480 */
+  ruinesAnnoncees: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les blocus des ports, par id de lieu : posés par l'op `bloquerLePort`, ils refusent l'appareillage depuis ce lieu et
+   *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
+   *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
+  blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
+   *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
+   *  MyEdO/game#5480 */
+  jungle: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
@@ -1056,6 +1068,9 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     fretDesLieux: {},
     ravitaillementEchange: {},
     mecenes: {},
+    ruinesAnnoncees: {},
+    blocus: {},
+    jungle: {},
     worldMapOpen: false,
     lieuOuvert: false,
     enSceneDepuis: null,

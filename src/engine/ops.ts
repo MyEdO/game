@@ -204,6 +204,8 @@ export {
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
   estOpDuRavitaillementDuLieu,
+  estOpDesLieux,
+  estOpDeTirageCommun,
   estOpDuTrajet,
   differeesDeRangeeInertes,
   estTableDuNavire,
@@ -213,6 +215,7 @@ export {
   type OpDeDeplacement,
   type OpDeLaBete,
   type OpDeLaTenue,
+  type OpDesLieux,
   type OpDIntermede,
   type NomDeMarqueurDeCombat,
   type NomDOpDesHerosVises,
@@ -2282,6 +2285,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'payerEnObjets':
       case 'apporterDuFret':
       case 'echangerDuRavitaillement':
+      case 'detruireDesStructures':
+      case 'sinistreDesCoques':
+      case 'annoncerLaRuine':
+      case 'bloquerLePort':
+      case 'jungleQuiAvance':
+      case 'defricher':
+      case 'tirageCommun':
       case 'attaquesSubies':
       case 'perteDeBourse':
       case 'revenusDIntermede':

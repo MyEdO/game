@@ -22,3 +22,12 @@ export const dureeDeMaladieSchema = z.union([
   delaiDeMaladieSchema,
   nommerNoeud(enumNomme({ jusquAuTraitement: 'jusqu’au traitement' }), { label: 'jusqu’au traitement' }),
 ]);
+
+/** Une phase de la suite d'une maladie : sa durée et ses symptômes, de la forme `symptome` du document des maladies.
+ *  Lustria 79 l.17-19 */
+export const phaseDeMaladieDe = <S extends z.ZodType>(symptome: S) => structureDuDomaine(nommerChamps(z.strictObject({
+  duree: delaiDeMaladieSchema,
+  symptoms: z.array(symptome).min(1),
+}), { duree: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
+  raison: 'la phase d’une maladie à symptômes successifs, que seul le document des maladies compose', ticket: 5480,
+});

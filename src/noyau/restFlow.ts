@@ -944,7 +944,7 @@ export function contagionsDesCouchages(
   p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
-  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie)
+  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie, cat)
     ? [{ porteurId: h.id, diseaseName: maladie, difficulty: entreeDe('maladies', maladie, cat)?.contractDifficulty ?? 'accessible', nombre: 1 }]
     : []));
 }

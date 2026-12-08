@@ -279,7 +279,7 @@ describe('événements du noyau — lus par la seule surface', () => {
 
   it('« Tenez votre position » : le jet figé de l’armée ennemie sort au jet du PJ, avant lui', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
-    const perHero = Object.fromEntries(party.map((h) => [h.id, { eventRoll: 1, left: 3, revenueBrass: 0 }]));
+    const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const garde = surUnBancHorsTest((banc) => {
       banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
       banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['tenez-votre-position']] });

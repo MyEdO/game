@@ -8,7 +8,8 @@ import { nommerChamps } from './meta';
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
 import { sexeSchema, sourceRefSchema } from './valeurs';
-import { idDe } from './ref';
+import { idDe, refs } from './ref';
+import { structureDuDomaine } from './interne/domaine';
 import { conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
@@ -27,7 +28,7 @@ import type { Condition } from '../../../engine/flowCore';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'career', 'species', 'status', 'effetDurable',
-  'tenant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene',
+  'tenant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle',
   'all', 'any', 'not',
 ]);
 
@@ -59,6 +60,15 @@ export const conditionCondCtxSchema = conditionSchema.superRefine((cond, ctx) =>
 });
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
+
+/** Les tables qu'une table remplace pour un héros (`tables`), quand sa Condition est vraie au lieu du groupe (`quand`).
+ *  Lustria 87 l.7 ; Lustria 86 l.5 */
+export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  tables: refs('table', { min: 1 }),
+  quand: conditionCondCtxSchema,
+}), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), {
+  raison: 'le remplacement d’une table d’intermède, que seul le document des tables compose', ticket: 5480,
+});
 
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */
 const METACARACTERES_MARKDOWN = /[\\`*_[\]<>#|~]/;

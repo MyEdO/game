@@ -207,6 +207,13 @@
     "bloque": "Lustria 85 l.7 : l’acheteur préféré ; le marchand n’a aucune catégorie d’acheteur"
   },
   {
+    "id": "4e/lustrie#evenements-lustriens-lustrian-events",
+    "type": "raw.manifest",
+    "label": "Événements lustriens (Lustrian Events)",
+    "ticket": "#5480",
+    "bloque": "Lot D-b : Extorsion (Lustria 87 l.31), On ne fuit pas éternellement (l.83), Diversification agricole (l.127), Tribut (l.139), Faveur des cieux (l.143) ; leurs rangées n’ont encore aucune op."
+  },
+  {
     "id": "4e/lustrie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Campagne en Lustrie (Lustria)",
