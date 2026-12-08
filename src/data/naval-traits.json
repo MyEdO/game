@@ -661,6 +661,7 @@
     "label": "Sabord",
     "kind": "amelioration",
     "deckCover": "totale",
+    "ouvreLeMot": "sabord",
     "install": {
       "installation": {
         "bands": [

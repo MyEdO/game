@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { availabilitySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeVoileSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { navalTraitRefSchema } from '../grammaire/reference';
-import { coqueDesPonts, defautsDesPonts } from '../grammaire/carte-ascii';
+import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
+import { amenagementSchema, type Amenagement } from '../grammaire/amenagementDesPonts';
 import { cadreDeLaCoque, cadreDuVehicule, refusDeSvg } from '../grammaire/svg';
 
 export const file = 'vehicles.json';
@@ -18,12 +19,57 @@ export const famille = 'entite';
  *  dossier de navire. */
 export const rigSchema = enumNomme({ avirons: 'Avirons', voile: 'Voile', mixte: 'Mixte (voile et avirons)' });
 
-/** BORD du pont où siège un poste d'équipage (MDG 12) — affiché par la fiche de navire. */
-export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
-
 /** Le cap auquel se dessine un véhicule ou la coque d'un navire à ponts : `S`, l'avant vers le spectateur, retourné au
  *  cap E ; `N`, l'avant au loin, retourné au cap O. */
 const capDuDessin = enumNomme({ S: 'L’avant vers le spectateur (cap S, retourné au cap E)', N: 'L’avant au loin (cap N, retourné au cap O)' });
+
+/** Les fautes de l'aménagement `a` des ponts `ponts` : chemin et message. */
+function fautesDeLAmenagement(a: Amenagement, [cartes, hauteurs]: [string[], Record<string, number>]): { chemin: (string | number)[]; message: string }[] {
+  const { w, h, cases } = grilleDesPonts(cartes);
+  const fautes: { chemin: (string | number)[]; message: string }[] = [];
+  const faute = (chemin: (string | number)[], message: string) => fautes.push({ chemin, message });
+  const dansLePlan = (x: number, y: number, z: number) => x >= 0 && y >= 0 && x < w && y < h && Number.isInteger(z) && z >= 0 && z < cartes.length;
+  const glyphe = (g: string, chemin: (string | number)[]) => { if (hauteurs[g] === undefined) faute(chemin, `glyphe « ${g} » sans hauteur dans \`ponts\``); };
+  if (a.pieces) {
+    const { cartes: calques, legende } = a.pieces;
+    for (const [etage, rangs] of Object.entries(calques)) {
+      const z = Number(etage.slice(1));
+      if (z >= cartes.length) faute(['pieces', 'cartes', etage], `pont ${etage} absent des ponts`);
+      if (rangs.length !== h || rangs.some((r) => r.length !== w)) faute(['pieces', 'cartes', etage], `carte de pièces ${etage} : ${w} × ${h} attendues`);
+      rangs.forEach((rang, y) => [...rang].forEach((l, x) => {
+        if (l === '.') return;
+        if (l !== '^' && !legende[l]) faute(['pieces', 'cartes', etage, y], `« ${l} » (${x}, ${y}) : ni \`.\`, ni \`^\`, ni une lettre de la légende`);
+        else if (!cases.some((c) => c.x === x && c.y === y && c.z === z)) faute(['pieces', 'cartes', etage, y], `pièce « ${l} » (${x}, ${y}) hors des cases du pont ${etage}`);
+      }));
+    }
+  }
+  const sols = (liste: Amenagement['sols'], chemin: (string | number)[]) => (liste ?? []).forEach(({ rect: { x, y, w: l, h: t }, z, glyphe: g }, i) => {
+    if (!dansLePlan(x, y, z) || !dansLePlan(x + l - 1, y + t - 1, z)) faute([...chemin, i, 'rect'], `sol hors du plan des ponts au pont ${z}`);
+    glyphe(g, [...chemin, i, 'glyphe']);
+  });
+  const decors = (liste: Amenagement['decors'], chemin: (string | number)[]) => {
+    const ids = new Set((liste ?? []).map((d) => d.id));
+    (liste ?? []).forEach((d, i) => {
+      if (!dansLePlan(d.pos.x, d.pos.y, d.z ?? 0)) faute([...chemin, i, 'pos'], `décor « ${d.id} » hors du plan des ponts à son pont`);
+      if (d.sur !== undefined && !ids.has(d.sur)) faute([...chemin, i, 'sur'], `décor « ${d.id} » posé sur « ${d.sur} », absent de sa liste`);
+    });
+  };
+  sols(a.sols, ['sols']);
+  decors(a.decors, ['decors']);
+  const deBase = new Set((a.decors ?? []).map((d) => d.id));
+  (a.ameliorations ?? []).forEach((apport, i) => {
+    const chemin = ['ameliorations', i];
+    for (const [de, vers] of Object.entries(apport.releves ?? {})) { glyphe(de, [...chemin, 'releves', de]); glyphe(vers, [...chemin, 'releves', de]); }
+    (apport.aretes ?? []).forEach((e, j) => {
+      const voisine = e.side === 'N' ? { x: e.x, y: e.y - 1 } : { x: e.x + 1, y: e.y };
+      if (!dansLePlan(e.x, e.y, e.z ?? 0) && !dansLePlan(voisine.x, voisine.y, e.z ?? 0)) faute([...chemin, 'aretes', j], `arête (${e.x}, ${e.y}, ${e.side}) hors du plan des ponts`);
+    });
+    sols(apport.sols, [...chemin, 'sols']);
+    decors(apport.decors, [...chemin, 'decors']);
+    (apport.decors ?? []).forEach((d, j) => { if (deBase.has(d.id)) faute([...chemin, 'decors', j, 'id'], `décor « ${d.id} » déjà posé par l’aménagement de base`); });
+  });
+  return fautes;
+}
 
 const vehicleTravelClassSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -104,6 +150,7 @@ const doc = document(
     /** Le dessin de la coque d'un navire à `ponts`, par cap (`capDuDessin`), dans le cadre de son plan
      *  (`cadreDeLaCoque`), que l'hôte 2D pose sous ses ponts. */
     dessins: z.partialRecord(capDuDessin, z.string()).optional(),
+    amenagement: amenagementSchema.optional(),
     /** Le dessin du véhicule entier, par cap (`capDuDessin`), dans le cadre de son empreinte (`cadreDuVehicule`), que
      *  l'hôte 2D pose où ni ses ponts ni sa coque ne le montrent. MyEdO/game#6491 */
     vues: z.partialRecord(capDuDessin, z.string()).optional(),
@@ -128,6 +175,10 @@ const doc = document(
       label: 'Dessins de la coque',
       hint: 'Le dessin vectoriel de la seule coque, de la flottaison au pont le plus bas au-dessus de la cale, vu de trois quarts, nu (sans métadonnées, sans nom posé sur ses formes), sur fond transparent, symétrique bord à bord : au cap S (proue vers le spectateur, retourné au cap E) et au cap N (proue au loin, retourné au cap O). Son cadre exact (viewBox) se calcule du plan des ponts : l’origine au centre du plan, à la flottaison, une case de 92 de large sur 46 de haut ; la galerie des décors le donne pour chaque navire. Ponts, rouf et décors de bord se dessinent par le plateau.',
     },
+    amenagement: {
+      label: 'Aménagement des ponts',
+      hint: 'Les pièces des ponts (une carte par pont : un point hors pièce, un accent circonflexe pour une trappe, sinon une lettre de la légende), les sols hors des cases, les décors à bord, et ce que chaque Amélioration y ajoute',
+    },
     sommetDesVues: { label: 'Sommet des dessins du véhicule', hint: 'L’ordonnée du haut du plus haut de ses dessins, au repère de leur cadre (négative : au-dessus du sol)' },
     vues: {
       label: 'Dessins du véhicule',
@@ -143,10 +194,13 @@ const doc = document(
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const { id, ship: navire, ponts, dessins, vues, sommetDesVues, hull } = v as { id: string; ship?: {
+        const { id, ship: navire, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: {
           sail?: unknown; oars?: unknown;
           fluvialLengthM?: number; fluvialMovement?: number; fluvialEnc?: number;
-        }; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number } };
+        }; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
+        if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
+        else if (amenagement && ponts)
+          for (const { chemin, message } of fautesDeLAmenagement(amenagement, ponts)) ctx.addIssue({ code: 'custom', path: ['amenagement', ...chemin], message: `${id} : ${message}` });
         if (dessins) {
           const coque = ponts && coqueDesPonts(ponts);
           if (!coque) ctx.addIssue({ code: 'custom', path: ['dessins'], message: `${id} : des dessins de coque sans ponts au-dessus de la cale` });

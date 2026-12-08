@@ -23,12 +23,14 @@ import { drunkennessOutcomeSchema } from './drunkenness';
 import { progressionModeSchema } from './naval-progression';
 import { missileBypassSchema } from './domains';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
-import { rigSchema, posteSideSchema } from './vehicles';
+import { rigSchema } from './vehicles';
+import { posteSideSchema } from '../defs-scenes/scene';
 import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from './trappings';
 import { critTableSchema } from './criticals';
 import { favorLevelSchema } from '../grammaire/valeurs';
-import { entityKindSchema, roofProfileSchema } from '../defs-scenes/scene';
+import { roofProfileSchema } from '../defs-scenes/scene';
+import { entityKindSchema } from '../grammaire/entiteDeScene';
 import { windDirectionSchema } from '../defs-scenes/worldmap';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */
