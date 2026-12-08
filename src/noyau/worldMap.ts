@@ -497,10 +497,11 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat:
   return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
 }
 
-/** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
+/** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
+ *  pour un bateau fluvial. MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (lieu.port || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
+  return lieu && (portDuLieu(lieu, ctx) || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
