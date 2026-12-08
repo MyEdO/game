@@ -15229,6 +15229,11 @@
     "label": "Grue de quai",
     "solid": true,
     "cover": "moyenne",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
+    },
     "maison": "couvert maison : un mât sur sa sole, ses jambes de force et son treuil à hauteur de taille — l’étalon MOYEN de la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
@@ -15341,6 +15346,11 @@
     "solid": true,
     "cover": "totale",
     "opaque": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.86 « Cible en couverture totale (derrière un mur de pierre, par exemple). »"
+    },
     "maison": "couvert maison : un bloc de pierre taillée s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "volume": {
       "capIdentite": "S",
@@ -15482,6 +15492,11 @@
     "label": "Colonne",
     "solid": true,
     "cover": "imparfaite",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
+    },
     "maison": "couvert maison : un fût ne masque qu’une part du corps, comme le tronc de l’arbre — l’étalon IMPARFAIT de la haie (LDB 14 l.72)",
     "volume": {
       "capIdentite": "S",
@@ -15563,6 +15578,11 @@
     "label": "Arcade",
     "solid": true,
     "cover": "moyenne",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
+    },
     "maison": "couvert maison : la travée repose sur un mur bahut à hauteur de taille, sa baie reste ouverte — l’étalon MOYEN de la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
@@ -15746,6 +15766,11 @@
     "solid": true,
     "cover": "totale",
     "opaque": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.86 « Cible en couverture totale (derrière un mur de pierre, par exemple). »"
+    },
     "maison": "couvert maison : piédroits, linteau et dalle de maçonnerie SONT le mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et ils coupent la vue",
     "volume": {
       "capIdentite": "S",
@@ -15861,6 +15886,11 @@
     "solid": true,
     "cover": "totale",
     "opaque": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.86 « Cible en couverture totale (derrière un mur de pierre, par exemple). »"
+    },
     "maison": "couvert maison : un pan de roche vive vaut le mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "volume": {
       "capIdentite": "S",
@@ -16277,6 +16307,11 @@
     "label": "Haie vive",
     "solid": true,
     "cover": "imparfaite",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
+    },
     "maison": "couvert maison : une haie vive EST la haie de l’étalon IMPARFAIT de la haie (LDB 14 l.72) — même objet, aucune extrapolation ; drue et épineuse sur son talus, elle barre le passage",
     "volume": {
       "capIdentite": "S",
@@ -16361,6 +16396,11 @@
     "label": "Tronc couché",
     "solid": true,
     "cover": "imparfaite",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
+    },
     "maison": "couvert maison : un fût à terre ne couvre qu’un corps baissé, comme la carcasse du cheval mort — l’étalon IMPARFAIT de la haie (LDB 14 l.72)",
     "volume": {
       "capIdentite": "S",
@@ -16401,6 +16441,11 @@
     "label": "Tas de bois",
     "solid": true,
     "cover": "moyenne",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
+    },
     "maison": "couvert maison : des bûches cordées à hauteur de taille — l’étalon MOYEN de la barrière en bois (LDB 14 l.81)",
     "volume": {
       "capIdentite": "S",
@@ -16620,6 +16665,11 @@
     "label": "Meule de foin",
     "solid": true,
     "cover": "imparfaite",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
+    },
     "maison": "couvert maison : le foin arrête le regard mais pas un trait — l’étalon IMPARFAIT de la haie (LDB 14 l.72), dont il partage la nature végétale, comme le tas de foin",
     "volume": {
       "capIdentite": "S",
@@ -16698,6 +16748,11 @@
     "type": "props",
     "label": "Tas de fumier",
     "cover": "imparfaite",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
+    },
     "maison": "couvert maison : un tas bas et meuble, comme le tas d’immondices — l’étalon IMPARFAIT de la haie (LDB 14 l.72)",
     "volume": {
       "capIdentite": "S",
@@ -16832,6 +16887,11 @@
     "type": "props",
     "label": "Linge tendu",
     "cover": "imparfaite",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
+    },
     "maison": "couvert maison : le linge pendu arrête le regard mais pas un trait, et on passe dessous en se baissant — l’étalon IMPARFAIT de la haie (LDB 14 l.72)",
     "volume": {
       "capIdentite": "S",
