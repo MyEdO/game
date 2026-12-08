@@ -102,6 +102,7 @@ import {
   ouReserve,
   plageSchema,
   reachSchema,
+  ruleValueSchema,
   natureDInfluenceSchema,
   sizeCategorySchema,
   symptomSeveritySchema,
@@ -497,8 +498,13 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Des objets d'un prix : `count` unités du trapping `objet`. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
-const objetsDuPrixSchema = listeSansCle(z.array(nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } })).min(1));
+/** Des objets d'un prix : `count` unités du trapping `objet`, ou `enc` points d'Encombrement de la marchandise `fret`
+ *  pris au fret du lieu où se tient le groupe (`EtatDeJeu.fretDesLieux`). `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ;
+ *  Lustria 86 l.40 */
+const objetsDuPrixSchema = listeSansCle(z.array(z.union([
+  nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } }),
+  nommerChamps(z.strictObject({ fret: ref('cargo'), enc: z.number().int().min(1) }), { fret: { label: 'fret' }, enc: { label: 'Encombrement' } }),
+])).min(1));
 
 const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'objets' }, payeur: { label: 'payeur' } } as const;
 /** Le prix d'un service payé hors de la portée d'un Flow qui lie : son montant, sans tirage, les objets qu'il prend s'il en
@@ -830,6 +836,9 @@ const DECLARATIONS_D_OPS = {
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
+  /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu où se tient le groupe
+   *  (`EtatDeJeu.fretDesLieux`, `noyau/fretDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
+  apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/faitsDOp.ts`) : jouées sur la carte et les attitudes de l'état
    *  (`noyau/tenueFlow.ts`). MSRC 13 l.185 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
@@ -1983,6 +1992,13 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Faction présente en un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presente'), lieu: refDeLieuSchema, faction: ref('faction') }), { kind: { label: "type" }, lieu: { label: "lieu" }, faction: { label: "faction" } }), 'conditionDe', 'condition.presente')),
     variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
     variante('Position de la compagnie du groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('position'), lieu: refDeLieuSchema }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.position')),
+    // Lustria 86 l.64, l.98
+    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1) }), { kind: { label: "type" }, lieu: { label: "lieu" }, sortes: { label: "sortes", texte: { regime: "technique" } }, min: { label: "minimum" } }), 'conditionDe', 'condition.etablissements')),
+    // Lustria 86 l.5, l.64
+    variante('Croissance d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('croissance'), lieu: refDeLieuSchema.optional(), croissance: ref('croissance'), palier: z.string().min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, croissance: { label: "croissance" }, palier: { label: "palier" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.croissance')),
+    // Lustria 86 l.30, l.68, l.78, l.86, l.94
+    variante('Ravitaillement d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ravitaillement'), lieu: refDeLieuSchema.optional(), min: z.number().int() }), { kind: { label: "type" }, lieu: { label: "lieu" }, min: { label: "minimum" } }), 'conditionDe', 'condition.ravitaillement')),
+    variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), regle: ref('regleOptionnelle'), valeur: ruleValueSchema }), { kind: { label: "type" }, regle: { label: "règle" }, valeur: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),
     variante('NON', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('not'), of: renvoi }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.not')),
@@ -2599,6 +2615,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   px: 'Points d’Expérience gagnés',
   objetPerdu: 'Objet perdu',
   payerEnObjets: 'Payer en objets (groupe)',
+  apporterDuFret: 'Apporter du fret au lieu du groupe',
   changerDeTenant: 'Changer le tenant d’un lieu',
   presenceDeFaction: 'Présence d’une faction en un lieu',
   poserAttitude: 'Attitude d’une faction envers une autre',

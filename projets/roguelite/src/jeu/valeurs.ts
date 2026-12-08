@@ -216,7 +216,7 @@ export const DESTINATIONS: readonly Destination[] = [
     elites: [['orc'], ['brigand', 'loup']], boss: ['loup-funeste'] },
   { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule', terrain: 'dalle',
     lisiere: { lisiere: 'tertres-funeraires', largeur: 5,
-      reperes: [{ decor: 'tertre', x: 1, y: -3 }, { decor: 'tertre', x: -3, y: 3 }, { decor: 'colonne-brisee', x: -2, y: 5 }, { decor: 'colonne-brisee', x: 4, y: -2 },
+      reperes: [{ decor: 'colonne-brisee', x: -2, y: 5 }, { decor: 'colonne-brisee', x: 4, y: -2 },
         { decor: 'brasero', x: -1, y: 3 }, { decor: 'brasero', x: 3, y: -1 }] },
     recit: 'Les morts ne reposent plus sous les vieux tertres. Quelqu’un les réveille.',
     meutes: [['squelette', 'zombie'], ['zombie', 'zombie', 'zombie'], ['goule-de-crypte', 'zombie']],

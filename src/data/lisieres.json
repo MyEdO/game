@@ -62,17 +62,17 @@
       {
         "de": 4,
         "a": 5,
-        "densite": 1,
+        "densite": 0.35,
         "decors": [
           {
             "decor": {
-              "id": "tertre"
+              "id": "arbre-mort"
             },
             "poids": 2
           },
           {
             "decor": {
-              "id": "arbre-mort"
+              "id": "rocher"
             },
             "poids": 1
           }
@@ -85,27 +85,33 @@
         "decors": [
           {
             "decor": {
-              "id": "muret"
-            },
-            "poids": 42
-          },
-          {
-            "decor": {
               "id": "tombe"
             },
-            "poids": 30
+            "poids": 40
           },
           {
             "decor": {
               "id": "arbre-mort"
             },
-            "poids": 14
+            "poids": 20
           },
           {
             "decor": {
               "id": "rocher"
             },
-            "poids": 14
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 10
+          },
+          {
+            "decor": {
+              "id": "ossements"
+            },
+            "poids": 10
           }
         ]
       }
@@ -203,21 +209,21 @@
         "decors": [
           {
             "decor": {
-              "id": "muret"
-            },
-            "poids": 70
-          },
-          {
-            "decor": {
               "id": "menhir"
             },
-            "poids": 16
+            "poids": 40
           },
           {
             "decor": {
               "id": "rocher"
             },
-            "poids": 14
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 30
           }
         ]
       }

@@ -17,7 +17,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
+  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -166,13 +166,13 @@ describe('patchs et modes', () => {
 });
 
 describe('établissements d’un lieu (#4277)', () => {
-  const avec = (l: MapPlace, ...kinds: PlaceService['kind']['id'][]) => kinds.reduce((x, k) => ({ ...x, ...etablissementAjoute(x, k, CAT) }), l);
+  const avec = (l: MapPlace, ...kinds: PlaceService['kind']['id'][]) => kinds.reduce((x, k) => ({ ...x, ...etablissementAjoute(x, etablissementNeuf(x, k, CAT)) }), l);
 
   it('un établissement neuf prend l’identifiant de son type, puis le premier suffixe libre, jamais celui d’un service automatique du lieu', () => {
     expect(avec(lieu('a', 10), 'auberge', 'auberge', 'temple').services).toEqual([
       { id: 'auberge', kind: { id: 'auberge' } }, { id: 'auberge-2', kind: { id: 'auberge' } }, { id: 'temple', kind: { id: 'temple' } },
     ]);
-    expect(etablissementAjoute({ ...lieu('a', 10), port: { taille: 2, richesse: 2, production: [] } }, 'port', CAT).services?.[0].id).toBe('port-2');
+    expect(etablissementNeuf({ ...lieu('a', 10), port: { taille: 2, richesse: 2, production: [] } }, 'port', CAT).id).toBe('port-2');
     expect(typesDEtablissement(CAT).map((sv) => sv.id)).not.toContain('port');
   });
 

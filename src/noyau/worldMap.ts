@@ -54,12 +54,13 @@ import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { colonneDeLaTaille } from '../engine/disponibilite';
+import { croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
- *  (`tailleDuLieu`, `richesseDuLieu`). */
+ *  (`tailleEcrite`, `richesseEcrite`). */
 export type MarcheDAuteur = z.output<typeof landMarketProfileSchema>;
 
 type ChampsDAmarrage = Pick<z.output<typeof mapPlaceSchema>, 'amarrage' | 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
@@ -93,13 +94,13 @@ export interface MapPlace extends ChampsDAmarrage {
    *  par `resolvePortRef`, `parseProject`) ; le type reste NON-partiel car tout consommateur aval lit
    *  `place.port` APRÈS résolution (jamais la forme sparse brute). */
   port?: PortSansReference | (PortProfile & { ref: string });
-  /** Taille d'un lieu SANS port (`tailleDuLieu`), MSRC 13 l.44-50 ; absente : le lieu n'est pas une agglomération. */
+  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 13 l.44-50 ; absente : le lieu n'est pas une agglomération. */
   taille?: number;
-  /** Richesse d'un lieu SANS port (`richesseDuLieu`), MSRC 13 l.52-60. */
+  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 13 l.52-60. */
   richesse?: number;
   /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 13 l.183-278) — présent = ce Lieu
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
-   *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu (`marcheDuLieu`). */
+   *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
@@ -132,6 +133,9 @@ export interface MapPlace extends ChampsDAmarrage {
   compagnies?: CompagnieDeDepart[];
   /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
   region?: { id: IdDeRegion };
+  /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse en jeu
+   *  (`tailleDuLieu`, `richesseDuLieu`). MyEdO/game#5480 */
+  croissance?: { id: Id<'croissance'> };
 }
 
 /** Une région de la carte (`regionSchema`). MyEdO/game#5490 */
@@ -350,34 +354,50 @@ export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
   return libelleOuAbsence(map ? placeById(map, id) : undefined, 'lieu', id);
 }
 
-/** La Taille du lieu `place`, MSRC 13 l.44-50 : celle de son port résolu, sinon la sienne ; `undefined` hors
- *  agglomération. SEUL lecteur de la Taille d'un lieu. */
-export function tailleDuLieu(place: Pick<MapPlace, 'port' | 'taille'>): number | undefined {
-  return place.port?.taille ?? place.taille;
+/** La valeur EN JEU `cle` du lieu `place` sous `ctx` : la plus haute de sa valeur écrite `ecrite` et des paliers atteints de
+ *  sa croissance (`croissanceDuLieu`), chaque prérequis évalué au lieu (`MondeEnLecture.lieuEvalue`) ; `undefined` sans
+ *  valeur écrite. Lustria 86 l.64 */
+function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'richesse', ecrite: number | undefined): number | undefined {
+  const monde = ctx.monde;
+  const croissance = monde && croissanceDuLieu(place, monde.cat);
+  if (ecrite === undefined || !monde || !croissance) return ecrite;
+  const auLieu: ConditionCtx = { ...ctx, monde: { ...monde, lieuEvalue: place.id } };
+  return croissance.paliers.reduce((v, p) => {
+    const palier = p[cle];
+    return palier !== undefined && palier > v && evalCondition(p.prerequis, auLieu, monde.cat) ? palier : v;
+  }, ecrite);
 }
 
-/** La Richesse du lieu `place`, MSRC 13 l.52-60 : celle de son port résolu, sinon la sienne. SEUL lecteur de la Richesse
- *  d'un lieu. */
-export function richesseDuLieu(place: Pick<MapPlace, 'port' | 'richesse'>): number | undefined {
-  return place.port?.richesse ?? place.richesse;
-}
+/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 13 l.44-50 : sa Taille écrite (`tailleEcrite`) relevée par les
+ *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
+export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
+
+/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
+ *  paliers atteints de sa croissance. SEUL lecteur de la Richesse jouée d'un lieu. */
+export const richesseDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
 
 /** La colonne de Disponibilité d'un marchand, LDB 59 l.25-34 : la `surcharge` de son entité, sinon la colonne de la Taille
- *  du `lieu` où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute d'auteur que
- *  refuse `validateScene`. SEULE résolution, du hub comme de la scène. */
-export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefined, lieu: Pick<MapPlace, 'port' | 'taille'> | undefined, cat: Catalogue = catalogueDuProcessus()): Settlement | undefined {
+ *  `taille` du lieu où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute
+ *  d'auteur que refuse `validateScene`. SEULE résolution, du hub comme de la scène. */
+export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefined, taille: number | undefined, cat: Catalogue = catalogueDuProcessus()): Settlement | undefined {
   if (surcharge) return surcharge;
-  const taille = lieu && tailleDuLieu(lieu);
   return taille === undefined ? undefined : colonneDeLaTaille(taille, cat);
 }
 
-/** Le profil de marché que le moteur reçoit du lieu `place` : son marché d'auteur à la Taille et à la Richesse du lieu
- *  (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, ou sans l'une d'elles, le document en cours d'édition que
- *  refuse `mapPlaceSchema`. */
-export function marcheDuLieu(place: MapPlace): LandMarketProfile | undefined {
-  const taille = tailleDuLieu(place);
-  const richesse = richesseDuLieu(place);
+/** Le profil de marché que le moteur reçoit du lieu `place` sous `ctx` : son marché d'auteur à la Taille et à la Richesse
+ *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, ou sans l'une d'elles, le document en
+ *  cours d'édition que refuse `mapPlaceSchema`. */
+export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProfile | undefined {
+  const taille = tailleDuLieu(place, ctx);
+  const richesse = richesseDuLieu(place, ctx);
   return place.market && taille !== undefined && richesse !== undefined ? { ...place.market, taille, richesse } : undefined;
+}
+
+/** Le profil commercial que le moteur reçoit du port du lieu `place` sous `ctx` : son port résolu à la Taille et à la
+ *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port. MDG 15 l.323-383 ; Lustria 86 l.64 */
+export function portDuLieu(place: MapPlace, ctx: ConditionCtx): NonNullable<MapPlace['port']> | undefined {
+  const port = place.port;
+  return port && { ...port, taille: garanti(tailleDuLieu(place, ctx), place.id, 'taille du port'), richesse: garanti(richesseDuLieu(place, ctx), place.id, 'richesse du port') };
 }
 
 /** Ce que lit le lieu où se tient une compagnie : les compagnies, celle du groupe et la carte. */
@@ -391,7 +411,7 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
 }
 
 /** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
-type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon, pour le
  *  groupe en route, la route de son trajet (`travelPlan`). MyEdO/game#5490 */
@@ -472,8 +492,8 @@ export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel,
  *  panneau dédié ; `autre` = service de catalogue générique (temple/forgeron/guilde…). */
 export type PlaceServiceCategory = 'port' | 'marche' | 'auberge' | 'autre';
 
-/** Le tronc d'un service résolu (`ResolvedPlaceService`). `port` pointe la donnée existante du nœud ; `market` est le
- *  profil que le moteur reçoit du lieu (`marcheDuLieu`). */
+/** Le tronc d'un service résolu (`ResolvedPlaceService`). `port` et `market` pointent la donnée d'auteur du nœud ; le
+ *  profil que le moteur en reçoit se compose en jeu (`portDuLieu`, `marcheDuLieu`). */
 interface ServiceResolu {
   /** id de routage : `'port'`, `'marche'`, l'`id` d'un établissement déclaré, ou `'auberge'` (dérivée de la scène). */
   id: IdDEtablissement | (typeof SERVICE_CITE)[keyof typeof SERVICE_CITE];
@@ -485,7 +505,7 @@ interface ServiceResolu {
   icon?: IconId;
   desc?: string;
   port?: NonNullable<MapPlace['port']>;
-  market?: LandMarketProfile;
+  market?: MarcheDAuteur;
   /** Réplique de boniment (catalogue `lieux-services.json`) du bandeau d'interlocuteur statique. */
   hostLine?: string;
   /** Bande d'ambiance par défaut (catalogue `lieux-services.json`, id du registre des fonds de l'hôte). */
@@ -585,10 +605,10 @@ export const OFFRE_QUI_DEVELOPPE = 'developper';
 
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
- * (`marcheDuLieu`) et les services extensibles du catalogue (`place.services`, `lieux-services.json`),
+ * (`place.market`) et les services extensibles du catalogue (`place.services`, `lieux-services.json`),
  * plus l'auberge — l'établissement d'hébergement déclaré, OU, sans lui, dérivée de l'offre de repos de la scène liée. Zéro
- * duplication de vérité : chaque payload RÉFÉRENCE sa donnée d'origine (port/offre de repos), le marché se composant
- * à la Taille et à la Richesse du lieu ; il n'en est jamais recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
+ * duplication de vérité : chaque payload RÉFÉRENCE sa donnée d'origine (port, marché, offre de repos) ; il n'en est jamais
+ * recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
  */
 export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedPlaceService[] {
@@ -598,10 +618,9 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
     out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
-  const market = marcheDuLieu(place);
-  if (market) {
+  if (place.market) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');
-    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
+    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
   for (const s of place.services ?? []) {
     const def = entreeDeLaCollection(defs, s.kind.id, cat);
@@ -620,7 +639,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest.quality ?? q, s.rest?.quality);
+    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest?.quality ?? q, s.rest?.quality);
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });
@@ -706,6 +725,34 @@ export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: Conditi
 /** L'autre extrémité d'une route. */
 export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
   return route.a.id === placeId ? route.b.id : route.a.id;
+}
+
+/** Les distances depuis le lieu `depart` (Dijkstra sur les routes `routesDe(lieu)`, chacune au coût `cout(route)`,
+ *  lieux égaux à distance pris par id) et la route du premier pas vers chaque lieu atteint, sans jamais entrer dans un
+ *  lieu de `evites`. PUR. */
+export function distancesDepuis(
+  depart: IdDeLieu, routesDe: (lieu: IdDeLieu) => readonly MapRoute[], cout: (route: MapRoute) => number,
+  evites: ReadonlySet<IdDeLieu> = new Set(),
+): { distance: Map<IdDeLieu, number>; premierPas: Map<IdDeLieu, MapRoute> } {
+  const distance = new Map<IdDeLieu, number>([[depart, 0]]);
+  const premierPas = new Map<IdDeLieu, MapRoute>();
+  const atteints = new Set<IdDeLieu>();
+  for (;;) {
+    let ici: IdDeLieu | undefined;
+    for (const [lieu, d] of distance) {
+      if (atteints.has(lieu)) continue;
+      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && lieu < ici)) ici = lieu;
+    }
+    if (ici === undefined) return { distance, premierPas };
+    atteints.add(ici);
+    for (const r of routesDe(ici)) {
+      const la = otherEnd(r, ici);
+      const d = distance.get(ici)! + cout(r);
+      if (evites.has(la) || atteints.has(la) || (distance.has(la) && distance.get(la)! <= d)) continue;
+      distance.set(la, d);
+      premierPas.set(la, premierPas.get(ici) ?? r);
+    }
+  }
 }
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────

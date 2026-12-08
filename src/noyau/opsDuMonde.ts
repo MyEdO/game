@@ -9,7 +9,6 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import type { Referent } from '../engine/formule';
 import type { RNG } from '../engine/dice';
 import {
   cleDeDe,
@@ -24,6 +23,7 @@ import {
   estOpDuMarche,
   estOpDuMonde,
   estOpDuPaiementEnObjets,
+  estOpDuFretDuLieu,
   estOpDuTrajet,
   resolveFormula,
   type GameOp,
@@ -46,9 +46,11 @@ import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
+import { valeurSansTirage, type Referent } from '../engine/formule';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
+import { apporterDuFret, refusDApporterDuFret } from './fretDesLieux';
 import { crediterLesPx } from './partyFlow';
 import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
@@ -160,7 +162,8 @@ const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N>
 export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): string | null =>
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
-      : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s) : null);
+      : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s)
+        : estOpDuFretDuLieu(o) ? refusDApporterDuFret(s, o.cargo.id) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de l'étape qui la
@@ -202,6 +205,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return alterLeMarche(get, set, o, nomDeSource({ label: ctx.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, ctx.rng))), ctx.rng);
   }
   if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(get, set, o.objet.id, o.count, o.portee)];
+  if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const portee = o.groupe === 'compagnie' ? o.groupe : undefined;
   const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));

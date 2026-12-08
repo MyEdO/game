@@ -709,6 +709,90 @@
     "color": "#6b7a2c"
   },
   {
+    "id": "peau-ecorce-blafarde",
+    "type": "materials",
+    "label": "Écorce blafarde",
+    "domain": "couleur",
+    "color": "#b0a890"
+  },
+  {
+    "id": "peau-rouge-sang",
+    "type": "materials",
+    "label": "Peau rouge sang",
+    "domain": "couleur",
+    "color": "#b8322a"
+  },
+  {
+    "id": "peau-olive-terne",
+    "type": "materials",
+    "label": "Peau olive terne",
+    "domain": "couleur",
+    "color": "#a89a6a"
+  },
+  {
+    "id": "ecailles-bleues",
+    "type": "materials",
+    "label": "Écailles bleues",
+    "domain": "couleur",
+    "color": "#3f7fa8"
+  },
+  {
+    "id": "ecailles-turquoise",
+    "type": "materials",
+    "label": "Écailles turquoise",
+    "domain": "couleur",
+    "color": "#3fa0b0"
+  },
+  {
+    "id": "ecailles-vertes",
+    "type": "materials",
+    "label": "Écailles vertes",
+    "domain": "couleur",
+    "color": "#6fa05a"
+  },
+  {
+    "id": "peau-brun-fauve",
+    "type": "materials",
+    "label": "Peau brun fauve",
+    "domain": "couleur",
+    "color": "#6e4630"
+  },
+  {
+    "id": "peau-vert-vif",
+    "type": "materials",
+    "label": "Peau vert vif",
+    "domain": "couleur",
+    "color": "#86a03a"
+  },
+  {
+    "id": "peau-vert-de-gris",
+    "type": "materials",
+    "label": "Peau vert-de-gris",
+    "domain": "couleur",
+    "color": "#6f8a5a"
+  },
+  {
+    "id": "peau-cireuse",
+    "type": "materials",
+    "label": "Peau cireuse",
+    "domain": "couleur",
+    "color": "#9aa07a"
+  },
+  {
+    "id": "peau-livide",
+    "type": "materials",
+    "label": "Peau livide",
+    "domain": "couleur",
+    "color": "#dcd6cc"
+  },
+  {
+    "id": "os-blanchi",
+    "type": "materials",
+    "label": "Os blanchi",
+    "domain": "couleur",
+    "color": "#e6dfc6"
+  },
+  {
     "id": "cheveux-blonds",
     "type": "materials",
     "label": "Cheveux blonds",

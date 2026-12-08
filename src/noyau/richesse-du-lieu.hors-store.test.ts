@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { currentMarket } from './landMarketFlow';
-import { richesseDuLieu, type MapPlace, type MarcheDAuteur } from './worldMap';
+import { type MapPlace, type MarcheDAuteur } from './worldMap';
+import { richesseEcrite } from '../engine/croissances';
 import { availabilityPct, rollCargoQuantity, sellOfferPct } from '../engine/landCargo';
 import { offerPricePct, rollCargoAvailability, type PortProfile } from '../engine/seaVoyage';
 import { mapPlaceSchema } from '../data/schemas/defs-scenes/worldmap';
@@ -41,7 +42,7 @@ describe('Richesse du lieu (MSRC 13 l.52-60)', () => {
   it('un lieu à port tient sa Richesse de son port, que lisent le marché et le commerce maritime (MDG 15 l.325, l.378)', () => {
     const place = lieu({ port: PORT, market: MARCHE });
     const market = marcheAuLieu(place)!;
-    expect([richesseDuLieu(place), market.richesse, availabilityPct(market)]).toEqual([5, 5, 70]);
+    expect([richesseEcrite(place), market.richesse, availabilityPct(market)]).toEqual([5, 5, 70]);
     expect(rollCargoAvailability(place.port!, 'bois-mer', desEnSuite([4])).enc, '(Taille 2 + Richesse 5 + Surplus 1) × 4 × 10').toBe(320);
     const prixDOffre = (richesse: number) => offerPricePct(lieu({ port: { ...PORT, taille: 1, richesse, demande: {} } }).port!, 'bois-mer');
     expect([1, 2, 3].map(prixDOffre), 'Richesse + Taille 1 + Demande 0 : les bandes 2, 3 et 4').toEqual([...new Set([1, 2, 3].map(prixDOffre))]);

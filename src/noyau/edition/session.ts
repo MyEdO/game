@@ -173,6 +173,7 @@ import {
 import {
   ciblerPoi,
   etablissementAjoute,
+  etablissementNeuf,
   type CibleDuPoi,
   majLieu,
   type ChangementDeCouchage,
@@ -1350,7 +1351,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'ajouterEtablissement': {
       const type = typesDEtablissement(s.catalogue).find((sv) => sv.id === g.kind);
-      return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, type.id, s.catalogue)) : s;
+      return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, etablissementNeuf(lieu, type.id, s.catalogue))) : s;
     }
     case 'ajouterCouchage':
       return avecLeLieuPatche(s, (lieu) => couchageAjoute(lieu, g.etablissement, g.couchage, s.catalogue));

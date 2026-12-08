@@ -172,7 +172,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   it('une tête dont l’id n’est aucune race de `raceAppearance.json` est refusée', () => {
-    expect(refus(avec('nain', { id: 'homme-lezard' }))).toMatch(/la tête « homme-lezard » porte l’id de sa race de rendu — « homme-lezard » est absent du catalogue des races de rendu \(raceAppearance\.json\)/);
+    expect(refus(avec('nain', { id: 'triton' }))).toMatch(/la tête « triton » porte l’id de sa race de rendu — « triton » est absent du catalogue des races de rendu \(raceAppearance\.json\)/);
   });
 
   it('une ligne autre qu’une tête à l’id d’une race de `raceAppearance.json` est refusée', () => {

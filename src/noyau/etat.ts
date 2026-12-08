@@ -956,6 +956,9 @@ export interface EtatDeJeu {
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
    *  catalogue de la partie (`attitudeEnvers`). #5473 */
   attitudes: import('../engine/factions').AttitudesPosees;
+  /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
+   *  prennent (`noyau/fretDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
+  fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
@@ -1043,6 +1046,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     worldMap: null,
     tenants: {},
     attitudes: {},
+    fretDesLieux: {},
     worldMapOpen: false,
     lieuOuvert: false,
     enSceneDepuis: null,

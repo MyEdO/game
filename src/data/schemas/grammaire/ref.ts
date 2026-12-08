@@ -180,6 +180,8 @@ export const TYPES = {
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
+  // Lustria 86 l.64 ; MyEdO/game#5480
+  croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;
