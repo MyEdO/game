@@ -1,0 +1,17 @@
+/* La planche avant/après (`../avantApres.ts`) : les sections l'une sous l'autre, chaque carte sur un aplat sombre du kit
+   (`--lit`), sa case d'avant découpée de la capture (`avant/`, cases de 140 × 170 pour les pions, 180 × 280 pour les
+   décors) et sa case d'après de même taille, la figurine au pied comme à la capture. */
+body { margin: 0; background: var(--chene-nuit); color: var(--ivoire); }
+#planche { max-width: 1840px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
+.cartes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 8px 0 18px; }
+.carte-avant-apres { margin: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; background: var(--lit); }
+.carte-avant-apres .paire { display: flex; gap: 4px; }
+.case-d-avant, .case-d-apres { flex: none; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; background: #1d1a16; }
+.case-d-avant.pions, .case-d-apres.pions { width: 140px; height: 170px; }
+.case-d-avant.decors, .case-d-apres.decors { width: 180px; height: 280px; }
+.case-d-avant.pions { background-image: url(avant/pions.jpg); }
+.case-d-avant.decors { background-image: url(avant/decors.jpg); }
+.case-d-apres.pions .figurine { flex: none; width: 100px; height: 150px; margin-bottom: 10px; overflow: visible; }
+.case-d-apres.decors svg { flex: none; position: static; margin-bottom: 10px; overflow: visible; }
+.carte-avant-apres figcaption { max-width: 284px; margin-top: 4px; font-size: 12px; text-align: center; }
+.carte-avant-apres code { display: block; font: 10px/13px monospace; opacity: .7; }

@@ -32,7 +32,7 @@ export function paliersDe(e: PartieDuRoguelite, b: Etablissement): PalierDuHamea
   return [undefined, ...niveaux].map((n, i) => {
     const brass = n?.cout.montant.brass ?? 0;
     if (typeof brass !== 'number') throw new Error(`Le niveau ${i} de la sorte ${sorte} coûte une formule : le hameau ne montre que des coûts fixes.`);
-    return { cout: brass / PA_PER_CO, trophees: n?.cout.objets?.find((o) => o.objet.id === TROPHEE)?.count ?? 0, apports: b.apports[i] ?? [] };
+    return { cout: brass / PA_PER_CO, trophees: n?.cout.objets?.flatMap((o) => ('objet' in o && o.objet.id === TROPHEE ? [o.count] : []))[0] ?? 0, apports: b.apports[i] ?? [] };
   });
 }
 

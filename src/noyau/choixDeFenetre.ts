@@ -42,7 +42,7 @@ import { ciblesDeDressage } from './dressageDInterlude';
 import { fromBrass, type Money } from '../engine/money';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, refusDeLaComposition, refusDeLaValeur, type AxeDuBrouillon,
+  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, refusDeLaComposition, refusDeLaValeur, sortesABatir, type AxeDuBrouillon,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -256,6 +256,11 @@ const INVENTION: CibleDeLaComposition<string> = {
 const SPECIALISATION: CibleDeLaComposition<string> = {
   lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'ouvrage à spécialiser').label,
+};
+/** Les structures que bâtit l'Activité (`sortesABatir`). Lustria 88 l.39-41 */
+const BATIMENT: CibleDeLaComposition<string> = {
+  lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
 };
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
@@ -501,6 +506,8 @@ export const OUVERTS_DU_CHOIX = {
         ? ciblesDeDressage(s, h).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
       valeur: (d) => d.id, libelle: (d) => d.label,
     }),
+    // Lustria 88 l.39-41
+    batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];

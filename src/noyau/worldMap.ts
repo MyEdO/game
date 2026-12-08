@@ -30,7 +30,7 @@ import type {
   worldMapParamsSchema,
 } from '../data/schemas/defs-scenes/worldmap';
 import type { Acces } from '../data/schemas/grammaire/acces';
-import type { Offre } from '../data/schemas/grammaire/offre';
+import type { Offre, OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -368,6 +368,14 @@ function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'riches
   }, ecrite);
 }
 
+/** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de sa croissance
+ *  (`croissanceDuLieu`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint. Lustria 86 l.74 */
+export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
+  const monde = ctx.monde;
+  const commerce = monde && croissanceDuLieu(place, monde.cat)?.commerce;
+  return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
+}
+
 /** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 13 l.44-50 : sa Taille écrite (`tailleEcrite`) relevée par les
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
@@ -385,18 +393,19 @@ export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefin
 }
 
 /** Le profil de marché que le moteur reçoit du lieu `place` sous `ctx` : son marché d'auteur à la Taille et à la Richesse
- *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, ou sans l'une d'elles, le document en
- *  cours d'édition que refuse `mapPlaceSchema`. */
+ *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, hors commerce (`commerceDuLieu`), ou sans
+ *  l'une d'elles, le document en cours d'édition que refuse `mapPlaceSchema`. MSRC 13 ; Lustria 86 l.52, l.74 */
 export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProfile | undefined {
   const taille = tailleDuLieu(place, ctx);
   const richesse = richesseDuLieu(place, ctx);
-  return place.market && taille !== undefined && richesse !== undefined ? { ...place.market, taille, richesse } : undefined;
+  return place.market && taille !== undefined && richesse !== undefined && commerceDuLieu(place, ctx) ? { ...place.market, taille, richesse } : undefined;
 }
 
 /** Le profil commercial que le moteur reçoit du port du lieu `place` sous `ctx` : son port résolu à la Taille et à la
- *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port. MDG 15 l.323-383 ; Lustria 86 l.64 */
+ *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port ou hors commerce (`commerceDuLieu`).
+ *  MDG 15 l.323-383 ; Lustria 86 l.64, l.74 */
 export function portDuLieu(place: MapPlace, ctx: ConditionCtx): NonNullable<MapPlace['port']> | undefined {
-  const port = place.port;
+  const port = commerceDuLieu(place, ctx) ? place.port : undefined;
   return port && { ...port, taille: garanti(tailleDuLieu(place, ctx), place.id, 'taille du port'), richesse: garanti(richesseDuLieu(place, ctx), place.id, 'richesse du port') };
 }
 
@@ -515,7 +524,7 @@ interface ServiceResolu {
   merchantArchetype?: string;
   /** Ce que le service offre au groupe : les offres de son type (catalogue `lieux-services.json`) puis les siennes, la
    *  sienne remplaçant celle du type sous le même id (`offresDuService`). */
-  offres: readonly Offre[];
+  offres: readonly OffreDEtablissement[];
   /** L'accès réservé de l'établissement déclaré (`PlaceService`), référencé ; absent : toujours ouvert. */
   acces?: Acces;
   /** La scène de l'établissement déclaré (`PlaceService.scene`). */
@@ -581,7 +590,7 @@ export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge'
 
 /** Les offres d'un service : celles de son type `duType`, puis les siennes `siennes`, la sienne remplaçant celle du type
  *  sous le même id. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
-function offresDuService(duType: readonly Offre[] = [], siennes: readonly Offre[] = []): Offre[] {
+function offresDuService(duType: readonly OffreDEtablissement[] = [], siennes: readonly OffreDEtablissement[] = []): OffreDEtablissement[] {
   const ids = new Set(siennes.map((o) => o.id));
   return [...duType.filter((o) => !ids.has(o.id)), ...siennes];
 }
@@ -639,7 +648,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest.quality ?? q, s.rest?.quality);
+    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest?.quality ?? q, s.rest?.quality);
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });

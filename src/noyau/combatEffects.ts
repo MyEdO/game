@@ -115,7 +115,8 @@ import {
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
-import { developper, refusDeDevelopper } from './developpement';
+import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
+import { courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -197,7 +198,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { groupesLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { premierOffert } from '../data/schemas/catalogue/semences';
+import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
@@ -1218,9 +1219,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de
  *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
  *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
- *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
- *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`makeEffectEnv`), dont la grammaire
- *    (`sceneFlowSchema`) prouve le placement du testeur.
+ *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
+ *    (`pratiquer`, `interludeFlow.ts`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
+ *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue — le marcheur de scène sous son porteur
+ *    (`makeEffectEnv`), dont la grammaire (`sceneFlowSchema`) prouve le placement du testeur.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -2438,6 +2440,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     },
   },
 
+  courtiserUnMecene: {
+    group: 'Récompenses', label: libelleEffet('courtiserUnMecene'), icon: 'interface/balance',
+    make: () => ({ type: 'courtiserUnMecene', level: 'importante' }),
+    refusDOuverture: (_e, s) => refusSansCible(effectTargets(s, 'heros', undefined)) ?? refusDeCourtiserUnMecene(s),
+    apply: (e, env) => {
+      const hero = env.targets('heros', undefined)[0];
+      if (hero) courtiserUnMecene(env.get, env.set, hero.id, e.level);
+    },
+  },
+
   // ── Afflictions ────────────────────────────────────────────────────────
   ops: {
     group: 'Afflictions', label: libelleEffet('ops'), icon: 'mecanique/modificateur',
@@ -3003,6 +3015,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
     refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
     apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
+  },
+  batir: {
+    group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',
+    make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
+    // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
+    refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id)) env.get().ecrireAuJournal(entree); },
   },
   recolter: {
     group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',

@@ -286,6 +286,18 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
  *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
 export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
 
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, sur le prérequis de ce
+ *  niveau, sans rien payer : la composition de l'interlude en a payé le coût (`prixDeLaComposition`). Une Activité l'écrit
+ *  sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit sur la sorte choisie (`flowDeLActivite`) :
+ *  exactement l'un des deux. Lustria 88 l.39-41 */
+export const batirSchema = nommerChamps(z.strictObject({
+  type: z.literal('batir'),
+  sortes: refs('serviceDeLieu', { min: 1 }).optional(),
+  sorte: ref('serviceDeLieu').optional(),
+}).superRefine((v, ctx) => {
+  if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" } });
+
 /** MSRC 04 l.57-70 */
 export const recolterSchema = nommerChamps(z.strictObject({
   type: z.literal('recolter'),
@@ -516,6 +528,10 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
+/** Le héros courtise le mécène de la colonie où se tient le groupe : il lui doit une Faveur de niveau `level`, que garde
+ *  l'état des mécènes (`EtatDeJeu.mecenes`) jusqu'à ce qu'il la rompe (`breakFavor`). Lustria 86 l.38 */
+export const courtiserUnMeceneSchema = nommerChamps(z.strictObject({ type: z.literal('courtiserUnMecene'), level: favorLevelSchema }), { type: { label: "type" }, level: { label: "niveau" } });
+
 /** LDB 23 l.139-153 */
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('grantFavor'),
@@ -659,6 +675,7 @@ export type Effect =
   | z.infer<typeof openMerchantSchema>
   | z.infer<typeof ouvrirLEtablissementSchema>
   | z.infer<typeof developperSchema>
+  | z.infer<typeof batirSchema>
   | z.infer<typeof recolterSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
@@ -690,6 +707,7 @@ export type Effect =
   | z.infer<typeof openCharacterCreatorSchema>
   | z.infer<typeof interludeSchema>
   | z.infer<typeof grantFavorSchema>
+  | z.infer<typeof courtiserUnMeceneSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -729,6 +747,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openMerchantSchema,
     ouvrirLEtablissementSchema,
     developperSchema,
+    batirSchema,
     recolterSchema,
     openPortSchema,
     medicalAidSchema,
@@ -762,6 +781,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openCharacterCreatorSchema,
     interludeSchema,
     grantFavorSchema,
+    courtiserUnMeceneSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -812,6 +832,7 @@ nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
+nommerEffet(courtiserUnMeceneSchema, "Courtiser le mécène de la colonie");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");
@@ -842,6 +863,7 @@ nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
 nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
 nommerEffet(developperSchema, "Développer un établissement");
+nommerEffet(batirSchema, "Bâtir un établissement au lieu du groupe");
 nommerEffet(recolterSchema, "Récolter des herbes");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");

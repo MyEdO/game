@@ -1835,7 +1835,8 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation | readonly import('./bourseFlow').ObjetsDuPrix[] | undefined;
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
+    | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./fretDesLieux').FretDuPrix[] | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1926,10 +1927,12 @@ export interface CascadeStepMeta {
   flowSource?: string;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
-  /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, et son
-   *  payeur, le décideur de l'étape pour un payeur `heros` : débité avant sa branche (`prixDeLEtape`). MyEdO/game#5468 */
+  /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret
+   *  et son payeur, le décideur de l'étape pour un payeur `heros` : débité avant sa branche (`prixDeLEtape`).
+   *  MyEdO/game#5468 ; MyEdO/game#5480 */
   prixDuChoix?: number;
   objetsDuChoix?: readonly import('./bourseFlow').ObjetsDuPrix[];
+  fretDuChoix?: readonly import('./fretDesLieux').FretDuPrix[];
   payeurDuChoix?: Prix['payeur'];
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */

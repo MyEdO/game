@@ -1,19 +1,19 @@
 /**
  * Registre des scènes (pour les transitions de campagne) : les scènes d'une campagne y entrent
  * quand elle se lance (`chargerLeProjet`) ou se recharge (`reposerPaquetDeCampagne`), jamais à l'import, avec les ponts
- * de ses navires posés (`poserLesNavires`, #3686).
+ * de ses navires posés et sa lisière semée (`sceneEnJeu`, #3686, MyEdO/game#6459).
  */
 import type { Scene } from './scene';
-import { poserLesNavires } from '../planDeNavire';
+import { sceneEnJeu } from '../lisiere';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 
 const sceneRegistry: Record<string, Scene> = {};
 
-/** Enregistre la scène `s`, les ponts de ses navires posés, et la rend telle qu'elle entre en jeu. */
+/** Enregistre la scène `s` telle qu'elle entre en jeu (`sceneEnJeu`), et la rend. */
 export function registerScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return (sceneRegistry[s.id] = poserLesNavires(s, cat));
+  return (sceneRegistry[s.id] = sceneEnJeu(s, cat));
 }
 
 /** Document AUTHORED de la scène `id`, ses navires posés, `undefined` si aucun paquet ne l'a enregistrée. */

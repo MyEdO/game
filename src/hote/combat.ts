@@ -106,7 +106,7 @@ const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 
  *  le sud ; les alliés (`side: 'allie'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
  *  noyau pose le groupe dans son ordre en file depuis son départ (`formationDeCombat`), une rangée au sud des alliés,
  *  que l'arène tourne vers le nord, le premier du groupe en tête. Une `lisiere` entoure l'arène de son décor
- *  extérieur (`avecLaLisiere`). MyEdO/game#5786 MyEdO/game#6441 */
+ *  extérieur (`avecLaLisiere`), semé à son entrée en jeu (`sceneEnJeu`). MyEdO/game#5786 MyEdO/game#6441 MyEdO/game#6459 */
 export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat): Scene {
   const allie = (a: Adversaire) => a.side === 'allie';
   const allies = adversaires.filter(allie).length;

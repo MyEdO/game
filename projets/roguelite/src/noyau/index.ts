@@ -13,7 +13,6 @@ export type {
   Id,
   InitialisationDuRecrute,
   ItemInstance,
-  BandeDeLaLisiere,
   Lisiere,
   RNG,
   SaveGame,
@@ -21,6 +20,7 @@ export type {
 export {
   arena,
   avecLaLisiere,
+  sceneEnJeu,
   aubeApresNuits,
   dayIndex,
   EMPTY_FLOW,

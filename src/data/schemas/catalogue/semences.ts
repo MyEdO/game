@@ -15,5 +15,9 @@ export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions'
 export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat)[0]?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
+/** La règle optionnelle d'une Condition `regle` neuve. */
+export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
+/** La marchandise d'une op `apporterDuFret` neuve. */
+export const marchandiseSemee = (cat: Catalogue) => collectionDuCatalogue('cargoes', cat)[0]?.id;
 /** La Classe de carrière d'une Condition `classeDeCarriere` neuve. */
 export const classeSemee = (cat: Catalogue) => collectionDuCatalogue('classes', cat)[0]?.id;
