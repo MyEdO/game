@@ -647,6 +647,11 @@ export function horsCarteEnVue(terrain: string | null): TerrainEnVue['horsCarte'
 /** La clé d'une case de la scène (`tileKey`) : celle d'une case à jouer (`casesAtteignables`) et d'une case dessinée. */
 export const cleDeLaCase = (x: number, y: number, z: number): string => tileKey(x, y, z);
 
+/** La hauteur d'affichage de chaque case de chaque couche (`TerrainEnVue.hauteursParCouche`), des cases `couches` de
+ *  chaque couche, rangée par rangée. */
+export const hauteursDesCouches = (couches: ReadonlyMap<number, readonly { hauteurM: number }[]>): Record<number, number[]> =>
+  Object.fromEntries([...couches].map(([z, sol]) => [z, sol.map((c) => c.hauteurM)]));
+
 /** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, son sol
  *  (`solDuTerrain`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
  *  décor posé (`posesDesDecors`, `facesDuDecor`) et son dessin ; ses arêtes, ponts des navires compris
@@ -686,18 +691,17 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
   const posees = [...provenanceDesNavires(scene, cat).cases];
   const coques = coquesDeLaScene(scene, cat).flatMap(({ id, vehicule: { definition, cap }, centre }) => {
     const fiche = entreeDe('vehicles', definition, cat);
-    const coque = fiche?.dessins && fiche.ponts && coqueDesPonts(fiche.ponts);
-    if (!fiche?.dessins || !coque) return [];
-    const auNord = cap === 'N' || cap === 'O';
+    const svg = fiche?.dessins?.[cap === 'N' || cap === 'O' ? 'N' : 'S'];
+    const coque = svg && fiche.ponts && coqueDesPonts(fiche.ponts);
+    if (!coque) return [];
     const cases = posees.flatMap(([cle, navire]) => (navire === id ? [tileFromKey(cle)] : []));
     const fond = cases.reduce((a, b) => (b.x + b.y < a.x + a.y ? b : a));
-    return [{ id, centre: [centre.x, centre.y] as [number, number], fond: [fond.x, fond.y] as [number, number], dessin: { svg: fiche.dessins[auNord ? 'N' : 'S'], miroir: cap === 'E' || cap === 'O' }, cases, piedM: coque.hauteurM }];
+    return [{ id, centre: [centre.x, centre.y] as [number, number], fond: [fond.x, fond.y] as [number, number], dessin: { svg, miroir: cap === 'E' || cap === 'O' }, cases, piedM: coque.hauteurM }];
   });
   const parLeursPonts = [...new Set(posees.map(([, id]) => id))];
   const piedDesCases = new Map(coques.flatMap(({ cases, piedM }) => cases.map((c) => [cleDeLaCase(c.x, c.y, c.z ?? 0), piedM] as const)));
-  const hauteursParCouche = Object.fromEntries([...couches].map(([z, sol]) => [z, sol.map((c) => c.hauteurM)]));
   const pieds = new Map(poses.flatMap((pose) => (pose.entId === undefined ? [] : [[pose.entId, pose.piedM] as const])));
-  return { couches, faces, dessins, pieds, toits, aretes: toutesLesAretesDeLaScene(scene, cat), dessinsDArete: dessinsDesAretes(scene, cat), lueurs, horsCarte, motifs, coques, piedDesCases, hauteursParCouche, parLeursPonts };
+  return { couches, faces, dessins, pieds, toits, aretes: toutesLesAretesDeLaScene(scene, cat), dessinsDArete: dessinsDesAretes(scene, cat), lueurs, horsCarte, motifs, coques, piedDesCases, hauteursParCouche: hauteursDesCouches(couches), parLeursPonts };
 });
 
 /** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand le masque du regard, ses toits levés, celui de la

@@ -103,7 +103,7 @@ const doc = document(
       .optional(),
     /** Le dessin de la coque d'un navire à `ponts`, par cap (`capDuDessinDeCoque`), dans le cadre de son plan
      *  (`cadreDeLaCoque`), que l'hôte 2D pose sous ses ponts. */
-    dessins: z.record(capDuDessinDeCoque, z.string()).optional(),
+    dessins: z.partialRecord(capDuDessinDeCoque, z.string()).optional(),
   },
   {
     enc: { label: 'Encombrement (objet)', hint: 'Encombrement de l’objet véhicule — vide = ne se porte pas' },
@@ -136,12 +136,13 @@ const doc = document(
         const { id, ship: navire, ponts, dessins } = v as { id: string; ship?: {
           sail?: unknown; oars?: unknown;
           fluvialLengthM?: number; fluvialMovement?: number; fluvialEnc?: number;
-        }; ponts?: [string[], Record<string, number>]; dessins?: Record<'S' | 'N', string> };
+        }; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>> };
         if (dessins) {
           const coque = ponts && coqueDesPonts(ponts);
           if (!coque) ctx.addIssue({ code: 'custom', path: ['dessins'], message: `${id} : des dessins de coque sans ponts au-dessus de la cale` });
-          else for (const [cap, svg] of Object.entries(dessins)) {
-            const refus = refusDeSvg(svg, cadreDeLaCoque(coque));
+          else for (const cap of capDuDessinDeCoque.options) {
+            const svg = dessins[cap];
+            const refus = svg === undefined ? 'manque' : refusDeSvg(svg, cadreDeLaCoque(coque));
             if (refus) ctx.addIssue({ code: 'custom', path: ['dessins', cap], message: `${id} : le dessin de la coque au cap ${cap} ${refus}` });
           }
         }
