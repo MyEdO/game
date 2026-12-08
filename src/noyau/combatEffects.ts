@@ -116,6 +116,8 @@ import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFl
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { developper, refusDeDevelopper } from './developpement';
+import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
+import { AVAILABILITIES } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -3002,6 +3004,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
     apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
   },
+  recolter: {
+    group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',
+    make: () => ({ type: 'recolter', coutEnDR: tableTotale(AVAILABILITIES, () => 1) }),
+    refusDOuverture: sansRefus,
+    apply: (e, env) => {
+      const preneur = env.hero(env.porteurId);
+      if (!preneur) return;
+      const herbes = herbesARecolter(env.get(), zonesDeRecolte(env.get()));
+      if (!ouvrirLaRecolte(env.get, env.set, preneur.id, { dr: env.sl ?? 0, herbes, coutEnDR: e.coutEnDR })) {
+        env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) });
+      }
+    },
+  },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',
     make: () => ({ type: 'openPort', lieu: { id: LIEU_NEUF } }),
@@ -3244,8 +3259,17 @@ function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { type: '
   ouvrirLeMedecin(get, set, undefined, soigneur);
 }
 
+/** Ouvre le choix de la récolte `r` au héros `porteurId` (`choixDeRecolte`), porteur de la suite ; `false` sans herbe
+ *  abordable. MSRC 04 l.63 */
+function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecolte): boolean {
+  const choix = choixDeRecolte(get(), idDansLaSequence(get, RECOLTE, 'test'), porteurId, r);
+  if (!choix) return false;
+  openChoice(get, set, { ...choix, title: t('recolte.titre'), purpose: 'test' });
+  return true;
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3376,6 +3400,15 @@ export const TABLES = {
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })),
     }),
+    /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
+     *  le DR qui reste. MSRC 04 l.63 */
+    [RECOLTE]: (get, set, step) => {
+      const r = step.meta?.recolte;
+      if (!r || !step.chosen || step.chosen === TERMINER || !step.actorId) return;
+      nePeutPasDifferer(applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: step.chosen }, heroId: step.actorId }]), 'combatEffects.recolte');
+      ouvrirLaRecolte(get, set, step.actorId, apresLaPrise(get(), r, step.chosen));
+      return { applique: [] };
+    },
     chuteDe: (get, set, step, hero) => {
       const metres = step.meta?.chuteMetres;
       // Le dé n'a pas encore de résultat : l'étape est ouverte, rien à appliquer — le goulot repassera.

@@ -1,4 +1,4 @@
-import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
+import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
 /**
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
@@ -15,6 +15,8 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { z } from 'zod';
+import { tableTotale } from '../../../lib/tableTotale';
+import { AVAILABILITIES } from '../../../engine/types';
 import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
@@ -23,6 +25,7 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { proseNommee } from '../grammaire/prose';
 import {
+  availabilitySchema,
   cell2Schema,
   chaosAlignSchema,
   enumNomme,
@@ -282,6 +285,16 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
 /** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
  *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
 export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
+
+/** MSRC 04 l.57-70 */
+export const recolterSchema = nommerChamps(z.strictObject({
+  type: z.literal('recolter'),
+  /** MSRC 04 l.65-70 */
+  coutEnDR: nommerChamps(
+    z.strictObject(tableTotale(AVAILABILITIES, () => z.int().min(1))),
+    tableTotale(AVAILABILITIES, (d) => ({ label: libelleDeValeur(availabilitySchema, d) })),
+  ),
+}), { type: { label: "type"  }, coutEnDR: { label: "coût en DR par Disponibilité" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
@@ -646,6 +659,7 @@ export type Effect =
   | z.infer<typeof openMerchantSchema>
   | z.infer<typeof ouvrirLEtablissementSchema>
   | z.infer<typeof developperSchema>
+  | z.infer<typeof recolterSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
@@ -715,6 +729,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openMerchantSchema,
     ouvrirLEtablissementSchema,
     developperSchema,
+    recolterSchema,
     openPortSchema,
     medicalAidSchema,
     restoreFortuneSchema,
@@ -827,6 +842,7 @@ nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
 nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
 nommerEffet(developperSchema, "Développer un établissement");
+nommerEffet(recolterSchema, "Récolter des herbes");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");
 nommerEffet(medicalAidSchema, "Acte de soin payant");
