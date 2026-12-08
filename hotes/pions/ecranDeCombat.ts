@@ -90,6 +90,10 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   sourcesDesFigurines.set(el, dessin);
 }
 
+/** Les figurines du calque des pions `calque`, par id de pion : ses enfants `.pion` (`poserLePas`). */
+const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
+  new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
+
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, aucun pour un véhicule que le plateau montre lui-même
@@ -106,9 +110,10 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
   const pions = pionsDu(pas).filter((c) => !pas.terrain.parLeMonde.includes(c.id));
-  for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
+  const figures = figuresDuCalque(calque);
+  for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) el.remove();
   for (const c of pions) {
-    let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
+    let el = figures.get(c.id);
     if (!el) {
       el = document.createElement('div');
       el.dataset.id = c.id;
@@ -199,7 +204,14 @@ let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
 
-const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T;
+/** Les zones de la scène ouverte, par sélecteur : le gabarit de `ouvrirLeCombat` les pose une fois, et `poserLePas` le
+ *  calque des pions à sa première pose ; aucune n'est remplacée tant que la scène reste ouverte. */
+let zones = new Map<string, HTMLElement>();
+const $ = <T extends HTMLElement>(sel: string): T => {
+  const zone = zones.get(sel) ?? scene!.querySelector<HTMLElement>(sel);
+  if (zone) zones.set(sel, zone);
+  return zone as T;
+};
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
  *  (`gisant`). */
@@ -297,6 +309,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   const { icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) arreterLesEffets();
   scene = ecran;
+  zones = new Map();
   brancherLesClics(ecran);
   installerLesListesAChoisir();
   ecran.hidden = false;
@@ -441,7 +454,7 @@ function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
 
-const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
+const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
 
 /** La vie d'un texte flottant. */
 const VIE_DU_FLOTTANT_MS = 1500;
@@ -821,7 +834,7 @@ function terminerLeCombat() {
   if (!f || recitPose()) return;
   $('.combat-ecran').insertAdjacentHTML('beforeend', monterLeGabarit('recit', recitDeLIssue(f.issue, f.suite || null), DESSINS_DE_L_ISSUE));
   ajusterLeRecit();
-  $('.combat-ecran .ecran-plein [data-jeu]').focus();
+  scene!.querySelector<HTMLElement>('.combat-ecran .ecran-plein [data-jeu]')!.focus();
 }
 
 /** Annule tous les minuteurs de l'écran de combat ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur
