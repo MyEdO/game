@@ -9,7 +9,7 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { draineCascadeDifferee } from './cascade.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { conditionCtxDe, partyMoneyTotal, creditBourse } from './bourseFlow';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { marcheEnVue } from './marcheEnVue';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
@@ -166,7 +166,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('la vente de cargaison trouve un acheteur et crédite la bourse (Demande = Taille×10 +30 Commerce)', () => {
     setCarrierCargo([{ uid: 'lot-1', cargoId: 'vivres', enc: 40, basePriceGold: 2 }]);
-    banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [] } } as never);
+    banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     seedBattleRng(2);
     const before = partyMoneyTotal(get).gold;
     vendre('lot-1');
@@ -179,7 +179,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const meneur = get().party[0];
     meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
-    banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10 }] } } as never);
+    banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10 }] } } as never);
     seedBattleRng(3);
     const before = partyMoneyTotal(get).gold;
     lesDesA(1, 99, () => acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20));
@@ -192,7 +192,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const meneur = get().party[0];
     meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
-    banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [] } } as never);
+    banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     setCarrierCargo([{ uid: 'lot-2', cargoId: 'vivres', enc: 20, basePriceGold: 2 }]);
     seedBattleRng(2);
     get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
@@ -202,7 +202,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, l.160)', () => {
     setCarrierCargo([{ uid: 'lot-3', cargoId: 'metal', enc: 20, basePriceGold: 3 }]);
-    banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [] } } as never);
+    banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     const before = partyMoneyTotal(get).gold;
     get().fenetreChoisir('marcheDeTerre', 'jeter', 'lot-3');
     expect(carrierCargo().length).toBe(0);
@@ -211,7 +211,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('le bradage de cargaison : deux lots du même bien, seul le lot désigné est bradé, à SON prix', () => {
     setCarrierCargo([{ uid: 'lot-a', cargoId: 'metal', enc: 10, basePriceGold: 3 }, { uid: 'lot-b', cargoId: 'metal', enc: 10, basePriceGold: 5 }]);
-    banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [] } } as never);
+    banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     const before = partyMoneyTotal(get).gold;
     get().fenetreChoisir('marcheDeTerre', 'jeter', 'lot-b');
     expect(carrierCargo()).toEqual([{ uid: 'lot-a', cargoId: 'metal', enc: 10, basePriceGold: 3 }]);

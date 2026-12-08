@@ -148,6 +148,7 @@ import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
+import type * as croissancesDef from './schemas/defs/croissances';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -262,6 +263,7 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
+import croissancesJson from './croissances.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -1091,6 +1093,8 @@ export const locations: LocationData[] = datasetDe<typeof locationsDef>(location
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
 /** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
 export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
+export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */

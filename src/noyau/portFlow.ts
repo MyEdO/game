@@ -21,7 +21,7 @@ import { MARCHANDAGE } from '../engine/bargain';
 import { battleRng } from './battleRng';
 import type { RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
-import { estBateauFluvial, lieuDuGroupe, placeById, type MapPlace } from './worldMap';
+import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
 import { partyAssisted } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import type { Applique } from '../engine/faits';
@@ -48,7 +48,7 @@ import {
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, refusDuMontant } from './bourseFlow';
+import { payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
@@ -120,14 +120,15 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
 
-/** Lieu portuaire courant (place de la carte dont la scène EST la scène courante + `port`), son profil de marché
- *  sous les altérations actives (`profilDuMarche`). */
+/** Lieu portuaire courant (place de la carte dont la scène EST la scène courante + `port`), son profil de marché à la
+ *  Taille et à la Richesse en jeu du lieu (`portDuLieu`) sous les altérations actives (`profilDuMarche`). */
 export function currentPort(get: Get): { placeId: IdDeLieu; label: string; ref?: string; port: PortProfile; cosmopolite: boolean } | null {
   const s = get();
   const place = lieuDuGroupe(s);
-  if (!place?.port) return null;
-  const port = profilDuMarche(place.port, alterationsDuPort(s.alterationsDuMarche, place.id, s.gameTime), s.catalogue);
-  return { placeId: place.id, label: place.label, ref: place.port.ref, port, cosmopolite: !!place.port.cosmopolite };
+  const duLieu = place && portDuLieu(place, conditionCtxDe(s));
+  if (!place || !duLieu) return null;
+  const port = profilDuMarche(duLieu, alterationsDuPort(s.alterationsDuMarche, place.id, s.gameTime), s.catalogue);
+  return { placeId: place.id, label: place.label, ref: duLieu.ref, port, cosmopolite: !!duLieu.cosmopolite };
 }
 
 /** Un port de la carte tiré au hasard, hors le lieu de l'escale (`vessel.escale`) ; `undefined` sans autre port.

@@ -293,5 +293,71 @@
     "type": "lieux-services",
     "label": "Place",
     "icon": "scenario/puits"
+  },
+  {
+    "id": "ferme",
+    "type": "lieux-services",
+    "label": "Ferme",
+    "icon": "marchand/grain",
+    "source": {
+      "book": "lustria",
+      "page": 210,
+      "note": "Lustria 86 l.24"
+    }
+  },
+  {
+    "id": "fortification",
+    "type": "lieux-services",
+    "label": "Fortification",
+    "icon": "scenario/siege",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.42"
+    }
+  },
+  {
+    "id": "port-de-colonie",
+    "type": "lieux-services",
+    "label": "Port de colonie",
+    "icon": "scenario/port",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.66"
+    }
+  },
+  {
+    "id": "monument",
+    "type": "lieux-services",
+    "label": "Monument",
+    "icon": "foi/priere",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.76"
+    }
+  },
+  {
+    "id": "lieu-de-divertissement",
+    "type": "lieux-services",
+    "label": "Lieu de divertissement",
+    "icon": "scenario/arene",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.84"
+    }
+  },
+  {
+    "id": "capitole",
+    "type": "lieux-services",
+    "label": "Capitole",
+    "icon": "objet/couronne",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.92"
+    }
   }
 ]

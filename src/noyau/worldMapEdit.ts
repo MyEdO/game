@@ -55,7 +55,7 @@ export const peripetieNeuve = (): RoutePeril => ({ label: 'Péripétie', chanceP
 /** Port maritime neuf d'un lieu : petit port de production côtière. */
 export const portNeuf = (): NonNullable<MapPlace['port']> => ({ taille: 2, richesse: 2, production: [] });
 
-/** Marché terrestre neuf d'un lieu ; sa Taille et sa Richesse sont celles du lieu (`tailleDuLieu`, `richesseDuLieu`). */
+/** Marché terrestre neuf d'un lieu ; sa Taille et sa Richesse sont celles du lieu (`tailleEcrite`, `richesseEcrite`). */
 export const marcheNeuf = (): MarcheDAuteur => ({ produits: [] });
 
 /** Écart sous lequel deux lieux se chevauchent, et pas du décalage d'un ajout au même point. */

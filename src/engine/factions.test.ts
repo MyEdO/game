@@ -19,7 +19,7 @@ const CARTE: CarteTenue = {
     id: BOURG,
     tenant: { faction: { id: GUILDE } },
     presences: [GUILDE],
-    services: [{ id: AUBERGE, presences: [LIGUE] }],
+    services: [{ id: AUBERGE, kind: { id: 'sorte-de-test' }, presences: [LIGUE] }],
   }],
 };
 
