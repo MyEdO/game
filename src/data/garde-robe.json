@@ -962,6 +962,103 @@
     }
   },
   {
+    "id": "culotte",
+    "type": "garde-robe",
+    "label": "Culotte",
+    "kind": "variante",
+    "piece": {
+      "id": "haut-de-chausses"
+    },
+    "dessins": {
+      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-11.3,-37Q0,-35 11.3,-37C13.2,-30 12.6,-20.4 10.6,-15.2H1.3C.8,-21 .4,-26.4 0,-30C-.4,-26.4 -.8,-21 -1.3,-15.2H-10.6C-12.6,-20.4 -13.2,-30 -11.3,-37Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-11.3,-37Q-8.8,-36.4 -6.8,-36.2C-9.2,-30 -9.4,-21 -7.6,-15.2H-10.6C-12.6,-20.4 -13.2,-30 -11.3,-37Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-10.2,-15.2H-1.5V-12.8H-10.2ZM1.5,-15.2H10.2V-12.8H1.5Z\" fill=\"var(--vet1-ombre, #614936)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-9.8,-17.2Q-5.6,-16 -1.4,-17M1.4,-17Q5.6,-16 9.8,-17.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tablier-a-poches",
+    "type": "garde-robe",
+    "label": "Tablier à poches",
+    "kind": "variante",
+    "piece": {
+      "id": "tablier"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.2,-51L-7.8,-56M5.2,-51L7.8,-56\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-51L-7.8,-56M5.2,-51L7.8,-56\" fill=\"none\" stroke=\"var(--vet2, #5e4630)\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-51.4H5.2L5.6,-36L9.4,-15.4Q0,-13.2 -9.4,-15.4L-5.6,-36Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-51.4L-5.6,-36L-9.4,-15.4Q-7.4,-14.9 -5.8,-14.6L-3.4,-36L-3.2,-51.4Z\" fill=\"var(--vet2-ombre, #423122)\"/><path d=\"M-7,-30.4H-1.6V-24.6Q-4.3,-23.6 -7,-24.6ZM1.6,-30.4H7V-24.6Q4.3,-23.6 1.6,-24.6Z\" fill=\"var(--vet2-ombre, #423122)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6,-36Q0,-34.8 6,-36\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tablier-de-cuir",
+    "type": "garde-robe",
+    "label": "Tablier de cuir",
+    "kind": "variante",
+    "piece": {
+      "id": "tablier"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.2,-51L-7.8,-56M5.2,-51L7.8,-56\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-51L-7.8,-56M5.2,-51L7.8,-56\" fill=\"none\" stroke=\"var(--cuir, #6b4a2e)\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.4,-52.4H6.4L7,-36L8.8,-20.6Q0,-18.4 -8.8,-20.6L-7,-36Z\" fill=\"var(--cuir, #6b4a2e)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.4,-52.4L-7,-36L-8.8,-20.6Q-6.8,-20.1 -5.2,-19.8L-4.4,-36L-4.2,-52.4Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M-3.4,-47.6H3.4V-42Q0,-41 -3.4,-42Z\" fill=\"var(--cuir-ombre, #4a3320)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1.4,-47.6V-44.6M1.2,-47.6V-44.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-5.2\" cy=\"-51\" r=\"0.7\" fill=\"#c9a14a\"/><circle cx=\"5.2\" cy=\"-51\" r=\"0.7\" fill=\"#c9a14a\"/><path d=\"M-8.2,-23.4Q0,-21.2 8.2,-23.4\" fill=\"none\" stroke=\"var(--cuir-ombre, #4a3320)\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tablier-blanc",
+    "type": "garde-robe",
+    "label": "Tablier blanc",
+    "kind": "variante",
+    "piece": {
+      "id": "tablier"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.2,-51L-7.8,-56M5.2,-51L7.8,-56\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-51L-7.8,-56M5.2,-51L7.8,-56\" fill=\"none\" stroke=\"#ece4cc\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-4.8,-50.6H4.8L5.4,-36.4L10.4,-17Q0,-14.6 -10.4,-17L-5.4,-36.4Z\" fill=\"#ece4cc\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-4.8,-50.6L-5.4,-36.4L-10.4,-17Q-8.2,-16.4 -6.4,-16.1L-3.2,-36.4L-3,-50.6Z\" fill=\"#b3a78c\"/><path d=\"M-5.6,-36.6Q0,-35.2 5.6,-36.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2.4,-34.6L-3.6,-17.4M1,-34.8L1.4,-16.4M4,-34.6L6,-18\" fill=\"none\" stroke=\"#b3a78c\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tablier-au-soleil",
+    "type": "garde-robe",
+    "label": "Tablier au soleil",
+    "kind": "variante",
+    "piece": {
+      "id": "tablier"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-4.6,-52.6H4.6L5.6,-22.4Q0,-20.6 -5.6,-22.4Z\" fill=\"#ece4cc\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-4.6,-52.6L-5.6,-22.4Q-4.4,-22 -3.4,-21.8L-2.8,-52.6Z\" fill=\"#b3a78c\"/><path d=\"M-3.5,-51.4L-4.4,-23.6M3.5,-51.4L4.4,-23.6M-4.2,-25.6Q0,-24.2 4.2,-25.6\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5,-31.0L4.3,-31.0 M1.77,-29.23L3.05,-27.95 M0.0,-28.5L0.0,-26.7 M-1.77,-29.23L-3.05,-27.95 M-2.5,-31.0L-4.3,-31.0 M-1.77,-32.77L-3.05,-34.05 M0.0,-33.5L0.0,-35.3 M1.77,-32.77L3.05,-34.05\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-31\" r=\"2\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.4\"/><path d=\"M-2.6,-44.4H2.6\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "etole-blanche",
+    "type": "garde-robe",
+    "label": "Étole blanche",
+    "kind": "variante",
+    "piece": {
+      "id": "etole"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-6.6,-57Q-4.8,-57.6 -3.4,-57.6L-2.4,-9L-6.8,-9ZM6.6,-57Q4.8,-57.6 3.4,-57.6L2.4,-9L6.8,-9Z\" fill=\"#e8e2d0\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.6,-57L-6.8,-9H-5.6L-5.4,-57.3ZM3.4,-57.6L2.4,-9H3.6L4.5,-57.6Z\" fill=\"#b3a78c\"/><path d=\"M-6.5,-12.4H-2.6M2.6,-12.4H6.5M-6.3,-40H-3M3,-40H6.3M-4.6,-30.6V-25.6M-6,-28.6H-3.2M4.6,-30.6V-25.6M3.2,-28.6H6M-4.6,-19.4V-16.4M4.6,-19.4V-16.4\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.6,-9V-7.2M-4.6,-9V-7.2M-2.6,-9V-7.2M6.6,-9V-7.2M4.6,-9V-7.2M2.6,-9V-7.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "chapeau-a-pinceaux",
+    "type": "garde-robe",
+    "label": "Chapeau à pinceaux",
+    "kind": "variante",
+    "piece": {
+      "id": "chapeau"
+    },
+    "sommet": -21,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M3.4,-11L8.4,-17.8M5.4,-10L11.6,-15M1,-12L2.4,-19.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3.4,-11L8.4,-17.8M5.4,-10L11.6,-15M1,-12L2.4,-19.2\" fill=\"none\" stroke=\"#d9cba6\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8,-17.2L9.2,-19\" fill=\"none\" stroke=\"#c2201c\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.2,-14.7L12.8,-16\" fill=\"none\" stroke=\"#2f6fb5\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.3,-18.6L2.6,-20.6\" fill=\"none\" stroke=\"#c9a434\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6,-5.6C-6.8,-11.4 -4,-13.6 -1,-12.4C1.4,-13.8 5.8,-12.6 6,-5.6Z\" fill=\"var(--cuir, #6b4a2e)\"/><path d=\"M-6,-5.6C-6.8,-11.4 -4,-13.6 -1,-12.4C-3.4,-10.6 -4,-8 -3.8,-5.6Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M-6,-5.6C-6.8,-11.4 -4,-13.6 -1,-12.4C1.4,-13.8 5.8,-12.6 6,-5.6Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.1,-7.6Q0,-9.4 6,-7.6L6,-5.6Q0,-7.4 -6,-5.6Z\" fill=\"var(--cuir-ombre, #4a3320)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-13.8,-2.4C-10,-6.8 -3,-7.4 0,-6.8C4,-7.8 9,-8.6 13.2,-10.4C13.6,-6 9,-2 3,-2.4C-2,-2.2 -9,-.2 -13.8,-2.4Z\" fill=\"var(--cuir, #6b4a2e)\"/><path d=\"M-13.8,-2.4C-9,-.2 -2,-2.2 3,-2.4C9,-2 13.6,-6 13.2,-10.4C11.6,-6.4 7,-4 3,-3.8C-2,-3.6 -9,-2 -13.8,-2.4Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M-13.8,-2.4C-10,-6.8 -3,-7.4 0,-6.8C4,-7.8 9,-8.6 13.2,-10.4C13.6,-6 9,-2 3,-2.4C-2,-2.2 -9,-.2 -13.8,-2.4Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tablier-tache-de-sang",
+    "type": "garde-robe",
+    "label": "Tablier taché de sang",
+    "kind": "variante",
+    "piece": {
+      "id": "tablier"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.4,-51.4L-8,-56.2M5.4,-51.4L8,-56.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.4,-51.4L-8,-56.2M5.4,-51.4L8,-56.2\" fill=\"none\" stroke=\"#ece4cc\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><path d=\"M-5.8,-52H5.8L6.6,-36.4L9.8,-17L7.6,-14L6.2,-18L4.2,-12.6L2.4,-17.6L.4,-13.6L-1.6,-18L-3.6,-12.2L-5.4,-17.6L-7.6,-14.4L-9.8,-17L-6.6,-36.4Z\" fill=\"#ece4cc\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.8,-52L-6.6,-36.4L-9.8,-17L-7.6,-14.4L-6.6,-16.2L-4.2,-36.4L-4,-52Z\" fill=\"#b3a78c\"/><path d=\"M-4.4,-50.4Q0,-52.6 4.6,-49.6Q6.2,-45 4.4,-41.6Q5.6,-38 3.6,-36.6L4.4,-28Q5.2,-23 4.2,-12.6L2.4,-17.6L.4,-13.6L-1.6,-18L-2.2,-26Q-4.6,-30 -3,-36.4Q-5.4,-39 -4,-43Q-5.6,-47 -4.4,-50.4Z\" fill=\"#8a2a1c\"/><path d=\"M-1.4,-48Q2,-49.6 3,-46Q2.2,-42.6 0,-42.4Q-2.6,-44 -1.4,-48ZM.6,-33L2.2,-33L1.8,-22L.8,-22Z\" fill=\"#5e1a12\"/><path d=\"M-7,-30.6Q-5.6,-32.6 -5,-30Q-5.4,-27.4 -6.6,-27.6Q-7.8,-28.8 -7,-30.6ZM6.6,-25Q8,-26.4 8,-23.6L7.8,-19L6.6,-19.6Z\" fill=\"#8a2a1c\"/><path d=\"M-3.6,-12.2V-9.4M4.2,-12.6V-8.6M.4,-13.6V-11.6\" fill=\"none\" stroke=\"#8a2a1c\" stroke-width=\"0.9\" stroke-linecap=\"round\"/><path d=\"M-6.8,-36.6Q0,-35 6.8,-36.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.8,-52H5.8L6.6,-36.4L9.8,-17L7.6,-14L6.2,-18L4.2,-12.6L2.4,-17.6L.4,-13.6L-1.6,-18L-3.6,-12.2L-5.4,-17.6L-7.6,-14.4L-9.8,-17L-6.6,-36.4Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
     "id": "trapping-bottes",
     "type": "garde-robe",
     "label": "Bottes",
@@ -1653,9 +1750,8 @@
     "kind": "piece",
     "categorie": "vetement",
     "rang": 60,
-    "couvreLeTorse": true,
     "dessins": {
-      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.4,-52H5.4L7.8,-23.4Q0,-21.4 -7.8,-23.4Z\" fill=\"#ece4cc\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5.4,-52L-8,-56M5.4,-52L8,-56\" stroke=\"#ece4cc\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"-1.6\" cy=\"-41\" r=\"1.5\" fill=\"#8a2a1c\"/><circle cx=\"2.6\" cy=\"-29.6\" r=\"1.9\" fill=\"#8a2a1c\"/><circle cx=\"1.4\" cy=\"-46.6\" r=\"0.8\" fill=\"#8a2a1c\"/></svg>"
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-7.6,-36.4Q0,-34.8 7.6,-36.4L9.6,-16.2L8,-17.4L6.6,-15.6L5,-17.2L3.2,-15.8L1.4,-17.4L-.4,-15.6L-2.2,-17.2L-4,-15.8L-5.8,-17.4L-7.6,-15.6L-9.6,-16.6Z\" fill=\"#c9b88f\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7.6,-36.4Q-6.2,-36 -5,-35.8L-6.4,-16.6L-7.6,-15.6L-9.6,-16.6Z\" fill=\"#9c8c68\"/><path d=\"M-2.6,-34.6L-3.4,-18.4M2.2,-34.6L3,-18\" fill=\"none\" stroke=\"#9c8c68\" stroke-width=\"0.5\" stroke-linecap=\"round\"/><path d=\"M1.6,-28.6H6.4L6.8,-22.8H1.8Z\" fill=\"#a8905c\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.6,-27.4V-24.2M4.2,-27.4V-24.2M5.6,-27.4V-24.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-11,-35.2Q0,-33 11,-35.2L11,-37Q0,-34.8 -11,-37Z\" fill=\"#c9b88f\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-9.4,-35.6L-11.6,-30.4L-10.2,-30.6L-10.4,-28.2L-8.2,-31.2Z\" fill=\"#c9b88f\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-9.2\" cy=\"-35.6\" r=\"1.1\" fill=\"#9c8c68\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
     }
   },
   {
@@ -2118,11 +2214,12 @@
       "embleme": {
         "x": 0,
         "y": -44,
-        "taille": 5
+        "taille": 6
       }
     },
     "dessins": {
-      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-4.6,-57.4Q0,-55.6 4.6,-57.4L5,-30.6Q0,-28.6 -5,-30.6Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-4.6,-57.4Q-3.4,-57 -2.6,-56.8L-3,-29.9Q-4,-30.2 -5,-30.6Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-2,-57.6L0,-54.6L2,-57.6L3,-57.3L0,-53L-3,-57.3Z\" fill=\"var(--vet1-ombre, #614936)\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linejoin=\"round\"/></svg>"
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.6,-57.2Q-3.4,-52.4 0,-52.4Q3.4,-52.4 5.6,-57.2L7,-56.4L7.2,-33.6Q0,-32.2 -7.2,-33.6L-7,-56.4Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7,-56.4L-5.6,-57.2Q-4.9,-55.6 -4.2,-54.6L-4.6,-33.1Q-6,-33.3 -7.2,-33.6Z\" fill=\"var(--vet2-ombre, #423122)\"/><path d=\"M-5.9,-55.4L-6.1,-34.2M5.9,-55.4L6.1,-34.2M-5.2,-56.6Q-3.2,-51.2 0,-51.2Q3.2,-51.2 5.2,-56.6\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-7.2,-35.4Q0,-34 7.2,-35.4L7.6,-9.8Q0,-8.6 -7.6,-9.8Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7.2,-35.4Q-5.8,-35.1 -4.6,-34.9L-5,-9.3Q-6.4,-9.5 -7.6,-9.8Z\" fill=\"var(--vet2-ombre, #423122)\"/><path d=\"M-6.1,-35L-6.5,-11.4Q0,-10.2 6.5,-11.4L6.1,-35\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.9,-12.6Q0,-11.4 6.9,-12.6\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\"/><path d=\"M-6.4,-9.6V-7.2M-4.8,-9.6V-7.2M-3.2,-9.6V-7.2M-1.6,-9.6V-7.2M0,-9.6V-7.2M1.6,-9.6V-7.2M3.2,-9.6V-7.2M4.8,-9.6V-7.2M6.4,-9.6V-7.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><path d=\"M-6.4,-9.6V-7.2M-4.8,-9.6V-7.2M-3.2,-9.6V-7.2M-1.6,-9.6V-7.2M0,-9.6V-7.2M1.6,-9.6V-7.2M3.2,-9.6V-7.2M4.8,-9.6V-7.2M6.4,-9.6V-7.2\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></svg>"
     }
   },
   {
@@ -2136,7 +2233,7 @@
     },
     "rang": 72,
     "dessins": {
-      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9,-55.4Q-2,-44 8,-36M9,-55.4Q2,-44 -8,-36\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-9,-55.4Q-2,-44 8,-36M9,-55.4Q2,-44 -8,-36\" fill=\"none\" stroke=\"var(--metal, #9aa0a6)\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.5,-51.2L-5.5,-50.0\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3.5,-46.6L-2.5,-45.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-0.5,-43.0L0.5,-41.8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.9,-40.0L3.9,-38.8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.5,-51.2L6.5,-50.0\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5,-46.6L3.5,-45.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3.9,-40.0L-2.9,-38.8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-8.2,-55.6Q-7,-44.4 0,-44.2Q7,-44.4 8.2,-55.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8.2,-55.6Q-7,-44.4 0,-44.2Q7,-44.4 8.2,-55.6\" fill=\"none\" stroke=\"var(--metal, #9aa0a6)\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8.2,-55.6Q-7,-44.4 0,-44.2Q7,-44.4 8.2,-55.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-dasharray=\"0.1 2.1\" stroke-linecap=\"round\"/><path d=\"M-6,-56.4Q-9.6,-40 -2.4,-38.4Q4,-37.6 5.4,-45\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6,-56.4Q-9.6,-40 -2.4,-38.4Q4,-37.6 5.4,-45\" fill=\"none\" stroke=\"var(--metal, #9aa0a6)\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6,-56.4Q-9.6,-40 -2.4,-38.4Q4,-37.6 5.4,-45\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-dasharray=\"0.1 2.1\" stroke-linecap=\"round\"/><path d=\"M-2.4,-38.4L-3,-33.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2.4,-38.4L-3,-33.4\" fill=\"none\" stroke=\"var(--metal, #9aa0a6)\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2.4,-38.4L-3,-33.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-dasharray=\"0.1 2.1\" stroke-linecap=\"round\"/><path d=\"M-3,-33.4Q-3.2,-30.2 -5,-30.4Q-6.6,-31 -5.8,-32.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3,-33.4Q-3.2,-30.2 -5,-30.4Q-6.6,-31 -5.8,-32.6\" fill=\"none\" stroke=\"var(--metal, #9aa0a6)\" stroke-width=\"0.7\" stroke-linecap=\"round\"/></svg>"
     }
   },
   {
@@ -2165,6 +2262,61 @@
     "rang": 66,
     "dessins": {
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-7.6,-33.4L-4.4,-33.8L-4.1,-26L-7.3,-25.6Z\" fill=\"#e8dfc4\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-7.5,-31.6L-4.3,-32M-7.4,-27.4L-4.2,-27.8\" fill=\"none\" stroke=\"#a3231d\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3.8000000000000003,-33.4L-0.6000000000000001,-33.8L-0.30000000000000027,-26L-3.5,-25.6Z\" fill=\"#e8dfc4\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-3.7,-31.6L-0.5000000000000002,-32M-3.6,-27.4L-0.40000000000000013,-27.8\" fill=\"none\" stroke=\"#a3231d\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1.0,-33.4L4.2,-33.8L4.5,-26L1.3,-25.6Z\" fill=\"#e8dfc4\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M1.1,-31.6L4.3,-32M1.2000000000000002,-27.4L4.4,-27.8\" fill=\"none\" stroke=\"#a3231d\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tunique-a-manches",
+    "type": "garde-robe",
+    "label": "Tunique",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 22,
+    "couvreLeTorse": true,
+    "manches": "vet1",
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10,-55C-12.6,-48 -12,-40 -11.6,-33L-12.6,-25.4Q0,-23 12.6,-25.4L11.6,-33C12,-40 12.6,-48 10,-55Q6,-57.2 3.4,-57.6L0,-53.4L-3.4,-57.6Q-6,-57.2 -10,-55Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10,-55C-12.6,-48 -12,-40 -11.6,-33L-12.6,-25.4Q-9.6,-24.8 -7.4,-24.5C-8,-34 -8,-48 -6.4,-56.6Q-8.4,-56 -10,-55Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M0,-53.4V-47.6M-12.2,-27.6Q0,-25.2 12.2,-27.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4.6,-25V-28.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tunique-sans-manches",
+    "type": "garde-robe",
+    "label": "Tunique sans manches",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 22,
+    "couvreLeTorse": true,
+    "manches": "peau",
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9.4,-55.4C-10.6,-50 -11.4,-41 -11.6,-33L-12.8,-25L-10.4,-26.6L-8.6,-23.4L-6,-26L-3.4,-23L-1,-25.8L1.6,-23.2L4.2,-26L6.6,-23.4L9,-26.4L12.8,-24.6L11.6,-33C11.4,-41 10.6,-50 9.4,-55.4Q6,-57.2 3.4,-57.6Q0,-54.4 -3.4,-57.6Q-6,-57.2 -9.4,-55.4Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-9.4,-55.4C-10.6,-50 -11.4,-41 -11.6,-33L-12.8,-25L-10.4,-26.6L-8.6,-23.4L-7.2,-24.8C-7.8,-34 -7.8,-48 -6.2,-56.8Q-8,-56.2 -9.4,-55.4Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M0,-55.2V-44M-1.4,-52.4L1.4,-50.6M-1.4,-49.4L1.4,-47.6M-1.4,-46.4L1.4,-44.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.2,-38.6h3.2v3.4h-3.2z\" fill=\"var(--vet1-ombre, #614936)\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "bandeau",
+    "type": "garde-robe",
+    "label": "Bandeau",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    },
+    "rang": 8,
+    "sommet": -7.4,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M5.8,-4.4Q9.4,-3.6 10.6,.6L9.2,.2L9.6,2.4Q7.6,-.4 5.6,-2.4Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.6,-3.4Q7.6,-.6 7.4,4.6L6.2,3.4L5.4,5.4Q5.6,.6 4.6,-2.2Z\" fill=\"var(--vet2-ombre, #423122)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.3,-3.2Q0,-6.6 6.3,-3.2L6.2,-5.4Q0,-8.8 -6.2,-5.4Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.3,-3.2Q-5,-3.9 -3.6,-4.4L-3.7,-6.5Q-5.1,-6 -6.2,-5.4Z\" fill=\"var(--vet2-ombre, #423122)\"/><circle cx=\"5.9\" cy=\"-3.9\" r=\"1.25\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "plaque-ventrale",
+    "type": "garde-robe",
+    "label": "Plaque ventrale",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "ceinture_avant"
+    },
+    "rang": 68,
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9.6,-54.6L-5,-46.4M9.6,-54.6L5,-46.4M-11,-39H-7.6M11,-39H7.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-9.6,-54.6L-5,-46.4M9.6,-54.6L5,-46.4M-11,-39H-7.6M11,-39H7.6\" fill=\"none\" stroke=\"var(--cuir, #6b4a2e)\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-40\" r=\"8.6\" fill=\"var(--metal, #9aa0a6)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.1,-33.9A8.6,8.6 0 0 1 -6.1,-46.1A10.4,10.4 0 0 0 -6.1,-33.9Z M-6.1,-33.9A8.6,8.6 0 0 0 6.1,-33.9A10,10 0 0 1 -6.1,-33.9Z\" fill=\"var(--metal-ombre, #6b7075)\"/><circle cx=\"0\" cy=\"-40\" r=\"6.3\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-40\" r=\"2.5\" fill=\"var(--metal-ombre, #6b7075)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-.7\" cy=\"-40.7\" r=\"0.8\" fill=\"var(--metal, #9aa0a6)\"/><circle cx=\"-5.4\" cy=\"-44.6\" r=\"0.55\" fill=\"#1f1712\"/><circle cx=\"5.4\" cy=\"-44.6\" r=\"0.55\" fill=\"#1f1712\"/><circle cx=\"-5.4\" cy=\"-35.4\" r=\"0.55\" fill=\"#1f1712\"/><circle cx=\"5.4\" cy=\"-35.4\" r=\"0.55\" fill=\"#1f1712\"/><circle cx=\"0\" cy=\"-47.2\" r=\"0.55\" fill=\"#1f1712\"/><circle cx=\"0\" cy=\"-32.8\" r=\"0.55\" fill=\"#1f1712\"/></svg>"
     }
   },
   {
@@ -2311,6 +2463,11 @@
       "vet2": {
         "id": "cuir-fauve"
       }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "ceinture-large"
+      }
     }
   },
   {
@@ -2325,6 +2482,9 @@
     "couleurs": {
       "vet1": {
         "id": "tissu-vert-sauge"
+      },
+      "vet2": {
+        "id": "tissu-vert"
       }
     }
   },
@@ -2380,6 +2540,9 @@
       },
       "bottes": {
         "id": "bottines"
+      },
+      "baudrier": {
+        "id": "bandouliere-a-parchemins"
       }
     }
   },
@@ -2394,6 +2557,9 @@
     ],
     "couleurs": {
       "vet1": {
+        "id": "tissu-vert-sombre"
+      },
+      "vet2": {
         "id": "tissu-vert-sombre"
       }
     },
@@ -2435,6 +2601,9 @@
       },
       "bottes": {
         "id": "bottes-a-revers"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
       }
     }
   },
@@ -2449,10 +2618,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "cuir-brun"
+        "id": "tissu-sable"
       },
       "vet2": {
-        "id": "tissu-sable"
+        "id": "cuir-brun"
       }
     },
     "variantesPieces": {
@@ -2488,7 +2657,7 @@
         "id": "pourpoint-a-creves"
       },
       "haut-de-chausses": {
-        "id": "haut-de-chausses-ample"
+        "id": "culotte"
       },
       "bottes": {
         "id": "bottines"
@@ -2532,10 +2701,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-vert-sombre"
+        "id": "tissu-rouge"
       },
       "vet2": {
-        "id": "tissu-rouge"
+        "id": "tissu-vert-sombre"
       }
     },
     "variantesPieces": {
@@ -2568,7 +2737,31 @@
     "label": "Habit de médecin",
     "kind": "tenue",
     "carrieres": [
-      "medecin",
+      "medecin"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "tablier": {
+        "id": "tablier-de-cuir"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
+      }
+    }
+  },
+  {
+    "id": "habit-de-medecin-5e",
+    "type": "garde-robe",
+    "label": "Habit de médecin",
+    "kind": "tenue",
+    "carrieres": [
       "medecin-5e"
     ],
     "couleurs": {
@@ -2577,6 +2770,14 @@
       },
       "vet2": {
         "id": "tissu-ecru"
+      }
+    },
+    "variantesPieces": {
+      "tablier": {
+        "id": "tablier-tache-de-sang"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -2614,6 +2815,11 @@
       "vet2": {
         "id": "tissu-rouge"
       }
+    },
+    "variantesPieces": {
+      "tablier": {
+        "id": "tablier-de-cuir"
+      }
     }
   },
   {
@@ -2635,6 +2841,9 @@
     "variantesPieces": {
       "baudrier": {
         "id": "bandouliere-a-parchemins"
+      },
+      "bottes": {
+        "id": "bottines"
       }
     }
   },
@@ -2648,7 +2857,7 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "vert-fiole"
+        "id": "vert-feuille"
       },
       "vet2": {
         "id": "tissu-vert-sauge"
@@ -2674,6 +2883,9 @@
     "variantesPieces": {
       "cape": {
         "id": "peau-de-loup"
+      },
+      "bottes": {
+        "id": "bottines"
       }
     }
   },
@@ -2696,6 +2908,9 @@
     "variantesPieces": {
       "ceinture": {
         "id": "ceinture-large"
+      },
+      "tablier": {
+        "id": "tablier-au-soleil"
       }
     }
   },
@@ -2861,8 +3076,8 @@
       "ceinture": {
         "id": "ceinture-large"
       },
-      "gilet": {
-        "id": "gilet-de-cuir"
+      "tablier": {
+        "id": "tablier-de-cuir"
       }
     }
   },
@@ -2889,6 +3104,9 @@
       },
       "plumet": {
         "id": "plumet-simple"
+      },
+      "tablier": {
+        "id": "tablier-a-poches"
       }
     }
   },
@@ -2912,6 +3130,9 @@
     "variantesPieces": {
       "plumet": {
         "id": "plumet-simple"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -2926,10 +3147,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-bleu-pale"
+        "id": "tissu-rouge"
       },
       "vet2": {
-        "id": "tissu-rouge"
+        "id": "tissu-bleu-pale"
       }
     },
     "variantesPieces": {
@@ -2959,6 +3180,11 @@
       },
       "vet2": {
         "id": "tissu-vert-sauge"
+      }
+    },
+    "variantesPieces": {
+      "ceinture": {
+        "id": "cordeliere"
       }
     }
   },
@@ -2996,18 +3222,24 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ecru"
+        "id": "tissu-rouge"
       },
       "vet2": {
-        "id": "tissu-rouge"
+        "id": "tissu-ecru"
       }
     },
     "variantesPieces": {
       "haut-de-chausses": {
-        "id": "haut-de-chausses-ample"
+        "id": "culotte"
       },
       "bottes": {
         "id": "bottines"
+      },
+      "gilet": {
+        "id": "gilet-de-cuir"
+      },
+      "chapeau": {
+        "id": "chapeau-a-pinceaux"
       }
     }
   },
@@ -3022,10 +3254,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-vert"
+        "id": "tissu-noir"
       },
       "vet2": {
-        "id": "tissu-noir"
+        "id": "tissu-vert"
       },
       "fourrure": {
         "id": "fourrure-blanche"
@@ -3085,7 +3317,10 @@
       "vet2": {
         "id": "tissu-bleu-gris"
       }
-    }
+    },
+    "masque": [
+      "cape"
+    ]
   },
   {
     "id": "habit-d-intendant",
@@ -3113,6 +3348,9 @@
       },
       "ceinture": {
         "id": "ceinture-large"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
       }
     }
   },
@@ -3136,6 +3374,12 @@
     "variantesPieces": {
       "bottes": {
         "id": "bottes-a-revers"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-mi-parti"
       }
     }
   },
@@ -3159,6 +3403,9 @@
     "variantesPieces": {
       "ceinture": {
         "id": "ceinture-a-boucle"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -3185,6 +3432,9 @@
       },
       "bottes": {
         "id": "bottines"
+      },
+      "tablier": {
+        "id": "tablier-a-poches"
       }
     }
   },
@@ -3210,6 +3460,9 @@
       },
       "ceinture": {
         "id": "ceinture-large"
+      },
+      "tablier": {
+        "id": "tablier-tache-de-sang"
       }
     }
   },
@@ -3297,10 +3550,16 @@
     },
     "variantesPieces": {
       "haut-de-chausses": {
-        "id": "haut-de-chausses-ample"
+        "id": "haut-de-chausses-mi-parti"
       },
       "plumet": {
         "id": "plumet-simple"
+      },
+      "tablier": {
+        "id": "tablier-de-cuir"
+      },
+      "pourpoint": {
+        "id": "pourpoint-a-creves"
       }
     }
   },
@@ -3484,15 +3743,21 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-noir"
+        "id": "tissu-cramoisi"
       },
       "vet2": {
-        "id": "tissu-cramoisi"
+        "id": "tissu-noir"
       }
     },
     "variantesPieces": {
       "plumet": {
         "id": "plumet-simple"
+      },
+      "etole": {
+        "id": "etole-blanche"
+      },
+      "bottes": {
+        "id": "bottines"
       }
     }
   },
@@ -3506,10 +3771,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-cramoisi"
+        "id": "tissu-ecru"
       },
       "vet2": {
-        "id": "tissu-ecru"
+        "id": "tissu-cramoisi"
       }
     },
     "variantesPieces": {
@@ -3518,6 +3783,9 @@
       },
       "bottes": {
         "id": "bottines"
+      },
+      "tablier": {
+        "id": "tablier-blanc"
       }
     }
   },
@@ -3540,6 +3808,12 @@
     "variantesPieces": {
       "plumet": {
         "id": "plumet-simple"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
+      },
+      "ceinture": {
+        "id": "ceinture-a-boucle"
       }
     }
   },
@@ -3556,7 +3830,7 @@
         "id": "tissu-cramoisi"
       },
       "vet2": {
-        "id": "tissu-pourpre"
+        "id": "tissu-ecru"
       }
     },
     "variantesPieces": {
@@ -3568,8 +3842,14 @@
       },
       "ceinture": {
         "id": "ceinture-large"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
-    }
+    },
+    "masque": [
+      "robe"
+    ]
   },
   {
     "id": "robe-de-pretre-de-solkan",
@@ -3678,6 +3958,11 @@
       "vet2": {
         "id": "tissu-indigo"
       }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-mi-parti"
+      }
     }
   },
   {
@@ -3703,6 +3988,9 @@
       },
       "cape": {
         "id": "cape-en-lambeaux"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -3751,6 +4039,9 @@
       },
       "couronne-de-feuilles": {
         "id": "couronne-de-fleurs"
+      },
+      "tablier": {
+        "id": "tablier-blanc"
       }
     }
   },
@@ -3832,7 +4123,7 @@
         "id": "tissu-sable"
       },
       "vet2": {
-        "id": "tissu-gris"
+        "id": "tissu-brun"
       }
     },
     "variantesPieces": {
@@ -3863,6 +4154,9 @@
     "variantesPieces": {
       "plumet": {
         "id": "plumet-simple"
+      },
+      "gilet": {
+        "id": "gilet-de-cuir"
       }
     }
   },
@@ -3885,8 +4179,14 @@
     "variantesPieces": {
       "plumet": {
         "id": "plumet-simple"
+      },
+      "cape": {
+        "id": "cape-de-feuilles"
       }
-    }
+    },
+    "masque": [
+      "chapeau"
+    ]
   },
   {
     "id": "habit-de-braconnier",
@@ -3995,7 +4295,7 @@
         "id": "brassards-d-acier"
       },
       "haut-de-chausses": {
-        "id": "haut-de-chausses-ample"
+        "id": "haut-de-chausses-mi-parti"
       }
     }
   },
@@ -4046,6 +4346,9 @@
     "couleurs": {
       "vet1": {
         "id": "cuir-fauve"
+      },
+      "vet2": {
+        "id": "cuir-fauve"
       }
     },
     "variantesPieces": {
@@ -4064,7 +4367,10 @@
       "ceinture": {
         "id": "ceinture-large"
       }
-    }
+    },
+    "masque": [
+      "plastron"
+    ]
   },
   {
     "id": "habit-de-mangeur-d-hommes",
@@ -4076,10 +4382,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-noir"
+        "id": "tissu-jaune"
       },
       "vet2": {
-        "id": "tissu-jaune"
+        "id": "tissu-noir"
       }
     },
     "variantesPieces": {
@@ -4114,7 +4420,11 @@
       "plumet": {
         "id": "plumet-simple"
       }
-    }
+    },
+    "masque": [
+      "plastron",
+      "brassards"
+    ]
   },
   {
     "id": "habit-de-spadassin",
@@ -4143,7 +4453,11 @@
       "ceinture": {
         "id": "ceinture-a-boucle"
       }
-    }
+    },
+    "masque": [
+      "plastron",
+      "brassards"
+    ]
   },
   {
     "id": "robe-de-cavalier-leger",
@@ -4168,7 +4482,11 @@
       "ceinture": {
         "id": "ceinture-large"
       }
-    }
+    },
+    "masque": [
+      "plastron",
+      "brassards"
+    ]
   },
   {
     "id": "habit-de-chevalier-errant",
@@ -4192,6 +4510,9 @@
       },
       "brassards": {
         "id": "brassards-d-acier"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -4217,6 +4538,12 @@
     "variantesPieces": {
       "brassards": {
         "id": "brassards-d-acier"
+      },
+      "casque": {
+        "id": "heaume-ferme"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-mi-parti"
       }
     }
   },
@@ -4273,6 +4600,9 @@
       },
       "brassards": {
         "id": "brassards-d-acier"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-mi-parti"
       }
     }
   },
@@ -4315,6 +4645,9 @@
       },
       "bottes": {
         "id": "bottines"
+      },
+      "bas": {
+        "id": "bas-de-chausses"
       }
     }
   },
@@ -4368,6 +4701,9 @@
       },
       "pourpoint": {
         "id": "pourpoint-a-creves"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -4388,6 +4724,11 @@
       },
       "metal": {
         "id": "bronze-terni"
+      }
+    },
+    "variantesPieces": {
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -4420,7 +4761,10 @@
       "brassards": {
         "id": "brassards-d-acier"
       }
-    }
+    },
+    "masque": [
+      "chapeau"
+    ]
   },
   {
     "id": "habit-de-bedeau",
@@ -4482,10 +4826,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-noir"
+        "id": "tissu-cramoisi"
       },
       "vet2": {
-        "id": "tissu-cramoisi"
+        "id": "tissu-noir"
       }
     },
     "variantesPieces": {
@@ -4497,8 +4841,14 @@
       },
       "ceinture": {
         "id": "ceinture-large"
+      },
+      "casque": {
+        "id": "heaume-ferme"
       }
-    }
+    },
+    "masque": [
+      "plastron"
+    ]
   },
   {
     "id": "habit-de-rodeur-fantome",
@@ -4542,6 +4892,9 @@
     "variantesPieces": {
       "ceinture": {
         "id": "ceinture-a-boucle"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -4556,10 +4909,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-vert-sauge"
+        "id": "tissu-sable"
       },
       "vet2": {
-        "id": "tissu-sable"
+        "id": "tissu-vert-sauge"
       }
     },
     "variantesPieces": {
@@ -4584,7 +4937,10 @@
       "vet1": {
         "id": "tissu-gris"
       }
-    }
+    },
+    "masque": [
+      "robe"
+    ]
   },
   {
     "id": "habit-de-frere-loup",
@@ -4614,6 +4970,9 @@
       },
       "ceinture": {
         "id": "ceinture-a-boucle"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
       }
     }
   },
@@ -4653,17 +5012,21 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ecru"
+        "id": "tissu-azur"
       },
       "vet2": {
-        "id": "tissu-azur"
+        "id": "tissu-ecru"
       }
     },
     "variantesPieces": {
       "ceinture": {
         "id": "ceinture-large"
       }
-    }
+    },
+    "masque": [
+      "plastron",
+      "brassards"
+    ]
   },
   {
     "id": "habit-de-patrouilleur-routier",
@@ -4689,7 +5052,11 @@
       "bottes": {
         "id": "bottes-a-revers"
       }
-    }
+    },
+    "masque": [
+      "plastron",
+      "brassards"
+    ]
   },
   {
     "id": "habit-de-gardechamps",
@@ -4701,10 +5068,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-vert"
+        "id": "cuir-noir"
       },
       "vet2": {
-        "id": "cuir-noir"
+        "id": "tissu-vert"
       }
     },
     "variantesPieces": {
@@ -4739,6 +5106,9 @@
       },
       "bonnet": {
         "id": "bonnet-de-fou"
+      },
+      "haut-de-chausses": {
+        "id": "haut-de-chausses-mi-parti"
       }
     }
   },
@@ -4777,16 +5147,13 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-jaune"
+        "id": "tissu-anthracite"
       },
       "vet2": {
-        "id": "tissu-anthracite"
+        "id": "tissu-jaune"
       }
     },
     "variantesPieces": {
-      "pourpoint": {
-        "id": "pourpoint-a-creves"
-      },
       "haut-de-chausses": {
         "id": "haut-de-chausses-ample"
       }
@@ -4900,10 +5267,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-vert"
+        "id": "tissu-vert-sombre"
       },
       "vet2": {
-        "id": "tissu-jaune"
+        "id": "tissu-vert"
       }
     },
     "variantesPieces": {
@@ -4947,10 +5314,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-bleu"
+        "id": "tissu-vert-sombre"
       },
       "vet2": {
-        "id": "tissu-vert-sombre"
+        "id": "tissu-bleu"
       }
     },
     "variantesPieces": {
@@ -5074,7 +5441,7 @@
     },
     "variantesPieces": {
       "haut-de-chausses": {
-        "id": "haut-de-chausses-ample"
+        "id": "culotte"
       },
       "bottes": {
         "id": "bottines"
@@ -5092,10 +5459,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-ocre"
+        "id": "tissu-rouge"
       },
       "vet2": {
-        "id": "tissu-rouge"
+        "id": "tissu-ocre"
       }
     },
     "variantesPieces": {
@@ -5120,7 +5487,10 @@
       "vet2": {
         "id": "tissu-vert-sombre"
       }
-    }
+    },
+    "masque": [
+      "cape"
+    ]
   },
   {
     "id": "habit-de-ranconneur",
@@ -5159,10 +5529,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-bleu-gris"
+        "id": "tissu-rouge"
       },
       "vet2": {
-        "id": "tissu-rouge"
+        "id": "tissu-bleu-gris"
       }
     },
     "variantesPieces": {
@@ -5171,6 +5541,9 @@
       },
       "ceinture": {
         "id": "ceinture-a-boucle"
+      },
+      "gilet": {
+        "id": "gilet-de-cuir"
       }
     }
   },
@@ -5185,15 +5558,18 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-cramoisi"
+        "id": "tissu-ecru"
       },
       "vet2": {
-        "id": "tissu-ecru"
+        "id": "tissu-cramoisi"
       }
     },
     "variantesPieces": {
       "ceinture": {
         "id": "cordeliere"
+      },
+      "gilet": {
+        "id": "gilet-de-cuir"
       }
     }
   },
@@ -5216,6 +5592,9 @@
     "variantesPieces": {
       "baudrier": {
         "id": "bandouliere-a-parchemins"
+      },
+      "tablier": {
+        "id": "tablier-de-cuir"
       }
     }
   },
@@ -5267,7 +5646,10 @@
       "ceinture": {
         "id": "ceinture-a-boucle"
       }
-    }
+    },
+    "masque": [
+      "chapeau"
+    ]
   },
   {
     "id": "habit-de-marin-cotier",
@@ -5279,10 +5661,10 @@
     ],
     "couleurs": {
       "vet1": {
-        "id": "tissu-bleu"
+        "id": "tissu-vert-sombre"
       },
       "vet2": {
-        "id": "tissu-vert-sombre"
+        "id": "tissu-bleu"
       }
     },
     "variantesPieces": {
@@ -5377,7 +5759,7 @@
     },
     "variantesPieces": {
       "haut-de-chausses": {
-        "id": "haut-de-chausses-ample"
+        "id": "culotte"
       },
       "bottes": {
         "id": "bottes-a-revers"
@@ -5460,7 +5842,10 @@
       "ceinture": {
         "id": "ceinture-large"
       }
-    }
+    },
+    "masque": [
+      "plastron"
+    ]
   },
   {
     "id": "tunique",
@@ -5479,14 +5864,15 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "haut-de-chausses",
       "bottes",
       "cape",
       "foulard",
       "ramure",
       "baudrier",
-      "carquois"
+      "carquois",
+      "tunique-a-manches",
+      "ceinture"
     ]
   },
   {
@@ -5540,7 +5926,8 @@
       "capuche",
       "cape",
       "ceinture",
-      "bottes"
+      "bottes",
+      "baudrier"
     ]
   },
   {
@@ -5574,7 +5961,8 @@
       "haut-de-chausses",
       "bottes",
       "gants",
-      "manteau-long"
+      "manteau-long",
+      "ceinture"
     ]
   },
   {
@@ -5651,7 +6039,8 @@
       "bonnet",
       "foulard",
       "bandages",
-      "perche-a-rats"
+      "perche-a-rats",
+      "ceinture"
     ]
   },
   {
@@ -5668,7 +6057,8 @@
       "voile",
       "insigne",
       "ceinture",
-      "coiffe-a-cornes"
+      "coiffe-a-cornes",
+      "mantelet"
     ]
   },
   {
@@ -5678,6 +6068,26 @@
     "kind": "ensemble",
     "habille": {
       "id": "habit-de-medecin",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "tablier",
+      "chapeau",
+      "ceinture",
+      "fraise",
+      "manteau-long"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-medecin-5e",
+    "type": "garde-robe",
+    "label": "Habit de médecin",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-medecin-5e",
       "type": "tenue"
     },
     "pieces": [
@@ -5707,7 +6117,9 @@
       "pourpoint",
       "baudrier",
       "haut-de-chausses",
-      "bottes"
+      "bottes",
+      "ceinture",
+      "trousseau-de-clefs"
     ]
   },
   {
@@ -5726,7 +6138,8 @@
       "calotte",
       "lunettes",
       "baudrier",
-      "tablier"
+      "tablier",
+      "ceinture"
     ]
   },
   {
@@ -5744,7 +6157,8 @@
       "baudrier",
       "ceinture",
       "etole",
-      "trousseau-de-clefs"
+      "parchemins-de-ceinture",
+      "bottes"
     ]
   },
   {
@@ -5760,7 +6174,8 @@
       "robe",
       "couronne-de-feuilles",
       "ceinture",
-      "bottes"
+      "bottes",
+      "sacoches-de-ceinture"
     ]
   },
   {
@@ -5778,7 +6193,8 @@
       "col-de-fourrure",
       "cape",
       "bandages",
-      "collier-d-os"
+      "collier-d-os",
+      "bottes"
     ]
   },
   {
@@ -5810,7 +6226,9 @@
     "pieces": [
       "robe",
       "baudrier",
-      "ceinture"
+      "ceinture",
+      "collier-d-os",
+      "besace"
     ]
   },
   {
@@ -5826,7 +6244,9 @@
       "robe",
       "ceinture",
       "sceau-de-cire",
-      "insigne"
+      "insigne",
+      "bandeau",
+      "parchemins-de-ceinture"
     ]
   },
   {
@@ -5897,7 +6317,9 @@
       "chapeau",
       "baudrier",
       "sceau-de-cire",
-      "besace"
+      "besace",
+      "ceinture",
+      "parchemins-de-ceinture"
     ]
   },
   {
@@ -5910,12 +6332,11 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
-      "gilet",
       "haut-de-chausses",
       "bottes",
       "gants",
-      "ceinture"
+      "ceinture",
+      "tunique-sans-manches"
     ]
   },
   {
@@ -5988,10 +6409,11 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "haut-de-chausses",
       "bandages",
-      "bourse"
+      "bourse",
+      "tunique-sans-manches",
+      "ceinture"
     ]
   },
   {
@@ -6009,7 +6431,9 @@
       "bottes",
       "gants",
       "cape",
-      "sceau-de-cire"
+      "sceau-de-cire",
+      "casque",
+      "ceinture"
     ]
   },
   {
@@ -6051,7 +6475,8 @@
       "col-de-fourrure",
       "calotte",
       "plumet",
-      "baudrier"
+      "baudrier",
+      "ceinture"
     ]
   },
   {
@@ -6082,7 +6507,6 @@
     },
     "pieces": [
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bottes",
       "capuche",
@@ -6145,10 +6569,10 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "haut-de-chausses",
       "bonnet",
-      "ceinture"
+      "ceinture",
+      "tunique-a-manches"
     ]
   },
   {
@@ -6226,7 +6650,9 @@
       "tricorne",
       "plumet",
       "sceau-de-cire",
-      "fraise"
+      "fraise",
+      "ceinture",
+      "parchemins-de-ceinture"
     ]
   },
   {
@@ -6264,7 +6690,9 @@
       "gants",
       "chapeau",
       "plumet",
-      "baudrier"
+      "baudrier",
+      "besace",
+      "ceinture"
     ]
   },
   {
@@ -6281,7 +6709,8 @@
       "baudrier",
       "ceinture",
       "diademe",
-      "fioles-de-ceinture"
+      "fioles-de-ceinture",
+      "besace"
     ]
   },
   {
@@ -6299,7 +6728,8 @@
       "lunettes",
       "insigne",
       "ceinture",
-      "etole"
+      "etole",
+      "cape"
     ]
   },
   {
@@ -6331,7 +6761,8 @@
       "chapeau-pointu",
       "cape",
       "ceinture",
-      "baudrier"
+      "baudrier",
+      "besace"
     ]
   },
   {
@@ -6350,7 +6781,8 @@
       "bottes",
       "cape",
       "chapeau",
-      "plumet"
+      "plumet",
+      "ceinture"
     ]
   },
   {
@@ -6371,7 +6803,9 @@
       "chapeau",
       "plumet",
       "foulard",
-      "cape"
+      "cape",
+      "besace",
+      "ceinture"
     ]
   },
   {
@@ -6412,7 +6846,8 @@
       "plumet",
       "insigne",
       "etole",
-      "fraise"
+      "fraise",
+      "bottes"
     ]
   },
   {
@@ -6431,8 +6866,7 @@
       "bonnet",
       "plumet",
       "ceinture",
-      "bottes",
-      "gilet"
+      "bottes"
     ]
   },
   {
@@ -6453,7 +6887,8 @@
       "ramure",
       "plumet",
       "baudrier",
-      "carquois"
+      "carquois",
+      "ceinture"
     ]
   },
   {
@@ -6512,8 +6947,8 @@
       "ceinture",
       "bandages",
       "bottes",
-      "collier-d-os",
-      "sacoches-de-ceinture"
+      "sacoches-de-ceinture",
+      "mantelet"
     ]
   },
   {
@@ -6533,7 +6968,10 @@
       "jupe",
       "bottes",
       "hotte",
-      "baudrier"
+      "baudrier",
+      "casque",
+      "ceinture",
+      "parchemins-de-ceinture"
     ]
   },
   {
@@ -6547,11 +6985,9 @@
     },
     "pieces": [
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bottes",
       "capuche",
-      "cape",
       "col-de-fourrure",
       "ceinture",
       "manteau-long"
@@ -6575,7 +7011,8 @@
       "cape",
       "chapeau",
       "insigne",
-      "ceinture"
+      "ceinture",
+      "bourse"
     ]
   },
   {
@@ -6611,9 +7048,10 @@
     "pieces": [
       "plumet",
       "col-de-fourrure",
-      "chemise",
       "haut-de-chausses",
-      "bottes"
+      "bottes",
+      "casque",
+      "tunique-a-manches"
     ]
   },
   {
@@ -6645,14 +7083,15 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "haut-de-chausses",
       "bottes",
       "gants",
       "baudrier",
       "hotte",
-      "gilet",
-      "lanterne-sur-perche"
+      "lanterne-sur-perche",
+      "casque",
+      "tunique-sans-manches",
+      "ceinture"
     ]
   },
   {
@@ -6666,12 +7105,11 @@
     },
     "pieces": [
       "robe",
-      "capuche",
       "cape",
       "ceinture",
       "ruban",
-      "mantelet",
-      "collier-d-os"
+      "collier-d-os",
+      "fichu"
     ]
   },
   {
@@ -6686,7 +7124,9 @@
     "pieces": [
       "robe",
       "mantelet",
-      "ceinture"
+      "ceinture",
+      "collier-d-os",
+      "parchemins-de-ceinture"
     ]
   },
   {
@@ -6699,13 +7139,13 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "jupe",
-      "tablier",
       "capuche",
       "ceinture",
       "bottes",
-      "mantelet"
+      "mantelet",
+      "tunique-a-manches",
+      "besace"
     ]
   },
   {
@@ -6719,12 +7159,12 @@
     },
     "pieces": [
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bottes",
       "capuche",
       "cape",
-      "plumet"
+      "plumet",
+      "gilet"
     ]
   },
   {
@@ -6759,14 +7199,16 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "haut-de-chausses",
       "bottes",
       "chapeau",
       "foulard",
       "cape",
       "bandages",
-      "mantelet"
+      "mantelet",
+      "tunique-a-manches",
+      "ceinture",
+      "carquois"
     ]
   },
   {
@@ -6804,7 +7246,8 @@
       "pourpoint",
       "haut-de-chausses",
       "bottes",
-      "gants"
+      "gants",
+      "casque"
     ]
   },
   {
@@ -6822,7 +7265,8 @@
       "haut-de-chausses",
       "bottes",
       "ceinture",
-      "cache-oeil"
+      "cache-oeil",
+      "casque"
     ]
   },
   {
@@ -6842,7 +7286,7 @@
       "bottes",
       "baudrier",
       "ceinture",
-      "trousseau-de-clefs"
+      "casque"
     ]
   },
   {
@@ -6859,7 +7303,9 @@
       "baudrier",
       "haut-de-chausses",
       "bottes",
-      "ceinture"
+      "ceinture",
+      "casque",
+      "pagne"
     ]
   },
   {
@@ -6873,10 +7319,11 @@
     },
     "pieces": [
       "baudrier",
-      "jupe",
       "haut-de-chausses",
       "bottes",
-      "ceinture"
+      "ceinture",
+      "pagne",
+      "plaque-ventrale"
     ]
   },
   {
@@ -6889,12 +7336,12 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "foulard",
       "haut-de-chausses",
       "chapeau",
       "plumet",
-      "ceinture"
+      "ceinture",
+      "tunique-a-manches"
     ]
   },
   {
@@ -6945,7 +7392,10 @@
     "pieces": [
       "plumet",
       "gants",
-      "bottes"
+      "bottes",
+      "casque",
+      "haut-de-chausses",
+      "ceinture"
     ]
   },
   {
@@ -6960,7 +7410,10 @@
     "pieces": [
       "plumet",
       "gants",
-      "bottes"
+      "bottes",
+      "casque",
+      "haut-de-chausses",
+      "ceinture"
     ]
   },
   {
@@ -6976,7 +7429,9 @@
       "gants",
       "bottes",
       "cape",
-      "col-de-fourrure"
+      "col-de-fourrure",
+      "haut-de-chausses",
+      "ceinture"
     ]
   },
   {
@@ -6993,7 +7448,10 @@
       "gants",
       "bottes",
       "cape",
-      "tabard"
+      "tabard",
+      "casque",
+      "haut-de-chausses",
+      "ceinture"
     ]
   },
   {
@@ -7049,7 +7507,8 @@
       "haut-de-chausses",
       "bas",
       "bottes",
-      "gants"
+      "gants",
+      "casque"
     ]
   },
   {
@@ -7097,7 +7556,9 @@
     },
     "pieces": [
       "plumet",
-      "bottes"
+      "bottes",
+      "haut-de-chausses",
+      "ceinture"
     ]
   },
   {
@@ -7151,7 +7612,8 @@
       "jupe",
       "ceinture",
       "bottes",
-      "pagne"
+      "pagne",
+      "casque"
     ]
   },
   {
@@ -7221,10 +7683,10 @@
     },
     "pieces": [
       "bandages",
-      "jupe",
       "couronne-brasero",
       "ecriteau",
-      "chaines-en-sautoir"
+      "pagne",
+      "sceau-de-cire"
     ]
   },
   {
@@ -7262,7 +7724,8 @@
       "haut-de-chausses",
       "bottes",
       "ceinture",
-      "sceau-de-cire"
+      "sceau-de-cire",
+      "besace"
     ]
   },
   {
@@ -7281,7 +7744,8 @@
       "gants",
       "bottes",
       "ceinture",
-      "couverture-roulee"
+      "couverture-roulee",
+      "casque"
     ]
   },
   {
@@ -7342,7 +7806,6 @@
       "haut-de-chausses",
       "bas",
       "bottes",
-      "ruban",
       "fraise"
     ]
   },
@@ -7356,11 +7819,13 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "jupe",
       "baudrier",
       "ceinture",
-      "bottes"
+      "bottes",
+      "tunique-a-manches",
+      "ecu-au-dos",
+      "sacoches-de-ceinture"
     ]
   },
   {
@@ -7376,7 +7841,6 @@
       "chapeau",
       "plumet",
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bottes",
       "gants",
@@ -7393,11 +7857,12 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "baudrier",
       "haut-de-chausses",
       "bottes",
-      "ceinture"
+      "ceinture",
+      "tunique-a-manches",
+      "bandeau"
     ]
   },
   {
@@ -7470,12 +7935,11 @@
     },
     "pieces": [
       "hotte",
-      "chemise",
       "haut-de-chausses",
       "bas",
       "bottes",
       "ceinture",
-      "gilet"
+      "tunique-sans-manches"
     ]
   },
   {
@@ -7510,11 +7974,11 @@
     },
     "pieces": [
       "cape",
-      "chemise",
       "haut-de-chausses",
       "bottes",
       "ceinture",
-      "cache-oeil"
+      "cache-oeil",
+      "tunique-sans-manches"
     ]
   },
   {
@@ -7528,7 +7992,6 @@
     },
     "pieces": [
       "col-de-fourrure",
-      "chemise",
       "haut-de-chausses",
       "ceinture",
       "bottes",
@@ -7572,7 +8035,9 @@
       "chemise",
       "pourpoint",
       "haut-de-chausses",
-      "bottes"
+      "bottes",
+      "casque",
+      "ecu-au-dos"
     ]
   },
   {
@@ -7587,14 +8052,12 @@
     "pieces": [
       "tricorne",
       "plumet",
-      "mantelet",
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bas",
       "bottes",
       "ceinture",
-      "besace"
+      "gilet"
     ]
   },
   {
@@ -7610,7 +8073,6 @@
       "tricorne",
       "cape",
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bas",
       "bottes",
@@ -7667,7 +8129,6 @@
     },
     "pieces": [
       "chemise",
-      "pourpoint",
       "haut-de-chausses",
       "bottes",
       "cape",
@@ -7686,9 +8147,10 @@
     },
     "pieces": [
       "fichu",
-      "chemise",
       "jupe",
-      "ceinture"
+      "ceinture",
+      "tunique-a-manches",
+      "gilet"
     ]
   },
   {
@@ -7703,11 +8165,11 @@
     "pieces": [
       "fichu",
       "lunettes",
-      "chemise",
       "baudrier",
       "tablier",
       "jupe",
-      "ceinture"
+      "ceinture",
+      "tunique-a-manches"
     ]
   },
   {
@@ -7726,7 +8188,8 @@
       "haut-de-chausses",
       "bottes",
       "gants",
-      "ceinture"
+      "ceinture",
+      "casque"
     ]
   },
   {
@@ -7740,11 +8203,11 @@
     },
     "pieces": [
       "bonnet",
-      "chemise",
       "baudrier",
       "haut-de-chausses",
       "bottes",
-      "ceinture"
+      "ceinture",
+      "tunique-a-manches"
     ]
   },
   {
@@ -7758,11 +8221,11 @@
     },
     "pieces": [
       "cape",
-      "chemise",
       "haut-de-chausses",
       "bottes",
       "ceinture",
-      "cache-oeil"
+      "cache-oeil",
+      "tunique-sans-manches"
     ]
   },
   {
@@ -7776,7 +8239,6 @@
     },
     "pieces": [
       "col-de-fourrure",
-      "chemise",
       "haut-de-chausses",
       "ceinture",
       "bottes",
@@ -7802,7 +8264,8 @@
       "bas",
       "bottes",
       "ceinture",
-      "insigne"
+      "insigne",
+      "etuis-a-cartes"
     ]
   },
   {
@@ -7838,9 +8301,9 @@
     },
     "pieces": [
       "robe",
-      "tabard",
       "ceinture",
-      "insigne"
+      "insigne",
+      "scapulaire"
     ]
   },
   {
@@ -7855,12 +8318,12 @@
     "pieces": [
       "chapeau",
       "plumet",
-      "chemise",
       "jupe",
       "tablier",
       "ceinture",
       "bottes",
-      "besace"
+      "besace",
+      "tunique-a-manches"
     ]
   },
   {
@@ -7873,12 +8336,12 @@
       "type": "tenue"
     },
     "pieces": [
-      "chemise",
       "baudrier",
       "haut-de-chausses",
       "ceinture",
       "bottes",
-      "gilet"
+      "gilet",
+      "collier-d-os"
     ]
   },
   {

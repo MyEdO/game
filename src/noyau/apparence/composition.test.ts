@@ -158,6 +158,12 @@ describe('porteeDeComposition', () => {
     expect(chemise({ ...composition, variantesPieces: { [CHEMISE]: { id: RAPIECEE } } })).toEqual({ champ: 'piece', id: RAPIECEE, racine: CHEMISE });
   });
 
+  it('ne porte pas la pièce d’un objet que masque sa tenue, et porte les autres (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PLASTRON] } : e)) });
+    const { portees } = porteeDeComposition({ ...composition, objets: [ARMURE, OBJET_VETU] }, masquee);
+    expect(portees.filter((p) => p.cle.champ === 'piece' && p.par?.type === 'trapping').map((p) => [p.cle.id, p.par?.id])).toEqual([[GANTS, OBJET_VETU]]);
+  });
+
   it('lit la coiffure et les couleurs de la tenue entre les valeurs de la race et celles de la composition', () => {
     const race = { ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { yeux: { id: YEUX } } };
     const gardeRobe = cat['garde-robe.json'].map((e) => e.kind === 'tenue' && e.id === TENUE

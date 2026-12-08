@@ -14,7 +14,8 @@
  * - `tenue` : une tenue portée sur le corps, que revêt l'ensemble qui l'habille (#3116), et les `carrieres` dont elle est
  *   la tenue de base ou de leur culte (#3456, #5408), avec ses couleurs, sa coiffure et ses `variantesPieces` : par pièce
  *   portée, celle de son ensemble comme celle d'une armure, la variante qu'en porte la carrière (#6434, `varierSesPieces`) ;
- *   une seule tenue au plus est `parDefaut`, celle du pion d'un humanoïde sans tenue (#6455).
+ *   une seule tenue au plus est `parDefaut`, celle du pion d'un humanoïde sans tenue (#6455) ; son `masque` nomme les pièces
+ *   que ne porte pas qui a cette tenue, quoi qui les apporte, sa tenue ou un objet (#6455).
  * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
@@ -79,7 +80,7 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 const chargeParDiscriminant = {
   tete: ['svg', 'sommet'],
   coiffure: ['svg', 'rase', 'sommet'],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'parDefaut'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'parDefaut'],
   emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'pose'],
   variante: ['piece', 'dessins', 'sommet', 'points'],
@@ -192,6 +193,7 @@ const doc = document(
     habille: habilleSchema.optional(),
     pieces: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     variantesPieces: variantesPiecesSchema.optional(),
+    masque: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     svg: z.string().optional(),
     rase: z.boolean().optional(),
     pointDeTete: pointDuPlanSchema.optional(),
@@ -219,6 +221,7 @@ const doc = document(
     habille: { label: 'Habille', hint: 'L’objet ou la tenue que l’ensemble revêt' },
     pieces: { label: 'Pièces', hint: 'Pièces de l’ensemble, dans l’ordre' },
     variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée, de l’ensemble de la tenue ou d’une armure ; absente, la pièce elle-même' },
+    masque: { label: 'Pièces masquées', hint: 'Pièces que ne porte pas qui a cette tenue, qu’elles viennent de la tenue ou d’un objet porté' },
     svg: {
       label: 'Dessin',
       hint: 'Le dessin vectoriel, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent. Un emblème est carré. Un corps tient dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite ; ses couleurs suivent la palette de la créature. Une tête tient dans un cadre de 40 sur 40, le centre du visage 30 sous le haut du cadre, au milieu de sa largeur ; elle porte les traits de sa race, ses cheveux à la couleur de cheveux du porteur, sans couleur par défaut. Une coiffure prolonge ce cadre de 20 vers le bas, pour la barbe.',

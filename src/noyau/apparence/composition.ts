@@ -177,6 +177,11 @@ export function porteesDeLaTenueParDefaut(cat: Catalogue = catalogueDuProcessus(
   return tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
 }
 
+/** `liste` sans les pièces que masque la tenue `tenue` (`masque`, #6455), quoi qui les apporte : une pièce variante se
+ *  masque par sa pièce. */
+export const sansLesPiecesMasquees = (liste: readonly Portee[], tenue: { masque?: readonly string[] } | undefined): Portee[] =>
+  liste.filter(({ cle }) => cle.champ !== 'piece' || !tenue?.masque?.includes(cle.racine ?? cle.id));
+
 /** La coiffure portée sous le catalogue reçu. */
 export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catalogue): Portee | undefined {
   return coiffure && {
@@ -236,7 +241,7 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 /** Ce que porte `composition` : sa tête, sa coiffure, les pièces de l'ensemble de sa tenue puis ses `pieces` (D6(b)), puis
  *  chaque objet, tenu puis porté (`porteesDesObjets`), son apparence choisie (`apparencesObjets`), à défaut sa forme, à son
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
- *  composition, à défaut celle de sa tenue (#6434) ; les
+ *  composition, à défaut celle de sa tenue (#6434), hors les pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les
  *  facteurs de son gabarit et les formes de sa tête (#4413). Sa coiffure vient de la composition ou de sa tenue, sa
  *  palette superpose la race de rendu, la tenue et la composition (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
@@ -261,7 +266,7 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
   );
   const { sex, build, formesDeTete } = composition;
   return {
-    portees: [...liste, ...objets.portees],
+    portees: sansLesPiecesMasquees([...liste, ...objets.portees], tenue),
     rapport: objets.rapport,
     embleme: emblemeDuPorteur(composition.embleme, cat),
     facteurs: facteursDeComposition(composition.gabarit?.id as GabaritId | undefined, race, undefined, cat),

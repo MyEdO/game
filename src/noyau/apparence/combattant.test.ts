@@ -290,6 +290,13 @@ describe('porteeDuCombattant', () => {
     expect(pieces(heros({ career: CARRIERE }), varie).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
+  it('ne porte pas la pièce d’un objet que masque la tenue de sa carrière, et porte les autres (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
+    const casque = objet(OBJET_CASQUE, { kind: 'armor' });
+    expect(pieces(heros({ career: CARRIERE, items: [casque, gants] }), masquee).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_GANTS, OBJET_GANTS], [PIECE_CHEMISE, TENUE]]);
+  });
+
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {
     const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
     const equipe = heros({ items: [armureDeCuir] });
