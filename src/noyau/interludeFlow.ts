@@ -52,7 +52,11 @@ import {
   resoudreLePrix,
   type MetaDuPrix,
   type PrixResolu,
+  conditionCtxDe,
 } from './bourseFlow';
+import { lieuDuGroupe } from './worldMap';
+import { evalCondition } from '../engine/flowCore';
+import { apportAtteint, etablissementsBatis, structuresVacantes } from '../engine/croissances';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
@@ -358,6 +362,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
+  lines.push(...jouerLesSejours(get, set));
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun
   // effet ne lui est appliqué avant que SON dé ne tombe, et il tombe au RANG de l'étape (jamais à
@@ -368,6 +373,25 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const steps: CascadeStep[] = [...(regional ? [regionalStep(regional.tableId, cat)] : []), ...party.map((h) => eventStep(h, get()))];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
+}
+
+/** Les séjours que vaut l'interlude ouvert au lieu où se tient le groupe : pour chaque établissement bâti en fonction du
+ *  lieu, la rangée `auSejour` de son niveau atteint (`apportAtteint`), jouée une fois par `jouerLaRangee` sur les
+ *  participants quand son `when` est vrai au lieu, toutes évaluées avant d'en jouer aucune. Rend les lignes du journal.
+ *  Lustria 86 l.82, l.90, l.100 */
+function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
+  const ici = lieuDuGroupe(get());
+  const ctx = conditionCtxDe(get());
+  if (!ici || !ctx.monde) return [];
+  const cat = ctx.monde.cat;
+  const vacants = structuresVacantes(ici, ctx.monde);
+  const dus = etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), cat).flatMap((sv) => {
+    const sorte = entreeDe('lieuxServices', sv.kind.id, cat);
+    const sejour = vacants.has(sv.id) ? undefined : apportAtteint(sorte?.niveaux, sv.niveau, 'auSejour');
+    return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops: sejour.ops }] : [];
+  });
+  const heros = get().party.filter((h) => !h.dead && get().interlude?.perHero[h.id]);
+  return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros));
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé et la table de l'étape sont
@@ -1720,7 +1744,7 @@ export const TABLES = {
       const rolled = step.table?.result;
       if (!rolled || !hero || !step.table) return;
       const evenement = { tableId: step.table.tableId, roll: rolled.roll };
-      const inverse = inversionOfferte(get(), evenement.tableId, evenement.roll);
+      const inverse = inversionOfferte(get(), hero.id, evenement.tableId, evenement.roll);
       const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse);
       return choix ? { insert: [choix] } : { applique: finishInterludeEvent(get, set, hero, evenement) };
     },
@@ -1730,7 +1754,7 @@ export const TABLES = {
       const roll = step.meta?.jetDInterlude;
       if (!hero || tableId === undefined || roll === undefined) return;
       const evenement = { tableId, roll };
-      const inverse = step.chosen === 'inverser' ? inversionOfferte(get(), evenement.tableId, evenement.roll) : undefined;
+      const inverse = step.chosen === 'inverser' ? inversionOfferte(get(), hero.id, evenement.tableId, evenement.roll) : undefined;
       if (inverse === undefined) return { applique: finishInterludeEvent(get, set, hero, evenement) };
       return { applique: finishInterludeEvent(get, set, hero, { ...evenement, roll: inverse }, true) };
     },

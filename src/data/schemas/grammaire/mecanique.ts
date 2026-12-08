@@ -837,10 +837,10 @@ const DECLARATIONS_D_OPS = {
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
   /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu où se tient le groupe
-   *  (`EtatDeJeu.fretDesLieux`, `noyau/fretDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
+   *  (`EtatDeJeu.fretDesLieux`, `noyau/etatsDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
   apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `echangerDuRavitaillement` — `n` (signé, non nul : un import, une vente) ajouté à l'échange de ravitaillement du lieu
-   *  où se tient le groupe (`EtatDeJeu.ravitaillementEchange`, `noyau/fretDesLieux.ts`) ; refusée sans position.
+   *  où se tient le groupe (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */
   echangerDuRavitaillement: nommerChamps(z.strictObject({ op: z.literal('echangerDuRavitaillement'), n: z.number().int().refine((n) => n !== 0, 'un échange de ravitaillement nul ne change rien') }), { op: { label: "opération" }, n: { label: "fermes (signé)" } }),
   /** Ops du MONDE des LIEUX (`OPS_DES_LIEUX`, `engine/faitsDOp.ts`), jouées au lieu où se tient le groupe ; refusées sans
@@ -962,12 +962,21 @@ const DECLARATIONS_D_OPS = {
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Une Faveur de niveau `level` que sa rangée vaut au héros visé : due AU héros, ou PAR lui (`sens: 'due'`), au lieu
-   *  où se tient le groupe. LDB 22 l.12 ; CRB 047 l.85 ; Lustria 87 l.31 */
-  faveurAcquise: nommerChamps(z.strictObject({ op: z.literal('faveurAcquise'), level: favorLevelSchema, sens: z.literal('due').optional() }), { op: { label: "opération" }, level: { label: "niveau de la Faveur" }, sens: { label: "due par le héros" } }),
+   *  où se tient le groupe ; `mecene` : due par lui au mécène de ce lieu, qu'elle lui donne (`EtatDeJeu.mecenes`), sans
+   *  rien poser hors d'un lieu ou au lieu qui en a déjà un. LDB 22 l.12 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31 */
+  faveurAcquise: nommerChamps(z.strictObject({ op: z.literal('faveurAcquise'), level: favorLevelSchema, sens: z.literal('due').optional(), mecene: z.literal(true).optional() })
+    .refine((o) => !o.mecene || o.sens === 'due', { message: 'faveurAcquise : la Faveur du mécène est due par le héros (`sens: due`).' }),
+  { op: { label: "opération" }, level: { label: "niveau de la Faveur" }, sens: { label: "due par le héros" }, mecene: { label: "au mécène du lieu" } }),
   /** La Faveur due par le héros visé que son créancier rappelle, acquittée (`acquitterLaFaveur`) : la plus haute des
    *  `niveaux`, ex aequo la plus ancienne, sous `continent` contractée sur le continent du lieu (`faveursDuesDe`) ; sans
    *  telle Faveur, rien. Lustria 87 l.83 */
   faveurAcquittee: nommerChamps(z.strictObject({ op: z.literal('faveurAcquittee'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { op: { label: "opération" }, niveaux: { label: "niveaux" }, continent: { label: "sur le continent du lieu" } }),
+  /** Le héros visé peut, une fois par interlude pour tout le groupe, inverser dizaines et unités de son jet d'intermède sur
+   *  la table `table` (`inversionOfferte`). Lustria 86 l.100 */
+  inversionDuJet: nommerChamps(z.strictObject({ op: z.literal('inversionDuJet'), table: ref('table') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
+  /** Le héros visé ne subit pas les devoirs du rang cet interlude : ni la rétrogradation (LDB 23 l.33), ni le Test de
+   *  gain (CRB 048 l.19) (`devisDeCloture`). Lustria 86 l.100 */
+  devoirsDuPouvoirLeves: nommerChamps(z.strictObject({ op: z.literal('devoirsDuPouvoirLeves') }), { op: { label: "opération" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97-124 */
@@ -2029,8 +2038,9 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.navire')),
     variante('Cible de l’affliction en vue (psychologie)', reservee('cibleEnVue', conditionCibleEnVueSchema)),
-    // Lustria 86 l.100 ; Lustria 87 l.139
-    variante('Tenant d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('tenant'), lieu: refDeLieuSchema.optional(), sorte: ref('serviceDeLieu').optional(), tenant: tenantDesigneSchema, allie: z.literal(true).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, sorte: { label: "sorte", texte: { regime: "technique" } }, tenant: { label: "tenant" }, allie: { label: "ou une faction alliée du groupe" } }), 'conditionDe', 'condition.tenant')),
+    variante('Tenant d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('tenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema }), { kind: { label: "type" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }), 'conditionDe', 'condition.tenant')),
+    // Lustria 86 l.98, l.100 ; Lustria 87 l.139
+    variante('Le groupe dirige un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('dirigeant'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.dirigeant')),
     variante('Faction présente en un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presente'), lieu: refDeLieuSchema, faction: ref('faction') }), { kind: { label: "type" }, lieu: { label: "lieu" }, faction: { label: "faction" } }), 'conditionDe', 'condition.presente')),
     variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
     variante('Position de la compagnie du groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('position'), lieu: refDeLieuSchema }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.position')),
@@ -2709,6 +2719,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
   faveurAcquise: 'Faveur due au héros, ou par lui',
   faveurAcquittee: 'Faveur due par le héros rappelée et acquittée',
+  inversionDuJet: 'Inversion du jet d’intermède (une fois par interlude)',
+  devoirsDuPouvoirLeves: 'Devoirs du rang levés (intermède)',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',

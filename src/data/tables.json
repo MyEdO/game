@@ -8365,27 +8365,7 @@
         "consequence": {
           "kind": "si",
           "condition": {
-            "kind": "all",
-            "of": [
-              {
-                "kind": "etablissements",
-                "sortes": [
-                  "capitole"
-                ],
-                "min": 1,
-                "enFonction": true
-              },
-              {
-                "kind": "tenant",
-                "sorte": {
-                  "id": "capitole"
-                },
-                "tenant": {
-                  "compagnie": "groupe"
-                },
-                "allie": true
-              }
-            ]
+            "kind": "dirigeant"
           },
           "alors": {
             "kind": "effet",
@@ -8403,7 +8383,7 @@
             }
           }
         },
-        "maison": "Tribute : le chef de la colonie est la compagnie du groupe qui tient le Capitole, celle qui l’a bâti, un chef fantoche compris, ou une faction alliée de celle du groupe qui le tient ; chaque héros du groupe gagne les 5 couronnes d’or ; les alliés PNJ du groupe ne sont pas modélisés"
+        "maison": "Tribute : le chef de la colonie est la compagnie du groupe qui tient le Capitole en fonction, celle qui l’a bâti, un chef fantoche compris, ou une faction alliée de celle du groupe qui le tient, tant que la colonie a sa Réputation établie (Lustria 86 l.98 : sans elle, les rivaux disputent le Capitole) ; chaque héros du groupe gagne les 5 couronnes d’or ; les alliés PNJ du groupe ne sont pas modélisés"
       },
       {
         "id": "lustrie-faveur-des-cieux",
@@ -8426,29 +8406,6 @@
         },
         "ops": []
       }
-    ],
-    "inversion": {
-      "kind": "all",
-      "of": [
-        {
-          "kind": "etablissements",
-          "sortes": [
-            "capitole"
-          ],
-          "min": 1,
-          "enFonction": true
-        },
-        {
-          "kind": "tenant",
-          "sorte": {
-            "id": "capitole"
-          },
-          "tenant": {
-            "compagnie": "groupe"
-          },
-          "allie": true
-        }
-      ]
-    }
+    ]
   }
 ]

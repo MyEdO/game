@@ -46,7 +46,7 @@ import { entreeDeBetePerdue } from './incidentsDeBetes';
 import { toBrass } from '../engine/money';
 import { mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
-import { jouerLOpDIntermede } from './opsDIntermede';
+import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
@@ -64,7 +64,7 @@ import {
   refusDApporterDuFret,
   refusDEchangerDuRavitaillement,
   refusDeLEtatDuLieu,
-} from './fretDesLieux';
+} from './etatsDesLieux';
 import { choixDesDestructions, detruireDesStructures, ravitaillementEnPlus } from './developpement';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
@@ -183,7 +183,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): string | null =>
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s)
         : estOpDuFretDuLieu(o) ? refusDApporterDuFret(s, o.cargo.id)
           : estOpDuRavitaillementDuLieu(o) ? refusDEchangerDuRavitaillement(s)
-            : estOpDesLieux(o) ? refusDeLEtatDuLieu(s) : null);
+            : estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
+              : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de l'étape qui la

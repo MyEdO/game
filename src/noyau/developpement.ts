@@ -7,7 +7,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type MapPlace, type PlaceService, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, lieuDuGroupe, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type MapPlace, type PlaceService, type WorldMap } from './worldMap';
 import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu } from './worldMapEdit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -22,8 +22,8 @@ import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
-import { avecLaPosition, positionDuGroupe } from './compagnies';
-import { ecrireAuLieu, entreeDeLEtat } from './fretDesLieux';
+import { avecLaPosition } from './compagnies';
+import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 
@@ -62,12 +62,6 @@ export function developper(get: Get, set: Set, ref: RefDeLieu): void {
   const niveau = niveauDe(get(), ref) + 1;
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })));
 }
-
-/** Le lieu où se tient le groupe sur la carte de l'état ; `undefined` en route ou hors carte. */
-const lieuDuGroupe = (s: Jeu) => {
-  const lieu = positionDuGroupe(s)?.lieu;
-  return lieu === undefined || !s.worldMap ? undefined : placeById(s.worldMap, lieu);
-};
 
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à

@@ -528,10 +528,6 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
-/** Le héros courtise le mécène de la colonie où se tient le groupe : il lui doit une Faveur de niveau `level`, que garde
- *  l'état des mécènes (`EtatDeJeu.mecenes`) jusqu'à ce qu'il la rompe (`breakFavor`). Lustria 86 l.38 */
-export const courtiserUnMeceneSchema = nommerChamps(z.strictObject({ type: z.literal('courtiserUnMecene'), level: favorLevelSchema }), { type: { label: "type" }, level: { label: "niveau" } });
-
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
@@ -713,7 +709,6 @@ export type Effect =
   | z.infer<typeof openCharacterCreatorSchema>
   | z.infer<typeof interludeSchema>
   | z.infer<typeof grantFavorSchema>
-  | z.infer<typeof courtiserUnMeceneSchema>
   | z.infer<typeof leverLaRuineSchema>
   | z.infer<typeof leverLeBlocusSchema>
   | z.infer<typeof startPursuitSchema>
@@ -789,7 +784,6 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openCharacterCreatorSchema,
     interludeSchema,
     grantFavorSchema,
-    courtiserUnMeceneSchema,
     leverLaRuineSchema,
     leverLeBlocusSchema,
     startPursuitSchema,
@@ -842,7 +836,6 @@ nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
-nommerEffet(courtiserUnMeceneSchema, "Courtiser le mécène de la colonie");
 nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");

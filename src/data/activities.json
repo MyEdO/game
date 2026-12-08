@@ -5913,7 +5913,7 @@
                         "regle": {
                           "id": "maladie-du-double-quart"
                         },
-                        "valeur": "pourriture-necrotique-du-pied"
+                        "valeur": true
                       }
                     ]
                   },
@@ -6090,8 +6090,16 @@
     "flow": {
       "kind": "effet",
       "effet": {
-        "type": "courtiserUnMecene",
-        "level": "importante"
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "importante",
+            "sens": "due",
+            "mecene": true
+          }
+        ]
       }
     },
     "temps": {

@@ -5,7 +5,8 @@
  * Effet `grantFavor`), acquittée par Activités (Mineure : 1, l.147 ; Majeure : 2+ consécutives,
  * l.149) ou jamais par Activité (Importante, l.151 — « jouées comme des aventures complètes »),
  * et rompable au prix d'un Niveau de Carrière (l.141, canal existant `fenetreValider('interlude')`). La Faveur due au
- * mécène d'une colonie (Lustria 86 l.38) se pose par `courtiserUnMecene` ; la rompre efface le mécène.
+ * mécène d'une colonie (Lustria 86 l.38) se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`) ; la rompre
+ * efface le mécène.
  */
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -21,7 +22,7 @@ import { actorStatus } from '../engine/social';
 import { libelleDuStatut } from '../engine/money';
 import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ecrireAuLieu } from './fretDesLieux';
+import { ecrireAuLieu } from './etatsDesLieux';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
 import type { Jeu } from './etat';
 
@@ -117,16 +118,16 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   get().ecrireAuJournal(ligneDeTexte(ligne));
 }
 
-/** Le refus de courtiser le mécène de la colonie où se tient le groupe : il ne se tient en aucun lieu, ou le lieu a déjà
- *  son mécène ; `null` : il se courtise. Lustria 86 l.38 */
+/** Le refus de la Faveur due au mécène du lieu où se tient le groupe (op `faveurAcquise` à `mecene`) : il ne se tient en
+ *  aucun lieu, ou le lieu a déjà son mécène ; `null` : elle se pose. Lustria 86 l.38 */
 export function refusDeCourtiserUnMecene(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'mecenes'>): string | null {
   const ici = lieuDuGroupe(s);
   if (!ici) return t('favor.mecene.sansLieu');
   return s.mecenes[ici.id] ? t('favor.mecene.deja', { lieu: nomDuLieu(s.worldMap, ici.id) }) : null;
 }
 
-/** Le héros `heroId` courtise le mécène de la colonie où se tient le groupe : il lui doit une Faveur de niveau `level`
- *  (`grantFavor`), que l'état des mécènes garde pour ce lieu ; refusé (`refusDeCourtiserUnMecene`), rien ne se pose.
+/** Le héros `heroId` doit au mécène du lieu où se tient le groupe une Faveur de niveau `level` (`grantFavor`), que l'état
+ *  des mécènes garde pour ce lieu (op `faveurAcquise` à `mecene`) ; refusé (`refusDeCourtiserUnMecene`), rien ne se pose.
  *  Lustria 86 l.38 */
 export function courtiserUnMecene(get: Get, set: Set, heroId: string, level: FavorLevel): void {
   const ici = lieuDuGroupe(get());

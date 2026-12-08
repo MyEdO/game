@@ -222,14 +222,13 @@ export function tableDuHeros(h: Pick<Combatant, 'progression'>, s: EtatDesCondit
   return tableQuiRemplace(s, tableId) ?? tableId;
 }
 
-/** Le jet inversé (`reverseRoll`) que l'état `s` offre au héros dont le jet d'intermède `roll` est tombé sur la table
- *  `tableId` : la table le déclare (`inversion`), sa Condition est vraie au lieu du groupe, nul héros ne l'a pris cet
- *  interlude (`InterludeState.inversion`), et l'inverser change le jet ; `undefined` sinon. Lustria 86 l.100 */
-export function inversionOfferte(s: EtatDesConditions, tableId: string, roll: number): number | undefined {
-  const cat = catalogueDu(s);
-  const quand = entreeDe('effectTables', tableId, cat)?.inversion;
+/** Le jet inversé (`reverseRoll`) que l'état `s` offre au héros `heroId` dont le jet d'intermède `roll` est tombé sur la
+ *  table `tableId` : une op `inversionDuJet` de cette table le lui permet cet interlude, nul héros ne l'a pris
+ *  (`InterludeState.inversion`), et l'inverser change le jet ; `undefined` sinon. Lustria 86 l.100 */
+export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tableId: string, roll: number): number | undefined {
   const inverse = reverseRoll(roll);
-  return quand && s.interlude && s.interlude.inversion === undefined && inverse !== roll && evalCondition(quand, conditionCtxDe(s), cat) ? inverse : undefined;
+  const permise = modificateursDuGenre(s, heroId, 'inversionDuJet').some((m) => m.table.id === tableId);
+  return permise && s.interlude?.inversion === undefined && inverse !== roll ? inverse : undefined;
 }
 
 /** Les ids des tables d'intermède du catalogue `cat`, sans doublon : celles de tous les modèles de progression, et celles
@@ -1095,7 +1094,8 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
   if (!itl) return null;
   const cat = catalogueDu(s);
   const participants = s.party.filter((h) => itl.perHero[h.id] && !h.dead);
-  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus);
+  // Lustria 86 l.100
+  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const gaspillages = s.party.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) })).filter((g) => g.brass > 0);
   const revenus = participants.map((h) => {

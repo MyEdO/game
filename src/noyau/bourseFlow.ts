@@ -24,7 +24,7 @@ import { nomDe } from '../engine/nom';
 import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes } from './verdictsDInterlude';
-import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './fretDesLieux';
+import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
 import { lignee, regionDe } from './worldMap';

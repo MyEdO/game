@@ -7,6 +7,7 @@
  */
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { ApportDuNiveau, NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
@@ -60,10 +61,15 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
     && (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux === undefined || (s.niveau ?? 0) >= 1));
 }
 
-/** L'apport du niveau atteint de l'établissement `s` au ravitaillement de son lieu : celui que fixe le plus haut niveau
- *  atteint qui en déclare un (`apporte.ravitaillement`) ; 0 sans niveau atteint. Lustria 86 l.30 */
+/** L'apport `cle` du niveau atteint `niveau` d'une sorte aux `niveaux` : celui que fixe le plus haut niveau atteint qui en
+ *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau. Lustria 86 l.30 */
+export const apportAtteint = <K extends keyof ApportDuNiveau>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
+  (niveaux ?? []).slice(0, niveau ?? 0).reduce<ApportDuNiveau[K] | undefined>((apport, n) => n.apporte?.[cle] ?? apport, undefined);
+
+/** L'apport du niveau atteint de l'établissement `s` au ravitaillement de son lieu (`apportAtteint`) ; 0 sans.
+ *  Lustria 86 l.30 */
 export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, cat: Catalogue): number =>
-  (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux ?? []).slice(0, s.niveau ?? 0).reduce((apport, n) => n.apporte?.ravitaillement ?? apport, 0);
+  apportAtteint(entreeDe('lieuxServices', s.kind.id, cat)?.niveaux, s.niveau, 'ravitaillement') ?? 0;
 
 /** L'apport de l'établissement `s` au ravitaillement de son lieu : celui de son niveau (`apportDuNiveau`) et celui qu'il
  *  apporte en plus (`ravitaillementEnPlus`). Lustria 86 l.30 ; Lustria 87 l.127 */

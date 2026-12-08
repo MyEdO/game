@@ -676,6 +676,15 @@
       "page": 212,
       "note": "Lustria 86 l.92"
     },
+    "siege": {
+      "tenueSi": {
+        "kind": "croissance",
+        "croissance": {
+          "id": "colonie"
+        },
+        "palier": "reputation-etablie"
+      }
+    },
     "niveaux": [
       {
         "cout": {
@@ -719,14 +728,30 @@
           ]
         },
         "apporte": {
-          "ravitaillement": -1
+          "ravitaillement": -1,
+          "auSejour": {
+            "when": {
+              "kind": "dirigeant"
+            },
+            "ops": [
+              {
+                "op": "inversionDuJet",
+                "table": {
+                  "id": "evenements-de-lustrie"
+                }
+              },
+              {
+                "op": "devoirsDuPouvoirLeves"
+              }
+            ]
+          }
         },
         "source": {
           "book": "lustria",
           "page": 212,
-          "note": "Lustria 86 l.94, l.98, l.30"
+          "note": "Lustria 86 l.94, l.98, l.100, l.30"
         },
-        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG. Séjour : le groupe dirige la colonie quand sa compagnie, ou une faction alliée de la sienne, tient le Capitole en fonction, tant que la colonie a sa Réputation établie (Lustria 86 l.98, l.100) ; un chef fantoche relève de la compagnie du groupe."
       }
     ]
   }

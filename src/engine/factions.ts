@@ -96,13 +96,13 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
   return noeudDe(monde.worldMap, { lieu })?.presences?.includes(faction) ?? false;
 }
 
-/** Le tenant `tenant` est-il une faction alliée du groupe : la faction de la compagnie du groupe (`compagnieDuGroupe`), ou
- *  une faction qui la tient pour alliée (`attitudeEnvers`, `allie`) ? Sans faction du groupe, aucune ne l'est.
+/** Le tenant `tenant` est-il le groupe : la compagnie du groupe (`compagnieDuGroupe`), sa faction, ou une faction qui la
+ *  tient pour alliée (`attitudeEnvers`, `allie`) ? Sans faction du groupe, seule sa compagnie l'est.
  *  Lustria 86 l.100 ; Lustria 87 l.139 */
-export function tenantAllieDuGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
+export function tenuParLeGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
+  if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id === monde.compagnieDuGroupe;
   const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
-  return groupe !== undefined && tenant !== null && 'faction' in tenant
-    && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');
+  return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');
 }
 
 /** Le tenant `a` (`null` : personne) est-il le tenant `b` ? */

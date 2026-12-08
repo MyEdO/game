@@ -5,9 +5,10 @@
  * Fortification détruite à la place au choix du joueur ; la ruine annoncée qui tombe au prochain interlude ; le blocus ;
  * la jungle qui avance ; un tirage commun de maladie pour les héros et les bêtes du groupe, qu'une maladie restreinte
  * n'expose qu'à qui y répond ; une rangée de revenus ; la porte de sauvegarde. Lot D-b : la ferme qui compte pour deux
- * (`ravitaillementEnPlus`) ; le Capitole tenu par la compagnie qui l'a bâti, ses tributs et l'inversion d'un jet par
- * interlude ; les Faveurs situées, la dette rappelée sur le continent du lieu et l'extorsion à trois issues.
- * Lustria 79 l.134 ; Lustria 86 l.13, l.48, l.100 ; Lustria 87 l.7, l.11, l.15, l.23, l.27, l.31, l.51, l.75, l.83, l.91, l.127,
+ * (`ravitaillementEnPlus`) ; le Capitole tenu par la compagnie qui l'a bâti, qui fait du groupe le dirigeant de la colonie
+ * tant qu'elle a sa Réputation (`dirigeant`, `siege`), ses tributs, et son séjour (`auSejour`) : l'inversion d'un jet par
+ * interlude et les devoirs du rang levés ; les Faveurs situées, la dette rappelée sur le continent du lieu et l'extorsion à trois issues.
+ * Lustria 79 l.134 ; Lustria 86 l.13, l.48, l.98, l.100 ; Lustria 87 l.7, l.11, l.15, l.23, l.27, l.31, l.51, l.75, l.83, l.91, l.127,
  * l.139
  *
  * Sortes, croissance, tables, maladies, trait, faction, bête et Activité DÉCLARÉS par la suite.
@@ -34,7 +35,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
 import type { FavorLevel } from '../engine/favor';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
-import { refusDeLActivite } from './verdictsDInterlude';
+import { devisDeCloture, inversionOfferte, refusDeLActivite } from './verdictsDInterlude';
 import { interludeEnVue } from './interludeEnVue';
 import { refusDeDepart } from './travelFlow';
 import { lireSave } from './persistance/save';
@@ -70,15 +71,14 @@ const REFUS_DE_LA_JUNGLE = 'Fixture : jungle.';
 const RAVITAILLE = { kind: 'ravitaillement', min: 1 } as const;
 /** Un Test de Contraction échoué. */
 const ECHEC = 96;
-const niveau = (ravitaillement?: number, prerequis?: object) => ({
-  cout: { montant: { brass: 0 }, payeur: 'groupe' }, ...(prerequis ? { prerequis } : {}), ...(ravitaillement === undefined ? {} : { apporte: { ravitaillement } }), source,
+const niveau = (ravitaillement?: number, prerequis?: object, auSejour?: object) => ({
+  cout: { montant: { brass: 0 }, payeur: 'groupe' }, ...(prerequis ? { prerequis } : {}),
+  ...(ravitaillement === undefined && !auSejour ? {} : { apporte: { ...(ravitaillement === undefined ? {} : { ravitaillement }), ...(auSejour ? { auSejour } : {}) } }), source,
 });
-/** Le Capitole en fonction au lieu évalué, que tient la compagnie du groupe ou une faction alliée de celle du groupe.
- *  Lustria 86 l.100 ; Lustria 87 l.139 */
-const SOUS_LE_CAPITOLE = { kind: 'all', of: [
-  { kind: 'etablissements', sortes: [CAPITOLE], min: 1, enFonction: true },
-  { kind: 'tenant', sorte: { id: CAPITOLE }, tenant: { compagnie: 'groupe' }, allie: true },
-] } as const;
+/** Le groupe dirige le lieu évalué : il tient, ou une faction alliée tient, son Capitole en fonction, sous la Réputation de
+ *  la colonie. Lustria 86 l.98, l.100 ; Lustria 87 l.139 */
+const SOUS_LE_CAPITOLE = { kind: 'dirigeant' } as const;
+const REPUTATION = 'reputation-de-fixture';
 const LIVRE = {
   ...LIVRE_DE_LA_BETE,
   'traits.json': [{ id: SANG_FROID, type: 'traits', label: 'Sang-froid de fixture', desc: 'Fixture.', source }],
@@ -87,12 +87,18 @@ const LIVRE = {
     { type: 'factions', id: DU_GROUPE, label: 'Faction du groupe de fixture', source },
     { type: 'factions', id: ALLIES, label: 'Alliés de fixture', source, relations: [{ faction: { id: DU_GROUPE }, attitude: 'allie' }] },
   ],
-  'croissances.json': [{ id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', paliers: [], source }],
+  'croissances.json': [{ id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', source, paliers: [
+    { id: REPUTATION, richesse: 2, prerequis: { kind: 'not', of: { kind: 'jungle' } }, source },
+  ] }],
   'lieux-services.json': [
     { id: FERME, type: 'lieux-services', label: 'Ferme de fixture', niveaux: [niveau(1)] },
     { id: HALLE, type: 'lieux-services', label: 'Halle de fixture', niveaux: [niveau(-1, RAVITAILLE)] },
     { id: FORT, type: 'lieux-services', label: 'Fort de fixture', detruiteALaPlace: true, niveaux: [niveau()] },
-    { id: CAPITOLE, type: 'lieux-services', label: 'Capitole de fixture', niveaux: [niveau()] },
+    {
+      id: CAPITOLE, type: 'lieux-services', label: 'Capitole de fixture',
+      siege: { tenueSi: { kind: 'croissance', croissance: { id: CROISSANCE }, palier: REPUTATION } },
+      niveaux: [niveau(undefined, undefined, { when: SOUS_LE_CAPITOLE, ops: [{ op: 'inversionDuJet', table: { id: LUSTRIE } }, { op: 'devoirsDuPouvoirLeves' }] })],
+    },
     {
       id: PORT, type: 'lieux-services', label: 'Port de fixture', niveaux: [niveau()],
       offres: [{ id: 'exporter', label: 'Exporter', negoce: 'vente', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 1 }, groupe: true }] } }, when: { kind: 'not', of: { kind: 'blocus' } }, refus: { texte: REFUS_DU_BLOCUS } }],
@@ -114,7 +120,6 @@ const LIVRE = {
     {
       id: LUSTRIE, type: 'tables', label: 'Lustrie de fixture', die: { n: 1, sides: 100 }, source, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
       remplace: { tables: ['tableau-des-evenements', 'evenements-de-personnage', 'evenements-regionaux'], quand: { kind: 'croissance', croissance: { id: CROISSANCE } } },
-      inversion: SOUS_LE_CAPITOLE,
       entries: [
         { id: SANS_EFFET, min: 1, max: 50, label: 'Sans effet', ops: [] },
         { id: REVENUS, min: 51, max: 100, label: 'Revenus', ops: [{ op: 'revenusDIntermede', pct: 50, classes: ['guerriers'], groupe: true }] },
@@ -399,7 +404,7 @@ describe('la ferme qui compte pour deux (Lustria 87 l.127)', () => {
   });
 });
 
-describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.100 ; Lustria 87 l.139)', () => {
+describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.98, l.100 ; Lustria 87 l.139)', () => {
   const batir = (banc: Banc) => jouer(banc, { kind: 'effet', effet: { type: 'batir', sorte: { id: sorte(CAPITOLE) } } } as Flow);
   const sousLeCapitole = (banc: Banc) => evalCondition(SOUS_LE_CAPITOLE as never, conditionCtxDe(banc.getState()), catalogueDu(banc.getState()));
   const tenirPar = (banc: Banc, tenant: object) => banc.setState((s) => ({
@@ -454,12 +459,34 @@ describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.100 ;
       .toEqual([['a'], 'a', { tableId: DE_LA_TABLE, roll: 25 }, { tableId: DE_LA_TABLE, roll: 52 }]);
   });
 
-  it('sans Capitole, ou hors de la table qui le déclare, nul choix d’inverser', () => {
+  it('sans Capitole, hors de la colonie qui le tient, ou sans sa Réputation, nul choix d’inverser', () => {
     const sansCapitole = monter();
     const ailleurs = monter({ ou: AILLEURS });
     batir(ailleurs);
-    const kinds = [sansCapitole, ailleurs].map((banc) => draineCascade(ouvrir(banc).getState, 50, poser(52)));
-    expect(kinds.map((k) => k.includes('inversionDEvenement'))).toEqual([false, false]);
+    const sansReputation = monter();
+    batir(sansReputation);
+    sansReputation.setState({ jungle: { [ICI]: 1 } });
+    const kinds = [sansCapitole, ailleurs, sansReputation].map((banc) => draineCascade(ouvrir(banc).getState, 50, poser(52)));
+    expect([sousLeCapitole(sansReputation), ...kinds.map((k) => k.includes('inversionDEvenement'))]).toEqual([false, false, false, false]);
+  });
+
+  it('le séjour sous le Capitole lève la rétrogradation de chaque participant ; sans Réputation, elle reste (Lustria 86 l.100)', () => {
+    const retrogrades = [false, true].map((sansReputation) => {
+      const banc = monter({ party: [combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros', careerLevel: 3 })] });
+      batir(banc);
+      if (sansReputation) banc.setState({ jungle: { [ICI]: 1 } });
+      draineCascade(ouvrir(banc).getState, 50, poser());
+      return devisDeCloture(banc.getState())!.retrogradations.map((r) => r.heroId);
+    });
+    expect(retrogrades).toEqual([[], ['colon']]);
+  });
+
+  it('le séjour s’évalue à l’ouverture : le Capitole détruit pendant l’interlude a déjà donné son inversion (Lustria 87 l.15)', () => {
+    const banc = monter();
+    batir(banc);
+    ouvrir(banc);
+    jouer(banc, auGroupe({ op: 'detruireDesStructures', n: 1, sortes: [sorte(CAPITOLE)] }));
+    expect([restantes(banc), inversionOfferte(banc.getState(), 'colon', DE_LA_TABLE, 52)]).toEqual([[], 25]);
   });
 });
 

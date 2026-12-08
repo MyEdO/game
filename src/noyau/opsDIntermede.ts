@@ -17,7 +17,7 @@ import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
-import { acquitterLaFaveur } from './favorFlow';
+import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
@@ -47,11 +47,16 @@ const regionOuSeTientLeGroupe = (s: Jeu): Region | undefined => regionDe(s.world
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
 export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string };
 
+/** Le refus PUR de l'op d'intermède `o` sur l'état `s` : la Faveur due au mécène du lieu (`refusDeCourtiserUnMecene`) ;
+ *  `null` : elle se joue. Lustria 86 l.38 */
+export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): string | null =>
+  (o.op === 'faveurAcquise' && o.mecene ? refusDeCourtiserUnMecene(s) : null);
+
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable du lieu du groupe ; la Faveur rappelée
+ *  héros ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
  *  est acquittée. Rend les lignes du journal. Hors intermède, l'op n'a pas d'objet : elle crie. LDB 22 l.5, l.12, l.107,
- *  l.111 ; CRB 047 l.85 ; Lustria 87 l.31, l.83 */
+ *  l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
@@ -62,6 +67,10 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
+  if (o.op === 'faveurAcquise' && o.mecene) {
+    for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
+    return [];
+  }
   if (o.op === 'faveurAcquise') {
     const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
     const ici = lieuDuGroupe(get());
