@@ -54,7 +54,6 @@ import { partyAssisted } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
 import { fromBrass, type Money } from '../engine/money';
-import { ligneDeTexte } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 import { battleRng } from './battleRng';
 import { ouvrirLEtape } from './rollSeam';
@@ -72,7 +71,6 @@ import {
   refusDuNegoce,
   sansMarchander,
   sansMarchandeur,
-  type DecisionDuNegoce,
   type IssueDuNegoce,
   type PrixAu,
 } from './negoceDeCargaison';
@@ -332,24 +330,29 @@ const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
 /** L'issue du prix écrit que le marchandeur de l'étape de choix `step` prend sans marchander, dans le sens `sens`. */
 const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => sansMarchander(porteurDuChoix(s, step), t(SANS_MARCHANDER[sens]));
 
+/** Le dénouement d'une prise : refusé, avec le motif que dit `refuserGeste` ; sinon la prise et son prix. */
+type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; motif: string } | { refus: false; prise: PriseDOffre; prix: Money });
+
 /** Le dénouement de la prise `id` dans le sens `sens` à l'issue `issue` de son Marchandage, lu sur l'état `s` : la prise
  *  résolue de nouveau (`priseDuService`) et son refus rejugé à la variation de l'issue (`refusDeLOffreDuService`), son
  *  prix, la ligne du prix tel quel et le fait de prix (`entreesDuNegoce`). SOURCE UNIQUE du choix, de l'annonce de
  *  l'étape de Marchandage, de leurs appliers et du chemin sans marchandeur. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
 function decisionDeLaPrise(
   s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise, sens: SensDuPrix, issue: IssueDuNegoce,
-): DecisionDuNegoce<{ prise: PriseDOffre; prix: Money }> {
-  const refus = refusDeLOffreDuService(s, id.etablissement, id.offre, id.compagnie, issue.pct);
-  if (refus) return refusDuNegoce([...ligneDuPrixTelQuel(issue), ligneDeTexte(refus)]);
+): DecisionDeLaPrise {
+  const motif = refusDeLOffreDuService(s, id.etablissement, id.offre, id.compagnie, issue.pct);
+  if (motif) return { ...refusDuNegoce(ligneDuPrixTelQuel(issue)), motif };
   const prise = priseDuService(s, id);
   const prixAu = prixDeLaPrise(prise);
   return { refus: false, prise, prix: prixAu(issue.pct), applique: [...ligneDuPrixTelQuel(issue), ...entreesDuNegoce(issue, sens, prixAu)] };
 }
 
-/** Conclut la prise `id` que `decisionDeLaPrise` laisse passer à l'issue `issue`, à sa variation (`conclureLaPrise`). */
+/** Conclut la prise `id` que `decisionDeLaPrise` laisse passer à l'issue `issue`, à sa variation (`conclureLaPrise`) ;
+ *  son refus se dit (`refuserGeste`). */
 function conclureAuNegoce(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, issue: IssueDuNegoce): Applique {
   const d = decisionDeLaPrise(get(), id, sens, issue);
-  if (!d.refus) conclureLaPrise(get, set, d.prise, issue.pct);
+  if (d.refus) refuserGeste(get, set, d.motif);
+  else conclureLaPrise(get, set, d.prise, issue.pct);
   return d.applique;
 }
 
