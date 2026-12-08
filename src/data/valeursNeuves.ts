@@ -10,7 +10,7 @@ import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from './schemas/catalogue/catalogue';
-import { classeSemee, croissanceSemee, factionSemee, objetSeme, sorteSemee } from './schemas/catalogue/semences';
+import { classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './schemas/catalogue/semences';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
@@ -108,6 +108,12 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = croissanceSemee(cat);
       return id === undefined ? undefined : { kind, croissance: { id } };
+    }
+    case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
+    case 'regle': {
+      if (cond.kind === kind) return cond;
+      const regle = regleSemee(cat);
+      return regle === undefined ? undefined : { kind, regle: { id: regle.id }, valeur: regle.default };
     }
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };

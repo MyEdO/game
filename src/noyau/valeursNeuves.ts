@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { objetSeme } from '../data/schemas/catalogue/semences';
+import { marchandiseSemee, objetSeme } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
@@ -162,6 +162,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'money': return { op: 'money', montant: { brass: 1 } };
     case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
     case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme(cat) }, count: 1 };
+    case 'apporterDuFret': return { op: 'apporterDuFret', cargo: { id: marchandiseSemee(cat) ?? '' }, enc: 1 };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };

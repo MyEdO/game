@@ -5803,5 +5803,260 @@
       "ticket": "#5966",
       "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
     }
+  },
+  {
+    "id": "deforestation",
+    "type": "activities",
+    "label": "Déforestation",
+    "icon": "objet/hache",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "deforestation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "59dfc32c991ad659"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 216,
+      "note": "Lustria 88 l.15-19"
+    },
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "apporterDuFret",
+                "cargo": {
+                  "id": "bois-mer"
+                },
+                "enc": 10
+              }
+            ]
+          }
+        },
+        {
+          "kind": "choix",
+          "invite": "Travailler en double quart pour couper davantage de bois ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "apporterDuFret",
+                    "cargo": {
+                      "id": "bois-mer"
+                    },
+                    "enc": 10
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      {
+                        "kind": "regle",
+                        "regle": {
+                          "id": "maladie-du-double-quart"
+                        },
+                        "valeur": "pourriture-necrotique-du-pied"
+                      }
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "exposeDisease",
+                          "disease": {
+                            "id": "pourriture-necrotique-du-pied"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "choix",
+          "invite": "Mener une équipe de bûcherons ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "commandement"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "apporterDuFret",
+                    "cargo": {
+                      "id": "bois-mer"
+                    },
+                    "enc": 20
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "apporterDuFret",
+                    "cargo": {
+                      "id": "bois-mer"
+                    },
+                    "enc": 10
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "croissance",
+      "croissance": {
+        "id": "colonie"
+      }
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie permet de défricher la jungle.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 216
+      }
+    },
+    "maison": "Timber : la marchandise Bois (`bois-mer`), 1 Timber pesant 1 Encombrement (Lustria 86 l.40, l.52). Double quart (Lustria 88 l.17) : le Test d’Endurance conditionne les +10 Timber ; un échec ne les donne pas et pose l’État Exténué, lecture révisable de la règle laissée ouverte. La maladie d’un Échec Impressionnant ou Stupéfiant suit la règle optionnelle « Maladie du double quart de Déforestation ».",
+    "stake": "10 Bois au fret de la colonie. Double quart, Test d’Endurance Accessible : +10 Bois sur une réussite, l’État Exténué sur un échec. Équipe de bûcherons, Test de Commandement Accessible : +20 Bois sur une réussite, +10 sur un échec.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "construction",
+    "type": "activities",
+    "label": "Construction",
+    "icon": "navigation/atelier",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "construction",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "323924adf9fbf18a"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 216,
+      "note": "Lustria 88 l.37-41"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "batir",
+        "sortes": [
+          "ferme",
+          "fortification",
+          "port-de-colonie",
+          "monument",
+          "lieu-de-divertissement",
+          "capitole"
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "croissance",
+      "croissance": {
+        "id": "colonie"
+      }
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie permet d’y bâtir une structure.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 216
+      }
+    }
   }
 ]
