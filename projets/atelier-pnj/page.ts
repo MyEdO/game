@@ -275,6 +275,8 @@ interface Etat {
   dialogue?: Dialogue;
   /** Ce que dit l'issue du dernier combat de chaque rencontre jouée, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
   bilans: Map<string, string>;
+  /** Les ennemis d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
+  ennemisALaMain: boolean;
   choisis: Set<number>;
   message: string;
   /** L'aide de création choisie (`<sorte>:<id>`), et le Niveau d'un modèle de carrière. */
@@ -384,7 +386,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   const e: Etat = {
     ent: personnageDuProfil(premier, 'pnj-0'), onglet: 'base', mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, reserves: new Set(),
-    descriptions: DESCRIPTIONS_D_OFFICE, optionsOuvertes: false, cadenas: new Set(), mes: lu.pnj, recherche: '', tri: 'ajout', rangement: '', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilans: new Map(),
+    descriptions: DESCRIPTIONS_D_OFFICE, optionsOuvertes: false, cadenas: new Set(), mes: lu.pnj, recherche: '', tri: 'ajout', rangement: '', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilans: new Map(), ennemisALaMain: false,
     choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
@@ -930,18 +932,18 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     }).join('');
     return dialogue({
       titre: `Rencontres (${rencontres().length})`, fermer: 'data-a="fermerDialogue"',
-      corps: corps || glose({ texte: 'Aucune rencontre : rangez des PNJ dans une rencontre depuis Mes PNJ, ou gardez un PNJ en troupe dans une rencontre.' }),
+      corps: corps ? `<div class="barre">${coche('Jouer aussi les ennemis à la main', 'data-a="ennemisALaMain"', e.ennemisALaMain)}</div>${corps}` : glose({ texte: 'Aucune rencontre : rangez des PNJ dans une rencontre depuis Mes PNJ, ou gardez un PNJ en troupe dans une rencontre.' }),
     });
   }
 
   /** Ouvre la rencontre `nom` à une graine tirée (`ouvrirLaRencontre`) et la joue vivante dans l'écran de combat des pions ;
    *  à sa fin, son bilan dit, la partie fermée, la main rendue à l'atelier, Rencontres rouvert. MyEdO/game#6541 */
   function jouer(nom: string): void {
-    const { partie, entree } = ouvrirLaRencontre(campsDe(nom), tirerUneGraine());
+    const { partie, recus } = ouvrirLaRencontre(campsDe(nom), tirerUneGraine(), e.ennemisALaMain);
     vue.hidden = true;
     dialogues.hidden = true;
     ouvrirLeCombat(combat, {
-      partie, recus: [entree], dessins: dessinsDeLaPage(() => partie.partie.etat()),
+      partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
       fin: (issue) => {
         e.bilans.set(nom, suiteDeLaRencontre(issue, texteDeLEtat));
         partie.partie.fermer();
@@ -1146,6 +1148,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         auCamp(i, { camp: camp === 'allies' ? 'ennemis' : 'allies', fois });
         return montrerLeDialogue();
       }
+      case 'ennemisALaMain': e.ennemisALaMain = (el as HTMLInputElement).checked; return;
       case 'jouer': return jouer(el.dataset.rencontre!);
       case 'fermerDialogue': e.dialogue = undefined; e.aSupprimer = undefined; return montrerLeDialogue();
       case 'tri': e.tri = el.dataset.k as Tri; return montrerLeDialogue();
