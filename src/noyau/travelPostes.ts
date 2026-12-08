@@ -6,8 +6,8 @@
  * Chance/Pacte/Résilience s'appliquent, exactement comme la nuit et le voyage fluvial.
  *
  * Deux temps, zéro duplication de formule (moteur PUR `engine/activities` + `engine/exposure`) :
- *  - `buildStageSteps` construit les ÉTAPES influençables (la bande des postes, le bilan, la fin d'Étape)
- *    et pose le contexte transitoire de l'Étape sur le plan (`travelPlan.stage`) ;
+ *  - `buildStageSteps` construit les ÉTAPES influençables de l'ouverture d'une Étape (la bande des postes, le bilan)
+ *    et pose l'Étape en cours sur le plan (`travelPlan.stage`) ; `etapeDeFinDEtape`, sa fin ;
  *  - les APPLIERS (`etapePoste`, `etapeBilan`, `etapeFinDEtape`, `etapeExposition`) appliquent la conséquence
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape qui INSÈRE les jets
@@ -90,9 +90,11 @@ const ENCOUNTER_KEY: Record<EncounterCategory, MsgKey> = {
   dangereuses: 'tp.encounterDanger',
 };
 
-/** CONTEXTE TRANSITOIRE de l'Étape en cours (posé par `buildStageSteps`, lu par les appliers, effacé à
- *  la clôture du jour). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
+/** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
+ *  l'Étape suivante). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
 export interface StageContext {
+  /** Le rang de l'Étape dans le trajet (0 à `TravelPlan.etapes` − 1), qui suffixe les ids de ses étapes (`suffixeDEtape`). */
+  index: number;
   weather: Weather;
   season: Season;
   /** Ids des héros vivants (cibles potentielles de l'Exposition). */
@@ -112,7 +114,7 @@ function aSouffertDExtenue(hero: Combatant, stage: StageContext): boolean {
 }
 
 /** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 08 l.141 */
-const dispenseParLePleinAir = (stage: StageContext): boolean => aggregateActivityOutcomes(stage.results).gates.includes('suppressExposure');
+export const dispenseParLePleinAir = (stage: StageContext): boolean => aggregateActivityOutcomes(stage.results).gates.includes('suppressExposure');
 
 /** EDOC 08 l.157. */
 export function groupeAuxAguets(stage: StageContext | undefined): boolean {
@@ -168,35 +170,48 @@ function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: Trav
   return mouvementMin ? { mouvementMin, enSelle: false } : undefined;
 }
 
-/** Le nombre d'Étapes du trajet `plan` (`stageCount`), sur la base de sa route (`MapRoute.etapes`). EDOC 8 l.23, l.25 */
-function etapesDuTrajet(s: Jeu & { catalogue: Catalogue }, plan: NonNullable<Jeu['travelPlan']>): number {
-  const route = s.worldMap?.routes.find((r) => r.id === plan.routeId);
-  return stageCount({ km: plan.km, etapes: route?.etapes }, groupeEnRoute(s.party, s.possessions, plan.mode, s.catalogue), s.catalogue);
+/** Le nombre d'Étapes du `trajet` (`stageCount`), sur la base de sa route (`MapRoute.etapes`), lu au départ. EDOC 8 l.23, l.25 */
+export function etapesDuTrajet(s: Jeu & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>): number {
+  const route = s.worldMap?.routes.find((r) => r.id === trajet.routeId);
+  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(s.party, s.possessions, trajet.mode, s.catalogue), s.catalogue);
 }
 
+/** Le suffixe des ids des étapes de l'Étape de rang `index` : deux Étapes ouvertes le même jour partagent une séquence
+ *  (`assertIdsUniques`), la première du trajet garde les ids nus. */
+export const suffixeDEtape = (index: number | undefined): string => (index ? `-etape-${index + 1}` : '');
+
+/** Les Étapes du trajet `plan`, fixées à son départ. EDOC 8 l.9 */
+const etapesDuPlan = (plan: NonNullable<Jeu['travelPlan']>): number => garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
+
+/** Le trajet `plan` a-t-il des postes d'Activité, donc des Étapes jouées (`buildStageSteps`) ? */
+export const aDesPostes = (plan: NonNullable<Jeu['travelPlan']>): boolean => !!plan.postes && Object.keys(plan.postes).length > 0;
+
+/** La fin de l'Étape de rang `index` (`etapeFinDEtape`), qui INSÈRE ses jets d'Exposition. EDOC 08 l.90 */
+export const etapeDeFinDEtape = (index: number): BuiltCascadeStep =>
+  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: 'etapeFinDEtape', icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true });
+
 /**
- * Construit les ÉTAPES influençables de l'Étape (EDOC 8) : la bande des postes (`bandeDePostes`), le pas
- * d'agrégation `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape `etapeFinDEtape`
- * (INSÈRE les jets d'Exposition). Pose le contexte transitoire (`travelPlan.stage`). Ne consomme AUCUN RNG.
+ * Ouvre l'Étape de rang `index` (EDOC 8) : la bande des postes (`bandeDePostes`) puis le pas d'agrégation `etapeBilan`
+ * (fourrage cumulé, camp, cartes, Rencontre) ; sa fin (`etapeDeFinDEtape`) vient à l'ouverture de la suivante ou à
+ * l'arrivée. Pose l'Étape en cours (`travelPlan.stage`). Ne consomme AUCUN RNG.
  * RENVOIE `[]` s'il n'y a aucun poste (l'appelant finalise directement).
  */
-export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season): BuiltCascadeStep[] {
+export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season, index: number): BuiltCascadeStep[] {
   const { travelPlan: plan, party, catalogue: cat } = get();
-  if (!plan?.postes || Object.keys(plan.postes).length === 0) return [];
+  if (!plan || !aDesPostes(plan)) return [];
 
-  const stages = etapesDuTrajet(get(), plan);
+  const stages = etapesDuPlan(plan);
   const livingIds = party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id);
-  const stage: StageContext = { weather, season, livingIds, results: [], relevesDuCamp: [] };
+  const stage: StageContext = { index, weather, season, livingIds, results: [], relevesDuCamp: [] };
   set({ travelPlan: { ...plan, stage } });
 
+  const suffixe = suffixeDEtape(index);
   const postes = party.flatMap((hero) => (plan.postes?.[hero.id] ? [[hero, plan.postes[hero.id]] as const] : []));
-  const steps = bandeDePostes(get, postes, weather, stages, '');
+  const steps = bandeDePostes(get, postes, weather, stages, suffixe);
   // Bilan de l'ÉTAPE : aucun personnage n'en est le concerné (c'est la journée du groupe qui se solde) —
   // étape de MONDE, routée au siège MJ (`worldOwner`), jamais une fenêtre sans propriétaire déclaré.
-  steps.push(displayStep({ id: 'stage-agg', kind: 'etapeBilan', icon: 'interface/bilan', label: t('step.stageAgg'), worldOwner: true,
+  steps.push(displayStep({ id: `stage-agg${suffixe}`, kind: 'etapeBilan', icon: 'interface/bilan', label: t('step.stageAgg'), worldOwner: true,
     meta: { weatherLabel: dataLabel(weatherCondition(weather, cat).label), stages } }));
-  // EDOC 08 l.90
-  steps.push(displayStep({ id: 'stage-fin', kind: 'etapeFinDEtape', icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true }));
   return steps;
 }
 
@@ -299,7 +314,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, heros: 
   }
   options.push({ key: RENONCER, label: t('tp.supplementRenoncer') });
   return choiceStep({
-    id: `activite${SUPPLEMENT}-${heroId}`, kind: 'choixDActiviteSupplementaire', actorId: heroId, icon: 'voyage/boussole',
+    id: `activite${SUPPLEMENT}-${heroId}${suffixeDEtape(stage.index)}`, kind: 'choixDActiviteSupplementaire', actorId: heroId, icon: 'voyage/boussole',
     label: t('tp.supplementChoix', { name: nomDe(hero) }),
     options, meta: { herosDuSupplement: [...heros], indexDuSupplement: index, choixDuSupplement: [...choix] },
   });
@@ -324,9 +339,10 @@ function bandeSupplementaire(get: Get, heros: readonly string[], choix: readonly
     return hero && choix[k] !== RENONCER ? [[hero, posteDeCle(choix[k])] as const] : [];
   });
   if (!postes.length) return [];
-  const stages = etapesDuTrajet(s, plan);
-  const steps = bandeDePostes(get, postes, plan.stage.weather, stages, SUPPLEMENT);
-  steps.push(displayStep({ id: `stage-agg${SUPPLEMENT}`, kind: 'etapeBilanSupplementaire', icon: 'interface/bilan', label: t('step.stageAggSupplement'), worldOwner: true,
+  const stages = etapesDuPlan(plan);
+  const suffixe = `${SUPPLEMENT}${suffixeDEtape(plan.stage.index)}`;
+  const steps = bandeDePostes(get, postes, plan.stage.weather, stages, suffixe);
+  steps.push(displayStep({ id: `stage-agg${suffixe}`, kind: 'etapeBilanSupplementaire', icon: 'interface/bilan', label: t('step.stageAggSupplement'), worldOwner: true,
     meta: { stages, depuis: plan.stage.results.length } }));
   return steps;
 }
@@ -348,13 +364,13 @@ function applyPoste(get: Get, set: Set, hero: Combatant, def: ActivityDef, freeS
 /** Le Test de Résistance de traversée. EDOC 8 l.86, l.127 */
 const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
-/** Test de RÉSISTANCE de traversée (Neige l.86 / Blizzard l.127) au DÉMARRAGE du jour de voyage : UNE
+/** Test de RÉSISTANCE de traversée (Neige l.86 / Blizzard l.127) à l'ouverture de l'Étape de rang `index` : UNE
  *  BANDE (une rangée par héros voyageant, jets INDÉPENDANTS influençables) — DISTINCTE de l'Exposition
  *  de fin d'Étape. L'ENJEU verbatim (donnée `resistanceTest.enjeu`) est porté sur la bande ; l'échec
  *  octroie un Exténué (applier `resistanceALaMeteo`). La POSSESSION est posée par le mint (`bandStep`) :
  *  plusieurs voyageurs → fenêtre de GROUPE, un seul → SON `actorId`. Renvoie `[]` si la météo du jour
  *  n'impose aucun Test de traversée. */
-export function buildWeatherResistanceSteps(get: Get, weather: Weather): BuiltCascadeStep[] {
+export function buildWeatherResistanceSteps(get: Get, weather: Weather, index: number): BuiltCascadeStep[] {
   const { catalogue: cat, party } = get();
   const rt = weatherResistanceTest(weather, cat);
   if (!rt) return [];
@@ -370,7 +386,7 @@ export function buildWeatherResistanceSteps(get: Get, weather: Weather): BuiltCa
   }
   const stake = rt.enjeu ? stakeRef('meteo', weather, undefined, cat) : undefined; // ENJEU = la RÉFÉRENCE de la condition (#1117), résolue au rendu
   const out: BuiltCascadeStep[] = [];
-  pousseSi(out, bandStep({ id: 'weather-resistance', kind: 'resistanceALaMeteo', icon: 'repos/froid',
+  pousseSi(out, bandStep({ id: `weather-resistance${suffixeDEtape(index)}`, kind: 'resistanceALaMeteo', icon: 'repos/froid',
     label: stepDetail(t('step.traversee'), dataLabel(weatherCondition(weather, cat).label)), ...(stake ? { stake } : {}) }, parts));
   return out;
 }
@@ -401,7 +417,7 @@ function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue },
     if (!h || h.dead) continue;
     const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent, cat);
     if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
-    pousseSi(out, etapeDExposition(h, stage, diff, `expo-${id}`, cat));
+    pousseSi(out, etapeDExposition(h, stage, diff, `expo-${id}${suffixeDEtape(stage.index)}`, cat));
   }
   return out;
 }
@@ -514,7 +530,7 @@ function choixDuCamp(
   }
   options.push({ key: 'renoncer', label: t('tp.campPass') });
   return choiceStep({
-    id: `camp-${actorId}-${index}-${dr}`, kind: 'etapePosteCamp', actorId, icon: 'repos/campement',
+    id: `camp-${actorId}-${index}-${dr}${suffixeDEtape(s.travelPlan?.stage?.index)}`, kind: 'etapePosteCamp', actorId, icon: 'repos/campement',
     label: t('tp.campChoice', { name: nomDe(campeur), n: dr }),
     options, meta: { indexCamp: index, drDuCamp: dr, soignesAuCamp: soignes },
   });
@@ -608,7 +624,7 @@ export const TABLES = {
       if (!solde) return;
       const categorie = stageEncounterCategory(get().travelPlan?.stage?.results ?? []);
       pousseSi(solde.insert, categorie && tablesDeRencontres(get().catalogue).has(tableDeRencontre(categorie)) ? tableStep({
-        id: 'etape-rencontre', kind: 'etapeRencontre', worldOwner: true, icon: 'interface/attention', label: t(ENCOUNTER_KEY[categorie]),
+        id: `etape-rencontre${suffixeDEtape(get().travelPlan?.stage?.index)}`, kind: 'etapeRencontre', worldOwner: true, icon: 'interface/attention', label: t(ENCOUNTER_KEY[categorie]),
         table: { tableId: tableDeRencontre(categorie) },
         stake: stakeRef('voyage', 'etape-rencontre', undefined, get().catalogue),
       }) : undefined);
@@ -629,10 +645,7 @@ export const TABLES = {
     etapeFinDEtape: (get) => {
       const plan = get().travelPlan;
       if (!plan?.stage) return;
-      const pleinAir = dispenseParLePleinAir(plan.stage);
-      const jours = plan.recap?.days ?? [];
-      if (pleinAir && jours.length) jours[jours.length - 1].pleinAir = true;
-      return { insert: pleinAir ? [] : buildExposureSteps(get(), plan.stage) };
+      return { insert: dispenseParLePleinAir(plan.stage) ? [] : buildExposureSteps(get(), plan.stage) };
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;
