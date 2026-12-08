@@ -6058,8 +6058,10 @@
           }
         },
         {
-          "kind": "jungle",
-          "max": 0
+          "kind": "not",
+          "of": {
+            "kind": "jungle"
+          }
         }
       ]
     },

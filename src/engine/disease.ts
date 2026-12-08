@@ -164,7 +164,7 @@ export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDu
   return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
 }
 
-/** La difficulté du Test de fin de Durée que portent les symptômes `symptoms` (capacité `endTest`). LDB 20 l.162 */
+/** La difficulté du Test de fin de Durée que portent les symptômes `symptoms` (capacité `endTest`). LDB 20 l.200 */
 const difficulteDePersistance = (symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
   symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty;
 
@@ -648,10 +648,10 @@ export function avancerLesMaladies(
       const phase = entreeDe('maladies', dz.id, cat)?.suite?.[dz.etape ?? 0];
       if (phase) {
         dz.etape = (dz.etape ?? 0) + 1;
-        dz.symptoms = phase.symptoms.map((s) => ({ ...s }));
+        dz.symptoms = phase.symptoms.map((symptomId) => ({ symptomId }));
         dz.durationMinutes = rollDiseaseTime(phase.duree, rng, cat);
         dz.minutesLeft += dz.durationMinutes;
-        dz.persistDifficulty = difficulteDePersistance(phase.symptoms, cat);
+        dz.persistDifficulty = difficulteDePersistance(dz.symptoms, cat);
         survivors.push(dz);
         continue;
       }

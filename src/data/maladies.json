@@ -1218,9 +1218,7 @@
           "unit": "hours"
         },
         "symptoms": [
-          {
-            "symptomId": "fievre"
-          }
+          "fievre"
         ]
       },
       {
@@ -1232,9 +1230,7 @@
           "unit": "days"
         },
         "symptoms": [
-          {
-            "symptomId": "malaise"
-          }
+          "malaise"
         ]
       }
     ]

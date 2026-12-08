@@ -21,8 +21,8 @@ const catalogue = catalogueDeTest({
     contractDifficulty: 'facile', incubation: { dice: { n: 2, sides: 10 }, unit: 'minutes' },
     duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: NAUSEE }],
     suite: [
-      { duree: { dice: { n: 2, sides: 10 }, unit: 'hours' }, symptoms: [{ symptomId: FIEVRE }] },
-      { duree: { dice: { n: 2, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: MALAISE }] },
+      { duree: { dice: { n: 2, sides: 10 }, unit: 'hours' }, symptoms: [FIEVRE] },
+      { duree: { dice: { n: 2, sides: 10 }, unit: 'days' }, symptoms: [MALAISE] },
     ],
   }],
 });

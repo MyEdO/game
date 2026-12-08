@@ -5,7 +5,7 @@ import { document } from '../grammaire/document';
 import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe } from '../grammaire/ref';
 import { difficultySchema, symptomSeveritySchema } from '../grammaire/valeurs';
-import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieDe } from '../grammaire/maladie';
+import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 
 export const file = 'maladies.json';
 export const famille = 'entite';
@@ -45,7 +45,7 @@ const champs = {
   /** Lustria 79 l.134. */
   neToucheQue: hasConditionSchema.optional(),
   /** Lustria 79 l.17-19. */
-  suite: z.array(phaseDeMaladieDe(diseaseSymptomSchema)).min(1).optional(),
+  suite: z.array(phaseDeMaladieSchema).min(1).optional(),
 };
 
 const doc = document(

@@ -377,7 +377,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) <= cond.max;
+      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
     }
     case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {

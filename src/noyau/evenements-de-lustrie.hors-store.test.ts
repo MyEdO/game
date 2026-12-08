@@ -95,7 +95,7 @@ const LIVRE = {
   'activities.json': [{
     type: 'activities', id: CHANTIER, label: 'Chantier de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
     flow: { kind: 'effet', effet: { type: 'batir', sortes: [FERME] } },
-    when: { kind: 'all', of: [{ kind: 'croissance', croissance: { id: CROISSANCE } }, { kind: 'jungle', max: 0 }] }, refus: { texte: REFUS_DE_LA_JUNGLE },
+    when: { kind: 'all', of: [{ kind: 'croissance', croissance: { id: CROISSANCE } }, { kind: 'not', of: { kind: 'jungle' } }] }, refus: { texte: REFUS_DE_LA_JUNGLE },
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const DES_IDS = catalogueAvec(LIVRE);
