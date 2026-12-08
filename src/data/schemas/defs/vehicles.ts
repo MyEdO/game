@@ -43,8 +43,8 @@ function fautesDeLAmenagement(a: Amenagement, [cartes, hauteurs]: [string[], Rec
       }));
     }
   }
-  const sols = (liste: Amenagement['sols'], chemin: (string | number)[]) => (liste ?? []).forEach(({ rect: [x0, y0, x1, y1], z, glyphe: g }, i) => {
-    if (!dansLePlan(x0, y0, z) || !dansLePlan(x1, y1, z)) faute([...chemin, i, 'rect'], `sol hors du plan des ponts au pont ${z}`);
+  const sols = (liste: Amenagement['sols'], chemin: (string | number)[]) => (liste ?? []).forEach(({ rect: { x, y, w: l, h: t }, z, glyphe: g }, i) => {
+    if (!dansLePlan(x, y, z) || !dansLePlan(x + l - 1, y + t - 1, z)) faute([...chemin, i, 'rect'], `sol hors du plan des ponts au pont ${z}`);
     glyphe(g, [...chemin, i, 'glyphe']);
   });
   const decors = (liste: Amenagement['decors'], chemin: (string | number)[]) => {
@@ -177,7 +177,7 @@ const doc = document(
     },
     amenagement: {
       label: 'Aménagement des ponts',
-      hint: 'Les pièces des ponts (une carte par pont : `.` hors pièce, `^` trappe, une lettre de la légende), les sols hors des cases, les décors à bord, et ce que chaque Amélioration y ajoute',
+      hint: 'Les pièces des ponts (une carte par pont : un point hors pièce, un accent circonflexe pour une trappe, sinon une lettre de la légende), les sols hors des cases, les décors à bord, et ce que chaque Amélioration y ajoute',
     },
     sommetDesVues: { label: 'Sommet des dessins du véhicule', hint: 'L’ordonnée du haut du plus haut de ses dessins, au repère de leur cadre (négative : au-dessus du sol)' },
     vues: {

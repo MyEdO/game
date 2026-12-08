@@ -12,13 +12,14 @@ import { ref } from './ref';
 import { cleDArete, wallSegSchema } from './arete';
 import { kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
+import { rectDeCasesSchema } from './valeurs';
 
 const DES_PONTS = { raison: 'l’aménagement des ponts d’un navire, que seule la fiche de véhicule compose', ticket: 6523 } as const;
 
-/** Un sol des ponts hors de leurs cases : le rectangle [x0, y0, x1, y1] de cases (bornes comprises) du pont `z`, à la
+/** Un sol des ponts hors de leurs cases : le rectangle `rect` de cases du pont `z`, à la
  *  hauteur du glyphe `glyphe` (`ponts`). */
 const solDesPontsSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  rect: z.tuple([z.number().int(), z.number().int(), z.number().int(), z.number().int()]),
+  rect: rectDeCasesSchema,
   z: z.number().int(),
   glyphe: z.string(),
 }), { rect: { label: 'rectangle de cases' }, z: { label: 'pont' }, glyphe: { label: 'glyphe de la hauteur' } }), DES_PONTS);

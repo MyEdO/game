@@ -35,7 +35,7 @@ export function pontsDeLaFiche(id: string, cat: Catalogue): { plan: MapSpec; app
   };
   const aretesDe = (mot: string): WallSpec[] => grille.aretes.filter((e) => e.glyphe === mot).map(areteDuPlan);
   const hauteurDe = (glyphe: string): number => garanti(hauteurs[glyphe], glyphe, 'hauteur du glyphe');
-  const reliefDe = (liste: typeof sols): ReliefSpec[] => (liste ?? []).map(({ rect, z, glyphe }) => ({ rect, height: hauteurDe(glyphe), z }));
+  const reliefDe = (liste: typeof sols): ReliefSpec[] => (liste ?? []).map(({ rect: { x, y, w, h }, z, glyphe }) => ({ rect: [x, y, x + w - 1, y + h - 1], height: hauteurDe(glyphe), z }));
   // Les cartes `walled` des ponts : une échelle y est une arête ouverte, un sabord une arête de coque murée.
   const cartes = Object.fromEntries(ponts.map((carte, z) => [`z${z}`, carte.split('\n').map((ligne, l) =>
     ligne.split(MOTS_DES_PONTS.echelle).join(' ').split(MOTS_DES_PONTS.sabord).join(l % 2 === 0 ? '-' : '|')).join('\n')]));

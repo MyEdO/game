@@ -31,7 +31,7 @@ const navire: Navire = {
       cartes: { z0: ['BBB', 'B^B'], z1: ['AAA', 'A.A'] },
       legende: { A: { id: 'pont', label: 'Pont', presentation: 'exterior' }, B: { id: 'cale', label: 'Cale', presentation: 'interior' } },
     },
-    sols: [{ rect: [1, 1, 1, 1], z: 1, glyphe: 'p' }],
+    sols: [{ rect: { x: 1, y: 1, w: 1, h: 1 }, z: 1, glyphe: 'p' }],
     decors: [
       { id: 'caisse-1', kind: 'prop', decor: { id: 'caisse' }, pos: { x: 0, y: 0 }, z: 1, facing: 'S', calage: { x: 0, y: 1 } },
       { id: 'tonneau-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 0, y: 0 }, z: 1, facing: 'S', sur: 'caisse-1' },
@@ -40,7 +40,7 @@ const navire: Navire = {
       amelioration: { id: idDeFixtureSousCatalogue('navalTrait', 'test-hune', undefined, catalogueDuBanc()) },
       releves: { m: 'n' },
       aretes: [{ x: 2, y: 0, side: 'E', z: 1, window: true }],
-      sols: [{ rect: [0, 1, 0, 1], z: 0, glyphe: 'p' }],
+      sols: [{ rect: { x: 0, y: 1, w: 1, h: 1 }, z: 0, glyphe: 'p' }],
       decors: [{ id: 'canot', kind: 'prop', decor: { id: 'barque' }, pos: { x: 2, y: 1 }, z: 1, facing: 'S' }],
     }],
   },
@@ -123,7 +123,7 @@ describe('l’aménagement des ponts, validé au parse de la fiche (#6523)', () 
 
   it('refuse un glyphe sans hauteur, un sol hors du plan, un appui absent, un décor répété par une Amélioration, une arête hors du plan', () => {
     const [apport] = garanti(base.ameliorations, navire.id, 'Améliorations');
-    expect(fautes({ ...base, sols: [{ rect: [1, 1, 3, 1], z: 1, glyphe: 'q' }] })).toEqual([
+    expect(fautes({ ...base, sols: [{ rect: { x: 1, y: 1, w: 3, h: 1 }, z: 1, glyphe: 'q' }] })).toEqual([
       expect.stringMatching(/sol hors du plan/), expect.stringMatching(/glyphe « q » sans hauteur/),
     ]);
     expect(fautes({ ...base, decors: [{ ...garanti(base.decors, navire.id, 'décors')[1], sur: 'absent' }] })).toEqual([expect.stringMatching(/posé sur « absent »/)]);
