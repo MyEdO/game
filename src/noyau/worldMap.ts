@@ -462,6 +462,11 @@ export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
 }
 
+/** La région `region` est-elle au Nouveau Monde : l'une de sa lignée le déclare. Lustria 88 l.9 */
+export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): boolean {
+  return lignee(carte, region).some((r) => r.nouveauMonde);
+}
+
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
 export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
   return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);

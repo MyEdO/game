@@ -43,7 +43,7 @@ import { ciblesDeDressage } from './dressageDInterlude';
 import { fromBrass, type Money } from '../engine/money';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, type AxeDuBrouillon,
+  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, type AxeDuBrouillon,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -97,19 +97,20 @@ const reglage = <F extends FenetreAChoix>(
   note: null,
 });
 
-/** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de 0 à la borne
- *  `max` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée, la forme de l'axe le dit. */
+/** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de la borne
+ *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée, la
+ *  forme de l'axe le dit. */
 const quantite = <F extends FenetreAChoix>(
   fenetre: F, axe: AxeDe<F>,
-  max: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => number | null,
-  courant: (s: Jeu, pid: IdDeHeros) => number,
+  bornes: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => { min: number; max: number } | null,
+  courant: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => number,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
   const base = { geste: { verbe: VERBE_DE_CHOIX, fenetre, axe: axe as AxeDuChoix }, libelle: libelleDuChoix(fenetre, axe), note: null };
   if (pid === undefined) return { ...base, courant: null, valeurs: null, bornes: null };
-  const borne = max(s, pid, cat);
-  return borne === null
+  const b = bornes(s, pid, cat);
+  return b === null
     ? { ...base, courant: null, valeurs: [], bornes: null }
-    : { ...base, courant: courant(s, pid), valeurs: null, bornes: { min: 0, max: borne, pas: 1 } };
+    : { ...base, courant: courant(s, pid, cat), valeurs: null, bornes: { ...b, pas: 1 } };
 };
 
 /** Le paramètre du verbe qui désigne le héros d'un choix de rangée. */
@@ -277,6 +278,16 @@ const ETABLISSEMENT: CibleDeLaComposition<PlaceService> = {
   liste: (_h, _activite, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
   valeur: (sv) => sv.id, libelle: (sv, cat) => sv.label ?? garanti(entreeDe('lieuxServices', sv.kind.id, cat), sv.kind.id, 'établissement').label,
 };
+/** Les bateaux que construit l'Activité (`navireAConstruire`). Lustria 88 l.33 */
+const VEHICULE: CibleDeLaComposition<string> = {
+  lue: (d) => navireAConstruire(d) !== undefined, liste: (_h, def) => [...navireAConstruire(def)?.navires ?? []], valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('vehicles', id, cat), id, 'bateau à construire').label,
+};
+/** Les bornes du montant de l'Activité que compose le héros `pid` (`bornesDuMontant`). Lustria 88 l.33, l.76 */
+const bornesDeLaComposee = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+  const lu = composee(s, pid, () => true, cat);
+  return lu && bornesDuMontant({ ...s, catalogue: cat }, lu.def, lu.c);
+};
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
 const coutsDe = <T>(c: CibleACout<T>) => (
@@ -389,10 +400,10 @@ export const OUVERTS_DU_CHOIX = {
       if (!s.pendingSeaActivities || activitesDuNavireEnResolution(s.pendingSeaActivities) || (pid !== undefined && !hero)) return [];
       return [ouverte(null, t('valeur.activite.repos')), ...seaActivitiesCatalog(s.pendingSeaActivities.escale, cat).map((def) => ouverte(def.id, def.label, seaActivityBlocked(s, def) ?? (hero && seaActivityRefus(hero, def, cat)) ?? null))];
     }, (s, pid) => choixDuHeros(s, pid)?.activityId ?? null),
-    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid, cat)?.resolver === 'opportunityTrade' ? plafondDeMiseDOpportunite(s, pid) : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
+    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid, cat)?.resolver === 'opportunityTrade' ? { min: 0, max: plafondDeMiseDOpportunite(s, pid) } : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
     cacher: quantite('activitesEnMer', 'cacher', (s, pid, cat) => {
       const hero = herosDeLaSemaine(s, pid);
-      return hero && activiteChoisie(s, pid, cat)?.resolver === 'seaChart' ? plafondDePlanque(s, hero) : null;
+      return hero && activiteChoisie(s, pid, cat)?.resolver === 'seaChart' ? { min: 0, max: plafondDePlanque(s, hero) } : null;
     }, (s, pid) => choixDuHeros(s, pid)?.stashGold ?? 0),
   },
   // LDB 59 l.43-60
@@ -527,6 +538,11 @@ export const OUVERTS_DU_CHOIX = {
     benediction: reglage('interlude', 'benediction', valeursDeLaCible('benediction', BENEDICTION), (s, pid, cat) => composee(s, pid, BENEDICTION.lue, cat)?.c.benediction ?? null),
     // Lustria 88 l.27
     etablissement: reglage('interlude', 'etablissement', valeursDeLaCible('etablissement', ETABLISSEMENT), (s, pid, cat) => composee(s, pid, ETABLISSEMENT.lue, cat)?.c.etablissement ?? null),
+    // Lustria 88 l.33
+    vehicule: reglage('interlude', 'vehicule', valeursDeLaCible('vehicule', VEHICULE), (s, pid, cat) => composee(s, pid, VEHICULE.lue, cat)?.c.vehicule ?? null),
+    // Lustria 88 l.33, l.76
+    montant: quantite('interlude', 'montant', (s, pid, cat) => bornesDeLaComposee(s, pid, cat) ?? null,
+      (s, pid, cat) => composee(s, pid, () => true, cat)?.c.montant ?? bornesDeLaComposee(s, pid, cat)?.min ?? 0),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];

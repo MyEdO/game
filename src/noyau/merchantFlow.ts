@@ -92,9 +92,11 @@ import {
   lieuDuGroupe,
   placeServiceMerchantId,
   regionDe,
+  auNouveauMonde,
   ouSeTient,
   tailleDuLieu,
   type MapPlace,
+  type Region,
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDuService } from './lieuFlow';
 import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
@@ -326,6 +328,12 @@ const positionDuMarche = (s: Jeu, compagnie: IdDeCompagnie) => ({ region: region
 /** Une visite de l'étal lue par la cotation d'un bien : l'état et la visite `m`. */
 interface CotationDeLaVisite { s: Jeu; m: Pick<MerchantState, 'compagnie'> }
 
+/** Le facteur des prix d'achat au marché de la région `region` : la majoration de la règle `nouveau-monde-prix` au Nouveau
+ *  Monde (`auNouveauMonde`), 1 ailleurs. Lustria 88 l.9 */
+function facteurDuNouveauMonde(s: Jeu, region: Region | undefined, cat: Catalogue): number {
+  return auNouveauMonde(s.worldMap, region) ? 1 + regle('nouveau-monde-prix', cat) / 100 : 1;
+}
+
 export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalogueDuProcessus()): ContexteDAchat {
   const ent = entiteDuMarchand(s, m);
   const cotisation = cotisationDeLaCompagnie(s, m.compagnie, ent?.merchant?.portee);
@@ -335,10 +343,11 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const articleId = m.selectionRabais?.articleId;
   const position = positionDuMarche(s, m.compagnie);
   const facteurAliments = facteurDuPrixDesAliments(s, position);
+  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat);
   const refusAliments = refusDuPrixDesAliments(s, position);
   return {
     ent, party, payeur, cotisation,
-    ...(facteurAliments === 1 ? {} : { facteurRegional: (id: string) => entreeDe('trappings', id, cat)?.aliment ? facteurAliments : 1 }),
+    ...(facteurAliments === 1 && facteurDuMonde === 1 ? {} : { facteurRegional: (id: string) => facteurDuMonde * (entreeDe('trappings', id, cat)?.aliment ? facteurAliments : 1) }),
     ...(refusAliments ? { refusAliments } : {}),
     ...(beneficiaire && articleId ? { rabaisDIntermede: { beneficiaireId: beneficiaire.id, articleId } } : {}),
   };

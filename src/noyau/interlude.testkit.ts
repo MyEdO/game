@@ -7,7 +7,7 @@
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import type { IdDeSort, IdDeSorteDEtablissement } from './designations';
+import type { IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
@@ -25,9 +25,9 @@ import { tableDIntermede } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts et Défauts, la structure à bâtir et sa Bénédiction, l'établissement visé ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à
+ *  Atouts et Défauts, la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à
  *  la porte. */
-export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; benediction?: IdDeSort; etablissement?: IdDEtablissement; qualites?: readonly string[]; tuteur?: number };
+export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; benediction?: IdDeSort; etablissement?: IdDEtablissement; vehicule?: IdDeVehicule; montant?: number; qualites?: readonly string[]; tuteur?: number };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
@@ -43,6 +43,8 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.vehicule === undefined ? [] : [['interlude', 'vehicule', c.vehicule, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.montant === undefined ? [] : [['interlude', 'montant', c.montant, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ['interlude', 'pratiquer', true, heroId],
   ];

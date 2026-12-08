@@ -79,6 +79,7 @@ export function evaluer<J>(
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('corruption' in f) return ref.corruption?.() ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
+  if ('tailleDuLieu' in f) return lieuNonFige();
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
@@ -130,6 +131,12 @@ export function drDIncantationNonLie(): never {
 /** Un terme `surLaCible` évalué sans référent de cible : anomalie de portée, jamais un 0 muet. #6215 */
 export function cibleNonLiee(): never {
   throw new Error(`#6215 — terme « surLaCible » évalué sans cible (Referent.cible, referentDuLancer).`);
+}
+
+/** Une Taille du lieu évaluée sans avoir été figée à la composition de l'Activité : anomalie de portée, jamais un 0 muet.
+ *  LDB 23 l.118 */
+export function lieuNonFige(): never {
+  throw new Error('terme « tailleDuLieu » évalué hors de la composition qui le fige (`flowDeLActivite`).');
 }
 
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */

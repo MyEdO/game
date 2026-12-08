@@ -26,8 +26,8 @@ import type { IdDeRegion } from '../lib/idDeLieu';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
- *  Activités du groupe, l'argent par Échelon, la Faveur acquise et la Faveur acquittée). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' }>;
+ *  Activités du groupe, l'argent par Échelon, la Faveur acquise, la Faveur acquittée et l'expédition financée). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
@@ -54,9 +54,9 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): string | null =>
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
+ *  héros ; l'expédition financée attend l'interlude suivant ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
  *  est acquittée. Rend les lignes du journal. Hors intermède, l'op n'a pas d'objet : elle crie. LDB 22 l.5, l.12, l.107,
- *  l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 */
+ *  l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ; Lustria 88 l.76-78 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
@@ -80,6 +80,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return [];
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
+  if (o.op === 'financerUneExpedition') return financerUneExpedition(get, set, o, heroIds);
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (groupe || o.op === 'failliteBancaire') {
@@ -91,6 +92,14 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), m] };
   set({ interlude: { ...itl, perHero } });
   return [];
+}
+
+/** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
+ *  (`pendingOrders`), sa mise figée par la composition de l'Activité. Lustria 88 l.76-78 */
+function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): string[] {
+  const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
+  set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
+  return heroIds.map((id) => t('if.expeditionFinancee', { name: nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id), mise }));
 }
 
 /** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDuesDe`, la plus haute, ex aequo la plus

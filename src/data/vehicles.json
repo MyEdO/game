@@ -160,6 +160,11 @@
         "book": "mer-des-griffes",
         "page": 93,
         "quote": "Barge"
+      },
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Barge"
       }
     ],
     "travel": {
@@ -257,6 +262,11 @@
         "book": "mer-des-griffes",
         "page": 93,
         "quote": "Chaloupe"
+      },
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Rowboat"
       }
     ],
     "hull": {
@@ -510,6 +520,11 @@
         "book": "mort-sur-le-reik-compagnon",
         "page": 33,
         "quote": "Esquif de pêche"
+      },
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Skiff"
       }
     ],
     "purchase": {
@@ -563,6 +578,11 @@
         "book": "mort-sur-le-reik-compagnon",
         "page": 33,
         "quote": "Grande Barge"
+      },
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Large Barge"
       }
     ],
     "purchase": {
@@ -616,6 +636,11 @@
         "book": "mort-sur-le-reik-compagnon",
         "page": 33,
         "quote": "Bateau de Patrouille"
+      },
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Patrol Boat"
       }
     ],
     "purchase": {
@@ -711,7 +736,14 @@
           "id": "peu-maniable"
         }
       ]
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Knarr"
+      }
+    ]
   },
   {
     "id": "langskip",
@@ -753,7 +785,14 @@
         "crew": 30
       },
       "traits": []
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Longship"
+      }
+    ]
   },
   {
     "id": "cogue",

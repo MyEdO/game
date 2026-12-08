@@ -31,6 +31,8 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   provenanceDuDecalage: provenanceDeValeurSchema.optional(),
   /** MDG 13 l.166 */
   merChaude: z.literal(true).optional(),
+  /** Lustria 88 l.9 */
+  nouveauMonde: z.literal(true).optional(),
   /** VDM 12 l.147 ; MSRC 04 l.17 */
   milieux: refs('milieu', { min: 1 }).optional(),
   provenanceDesMilieux: provenanceDeValeurSchema.optional(),
@@ -41,4 +43,4 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
     ctx.addIssue({ code: 'custom', path: ['provenanceDuDecalage'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison du décalage de météo.' });
   if (region.milieux !== undefined && region.provenanceDesMilieux === undefined)
     ctx.addIssue({ code: 'custom', path: ['provenanceDesMilieux'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison des milieux de la région.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, contour: { label: 'contour' } }), DE_LA_CARTE);
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, contour: { label: 'contour' } }), DE_LA_CARTE);

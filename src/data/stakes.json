@@ -2864,6 +2864,20 @@
     }
   },
   {
+    "id": "expedition-lustrienne",
+    "type": "stakes",
+    "label": "Issue de l’expédition",
+    "cascade": "combat",
+    "template": "At the start of the next period of downtime, roll 1d100 + the number of gold crowns invested to determine the outcome of the enterprise.",
+    "form": "verbatim",
+    "entryFromSource": true,
+    "source": {
+      "book": "lustria",
+      "page": 216,
+      "note": "Lustria 88 l.78"
+    }
+  },
+  {
     "id": "vdm-symbole-augure",
     "type": "stakes",
     "label": "Symbole de l’augure",
