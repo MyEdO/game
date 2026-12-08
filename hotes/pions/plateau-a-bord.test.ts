@@ -3,8 +3,8 @@
  * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche que le regard `tactique` du
  * noyau montre (`masqueDuRegard`, MyEdO/game#6476), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
  * hauteur de sa case, rangé à la profondeur de sa case au sol ; les cases jouables clefées à leur couche
- * (`cleDeLaCase`) ; la coque d'un navire dessiné posée sous ses ponts, peinte devant ce qui est derrière eux, sans pion
- * pour lui mais à sa place dans l'ordre du tour et le rang des héros ; une coque terrestre gardant son pion ; les
+ * (`cleDeLaCase`) ; la coque d'un navire dessiné posée sous ses ponts, peinte devant ce qui est derrière eux, son pion
+ * réduit à son jeton, à sa place dans l'ordre du tour et le rang des héros ; une coque terrestre gardant son pion ; les
  * arêtes de ses ponts dessinées.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +22,12 @@ import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau, placeDuPion } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
+
+/** Le pion d'un corps que le plateau dessine lui-même : son jeton, un halo sans figure. MyEdO/game#6522 */
+const jetonSansFigure = (pion: Element | null) => {
+  expect(pion?.querySelector('.figurine .halo'), 'son jeton, qui le désigne').toBeTruthy();
+  expect(pion!.querySelector('.corps'), 'sans figure : le plateau le dessine').toBeNull();
+};
 
 /** Les couches que montre `terrain`, et le nombre de ses cases à chacune. */
 const parCouche = (terrain: TerrainEnVue) => terrain.cases.reduce<Record<number, number>>((n, c) => (c ? { ...n, [c.z]: (n[c.z] ?? 0) + 1 } : n), {});
@@ -86,7 +92,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('pose la coque de la barge dessinée sous ses ponts, à son cap, sans pion pour elle ; ses cases levées à la hauteur de son pont, sans flancs dessous', () => {
+  it('pose la coque de la barge dessinée sous ses ponts, à son cap, son pion réduit à son jeton ; ses cases levées à la hauteur de son pont, sans flancs dessous', () => {
     const o = partieDuScenario('embuscade-fluviale', 3, 'auto');
     try {
       const etat = o.partie.etat();
@@ -100,7 +106,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       poserLePas(conteneur, pasDe(etat));
       expect(conteneur.querySelector(`.coque[data-cle="${barge.id}"] use`), 'la coque posée par son dessin').not.toBeNull();
       expect(conteneur.querySelectorAll(`.coque-d-epreuve-S`), 'le dessin du cap S, retourné au cap E').toHaveLength(1);
-      expect(conteneur.querySelector(`.pion[data-id="${barge.id}"]`), 'aucun pion pour la coque').toBeNull();
+      jetonSansFigure(conteneur.querySelector(`.pion[data-id="${barge.id}"]`));
       const pont = terrain.cases.flatMap((c, i) => (c && c.z === 1 && c.piedM > 0 && c.hauteurM <= c.piedM ? [cleDeLaCase(i % terrain.w, Math.floor(i / terrain.w), 1)] : []));
       expect(pont.length, 'une case du pont à la hauteur de la coque').toBeGreaterThan(0);
       for (const cle of pont) {
@@ -142,7 +148,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const etat = o.partie.etat();
       const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id))!;
       expect(barge, 'la barge au plateau du pas').toBeDefined();
-      expect(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`), 'aucun pion pour la barge').toBeNull();
+      jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
       expect([...racine.querySelectorAll<HTMLElement>('.ordre li')].map((li) => li.dataset.bulle), 'la barge dans l’ordre du tour').toContain(barge.nom);
       expect(racine.querySelector('.rang-heros')!.textContent, 'la barge au rang des héros').toContain(barge.nom);
     } finally {
@@ -218,13 +224,32 @@ describe('une coque terrestre dessinée sur l’écran de combat des pions (MyEd
     return { ...v, vues: { S: svg('S'), N: svg('N') }, sommetDesVues: y / 2 };
   }));
 
-  it('dessine la diligence entière par le plateau, à son cap, sans pion pour elle', () => {
+  it('dessine la diligence entière par le plateau, à son cap, son pion réduit à son jeton', () => {
     const { id, terrain, conteneur } = diligenceALEcran();
     expect(terrain.parLeMonde).toEqual([id]);
     expect(terrain.coques.map((c) => c.id)).toEqual([id]);
-    expect(conteneur.querySelector(`.pion[data-id="${id}"]`), 'aucun pion pour la diligence').toBeNull();
+    jetonSansFigure(conteneur.querySelector(`.pion[data-id="${id}"]`));
     expect(conteneur.querySelector(`.plateau-sol .coque[data-cle="${id}"] use`), 'son dessin posé').not.toBeNull();
     expect(conteneur.querySelector('.plateau-sol [class^="vue-d-epreuve-"]'), 'sa vue définie au plateau').not.toBeNull();
+  });
+});
+
+describe('une structure de siège sur l’écran de combat des pions (MyEdO/game#6522)', () => {
+  sousLaCadence();
+  poserLEcranDeJsdom();
+
+  it('réduit le pion de chaque structure à son jeton : le plateau la dessine par la pièce de son arête', () => {
+    const o = partieDuScenario('siege-enceinte', 1, 'auto');
+    try {
+      const etat = o.partie.etat();
+      const structures = plateauEnVue(etat).filter((c) => etat.battle!.combatants.find((b) => b.id === c.id)?.structureEdge);
+      expect(structures.length, 'les structures du scénario au plateau').toBeGreaterThan(0);
+      const conteneur = document.createElement('div');
+      poserLePas(conteneur, pasDe(etat));
+      for (const c of structures) jetonSansFigure(conteneur.querySelector(`.pion[data-id="${c.id}"]`));
+    } finally {
+      o.partie.fermer();
+    }
   });
 });
 

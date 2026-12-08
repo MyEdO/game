@@ -44,7 +44,7 @@ import {
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau } from './plateau';
-import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
+import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -81,8 +81,8 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
-function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
-  const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
+  const dessin = parLeMonde ? jeton(c) : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
   if (sourcesDesFigurines.get(el) === dessin) return;
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
@@ -92,8 +92,8 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus, aucun pour un véhicule que le plateau montre lui-même
- *  (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
+ *  montre lui-même (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
@@ -105,7 +105,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
-  const pions = pionsDu(pas).filter((c) => !pas.terrain.parLeMonde.includes(c.id));
+  const pions = pionsDu(pas);
   for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
   for (const c of pions) {
     let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
@@ -115,7 +115,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
       el.className = `pion camp-${c.camp}`;
       calque.append(el);
     }
-    poserLaFigurine(el, c);
+    poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
     const [x, y, z] = c.pos!;
     const place = placeDuPion(plateau, x, y, c.empreinte, z);
     el.dataset.px = String(place.px);

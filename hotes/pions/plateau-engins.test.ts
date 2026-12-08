@@ -1,6 +1,6 @@
 /**
  * Les engins de siège posés sur le plateau des pions (MyEdO/game#6522) : la projection sert le dessin entier (`vues`) de
- * chaque engin posé, à son cap, sous le centre de son empreinte, et le plateau le montre lui-même, sans pion.
+ * chaque engin posé, à son cap, sous le centre de son empreinte, et le plateau le montre lui-même, son pion réduit à son jeton.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';

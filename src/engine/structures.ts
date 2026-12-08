@@ -139,6 +139,9 @@ export function structureAimCell(from: { x: number; y: number }, target: Pick<Co
   return faces.reduce((best, f) => (cheb(f) < cheb(best) ? f : best));
 }
 
+/** L'id du combattant de la structure posée sur l'arête `w` d'une scène. */
+export const idDeLaStructure = (w: { x: number; y: number; side: string; z?: number }): string => `structure-${w.x}-${w.y}-${w.side}-${w.z ?? 0}`;
+
 /** Adaptateur de `inanimateCombatant` (builder UNIQUE des objets inanimés) pour une structure de siège
  *  (`structures.json`). `E = BE × 10` (la table ADE II donne le Bonus d'Endurance ⇒ `bonus(E)` retrouve
  *  `BE`) ; `wounds = Blessures`. Les Atouts Résistant/Impénétrable sont posés en `traits` (lus par

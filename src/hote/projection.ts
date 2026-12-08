@@ -14,6 +14,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
+  idDeLaStructure,
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
@@ -335,8 +336,9 @@ export interface TerrainEnVue {
    *  cap (`vueAuCap`), et la case la plus au fond de ses ponts ou de son empreinte (`depth` la plus petite) : il se
    *  peint juste avant elle. MyEdO/game#6461 MyEdO/game#6491 MyEdO/game#6522 */
   coques: { id: string; centre: [x: number, y: number]; hM: number; fond: [x: number, y: number]; dessin: VueDuVehicule }[];
-  /** Les ids des corps que le plateau montre lui-même, sans pion : les navires posés par leurs ponts
-   *  (`provenanceDesNavires`), ses cases, et les coques et engins dessinés (`coques`). MyEdO/game#6461 MyEdO/game#6491 */
+  /** Les ids des corps que le plateau montre lui-même, que leur pion désigne sans figure : les navires posés par leurs
+   *  ponts (`provenanceDesNavires`), ses cases, les coques et engins dessinés (`coques`), et la structure de chaque
+   *  arête qui en porte une (`idDeLaStructure`), dessinée par sa pièce. MyEdO/game#6461 MyEdO/game#6491 MyEdO/game#6522 */
   parLeMonde: string[];
   /** Les arêtes dessinées de la scène, ponts des navires compris (`toutesLesAretesDeLaScene`), dont une case est montrée
    *  et connue à leur couche ou au-dessus (le mur d'un étage sous le plancher du dessus), chacune avec son pied, ses
@@ -736,7 +738,7 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
     const hM = coque ? 0 : displayHeightAt(scene, entite.pos.x, entite.pos.y, entite.z ?? 0, cat);
     return [{ id, centre: [centre.x, centre.y] as [number, number], hM, fond: [fond.x, fond.y] as [number, number], dessin, cases, piedM: coque ? coque.hauteurM : null }];
   });
-  const parLeMonde = [...new Set([...posees.map(([, id]) => id), ...coques.map(({ id }) => id)])];
+  const parLeMonde = [...new Set([...posees.map(([, id]) => id), ...coques.map(({ id }) => id), ...(scene.walls ?? []).filter((w) => w.structure).map(idDeLaStructure)])];
   const piedDesCases = new Map(coques.flatMap(({ cases, piedM }) => (piedM === null ? [] : cases.map((c) => [cleDeLaCase(c.x, c.y, c.z ?? 0), piedM] as const))));
   const pieds = new Map(poses.flatMap((pose) => (pose.entId === undefined ? [] : [[pose.entId, pose.piedM] as const])));
   return { couches, faces, dessins, pieds, toits, aretes: toutesLesAretesDeLaScene(scene, cat), dessinsDArete: dessinsDesAretes(scene, cat), lueurs, horsCarte, motifs, coques, piedDesCases, hauteursParCouche: hauteursDesCouches(couches), parLeMonde };

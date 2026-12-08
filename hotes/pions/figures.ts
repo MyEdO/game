@@ -554,6 +554,13 @@ const vehicule = ({ svg, miroir }: VueDuVehicule) => {
   return `<g transform="scale(${miroir ? -1 : 1},1)">${imbrique(svg, x, y, largeur, hauteur)}</g>`;
 };
 
+/** Le jeton d'un corps que le plateau dessine lui-même (`TerrainEnVue.parLeMonde`) : son seul halo, à la largeur de
+ *  son dessin entier s'il en a un, qui s'allume quand il agit ou qu'on le vise, sans figure ni socle. MyEdO/game#6522 */
+export function jeton(apparence: ApparenceDePion): string {
+  const rx = apparence.vue ? cadreDuDessin(apparence.vue.svg)[2] / 4 : 42;
+  return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" aria-hidden="true"><ellipse class="halo" cx="0" cy="0" rx="${rx}" ry="${rx / 2}"/></svg>`;
+}
+
 /** La figurine sur son socle : un `<svg>` dont le pied est au bas, tournée vers la droite (héros) ou la gauche ; celle
  *  d'un véhicule, son dessin entier à son cap, sans socle, sur un halo à la largeur de son empreinte. MyEdO/game#6491 */
 export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {

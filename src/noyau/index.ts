@@ -72,6 +72,7 @@ export {
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
+export { idDeLaStructure } from '../engine/structures';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
