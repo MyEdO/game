@@ -54,7 +54,7 @@ import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
+import { apportAtteint, croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -368,11 +368,12 @@ function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'riches
   }, ecrite);
 }
 
-/** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de sa croissance
- *  (`croissanceDuLieu`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint. Lustria 86 l.74 */
+/** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de la croissance qu'il déclare
+ *  (`MapPlace.croissance`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint, ni la croissance qu'il reçoit
+ *  d'une règle (`partoutSous`). Lustria 86 l.5, l.74 */
 export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   const monde = ctx.monde;
-  const commerce = monde && croissanceDuLieu(place, monde.cat)?.commerce;
+  const commerce = monde && place.croissance && croissanceDuLieu(place, monde.cat)?.commerce;
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }
 
@@ -657,7 +658,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest?.quality ?? q, s.rest?.quality);
+    const qualite = apportAtteint(def?.niveaux, niveau, 'rest')?.quality ?? s.rest?.quality;
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });

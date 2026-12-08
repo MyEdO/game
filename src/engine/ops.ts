@@ -1581,6 +1581,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.mod != null ? { mod: o.mod } : {}),
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
+          ...(o.sort ? { sort: o.sort } : {}),
+          ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };
         if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, sujets, ctx);
         else if (o.minutes != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.minutes, sujets, ctx);
@@ -1590,7 +1592,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         target.castPenalties = [...(target.castPenalties ?? []), cp];
         const { rounds: _rounds, minutes: _minutes, hours: _hours, days: _days, weeks: _weeks, ...charge } = o;
-        appliquer(charge, cp.roundsLeft != null ? { scale: 'rounds', left: cp.roundsLeft } : cp.untilTime != null ? { scale: 'clock', until: cp.untilTime } : undefined);
+        appliquer(charge, cp.roundsLeft != null ? { scale: 'rounds', left: cp.roundsLeft } : cp.untilTime != null ? { scale: 'clock', until: cp.untilTime } : cp.aventure ? { scale: 'adventure' } : undefined);
         break;
       }
       case 'objetPerdu': {
@@ -1609,11 +1611,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantReverseToken': {
+        if (o.deLaBenediction) throw new Error('grantReverseToken : la Bénédiction de l’établissement choisi se résout à la composition (`flowDeLActivite`).');
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'adventure' }, reverseToken: {
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
           ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
+          ...(o.sort ? { sort: o.sort.id } : {}),
         } });
         appliquer(o);
         break;
@@ -1848,7 +1852,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: duree,
           freeReroll: true,
           ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
-          ...(o.enAventure ? { relanceEnAventure: true as const } : {}),
         });
         appliquer(o, duree);
         break;
@@ -2286,6 +2289,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'apporterDuFret':
       case 'echangerDuRavitaillement':
       case 'detruireDesStructures':
+      case 'ravitaillementEnPlus':
       case 'sinistreDesCoques':
       case 'annoncerLaRuine':
       case 'bloquerLePort':
@@ -2314,6 +2318,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'testDExposition':
       case 'argentParEchelon':
       case 'faveurAcquise':
+      case 'faveurAcquittee':
+      case 'inversionDuJet':
+      case 'devoirsDuPouvoirLeves':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
@@ -2475,6 +2482,31 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, maladresseIgnoree: true });
+        appliquer(o, duree);
+        break;
+      }
+      // Lustria 86 l.82
+      case 'competenceDeBase': {
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, competenceDeBase: o.skill.id });
+        appliquer(o, duree);
+        break;
+      }
+      // Lustria 86 l.82
+      case 'sortOuvert': {
+        const spell = garanti(o.spell, 'sortOuvert', 'sort ouvert résolu avant la pose (`jouerLesSejours`)').id;
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}) } });
+        appliquer(o, duree);
+        break;
+      }
+      // Lustria 86 l.90
+      case 'retraitParDetermination': {
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
         appliquer(o, duree);
         break;
       }

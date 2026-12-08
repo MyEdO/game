@@ -112,9 +112,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
     case 'contenanceAFlot': return cond.kind === kind ? cond : { kind, min: 1 };
     case 'interlude': return { kind };
+    case 'dirigeant': return cond.kind === kind ? cond : { kind };
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'regle': {

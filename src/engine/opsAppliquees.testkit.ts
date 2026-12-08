@@ -94,7 +94,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'prayerForAction', ops: [{ op: 'prayerForAction', durationRounds: 5 }], attendus: () => unique({ op: 'prayerForAction' }, { rounds: 5 }) },
   { nom: 'forbidFlee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'forbidFlee' }], attendus: () => unique({ op: 'forbidFlee' }, { rounds: 3 }) },
   { nom: 'ignoreStatePenalties', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'ignoreStatePenalties', count: 1 }], attendus: () => unique({ op: 'ignoreStatePenalties', count: 1 }, { rounds: 3 }) },
-  { nom: 'freeReroll', ops: [{ op: 'freeReroll', competences: ['calme'], pourLaProchaineAventure: true }], attendus: () => unique({ op: 'freeReroll', competences: ['calme'], pourLaProchaineAventure: true }) },
+  { nom: 'freeReroll', ops: [{ op: 'freeReroll', competences: ['calme'], pourLaProchaineAventure: 'pendant' }], attendus: () => unique({ op: 'freeReroll', competences: ['calme'], pourLaProchaineAventure: 'pendant' }) },
   { nom: 'critTwice', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'critTwice' }], attendus: () => unique({ op: 'critTwice' }, { rounds: 3 }) },
   { nom: 'suppressPsych', ctx: PENDANT_3_ROUNDS, porteur: { psychTraits: [{ type: 'animosite', cible: cibleDeRef({ id: 'tout' }) }] }, ops: [{ op: 'suppressPsych' }], attendus: () => unique({ op: 'suppressPsych' }, { rounds: 3 }) },
   { nom: 'suffocate', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'suffocate' }], attendus: () => unique({ op: 'suffocate' }, { rounds: 3 }) },
@@ -141,7 +141,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }),
   },
   { nom: 'charDRBonus', ops: [{ op: 'charDRBonus', characteristic: 'force-mentale', bonus: { bonusOf: 'force-mentale' }, durationRounds: 2 }], attendus: () => unique({ op: 'charDRBonus', characteristic: 'force-mentale', bonus: 4 }, { rounds: 2 }) },
-  { nom: 'chanceInterdite', ops: [{ op: 'chanceInterdite', characteristic: 'force-mentale', pourLaProchaineAventure: true }], attendus: () => unique({ op: 'chanceInterdite', characteristic: 'force-mentale', pourLaProchaineAventure: true }) },
+  { nom: 'chanceInterdite', ops: [{ op: 'chanceInterdite', characteristic: 'force-mentale', pourLaProchaineAventure: 'pendant' }], attendus: () => unique({ op: 'chanceInterdite', characteristic: 'force-mentale', pourLaProchaineAventure: 'pendant' }) },
   {
     nom: 'effetDurable puis sa levée', ops: [{ op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, { op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }],
     attendus: () => [{ op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' } }, { op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, valeur: -1 }],

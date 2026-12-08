@@ -136,7 +136,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
         const propres = evs[i].ops.filter((o) => !('groupe' in o && o.groupe));
         expect(perHeroOf(h.id).left, `seed ${seed} : Activités de ${h.label}`).toBe(Math.max(0, 2 + delta(propres) + delta(deGroupe)));
         expect(banc.getState().party[i].fortune ?? 0, 'la Chance courante ne bouge pas').toBe(fortunes[i]);
-        expect(fortuneMax(banc.getState().party[i])).toBe(maxima[i] + (evs[i].id === 'un-homme-averti-en-vaut-deux' ? 1 : 0));
+        expect(fortuneMax(banc.getState().party[i]), 'un maximum « pendant la prochaine aventure » attend la clôture').toBe(maxima[i]);
       });
       // Bourses (LDB 22 l.36, l.115) : le Prévôt, tiré par qui que ce soit, ôte 30 % à chacun, une fois ;
       // le Kleptomane ôte 50 % au seul héros qui l'a tiré. Oracle par id d'Événement.
@@ -198,13 +198,12 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(perHeroOf(party[0].id).evenement?.roll).toBe(PREVOT);
     expect(banc.getState().interlude!.modificateurs).toEqual([{ op: 'perteDeBourse', pct: 30, source: 'le-prevot-arrive' }]);
     expect(toBrass(partyMoneyTotal(banc.getState)), 'la bourse a encaissé avant la fin des tirages').toBe(avant);
-    // Héros B : « Un homme averti en vaut deux » (+1 au maximum de Chance pour la prochaine aventure, LDB 22 l.48).
+    // Héros B : « Un homme averti en vaut deux » (+1 au maximum de Chance lors de la prochaine aventure, LDB 22 l.48).
     banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[1].id);
     banc.getState().jetValider('cascade');
     expect(perHeroOf(party[1].id).evenement?.roll).toBe(AVERTI);
     expect(banc.getState().party[1].fortune, 'la Chance courante ne bouge pas').toBe(fortune0);
-    expect(fortuneMax(banc.getState().party[1])).toBe(max0 + 1);
-    expect(banc.getState().party[1].activeEffects?.find((e) => e.attrMods?.fortune)?.duration).toEqual({ scale: 'adventure' });
+    expect(fortuneMax(banc.getState().party[1]), 'le +1 attend la clôture de l’interlude').toBe(max0);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(avant);
     expect(banc.getState().interlude!.phase, 'les Activités ont ouvert avant le dernier dé').toBe('tirage');
     // Étape FINALE : le dénouement de GROUPE ponctionne, et les Activités ouvrent.

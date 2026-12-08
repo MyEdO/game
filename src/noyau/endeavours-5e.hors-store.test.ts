@@ -21,7 +21,7 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -121,14 +121,15 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
 });
 
 describe('Combat Training et Levy : une relance d’un Test de combat pour l’aventure suivante (CRB 048 l.74-76 ; CRB 046 l.47-49)', () => {
-  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && !!o.enAventure));
+  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && o.competences?.includes('corps-a-corps')));
 
-  it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps en aventure, pas pour un autre Test ni à l’intermède', () => {
+  it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps après la clôture, pas pour un autre Test ni à l’intermède', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
-    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc)]).toEqual([null, 1]);
-    expect([freeRerollOf(lui(banc), 'corps-a-corps', false), freeRerollOf(lui(banc), 'charme', false), freeRerollOf(lui(banc), 'corps-a-corps', true)]).toEqual([true, false, false]);
+    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps')]).toEqual([null, 1, false]);
+    clore(banc);
+    expect([freeRerollOf(lui(banc), 'corps-a-corps'), freeRerollOf(lui(banc), 'charme')]).toEqual([true, false]);
   });
 
   it('cumulable : deux Endeavours, deux relances', () => {
@@ -136,6 +137,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     ouvrir(banc, () => undefined, 2);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
+    clore(banc);
     expect((lui(banc).activeEffects ?? []).filter((e) => e.freeReroll)).toHaveLength(2);
   });
 
@@ -144,7 +146,8 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     ouvrir(banc, (t) => (t === 'evenements-regionaux' ? rangeeDe(t, (o) => o.op === 'revenusDIntermede' && !!o.activitesComptees) : undefined));
     pratiquer(banc.getState, lui(banc).id, entree5e((a) => a.resolver === 'income').id);
     jouerLeJet(banc, true);
-    expect(freeRerollOf(lui(banc), 'projectiles', false)).toBe(true);
+    clore(banc);
+    expect(freeRerollOf(lui(banc), 'projectiles')).toBe(true);
   });
 });
 
@@ -169,9 +172,9 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     pratiquer(banc.getState, 'B', CONSULTER.id);
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet]).toEqual(['B', { skill: { id: 'ragot' } }]);
     confirmerLeTestDuFlow(banc, true, 1);
-    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true)])
+    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir')])
       .toEqual([true, [['B', NIVEAU, 'due']], true]);
-    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
+    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir')]).toEqual([undefined, false]);
   });
 
   it('échec : ni expert, ni Faveur, ni relance (maison), l’Endeavour dépensé', () => {
@@ -180,7 +183,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
     confirmerLeTestDuFlow(banc, false, -1);
-    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir', true), banc.getState().interlude!.perHero.B.left])
+    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir'), banc.getState().interlude!.perHero.B.left])
       .toEqual([undefined, [], false, avant - 1]);
   });
 
@@ -189,7 +192,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
-    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
+    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir')])
       .toEqual([null, 1, ['B'], true]);
   });
 });

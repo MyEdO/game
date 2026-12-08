@@ -48,24 +48,30 @@ const nomLitteral = name => name && (ts.isIdentifier(name) || ts.isPrivateIdenti
 
 const expandPath = path => path.reduce((paths, key) => paths.flatMap(p => (Array.isArray(key) ? key : [key]).map(k => [...p, k])), [[]])
 
-export function champsDeclares(schema, visitNode = () => {}) {
-  const champs = new Map()
-  const ancetres = new Set()
-  const visit = (node, path) => {
-    if (!node || ancetres.has(node)) return
-    visitNode(node, path)
-    ancetres.add(node)
-    for (const e of enfantsDe(node)) {
+/** La clé de donnée d'un enfant de schéma : son champ, `[]` ou `{}` ; `undefined` pour un enfant au même chemin de donnée
+ *  (membre d'union, enveloppe, option). */
+const cleDEnfant = e => e.cle ?? (e.segment === '[]' || e.segment === '{}' ? e.segment : undefined)
+
+/** Le schéma au chemin de donnée de `departs` : les nœuds de ce chemin (eux et leurs enfants sans clé, à point fixe), et,
+ *  par clé de donnée dans l'ordre de `enfantsDe`, les nœuds qu'elle atteint et si elle est un champ déclaré (et non un
+ *  segment `[]` ou `{}`). Les enregistrements à clé libre (`{clé}`) ne se descendent pas. */
+function auChemin(departs) {
+  const noeuds = new Set(), pas = new Map()
+  const visiter = noeud => {
+    if (!noeud || noeuds.has(noeud)) return
+    noeuds.add(noeud)
+    for (const e of enfantsDe(noeud)) {
       if (e.segment === '{clé}') continue
-      const key = e.cle ?? (e.segment === '[]' || e.segment === '{}' ? e.segment : undefined)
-      const p = key === undefined ? path : [...path, key]
-      if (e.cle !== undefined) champs.set(JSON.stringify(p), p)
-      visit(e.noeud, p)
+      const cle = cleDEnfant(e)
+      if (cle === undefined) { visiter(e.noeud); continue }
+      const suite = pas.get(cle) ?? { departs: [], declare: false }
+      suite.departs.push(e.noeud)
+      suite.declare ||= e.cle !== undefined
+      pas.set(cle, suite)
     }
-    ancetres.delete(node)
   }
-  visit(schema, [])
-  return [...champs.values()]
+  for (const noeud of departs) visiter(noeud)
+  return { noeuds, pas }
 }
 
 /** La JOINTURE des chargements : chaque accès, cast, annotation ou appel de `files` relié à un dataset
@@ -400,31 +406,6 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
   return { claims, reads, unresolved }
 }
 
-/** Les preuves rattachées à chaque préfixe exact d'un chemin de dataset. */
-function indexerRattachements() {
-  const noeud = () => ({ enfants: new Map(), preuves: [] })
-  const racine = noeud()
-  return {
-    ajouter(preuve) {
-      let courant = racine
-      for (const cle of preuve.path) {
-        if (!courant.enfants.has(cle)) courant.enfants.set(cle, noeud())
-        courant = courant.enfants.get(cle)
-      }
-      courant.preuves.push(preuve)
-    },
-    *leLongDe(chemin) {
-      let courant = racine
-      yield* courant.preuves
-      for (const cle of chemin) {
-        courant = courant.enfants.get(cle)
-        if (!courant) break
-        yield* courant.preuves
-      }
-    },
-  }
-}
-
 export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, programme = null, fichiers = null } = {}) {
   const files = fichiers ?? [...RACINES_PRESENTES, 'scripts'].flatMap(dir => listerArbre(join(root, dir), {
     filtre: rel => estModule(rel) && (!estFichierVitest(rel) || /-guard\./.test(rel)) &&
@@ -467,73 +448,92 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
     const envelope = typeNomme('src/data/schemas/grammaire/document.ts', 'EnveloppeDocument')
     const variant = typeNomme('src/data/schemas/grammaire/valeurs.ts', 'Variant')
     const absent = [], counts = []
-    const pasParSite = new WeakMap()
-    const pasDansLeType = (site, type, cle) => {
-      if (!type) return []
-      let parType = pasParSite.get(site)
-      if (!parType) pasParSite.set(site, parType = new WeakMap())
-      let parCle = parType.get(type)
-      if (!parCle) parType.set(type, parCle = new Map())
-      if (!parCle.has(cle)) parCle.set(cle, step(checker, [type], cle, site))
-      return parCle.get(cle)
+    // Le pas d'un type par une clé (`step`) : `getTypeOfSymbolAtLocation` sur un site qui n'est pas un identifiant rend le
+    // type de la propriété quel que soit ce site ; il se demande une fois par type et par clé, au premier site du type.
+    const sites = new Map()
+    const vus = (types, site) => {
+      for (const type of types) if (!sites.has(type.id)) sites.set(type.id, site)
+      return types
     }
+    const uniques = types => [...new Map(types.map(type => [type.id, type])).values()]
+    const pasParType = new Map()
+    const pasDe = (types, cle) => uniques(types.flatMap(type => {
+      const question = `${type.id}|${cle}`
+      if (!pasParType.has(question)) pasParType.set(question, vus(step(checker, [type], cle, sites.get(type.id)), sites.get(type.id)))
+      return pasParType.get(question)
+    }))
+    const clesDEnveloppe = new Set(CLES_ENVELOPPE)
+    const enveloppes = new Map()
+    const enveloppeA = cle => {
+      if (!envelope || !clesDEnveloppe.has(cle)) return []
+      if (!enveloppes.has(cle)) enveloppes.set(cle, vus(step(checker, [envelope.type], cle, envelope.node).slice(0, 1), envelope.node))
+      return enveloppes.get(cle)
+    }
+    let idSuivant = 0
+    const ids = new WeakMap()
+    const idDe = objet => {
+      if (!ids.has(objet)) ids.set(objet, idSuivant++)
+      return ids.get(objet)
+    }
+    const cleDesTypes = types => types.map(type => type.id).sort((x, y) => x - y).join(',')
+    const branche = () => ({ enfants: new Map(), preuves: [], lu: false })
     for (const d of definitions) {
-      const common = []
-      const variants = []
-      const declared = champsDeclares(d.schema, (node, path) => {
-        if (shared.has(node)) common.push({ path, ...shared.get(node), existence: true })
-        if (variant && classeDeProduit(node)?.fabrique === 'variantOf') {
-          common.push({ path, ...variant })
-          variants.push(path)
+      // Les vues TS et les lectures du dataset, rattachées à leur chemin.
+      const racine = branche()
+      const brancheDe = chemin => chemin.reduce((b, cle) => b.enfants.get(cle) ?? b.enfants.set(cle, branche()).get(cle), racine)
+      for (const preuve of claims) if (preuve.file === d.file && preuve.path.every(cle => typeof cle === 'string')) brancheDe(preuve.path).preuves.push(preuve)
+      if (contrats.has(d.file)) racine.preuves.push(contrats.get(d.file))
+      for (const lu of reads) if (lu.file === d.file) for (const chemin of expandPath(lu.path)) brancheDe(chemin).lu = true
+      // La descente visite chaque ÉTAT une fois : la clé et les nœuds de schéma au chemin, la branche des vues et des
+      // lectures, les types hérités des preuves (initiales, ou projetées par une variante), ceux de l'enveloppe au chemin, et
+      // les types initiaux des deux chemins parents (base d'une projection de variante). Deux chemins au même état ont le
+      // même verdict : un champ absent se nomme au premier chemin qui atteint son état.
+      const etats = new Set()
+      let declares = 0, manquants = 0
+      const visiter = ({ departs, chemin, b, heritees, ancetres, declare, exactes }) => {
+        const { noeuds, pas: suites } = auChemin(departs)
+        const etat = [[...noeuds].map(idDe).sort((x, y) => x - y).join(), b ? idDe(b) : '', cleDesTypes(heritees.initiaux), cleDesTypes(heritees.projetes), cleDesTypes(exactes), ...ancetres.map(cleDesTypes), declare, chemin.at(-1)].join('|')
+        if (etats.has(etat)) return
+        etats.add(etat)
+        // Typent le champ : une preuve au-delà de son rattachement, ou rattachée au chemin par existence (grammaire partagée,
+        // enveloppe de document).
+        let typant = heritees.initiaux.length > 0 || heritees.projetes.length > 0 || exactes.length > 0
+        const initiaux = [...heritees.initiaux, ...exactes]
+        for (const preuve of b?.preuves ?? []) initiaux.push(...vus([preuve.type], preuve.node))
+        let variante = false, document = false
+        for (const noeud of noeuds) {
+          const commun = shared.get(noeud)
+          if (commun) {
+            initiaux.push(...vus([commun.type], commun.node))
+            typant = true
+          }
+          const fabrique = classeDeProduit(noeud)?.fabrique
+          if (variant && fabrique === 'variantOf') {
+            initiaux.push(...vus([variant.type], variant.node))
+            variante = true
+          }
+          if (fabrique === 'document') document = true
         }
-        if (envelope && classeDeProduit(node)?.fabrique === 'document') {
-          for (const key of CLES_ENVELOPPE) {
-            const types = step(checker, [envelope.type], key, envelope.node)
-            if (types.length) common.push({ path: [...path, key], type: types[0], node: envelope.node, existence: true })
+        // Les projections d'une variante se lisent dans les types initiaux de sa base, deux pas plus haut.
+        const projetes = variante ? [...heritees.projetes, ...(ancetres[0] ?? initiaux)] : heritees.projetes
+        if (declare) {
+          declares++
+          if (!b?.lu && !typant) {
+            absent.push(`${d.file}:${chemin.join('.').replaceAll('.[]', '[]').replaceAll('.{}', '{}')}`)
+            manquants++
           }
         }
-      })
-      const rattachements = indexerRattachements()
-      for (const preuve of claims) if (preuve.file === d.file) rattachements.ajouter(preuve)
-      const contrat = contrats.get(d.file)
-      if (contrat) rattachements.ajouter(contrat)
-      for (const preuve of common) rattachements.ajouter(preuve)
-      const typePaths = new Map()
-      const typesAt = (claim, path) => {
-        let cache = typePaths.get(claim)
-        if (!cache) typePaths.set(claim, cache = new Map([['[]', [claim.type]]]))
-        const key = JSON.stringify(path)
-        if (!cache.has(key)) {
-          const cle = path.at(-1)
-          const parents = typesAt(claim, path.slice(0, -1))
-          cache.set(key, [...new Set(parents.flatMap(type => pasDansLeType(claim.node, type, cle)))])
-        }
-        return cache.get(key)
-      }
-      const readPaths = new Set(reads.filter(r => r.file === d.file).flatMap(r => expandPath(r.path).map(p => JSON.stringify(p))))
-      // Les projections se lisent dans les preuves initiales avant d'entrer elles-mêmes dans l'index.
-      const projections = []
-      for (const path of variants) {
-        const base = path.slice(0, -2)
-        for (const preuve of rattachements.leLongDe(base)) {
-          const types = typesAt(preuve, base.slice(preuve.path.length))
-          for (const type of types) projections.push({ path, type, node: preuve.node })
+        const suivants = [...ancetres, uniques(initiaux)].slice(-2)
+        for (const [cle, suite] of suites) {
+          visiter({
+            departs: suite.departs, chemin: [...chemin, cle], b: b?.enfants.get(cle) ?? null,
+            heritees: { initiaux: pasDe(initiaux, cle), projetes: pasDe(projetes, cle) },
+            ancetres: suivants, declare: suite.declare, exactes: document ? enveloppeA(cle) : [],
+          })
         }
       }
-      for (const preuve of projections) rattachements.ajouter(preuve)
-      const typeExplicite = (path) => {
-        for (const preuve of rattachements.leLongDe(path)) {
-          const suite = path.slice(preuve.path.length)
-          if ((suite.length || preuve.existence) && typesAt(preuve, suite).length) return true
-        }
-        return false
-      }
-      let missing = 0
-      for (const path of declared) {
-        const read = readPaths.has(JSON.stringify(path))
-        if (!read && !typeExplicite(path)) { absent.push(`${d.file}:${path.join('.').replaceAll('.[]', '[]').replaceAll('.{}', '{}')}`); missing++ }
-      }
-      counts.push({ file: d.file, declares: declared.length, absents: missing })
+      visiter({ departs: [d.schema], chemin: [], b: racine, heritees: { initiaux: [], projetes: [] }, ancetres: [], declare: false, exactes: [] })
+      counts.push({ file: d.file, declares, absents: manquants })
     }
     return { absents: absent.sort(), datasets: counts, chargementsNonResolus: [...unresolved].sort() }
   } finally { if (!programme) session.dispose() }
@@ -586,11 +586,25 @@ function aliasAdoptants(root, program, files) {
   return adoptants
 }
 
+/** Les clés de donnée de `ici` (`auChemin`) par lesquelles passe au moins un champ déclaré. */
+function clesVersUnChamp(ici) {
+  const porteUnChamp = departs => {
+    const vus = new Set()
+    const chercher = noeud => {
+      if (!noeud || vus.has(noeud)) return false
+      vus.add(noeud)
+      return enfantsDe(noeud).some(e => e.segment !== '{clé}' && (e.cle !== undefined || chercher(e.noeud)))
+    }
+    return departs.some(chercher)
+  }
+  return [...ici.pas].filter(([, suite]) => suite.declare || porteUnChamp(suite.departs)).map(([cle]) => cle)
+}
+
 /**
  * Les CIBLES de catalogue du rapport des consommateurs par champ, DÉRIVÉES de la jointure : pour chaque
  * def, le type que ses chargements donnent EXPLICITEMENT à son ENTRÉE (élément du tableau racine, valeur
  * d'un enregistrement racine, rangée d'un document à rangées, sinon la racine), domicilié au module qui le déclare, avec les clés de
- * l'entrée au schéma (`champsDeclares`, sceau `document()` descendu). Un type atteint par plusieurs defs
+ * l'entrée au schéma (`auChemin`, sceau `document()` descendu). Un type atteint par plusieurs defs
  * est UNE cible, à l'union de leurs clés. Un def dont aucun chargement ne nomme l'entrée SORT avec la
  * raison mesurée. Ordre total : cibles par `(home, position)`, sorties par `file`.
  */
@@ -602,10 +616,16 @@ export function ciblesDeCatalogue(root, session, files, definitions = SCHEMA_DEF
   for (const d of [...definitions].sort((a, b) => parUnites(a.file, b.file))) {
     // L'ENTRÉE d'un document à rangées est sa rangée (`documentARangees.mts`, #3012).
     const aRangees = estDocumentARangees(d.schema, d.famille)
-    const entree = aRangees ? ['entries', '[]'] : []
-    const declares = champsDeclares(d.schema).filter(p => entree.every((k, i) => p[i] === k))
-    while (declares.length && ['[]', '{}'].includes(declares[0][entree.length]) && declares.every(p => p[entree.length] === declares[0][entree.length])) entree.push(declares[0][entree.length])
-    const cles = declares.filter(p => p.length === entree.length + 1).map(p => p.at(-1))
+    const entree = []
+    let ici = auChemin([d.schema])
+    const avancer = cle => {
+      ici = auChemin(ici.pas.get(cle)?.departs ?? [])
+      entree.push(cle)
+    }
+    if (aRangees) for (const cle of ['entries', '[]']) avancer(cle)
+    // L'entrée descend tant que tout champ déclaré au-delà passe par un même segment `[]` ou `{}`.
+    for (let vers = clesVersUnChamp(ici); vers.length === 1 && ['[]', '{}'].includes(vers[0]); vers = clesVersUnChamp(ici)) avancer(vers[0])
+    const cles = [...ici.pas].filter(([, suite]) => suite.declare).map(([cle]) => cle)
     const duDataset = claims.filter(c => c.file === d.file)
     const vues = duDataset.filter(c => c.path.length <= entree.length && c.path.every((k, i) => entree[i] === k))
     // Une entrée DÉRIVÉE n'a pas de déclaration propre — instanciation d'alias générique (`DatasetDuDocument`), ou
