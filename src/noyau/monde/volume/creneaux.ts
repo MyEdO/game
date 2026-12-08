@@ -9,9 +9,9 @@ import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { DIR4_ORDER, DIR8_DELTA } from '../../../geometry/dir8';
 import { isoPxToM } from '../iso';
-import { METRES_PER_LEVEL, gradeBetween } from '../relief';
+import { METRES_PER_LEVEL, STEP_MAX_M, gradeBetween } from '../relief';
 import { crenellatedAt, edgeOf, heightAt, isCrenellated, solPraticable, structureAt, tileAt, wallEnds, type SceneDuVolume, type WallSide } from '../scene';
-import { estAbsent } from '../terrain';
+import { estAbsent, terrainSolidHeightM } from '../terrain';
 import { displayHeightAt } from './pente';
 import { structureAppearance } from './structures';
 import type { Face, GP } from './types';
@@ -58,8 +58,12 @@ export interface CreteDePerimetre {
   faces: Face[];
 }
 
-/** Les crêtes crénelées de `scene` : pour chaque arête de PÉRIMÈTRE d'une case crénelée (voisine de même couche NON
- *  crénelée), sa couronne (`crownFaces`) assise à la surface de la case, le dessus de son bloc plein s'il en porte un
+/** Les crêtes crénelées de `scene` : pour chaque arête de PÉRIMÈTRE d'une case crénelée (aucune surface crénelée de
+ *  la colonne voisine, sur aucune couche, n'est à moins d'un pas de la sienne, `STEP_MAX_M`, ni ne la domine sur une
+ *  colonne pleine jusqu'à elle, le sol de la première couche ou un bloc plein dont le dessus l'atteint : une tour garde sa crête au-dessus de la courtine
+ *  qui la rejoint, la courtine n'en dresse aucune contre la tour, le chemin de ronde qui coiffe un passage file sur le
+ *  rempart voisin), sa
+ *  couronne (`crownFaces`) assise à la surface de la case, le dessus de son bloc plein s'il en porte un
  *  (`displayHeightAt`). Merlons CEINTURANT la zone, jamais à
  *  l'intérieur. Une case crénelée sans sol (`estAbsent`) n'en porte aucune. Une crête n'est PAS un `WallSeg` de scène :
  *  elle ne coupe NI le passage NI la LdV plongeante (les défenseurs tirent par-dessus). La MAÇONNERIE, elle, vient du
@@ -77,7 +81,12 @@ export function cretesDePerimetre(scene: SceneDuVolume, cat: Catalogue = catalog
         const apparence = structureAppearance(appId, cat);
         for (const cap of DIR4_ORDER) {
           const nx = x + DIR8_DELTA[cap].gx, ny = y + DIR8_DELTA[cap].gy;
-          if (isCrenellated(scene, nx, ny, z)) continue;
+          const pleineJusquIci = scene.layers.some((l, rang) => (rang === 0 || terrainSolidHeightM(tileAt(scene, nx, ny, l.z), cat) > 0) && !estAbsent(tileAt(scene, nx, ny, l.z), cat) && displayHeightAt(scene, nx, ny, l.z, cat) >= surfaceH);
+          if (scene.layers.some((l) => {
+            if (!isCrenellated(scene, nx, ny, l.z)) return false;
+            const delta = displayHeightAt(scene, nx, ny, l.z, cat) - surfaceH;
+            return Math.abs(delta) < STEP_MAX_M || (delta > 0 && pleineJusquIci);
+          })) continue;
           // ACCÈS : une rampe ou un escalier qui atteint le chemin de ronde laisse l'entrée OUVERTE.
           if (scene.layers.some((l) => solPraticable(scene, nx, ny, l.z) && gradeBetween(surfaceH, heightAt(scene, nx, ny, l.z)) !== 'cliff')) continue;
           const e = edgeOf(x, y, nx, ny);

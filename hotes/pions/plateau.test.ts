@@ -87,7 +87,7 @@ describe('le sol du plateau (#6426)', () => {
   it('pose la lueur d’une source posée sur le sol des cases, sous ce qui s’y dresse et sous les cases levées, de la couleur de la source', () => {
     const el = document.createElement('div');
     el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, cases: [0, 2].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
-      decors: [{ id: 'caisse', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null, dessin: null, piedM: 0 }], lueurs: [{ x: 0, y: 0, rayonCases: 3, couleur: '#ff9a3a' }] })).svg;
+      decors: [{ id: 'caisse', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null, dessin: null, piedM: 0, sousLesToits: [] }], lueurs: [{ x: 0, y: 0, rayonCases: 3, couleur: '#ff9a3a' }] })).svg;
     const ordre = [...el.querySelectorAll('.case, .lueur, .bloc, .decor')].map((e) => e.getAttribute('class'));
     expect(ordre.slice(0, 2), 'la case au sol, puis la lueur').toEqual(['case', 'lueur']);
     expect(ordre.slice(2).sort(), 'la case levée sur son bloc, et le décor, par-dessus').toEqual(['bloc', 'case', 'decor']);
@@ -99,7 +99,7 @@ describe('le sol du plateau (#6426)', () => {
     const dessin = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path class="dessin-d-epreuve" d="M0,0L0,-100"/></svg>';
     const el = document.createElement('div');
     el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, lueurs: [], cases: [0, 0].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
-      decors: ['dessine', 'redessine'].map((id, x) => ({ id, genre: 'prop', nom: null, pos: [x, 0, 0] as [number, number, number], faces: null, dessin: { svg: dessin, miroir: false, ancre: [x, 0] as [number, number] }, piedM: 0 })) })).svg;
+      decors: ['dessine', 'redessine'].map((id, x) => ({ id, genre: 'prop', nom: null, pos: [x, 0, 0] as [number, number, number], faces: null, dessin: { svg: dessin, miroir: false, ancre: [x, 0] as [number, number] }, piedM: 0, sousLesToits: [] })) })).svg;
     const renvois = ['dessine', 'redessine'].map((id) => el.querySelector(`.decor[data-cle="${id}"] use`)!.getAttribute('href')!);
     expect(renvois[0]).toBe(renvois[1]);
     const imbrique = el.querySelector(`${renvois[0]} > svg`)!;
@@ -129,21 +129,26 @@ describe('le sol du plateau (#6426)', () => {
     expect(el.querySelector(pose('le-long-de-y').getAttribute('filter')!.replace(/^url\((#[^)]+)\)$/, '$1'))!.tagName).toBe('filter');
   });
 
-  it('dresse une arête à son pied et pose un décor à son pied, chacun perdu dans la pénombre hors de la zone jouable comme sa case', () => {
+  it('dresse une arête à son pied et pose un décor à son pied, chacun assombri de la pénombre hors de la zone jouable, sans transparence', () => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 6, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [],
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 6, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#0a0b0c' }, lueurs: [],
       cases: Array.from({ length: 6 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 2 as const })),
       aretes: [[0, 'au-sol'], [3, 'sur-la-courtine'], [4, 'hors-zone']].map(([x, cle]) => ({ cle: String(cle), cases: [], milieu: { x: Number(x), y: -0.5 }, sens: { x: 1, y: 0 }, pied: cle === 'sur-la-courtine' ? 4 : 0, piece: 'mur' as const, famille: 'colombage' as const, palette: {}, dessin: null, etages: 1 })),
-      decors: [[1, 'pose', 0], [2, 'sur-la-table', 1], [5, 'perdu', 0]].map(([x, id, piedM]) => ({ id: String(id), genre: 'prop', nom: null, pos: [Number(x), 0, 0] as [number, number, number], faces: null, dessin: null, piedM: Number(piedM) })) })).svg;
+      decors: [[1, 'pose', 0], [2, 'sur-la-table', 1], [5, 'perdu', 0]].map(([x, id, piedM]) => ({ id: String(id), genre: 'prop', nom: null, pos: [Number(x), 0, 0] as [number, number, number], faces: null, dessin: null, piedM: Number(piedM), sousLesToits: [] })) })).svg;
     const leve = (e: Element) => Number(/translate\(0,(-?[\d.]+)\)/.exec(e.getAttribute('transform') ?? '')?.[1] ?? 0);
     const [arete, decor] = [(cle: string) => el.querySelector(`.arete[data-cle="${cle}"]`)!, (cle: string) => el.querySelector(`.decor[data-cle="${cle}"]`)!];
     expect(leve(arete('au-sol'))).toBe(0);
     expect(leve(arete('sur-la-courtine')), 'quatre mètres, deux cases de deux mètres : deux pans d’arête').toBe(-80);
     expect(leve(decor('pose'))).toBe(0);
     expect(leve(decor('sur-la-table'))).toBe(-20);
-    expect([arete('au-sol'), decor('pose'), decor('sur-la-table')].map((e) => e.hasAttribute('opacity'))).toEqual([false, false, false]);
-    expect(Number(arete('hors-zone').getAttribute('opacity'))).toBeLessThan(1);
-    expect(Number(decor('perdu').getAttribute('opacity'))).toBeLessThan(Number(arete('hors-zone').getAttribute('opacity')));
+    expect([arete('au-sol'), decor('pose'), decor('sur-la-table')].map((e) => e.hasAttribute('filter'))).toEqual([false, false, false]);
+    const voile = (e: Element) => el.querySelector(`filter.voile${/^url\((#[^)]+)\)$/.exec(e.getAttribute('filter')!)![1]} feFlood`)!;
+    for (const e of [arete('hors-zone'), decor('perdu')]) {
+      expect(e.hasAttribute('opacity'), 'opaque').toBe(false);
+      expect(voile(e).getAttribute('flood-color')).toBe('#0a0b0c');
+    }
+    expect(Number(voile(arete('hors-zone')).getAttribute('flood-opacity'))).toBeGreaterThan(0);
+    expect(Number(voile(decor('perdu')).getAttribute('flood-opacity'))).toBeGreaterThan(Number(voile(arete('hors-zone')).getAttribute('flood-opacity')));
   });
 
   it('couvre le dessus d’une case et chaque étage des flancs d’un bloc de la tuile de motif de leur terrain, aux tons de la case', () => {
