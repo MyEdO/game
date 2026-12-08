@@ -1313,8 +1313,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'rencontre': e.rencontre = valeur.trim(); break;
       case 'garder':
         if (e.ouvert !== e.ent.id && pris().has(e.ent.id)) aUnIdLibre();
-        e.ent = auNomFixe(e.ent);
-        garder([courant()]);
+        garder([{ ...courant(), entite: auNomFixe(e.ent) }]);
         e.message ||= `${nomDe(e.ent)} est gardé.`;
         break;
       case 'troupe': e.troupe.rencontre = courant().rencontre ?? ''; e.dialogue = { sorte: 'troupe' }; return montrerLeDialogue();
