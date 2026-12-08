@@ -75,7 +75,7 @@ const MODULES_DE_L_EVALUATEUR = new Set([
   '../../../../src/data/schemas/props.types.ts',
   '../../../../src/lib/formesDeTete.ts',
   '../../../../src/lib/tableTotale.ts',
-  '../../../../src/noyau/monde/piecesDArete.ts',
+  '../../../../src/data/schemas/piecesDArete.ts',
   '../../../../src/noyau/monde/relief.ts',
 ])
 

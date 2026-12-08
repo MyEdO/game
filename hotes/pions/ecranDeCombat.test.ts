@@ -41,7 +41,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       expect(plateau.terrain).toBe(pas.terrain);
       expect(conteneur.querySelectorAll('.case')).toHaveLength(pas.terrain.cases.filter(Boolean).length);
       const poses = [...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => [el.dataset.id, Number(el.dataset.px), Number(el.dataset.py)]);
-      const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte)]);
+      const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte, c.pos![2])]);
       expect(poses.sort()).toEqual(attendus.sort());
     }
   });
@@ -262,7 +262,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([{ quoi: 'deplacement', qui: b.id, cases, allure: 'repousse', trainee: { visuel: 'glissade', son: null, couleur: '#5e4d3c' } }]);
     vi.advanceTimersByTime(1000);
     const plateau = poserLePas(document.createElement('div'), base);
-    expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1)), '#5e4d3c']]);
+    expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1, c.z ?? 0)), '#5e4d3c']]);
     trainee.mockRestore();
   });
 
@@ -279,7 +279,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const plateau = poserLePas(document.createElement('div'), base);
     expect(toile.appels.filter((x) => x.startsWith('fillText(')).map((x) => x.split(',')[0]), 'la vignette porte le nom de l’entité')
       .toContain(`fillText(${libelleDeLEntite(geste.entite)}`);
-    expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1), '#c0392b']]);
+    expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1, a.pos![2]), '#c0392b']]);
     expect(dureeDesEffets([geste])).toBeGreaterThan(0);
     fureur.mockRestore();
   });
