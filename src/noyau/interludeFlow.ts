@@ -157,7 +157,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
-import { offresDeCommerceDeScene, prendreUneOffre } from './interactionsDExploration';
+import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
@@ -1580,11 +1580,11 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
     // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
     const cat = get().catalogue;
-    prendreUneOffre(get, set, {
+    conclureLaPrise(get, set, {
       offre: { ...def, prix: prixDeLaComposition(def, c, cat) },
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), c.batiment),
       nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
-    });
+    }, 0);
     depenserDesActivites(get, set, heroId, def);
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);

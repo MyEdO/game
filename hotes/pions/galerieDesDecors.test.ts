@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 // MyEdO/game#6457
 import { describe, expect, it } from 'vitest';
-import { props, structureAppearances, terrains } from '../../src/data';
+import { props, structureAppearances, terrains, vehicles } from '../../src/data';
+import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
+import { cadreDeLaCoque } from '../../src/data/schemas/grammaire/svg';
 import { sectionsDesDecors } from '../../src/hote/galerieDesDecors';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import { monterLaGalerie } from './galerieDesDecors';
@@ -55,6 +57,25 @@ describe('la galerie des décors', () => {
   it('montre chaque terrain, et marque ceux qui gardent le tracé du plateau', () => {
     expect(ids('terrains').sort()).toEqual(terrains.map((t) => t.id).sort());
     expect(sansDessin('terrains').sort()).toEqual(terrains.filter((t) => !t.motif).map((t) => t.id).sort());
+  });
+
+  it('montre chaque navire à plan des ponts aux caps S et N, en blocs, puis sous sa coque dessinée s’il en a une, le cadre exact de ce dessin à son libellé (MyEdO/game#6461)', () => {
+    const navires = vehicles.flatMap((v) => { const coque = v.ponts && coqueDesPonts(v.ponts); return coque ? [{ v, coque }] : []; });
+    expect(navires.length).toBeGreaterThan(0);
+    expect(ids('navires').sort()).toEqual(navires.map(({ v }) => v.id).sort());
+    expect(sansDessin('navires').sort()).toEqual(navires.filter(({ v }) => !v.dessins).map(({ v }) => v.id).sort());
+    for (const { v, coque } of navires) {
+      const vignette = sections.find((s) => s.id === 'navires')!.groupes.flatMap((g) => g.vignettes).find((x) => x.id === v.id)!;
+      const { x, y, largeur, hauteur } = cadreDeLaCoque(coque);
+      expect(vignette.libelle, v.id).toContain(`« ${x} ${y} ${largeur} ${hauteur} »`);
+      expect(vignette.plateaux, v.id).toHaveLength(v.dessins ? 4 : 2);
+      const [auSud, auNord] = vignette.plateaux;
+      for (const gabarit of [auSud, auNord]) {
+        expect(gabarit.coques, `${v.id} : le gabarit sans coque dessinée`).toEqual([]);
+        expect(gabarit.cases.some((c) => c && c.z > 0 && c.hauteurM > 0 && c.piedM === 0), `${v.id} : ses ponts en blocs`).toBe(true);
+      }
+      expect(auSud.cases.map((c) => c?.z ?? null), `${v.id} : un quart de tour du cap S au cap N`).not.toEqual(auNord.cases.map((c) => c?.z ?? null));
+    }
   });
 
   it('filtre ses vignettes par libellé ou id', () => {

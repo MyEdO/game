@@ -41,6 +41,10 @@ direction. La complexité visible dans l'énoncé se cadre tout de suite, sans a
 
 1. **Explorer sans rien modifier.** L'exploration bavarde part dans un sous-agent en lecture seule
    (Explore, ou l'agent de lecture du dépôt) qui ne rend qu'un résumé ; ton contexte reste propre.
+   Elle inventorie **par concept, jamais par chapitre de livre ni par projet** : pour chaque besoin,
+   le système que le code joue déjà (`fichier:ligne`, `docs/primitives.md`), y compris celui qu'un
+   livre dit reprendre (`.claude/rules/raw-et-sources.md`). Le plan étend ce système et le paramètre
+   (credo : « Réutiliser l'existant, le canonique »).
 2. **Lever l'ambiguïté toi-même**, dans cet ordre, et arrête-toi à la première source qui tranche :
    - ce que la demande, les règles, les skills, le credo et l'historique des tickets disent déjà ;
    - ce que le code, les données ou les sources prouvent, mesuré plutôt que supposé ;
@@ -51,10 +55,15 @@ direction. La complexité visible dans l'énoncé se cadre tout de suite, sans a
      jamais deux inventions maison (fiche `user-doctrine-etat-de-lart-avant-invention`) ;
    - sinon, l'option la plus réversible et la plus fidèle au but réel, écrite comme **hypothèse**
      dans le plan et dans le livrable.
-3. **Écrire un plan court** : étapes, livrable, critère de fini, hypothèses, hors périmètre.
+3. **Écrire un plan court** : étapes, livrable, critère de fini, hypothèses, hors périmètre. Chaque
+   lot nomme le système qu'il étend (`fichier:ligne`) et la preuve que son cas en est une instance,
+   comme la porte d'entrée du codeur (`.claude/agents/codeur.md`) ; un lot sans système existant
+   porte l'absence mesurée. Un lot nommé d'après un livre ou un projet là où un système existe est un
+   parallèle, à refaire.
 4. **Faire juger le plan** par une instance neuve (sous-agent sans ta conversation, critères écrits
    dans son prompt) quand il tranche une règle de jeu, touche un socle ou une décision structurante ;
-   deux rondes au plus. Intègre ses objections fondées, puis exécute.
+   deux rondes au plus. Le premier critère du brief est toujours la prémisse du découpage : chaque lot
+   étend-il le système canonique ? Intègre ses objections fondées, puis exécute.
 5. **Exécuter jusqu'au bout**, sans relancer l'utilisateur à chaque étape.
 
 ## 4. Ce qui revient à l'utilisateur, et rien d'autre

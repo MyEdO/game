@@ -413,6 +413,7 @@
       {
         "id": "importer-du-bois",
         "label": "Importer 10 Bois",
+        "negoce": "achat",
         "flow": {
           "kind": "effet",
           "effet": {
@@ -445,6 +446,7 @@
       {
         "id": "importer-du-ravitaillement",
         "label": "Importer le ravitaillement d’une ferme",
+        "negoce": "achat",
         "flow": {
           "kind": "effet",
           "effet": {
@@ -474,6 +476,7 @@
       {
         "id": "exporter-du-bois",
         "label": "Exporter 10 Bois",
+        "negoce": "vente",
         "flow": {
           "kind": "effet",
           "effet": {
@@ -523,6 +526,7 @@
       {
         "id": "exporter-du-ravitaillement",
         "label": "Vendre l’excédent de ravitaillement d’une ferme",
+        "negoce": "vente",
         "flow": {
           "kind": "effet",
           "effet": {
