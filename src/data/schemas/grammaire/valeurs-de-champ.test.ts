@@ -354,8 +354,8 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
-  // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne.
-  'groupe|heros|navire|membreAuHasard|testeur|target|caster',
+  // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
+  'groupe|porteurs|heros|navire|membreAuHasard|testeur|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
@@ -375,6 +375,8 @@ const NOMMES = [
   'arcaneMark',
   // `periodeDeDoseSchema` (#4839) : la période de la Dose d'un trapping (`dose`), LDB 72 l.22-30.
   'rencontre|jour|blessureCritique',
+  // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
+  'unique|aucune',
 ].sort();
 
 /**

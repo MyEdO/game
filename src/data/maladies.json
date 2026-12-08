@@ -1161,5 +1161,195 @@
       "page": 69,
       "note": "MSR 08 l.68"
     }
+  },
+  {
+    "id": "fievre-bilieuse",
+    "type": "maladies",
+    "label": "Fièvre bilieuse",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bilious-ague",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "a5effde40e1cefcd"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 186,
+      "note": "Lustria 79 l.9"
+    },
+    "contractDifficulty": "facile",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unit": "minutes"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "nausee"
+      }
+    ],
+    "suite": [
+      {
+        "duree": {
+          "dice": {
+            "n": 2,
+            "sides": 10
+          },
+          "unit": "hours"
+        },
+        "symptoms": [
+          "fievre"
+        ]
+      },
+      {
+        "duree": {
+          "dice": {
+            "n": 2,
+            "sides": 10
+          },
+          "unit": "days"
+        },
+        "symptoms": [
+          "malaise"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "toux-etouffante",
+    "type": "maladies",
+    "label": "Toux étouffante",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "choking-lungblight",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "0e30418eb1b28d2d"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.75"
+    },
+    "contractDifficulty": "accessible",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "touxEternuements"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "persistant"
+      },
+      {
+        "symptomId": "malaise"
+      }
+    ]
+  },
+  {
+    "id": "fievre-du-crane-jaune",
+    "type": "maladies",
+    "label": "Fièvre du crâne jaune",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "yellow-skull-fever",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "5ee9b41735826d96"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 188,
+      "note": "Lustria 79 l.130"
+    },
+    "contractDifficulty": "facile",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "convulsions"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "persistant"
+      }
+    ],
+    "neToucheQue": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "a-sang-froid"
+      }
+    }
   }
 ]

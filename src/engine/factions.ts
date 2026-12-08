@@ -36,7 +36,7 @@ interface CompagniePosee { readonly position: RefDeLieu | null; readonly faction
  *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
- *  et les mécènes de chaque lieu, l'interlude ouvert, et l'Encombrement libre des coques au lieu du groupe
+ *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, et l'Encombrement libre des coques au lieu du groupe
  *  (`contenanceAFlot`). MyEdO/game#5480 */
 export interface MondeEnLecture extends VueDuRavitaillement {
   readonly worldMap: CarteTenue | null;
@@ -47,6 +47,8 @@ export interface MondeEnLecture extends VueDuRavitaillement {
   readonly positionDuGroupe: RefDeLieu | null;
   readonly lieuEvalue?: IdDeLieu;
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
+  readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
+  readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   readonly enInterlude: boolean;
   readonly contenanceAFlot: number;
 }

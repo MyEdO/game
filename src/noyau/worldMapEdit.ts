@@ -162,6 +162,14 @@ export function refusDeRetirerLEtablissement(lieu: MapPlace, id: string, cat: Ca
   return poi && t('ecran.editeur.lieu.etablissement.vise', { poi: nomDuPoi(poi, placeServices(lieu, undefined, cat)) });
 }
 
+/** Le patch du lieu `lieu` où son établissement `id` est détruit en jeu : retiré avec les points d'intérêt qui le visent
+ *  (un point d'intérêt a exactement une cible), les listes vidées retirées. Lustria 87 l.11 */
+export function etablissementDetruit(lieu: MapPlace, id: string): PatchDeLieu {
+  const services = (lieu.services ?? []).filter((sv) => sv.id !== id);
+  const poi = (lieu.poi ?? []).filter((p) => p.service?.id !== id);
+  return { services: services.length ? services : undefined, ...(lieu.poi ? { poi: poi.length ? poi : undefined } : {}) };
+}
+
 /** Le patch du lieu `lieu` où son établissement `id` est retiré, la liste vidée retirée ; refusé (`undefined`) tant
  *  qu'un point d'intérêt le vise (`poiQuiVise`). #4277 */
 export function etablissementRetire(lieu: MapPlace, id: string): PatchDeLieu | undefined {
