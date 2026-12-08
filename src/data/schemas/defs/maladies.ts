@@ -2,10 +2,10 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 20. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { flowSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
+import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe } from '../grammaire/ref';
 import { difficultySchema, symptomSeveritySchema } from '../grammaire/valeurs';
-import { delaiDeMaladieSchema, dureeDeMaladieSchema } from '../grammaire/maladie';
+import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 
 export const file = 'maladies.json';
 export const famille = 'entite';
@@ -42,6 +42,10 @@ const champs = {
   dureeAuFrais: z.boolean().optional(),
   /** EDOC 08 l.122. */
   reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
+  /** Lustria 79 l.134. */
+  neToucheQue: hasConditionSchema.optional(),
+  /** Lustria 79 l.17-19. */
+  suite: z.array(phaseDeMaladieSchema).min(1).optional(),
 };
 
 const doc = document(
@@ -61,6 +65,8 @@ const doc = document(
     mutation: { label: 'Mue', hint: 'Au-delà de N jours de symptômes actifs, la maladie se transforme en une autre' },
     dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 14 l.232)' },
     reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 08 l.122)' },
+    neToucheQue: { label: 'Ne touche que', hint: 'Seul le porteur exposé qui répond à cette Condition contracte la maladie' },
+    suite: { label: 'Phases suivantes', hint: 'Au terme de la Durée, les symptômes cèdent la place à ceux de la phase suivante, pour sa propre durée, dans l’ordre' },
   },
   {
     codex: { keys: ['maladies'] },

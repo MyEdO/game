@@ -782,6 +782,13 @@
     "color": "#9aa07a"
   },
   {
+    "id": "peau-cadaverique",
+    "type": "materials",
+    "label": "Peau cadavérique",
+    "domain": "couleur",
+    "color": "#93a8aa"
+  },
+  {
     "id": "peau-livide",
     "type": "materials",
     "label": "Peau livide",

@@ -20,7 +20,7 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
 type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
-  | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
+  | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
@@ -33,7 +33,12 @@ type DetailDeDonnee =
   | { nature: 'sequelleDeMonte'; animal: PlayerText }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
   | { nature: 'fretApporte'; enc: number }
-  | { nature: 'etablissementBati'; lieu: PlayerText };
+  | { nature: 'etablissementBati'; lieu: PlayerText }
+  | { nature: 'etablissementDetruit'; lieu: PlayerText }
+  | { nature: 'coqueSinistree'; nom: PlayerText };
+
+/** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
+export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';
 
 /** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
  *  quand la donnée nomme la situation (`libelle`, le `label` d'un Test de donnée) ; ou le seul libellé d'une source qui
@@ -187,6 +192,9 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
+  /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
+   *  dues. Lustria 87 l.15, l.75, l.91 */
+  | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }

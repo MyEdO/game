@@ -7813,7 +7813,7 @@ function decideCombatEndHeroTests(
   // (LDB 18 l.298). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
   if (c.tookCriticalThisFight) {
     const dressed = c.woundDressed;
-    if (!c.dead && !dressed && dm === 'full' && contractionDue(c, 'infection-mineure'))
+    if (!c.dead && !dressed && dm === 'full' && contractionDue(c, 'infection-mineure', cat))
       diseases.push({ entry: 'infection', disease: 'infection-mineure', difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
   }
   c.tookCriticalThisFight = false; // consommé (idempotent)
@@ -7835,7 +7835,7 @@ export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly
   if (regle('maladie-mode', cat) === 'off') return [];
   return expositions.flatMap((exp) => {
     const def = diseaseDefs(cat)[exp.disease];
-    return def && contractionDue(porteur, def.id) ? [{
+    return def && contractionDue(porteur, def.id, cat) ? [{
       entry: 'contagion' as const,
       disease: def.id,
       difficulty: easeDifficulty(def.contractDifficulty, exp.difficultyShift ?? 0),
@@ -7845,11 +7845,14 @@ export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly
   });
 }
 
-/** HORS COMBAT, les expositions des héros `ids` (op `exposeDisease`) se résolvent tout de suite : une bande de
- *  Tests de Contraction par maladie et difficulté, même applier que le bilan de combat ; les marqueurs sont
- *  consommés. LDB 20 l.25/51 */
+/** HORS COMBAT, les expositions des porteurs `ids` (`porteurParId` : héros, réserve, bête qui suit le groupe ; op
+ *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et difficulté, même
+ *  applier que le bilan de combat ; les marqueurs sont consommés. LDB 20 l.25/51 ; Lustria 87 l.51 */
 export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]): void {
-  const exposes = get().party.filter((h) => ids.includes(h.id) && h.diseaseExposure?.length);
+  const exposes = ids.flatMap((id) => {
+    const h = porteurParId(get(), id);
+    return h?.diseaseExposure?.length ? [h] : [];
+  });
   if (!exposes.length) return;
   const bandes = new Map<string, { test: CombatEndDiseaseTest; porteurs: Combatant[] }>();
   for (const h of exposes) {
@@ -7860,7 +7863,8 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
       bandes.set(cle, bande);
     }
   }
-  set((s) => ecrireActeur(s, exposes.map((h) => h.id), (h) => ({ ...h, diseaseExposure: undefined })));
+  for (const h of exposes) h.diseaseExposure = undefined;
+  set((s) => ecrireActeur(s, exposes.map((h) => h.id), (h) => ({ ...h })));
   for (const { test, porteurs } of bandes.values()) {
     ouvrirLaBandeDeContraction(get, set, porteurs, test, test.label);
   }
