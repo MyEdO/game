@@ -712,7 +712,9 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
                             `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
-                            `plateau` du noyau montre (`masqueDuRegard`) et levée à sa hauteur, la coque d'un navire
+                            `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
+                            hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
+                            la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, la coque d'un navire
                             au dessin en donnée (`VehicleData.dessins`) sous ses ponts, sans pion pour un navire montré
                             par ses ponts (`TerrainEnVue.parLeursPonts`), arêtes par leur pièce, décors, sur le
                             hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,

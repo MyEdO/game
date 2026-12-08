@@ -37,7 +37,7 @@ describe('la galerie des décors', () => {
       const dessin = structureAppearances.find((x) => x.id === app)!.dessins![piece as 'mur'];
       const posees = v.plateaux[0].aretes.filter((a) => a.piece === piece);
       expect(posees.length, v.id).toBeGreaterThanOrEqual(2);
-      expect(posees.every((a) => a.dessin === dessin), v.id).toBe(true);
+      expect(posees.every((a) => a.dessin?.piece === dessin), v.id).toBe(true);
     }
   });
 
@@ -49,8 +49,8 @@ describe('la galerie des décors', () => {
       const dessins = structureAppearances.find((x) => x.id === app)!.dessins!;
       const places = ['gauche', 'milieu', 'droite'].map((place) => dessins[`${piece}--${place}` as 'mur']);
       const portes = v.plateaux[0].aretes.filter((a) => a.piece === piece);
-      expect(portes.filter((a) => a.sens.x !== 0).sort((a, b) => a.milieu.x - b.milieu.x).map((a) => a.dessin), v.id).toEqual(places);
-      expect(portes.filter((a) => a.sens.y !== 0).sort((a, b) => a.milieu.y - b.milieu.y).map((a) => a.dessin), v.id).toEqual(places);
+      expect(portes.filter((a) => a.sens.x !== 0).sort((a, b) => a.milieu.x - b.milieu.x).map((a) => a.dessin?.piece), v.id).toEqual(places);
+      expect(portes.filter((a) => a.sens.y !== 0).sort((a, b) => a.milieu.y - b.milieu.y).map((a) => a.dessin?.piece), v.id).toEqual(places);
     }
   });
 
