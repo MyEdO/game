@@ -637,7 +637,7 @@ function refusDeLaBenediction(s: EtatDeComposition, c: CompositionDActivite, con
   return benedictionsABatir(catalogueDu(s)).some((id) => id === c.benediction) ? null : t('interlude.choisir.benediction');
 }
 
-/** Les Bénédictions que choisit la composition d'une structure qui la lit (famille `beni`). Lustria 86 l.82 ; LDB 07 l.221 */
+/** Les Bénédictions que choisit la composition d'une structure qui la lit (famille `beni`). Lustria 86 l.82 ; LDB 41 l.5 */
 export const benedictionsABatir = (cat: Catalogue): Id<'spell'>[] => collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'beni').map((sp) => sp.id);
 
 /** L'Activité `def` laisse-t-elle un sort à l'établissement que choisit sa composition (`laisseLaBenediction`) ?
