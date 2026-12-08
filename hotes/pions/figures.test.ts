@@ -225,6 +225,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
 
     const TRONC = { debout: 'M-10,-55C-12.6,-48', voute: 'M-11,-27C-15.6,-37', brute: 'M-17,-53C-21,-45', os: 'M0,-55V-35' } as const;
+    const JAMBES_UNIES = { debout: 'M-8.4,-36L-9.6,-9', voute: 'M-9,-26L-11,-3', brute: 'M-11.6,-30L-13,-3', os: 'M-4,-32L-5,-16' } as const;
     const echappe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
     it.each(ALLURES)('l’allure %s va nue en peau unie, sans étoffe ni métal, le tronc peint de sa peau', (allure) => {
@@ -273,13 +274,18 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const svg = pion(raceAuCorps(allure, false), [porte('torse'), porte('jambes'), porte('dos')]);
       expect(avant(svg, PEAU.dos, T.dos, PEAU.jambes, T.jambes, PEAU.torse, T.torse), 'chaque partie : sa peau dessinée, puis ses pièces').toBe(true);
       expect(svg, 'le tronc uni de l’allure cède au torse dessiné').not.toContain(`d="${TRONC[allure]}`);
+      expect(svg, 'les jambes unies de l’allure cèdent aux jambes dessinées').not.toContain(`d="${JAMBES_UNIES[allure]}`);
     });
 
-    it('une main d’allure porte des griffes sous un corps de race griffu, et sous lui seul', () => {
-      const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
-      const auRepos = 'd="M12.16,-33.56l0.48,2.64', brandie = 'd="M17.5,-48.5l0.5,2.75';
-      expect([pion(raceAuCorps('debout', true)).includes(auRepos), pion(raceAuCorps('debout', true), [epee]).includes(brandie)], 'griffu : au poing au repos et au poing armé').toEqual([true, true]);
-      expect([pion(raceAuCorps('debout', false)).includes(auRepos), pion(raceAuCorps('debout', false), [epee]).includes(brandie)], 'lisse : aucune griffe').toEqual([false, false]);
+    const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
+    const hacheADeuxMains: Element = { cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains: 2 };
+    /** Chaque main peinte de la peau, et si des griffes d'encre la suivent. */
+    const mainsGriffues = (svg: string) => [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"[^>]*\/>(<path d="[^"]*" stroke="#15100c" stroke-width="1")?/g)].map((m) => m[1] !== undefined);
+    it.each(ALLURES.flatMap((allure) => [
+      [allure, 'au repos', [], allure === 'voute' ? 1 : 2], [allure, 'à l’épée', [epee], 2], [allure, 'à la hache à deux mains', [hacheADeuxMains], 2],
+    ] as const))('l’allure %s, %s, porte des griffes à chaque main sous un corps de race griffu, et sous lui seul', (allure, _, armes, mains) => {
+      expect(mainsGriffues(pion(raceAuCorps(allure, true), [...armes])), 'griffu : chaque main griffue').toEqual(Array(mains).fill(true));
+      expect(mainsGriffues(pion(raceAuCorps(allure, false), [...armes])), 'lisse : aucune griffe').toEqual(Array(mains).fill(false));
     });
 
     it('sans tenue de carrière, porte la tenue de sa race, sinon rien s’il va nu, sinon la tenue par défaut', () => {

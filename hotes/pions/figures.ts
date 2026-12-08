@@ -344,7 +344,7 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
     tronc: (g) => p('M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z', g.peau)
       + trait('M-4,-44l5,3M1,-36l4,2', '#000', 0.8, 'opacity=".3"'),
     bras: (g, cote) => (cote === 1
-      ? allonge(g, 1, p('M10,-48C18,-46 23.6,-40 24.6,-33L20.6,-31.4C19,-37 15,-40.6 9,-42Z', g.manches) + (g.griffes ? trait('M24.6,-33l3.6,.8M24,-31.4l3.2,2.8M22.4,-30.8l1.6,3.6', ENCRE, 1) : ''))
+      ? allonge(g, 1, p('M10,-48C18,-46 23.6,-40 24.6,-33L20.6,-31.4C19,-37 15,-40.6 9,-42Z', g.manches), [22.8, -31.6, 2.4])
       : ''),
   },
   brute: {
@@ -359,7 +359,9 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
     jambes: (g) => cerne('M-4,-32L-5,-16L-4.4,-2M4,-32L5,-16L5.4,-2M-4.4,-1h4.6M5.4,-1h4.6', g.peau, 2.2),
     tronc: (g) => cerne('M0,-55V-35', g.peau, 2.2) + cerne('M-7,-51Q0,-53.8 7,-51M-7.6,-47Q0,-49.8 7.6,-47M-7,-43Q0,-45.8 7,-43M-5.6,-39Q0,-41.6 5.6,-39', g.peau, 1.5)
       + cerne('M-9,-54.4H9', g.peau, 2.2),
-    bras: (g, cote) => allonge(g, cote, cerne(cote === 1 ? 'M9,-54L12.8,-45L13.6,-35' : 'M-9,-54L-12.6,-44L-12.8,-34', g.manches, 2)),
+    bras: (g, cote) => (cote === 1
+      ? allonge(g, 1, cerne('M9,-54L12.8,-45L13.6,-35', g.manches, 2), [13.6, -34, 2.2])
+      : allonge(g, -1, cerne('M-9,-54L-12.6,-44L-12.8,-34', g.manches, 2), [-12.8, -33, 2.2])),
   },
 };
 
