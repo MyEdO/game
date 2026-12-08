@@ -185,6 +185,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const ALLURES = ['debout', 'voute', 'brute', 'os'] as const;
     const doc = (d: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${d}" fill="var(--vet1, #8a684d)"/></svg>`;
     const T = { torse: 'M1,-40L2,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', deRace: 'M11,-40L12,-41', parDefaut: 'M13,-40L14,-41' };
+    const PEAU = { torse: 'M21,-40L22,-41', jambes: 'M25,-10L26,-11', dos: 'M27,-50L28,-51' };
+    const corpsDeRace = (griffes: boolean) => ({
+      type: 'garde-robe', id: `corps-${griffes ? 'griffu' : 'lisse'}-des-figures` as Id<'gardeRobe', 'corps-de-race'>, kind: 'corps-de-race', label: 'Corps de test',
+      dessins: { torse: doc(PEAU.torse), jambes: doc(PEAU.jambes), dos: doc(PEAU.dos) }, mains: 'peau', ...(griffes ? { griffes: true } : {}),
+    }) as LigneDeGardeRobe<'corps-de-race'>;
+    const raceAuCorps = (allure: string, griffes: boolean) => `race-${allure}-${griffes ? 'griffue' : 'lisse'}-des-figures`;
     const race = (allure: string, nu = true) => `race-${allure}${nu ? '' : '-vetue'}-des-figures`;
     const tenueDeRace = 'tenue-de-race-des-figures' as Id<'gardeRobe', 'tenue'>, tenueParDefaut = 'tenue-par-defaut-des-figures' as Id<'gardeRobe', 'tenue'>;
     const piece = (nom: string) => `piece-${nom}-des-figures` as Id<'gardeRobe', 'piece'>;
@@ -195,7 +201,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ({ type: 'garde-robe', id: `ensemble-${tenue}` as Id<'gardeRobe', 'ensemble'>, kind: 'ensemble', label: 'Ensemble de test', habille: { type: 'tenue', id: tenue }, pieces: [piece(nom)] }) as LigneDeGardeRobe<'ensemble'>;
     poserLeDataset('gardeRobe', (livre) => [
       ...livre.map((e) => (e.kind === 'tenue' && e.parDefaut ? { ...e, parDefaut: undefined } : e)),
-      ...ALLURES.flatMap((allure) => [tete(race(allure)), tete(race(allure, false))]), tete('race-de-tenue-des-figures'),
+      ...ALLURES.flatMap((allure) => [tete(race(allure)), tete(race(allure, false)), tete(raceAuCorps(allure, true)), tete(raceAuCorps(allure, false))]), tete('race-de-tenue-des-figures'),
+      corpsDeRace(true), corpsDeRace(false),
       lignePiece('torse', 'torse'), lignePiece('jambes', 'jambes'), lignePiece('dos', 'dos'), lignePiece('deRace', 'torse'), lignePiece('parDefaut', 'torse'),
       { type: 'garde-robe', id: tenueDeRace, kind: 'tenue', label: 'Tenue de race de test' }, ensemble(tenueDeRace, 'deRace'),
       { type: 'garde-robe', id: tenueParDefaut, kind: 'tenue', label: 'Tenue par défaut de test', parDefaut: true }, ensemble(tenueParDefaut, 'parDefaut'),
@@ -203,6 +210,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     poserLeDataset('raceAppearance', (livre) => [...livre,
       ...ALLURES.flatMap((allure) => [true, false].map((nu) => ({ type: 'raceAppearance', id: race(allure, nu), label: 'Race de test', gabarit: { id: 'moyen' }, allure, ...(nu ? { nu } : {}) }) as const)),
       { type: 'raceAppearance', id: 'race-de-tenue-des-figures', label: 'Race vêtue de test', gabarit: { id: 'moyen' }, nu: true, tenue: { id: tenueDeRace } },
+      ...ALLURES.flatMap((allure) => [true, false].map((griffes) =>
+        ({ type: 'raceAppearance', id: raceAuCorps(allure, griffes), label: 'Race au corps de test', gabarit: { id: 'moyen' }, allure, nu: true, corps: { id: corpsDeRace(griffes).id } }) as const)),
     ]);
     const porte = (nom: keyof typeof T, par?: Element['par']): Element => ({ cle: { champ: 'piece', id: piece(nom) }, label: nom, ...(par ? { par } : {}) });
     const pion = (id: string, portees: Element[] = []) => figurine(humain([{ cle: { champ: 'tete', id }, label: 'Tête' }, ...portees], { palette: { peau: '#a0c8f0' } }), 'heros');
@@ -258,6 +267,19 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(sousLeReste([tenue('hache_naine', 'main', 2, 'hache')], hache), 'à deux mains : sous la main, puis l’arme').toEqual([true, true]);
       expect(sousLeReste([tenue('hache_naine', 'main', 1, 'hache'), tenue('rond', 'secondaire')], hache, rondache), 'armé d’un bouclier').toEqual([true, true, true]);
       expect(sousLeReste([tenue('rond', 'secondaire')], rondache), 'sans arme, au bouclier : sous la main, puis le bouclier').toEqual([true, true]);
+    });
+
+    it.each(ALLURES)('l’allure %s prend la peau de chaque partie au corps de sa race, sous les pièces de cette partie, à la place de sa peau unie', (allure) => {
+      const svg = pion(raceAuCorps(allure, false), [porte('torse'), porte('jambes'), porte('dos')]);
+      expect(avant(svg, PEAU.dos, T.dos, PEAU.jambes, T.jambes, PEAU.torse, T.torse), 'chaque partie : sa peau dessinée, puis ses pièces').toBe(true);
+      expect(svg, 'le tronc uni de l’allure cède au torse dessiné').not.toContain(`d="${TRONC[allure]}`);
+    });
+
+    it('une main d’allure porte des griffes sous un corps de race griffu, et sous lui seul', () => {
+      const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
+      const auRepos = 'd="M12.16,-33.56l0.48,2.64', brandie = 'd="M17.5,-48.5l0.5,2.75';
+      expect([pion(raceAuCorps('debout', true)).includes(auRepos), pion(raceAuCorps('debout', true), [epee]).includes(brandie)], 'griffu : au poing au repos et au poing armé').toEqual([true, true]);
+      expect([pion(raceAuCorps('debout', false)).includes(auRepos), pion(raceAuCorps('debout', false), [epee]).includes(brandie)], 'lisse : aucune griffe').toEqual([false, false]);
     });
 
     it('sans tenue de carrière, porte la tenue de sa race, sinon rien s’il va nu, sinon la tenue par défaut', () => {

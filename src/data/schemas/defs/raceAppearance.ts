@@ -1,4 +1,5 @@
-/** Apparence de base d'une race : son gabarit, ses couleurs, son allure, et ce qu'elle porte par nature (#6432). */
+/** Apparence de base d'une race : son gabarit, ses couleurs, son allure, son corps dessiné (#6464), et ce qu'elle porte
+ *  par nature (#6432). */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
@@ -25,6 +26,7 @@ const doc = document(
     nu: z.boolean().optional(),
     coiffures: z.partialRecord(sexeSchema, ref('gardeRobe', undefined, 'coiffure')).optional(),
     tenue: ref('gardeRobe', undefined, 'tenue').optional(),
+    corps: ref('gardeRobe', undefined, 'corps-de-race').optional(),
   },
   {
     gabarit: { label: 'Gabarit', hint: 'Identifiant du gabarit de silhouette par défaut de la race' },
@@ -37,6 +39,7 @@ const doc = document(
     nu: { label: 'Nu', hint: 'Sans tenue de race, le membre de la race ne porte aucune tenue, pas même la tenue par défaut' },
     coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que tout membre de la race porte en plus de celle de sa tenue, la barbe par exemple' },
     tenue: { label: 'Tenue', hint: 'La tenue que porte tout membre de la race sans tenue de carrière, et dont les variantes de pièces s’appliquent à toute pièce qu’il porte' },
+    corps: { label: 'Corps', hint: 'La peau dessinée de la race, partie par partie ; absente, la peau unie de son allure' },
   },
   {
     codex: { keys: ['raceAppearance'] },

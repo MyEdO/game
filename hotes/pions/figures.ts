@@ -25,8 +25,9 @@ type Bouclier = 'rond' | 'grand';
 interface Gabarit {
   /** L'échelle de la figure entière : l'échelle d'art de son espèce, puis la stature (`sl`) de son gabarit. */
   taille: number;
+  /** L'épaisseur (`st`) et l'allongement des jambes (`legs`) et des bras (`arms`) de son gabarit ; l'épaisseur et les
+   *  jambes à 1 sous un corps de race, dont le dessin porte les proportions. */
   carrure: number;
-  /** L'allongement des jambes (`legs`) et des bras (`arms`) de son gabarit. */
   jambes: number;
   bras: number;
   /** La couleur de l'étoffe principale, et son dégradé (`degradeDe`), dont elle se peint. */
@@ -36,10 +37,12 @@ interface Gabarit {
   peau: string;
   accent?: string;
   /** La couleur des bras et des mains : celle des manches et des mains de la pièce de plus haut rang qui la déclare,
-   *  sinon la peau, et pour les bras l'étoffe principale sous un torse couvert ; les bras sous une armure de mailles ou
-   *  de plates (`MANCHES_D_ARMURE`) prennent sa couleur. */
+   *  sinon celle du corps de sa race, sinon la peau, et pour les bras l'étoffe principale sous un torse couvert ; les bras
+   *  sous une armure de mailles ou de plates (`MANCHES_D_ARMURE`) prennent sa couleur. */
   manches: string;
   mains: string;
+  /** Les mains sont griffues : celles du corps de sa race (`griffes`). */
+  griffes: boolean;
   arme?: Arme;
   forme?: string;
   prise?: 'une-main' | 'deux-mains';
@@ -126,13 +129,15 @@ function gabaritDe({ portee, forme }: ApparenceDePion): Gabarit {
   /** La couleur de l'emplacement de palette `slot`, l'étoffe principale sans elle. */
   const couleur = (slot: Slot) => (slot === 'peau' ? peau : palette?.[slot] ?? tenue);
   const declaree = (champ: 'manches' | 'mains') => [...pieces].reverse().find((d) => d[champ] !== undefined)?.[champ];
-  const [manches, mains] = [declaree('manches'), declaree('mains')];
+  const corpsDeRace = tete?.corps;
+  const [manches, mains] = [declaree('manches'), declaree('mains') ?? corpsDeRace?.mains];
   const facteurs = portee?.facteurs;
 
   return {
-    taille: (forme?.echelle ?? 1) * (facteurs?.sl ?? 1), carrure: facteurs?.st ?? 1, jambes: facteurs?.legs ?? 1, bras: facteurs?.arms ?? 1, chef: facteurs?.head ?? 1,
+    taille: (forme?.echelle ?? 1) * (facteurs?.sl ?? 1), carrure: corpsDeRace ? 1 : facteurs?.st ?? 1, jambes: corpsDeRace ? 1 : facteurs?.legs ?? 1, bras: facteurs?.arms ?? 1, chef: facteurs?.head ?? 1,
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau, accent: palette?.accent,
-    manches: (armure.bras && MANCHES_D_ARMURE[armure.bras]) ?? (manches ? couleur(manches) : torseNu ? peau : tenue), mains: mains ? couleur(mains) : peau,
+    manches: (armure.bras && MANCHES_D_ARMURE[armure.bras]) ?? (manches ? couleur(manches) : torseNu ? couleur(corpsDeRace?.manches ?? 'peau') : tenue), mains: mains ? couleur(mains) : peau,
+    griffes: corpsDeRace?.griffes ?? false,
     corps: tete?.allure ?? 'debout',
     arme: arme?.arme, forme: arme?.forme, prise: (arme || armeSecondaire) && (main?.mains === 2 ? 'deux-mains' : 'une-main'),
     secondaire: armeSecondaire, bouclier, armure, pieces, ...(tete ? { tete } : {}), ...(embleme ? { embleme } : {}), ...(creature ? { creature } : {}), ...(palette ? { palette } : {}),
@@ -159,6 +164,12 @@ const degradeDe = (teinte: string) => {
 };
 /** Un trait cerné : d'encre dessous, de `couleur` dessus (os, hampes, cordes). */
 const cerne = (d: string, couleur: string, e: number) => trait(d, ENCRE, e + 1.5) + trait(d, couleur, e);
+
+/** Les griffes d'une main de `g` de centre (`x`, `y`) et de rayon `r`, s'il en porte (`griffes`). */
+const griffes = (g: Gabarit, x: number, y: number, r: number) => {
+  const [n, a, b] = [(v: number) => +v.toFixed(2), r * 0.6, r * 1.1];
+  return g.griffes ? trait(`M${n(x - a)},${n(y + a)}l${n(r * 0.2)},${n(b)}M${n(x)},${n(y + r * 0.9)}l${n(r * 0.4)},${n(b)}M${n(x + a)},${n(y + a)}l${n(a)},${n(r * 0.9)}`, ENCRE, 1) : '';
+};
 
 const ACIER = 'url(#f-acier)', BRONZE = '#c9a14a', LAME = '#d9dce2', HAMPE = '#6b4a2a';
 
@@ -305,7 +316,9 @@ const tete = (g: Gabarit): readonly [number, number] => {
 const allonge = (g: Gabarit, cote: Cote, s: string, poing?: readonly [number, number, number]): string => {
   const k = g.bras, [ex, ey] = CARRURES[g.corps].epaule, x = cote * ex;
   const bras = k === 1 ? s : `<g transform="translate(${x},${ey}) scale(1,${k}) translate(${-x},${-ey})">${s}</g>`;
-  return poing ? bras + rond(poing[0], +(ey + k * (poing[1] - ey)).toFixed(2), poing[2], g.mains, C) : bras;
+  if (!poing) return bras;
+  const y = +(ey + k * (poing[1] - ey)).toFixed(2);
+  return bras + rond(poing[0], y, poing[2], g.mains, C) + griffes(g, poing[0], y, poing[2]);
 };
 
 const JAMBES = 'M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.6,-3.4L8.4,-36Z';
@@ -331,7 +344,7 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
     tronc: (g) => p('M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z', g.peau)
       + trait('M-4,-44l5,3M1,-36l4,2', '#000', 0.8, 'opacity=".3"'),
     bras: (g, cote) => (cote === 1
-      ? allonge(g, 1, p('M10,-48C18,-46 23.6,-40 24.6,-33L20.6,-31.4C19,-37 15,-40.6 9,-42Z', g.manches) + trait('M24.6,-33l3.6,.8M24,-31.4l3.2,2.8M22.4,-30.8l1.6,3.6', ENCRE, 1))
+      ? allonge(g, 1, p('M10,-48C18,-46 23.6,-40 24.6,-33L20.6,-31.4C19,-37 15,-40.6 9,-42Z', g.manches) + (g.griffes ? trait('M24.6,-33l3.6,.8M24,-31.4l3.2,2.8M22.4,-30.8l1.6,3.6', ENCRE, 1) : ''))
       : ''),
   },
   brute: {
@@ -444,7 +457,7 @@ function enArmes(g: Gabarit): [string, string] {
   };
   const membre = (cote: 1 | -1, coude: [number, number], poing: [number, number]) => {
     const d = `M${cote * (x0 + dx)},${y0}L${etire(cote, coude)}L${poing}`;
-    return trait(d, ENCRE, 6) + trait(d, g.manches, 4.4) + rond(poing[0], poing[1], 2.5, g.mains, C);
+    return trait(d, ENCRE, 6) + trait(d, g.manches, 4.4) + rond(poing[0], poing[1], 2.5, g.mains, C) + griffes(g, poing[0], poing[1], 2.5);
   };
   const poser = (a: Arme, [x, y]: [number, number], pente: number, forme = g.forme) => {
     const [ax, ay, a0] = POIGNEES[a]!;
@@ -481,16 +494,22 @@ interface Couches {
   tenue: string;
 }
 
-/** Le corps humanoïde de `g`, dans la peau unie de son allure sous les pièces qu'il porte : les jambes, puis le torse sous
- *  son armure, chacun sous les pièces dessinées sur sa partie (`partie`), l'armure posée à son squelette (`auTorse`,
- *  `auxJambes`). */
+/** Le corps humanoïde de `g` sous les pièces qu'il porte : le dos, les jambes, puis le torse sous son armure, chacun
+ *  sous les pièces dessinées sur sa partie (`partie`), l'armure posée à son squelette (`auTorse`, `auxJambes`). La peau
+ *  de chaque partie est le dessin qu'en donne le corps de sa race, au repère de la figurine, sinon la peau unie de son
+ *  allure. */
 function corps(g: Gabarit): Couches {
   const { jambes, tronc } = CARRURES[g.corps];
+  const dessins = g.tete?.corps?.dessins;
+  const peau = (nom: 'dos' | 'torse' | 'jambes', unie = '') => {
+    const dessin = dessins?.[nom];
+    return dessin === undefined ? unie : imbrique(dessin, CADRE.x, CADRE.y, CADRE.largeur, CADRE.hauteur);
+  };
   const greves = g.armure.jambes === 'armure-lourde' ? auxJambes(g, p(JAMBES, '#7a7e86') + p(GREVES, '#5a5e66')) : '';
   return {
-    dos: partie(g, 'dos') + auDos(g),
-    jambes: jambes(g) + partie(g, 'jambes', greves),
-    tenue: tronc(g) + partie(g, 'torse', auTorse(g, cuirasse(g) + tassettes(g))) + aLaCeinture(g),
+    dos: peau('dos') + partie(g, 'dos') + auDos(g),
+    jambes: peau('jambes', jambes(g)) + partie(g, 'jambes', greves),
+    tenue: peau('torse', tronc(g)) + partie(g, 'torse', auTorse(g, cuirasse(g) + tassettes(g))) + aLaCeinture(g),
   };
 }
 

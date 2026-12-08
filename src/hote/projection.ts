@@ -505,13 +505,13 @@ export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefine
 export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined): DessinDuCorps | undefined =>
   forme?.corps && dessinDuCorps(forme.corps);
 
-/** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure de sa race, et le dessin de chaque coiffure
- *  portée. */
+/** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure et le corps dessiné de sa race, et le dessin
+ *  de chaque coiffure portée. */
 export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[] };
 
 /** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
  *  l'id (`silhouetteDeLaRace`), coiffée de la coiffure de sa race pour son sexe puis de chaque coiffure qu'elle porte,
- *  chacune une fois (`dessinDeLaCoiffure`) ; aucune sans tête. MyEdO/game#6432 */
+ *  chacune une fois (`dessinDeLaCoiffure`) ; aucune sans tête. MyEdO/game#6432 #6464 */
 export function teteDessineePortee(portee: PorteeDeComposition | null | undefined): TeteDessinee | undefined {
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
   if (!portee || !tete) return undefined;

@@ -779,6 +779,18 @@
     "color": "#9aa07a"
   },
   {
+    "id": "peau-cadaverique",
+    "type": "materials",
+    "label": "Peau cadavérique",
+    "domain": "couleur",
+    "color": "#93a8aa",
+    "source": {
+      "book": "livre-de-base",
+      "page": 328,
+      "note": "d’après l’illustration de la goule p.328"
+    }
+  },
+  {
     "id": "peau-livide",
     "type": "materials",
     "label": "Peau livide",

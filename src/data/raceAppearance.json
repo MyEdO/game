@@ -29,6 +29,12 @@
       "peau": {
         "id": "peau-rouge-sang"
       }
+    },
+    "corps": {
+      "id": "demon-corps"
+    },
+    "tenue": {
+      "id": "habit-de-demon"
     }
   },
   {
@@ -65,6 +71,13 @@
       "peau": {
         "id": "peau-olive-terne"
       }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "fimir-corps"
+    },
+    "tenue": {
+      "id": "habit-de-fimir"
     }
   },
   {
@@ -126,6 +139,13 @@
       "yeux": {
         "id": "yeux-rouges"
       }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "gobelin-corps"
+    },
+    "tenue": {
+      "id": "habit-de-gobelin"
     }
   },
   {
@@ -142,7 +162,7 @@
     },
     "couleurs": {
       "peau": {
-        "id": "peau-pale"
+        "id": "peau-cadaverique"
       },
       "cheveux": {
         "id": "cheveux-gris"
@@ -152,9 +172,10 @@
       }
     },
     "allure": "voute",
-    "tenue": {
-      "id": "habit-voute"
-    }
+    "corps": {
+      "id": "goule-corps"
+    },
+    "nu": true
   },
   {
     "id": "guerrier-du-chaos",
@@ -186,6 +207,12 @@
       "yeux": {
         "id": "yeux-verts"
       }
+    },
+    "corps": {
+      "id": "halfling-corps"
+    },
+    "tenue": {
+      "id": "habit-de-halfling"
     }
   },
   {
@@ -230,7 +257,13 @@
         "id": "yeux-or"
       }
     },
-    "nu": true
+    "allure": "brute",
+    "corps": {
+      "id": "homme-bete-corps"
+    },
+    "tenue": {
+      "id": "habit-d-homme-bete"
+    }
   },
   {
     "id": "homme-lezard",
@@ -240,11 +273,16 @@
       "id": "trapu-massif"
     },
     "allure": "voute",
-    "nu": true,
     "couleurs": {
       "peau": {
         "id": "ecailles-bleues"
       }
+    },
+    "corps": {
+      "id": "homme-lezard-corps"
+    },
+    "tenue": {
+      "id": "parure-de-saurus"
     }
   },
   {
@@ -281,10 +319,16 @@
     "couleurs": {
       "peau": {
         "id": "peau-brun-fauve"
+      },
+      "fourrure": {
+        "id": "fourrure-fauve"
       }
     },
     "tenue": {
-      "id": "harnais-de-brute"
+      "id": "harnais-de-minotaure"
+    },
+    "corps": {
+      "id": "minotaure-corps"
     }
   },
   {
@@ -328,6 +372,13 @@
       "yeux": {
         "id": "yeux-marron"
       }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "ogre-corps"
+    },
+    "tenue": {
+      "id": "habit-d-ogre"
     }
   },
   {
@@ -347,6 +398,13 @@
       "yeux": {
         "id": "yeux-rouges"
       }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "orc-corps"
+    },
+    "tenue": {
+      "id": "habit-d-orc"
     }
   },
   {
@@ -380,6 +438,13 @@
       "yeux": {
         "id": "yeux-rouges"
       }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "skaven-corps"
+    },
+    "tenue": {
+      "id": "habit-de-skaven"
     }
   },
   {
@@ -390,11 +455,16 @@
       "id": "gremlin"
     },
     "allure": "voute",
-    "nu": true,
     "couleurs": {
       "peau": {
         "id": "ecailles-turquoise"
       }
+    },
+    "corps": {
+      "id": "skink-corps"
+    },
+    "tenue": {
+      "id": "parure-de-skink"
     }
   },
   {
@@ -408,6 +478,13 @@
       "peau": {
         "id": "peau-vert-vif"
       }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "snotling-corps"
+    },
+    "tenue": {
+      "id": "habit-de-snotling"
     }
   },
   {
@@ -442,6 +519,9 @@
     },
     "tenue": {
       "id": "harnais-de-brute"
+    },
+    "corps": {
+      "id": "troll-corps"
     }
   },
   {
@@ -460,10 +540,18 @@
       },
       "yeux": {
         "id": "yeux-or"
+      },
+      "fourrure": {
+        "id": "tissu-brun"
       }
     },
     "allure": "voute",
-    "nu": true
+    "corps": {
+      "id": "ungor-corps"
+    },
+    "tenue": {
+      "id": "peaux-d-ungor"
+    }
   },
   {
     "id": "vampire",
@@ -481,6 +569,12 @@
       "peau": {
         "id": "peau-livide"
       }
+    },
+    "corps": {
+      "id": "vampire-corps"
+    },
+    "tenue": {
+      "id": "habit-de-vampire"
     }
   },
   {
@@ -497,7 +591,10 @@
       }
     },
     "tenue": {
-      "id": "habit-voute"
+      "id": "loques-de-zombie"
+    },
+    "corps": {
+      "id": "zombie-corps"
     }
   }
 ]
