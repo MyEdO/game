@@ -29,21 +29,21 @@ beforeEach(() => {
 describe('colonie-de-lustrie — les Activités de la colonie', () => {
   it('chacune est offerte sans refus, dès le lancement, au héros qui la porte', () => {
     const offertes: [string, string][] = [
-      ['liesel', 'deforestation'], ['liesel', 'construction'], ['liesel', 'divertir-les-colons'], ['liesel', 'construction-navale'],
-      ['liesel', 'rationnement'], ['liesel', 'financer-une-expedition'], ['anselm', 'communion-avec-les-anciens'],
+      ['soldat-de-test', 'deforestation'], ['soldat-de-test', 'construction'], ['soldat-de-test', 'divertir-les-colons'], ['soldat-de-test', 'construction-navale'],
+      ['soldat-de-test', 'rationnement'], ['soldat-de-test', 'financer-une-expedition'], ['pretre-de-test', 'communion-avec-les-anciens'],
     ];
     expect(offertes.map(([heros, activite]) => [activite, refusDuChoix(get(), 'interlude', 'activite', activite, heros)]))
       .toEqual(offertes.map(([, activite]) => [activite, null]));
   });
 
-  it('la Construction navale se joue en quatre gestes (Activité, bateau, Bois, pratiquer) : le bateau est à la conteuse, au lieu, payé de sa bourse', () => {
+  it('la Construction navale se joue en quatre gestes (Activité, bateau, Bois, pratiquer) : le bateau est au soldat, au lieu, payé de sa bourse', () => {
     const avant = toBrass(bourseOf(get().party[0]));
-    get().fenetreChoisir('interlude', 'activite', 'construction-navale', 'liesel');
-    get().fenetreChoisir('interlude', 'vehicule', 'barque-fluviale', 'liesel');
-    get().fenetreChoisir('interlude', 'montant', 0, 'liesel');
-    get().fenetreChoisir('interlude', 'pratiquer', true, 'liesel');
+    get().fenetreChoisir('interlude', 'activite', 'construction-navale', 'soldat-de-test');
+    get().fenetreChoisir('interlude', 'vehicule', 'barque-fluviale', 'soldat-de-test');
+    get().fenetreChoisir('interlude', 'montant', 0, 'soldat-de-test');
+    get().fenetreChoisir('interlude', 'pratiquer', true, 'soldat-de-test');
     const navire = get().possessions.find((p) => p.nature === 'navire');
     expect([navire && { ownerId: navire.ownerId, vehicleId: navire.vehicleId, location: navire.location }, avant - toBrass(bourseOf(get().party[0]))])
-      .toEqual([{ ownerId: 'liesel', vehicleId: 'barque-fluviale', location: { kind: 'au-lieu', ref: { lieu: 'colonie-de-lustrie' } } }, 6 * 240]);
+      .toEqual([{ ownerId: 'soldat-de-test', vehicleId: 'barque-fluviale', location: { kind: 'au-lieu', ref: { lieu: 'colonie-de-lustrie' } } }, 6 * 240]);
   });
 });
