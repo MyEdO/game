@@ -447,6 +447,7 @@ import {
   isOffHandEligible,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
+import { bouclierDeLaDefense, bouclierTenu, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
 import {
@@ -469,6 +470,7 @@ import {
   sansReactionAuxEtats,
   faitsDesPoses,
   ligneDeFinDEffet,
+  ecoulerLeTourDe,
   basculerHorsDeCombat,
   sortirDeLaRencontre,
   sourceDeLEtat,
@@ -785,6 +787,7 @@ import {
 } from './combat/hitModifiers';
 import {
   bestDefenseMode,
+  reactionsDeMelee,
   frappeDArmeJouable,
   frappesDArmeDuTour,
   freeAttackTargetOk,
@@ -3826,6 +3829,8 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         if (riposteDeclaree(attacker, target, q, get().catalogue)) return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'riposte' });
         if (reactionDeBouclierEnDegats(get, set, attacker, target, q))
           return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
+        // CRB 021 l.592
+        if (q.res.issue.id === 'repousseAuBouclier') applyShieldReaction(get, set, attacker, target, 'repousser', bouclierTenu(attacker), true);
         break;
       case 'suite': {
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
@@ -3838,11 +3843,14 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
   return false;
 }
 
-/** La réaction de Porte-bouclier part-elle en Dégâts ? Déclarée par le défenseur surfacé, décidée par l'IA
- *  sinon ; coût, réserve et défense gagnée jugés par `applyShieldReaction`. AA 13 l.84 ; #1595. */
+/** La réaction de Porte-bouclier part-elle en Dégâts ? Déclarée par le défenseur surfacé, la première du cœur
+ *  (`reactionsDuBouclier`) sinon, au bouclier de sa défense (`bouclierDeLaDefense`) ; coût, réserve et défense gagnée
+ *  jugés par `applyShieldReaction`. AA 13 l.84 ; CRB 021 l.592 ; #1595. */
 function reactionDeBouclierEnDegats(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
-  const reaction = q.suite?.reaction ?? (defenseSurfaced(get(), target) ? undefined : 'degats');
-  return !!reaction && !!q.res.parryWeapon && applyShieldReaction(get, set, target, attacker, reaction, q.res.parryWeapon, defenseGagneeEnMelee(attacker, target, q.weapon, q.res, get().catalogue));
+  const cat = get().catalogue;
+  const reaction = q.suite?.reaction ?? (defenseSurfaced(get(), target) ? undefined : reactionsDuBouclier(cat)[0]);
+  const bouclier = bouclierDeLaDefense(target, q.res.parryWeapon, cat);
+  return !!reaction && !!bouclier && applyShieldReaction(get, set, target, attacker, reaction, bouclier, defenseGagneeEnMelee(attacker, target, q.weapon, q.res, cat));
 }
 
 /** La frappe passive du défenseur est-elle due sur ce coup ? Test opposé de défense GAGNÉ en mêlée, plafond
@@ -4108,6 +4116,7 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
       turn = i;
       break;
     }
+    ecoulerLeTour(get, set, battle, battle.order[i]);
   }
   if (!ouvrirLeTour(get, set, battle, turn)) return;
   openRoundStartPsych(get, set);
@@ -4363,24 +4372,24 @@ function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDeCasse[]
 }
 
 /**
- * Réaction de Porte-bouclier, variante « Avantage de groupe » (AA 13 l.80, l.84). Coût et éligibilité en
- * DONNÉE (`shieldReactionCost`). Débite la réserve (`campSpend`) et marque la cadence quand la réaction
- * part : la poussée s'applique ici ; les Dégâts rendent `true`, la frappe passant par
- * `jouerLaFrappePassive` (Test opposé de défense gagné, `defenseGagnee`). #1595 c.6234104573 ; #1093.
+ * Réaction de Porte-bouclier en défense (AA 13 l.80, l.84 ; CRB 021 l.592). Coût et éligibilité en
+ * DONNÉE (`shieldReactionCost`), réactions offertes sous le cœur (`reactionsDuBouclier`), sur une défense gagnée
+ * (`reactionSurDefenseGagnee`). Débite la réserve et marque la cadence quand la réaction part (`payerLaReaction`) :
+ * la poussée s'applique ici ; les Dégâts rendent `true`, la frappe passant par `jouerLaFrappePassive`.
+ * #1595 c.6234104573 ; #1093.
  */
 function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker: Combatant, kind: ReactionDeBouclier, parryWeapon: Weapon | undefined, defenseGagnee: boolean): boolean {
   const battle = get().battle;
   if (!battle || isOutOfAction(defender, get().catalogue)) return false;
-  const cost = shieldReactionCost(defender, parryWeapon, get().catalogue);
+  const cat = get().catalogue;
+  const cost = shieldReactionCost(defender, parryWeapon, cat);
   if (cost <= 0 || defender.usedShieldReactionRound || spendableAdvantage(get().battle, defender) < cost) return false;
-  if (kind === 'degats' && !defenseGagnee) return false;
-  campSpend(get, defender, cost);
-  defender.usedShieldReactionRound = true;
+  if (!reactionsDuBouclier(cat).includes(kind) || (!defenseGagnee && reactionSurDefenseGagnee(kind, cat))) return false;
+  payerLaReaction(get, defender, cost);
   if (kind === 'degats') return true;
   const log = [...battle.log];
     if (defender.pos && attacker.pos && !isOutOfAction(attacker, get().catalogue)) {
-      const tiles = Math.max(1, Math.round(2 / sceneMetresPerTile(get().scene))); // 2 m RAW → cases
-      const r = pushAway(get().scene!, sensDepuis(defender.pos, attacker.pos), attacker.pos, tiles, { blocked: occupied(battle, attacker) }, get().catalogue);
+      const r = pushAway(get().scene!, sensDepuis(defender.pos, attacker.pos), attacker.pos, casesDeLaPoussee(get().scene), { blocked: occupied(battle, attacker) }, cat);
       if (r.pushed > 0) {
         const from = { ...attacker.pos };
         placeCombatant(attacker, get().scene, r.dest, get().catalogue);
@@ -4562,6 +4571,7 @@ export function maybeOpenDefense(
       atkCompo,
       ...(dmgProxy ? { dmgProxy } : {}),
       mode,
+      ...reactionsDeMelee(target),
       def: null,
       result: null,
       // CE QUE LA FERMETURE JOUERA : la suite que le producteur aurait passée à `applyAttackResult` sur
@@ -4631,7 +4641,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, binome, get().catalogue);
     set({ pendingDefense: { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist } });
   } else {
-    set({ pendingDefense: { ...base, mode: bestDefenseMode(target, get().catalogue) } });
+    set({ pendingDefense: { ...base, mode: bestDefenseMode(target, get().catalogue), ...reactionsDeMelee(target) } });
   }
   return openDefenseCascade(get, set, target);
 }
@@ -8669,6 +8679,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // Attaques gratuites de manœuvre : 1/tour (compteur remis à zéro)
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
+  if (prevActive) ecoulerLeTour(get, set, battle, prevActive.id);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
 
@@ -8676,6 +8687,15 @@ export function advanceTurn(get: Get, set: SetFn) {
   const sortant = courant && inBattleId(courant, courant.order[courant.turn]);
   if (sortant && ouvrirLeTestDePerteDeSang(get, set, sortant)) return;
   franchirLeTour(get, set);
+}
+
+/** La fin d'un Turn de `parId`, joué ou sauté : les effets « jusqu'à la fin de son prochain Turn » en passent une
+ *  (`ecoulerLeTourDe`), leurs fins jouées et dites au journal. CRB 021 l.63 */
+function ecoulerLeTour(get: Get, set: SetFn, battle: BattleState, parId: string): void {
+  for (const c of battle.combatants) {
+    const { journal, echus } = ecoulerLeTourDe(c, parId, get().catalogue);
+    battle.log.push(...evLines([...journal, ...jouerLesFinsDEffet(get, set, c, echus)], 'etat', c.id));
+  }
 }
 
 export function franchirLeTour(get: Get, set: SetFn): void {
@@ -8719,6 +8739,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
     }
     const next = inBattleId(battle, battle.order[turn]);
     if (next && !isOutOfAction(next, catalogue)) break;
+    ecoulerLeTour(get, set, battle, battle.order[turn]);
   }
   // Tour suivant dans le MÊME Round.
   if (!ouvrirLeTour(get, set, battle, turn)) return;

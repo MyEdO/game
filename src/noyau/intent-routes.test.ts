@@ -84,11 +84,11 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
     const repli = [...GUEST_INTENTS].filter((a) => !ROUTES.has(a)).sort();
     expect(repli, 'population du repli universel : chacun se route au propriétaire du tour actif (`effacerLApercu`, `desarmerLeMode`, les verbes de la barre de l’actif, l’approvisionnement d’une pièce), ou du mobile (`franchirLArete`) ; un geste qui entre au repli ou en sort se nomme ici').toEqual([
       'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
-      'basculerLaRepousse', 'chanterLaChanson', 'desarmerLeMode', 'effacerLApercu', 'entrerEnFrenesie',
+      'basculerLeModeDeTouche', 'chanterLaChanson', 'desarmerLeMode', 'effacerLApercu', 'entrerEnFrenesie',
       'faireUnBattement', 'franchirLArete', 'gagnerLAvantage', 'lancerLAttaqueDeZone', 'manoeuvrerLeNavire', 'manoeuvrerSurSoi', 'mettrePiedATerre',
       'monterEnSelle', 'pousserLEngin', 'prendreLaDefensive', 'prendreLaVisee', 'quitterLePoste',
       'ramasserLObjet', 'rechargerLArme', 'rompreLEngagement', 'seRelever', 'seRemettreDeLEtat', 'servirLePoste',
-      'tenterDeDistraire', 'terminerLeTour', 'transmettreLeMomentum',
+      'tenterDeDistraire', 'terminerLeTour', 'transmettreLaProtection', 'transmettreLeMomentum',
     ]);
     expect(ROUTES.has('armerLeMode'), 'un geste de tour ordinaire ne se route pas').toBe(false);
   });

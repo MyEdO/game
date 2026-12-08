@@ -12,6 +12,7 @@ import { weaponLoaded } from '../weaponLoad';
 import { groupeAPoudre, weaponGroup } from '../weaponGroup';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
+import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
 
@@ -293,6 +294,11 @@ export function canDisengageWithLessAdvantage(c: Combatant, cat: Catalogue = cat
  *  de Battement (Action, Test de Corps à corps NON opposé retirant de l'Avantage à la réserve adverse). */
 export function hasBattement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.battement);
+}
+
+/** Le combattant porte-t-il un Talent qui lui fait armer le mode de touche `mode`. CRB 021 l.63 */
+export function armeLeModeDeTouche(c: Combatant, mode: ModeDeTouche, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.armeLeModeDeTouche === mode);
 }
 
 /** Distraire (LDB 10 / AA 13 l.51) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre de

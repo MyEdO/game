@@ -1,6 +1,7 @@
 import type { CharKey, Difficulty, Main } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import type { ShootingStanceKey, ValeurJson } from './etat';
 import type { AttackKind } from '../engine/creatureAttacks';
 import type { OptionDeDetermination } from './combatSlice';
@@ -59,7 +60,7 @@ export interface VerbesDeLaBarre {
   /** Sélectionne la munition à tirer (uid d'un item `kind 'ammo'`). */
   approvisionnerLArme: (uid: IdDObjet, weaponUid?: IdDObjet) => void;
   /** Perturbante (LDB 62 l.272-274) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
-  basculerLaRepousse: () => void;
+  basculerLeModeDeTouche: (mode: ModeDeTouche) => void;
   /** Bascule une POSTURE DE TIR pré-armée du combattant actif (`battle.stances`, spec HUD §1a G5) :
    *  le choix se pose hors modale, le prochain `PendingAttack` le reçoit déjà armé. */
   basculerLaPosture: (stance: ShootingStanceKey) => void;
@@ -111,6 +112,8 @@ export interface VerbesDeLaBarre {
   aiderLEquipe: () => void;
   /** « Transmettre le Momentum » à l'allié `allieId` (`alliesAPorteeDeVoix`). CRB 037 l.29 */
   transmettreLeMomentum: (allieId: IdDeCombattant) => void;
+  /** Prête les PA du bouclier de l'actif à l'allié adjacent `allieId`, qui n'en tient pas (`alliesSansBouclier`). CRB 021 l.592 */
+  transmettreLaProtection: (allieId: IdDeCombattant) => void;
   /** Manœuvre navale (MDG 13) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
   manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */

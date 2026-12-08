@@ -507,7 +507,9 @@
           "page": 115,
           "note": "CRB 021 l.63"
         },
-        "combat": {}
+        "combat": {
+          "armeLeModeDeTouche": "battement"
+        }
       }
     ]
   },
@@ -4277,7 +4279,11 @@
           "page": 125,
           "note": "CRB 021 l.592"
         },
-        "combat": {}
+        "combat": {
+          "advantageDefenseReaction": {
+            "avantage": 1
+          }
+        }
       }
     ]
   },

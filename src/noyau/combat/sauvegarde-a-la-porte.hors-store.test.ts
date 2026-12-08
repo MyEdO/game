@@ -327,14 +327,14 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     // Arme forgée pour le contrat, portant la qualité du CATALOGUE par son id (`src/data/qualities.json`
     // id `perturbante`, portée en donnée par le groupe d'armes `fleau`) — jamais un drapeau ad hoc.
     const baton = { label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
-    const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], pushbackMode: true } as never);
+    const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], modeDeTouche: 'repousse' } as never);
     setBattle([gardien, cible, brute]);
     applyAttackResult(banc.getState, banc.setState, brute, cible, baton, touche());
-    expect(brute.pushbackMode, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe(true);
+    expect(brute.modeDeTouche, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe('repousse');
     expect(cible.pos, 'personne n’a reculé avant le dé').toEqual({ x: 6, y: 5 });
     poser(8); // Démoniaque (8+) : le coup est ignoré — la chaîne rejoue ENTIÈREMENT, une seule fois
     expect(cible.wounds.current).toBe(30);
-    expect(brute.pushbackMode, 'la chaîne rejouée à la reprise consomme le mode UNE fois').toBe(false);
+    expect(brute.modeDeTouche, 'la chaîne rejouée à la reprise consomme le mode UNE fois').toBeUndefined();
   });
 });
 

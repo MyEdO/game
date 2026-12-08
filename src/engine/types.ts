@@ -16,7 +16,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/communs';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
@@ -1724,9 +1724,9 @@ export interface Combatant {
   /** Salve (Aux Armes p.126) : nombre de tirs DÉJÀ effectués ce tour (réinit. au changement de tour) ;
    *  chaque tir suivant d'une arme à Salve subit −10 cumulatif (lu par `attackModifiers`). */
   shotsThisTurn?: number;
-  /** Perturbante (LDB 62 l.272-274) : mode « Repousser » armé — la prochaine attaque réussie repousse
-   *  d'1 m par DR au lieu de causer des Dégâts. Consommé par l'attaque (héros uniquement). */
-  pushbackMode?: boolean;
+  /** Le mode de touche armé : la prochaine Melee Attack qui le porte le consomme, réussie ou non ; touchée, elle renonce
+   *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 */
+  modeDeTouche?: ModeDeTouche;
   /** `passive` des AURAS de combat à portée desquelles ce combattant se trouve (LDB 85 l.262 ; LRCC 23 l.411),
    *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`) depuis les `TraitData.aura` et `ActiveEffect.aura` voisines, lu par `combatTestPenaltyParts` (pool des auras,
    *  LDB 85 l.262) et par `skillDRBonus`/`charDRBonusOf`. Générique (toute aura). Chaque op voyage

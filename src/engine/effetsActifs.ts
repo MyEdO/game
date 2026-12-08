@@ -7,6 +7,9 @@ import { reconcilierLesBlessures } from './conditions';
 /** CRB 047 l.41 */
 export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
 
+/** L'adversaire battu par un Battement. CRB 021 l.63 */
+export const EFFET_BATTU = 'battue';
+
 /** LDB 46 l.119 */
 export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus()) {
   target.activeEffects = target.activeEffects ?? [];

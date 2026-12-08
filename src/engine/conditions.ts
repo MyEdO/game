@@ -20,7 +20,7 @@ import {
 } from './types';
 import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
-import { tickRound, type Duration } from './duration';
+import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -1168,6 +1168,16 @@ export function resolvePlusExtension(
   const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
   const echus = removeActiveEffects(c, (x) => offre.effets.includes(x), porte, cat);
   return { journal: [...echus.map((x) => ligneDeFinDEffet(c, x.label)), ...porte], echus };
+}
+
+/** La fin d'un Turn de `parId`, joué ou sauté : les effets de `c` qui durent jusqu'à la fin de son prochain Turn en
+ *  passent une (`tickTurn`), et échoient à la dernière. CRB 021 l.63 */
+export function ecoulerLeTourDe(c: Combatant, parId: string, cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
+  if (!c.activeEffects?.some((e) => e.duration.scale === 'tours' && e.duration.par === parId)) return { journal: [], echus: [] };
+  for (const e of c.activeEffects) e.duration = tickTurn(e.duration, parId);
+  const porte: Applique = [];
+  const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
+  return { journal: [...echus.map((e) => ligneDeFinDEffet(c, e.label)), ...porte], echus };
 }
 
 /**

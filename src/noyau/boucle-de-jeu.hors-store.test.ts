@@ -3092,9 +3092,9 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('Repousser : sans arme de mêlée qui repousse, ni offert ni basculé, refusé de sa raison', () => {
     const { H } = archer();
     expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
-    banc.getState().basculerLaRepousse();
+    banc.getState().basculerLeModeDeTouche('repousse');
     expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pushbackMode).toBeFalsy();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.modeDeTouche).toBeFalsy();
   });
 
   // L'arme DÉRIVE d'un objet possédé : son registre de charge est l'ITEM, pas l'instance re-fabriquée à

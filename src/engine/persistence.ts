@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
-import { isConditionLocked, isOutOfAction, purgerEtats, sansReactionAuxEtats } from './conditions';
+import { isConditionLocked, isOutOfAction, purgerEtats, removeActiveEffects, sansReactionAuxEtats } from './conditions';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -109,7 +109,7 @@ export const REPORT_DE_COMBATTANT = {
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
   shotsThisTurn: rencontre(TOUR),
-  pushbackMode: rencontre(REGLE), // LDB 62 l.272-274
+  modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
   auraMods: rencontre(REGLE), // LDB 85 l.262
   xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
@@ -133,10 +133,12 @@ const etatsDeRencontre = (c: Combatant, cat: Catalogue): ((x: ConditionInstance)
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie dont les États de rencontre sont purgés (`purgerEtats`),
- *  leurs sorties émises dans `a`, sans réaction de combat. Copie défensive. */
+ *  et les effets qui durent jusqu'à la fin d'un Turn (`tours`, CRB 021 l.63) retirés, leurs sorties émises dans `a`,
+ *  sans réaction de combat. Copie défensive. */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, conditions: c.conditions.map((x) => ({ ...x })) };
   sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie, cat), a, cat));
+  removeActiveEffects(copie, (e) => e.duration.scale === 'tours', a, cat);
   return champsQuiSortent(copie);
 }
 

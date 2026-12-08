@@ -21,7 +21,8 @@ const CATALOGUE = catalogueDeTest({
   'actions.json': [
     action('visee', 'prendreLaVisee', { marqueCouleur: '#d8c060', marqueVisuel: 'mire' }),
     action('defensive', 'prendreLaDefensive', { marqueCouleur: '#7090b0', marqueVisuel: 'garde' }),
-    action('repousse', 'basculerLaRepousse'),
+    action('repousse', 'basculerLeModeDeTouche', { modeDeTouche: 'repousse' }),
+    action('battement-de-lame', 'basculerLeModeDeTouche', { modeDeTouche: 'battement' }),
     action('posture-tir', 'basculerLaPosture', { stance: 'tirImmobile', coutAction: 'aucun' }),
     action('posture-tas', 'basculerLaPosture', { stance: 'dansLeTas', coutAction: 'aucun' }),
     action('focalisation', 'focaliserLeSort', { marqueVisuel: 'concentration' }),
@@ -74,7 +75,7 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
 
   it('ses postures et concentrations, chacune par l’action qui la prend : Viser, la Défensive, Repousser, les postures de tir, Focaliser et Dissiper teints du Domaine de leur sort, Distrait', () => {
     const c = combattantDeTest({
-      id: 'c', aiming: true, defensiveStance: true, pushbackMode: true, distractedRounds: 1,
+      id: 'c', aiming: true, defensiveStance: true, modeDeTouche: 'repousse', distractedRounds: 1,
       focus: { spell: 'cauteriser', dr: 2 }, dispel: { spellId: 'cauteriser', spellCasterId: 'x', total: 1 },
     });
     const marques = marquesDuCombattant(c, { stances: { c: { dansLeTas: true } } }, CATALOGUE);

@@ -28,6 +28,7 @@ import { shieldReactionCost, contreSurDefenseGagnee, contresEpuisees } from '../
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
 import type { ReactionDeBouclier } from './pendings';
+import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuCoup } from '../engine/journal';
@@ -97,10 +98,10 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const res = pd.result;
   const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res, cat);
   const jetLance = t('defense.refus.jetLance');
-  // AA 13 l.84 ; LDB 13 l.123
-  const coutDuBouclier = pd.mode === 'parade' ? shieldReactionCost(defenseur, parade, cat) : 0;
+  // AA 13 l.84 ; LDB 13 l.123 ; CRB 021 l.592
+  const coutDuBouclier = shieldReactionCost(defenseur, bouclierDeLaDefense(defenseur, pd.mode === 'parade' ? parade : undefined, cat), cat);
   const refusDuBouclier = (genre: ReactionDeBouclier): string | null => {
-    if (res) return genre === 'degats' && !gagnee ? t('defense.refus.degatsSansDefenseGagnee') : jetLance;
+    if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? t(genre === 'degats' ? 'defense.refus.degatsSansDefenseGagnee' : 'defense.refus.pousseeSansDefenseGagnee') : jetLance;
     if (pd.shieldReaction === genre) return null;
     if (defenseur.usedShieldReactionRound) return t('defense.refus.bouclierUtilise');
     const avantage = spendableAdvantage(s.battle, defenseur);
@@ -133,7 +134,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     porteBouclier: coutDuBouclier > 0
       ? choix('porteBouclier', pd.shieldReaction ?? null, [
         { valeur: null, libelle: t('valeur.aucun'), refus: res ? jetLance : null },
-        ...(['degats', 'repousser'] as const).map((genre) => ({ valeur: genre, libelle: t(`valeur.${genre}`), refus: refusDuBouclier(genre) })),
+        ...reactionsDuBouclier(cat).map((genre) => ({ valeur: genre, libelle: t(`valeur.${genre}`), refus: refusDuBouclier(genre) })),
       ], t('defense.porteBouclier', { cout: coutDuBouclier }))
       : null,
     riposte: contre?.choisie

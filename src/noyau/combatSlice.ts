@@ -12,6 +12,7 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fenetreSansTemoin, tickCombatAuto } from './combatAuto';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
@@ -187,6 +188,7 @@ import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, campSpend, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
+import { alliesSansBouclier, preterLaProtection, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/desengagement';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
@@ -1581,6 +1583,19 @@ export function createCombatSlice(get: Get, set: Set) {
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
+    // CRB 021 l.592
+    transmettreLaProtection: (allieId: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      const cat = get().catalogue;
+      const cout = active && prixDeLaReaction(battle, active, 'porteBouclierPreteSesPa', cat);
+      const allie = active && alliesSansBouclier(get().scene, battle, active).find((c) => c.id === allieId);
+      if (!active || cout == null || !allie) return;
+      const sortie = preterLaProtection(get, active, allie, cout, cat);
+      journaliser(get, set, sortie, 'information', { extra: [evDuGeste('information', 'protection-du-bouclier', { id: active.id, nom: nomDe(active) })] });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
 
     // Le garde-fou « tour gâché » (spec §1c-bis COIN) : finir avec l'Action intacte ARME la fin, le geste suivant
     // passe la main. L'IA et les flux internes passent, eux, par `advanceTurn`.
@@ -1701,14 +1716,13 @@ export function createCombatSlice(get: Get, set: Set) {
       set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('visee', 'visee', ligneDeTexte(t('cs.aim', { name: nomDe(active) })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // Perturbante (LDB 62 l.272-274) : arme le mode « Repousser » — la prochaine attaque réussie
-    // repousse d'1 m/DR AU LIEU de causer des Dégâts. Simple bascule (pas une Action).
-    basculerLaRepousse: () => {
+    // Arme le mode de touche `mode`, ou le désarme : bascule, pas une Action. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592
+    basculerLeModeDeTouche: (mode: ModeDeTouche) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      active.pushbackMode = !active.pushbackMode;
+      active.modeDeTouche = active.modeDeTouche === mode ? undefined : mode;
       set({ battle: { ...battle } });
     },
 
@@ -2576,7 +2590,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     defense: {
       reaction: (mode) => {
         const { pendingDefense: pd, battle, catalogue: cat } = get();
-        if (!pd || !battle) return;
+        if (!pd || !battle || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287
@@ -2589,7 +2603,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       porteBouclier: (kind) => {
         const pd = get().pendingDefense;
-        if (pd) set({ pendingDefense: { ...pd, shieldReaction: kind ?? undefined } });
+        if (pd && (!kind || reactionsDuBouclier(get().catalogue).includes(kind))) set({ pendingDefense: { ...pd, shieldReaction: kind ?? undefined } });
       },
       riposte: (riposte) => {
         const pd = get().pendingDefense;
@@ -3389,9 +3403,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // ICI et nulle part ailleurs. Une sauvegarde « 1d10 ≥ Indice » (LDB 85 l.98) ou une Déviation
       // ouverte par l'application l'emporte dans SA charge (#1508) : c'est la reprise qui la joue.
       const suite = pd.suite;
-      // Réaction de Porte-Bouclier (variante AA 13 l.84) DÉCLARÉE à cette fenêtre : elle entre avec le
+      // Réaction de Porte-Bouclier (AA 13 l.84 ; CRB 021 l.592) DÉCLARÉE à cette fenêtre : elle entre avec le
       // coup, et son temps d'après-coup la joue APRÈS l'application.
-      const reaction = pd.shieldReaction && pd.mode === 'parade' ? pd.shieldReaction : undefined;
+      const reaction = pd.shieldReaction;
       const riposte = pd.riposte != null ? { riposte: pd.riposte } : {};
       // L'hôte `defense` se clôt par la sortie d'hôte : le coup, issue opposée comprise, est sa suite. Défense
       // SURFACÉE d'une attaque PILOTÉE (#989, `openSurfacedDefense`) : le chemin d'application UNIQUE de l'attaque

@@ -34,13 +34,14 @@ import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
-import { isEngaged } from '../engine/engagement';
+import { engagesDe, isEngaged } from '../engine/engagement';
+import { sizeGap } from '../engine/size';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
 import { compatibleAmmo, activeLoadout, itemLabel, loadoutLabel } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
-import { hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
@@ -52,6 +53,7 @@ import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
 import { spendableAdvantage } from './combat/advantagePool';
+import { alliesSansBouclier, prixDeLaReaction, reactionDeBouclierOuverte, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
@@ -343,8 +345,16 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'pas-deja-en-joue': ({ active }) => (active.aiming ? no(t('agate.alreadyAiming')) : ok),
   'set-de-melee': (ctx) => et(fantassin, ({ active }) => (setDeMelee(active) ? ok : no(t('agate.noMeleeSet'))))(ctx),
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no(t('agate.noRangedWeapon'))),
+  /** Une arme Perturbante, ou la réaction de Porte-Bouclier encore ouverte ce Round, payée du Momentum que gagne le Test
+   *  opposé. LDB 62 l.272-274 ; CRB 021 l.592 ; CRB 037 l.11 */
   'arme-de-repousse': (ctx) =>
-    (ctx.active.weapons.some((w) => w.type === 'melee' && canPushback(w, catalogueDu(ctx))) ? ok : no(t('agate.noPushbackWeapon'))),
+    (ctx.active.weapons.some((w) => w.type === 'melee' && canPushback(w, catalogueDu(ctx)))
+      || reactionDeBouclierOuverte(ctx.active, 'porteBouclierApresOpposeGagne', catalogueDu(ctx)) ? ok : no(t('agate.noPushbackWeapon'))),
+  /** CRB 021 l.63 */
+  'battement-de-lame-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'battement', catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
+  /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
+  'adversaire-a-battre': (ctx) =>
+    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size) <= 0) ? ok : no(t('agate.adversairesPlusGrands'))),
   engage: ({ active, battle }) => (isEngaged(active, battle.combatants) ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': (ctx) => (hasDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
@@ -372,12 +382,19 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'regle-de-leadership': (ctx) => (regleDElanJoue('leadership', catalogueDu(ctx)) ? ok : no(t('agate.noLeadership'))),
   /** L'actif a le Momentum. CRB 037 l.29 */
   'momentum-transmissible': ({ active, battle }) => (spendableAdvantage(battle, active) > 0 ? ok : no(t('agate.noMomentum'))),
+  /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
+  'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no(t('agate.noShieldsman'))),
+  /** La réaction de ce Round libre et payable. CRB 021 l.592 */
+  'reaction-de-bouclier-disponible': (ctx) => {
+    if (ctx.active.usedShieldReactionRound) return no(t('defense.refus.bouclierUtilise'));
+    return prixDeLaReaction(ctx.battle, ctx.active, 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no(t('agate.noMomentum'));
+  },
 };
 
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu',
+  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'porte-bouclier-du-crb',
   'frenesie-possible', 'equipe-a-aider', 'regle-de-leadership', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
@@ -461,6 +478,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'cibles-aspersion': ({ active, battle, scene }) =>
     hasWaterContainer(active) ? waterSprayCandidates(active, campAuContact(scene, battle, active)) : [],
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
+  'allies-sans-bouclier-adjacents': ({ active, battle, scene }) => alliesSansBouclier(scene, battle, active),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : sans elle, rien n'est dissipable par ce porteur. Le
    *  mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
   'sorts-dissipables': sortsDissipables,
@@ -606,6 +624,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   }),
   /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
   'allies-a-portee-de-voix': declarerPorteur(['targetId'], (c) => {
+    const allie = c as Combatant;
+    return { porteurId: allie.id, args: { targetId: allie.id } };
+  }),
+  /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
+  'allies-sans-bouclier-adjacents': declarerPorteur(['targetId'], (c) => {
     const allie = c as Combatant;
     return { porteurId: allie.id, args: { targetId: allie.id } };
   }),
@@ -755,7 +778,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],
     requis: ['ammoUid'],
   },
-  basculerLaRepousse: {},
+  basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene }) => waterSprayCandidates(active, campAuContact(scene, battle, active))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
@@ -775,6 +798,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   pousserLEngin: {},
   aiderLEquipe: {},
   transmettreLeMomentum: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
+  transmettreLaProtection: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   // La barre : le barreur la tient, ou la coque elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre).
   manoeuvrerLeNavire: { args: [{ cle: 'crewId', defaut: lActif }] },
   chanterLaChanson: { args: [{ cle: 'shipId', defaut: lActif }] },

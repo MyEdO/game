@@ -65,8 +65,8 @@ export type DR = number & { readonly [MARQUE_DR]: true };
 export type Verdict = boolean & { readonly [MARQUE_VERDICT]: true };
 
 /** Une source d'Avantage que porte la cible d'un Test, sans porteur qui la tienne : l'aide (CRB 024 l.144), le Momentum
- *  d'un camp sans fiche (CRB 037 l.13). */
-export type SourceDeCible = 'aide' | 'elanDuCamp';
+ *  d'un camp sans fiche (CRB 037 l.13), la Melee Attack contre un adversaire battu (CRB 021 l.63). */
+export type SourceDeCible = 'aide' | 'elanDuCamp' | 'battue';
 
 /** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `076 l.91`), le
  *  drapeau d'un Test de Melee ou de Ranged fait en combat (`CRB 036 l.72-74`) et les sources d'Avantage qu'elle porte

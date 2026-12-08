@@ -147,7 +147,8 @@
     "icon": "interface/revenir",
     "surface": "deduite-du-set",
     "gate": "arme-de-repousse",
-    "run": "basculerLaRepousse",
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "repousse",
     "coutAction": "aucun",
     "maison": "arme un MODE d’attaque (la prochaine attaque repousse au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
@@ -158,6 +159,56 @@
       "id": "repousse"
     },
     "marqueCouleur": "#a08060"
+  },
+  {
+    "id": "battement-de-lame",
+    "type": "actions",
+    "label": "Battement",
+    "icon": "melee/au-contact",
+    "surface": "deduite-du-set",
+    "gate": [
+      "battement-de-lame-connu",
+      "adversaire-a-battre"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "battement",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack réussie bat l’arme au lieu de blesser) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "battement",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 115,
+      "note": "CRB 021 l.63"
+    },
+    "rendu": null
+  },
+  {
+    "id": "protection-du-bouclier",
+    "type": "actions",
+    "label": "Prêter son bouclier",
+    "icon": "action/se-defendre",
+    "surface": "grille",
+    "gate": [
+      "porte-bouclier-du-crb",
+      "reaction-de-bouclier-disponible"
+    ],
+    "run": "transmettreLaProtection",
+    "candidates": "allies-sans-bouclier-adjacents",
+    "coutAction": "gratuit",
+    "maison": "les PA du bouclier valent l’Indice de sa Qualité Protectrice, prêtés à toutes les Localisations jusqu’à la fin du Round (#6163).",
+    "rule": {
+      "id": "porte-bouclier",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 125,
+      "note": "CRB 021 l.592"
+    },
+    "rendu": null
   },
   {
     "id": "posture-tir",

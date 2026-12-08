@@ -34,7 +34,9 @@ import {
   type VerdictReason,
   type VainqueurOppose,
   reverseRoll,
+  avecSource,
 } from './tests';
+import { EFFET_BATTU } from './effetsActifs';
 import { bonus, bonusDeForce, bonusPassifDeForce, effectiveChar, baseWithTraits, forceDuPorteur } from './characteristics';
 import { woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
@@ -64,7 +66,16 @@ import { weatherTestMods } from './weatherTestMod';
 import { precipitationTestMods } from './seaWeather';
 import { findTableEntry } from './tables';
 import { maxBy } from './pick';
-import { combatTestPenaltyParts, meleeAttackerBonusLines, cannotDefend, hasCondition, COND, activeCharTestModParts, type EtatTestCtx } from './conditions';
+import {
+  combatTestPenaltyParts,
+  meleeAttackerBonusLines,
+  cannotDefend,
+  hasCondition,
+  COND,
+  activeCharTestModParts,
+  effetActif,
+  type EtatTestCtx,
+} from './conditions';
 import { effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { maniementRetenu, opposeSansMainSecondaire, speDeCorpsACorps } from './weaponGroup';
@@ -1164,8 +1175,10 @@ export function rollMeleeAttacker(
 }
 
 /** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois ; contre une cible
- *  `isHelplessTarget`, par `forcedTR`. LDB 12 l.160, LDB 16 l.113 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cible: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): TestResult {
+ *  `isHelplessTarget`, par `forcedTR`. Une Melee Attack contre un adversaire battu a l'Advantage.
+ *  LDB 12 l.160, LDB 16 l.113 ; CRB 021 l.63 */
+export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): TestResult {
+  const cible = kind === 'melee' && effetActif(defender, EFFET_BATTU) ? avecSource(cibleNue, 'battue') : cibleNue;
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
   const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (kind === 'distance' ? 6 : 0);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
@@ -1837,10 +1850,10 @@ export interface ToucheDuCoup extends CampsDuCoup {
   sort?: { id: string };
 }
 
-/** Ce que le coup a fait. LDB 62 l.272 */
+/** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { id: 'manque' | 'rateEtAvantage' | 'echangeNeutre' })
+  | (CampsDuCoup & { id: 'manque' | 'rateEtAvantage' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' })
   | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
   | { id: 'horsDePortee'; attaquant: PlayerText };
 

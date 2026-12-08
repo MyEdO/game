@@ -84,6 +84,7 @@ import { creerActionsDuMarcheTerrestre, sortiesDuMarcheTerrestre } from './landM
 import { choixDesMarches } from './cargaison';
 import { choixDeLaSemaineEnMer, creerActionsDesActivitesEnMer, validationsDeLaSemaineEnMer } from './seaActivities';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import type { AttackPlan, MovementResolution } from './combatFlow';
 import type {
   CounterDeclaration,
@@ -296,6 +297,7 @@ const verrousDuLexique: [
   Verrou<Mots<ReactionDeBouclier>, MotDuLexique>,
   Verrou<Mots<IssueDEmpoignade>, MotDuLexique>,
   Verrou<Mots<ShootingStanceKey>, MotDuLexique>,
+  Verrou<Mots<ModeDeTouche>, MotDuLexique>,
   Verrou<Mots<BattleActionMode>, MotDuLexique>,
   Verrou<Mots<NonNullable<BattleState['over']>>, MotDuLexique>,
   Verrou<Mots<CleDeRegistre>, MotDuLexique>,
@@ -358,7 +360,7 @@ const verrousDuLexique: [
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
     | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq' | 'rng'> | keyof SequenceDef | Exclude<keyof SequenceBoard, 'title' | 'unit'> | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;
 
 /** Le corps de la clôture de chaque flux, que seul `jetValider(flux)` appelle : un flux sans clôture ne compile pas. */

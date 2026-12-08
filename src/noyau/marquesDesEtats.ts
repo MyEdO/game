@@ -12,6 +12,7 @@ import { isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 
 /** Ce qu'une cause fait perdre au prochain tour de son porteur : son tour entier, son Action ou son Mouvement. */
 export type PerteDuTour = 'tour' | 'action' | 'mouvement';
@@ -93,6 +94,10 @@ const actionJouee = (cat: Catalogue, run: string): EffectSource => ({ kind: 'act
 const posturesDeTir = (stance: ShootingStance | undefined, cat: Catalogue): EffectSource[] =>
   collectionDuCatalogue('actions', cat).flatMap((a) => (a.stance && stance?.[a.stance] ? [{ kind: 'action' as const, id: a.id }] : []));
 
+/** Les actions qui basculent le mode de touche armé `mode` (`actions.json › modeDeTouche`). */
+const modeDeTouche = (mode: ModeDeTouche | undefined, cat: Catalogue): EffectSource[] =>
+  collectionDuCatalogue('actions', cat).flatMap((a) => (mode && a.modeDeTouche === mode ? [{ kind: 'action' as const, id: a.id }] : []));
+
 /** La clé d'une marque, l'entité et sa perte. */
 export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
 
@@ -107,7 +112,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...(c.activeEffects ?? []).flatMap((e) => (e.source ? [marqueDeLEntite(e.source, cat)] : [])),
     ...(c.aiming ? [marqueDeLEntite(actionJouee(cat, 'prendreLaVisee'), cat)] : []),
     ...(c.defensiveStance ? [marqueDeLEntite(actionJouee(cat, 'prendreLaDefensive'), cat)] : []),
-    ...(c.pushbackMode ? [marqueDeLEntite(actionJouee(cat, 'basculerLaRepousse'), cat)] : []),
+    ...modeDeTouche(c.modeDeTouche, cat).map((id) => marqueDeLEntite(id, cat)),
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId })] : []),
