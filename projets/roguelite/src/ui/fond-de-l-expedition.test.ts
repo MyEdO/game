@@ -14,8 +14,8 @@ const ARBRE: PropData = {
 const FORET = idDeFixtureSousCatalogue('lisiere', 'foret-du-fond', undefined, VIDE);
 poserLeDataset('props', (livre) => [...livre, ARBRE]);
 poserLeDataset('lisieres', (livre) => [...livre, {
-  id: FORET, type: 'lisieres', label: 'Forêt d’épreuve', maison: 'lisière d’épreuve',
-  bords: ['nord', 'ouest'], bandes: [{ de: 1, a: 5, densite: 1, decors: [{ decor: { id: ARBRE.id }, poids: 1 }] }],
+  id: FORET, type: 'lisieres', label: 'Forêt d’épreuve',
+  bords: ['nord', 'ouest'], bandes: [{ min: 1, max: 5, densite: 1, decors: [{ decor: { id: ARBRE.id }, poids: 1 }] }],
 }]);
 
 /** Une destination de la fixture, sa lisière de 5 cases. */

@@ -21,12 +21,12 @@ const prop = (id: string, xM: number): PropData => ({ id: idDeFixtureSousCatalog
 const [ARBRE, SANS_POIDS, REPERE, CHARIOT] = [prop('arbre-de-la-lisiere', 1), prop('decor-sans-poids', 1), prop('repere-de-la-lisiere', 1), prop('chariot-de-la-lisiere', 5)];
 poserLeDataset('props', (livre) => [...livre, ARBRE, SANS_POIDS, REPERE, CHARIOT]);
 
-const lisiere = (id: string, densite: number, bandes = [{ de: 1, a: 3, densite, decors: [{ decor: { id: ARBRE.id }, poids: 1 }, { decor: { id: SANS_POIDS.id }, poids: 0 }] }]) =>
-  ({ id: idDeFixtureSousCatalogue('lisiere', id, undefined, VIDE), type: 'lisieres' as const, label: id, maison: 'lisière d’épreuve', bords: ['nord' as const, 'ouest' as const], bandes });
+const lisiere = (id: string, densite: number, bandes = [{ min: 1, max: 3, densite, decors: [{ decor: { id: ARBRE.id }, poids: 1 }, { decor: { id: SANS_POIDS.id }, poids: 0 }] }]) =>
+  ({ id: idDeFixtureSousCatalogue('lisiere', id, undefined, VIDE), type: 'lisieres' as const, label: id, bords: ['nord' as const, 'ouest' as const], bandes });
 /** Une lisière pleine, une à demi, et une de deux bandes (la plus loin d'un autre décor), toutes au nord et à l'ouest. */
 const PLEINE = lisiere('lisiere-pleine', 1);
 const DEMIE = lisiere('lisiere-demie', 0.5);
-const BANDES = lisiere('lisiere-en-bandes', 1, [{ de: 3, a: 3, densite: 1, decors: [{ decor: { id: REPERE.id }, poids: 1 }] }, { de: 1, a: 1, densite: 1, decors: [{ decor: { id: ARBRE.id }, poids: 1 }] }]);
+const BANDES = lisiere('lisiere-en-bandes', 1, [{ min: 3, max: 3, densite: 1, decors: [{ decor: { id: REPERE.id }, poids: 1 }] }, { min: 1, max: 1, densite: 1, decors: [{ decor: { id: ARBRE.id }, poids: 1 }] }]);
 poserLeDataset('lisieres', (livre) => [...livre, PLEINE, DEMIE, BANDES]);
 
 /** Une arène de 6 × 4 cases, le départ du groupe en (2, 3). */

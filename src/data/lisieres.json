@@ -3,15 +3,14 @@
     "id": "foret-de-pins",
     "type": "lisieres",
     "label": "Forêt de pins",
-    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 1,
         "decors": [
           {
@@ -23,8 +22,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 3,
+        "min": 3,
+        "max": 3,
         "densite": 1,
         "decors": [
           {
@@ -53,15 +52,14 @@
     "id": "tertres-funeraires",
     "type": "lisieres",
     "label": "Tertres funéraires",
-    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 0.35,
         "decors": [
           {
@@ -79,8 +77,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 3,
+        "min": 3,
+        "max": 3,
         "densite": 1,
         "decors": [
           {
@@ -121,15 +119,14 @@
     "id": "pierres-de-harde",
     "type": "lisieres",
     "label": "Pierres de harde",
-    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 1,
         "decors": [
           {
@@ -141,8 +138,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 3,
+        "min": 3,
+        "max": 3,
         "densite": 1,
         "decors": [
           {
@@ -177,15 +174,14 @@
     "id": "autel-du-chaos",
     "type": "lisieres",
     "label": "Autel du Chaos",
-    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
     "bords": [
       "nord",
       "ouest"
     ],
     "bandes": [
       {
-        "de": 4,
-        "a": 5,
+        "min": 4,
+        "max": 5,
         "densite": 1,
         "decors": [
           {
@@ -203,8 +199,8 @@
         ]
       },
       {
-        "de": 3,
-        "a": 3,
+        "min": 3,
+        "max": 3,
         "densite": 1,
         "decors": [
           {

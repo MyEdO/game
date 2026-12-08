@@ -19,6 +19,7 @@ export const PAGES: readonly PageDuSite[] = [
   { dossier: 'kit', construire: 'hotes/kit/construire.mjs', titre: 'Planche du kit', glose: 'Chaque effet de combat du kit, à l’encre et au lavis : coups, sorts, zones, gestes et marques.' },
   { dossier: 'pions', construire: 'hotes/pions/galerie/construire.mjs', titre: 'Galerie des pions', glose: 'Chaque race, carrière et espèce du bestiaire en pion, à sa taille en jeu et au triple.' },
   { dossier: 'decors', construire: 'hotes/pions/decors/construire.mjs', titre: 'Galerie des décors', glose: 'Chaque décor, mur, porte et terrain du plateau, dessiné comme en jeu, et ce qui attend encore son dessin.' },
+  { dossier: 'pions-avant-apres', construire: 'hotes/pions/avant-apres/construire.mjs', titre: 'Pions et décors, avant et après', glose: 'Chaque pion et chaque décor sur sa case, tels qu’ils étaient avant la refonte et tels qu’ils sont aujourd’hui.' },
 ];
 
 /** L'accueil dans `racine` : le titre, puis un cadre par page, dont la plaque ouvre la page. */

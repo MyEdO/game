@@ -17,6 +17,7 @@ import {
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
+  campaignStart,
   ECU,
   CLIC_DU_CHAMP,
   coupe,
@@ -676,14 +677,14 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
 }
 
 /** Le terrain de `scene` tout en vue, chaque case à sa couche la plus haute (le regard `immersion` ne retire rien,
- *  `masqueDuRegard`), tous ses décors posés compris, sous son éclairage ambiant à l'heure 0 : ce qu'un écran montre
- *  d'un lieu hors de la partie. */
+ *  `masqueDuRegard`), tous ses décors posés compris, sous son éclairage ambiant à l'heure où commence une partie
+ *  (`campaignStart`) : ce qu'un écran montre d'un lieu hors de la partie. */
 export function terrainDeLaScene(scene: Scene): TerrainEnVue {
   const { w, h } = scene.dimensions;
   const decors = scene.entities.filter((e) => e.kind === 'prop')
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
   const vue = new Uint8Array(scene.layers.length * w * h).fill(255);
-  return terrainConnu(scene, depuisBase64(masqueDuRegard(scene, [], 'immersion').masque), vue, decors, ambientScalar(scene, 0));
+  return terrainConnu(scene, depuisBase64(masqueDuRegard(scene, [], 'immersion').masque), vue, decors, ambientScalar(scene, campaignStart()));
 }
 
 /** Le terrain de `scene` (`TerrainEnVue`) que montre le masque du regard `retire` (`RetraitDuMonde.masque`, ses octets)

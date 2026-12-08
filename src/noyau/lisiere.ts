@@ -88,7 +88,7 @@ function semerLaLisiere(scene: Scene, cat: Catalogue): Scene {
   const semes: SceneEntity[] = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = profondeurDe(x, y, zone);
-    const bande = bandes.find((b) => b.de <= p && p <= b.a);
+    const bande = bandes.find((b) => b.min <= p && p <= b.max);
     if (!bande || !bordsDe(x, y, zone).some((b) => bords.includes(b)) || tenues.has(`${x},${y}`) || !solPraticable(scene, x, y, 0, undefined, cat)) continue;
     if (tirage() >= bande.densite) continue;
     let reste = tirage() * bande.decors.reduce((s, d) => s + d.poids, 0);

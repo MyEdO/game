@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
+import { plageEntiereSchema } from './valeurs';
 
 const DE_LA_LISIERE = { raison: 'les bandes d’une lisière, que seul `lisieres.json` compose', ticket: 6459 } as const;
 
@@ -18,13 +19,13 @@ export const decorDeLaBandeSchema = structureDuDomaine(nommerChamps(z.strictObje
 
 /** Une bande : ses profondeurs, en cases au-delà de la zone jouable, sa densité et ses décors. */
 export const bandeDeLaLisiereSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  de: z.number().int().positive(),
-  a: z.number().int().positive(),
+  min: plageEntiereSchema.shape.min.positive(),
+  max: plageEntiereSchema.shape.max.positive(),
   densite: z.number().min(0).max(1),
   decors: z.array(decorDeLaBandeSchema).min(1),
 }), {
-  de: { label: 'De la profondeur', hint: 'En cases au-delà de la zone jouable, 1 la plus proche' },
-  a: { label: 'À la profondeur' },
+  min: { label: 'De la profondeur', hint: 'En cases au-delà de la zone jouable, 1 la plus proche' },
+  max: { label: 'À la profondeur' },
   densite: { label: 'Densité', hint: 'La part des cases de la bande qui porte un décor' },
   decors: { label: 'Décors' },
 }), DE_LA_LISIERE);

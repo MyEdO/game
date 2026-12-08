@@ -80,6 +80,7 @@ import {
   testDeGain,
   refusDeRetrait,
   flowDeLActivite,
+  prixDeLaComposition,
   specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
@@ -1570,9 +1571,15 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée');
   const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   if (def.flow) {
-    // L'entrée d'offre se prend par le cœur de l'offre, portée par le héros qui la pratique, sur son budget. LDB 23 l.5, l.197
+    // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
+    // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+    const cat = get().catalogue;
+    prendreUneOffre(get, set, {
+      offre: { ...def, prix: prixDeLaComposition(def, c, cat) },
+      flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), c.batiment),
+      nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
+    });
     depenserDesActivites(get, set, heroId, def);
-    prendreUneOffre(get, set, { offre: def, flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, get().catalogue)), nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id } });
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
@@ -1621,6 +1628,7 @@ export function choixDInterlude(get: Get, set: Set) {
       traitPsychologique: poser('traitPsychologique'),
       animal: poser('animal'),
       discipline: poser('discipline'),
+      batiment: poser('batiment'),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },
   } satisfies Partial<CorpsDesChoix>;
