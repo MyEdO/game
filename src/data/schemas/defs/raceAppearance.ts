@@ -1,11 +1,18 @@
-/** Apparence de base d'une race : son gabarit et ses couleurs. */
+/** Apparence de base d'une race : son gabarit, ses couleurs, son allure, et ce qu'elle porte par nature (#6432). */
+import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
-import { couleursSchema } from '../grammaire/valeurs';
+import { couleursSchema, enumNomme, sexeSchema } from '../grammaire/valeurs';
 import { surchargeDeGabaritSchema } from './gabarits';
 
 export const file = 'raceAppearance.json';
 export const famille = 'entite';
+
+/** Les allures d'un corps humanoïde : debout, voûté, en brute massive ou en os. */
+const LIBELLES_DES_ALLURES = { debout: 'Debout', voute: 'Voûtée', brute: 'Brute', os: 'Os' } as const;
+const allureSchema = enumNomme(LIBELLES_DES_ALLURES);
+/** L'allure d'une race, `debout` si elle n'en déclare pas. */
+export type Allure = z.output<typeof allureSchema>;
 
 const doc = document(
   'raceAppearance',
@@ -14,6 +21,9 @@ const doc = document(
     gabarit: ref('gabarit'),
     gabaritOverride: surchargeDeGabaritSchema.optional(),
     couleurs: couleursSchema.optional(),
+    allure: allureSchema.optional(),
+    nu: z.boolean().optional(),
+    coiffures: z.partialRecord(sexeSchema, ref('gardeRobe', undefined, 'coiffure')).optional(),
   },
   {
     gabarit: { label: 'Gabarit', hint: 'Identifiant du gabarit de silhouette par défaut de la race' },
@@ -22,6 +32,9 @@ const doc = document(
       hint: 'Mesures du gabarit surchargées pour cette race (longueur et épaisseur globales, jambes, bras, tête)',
     },
     couleurs: { label: 'Couleurs', hint: 'Couleur du nuancier par emplacement de palette, que porte tout membre de la race sauf couleur propre ; absente, la matière du modèle' },
+    allure: { label: 'Allure', hint: 'La silhouette du corps : debout, voûtée, brute ou en os ; absente, debout' },
+    nu: { label: 'Nu', hint: 'Le corps va torse nu et jambes de peau, sauf pièce ou armure qui le couvre' },
+    coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que tout membre de la race porte en plus de celle de sa tenue, la barbe par exemple' },
   },
   {
     codex: { keys: ['raceAppearance'] },

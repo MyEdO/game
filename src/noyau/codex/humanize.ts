@@ -292,7 +292,7 @@ const lieuEcrit = (r: RefDeLieuEcrite): string =>
   (r.etablissement ? t('codex.lieu.etablissement', { etablissement: r.etablissement.id, lieu: r.lieu.id }) : t('codex.lieu', { lieu: r.lieu.id }));
 
 /** Le lieu d'une Condition de lieu, par son id ; absent, le lieu évalué (`MondeEnLecture.lieuEvalue`). MyEdO/game#5480 */
-const lieuDeLaConditionEcrit = (lieu: { id: string } | undefined): string => (lieu ? t('codex.lieu', { lieu: lieu.id }) : t('codex.lieuEvalue'));
+const lieuDeLaConditionEcrit = (lieu: RefDeLieuEcrite | undefined): string => (lieu ? lieuEcrit(lieu) : t('codex.lieuEvalue'));
 
 /** La compagnie que désigne une op du monde, par son id ; absente, celle du groupe. #5753 */
 const compagnieEcrite = (c: { id: string } | undefined): string =>
@@ -410,7 +410,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
         ? t(neg ? 'codex.c.croissance.non' : 'codex.c.croissance', valeurs)
         : t(neg ? 'codex.c.croissance.palier.non' : 'codex.c.croissance.palier', valeurs);
     }
-    case 'ravitaillement': return t(neg ? 'codex.c.ravitaillement.non' : 'codex.c.ravitaillement', { lieu: c.lieu ? lieuEcrit(c.lieu) : t('codex.lieuEvalue'), min: c.min });
+    case 'ravitaillement': return t(neg ? 'codex.c.ravitaillement.non' : 'codex.c.ravitaillement', { lieu: lieuDeLaConditionEcrit(c.lieu), min: c.min });
     case 'regle': return t(neg ? 'codex.c.regle.non' : 'codex.c.regle', { regle: refLabel('reglesOptionnelles', c.regle, undefined, cat), valeur: String(c.valeur) });
     // De Morgan : NON(A ET B) = (NON A) OU (NON B) ; NON(A OU B) = (NON A) ET (NON B).
     case 'all': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat))).join(t(neg ? 'codex.ou' : 'codex.et')) : t(neg ? 'codex.c.jamais' : 'codex.c.toujours');
