@@ -41,7 +41,16 @@ import { t } from '../../i18n';
 import { tableTotale } from '../../lib/tableTotale';
 import type { ChampDeCleResolu } from './cleDElement';
 import { gabaritResolu, type GabaritResolu, type RaceDuGabarit, type TrouverGabarit } from './gabarit';
-import { emplacementDePiece, pieceOuVariante, pieceRacine, piecesDEnsemble, emblemeDuPorteur, ligneDeGardeRobe, type EmblemeResolu } from './gardeRobe';
+import {
+  emplacementDePiece,
+  pieceOuVariante,
+  pieceRacine,
+  piecesDEnsemble,
+  emblemeDuPorteur,
+  ligneDeGardeRobe,
+  type EmblemeResolu,
+  type LigneDeGardeRobe,
+} from './gardeRobe';
 
 /** `hotes/godot/pont/CONTRAT.md`, « Composition d'un personnage ». */
 export function facteursDeComposition(
@@ -179,8 +188,8 @@ export function porteesDeLaTenueParDefaut(cat: Catalogue = catalogueDuProcessus(
 
 /** `liste` sans les pièces que masque la tenue `tenue` (`masque`, #6455), quoi qui les apporte : une pièce variante se
  *  masque par sa pièce. */
-export const sansLesPiecesMasquees = (liste: readonly Portee[], tenue: { masque?: readonly string[] } | undefined): Portee[] =>
-  liste.filter(({ cle }) => cle.champ !== 'piece' || !tenue?.masque?.includes(cle.racine ?? cle.id));
+export const sansLesPiecesMasquees = (liste: readonly Portee[], tenue: Pick<LigneDeGardeRobe<'tenue'>, 'masque'> | undefined): Portee[] =>
+  liste.filter(({ cle }) => cle.champ !== 'piece' || !tenue?.masque?.some((piece) => piece === (cle.racine ?? cle.id)));
 
 /** La coiffure portée sous le catalogue reçu. */
 export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catalogue): Portee | undefined {

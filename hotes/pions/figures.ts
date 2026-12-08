@@ -257,7 +257,7 @@ function partie(g: Gabarit, nom: Partie, armure = ''): string {
     const trace = imbrique(dessin, x, y, largeur, hauteur);
     s += point ? `<g transform="translate(${point.x},${point.y})">${trace}</g>` : trace;
     const embleme = piece.points?.embleme;
-    if (embleme && g.embleme) s += emblemeEn(g.embleme, embleme.x, embleme.y, embleme.taille);
+    if (embleme && piece.tailleDeLEmbleme && g.embleme) s += emblemeEn(g.embleme, embleme.x, embleme.y, piece.tailleDeLEmbleme);
   }
   return armee ? s : s + armure;
 }

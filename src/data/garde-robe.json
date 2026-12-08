@@ -383,10 +383,10 @@
     "points": {
       "embleme": {
         "x": 5,
-        "y": -48,
-        "taille": 5
+        "y": -48
       }
     },
+    "tailleDeLEmbleme": 5,
     "dessins": {
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-3.4,-56.8Q0,-50 5,-48M3.4,-56.8Q4.4,-51 5,-48\" fill=\"none\" stroke=\"var(--metal, #9aa0a6)\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"5\" cy=\"-48\" r=\"3.4\" fill=\"var(--metal, #9aa0a6)\" stroke=\"#1f1712\" stroke-width=\"0.6\"/><path d=\"M5,-51.4A3.4,3.4 0 0 0 5,-44.6A4.6,4.6 0 0 1 5,-51.4Z\" fill=\"var(--metal-ombre, #6c7176)\"/></svg>"
     }
@@ -1832,10 +1832,10 @@
     "points": {
       "embleme": {
         "x": 0,
-        "y": -46,
-        "taille": 7
+        "y": -46
       }
     },
+    "tailleDeLEmbleme": 7,
     "dessins": {
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-8.4,-56.2Q-5,-57.2 -3.4,-57.6L0,-54L3.4,-57.6Q5,-57.2 8.4,-56.2L8.8,-34.6Q0,-33 -8.8,-34.6Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-8.4,-56.2Q-7,-56.7 -5.8,-57L-6.2,-34.2Q-7.6,-34.4 -8.8,-34.6Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-8.4,-56.2Q-5,-57.2 -3.4,-57.6L-3.4,-55.6Q-6,-55 -8.4,-54.2ZM8.4,-56.2Q5,-57.2 3.4,-57.6L3.4,-55.6Q6,-55 8.4,-54.2Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></svg>",
       "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-8.8,-34.6Q0,-33 8.8,-34.6L9.8,-18Q0,-16 -9.8,-18Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-8.8,-34.6Q-7.4,-34.4 -6.2,-34.2L-6.8,-17.4Q-8.4,-17.6 -9.8,-18Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-9.6,-20Q0,-18 9.6,-20L9.8,-18Q0,-16 -9.8,-18Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></svg>"
@@ -2190,10 +2190,10 @@
     "points": {
       "embleme": {
         "x": 0,
-        "y": -44,
-        "taille": 6
+        "y": -44
       }
     },
+    "tailleDeLEmbleme": 6,
     "dessins": {
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-5.6,-57.2Q-3.4,-52.4 0,-52.4Q3.4,-52.4 5.6,-57.2L7,-56.4L7.2,-33.6Q0,-32.2 -7.2,-33.6L-7,-56.4Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7,-56.4L-5.6,-57.2Q-4.9,-55.6 -4.2,-54.6L-4.6,-33.1Q-6,-33.3 -7.2,-33.6Z\" fill=\"var(--vet2-ombre, #423122)\"/><path d=\"M-5.9,-55.4L-6.1,-34.2M5.9,-55.4L6.1,-34.2M-5.2,-56.6Q-3.2,-51.2 0,-51.2Q3.2,-51.2 5.2,-56.6\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
       "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-7.2,-35.4Q0,-34 7.2,-35.4L7.6,-9.8Q0,-8.6 -7.6,-9.8Z\" fill=\"var(--vet2, #5e4630)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7.2,-35.4Q-5.8,-35.1 -4.6,-34.9L-5,-9.3Q-6.4,-9.5 -7.6,-9.8Z\" fill=\"var(--vet2-ombre, #423122)\"/><path d=\"M-6.1,-35L-6.5,-11.4Q0,-10.2 6.5,-11.4L6.1,-35\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.9,-12.6Q0,-11.4 6.9,-12.6\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\"/><path d=\"M-6.4,-9.6V-7.2M-4.8,-9.6V-7.2M-3.2,-9.6V-7.2M-1.6,-9.6V-7.2M0,-9.6V-7.2M1.6,-9.6V-7.2M3.2,-9.6V-7.2M4.8,-9.6V-7.2M6.4,-9.6V-7.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><path d=\"M-6.4,-9.6V-7.2M-4.8,-9.6V-7.2M-3.2,-9.6V-7.2M-1.6,-9.6V-7.2M0,-9.6V-7.2M1.6,-9.6V-7.2M3.2,-9.6V-7.2M4.8,-9.6V-7.2M6.4,-9.6V-7.2\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></svg>"

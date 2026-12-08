@@ -311,6 +311,13 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       expect(refus(avec('bonnet', { dessins: undefined, sommet: -10 }))).toContain('« bonnet » porte son sommet avec son dessin de tête');
     });
 
+    it('une pièce porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais', () => {
+      expect(refus(avec('chemise', { points: { embleme: { x: 0, y: -46 } } }))).toContain('« chemise » porte la taille de l’emblème avec son point emblème');
+      expect(refus(avec('chemise', { tailleDeLEmbleme: 6 }))).toContain('« chemise » porte la taille de l’emblème avec son point emblème');
+      const r = parserSousCatalogue(schema, avec('chemise', { points: { embleme: { x: 0, y: -46 } }, tailleDeLEmbleme: 6 }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    });
+
     it('une variante porte les points qu’elle offre, au schéma de ceux d’une pièce', () => {
       const variante = (points: unknown) => [...structuredClone(gardeRobeJson), { id: 'variante-temoin', type: 'garde-robe', label: 'Variante témoin', kind: 'variante', piece: { id: 'bonnet' }, points }];
       const r = parserSousCatalogue(schema, variante({ cimier: { x: 0, y: -13 } }), catalogueDuProcessus());

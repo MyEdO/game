@@ -305,6 +305,12 @@ describe('porteeDuCombattant', () => {
       .toEqual([[PIECE_CHEMISE, TENUE_DE_BASE], [PIECE_CAPUCHE, TENUE_DE_BASE], [PIECE_PLUMET, TENUE_DE_BASE]]);
   });
 
+  it('garde le couvre-chef de la tenue devant une armure de tête dont elle masque le casque (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE_DE_BASE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
+    expect(pieces(heros({ career: CARRIERE_DU_CULTE, items: [objet(OBJET_CASQUE, { kind: 'armor' })] }), masquee).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_CHEMISE, TENUE_DE_BASE], [PIECE_CAPUCHE, TENUE_DE_BASE], [PIECE_PLUMET, TENUE_DE_BASE]]);
+  });
+
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {
     const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
     const equipe = heros({ items: [armureDeCuir] });

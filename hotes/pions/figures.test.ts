@@ -240,7 +240,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ligne('plumet', { rang: 30, pose: 'cimier' as const, dessins: { tete: tete(T.plumet) }, sommet: -20 }),
       ligne('manches', { rang: 40, couvreLeTorse: true, manches: 'vet2' }),
       ligne('couvre', { rang: 40, couvreLeTorse: true }),
-      ligne('insigne', { rang: 70, dessins: { torse: fig(T.insigne) }, points: { embleme: { x: -4.6, y: -46.8, taille: 5.6 } } }),
+      ligne('insigne', { rang: 70, dessins: { torse: fig(T.insigne) }, points: { embleme: { x: -4.6, y: -46.8 } }, tailleDeLEmbleme: 5.6 }),
       { type: 'garde-robe', id: 'tete-des-figures' as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: doc('-20 -30 40 40', T.visage) },
       { type: 'garde-robe', id: 'coiffure-des-figures' as Id<'gardeRobe', 'coiffure'>, kind: 'coiffure', label: 'Coiffure de test', sommet: -10, svg: tete(T.meche) },
       { type: 'garde-robe', id: 'variante-nue-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante nue', piece: { id: id('dessus') } } as LigneDeGardeRobe<'variante'>,

@@ -22,10 +22,10 @@
  *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456). Son pion (#6455) : ses `dessins`, un par partie
  *   du corps qu'elle couvre, chacun au repère de sa partie (`REPERE_DE_LA_PARTIE`), le `sommet` de celui de la tête, son
  *   `rang` de dessous à dessus dans chaque partie, qu'elle couvre le torse, la couleur de ses manches et de ses mains,
- *   les `points` qu'elle offre et celui où elle se `pose`.
+ *   les `points` qu'elle offre, la `tailleDeLEmbleme` dessiné à son point emblème, et le point où elle se `pose`.
  * - `variante` (#3446) : une autre apparence de la `piece` qu'elle nomme, sans en recopier la catégorie ni
  *   l'emplacement ; un élément 3D de variante porte la clé `{ piece: <id de variante> }` ; ses `dessins` et leur `sommet`
- *   remplacent ceux de sa pièce, qu'elle montre sans eux, et ses `points` ceux de sa pièce (#6455).
+ *   remplacent ceux de sa pièce, qu'elle montre sans eux, et ses `points` et leur `tailleDeLEmbleme` ceux de sa pièce (#6455).
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
  * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément (`hotes/godot/pont/CONTRAT.md`,
  *   « Atelier 3D ») ; `svg` est un document SVG complet, couleurs comprises, à `viewBox` carré.
@@ -41,7 +41,6 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../grammaire/ref';
 import { couleursSchema, enumNomme, hitLocationSchema, pointDuPlanSchema, slotSchema } from '../grammaire/valeurs';
-import { nommerChamps } from '../grammaire/meta';
 import type { IdsParEspace } from '../_ids.generated';
 import { estObjet } from '../../../lib/objet.mjs';
 import { REPERES, refusDeSvg, type Repere } from '../grammaire/svg';
@@ -82,8 +81,8 @@ const chargeParDiscriminant = {
   coiffure: ['svg', 'rase', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'parDefaut'],
   emplacement: ['couvreChef'],
-  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'pose'],
-  variante: ['piece', 'dessins', 'sommet', 'points'],
+  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
+  variante: ['piece', 'dessins', 'sommet', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg'],
   corps: ['svg', 'pointDeTete', 'sommet'],
@@ -130,20 +129,11 @@ const NOM_DE_LA_PARTIE: Readonly<Record<PartieDuCorps, string>> = { dos: 'du dos
 /** Le nom d'une nature qui porte un sommet au repère de la tête, dans un message de refus. */
 const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pièce', variante: 'la variante' } as const;
 
-/** Les dessins d'une pièce ou d'une variante, un par partie du corps qu'elle couvre. */
-const dessinsSchema = nommerChamps(
-  z.strictObject({ dos: z.string().optional(), torse: z.string().optional(), jambes: z.string().optional(), tete: z.string().optional() }),
-  { dos: { label: 'Dos' }, torse: { label: 'Torse' }, jambes: { label: 'Jambes' }, tete: { label: 'Tête' } },
-);
+/** Une partie du corps que couvre le dessin d'une pièce. */
+const partieDuCorpsSchema = enumNomme({ dos: 'Dos', torse: 'Torse', jambes: 'Jambes', tete: 'Tête' } satisfies Record<PartieDuCorps, string>);
 
-/** Les points qu'une pièce ou une variante offre dans le repère de sa partie : son cimier, son emblème et la taille de celui-ci. */
-const pointsSchema = nommerChamps(
-  z.strictObject({
-    cimier: pointDuPlanSchema.optional(),
-    embleme: nommerChamps(z.strictObject({ x: z.number(), y: z.number(), taille: z.number().positive() }), { x: { label: 'abscisse' }, y: { label: 'ordonnée' }, taille: { label: 'taille' } }).optional(),
-  }),
-  { cimier: { label: 'Cimier' }, embleme: { label: 'Emblème' } },
-);
+/** Le nom d'un point qu'une pièce ou une variante offre : le cimier où se pose un plumet, l'emblème du porteur. */
+const nomDePointSchema = enumNomme({ cimier: 'Cimier', embleme: 'Emblème' });
 
 /** Le nom d'une nature dessinée dans un message de refus. */
 const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure' };
@@ -199,12 +189,13 @@ const doc = document(
     pointDeTete: pointDuPlanSchema.optional(),
     sommet: z.number().optional(),
     rang: z.number().optional(),
-    dessins: dessinsSchema.optional(),
+    dessins: z.partialRecord(partieDuCorpsSchema, z.string()).optional(),
     couvreLeTorse: z.literal(true).optional(),
     manches: slotSchema.optional(),
     mains: slotSchema.optional(),
-    points: pointsSchema.optional(),
-    pose: enumNomme({ cimier: 'Cimier' }).optional(),
+    points: z.partialRecord(nomDePointSchema, pointDuPlanSchema).optional(),
+    tailleDeLEmbleme: z.number().positive().optional(),
+    pose: nomDePointSchema.optional(),
     parDefaut: z.literal(true).optional(),
   },
   {
@@ -240,7 +231,8 @@ const doc = document(
     couvreLeTorse: { label: 'Couvre le torse', hint: 'La pièce couvre le torse : qui la porte ne va pas torse nu' },
     manches: { label: 'Manches', hint: 'L’emplacement de palette dont se peignent les bras de qui la porte' },
     mains: { label: 'Mains', hint: 'L’emplacement de palette dont se peignent les mains de qui la porte' },
-    points: { label: 'Points', hint: 'Les points que la pièce ou la variante offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur et sa taille' },
+    points: { label: 'Points', hint: 'Les points que la pièce ou la variante offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur' },
+    tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la pièce ou de la variante' },
     pose: { label: 'Se pose', hint: 'Le point qu’offre une autre pièce où celle-ci se dessine ; sans pièce qui l’offre, elle ne se dessine pas' },
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
   },
@@ -270,6 +262,10 @@ const doc = document(
           .refine((e) => (e.kind !== 'piece' && e.kind !== 'variante') || ((e.dessins as { tete?: string } | undefined)?.tete === undefined) === (e.sommet === undefined), {
             path: ['sommet'],
             error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte son sommet avec son dessin de tête, et l’un sans l’autre jamais.`,
+          })
+          .refine((e) => (e.kind !== 'piece' && e.kind !== 'variante') || ((e.points as { embleme?: object } | undefined)?.embleme === undefined) === (e.tailleDeLEmbleme === undefined), {
+            path: ['tailleDeLEmbleme'],
+            error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais.`,
           })
           .refine(
             (e): e is HorsPiece | { categorie: 'accessoire'; emplacement: object } | { categorie: 'vetement' } | { categorie: 'armure'; emplacement?: undefined } =>
