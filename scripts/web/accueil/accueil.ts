@@ -8,8 +8,8 @@ import { glose } from '../../../hotes/kit/textes.ts';
  *  relatif au dépôt), son titre et sa ligne d'accueil. */
 export interface PageDuSite { readonly dossier: string; readonly construire: string; readonly titre: string; readonly glose: string }
 
-/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit et la galerie
- *  des pions. */
+/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit, la galerie
+ *  des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
   { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Quatre aventuriers rebâtissent un hameau en ruines et partent en expédition, salle après salle.' },
@@ -19,6 +19,8 @@ export const PAGES: readonly PageDuSite[] = [
   { dossier: 'kit', construire: 'hotes/kit/construire.mjs', titre: 'Planche du kit', glose: 'Chaque effet de combat du kit, à l’encre et au lavis : coups, sorts, zones, gestes et marques.' },
   { dossier: 'pions', construire: 'hotes/pions/galerie/construire.mjs', titre: 'Galerie des pions', glose: 'Chaque race, carrière et espèce du bestiaire en pion, à sa taille en jeu et au triple.' },
   { dossier: 'decors', construire: 'hotes/pions/decors/construire.mjs', titre: 'Galerie des décors', glose: 'Chaque décor, mur, porte et terrain du plateau, dessiné comme en jeu, et ce qui attend encore son dessin.' },
+  { dossier: 'pions-avant-apres', construire: 'hotes/pions/avant-apres/construire.mjs', titre: 'Pions et décors, avant et après', glose: 'Chaque pion et chaque décor sur sa case, tels qu’ils étaient avant la refonte et tels qu’ils sont aujourd’hui.' },
+  { dossier: 'plateaux', construire: 'hotes/pions/plateaux/construire.mjs', titre: 'Plateaux de combat', glose: 'Chaque plateau de combat des projets 2D, tel que le joue l’hôte 2D.' },
 ];
 
 /** L'accueil dans `racine` : le titre, puis un cadre par page, dont la plaque ouvre la page. */

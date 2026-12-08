@@ -80,6 +80,7 @@ import {
   testDeGain,
   refusDeRetrait,
   flowDeLActivite,
+  prixDeLaComposition,
   specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
@@ -154,7 +155,8 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
+import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
+import { libelleDAction } from './monde/usable';
 import { offresDeCommerceDeScene, prendreUneOffre } from './interactionsDExploration';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -416,16 +418,21 @@ export interface EchoppeDInterlude {
 }
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
- *  échoppe du lieu qui en a une (`echoppesAchetables`), prise par `prendreLOffre` sous le refus de l'offre
- *  (`refusDeLOffreDuService`), et les capacités de commerce des PNJ de la scène. #5477 */
+ *  échoppe du lieu qui en a une (`echoppesAchetables`) et les offres d'interlude des établissements du lieu
+ *  (`offresDInterlude`), prises par `prendreLOffre` sous le refus de l'offre (`refusDeLOffreDuService`), et les capacités
+ *  de commerce des PNJ de la scène. #5477 ; Lustria 86 l.34-40 */
 export function echoppesDInterlude(s: Jeu): EchoppeDInterlude[] {
   const boutiques = echoppesAchetables(s).map(({ echoppe, offre }): EchoppeDInterlude => ({
     id: echoppe.id, libelle: echoppe.label, geste: { verbe: 'prendreLOffre', args: [echoppe.id, offre.id] }, refus: refusDeLOffreDuService(s, echoppe.id, offre.id),
   }));
+  const offres = offresDInterlude(s).map(({ etablissement, offre }): EchoppeDInterlude => ({
+    id: `${etablissement.id}/${offre.id}`, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [etablissement.id, offre.id] },
+    refus: refusDeLOffreDuService(s, etablissement.id, offre.id),
+  }));
   const marchands = offresDeCommerceDeScene(s).map((o): EchoppeDInterlude => ({
     id: `scene/${o.id}`, libelle: o.libelle, geste: { verbe: 'jouerAction', args: [o.id, o.actionId] }, refus: null,
   }));
-  return [...boutiques, ...marchands];
+  return [...boutiques, ...offres, ...marchands];
 }
 
 /** Applique le dénouement des Événements et ouvre les achats s'il y a une échoppe accessible sur place.
@@ -1570,9 +1577,15 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée');
   const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   if (def.flow) {
-    // L'entrée d'offre se prend par le cœur de l'offre, portée par le héros qui la pratique, sur son budget. LDB 23 l.5, l.197
+    // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
+    // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+    const cat = get().catalogue;
+    prendreUneOffre(get, set, {
+      offre: { ...def, prix: prixDeLaComposition(def, c, cat) },
+      flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), c.batiment),
+      nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
+    });
     depenserDesActivites(get, set, heroId, def);
-    prendreUneOffre(get, set, { offre: def, flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, get().catalogue)), nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id } });
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
@@ -1621,6 +1634,7 @@ export function choixDInterlude(get: Get, set: Set) {
       traitPsychologique: poser('traitPsychologique'),
       animal: poser('animal'),
       discipline: poser('discipline'),
+      batiment: poser('batiment'),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },
   } satisfies Partial<CorpsDesChoix>;

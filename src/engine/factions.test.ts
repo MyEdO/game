@@ -19,11 +19,11 @@ const CARTE: CarteTenue = {
     id: BOURG,
     tenant: { faction: { id: GUILDE } },
     presences: [GUILDE],
-    services: [{ id: AUBERGE, presences: [LIGUE] }],
+    services: [{ id: AUBERGE, kind: { id: 'sorte-de-test' }, presences: [LIGUE] }],
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, contenanceAFlot: 0 };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {

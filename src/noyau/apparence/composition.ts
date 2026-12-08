@@ -33,7 +33,7 @@ import type { TrappingData } from '../../data/schemas/trappings.types';
 import { noeudDuChamp, validateDocument } from '../../data/schemas/validate';
 import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { ensembleDe, piecesDeLObjet } from '../../data/schemas/catalogue/garde-robe';
+import { ensembleDe, piecesDeLObjet, tenueParDefaut } from '../../data/schemas/catalogue/garde-robe';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { BUILD_NEUTRE } from '../../lib/corpulence';
@@ -41,7 +41,16 @@ import { t } from '../../i18n';
 import { tableTotale } from '../../lib/tableTotale';
 import type { ChampDeCleResolu } from './cleDElement';
 import { gabaritResolu, type GabaritResolu, type RaceDuGabarit, type TrouverGabarit } from './gabarit';
-import { emplacementDePiece, pieceOuVariante, pieceRacine, piecesDEnsemble, emblemeDuPorteur, ligneDeGardeRobe, type EmblemeResolu } from './gardeRobe';
+import {
+  emplacementDePiece,
+  pieceOuVariante,
+  pieceRacine,
+  piecesDEnsemble,
+  emblemeDuPorteur,
+  ligneDeGardeRobe,
+  type EmblemeResolu,
+  type LigneDeGardeRobe,
+} from './gardeRobe';
 
 /** `hotes/godot/pont/CONTRAT.md`, « Composition d'un personnage ». */
 export function facteursDeComposition(
@@ -171,6 +180,17 @@ export function porteesDeLaTenue(tenue: TenueId, variantes: VariantesDePieces = 
   return portees(piecesDEnsemble(habille, cat), variantes, par(habille, cat), undefined, cat);
 }
 
+/** Les pièces de la tenue `parDefaut` de la garde-robe (`tenueParDefaut`), aucune sans elle. MyEdO/game#6455 */
+export function porteesDeLaTenueParDefaut(cat: Catalogue = catalogueDuProcessus()): Portee[] {
+  const tenue = tenueParDefaut(cat);
+  return tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
+}
+
+/** `liste` sans les pièces que masque la tenue `tenue` (`masque`, #6455), quoi qui les apporte : une pièce variante se
+ *  masque par sa pièce. */
+export const sansLesPiecesMasquees = (liste: readonly Portee[], tenue: Pick<LigneDeGardeRobe<'tenue'>, 'masque'> | undefined): Portee[] =>
+  liste.filter(({ cle }) => cle.champ !== 'piece' || !tenue?.masque?.some((piece) => piece === (cle.racine ?? cle.id)));
+
 /** La coiffure portée sous le catalogue reçu. */
 export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catalogue): Portee | undefined {
   return coiffure && {
@@ -230,7 +250,7 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 /** Ce que porte `composition` : sa tête, sa coiffure, les pièces de l'ensemble de sa tenue puis ses `pieces` (D6(b)), puis
  *  chaque objet, tenu puis porté (`porteesDesObjets`), son apparence choisie (`apparencesObjets`), à défaut sa forme, à son
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
- *  composition, à défaut celle de sa tenue (#6434) ; les
+ *  composition, à défaut celle de sa tenue (#6434), hors les pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les
  *  facteurs de son gabarit et les formes de sa tête (#4413). Sa coiffure vient de la composition ou de sa tenue, sa
  *  palette superpose la race de rendu, la tenue et la composition (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
@@ -255,7 +275,7 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
   );
   const { sex, build, formesDeTete } = composition;
   return {
-    portees: [...liste, ...objets.portees],
+    portees: sansLesPiecesMasquees([...liste, ...objets.portees], tenue),
     rapport: objets.rapport,
     embleme: emblemeDuPorteur(composition.embleme, cat),
     facteurs: facteursDeComposition(composition.gabarit?.id as GabaritId | undefined, race, undefined, cat),

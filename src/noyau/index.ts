@@ -284,10 +284,12 @@ export {
   dessinDuCorps,
   dessinDeLaTete,
   dessinDeLaCoiffure,
+  dessinDeLaPiece,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   type EmblemeResolu,
 } from './apparence/gardeRobe';
@@ -299,6 +301,7 @@ export {
   lireComposition,
   lireSurchargesDEmblemes,
   porteeDeComposition,
+  porteesDeLaTenueParDefaut,
   presetDeComposition,
   type Composition,
   type LectureAuSchema,
@@ -848,6 +851,7 @@ export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
+export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { getTestPolicy } from '../engine/testPolicy';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';

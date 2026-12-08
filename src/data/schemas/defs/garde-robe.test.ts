@@ -295,6 +295,46 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     });
   });
 
+  describe('les pièces dessinées sur le pion (#6455)', () => {
+    const TENUE = { id: 'tenue-temoin', type: 'garde-robe', label: 'Tenue témoin', kind: 'tenue', parDefaut: true };
+    const ENSEMBLE = { id: 'ensemble-temoin', type: 'garde-robe', label: 'Ensemble témoin', kind: 'ensemble', habille: { id: 'tenue-temoin', type: 'tenue' }, pieces: ['chemise'] };
+
+    it('chaque dessin d’une pièce tient au repère de sa partie : la figurine pour le torse, la coiffure pour la tête', () => {
+      expect(refus(avec('chemise', { dessins: { torse: '<svg viewBox="-20 -30 40 60"></svg>' } }))).toContain('le dessin « torse » de « chemise » porte le viewBox « -20 -30 40 60 », « -50 -130 100 150 » attendu');
+      expect(refus(avec('bonnet', { dessins: { tete: '<svg viewBox="-50 -130 100 150"></svg>' }, sommet: -10 }))).toContain('le dessin « tete » de « bonnet » porte le viewBox « -50 -130 100 150 », « -20 -30 40 60 » attendu');
+      const r = parserSousCatalogue(schema, avec('bonnet', { dessins: { tete: '<svg viewBox="-20 -30 40 60"></svg>', torse: '<svg viewBox="-50 -130 100 150"></svg>' }, sommet: -10 }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    });
+
+    it('une pièce porte le sommet de son dessin de tête avec lui, et l’un sans l’autre jamais', () => {
+      expect(refus(avec('bonnet', { dessins: { tete: '<svg viewBox="-20 -30 40 60"></svg>' }, sommet: undefined }))).toContain('« bonnet » porte son sommet avec son dessin de tête');
+      expect(refus(avec('bonnet', { dessins: undefined, sommet: -10 }))).toContain('« bonnet » porte son sommet avec son dessin de tête');
+    });
+
+    it('une pièce porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais', () => {
+      expect(refus(avec('chemise', { points: { embleme: { x: 0, y: -46 } } }))).toContain('« chemise » porte la taille de l’emblème avec son point emblème');
+      expect(refus(avec('chemise', { tailleDeLEmbleme: 6 }))).toContain('« chemise » porte la taille de l’emblème avec son point emblème');
+      const r = parserSousCatalogue(schema, avec('chemise', { points: { embleme: { x: 0, y: -46 } }, tailleDeLEmbleme: 6 }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    });
+
+    it('une variante porte les points qu’elle offre, au schéma de ceux d’une pièce', () => {
+      const variante = (points: unknown) => [...structuredClone(gardeRobeJson), { id: 'variante-temoin', type: 'garde-robe', label: 'Variante témoin', kind: 'variante', piece: { id: 'bonnet' }, points }];
+      const r = parserSousCatalogue(schema, variante({ cimier: { x: 0, y: -13 } }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+      expect(parserSousCatalogue(schema, variante({ cimier: { x: 0 } }), catalogueDuProcessus()).success).toBe(false);
+    });
+
+    it('une pièce exige son rang', () => {
+      expect(refus(avec('chemise', { rang: undefined }))).toContain('« chemise » (kind « piece ») exige « rang »');
+    });
+
+    it('une seule tenue est par défaut', () => {
+      const doc = [...structuredClone(gardeRobeJson), TENUE, ENSEMBLE];
+      expect(refus(doc)).toMatch(/une seule tenue est par défaut, pas « [^»]+ », « tenue-temoin »/);
+    });
+  });
+
   describe('les têtes et coiffures dessinées (#6432)', () => {
     it('une tête exige son dessin et son sommet', () => {
       for (const cle of ['svg', 'sommet']) expect(refus(avec('humain', { [cle]: undefined }))).toContain(`« humain » (kind « tete ») exige « ${cle} »`);

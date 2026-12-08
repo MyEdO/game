@@ -405,6 +405,12 @@
         },
         {
           "files": [
+            "croissances.json"
+          ],
+          "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"
+        },
+        {
+          "files": [
             "milieux.json"
           ],
           "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient) ; désignés par `ref('milieu')` depuis les herbes, les potions et les régions de la carte"

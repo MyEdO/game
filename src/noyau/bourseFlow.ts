@@ -24,6 +24,9 @@ import { nomDe } from '../engine/nom';
 import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes } from './verdictsDInterlude';
+import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './fretDesLieux';
+import { contenanceAFlot } from './carriers';
+import type { MondeEnLecture } from '../engine/factions';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -104,13 +107,13 @@ const MOTIF_DU_PRIX = 'service' satisfies MotifDeDepense;
 /** Des objets d'un prix résolu : `nombre` unités du trapping `objet`. */
 export interface ObjetsDuPrix { objet: string; nombre: number }
 
-/** Un prix résolu sur qui le paie : son montant, les objets qu'il prend, son payeur et la cotisation qui le débite.
- *  MyEdO/game#5468 */
-export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
+/** Un prix résolu sur qui le paie : son montant, les objets qu'il prend, le fret qu'il prend au lieu du groupe, son payeur
+ *  et la cotisation qui le débite. MyEdO/game#5468 ; MyEdO/game#5480 */
+export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; fret: readonly FretDuPrix[]; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
 
 /** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
  *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
- *  (`valeurLiee`) ; et ses objets, regroupés par objet. Sans héros qui le paie, son montant est nul et son refus le dit
+ *  (`valeurLiee`) ; ses objets, regroupés par objet, et son fret. Sans héros qui le paie, son montant est nul et son refus le dit
  *  (`refusDuPrix`). MyEdO/game#5468 */
 export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(prix.payeur, payeurId);
@@ -119,8 +122,12 @@ export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined)
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
   const montant = referent ? fromBrass(Math.max(0, Math.round(valeurLiee(prix.montant.brass, referent)))) : ZERO_MONEY;
   const objets = new Map<string, number>();
-  for (const o of prix.objets ?? []) objets.set(o.objet.id, (objets.get(o.objet.id) ?? 0) + o.count);
-  return { montant, objets: [...objets].map(([objet, nombre]) => ({ objet, nombre })), payeur: prix.payeur, cotisation };
+  const fret: FretDuPrix[] = [];
+  for (const o of prix.objets ?? []) {
+    if ('objet' in o) objets.set(o.objet.id, (objets.get(o.objet.id) ?? 0) + o.count);
+    else fret.push({ cargo: o.fret.id, enc: o.enc });
+  }
+  return { montant, objets: [...objets].map(([objet, nombre]) => ({ objet, nombre })), fret, payeur: prix.payeur, cotisation };
 }
 
 /** Un prix hors d'un nœud `choix` (action, réponse, flow de scène) : le héros qui paie un prix `heros` est le meneur du
@@ -128,31 +135,32 @@ export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined)
 export const prixHorsChoix = (s: Jeu, prix: Prix): PrixResolu => resoudreLePrix(s, prix, meneurDuMonde(s)?.id);
 
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
- *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`) ; `null` s'il se paie. */
-export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets, prix: PrixResolu): string | null {
+ *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
+ *  (`refusDuFret`) ; `null` s'il se paie. */
+export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): string | null {
   const refus = refusDuMontant(s, prix.montant, prix.cotisation);
-  if (refus || !prix.objets.length) return refus;
+  if (refus) return refus;
   const porteurs = porteursDeLaCotisation(s, prix.cotisation);
-  return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? null;
+  return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 
-/** Paie le prix résolu, son montant puis ses objets, ou rend son refus sans rien débiter. */
+/** Paie le prix résolu, son montant, ses objets puis son fret, ou rend son refus sans rien débiter. */
 export function payerLePrix(get: Get, set: Set, prix: PrixResolu): string | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
   payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
   for (const o of prix.objets) prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation), o.objet, o.nombre);
-  return null;
+  return prendreLeFret(get, set, prix.fret);
 }
 
 /** Ce que l'étape d'un nœud `choix` porte de son prix, sérialisable. */
-export type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly ObjetsDuPrix[]; payeurDuChoix?: Prix['payeur'] };
+export type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly ObjetsDuPrix[]; fretDuChoix?: readonly FretDuPrix[]; payeurDuChoix?: Prix['payeur'] };
 export const metaDuPrix = (prix: PrixResolu): MetaDuPrix =>
-  ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), payeurDuChoix: prix.payeur });
+  ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), ...(prix.fret.length ? { fretDuChoix: prix.fret } : {}), payeurDuChoix: prix.payeur });
 /** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` pour un payeur `heros`. */
 export const prixDeLEtape = (meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
   meta?.prixDuChoix !== undefined && meta.payeurDuChoix
-    ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(meta.payeurDuChoix, deciseurId) }
+    ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], fret: meta.fretDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(meta.payeurDuChoix, deciseurId) }
     : undefined;
 
 /** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
@@ -168,17 +176,26 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
-export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'>
+  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'vessel' | 'possessions'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
- *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position. Forme PURE, pour un verdict sur un état.
- *  MyEdO/game#5214 */
+ *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
+ *  lieu (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`). Forme PURE, pour un verdict
+ *  sur un état. MyEdO/game#5214 ; MyEdO/game#5480 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
   const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites });
   const porteurs = effectifDeLaCompagnie(s, compagnie);
-  const monde = { worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: compagnie, positionDuGroupe: compagnieParId(s, compagnie)?.position ?? null };
+  const position = compagnieParId(s, compagnie)?.position ?? null;
+  const cat = catalogueDu(s);
+  const monde: MondeEnLecture = {
+    worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
+    positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
+    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, enInterlude: !!s.interlude,
+    contenanceAFlot: position ? contenanceAFlot({ vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
+  };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }
 

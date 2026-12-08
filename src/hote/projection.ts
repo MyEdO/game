@@ -16,6 +16,7 @@ import {
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
+  campaignStart,
   ECU,
   CLIC_DU_CHAMP,
   coupe,
@@ -124,10 +125,13 @@ import {
   dessinDuCorps,
   dessinDeLaTete,
   dessinDeLaCoiffure,
+  dessinDeLaPiece,
+  porteesDeLaTenueParDefaut,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type DessinDeLaPiece,
   type SilhouetteDeLaRace,
 } from '../noyau/index';
 
@@ -524,6 +528,19 @@ export function teteDessineePortee(portee: PorteeDeComposition | null | undefine
   return { ...dessinDeLaTete(tete.cle), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
 }
 
+/** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
+ *  portée ; celles de la tenue par défaut (`porteesDeLaTenueParDefaut`) en plus pour une tête de race qui ne va pas nue,
+ *  sans pièce de tenue, chacune hors des pièces déjà portées. MyEdO/game#6455 */
+export function piecesDessineesPortees(portee: PorteeDeComposition | null | undefined): DessinDeLaPiece[] {
+  const pieces = (portee?.portees ?? []).filter(({ cle }) => cle.champ === 'piece');
+  const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
+  const vetue = !tete || silhouetteDeLaRace(tete.cle).nu || portee!.portees.some(({ par }) => par?.type === 'tenue');
+  const racine = ({ cle }: (typeof pieces)[number]) => ('racine' in cle ? cle.racine : undefined) ?? cle.id;
+  const portees = new Set(pieces.map(racine));
+  const parDefaut = vetue ? [] : porteesDeLaTenueParDefaut().filter((p) => !portees.has(racine(p)));
+  return [...pieces, ...parDefaut].map(({ cle }) => dessinDeLaPiece(cle));
+}
+
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {
   return { portee: porteeDuCombattant(c), forme: formeDuCombattant(c) };
@@ -639,11 +656,11 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
 }
 
 /** Le terrain de `scene` tout en vue, à la couche 0, tous ses décors posés compris, sous son éclairage ambiant à
- *  l'heure 0 : ce qu'un écran montre d'un lieu hors de la partie. */
+ *  l'heure où commence une partie (`campaignStart`) : ce qu'un écran montre d'un lieu hors de la partie. */
 export function terrainDeLaScene(scene: Scene): TerrainEnVue {
   const decors = scene.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === 0)
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, 0] }));
-  return terrainConnu(scene, 0, new Uint8Array(scene.dimensions.w * scene.dimensions.h).fill(255), decors, ambientScalar(scene, 0));
+  return terrainConnu(scene, 0, new Uint8Array(scene.dimensions.w * scene.dimensions.h).fill(255), decors, ambientScalar(scene, campaignStart()));
 }
 
 /** Le terrain de `scene` à la couche `z` (`TerrainEnVue`) que connaît le masque `vue` (un octet par case de la couche :

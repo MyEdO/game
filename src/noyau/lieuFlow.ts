@@ -37,6 +37,7 @@ import {
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe } from './bourseFlow';
+import { enFonction } from '../engine/croissances';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
@@ -44,6 +45,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { reecrireFlow, walkFlow } from '../engine/flowCore';
 import type { Offre } from '../data/schemas/grammaire/offre';
+import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { prendreUneOffre, refusDeLOffre } from './interactionsDExploration';
 import { libelleDAction } from './monde/usable';
@@ -102,10 +104,15 @@ export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPart
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe (son accès
- *  réservé, `refusDAcces`, sous la `conditionCtxDe` de la compagnie), ou `null` : il lui est ouvert. MyEdO/game#5214 */
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
+ *  vacant (`enFonction`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la compagnie ; `null` : il
+ *  lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
-  return svc.acces ? refusDAcces(svc.acces, conditionCtxDe(s, compagnie)) : null;
+  const ctx = conditionCtxDe(s, compagnie);
+  const ici = lieuDuGroupe(s, compagnie);
+  const etablissement = ici?.services?.find((e) => e.id === svc.id);
+  if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return t('lieu.serviceVacant', { service: svc.label });
+  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
@@ -184,6 +191,16 @@ export function echoppesAchetables(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLa
   });
 }
 
+/** Une offre d'un établissement du lieu qui ne se prend qu'à l'interlude. */
+export interface OffreDInterlude { etablissement: ResolvedPlaceService; offre: Offre }
+
+/** Les offres des établissements du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe, dont l'accès
+ *  exige l'interlude (`exigeLInterlude`) : elles se prennent aux achats d'interlude. Lustria 86 l.34-40 */
+export function offresDInterlude(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): OffreDInterlude[] {
+  return servicesDuLieu(s, compagnie).flatMap((etablissement) =>
+    etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
+}
+
 /** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
  *  `etablissement` qui la porte, et vers la compagnie `compagnie` qui la prend quand elle est donnée. Immuable.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
@@ -208,10 +225,12 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
 }
 
 /** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main
- *  et l'offre est celle d'achat d'une échoppe du lieu (`echoppesAchetables`). PUR. #5477 */
+ *  et l'offre est celle d'achat d'une échoppe du lieu (`echoppesAchetables`) ou une offre d'interlude (`offresDInterlude`).
+ *  PUR. #5477 */
 const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): boolean =>
   fenetreDuJeu(s)?.cle === 'interlude' && s.interlude?.phase === 'achats'
-  && echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId);
+  && (echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId)
+    || offresDInterlude(s).some((e) => e.etablissement.id === etablissement && e.offre.id === offreId));
 
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
  *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude

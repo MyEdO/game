@@ -8,7 +8,8 @@ import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { EtablissementCompte, LieuQuiCroit, VueDuRavitaillement } from './croissances';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -16,9 +17,9 @@ export interface NoeudTenu {
   readonly presences?: readonly Id<'faction'>[];
 }
 
-/** Ce qu'une lecture de la tenue lit de la carte : ses lieux et leurs établissements. */
+/** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & { readonly id: string; readonly services?: readonly (NoeudTenu & { readonly id: string })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly services?: readonly (NoeudTenu & EtablissementCompte)[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -32,16 +33,26 @@ export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Pa
 interface CompagniePosee { readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
- *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte). */
-export interface MondeEnLecture {
+ *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
+ *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
+ *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
+ *  et les mécènes de chaque lieu, l'interlude ouvert, et l'Encombrement libre des coques au lieu du groupe
+ *  (`contenanceAFlot`). MyEdO/game#5480 */
+export interface MondeEnLecture extends VueDuRavitaillement {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
   readonly tenants: TenantsPoses;
   readonly attitudes: AttitudesPosees;
-  readonly cat: Catalogue;
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
+  readonly lieuEvalue?: IdDeLieu;
+  readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
+  readonly enInterlude: boolean;
+  readonly contenanceAFlot: number;
 }
+
+/** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */
+export interface MeceneDuLieu { readonly faveur: string }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
 export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {

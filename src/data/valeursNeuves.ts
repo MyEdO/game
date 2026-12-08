@@ -10,7 +10,7 @@ import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from './schemas/catalogue/catalogue';
-import { classeSemee, factionSemee, objetSeme } from './schemas/catalogue/semences';
+import { classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './schemas/catalogue/semences';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
@@ -26,14 +26,15 @@ const ACTEUR = actorRefSchema.options[0];
 /** Héros visé par une Condition de groupe neuve : le premier de `partyWhoSchema`. */
 const HEROS = partyWhoSchema.options[0];
 
-/** La conversion historique attend une semence lorsque la condition exige une faction. */
+/** La conversion historique attend une semence lorsque la condition exige une faction, une sorte d'établissement ou une croissance. */
 export function recast(cond: Condition, kind: Condition['kind']): Condition {
   const neuve = recastSousCatalogue(cond, kind, catalogueDuProcessus());
-  if (!neuve) throw new Error(`Condition « ${kind} » : le catalogue ne fournit aucune faction.`);
+  if (!neuve) throw new Error(`Condition « ${kind} » : le catalogue ne fournit aucune semence (faction, sorte d’établissement ou croissance).`);
   return neuve;
 }
 
-/** ET, OU et NON enveloppent la condition courante. Une variante exigeant une faction n'est offerte que si le livre en fournit. */
+/** ET, OU et NON enveloppent la condition courante. Une variante exigeant une faction, une sorte d'établissement ou une
+ *  croissance n'est offerte que si le livre en fournit. */
 export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], cat: Catalogue): Condition | undefined {
   switch (kind) {
     case 'always': return CONDITION_TOUJOURS;
@@ -98,6 +99,25 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, faction: { id }, relation: { faction: { id }, attitude: attitudeSchema.options[0] } };
     }
     case 'position': return cond.kind === 'position' ? cond : { kind: 'position', lieu: { lieu: { id: LIEU_NEUF } } };
+    case 'etablissements': {
+      if (cond.kind === kind) return cond;
+      const id = sorteSemee(cat);
+      return id === undefined ? undefined : { kind, sortes: [id], min: 1 };
+    }
+    case 'croissance': {
+      if (cond.kind === kind) return cond;
+      const id = croissanceSemee(cat);
+      return id === undefined ? undefined : { kind, croissance: { id } };
+    }
+    case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
+    case 'contenanceAFlot': return cond.kind === kind ? cond : { kind, min: 1 };
+    case 'interlude': return { kind };
+    case 'mecene': return cond.kind === kind ? cond : { kind };
+    case 'regle': {
+      if (cond.kind === kind) return cond;
+      const regle = regleSemee(cat);
+      return regle === undefined ? undefined : { kind, regle: { id: regle.id }, valeur: regle.default };
+    }
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'not': return { kind: 'not', of: cond.kind === 'not' ? cond.of : cond };

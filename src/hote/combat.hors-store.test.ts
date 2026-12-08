@@ -105,8 +105,8 @@ describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
   poserLeDataset('props', (livre) => [...livre, SOUCHE, FEU]);
   const SOUCHES = idDeFixtureSousCatalogue('lisiere', 'souches-de-l-arene', undefined, catalogueDeTest({}));
   poserLeDataset('lisieres', (livre) => [...livre, {
-    id: SOUCHES, type: 'lisieres', label: 'Souches d’épreuve', maison: 'lisière d’épreuve',
-    bords: ['nord', 'ouest', 'sud', 'est'], bandes: [{ de: 1, a: 3, densite: 0.4, decors: [{ decor: { id: SOUCHE.id }, poids: 1 }] }],
+    id: SOUCHES, type: 'lisieres', label: 'Souches d’épreuve',
+    bords: ['nord', 'ouest', 'sud', 'est'], bandes: [{ min: 1, max: 3, densite: 0.4, decors: [{ decor: { id: SOUCHE.id }, poids: 1 }] }],
   }]);
   const LISIERE: Lisiere = { lisiere: SOUCHES, largeur: 3, reperes: [{ decor: FEU.id, x: -1, y: 1 }] };
 

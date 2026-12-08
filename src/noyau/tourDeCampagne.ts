@@ -40,7 +40,7 @@ import {
   membresARefaire,
 } from './compagnies';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
-import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
+import { distancesDepuis, otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { condCtx, payFromGroup } from './bourseFlow';
@@ -346,31 +346,6 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
 export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
-/** Les distances en km depuis le lieu `depart` (Dijkstra sur les routes ouvertes à la compagnie `id`, `routesOuvertes`,
- *  lieux égaux à distance pris par id) et la route du premier pas vers chaque lieu atteint, sans jamais entrer dans un
- *  lieu de `evites`. PUR. */
-function cheminsDepuis(s: Jeu, id: IdDeCompagnie, depart: IdDeLieu, evites: ReadonlySet<IdDeLieu> = new Set()): { distance: Map<IdDeLieu, number>; premierPas: Map<IdDeLieu, MapRoute> } {
-  const distance = new Map<IdDeLieu, number>([[depart, 0]]);
-  const premierPas = new Map<IdDeLieu, MapRoute>();
-  const atteints = new Set<IdDeLieu>();
-  for (;;) {
-    let ici: IdDeLieu | undefined;
-    for (const [lieu, d] of distance) {
-      if (atteints.has(lieu)) continue;
-      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && lieu < ici)) ici = lieu;
-    }
-    if (ici === undefined) return { distance, premierPas };
-    atteints.add(ici);
-    for (const r of routesOuvertes(s, id, ici)) {
-      const la = otherEnd(r, ici);
-      const d = distance.get(ici)! + r.km;
-      if (evites.has(la) || atteints.has(la) || (distance.has(la) && distance.get(la)! <= d)) continue;
-      distance.set(la, d);
-      premierPas.set(la, premierPas.get(ici) ?? r);
-    }
-  }
-}
-
 /** La force hostile de chaque lieu pour la compagnie `c` : les membres debout (`membresDebout`) des compagnies en lice
  *  (`enLice`) qui lui sont hostiles (`hostilite`) et se trouvent à ce lieu, ou y marchent (le bout de la route de leur
  *  trajet, `TrajetDuTour.vers`). Un lieu absent n'en a aucune. PUR. MyEdO/game#5956 */
@@ -440,7 +415,7 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
 
 /** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : sans `ordres`, hors carte, sans membre
  *  debout (`aUnMembreDebout`), ou au travail hors borne de semaine (`retenueAuTravail`) sans être vaincue, tenir, sans
- *  motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`cheminsDepuis`) vaut
+ *  motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`distancesDepuis`) vaut
  *  `poids × valeur ÷ (1 + km ÷ portee)`, sa valeur celle du but à ce lieu (`VALEURS`), et la plus grande utilité
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou tenir sur ce lieu même ; sans
@@ -458,7 +433,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const depart = c?.position?.lieu;
   if (!ordres || depart === undefined || !aUnMembreDebout(s, id) || (!c!.vaincue && retenueAuTravail(s, id))) return { ordre: TENIR };
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
-    const { distance, premierPas } = cheminsDepuis(s, id, depart, evites);
+    const { distance, premierPas } = distancesDepuis(depart, (l) => routesOuvertes(s, id, l), (r) => r.km, evites);
     return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart)).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;

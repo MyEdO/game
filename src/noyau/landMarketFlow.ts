@@ -10,7 +10,7 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
-import { lieuDuGroupe, marcheDuLieu } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
 import { MARCHANDAGE } from '../engine/bargain';
 import { partyAssisted, partyBest, testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
@@ -47,7 +47,7 @@ import {
 import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { garanti } from '../lib/garanti';
 import { fromBrass, formatMoney, PA_PER_CO, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, bourseCouvre, refusDuMontant } from './bourseFlow';
+import { payFromGroup, distributeCredit, bourseCouvre, conditionCtxDe, refusDuMontant } from './bourseFlow';
 import {
   type LandMarketProfile, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
   sellDemandTarget, sellOfferPct, landDumpingPct, rollMerchantSkill, partialSurchargePct, minCargoEnc,
@@ -111,10 +111,11 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
 
-/** Lieu de commerce terrestre courant (place de la carte dont la scène EST la scène courante + `market`). */
+/** Lieu de commerce terrestre courant (place de la carte dont la scène EST la scène courante + `market`), son profil à la
+ *  Taille et à la Richesse en jeu du lieu (`marcheDuLieu`). */
 export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; market: LandMarketProfile } | null {
   const place = lieuDuGroupe(get());
-  const market = place && marcheDuLieu(place);
+  const market = place && marcheDuLieu(place, conditionCtxDe(get()));
   if (!market) return null;
   return { placeId: place.id, label: place.label, market };
 }
@@ -128,10 +129,12 @@ export function ouvrirLeMarche(get: Get, set: Set): void {
   ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
 }
 
-/** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`marcheDuLieu`) ; `null` : il s'ouvre. PUR. */
-export function refusDuMarche(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
-  const lieu = lieuDuGroupe(s);
-  return lieu && marcheDuLieu(lieu) ? null : t('lieu.sansMarche');
+/** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`MapPlace.market`), ou ne commerce pas
+ *  avec l'extérieur (`commerceDuLieu`) ; `null` : il s'ouvre. PUR. Lustria 86 l.52, l.74 */
+export function refusDuMarche(s: Jeu): string | null {
+  const ici = lieuDuGroupe(s);
+  if (!ici?.market) return t('lieu.sansMarche');
+  return commerceDuLieu(ici, conditionCtxDe(s)) ? null : t('lieu.sansCommerce', { lieu: ici.label });
 }
 
 /** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide
