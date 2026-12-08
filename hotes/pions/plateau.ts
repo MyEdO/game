@@ -188,13 +188,15 @@ const VARIATION_DU_DECOR = 0.24;
 const echelleDuDecor = (id: string) => ECHELLE_DES_FIGURINES * (1 + VARIATION_DU_DECOR * (hash32('decor', id) / 0x100000000 - 0.5));
 
 /** Le décor d'id `id` (`TerrainEnVue.decors`) au dessin `dessin` posé au centre (cx, cy) de sa case, à son échelle
- *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée, dans le cadre de son repère (`REPERES.decor`,
- *  `src/data/schemas/grammaire/svg.ts`). */
-const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number) => {
+ *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée : un renvoi (`<use>`) au dessin, que `dessins`
+ *  définit une fois par plateau, dans le cadre de son repère (`REPERES.decor`, `src/data/schemas/grammaire/svg.ts`).
+ *  L'id du dessin se tire de son contenu, comme celui d'un dégradé (`degradeRadial`). */
+const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number, dessins: Map<string, string>) => {
   const [x, y, largeur, hauteur] = [-90, -HAUT_DU_DECOR, 180, 220];
+  const ref = `plateau-dessin-${hash32(svg).toString(36)}`;
+  if (!dessins.has(ref)) dessins.set(ref, `<g id="${ref}">${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`);
   const k = +echelleDuDecor(id).toFixed(4);
-  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24, 9)}`
-    + `${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`;
+  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24, 9)}<use href="#${ref}"/></g>`;
 };
 
 /** Le rayon du voile de l'ambiance, en part de la somme des côtés de la zone jouable fois la largeur d'une case : le
@@ -335,6 +337,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   s += brins
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`
     + terrain.lueurs.map((l) => lueur(l, point)).join('');
+  const dessins = new Map<string, string>();
   const debout: [number, string][] = [
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
@@ -343,7 +346,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [cx, cy] = point(e.pos[0], e.pos[1]);
-      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, cx, cy) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(cx, cy);
+      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, cx, cy, dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(cx, cy);
       return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${dessin}</g>`];
     }),
   ];
@@ -355,7 +358,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     .map((e) => point(e.pos[0], e.pos[1])[1] - HAUT_DU_DECOR * echelleDuDecor(e.id)));
   return {
     terrain,
-    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter></defs>${s}</svg>`,
+    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter>${[...dessins.values()].join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };
