@@ -1502,12 +1502,23 @@
       "page": 32
     },
     "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Si votre groupe apprécie une expérience de voyage plus complexe, augmentez le nombre d’Étapes de 2 ou plus. » Chaque trajet compte le nombre d’Étapes supplémentaires réglé. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "voyage-etapes-supplementaires-nombre",
+    "type": "reglesOptionnelles",
+    "label": "Nombre d’Étapes supplémentaires",
+    "ref": "EDOC 8 l.40",
+    "maison": "EDOC 8 l.40 fixe le minimum (« de 2 ou plus ») sans plafond : le plafond de 4 est maison.",
+    "group": "Voyage",
     "kind": "param",
-    "default": 0,
-    "min": 0,
+    "default": 2,
+    "min": 2,
     "max": 4,
     "step": 1,
-    "hint": "« Si votre groupe apprécie une expérience de voyage plus complexe, augmentez le nombre d’Étapes de 2 ou plus. » +N Étapes par trajet. Sans effet si « Voyage par Étapes » est éteint."
+    "hint": "Les Étapes ajoutées à chaque trajet quand « Étapes supplémentaires » est active : 2 ou plus. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
     "id": "voyage-etapes-groupe-lent",

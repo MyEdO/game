@@ -10,7 +10,11 @@ import { weatherTestMods } from './weatherTestMod';
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
     id: 'voyage-etapes-supplementaires', type: 'reglesOptionnelles', label: 'Bonus du témoin',
-    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 0, min: 0, max: 4, maison: 'Témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
+  },
+  {
+    id: 'voyage-etapes-supplementaires-nombre', type: 'reglesOptionnelles', label: 'Nombre du bonus du témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-groupe-lent', type: 'reglesOptionnelles', label: 'Groupe lent du témoin',
@@ -50,7 +54,13 @@ const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json'
 const catB = catalogueDeTest({
   'weather.json': meteoB,
   'reglesOptionnelles.json': regles,
-  regles: { 'voyage-etapes-supplementaires': 2, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
+  regles: { 'voyage-etapes-supplementaires': true, 'voyage-etapes-supplementaires-nombre': 2, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
+});
+/** Le catalogue B, ses Étapes supplémentaires au nombre `nombre` mais éteintes ou actives. */
+const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
+  'weather.json': meteoB,
+  'reglesOptionnelles.json': regles,
+  regles: { 'voyage-etapes-supplementaires': actives, 'voyage-etapes-supplementaires-nombre': nombre, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
 });
 
 describe('seasonOfMonth (calendrier impérial → table de Météo)', () => {
@@ -133,6 +143,10 @@ describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
     expect(stageCount({ km: 41 }, undefined, catA)).toBe(1);
     expect(stageCount({ km: 41 }, undefined, catB)).toBe(5); // ceil(41 / 20) = 3, + 2
     expect(stageCount({ km: 10, etapes: 1 }, undefined, catB)).toBe(3);
+  });
+  it('les Étapes supplémentaires ne s’ajoutent qu’actives, à leur nombre (EDOC 8 l.40 « de 2 ou plus »)', () => {
+    expect(stageCount({ km: 10, etapes: 1 }, undefined, catBAvec(false, 3))).toBe(1);
+    expect(stageCount({ km: 10, etapes: 1 }, undefined, catBAvec(true, 3))).toBe(4);
   });
 });
 

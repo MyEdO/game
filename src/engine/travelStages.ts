@@ -79,7 +79,7 @@ export function stageCount(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
-  let stages = base + Math.max(0, Math.floor(regle('voyage-etapes-supplementaires', cat)));
+  let stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
   if (groupe) {
     if (groupe.mouvementMin <= 3) stages += Math.max(0, Math.floor(regle('voyage-etapes-groupe-lent', cat)));
     else if (groupe.enSelle && groupe.mouvementMin >= 6) stages = Math.floor(stages / 2);
