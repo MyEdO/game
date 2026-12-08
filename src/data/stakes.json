@@ -2545,6 +2545,19 @@
     }
   },
   {
+    "id": "momentum-transmis",
+    "type": "stakes",
+    "label": "Transmettre le Momentum",
+    "cascade": "combat",
+    "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.29"
+    }
+  },
+  {
     "id": "competence-avantage",
     "type": "stakes",
     "label": "Cumuler l’Avantage par une Compétence",

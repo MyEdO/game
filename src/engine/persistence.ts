@@ -66,6 +66,7 @@ export const REPORT_DE_COMBATTANT = {
   pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
   approachMoves: rencontre(REGLE), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),
+  freeAttacksThisRound: rencontre(TOUR),
   effortRounds: rencontre(REGLE), // LDB 16 l.97
   dispelledThisRound: rencontre(REGLE), // LDB 46 l.156
   characteristics: PERSISTE, wounds: PERSISTE,

@@ -228,10 +228,11 @@ export function campSpend(get: Get, c: Combatant, n: number): void {
 /** La clé de `freeAttacksThisTurn` de l'attaque achetée du Turn. CRB 037 l.21 */
 const ATTAQUE_ACHETEE = 'momentum';
 
-/** `c` peut-il encore acheter une attaque ce Turn : `ATTAQUE_ACHETEE` non posée, sous `uneAttaqueAcheteeParTour`.
- *  Prédicat unique des offres et d'`acheterUneAttaque`. CRB 037 l.21 */
-export const peutAcheterUneAttaque = (c: Pick<Combatant, 'freeAttacksThisTurn'>, cat: Catalogue): boolean =>
-  !regleDElanJoue('uneAttaqueAcheteeParTour', cat) || !c.freeAttacksThisTurn?.[ATTAQUE_ACHETEE];
+/** `c` peut-il acheter une attaque au prix `cout` : gratuite, ou `ATTAQUE_ACHETEE` non posée ce Turn sous
+ *  `uneAttaqueAcheteeParTour` et payée par son Avantage dépensable. Prédicat unique des offres et d'`acheterUneAttaque`.
+ *  CRB 037 l.21 ; CRB 116 l.15 */
+export const attaquePayable = (battle: Parameters<typeof spendableAdvantage>[0], c: Combatant, cout: number, cat: Catalogue): boolean =>
+  cout <= 0 || ((!regleDElanJoue('uneAttaqueAcheteeParTour', cat) || !c.freeAttacksThisTurn?.[ATTAQUE_ACHETEE]) && spendableAdvantage(battle, c) >= cout);
 
 /** `c` n'a plus d'attaque achetée ce Turn. */
 function oublierLAchat(c: Combatant): void {
@@ -241,13 +242,13 @@ function oublierLAchat(c: Combatant): void {
 }
 
 /** `c` achète une attaque au prix de `cout` d'Avantage : `false` sans rien changer quand il ne le peut plus ce Turn
- *  (`peutAcheterUneAttaque`) ou que son Avantage ne le paie pas ; sinon la dépense (`campSpend`), et l'achat du Turn
+ *  ou que son Avantage ne le paie pas (`attaquePayable`) ; sinon la dépense (`campSpend`), et l'achat du Turn
  *  compté sous `uneAttaqueAcheteeParTour`. Un prix nul n'achète rien. Seul point de dépense d'une attaque achetée.
  *  CRB 037 l.21 ; CRB 116 l.15 */
 export function acheterUneAttaque(get: Get, c: Combatant, cout: number): boolean {
   if (cout <= 0) return true;
   const cat = catalogueDu(get());
-  if (!peutAcheterUneAttaque(c, cat) || spendableAdvantage(get().battle, c) < cout) return false;
+  if (!attaquePayable(get().battle, c, cout, cat)) return false;
   campSpend(get, c, cout);
   if (regleDElanJoue('uneAttaqueAcheteeParTour', cat)) c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [ATTAQUE_ACHETEE]: 1 };
   return true;

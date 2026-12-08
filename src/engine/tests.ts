@@ -259,8 +259,8 @@ export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFI
   return fabriquerCible(c.valeur, c.dr, true, []);
 }
 
-/** La `cible` qui porte la source d'Avantage `s`, que la porte des jets compte (`avantageDuTest`), une fois. CRB 024
- *  l.144 ; CRB 037 l.13 */
+/** La `cible` qui porte la source d'Avantage `s`, que la porte des jets compte (`avantageDuTest`), une fois.
+ *  CRB 024 l.144 ; CRB 037 l.13 */
 export function avecSource(cible: Cible, s: SourceDeCible): Cible {
   return cible.sources.includes(s) ? cible : fabriquerCible(cible.valeur, cible.dr, cible.combat, [...cible.sources, s]);
 }

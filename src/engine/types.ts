@@ -1492,6 +1492,10 @@ export interface Combatant {
    *  la créature peut effectuer UNE Attaque gratuite » → plafond 1/tour ; exception « une Attaque par
    *  tentacule » → `count`/tour). Compte par type, jamais un booléen ; remis à zéro en début de tour. */
   freeAttacksThisTurn?: Partial<Record<string, number>>;
+  /** Attaques gratuites accordées (op `grantFreeAttack`) prises ce ROUND, comptées par clé de source (`fa.key`) et
+   *  par `clé:cible` (une fois par chargeur). Posé par `applyTalentFreeAttack`, purgé au franchissement de Round.
+   *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 */
+  freeAttacksThisRound?: Partial<Record<string, number>>;
   /** Dissipation (LDB 46 l.156 : « un seul Sort chaque Round ») — Contre-sort déjà tenté ce Round. */
   dispelledThisRound?: boolean;
   characteristics: Characteristics;

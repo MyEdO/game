@@ -416,7 +416,7 @@ describe('Gratuite de talent : l’arme du coup ouvre la porte de mêlée', () =
       const { enemy, hero } = setup(false);
       enemy.weapons = ordre;
       accorderLAttaqueGratuite(banc.getState, banc.setState, enemy, { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }, { targetId: hero.id, key: 'arme', cap: 1 });
-      expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisTurn?.arme ?? 0).toBe(1);
+      expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.freeAttacksThisRound?.arme ?? 0).toBe(1);
     });
   }
 });

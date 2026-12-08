@@ -91,7 +91,7 @@ import {
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling, dominePartenaireDEmpoignade, membreDeLaPrise } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
-import { acheterUneAttaque, campSpend, peutAcheterUneAttaque, spendableAdvantage } from './combat/advantagePool';
+import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
 import { spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
@@ -225,7 +225,7 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
   const a = attaquesNaturelles(c.traits ?? [], cat).find((x) => x.kind === 'tentacules');
   if (!a || gratuitesRestantes(c, a.kind, a) === 0) return undefined;
   const prix = freeAttackCost(battle, c, a.def, cat).advantage;
-  return spendableAdvantage(battle, c) >= prix && (!prix || peutAcheterUneAttaque(c, cat)) ? a : undefined; // CRB 037 l.21
+  return attaquePayable(battle, c, prix, cat) ? a : undefined;
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : l'Action (`refusActionIndisponible`,
@@ -356,8 +356,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314
     const prix = cout.advantage;
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;
-    if (spendableAdvantage(battle, active) < minAdv) continue;
-    if (a.trigger === 'free' && minAdv > 0 && !peutAcheterUneAttaque(active, cat)) continue; // CRB 037 l.21
+    if (a.trigger === 'free' ? !attaquePayable(battle, active, minAdv, cat) : spendableAdvantage(battle, active) < minAdv) continue; // CRB 037 l.21
     if (a.trigger === 'action' && !actionDispo) continue;
     if (a.trigger !== 'action' && gratuitesRestantes(active, a.kind, a) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
     const melee = MELEE_MANEUVER_KINDS.includes(a.kind);

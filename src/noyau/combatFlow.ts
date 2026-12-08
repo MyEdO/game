@@ -177,7 +177,7 @@ import {
   campSpend,
   etatDAvantage,
   spendableAdvantage,
-  peutAcheterUneAttaque,
+  attaquePayable,
   acheterUneAttaque,
   remettreLesAttaquesAchetees,
   roundEndAdvantageTransfer,
@@ -234,6 +234,7 @@ import {
   dualStrikeDefensePenalty,
   retreatAdvantageCost,
   keptAdvantageOnDisengage,
+  conserveLElanSiReussi,
 } from '../engine/combatFeatures/dispatch';
 import {
   runMultiplier,
@@ -319,6 +320,7 @@ import {
   spellFlowFor,
   spellOps,
   flowHasFreeAttack,
+  flowPorteUneOp,
   type DeclencheurDAttaqueGratuite,
   flowHasImpureOp,
   flattenFlow,
@@ -2001,10 +2003,12 @@ export function poursuivreLaFuite(get: Get, set: SetFn, f: FuiteDuCRB): void {
     const mover = inBattleId(battle, f.moverId);
     if (!battle || battle.over || !mover || isOutOfAction(mover, get().catalogue)) return;
     const foe = inBattleId(battle, f.frappeurs[i]);
-    if (!foe || isOutOfAction(foe, get().catalogue) || spendableAdvantage(battle, foe) <= 0 || !peutAcheterUneAttaque(foe, get().catalogue)) continue;
+    if (!foe || isOutOfAction(foe, get().catalogue)) continue;
+    const fa: FreeAttackFreeze = { targetId: mover.id, cap: (foe.freeAttacksThisRound?.['fuite'] ?? 0) + 1, key: 'fuite' };
+    const creneau = creneauDeFuite();
+    if (!flowOffreUneAttaqueGratuite(get, foe, creneau, fa)) continue;
     const avant = comptePorteursDeSuite(get());
-    const fa = { targetId: mover.id, cap: (foe.freeAttacksThisTurn?.['fuite'] ?? 0) + 1, key: 'fuite' };
-    runCombatFlow({ get, set, target: foe, caster: foe, label: tr('cs.fuiteCreneau'), freeAttack: fa }, creneauDeFuite());
+    runCombatFlow({ get, set, target: foe, caster: foe, label: tr('cs.fuiteCreneau'), freeAttack: fa }, creneau);
     if (defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) {
       confierLaSuite(set, [{ verbe: 'poursuivreLaFuite', fuite: { ...f, frappeurs: f.frappeurs.slice(i + 1) } }]);
       return;
@@ -3483,12 +3487,16 @@ export function applyAttackResult(
   coup: ApplicationDuCoup = {},
 ): SignalDeSuite {
   const avant = comptePorteursDeSuite(get());
+  const avaitLElan = elanDe(target) > 0;
   const finale = appliquerLaTouche(get, set, attacker, target, weapon, res, coup);
   if (!finale) return MAIN_RENDUE;
   const { suite } = coup;
   // LDB 10 l.773 ; LDB 13 l.123 ; CRB 037 l.11.
   if (suite?.secondeFrappe && res.hit) { campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition'); attacker.gainedAdvThisRound = true; }
-  const queue: QueueDuCoup = { attackerId: attacker.id, targetId: target.id, weapon, res: finale, ...(suite ? { suite } : {}), depuis: APRES_COUP[0] };
+  // CRB 021 l.522
+  const elanConserve = avaitLElan && weapon.type === 'melee' && finale.hit && !!finale.parryWeapon && !!finale.defenderDetail?.success
+    && conserveLElanSiReussi(target, get().catalogue);
+  const queue: QueueDuCoup = { attackerId: attacker.id, targetId: target.id, weapon, res: finale, ...(suite ? { suite } : {}), depuis: APRES_COUP[0], ...(elanConserve ? { elanConserve } : {}) };
   // L'application a poussé une étape qui attend (Test, choix) : l'après-coup est SA suite (#4011).
   if (comptePorteursDeSuite(get()) > avant) {
     confierLaSuite(set, [{ verbe: 'apresCoup', queue }]);
@@ -3790,13 +3798,19 @@ function appliquerLaTouche(
  * Les combattants se lisent dans tout l'univers de jeu (`porteurParId`) : hors bataille (série d'attaques subies,
  * `serieSubie`), les Maladresses se jouent (LDB 14 l.13, l.19) et la réaction n'a pas lieu (#3892, P3).
  */
-export function jouerLApresCoup(get: Get, set: SetFn, q: QueueDuCoup): boolean {
+export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boolean {
   const s = get();
+  const { elanConserve, ...q } = queue;
   const attacker = porteurParId(s, q.attackerId);
   const target = porteurParId(s, q.targetId);
   if (!attacker || !target) {
     journaliser(get, set, [ligneDeTexte(tr('cascade.cibleDisparue', { label: q.weapon.label }))], 'information');
     return false;
+  }
+  if (elanConserve) {
+    // CRB 021 l.522
+    const regagne = campGain(get, target, 1, 'contenu');
+    if (regagne) journaliser(get, set, [entreeDeFait(target, regagne)], 'etat', { actorId: target.id });
   }
   for (let i = APRES_COUP.indexOf(q.depuis); i < APRES_COUP.length; i++) {
     const suivant: QueueDuCoup = { ...q, depuis: APRES_COUP[i + 1] ?? APRES_COUP[i] };
@@ -5252,9 +5266,27 @@ export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
 //    éventuel jet préalable (Frappe réactive : Test d'Initiative LDB 10 l.496-500) est un nœud Flow
 //    `test` EN AMONT (cadence-aware : héros manuel = jet influençable ; ennemi/auto = inline). ──
 
+/** `actor` peut-il se voir offrir l'attaque gratuite `op` contre `fa.targetId` : plafond /Round (`fa.cap` = niveau, via
+ *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, et l'attaque payable à son prix (`attaquePayable`).
+ *  Prédicat unique de l'offre (`resolveFreeAttacks`, la Fuite) et de la frappe (`applyTalentFreeAttack`).
+ *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 */
+function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
+  const uses = actor.freeAttacksThisRound ?? {};
+  if ((uses[fa.key] ?? 0) >= fa.cap) return false;
+  if (op.perChargerOncePerRound && (uses[`${fa.key}:${fa.targetId}`] ?? 0) >= 1) return false;
+  return attaquePayable(get().battle, actor, coutDeLAttaqueGratuite(op), get().catalogue);
+}
+
+/** Le prix en Avantage de l'attaque gratuite `op`. AA 11 l.30-38 ; CRB 037 l.21 */
+const coutDeLAttaqueGratuite = (op: Extract<GameOp, { op: 'grantFreeAttack' }>): number => op.coutEnAvantage ?? (op.avantageOuMouvement ? 1 : 0);
+
+/** Le Flow `flow` offre-t-il à `actor` une attaque gratuite qu'il peut prendre (`attaqueGratuiteOffrable`) ? */
+const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa: FreeAttackFreeze): boolean =>
+  flowPorteUneOp(flow, (o) => o.op === 'grantFreeAttack' && attaqueGratuiteOffrable(get, actor, o, fa));
+
 /** Résout UNE attaque gratuite de talent contre la cible `fa.targetId` (un TIERS : le chargeur pour Frappe
- *  réactive, la victime touchée pour Assaut féroce) : plafond /Round (`fa.cap` = niveau, via
- *  `freeAttacksThisTurn[fa.key]`) + 1× par chargeur ; coût (Avantage) ; puis frappe INSTANTANÉE à l'arme
+ *  réactive, la victime touchée pour Assaut féroce) : l'offre (`attaqueGratuiteOffrable`), l'achat
+ *  (`acheterUneAttaque`), l'usage compté au Round ; puis frappe INSTANTANÉE à l'arme
  *  que désigne `op.weapon` (contexte d'arme comme `resolveDualSecond`), Action préservée. Le plafond borne aussi la récursion (un onHit qui touche → +1 attaque, recomptée
  *  → s'arrête au niveau). Appelée par `accorderLAttaqueGratuite` quand `runCombatFlow` exécute le `effet`/`grantFreeAttack`
  *  (le Test préalable a déjà réussi en amont, c'est un nœud Flow). L'attaque accordée, la ligne du geste de `source`, l'entité
@@ -5265,13 +5297,9 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   const main = op.weapon === 'mainHand' ? armeDeMainPrincipale(actor, get().catalogue) : null; // LDB 10 l.500
   const arme = main ? effectiveWeapon(main, weaponContextOf(actor, main, target, undefined, get().catalogue), get().catalogue) : firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, actor, target, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
   if (arme.type !== 'melee') return undefined;
-  const uses = actor.freeAttacksThisTurn ?? {};
-  if ((uses[fa.key] ?? 0) >= fa.cap) return undefined; // plafond /Round atteint (= niveau du talent)
-  const ck = `${fa.key}:${target.id}`;
-  if (op.perChargerOncePerRound && (uses[ck] ?? 0) >= 1) return undefined; // 1 riposte par chargeur (Frappe réactive)
-  if (op.avantageOuMouvement && spendableAdvantage(get().battle, actor) <= 0) return undefined; // LDB 10 l.78 : seule la dépense d'Avantage est jouée
-  if (!acheterUneAttaque(get, actor, op.coutEnAvantage ?? (op.avantageOuMouvement ? 1 : 0))) return undefined; // AA 11 l.30-38 ; CRB 037 l.21
-  actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [ck]: 1 } : {}) };
+  if (!attaqueGratuiteOffrable(get, actor, op, fa) || !acheterUneAttaque(get, actor, coutDeLAttaqueGratuite(op))) return undefined;
+  const uses = actor.freeAttacksThisRound ?? {};
+  actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
   if (source) direLeGeste(get, set, actor, source);
   const prevActed = get().battle?.acted ?? false; // gratuite : Action préservée
   // L'Action entre AVEC le coup : la MÊME suite va à la fenêtre du défenseur SURFACÉ et à l'application
@@ -5318,12 +5346,14 @@ export function resolveFreeAttacks(
   for (const src of freeAttackSourcesOf(actor, objetDuNarratif(get().campaignNarratif, get().catalogue), ctx.weapon, get().catalogue)) {
     for (const eff of src.effects) {
       if (!flowHasFreeAttack(eff.flow)) continue;
+      const fa: FreeAttackFreeze = { targetId: victim.id, cap: src.cap, key: src.key };
       for (const t of ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, victim })) {
         if (defenseEnCours(get())) return joues; // #1858
+        if (!flowOffreUneAttaqueGratuite(get, actor, eff.flow, fa)) continue;
         // L'ENTITÉ PORTEUSE de la réaction (Talent/Trait/Atout, taguée par `withSource`) voyage dans
         // l'`opsCtx` : un Test enfoui dans son Flow en DÉRIVE son enjeu (#1262 V2 L6d).
         runCombatFlow(
-          { get, set, target: t, caster: actor, label: src.label, freeAttack: { targetId: victim.id, cap: src.cap, key: src.key }, ...(eff.source ? { opsCtx: { source: eff.source } } : {}) },
+          { get, set, target: t, caster: actor, label: src.label, freeAttack: fa, ...(eff.source ? { opsCtx: { source: eff.source } } : {}) },
           flowOffert(eff),
         );
         joues++;
@@ -8740,6 +8770,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     c.gainedAdvThisRound = false;
     c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
     c.ripostesThisRound = undefined; // LDB 10 l.1037
+    c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500
     if (c.distractedRounds) c.distractedRounds = c.distractedRounds > 1 ? c.distractedRounds - 1 : undefined; // Distraire (LDB 10 l.364) : expire en fin de Round
     c.dispelledThisRound = undefined; // Dissipation : « un seul Sort chaque Round » (LDB 46 l.156)
   }

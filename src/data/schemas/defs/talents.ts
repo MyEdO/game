@@ -8,8 +8,9 @@ import {
   exigerLeRenduDuGeste,
   mecaniqueDe,
   passifsDe,
+  porteLaCondition,
+  REGIMES_DES_EFFETS_DECLENCHES,
   sujetDuJetSchema,
-  triggeredEffectSchema,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
@@ -80,7 +81,8 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 10 l.506, l.548 */
     confereTrait: ref('trait').optional(),
-    effects: z.array(triggeredEffectSchema).optional(),
+    /** `elanEnJeu` (CRB 021 l.518) n'y est admise qu'au gain d'un État (`affinerEntree`). */
+    effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
     combat: combatFeatureSchema.optional(),
@@ -123,7 +125,15 @@ const doc = document(
   // `specsOpen` : lu par `entreeOuverte` (`catalogue/marqueurs.ts`).
   {
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
-    affinerEntree: (entree) => entree.superRefine((v, ctx) => exigerLeRenduDuGeste(v as EntreeAGeste, ctx)),
+    affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+      type AEffets = { effects?: { trigger: string; flow: unknown }[] };
+      for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
+        if (porteLaCondition(e.flow, 'elanEnJeu') && e.trigger !== 'onGainCondition') {
+          ctx.addIssue({ code: 'custom', message: `Condition « elanEnJeu » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au gain d'un État (onGainCondition, CRB 021 l.518).` });
+        }
+      }
+    }),
   },
 );
 

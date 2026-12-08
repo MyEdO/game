@@ -195,7 +195,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     g().jetImposerLeResultat('defense', 97);
     expect(g().pendingDefense!.result).toMatchObject({ hit: true, location: 'tete' });
     g().jetValider('defense');
-    const gratuites = () => g().battle!.combatants.find((c) => c.id === E.id)!.freeAttacksThisTurn?.['assaut-feroce'];
+    const gratuites = () => g().battle!.combatants.find((c) => c.id === E.id)!.freeAttacksThisRound?.['assaut-feroce'];
     const ouvertes = g().pendingCascade!.participants.filter((x) => !x.committed);
     expect(ouvertes.map((x) => x.kind)).toEqual(['testDeclenche']);
     expect(gratuites()).toBeUndefined();

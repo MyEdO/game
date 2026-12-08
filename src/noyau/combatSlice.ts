@@ -154,7 +154,7 @@ import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, moun
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
-import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser } from './combatLog';
+import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evDuGesteDeLEntite, evLines, journaliser } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
@@ -1577,7 +1577,7 @@ export function createCombatSlice(get: Get, set: Set) {
       campSpend(get, active, 1);
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'transmettre-le-momentum', { id: active.id, nom: nomDe(active) })] });
       const onSuccess: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: allie.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } };
-      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.leadershipTest') },
+      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.leadershipTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -2783,7 +2783,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (regleDElanJoue('fuiteDuCRB', get().catalogue)) {
           const engages = adversairesEngages({ active: mover, battle }).map((f) => f.id);
           sortirDeLHote(get, set, { pendingDisengage: null }, () => {
-            journaliser(get, set, [], 'fuite', { extra: [evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.flee', { name: nomDe(mover) })), mover.id)] });
+            journaliser(get, set, [], 'fuite', { extra: [evDuGesteDeLEntite('fuite', { kind: 'regle', id: 'fuite' }, { id: mover.id, nom: nomDe(mover) })] });
             poursuivreLaFuite(get, set, { moverId: mover.id, foeId: foe.id, frappeurs: engages, brises: engages.length }); // CRB 035 l.57
           });
           return;

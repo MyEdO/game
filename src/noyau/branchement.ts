@@ -41,7 +41,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   branche = b;
   const { get, set } = b;
   poserLesTables(tables);
-  setConditionGainedHook((c, name) => handleConditionGained(get, set, c, name));
+  setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));

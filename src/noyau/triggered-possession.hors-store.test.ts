@@ -198,7 +198,7 @@ describe('#1262 lot 3 — un « Vous pouvez… » ne se tranche pas chez l’hô
     expect(seatOwns(g(), 1, H.id)).toBe(true);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.advantage, 'l’hôte n’a pas dépensé l’Avantage d’autrui').toBe(3);
-    expect(h.freeAttacksThisTurn?.['frappe-reactive'], 'et n’a lancé aucune riposte').toBeUndefined();
+    expect(h.freeAttacksThisRound?.['frappe-reactive'], 'et n’a lancé aucune riposte').toBeUndefined();
   });
 
   /**

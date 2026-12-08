@@ -334,19 +334,37 @@
           {
             "trigger": "onHit",
             "on": "soi",
+            "attackType": "melee",
             "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "grantFreeAttack",
-                    "weapon": "held",
-                    "when": "immediate",
-                    "coutEnAvantage": 1
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "field": "advantage"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Assaut féroce",
+                "icon": "action/attaque-gratuite",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantFreeAttack",
+                        "weapon": "held",
+                        "when": "immediate",
+                        "coutEnAvantage": 1
+                      }
+                    ]
                   }
-                ]
+                }
               }
             }
           }
@@ -1521,7 +1539,60 @@
           "page": 124,
           "note": "CRB 021 l.518"
         },
-        "combat": {}
+        "combat": {},
+        "effects": [
+          {
+            "trigger": "onGainCondition",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "elanEnJeu"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Déterminé",
+                "oui": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "spendAdvantage"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "spendAdvantage"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -4418,7 +4489,9 @@
           "page": 124,
           "note": "CRB 021 l.522"
         },
-        "combat": {}
+        "combat": {
+          "conserveLElanSiReussi": true
+        }
       }
     ]
   },
@@ -5834,7 +5907,41 @@
           "page": 126,
           "note": "CRB 021 l.600"
         },
-        "combat": {}
+        "combat": {},
+        "effects": [
+          {
+            "trigger": "onCharged",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": ">",
+                "value": {
+                  "who": "caster",
+                  "field": "size"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "gainAdvantage",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },

@@ -9,7 +9,7 @@ import { draineCascade } from './cascade.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
+import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { stacks, COND } from '../engine/conditions';
 import { availableAttacks } from './combatManeuvers';
@@ -17,28 +17,19 @@ import { advanceTurn, resolveFreeAttacks } from './combatFlow';
 import { testValue } from '../engine/skills';
 import { offresDeLActif } from './actionRegistry';
 import type { Combatant } from '../engine/types';
+import { redigerLEntree } from '../hote/journal';
+import { nomDe } from '../engine/nom';
 
 const CAT_5E = catalogueDuJeu5e();
 
 describe('Dépenses du Momentum au cœur 5e', () => {
   let banc: Banc;
   const vif = (c: Combatant): Combatant => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
-  /** Le combat de la scène de fixture sous le cœur 5e : le groupe `party` et les `n` premiers ennemis, les autres retirés
-   *  de la rencontre et de leur bande, le tour au premier héros, chacun à sa case. */
+  /** Le combat de la scène de fixture sous le cœur 5e, réduit au groupe `party` et aux `n` premiers ennemis (`combatReduit`). */
   function combat(party: Combatant[], n: number): { H: Combatant[]; E: Combatant[] } {
     banc = ouvrirLeBanc({ catalogue: CAT_5E });
     banc.getState().ensemencerLeTirage(3);
-    ouvrirLeCombat(banc, testScene(), party, 'enc-mutants');
-    const b = banc.getState().battle!;
-    const H = b.combatants.filter((c) => c.kind === 'heros');
-    const E = b.combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
-    const restent = new Set([...H, ...E].map((c) => c.id));
-    H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; h.engagedWith = []; });
-    E.forEach((e, i) => { e.pos = { x: 11, y: 9 + 2 * i }; e.engagedWith = []; });
-    const bandes = Object.fromEntries(Object.entries(b.bandes ?? {}).map(([camp, bande]) => [camp, { ...bande, effectif: bande!.effectif.filter((id) => restent.has(id)) }]));
-    const order = b.order.filter((id) => restent.has(id));
-    banc.setState({ battle: { ...b, combatants: [...H, ...E], order, bandes, turn: order.indexOf(H[0].id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
-    return { H, E };
+    return combatReduit(banc, testScene(), party, n);
   }
   /** Le fuyard se défend de la frappe d'un créneau : sa fenêtre de Défense, jetée puis validée. */
   function seDefendre(): void {
@@ -70,6 +61,7 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     expect(E.map((e) => vif(e).freeAttacksThisTurn?.momentum), 'chaque frappe est l’attaque achetée du Turn').toEqual([1, 1]);
     expect(stacks(vif(H), COND.brise, CAT_5E), 'un Brisé par adversaire Engagé').toBe(2);
     expect(vif(H).engagedWith ?? [], 'le fuyard part').toEqual([]);
+    expect(banc.getState().battle!.log.map((e) => redigerLEntree(e.entree)), 'le journal nomme la Fuite, pas le Désengagement (CRB 035 l.53)').toContain(`${nomDe(vif(H))} : Fuite.`);
   });
 
   it('une seule attaque achetée par Turn : après le fuyard, ni Morsure ni Assaut féroce ; rachetable au Turn suivant (CRB 037 l.21)', () => {
@@ -84,8 +76,8 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     poserLElan(vif(E), 1);
     const morsure = () => availableAttacks(banc.getState().scene, vif(E), banc.getState().battle!, CAT_5E).some((a) => a.kind === 'morsure');
     expect(morsure(), 'Morsure').toBe(false);
-    resolveFreeAttacks(banc.getState, banc.setState, vif(E), 'onHit', vif(H));
-    expect(vif(E).freeAttacksThisTurn?.['assaut-feroce'], 'Assaut féroce').toBeUndefined();
+    resolveFreeAttacks(banc.getState, banc.setState, vif(E), 'onHit', vif(H), { weapon: MELEE, attackType: 'melee' });
+    expect(vif(E).freeAttacksThisRound?.['assaut-feroce'], 'Assaut féroce').toBeUndefined();
     expect(elanDe(vif(E)), 'rien n’est dépensé').toBe(1);
     advanceTurn(banc.getState, banc.setState);
     expect(vif(E).freeAttacksThisTurn?.momentum, 'le Turn suivant').toBeUndefined();

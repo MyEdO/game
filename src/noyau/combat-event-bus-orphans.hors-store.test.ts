@@ -82,7 +82,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
     emitCombatEvent('onCharged', { get: stub(c), set: (() => {}) as never, battle: {} as never, self: c, audience: [c], sink: () => {}, triggerCtx: { rng: makeRNG(1) } });
     expect(empetre(c)?.value).toBe(1);
     expect(c.conditions.map((x) => x.id)).toEqual(['empetre']);
-    expect(c.freeAttacksThisTurn).toBeUndefined();
+    expect(c.freeAttacksThisRound).toBeUndefined();
   });
 });
 

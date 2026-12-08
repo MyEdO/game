@@ -1192,6 +1192,9 @@ export interface QueueDuCoup {
   res: AttackResult;
   suite?: SuiteDeCoup;
   depuis: TempsDApresCoup;
+  /** La cible regagne le Momentum à l'ouverture de l'après-coup, après les États et Critiques du coup
+   *  (`conserveLElanSiReussi`). CRB 021 l.522 */
+  elanConserve?: true;
 }
 
 /** CE QUE LE DÉ D'UNE CASSE D'ARME RE-JOUE (#1508 T3b-4) — union par SITE DE REPRISE, patron
@@ -1723,7 +1726,7 @@ export interface ManeuverDefenseFreeze {
 }
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond
- *  /Round (`cap` = niveau du talent) et la `key` d'imputation (`freeAttacksThisTurn`). Reconstruit l'`exec`
+ *  /Round (`cap` = niveau du talent) et la `key` d'imputation (`freeAttacksThisRound`). Reconstruit l'`exec`
  *  impur de l'applier (la frappe est ouverte via `runCombatFlow` + `accorderLAttaqueGratuite`). */
 export interface FreeAttackFreeze {
   targetId: string;

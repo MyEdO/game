@@ -18,7 +18,7 @@ import {
   type RaisonDuRetrait,
   type CauseDuDeces,
 } from './types';
-import { evalCondition, walkFlow } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -152,17 +152,29 @@ export function conditionSeverity(id: string, cat: Catalogue = catalogueDuProces
   return etatExige(id, cat).severity ?? 10;
 }
 
+/** Ce que la pose d'un État fait au porteur : `elanEnJeu`, l'élan qu'il avait et que la pose lui fait perdre, elle-même
+ *  ou par l'effet qui la lit (`laPerteDElanRevientALEffet`). CRB 042 l.7 ; CRB 021 l.518 */
+export interface FaitsDeLaPose { elanEnJeu: boolean }
+
+/** `c` porte-t-il un Talent dont un effet au gain d'un État lit la Condition `elanEnJeu` : la perte d'élan de la pose
+ *  revient à cet effet. CRB 021 l.518 */
+function laPerteDElanRevientALEffet(c: Combatant, cat: Catalogue): boolean {
+  return effectiveTalents(c, cat).some((t) => entreeDe('talents', t.talentId, cat)?.effects
+    ?.some((e) => e.trigger === 'onGainCondition' && flowLitLaCondition(e.flow, 'elanEnJeu')));
+}
+/** La réaction à la pose d'un État, posée par `setConditionGainedHook`. */
+export type ReactionALEtat = (c: Combatant, name: string, faits: FaitsDeLaPose) => void;
 /**
  * Hook injecté (inversion de dépendance) appelé quand `c` GAGNE un État (nouveau ou empilé) — le
  * moteur reste PUR (il ne connaît ni le store, ni les triggers). Le noyau le pose (`brancherLeJeu`)
  * pour câbler le déclencheur `onGainCondition` (Mâchoires d'acier : « chaque fois que vous gagnez un
  * État Sonné »). Absent ⇒ aucune réaction (création de perso, effets hors combat, tests purs).
  */
-let onConditionGained: ((c: Combatant, name: string) => void) | undefined;
+let onConditionGained: ReactionALEtat | undefined;
 /** Pose le hook et REND le précédent : un poseur temporaire (sonde, jeu de test) peut ainsi le remettre
  *  à l'identique au lieu de l'éteindre — le câblage du store est un GLOBAL de module, l'effacer laisse
  *  le combat sans déclencheur `onGainCondition` pour tout ce qui tourne ensuite dans le même worker. */
-export function setConditionGainedHook(fn: ((c: Combatant, name: string) => void) | undefined): ((c: Combatant, name: string) => void) | undefined {
+export function setConditionGainedHook(fn: ReactionALEtat | undefined): ReactionALEtat | undefined {
   const precedent = onConditionGained;
   onConditionGained = fn;
   return precedent;
@@ -250,7 +262,8 @@ export function poserEtatAAuteur(
 
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  if (elanDe(c) !== 0 && !groupAdvantage(cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7 ; CRB 042 l.7
+  const faits: FaitsDeLaPose = { elanEnJeu: elanDe(c) !== 0 && !groupAdvantage(cat) };
+  if (faits.elanEnJeu && !laPerteDElanRevientALEffet(c, cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7 ; CRB 042 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
@@ -282,7 +295,7 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
       ...(sourceId != null ? { sourceId } : {}),
     });
   }
-  onConditionGained?.(c, id);
+  onConditionGained?.(c, id, faits);
 }
 
 /** La pose d'un État qui ne peut mettre hors de combat (`EtatSansAuteur`), sans auteur. */
@@ -720,7 +733,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 // `charMod` là-bas) le lisent sans cycle d'import. Ré-exporté pour ses consommateurs.
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
-import { determinationDe } from './talentEffects';
+import { determinationDe, effectiveTalents } from './talentEffects';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 

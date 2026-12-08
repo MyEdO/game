@@ -23,7 +23,7 @@
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { rollTest, jeterLeTest, bumpSL, cibleDe, resolveOpposed, opposedBranchSuccess, type TestResult } from '../../engine/tests';
-import { combatTestPenalty } from '../../engine/conditions';
+import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { nomDeSource } from '../../engine/faits';
@@ -123,7 +123,7 @@ export interface ExecCtx {
   /** Contexte d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) : la CIBLE de la frappe (un TIERS —
    *  le chargeur pour Frappe réactive `onCharged`, la victime touchée pour Assaut féroce `onHit` — distinct
    *  de `target`/`caster` qui sont le porteur), + le plafond /Round (`cap` = niveau du talent) et la `key`
-   *  d'imputation (`freeAttacksThisTurn`). Threadé par `resolveFreeAttacks` ; `accorderLAttaqueGratuite`
+   *  d'imputation (`freeAttacksThisRound`). Threadé par `resolveFreeAttacks` ; `accorderLAttaqueGratuite`
    *  (couche combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
    *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel). */
   freeAttack?: FreeAttackFreeze;
@@ -907,7 +907,7 @@ export function testerLaTraverseeDeZone(get: Get, set: SetFn, mover: Combatant, 
 
 const etatsEnNotification = new WeakMap<Combatant, Set<string>>();
 
-export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string): void {
+export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
   const s = get();
   if (porteurParId(s, c.id) !== c) return;
   const enCours = etatsEnNotification.get(c) ?? new Set<string>();
@@ -917,7 +917,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   try {
     const lines: EntreeDuJournal[] = [];
     const battle = inBattleId(s.battle, c.id) ? s.battle : null;
-    emitCombatEvent('onGainCondition', { get, set, battle, self: c, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, rng: battleRng() } });
+    emitCombatEvent('onGainCondition', { get, set, battle, self: c, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu, rng: battleRng() } });
     enfilerAuJournal(get, set, lines, c.id);
   } finally {
     enCours.delete(name);

@@ -72,7 +72,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     monte(undefined);
     expect(frappePrimaire(), 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);
     const s = g();
-    expect(s.battle!.combatants.find((c) => c.id === 'h')!.freeAttacksThisTurn?.['assaut-feroce'], 'prémisse : la gratuite d’Assaut féroce a frappé').toBe(1);
+    expect(s.battle!.combatants.find((c) => c.id === 'h')!.freeAttacksThisRound?.['assaut-feroce'], 'prémisse : la gratuite d’Assaut féroce a frappé').toBe(1);
     expect(s.pendingCleave?.attackerId, 'le balayage est ouvert').toBe('h');
     const seq = s.pendingCascade!;
     expect(offres(s), 'une seule offre').toHaveLength(1);

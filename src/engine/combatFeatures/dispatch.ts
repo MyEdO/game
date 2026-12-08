@@ -247,6 +247,11 @@ export function stealsOneAdvantage(c: Combatant, cat: Catalogue = catalogueDuPro
   return featuresOf(c, cat).some(({ def }) => def.stealOne);
 }
 
+/** CRB 021 l.522 */
+export function conserveLElanSiReussi(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.conserveLElanSiReussi);
+}
+
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 11 l.44) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (l.4387, « compte comme deux combattants »). */
 export function advantageTransferWeight(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
