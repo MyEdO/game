@@ -1,8 +1,8 @@
 /**
  * LA CROISSANCE D'UN LIEU (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : la Taille et la Richesse
- * que l'auteur écrit sur un lieu de la carte, la croissance qui vaut pour lui (`croissances.json`) et ses établissements
- * bâtis, que lisent les Conditions `etablissements` et `croissance` et la valeur en jeu (`tailleDuLieu`, `richesseDuLieu`,
- * `src/noyau/worldMap.ts`). PURES. Lustria 86 l.5, l.64, l.98
+ * que l'auteur écrit sur un lieu de la carte, la croissance qui vaut pour lui (`croissances.json`), ses établissements
+ * bâtis et son ravitaillement, que lisent les Conditions `etablissements`, `croissance` et `ravitaillement` et la valeur
+ * en jeu (`tailleDuLieu`, `richesseDuLieu`, `src/noyau/worldMap.ts`). PURES. Lustria 86 l.5, l.30, l.64, l.98
  */
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -49,4 +49,13 @@ export function croissanceDuLieu(place: Pick<LieuQuiCroit, 'port' | 'taille' | '
 export function etablissementsBatis(place: Pick<LieuQuiCroit, 'services'>, sortes: readonly string[], cat: Catalogue): number {
   return (place.services ?? []).filter((s) => sortes.includes(s.kind.id)
     && (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux === undefined || (s.niveau ?? 0) >= 1)).length;
+}
+
+/** Le ravitaillement du lieu `place` : la somme, sur ses établissements bâtis, de l'apport que fixe le plus haut niveau
+ *  atteint qui en déclare un (`apporte.ravitaillement`). Lustria 86 l.30 */
+export function ravitaillementDuLieu(place: Pick<LieuQuiCroit, 'services'>, cat: Catalogue): number {
+  return (place.services ?? []).reduce((somme, s) => {
+    const niveaux = entreeDe('lieuxServices', s.kind.id, cat)?.niveaux ?? [];
+    return somme + niveaux.slice(0, s.niveau ?? 0).reduce((apport, n) => n.apporte?.ravitaillement ?? apport, 0);
+  }, 0);
 }
