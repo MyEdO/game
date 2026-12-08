@@ -482,7 +482,7 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 
 ### Nombre d'Étapes
 
-**Source :** EDOC 08 l.21-27+40
+**Source :** EDOC 08 l.21-27+40 ; Lustria 83 l.17
 
 - Déterminé par le MJ (l.23) ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = divisés (l.40).
   Le jeu lit la base sur la route (`MapRoute.etapes`, valeur de scénario) ; sans elle, une Étape par tranche de
@@ -498,8 +498,11 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
   `docs/raw/4e/avancement.md`) ; la Course divisée par 10, arrondie à l'inférieur, minimum 1 (`docs/raw/4e/combat.md`).
 - Expérience de voyage plus complexe → +2 Étapes ou plus (l.40) : règle `voyage-etapes-supplementaires`, au nombre
   `voyage-etapes-supplementaires-nombre` (2 à 4, plafond maison), ajouté avant la moitié.
-- Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1).
-- Carte correcte de l'itinéraire → Test **Accessible (+20)**.
+- Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1) (l.27). Joué : le Test
+  d'Orientation que porte le profil (`orientation`), tenté au départ par le groupe, qui désigne son testeur, avant la
+  Météo de la première Étape ; sa réussite joue l'op `etapes` (−1, min 1). Le Savoir du lieu arrive au lot B2c (#6498).
+  En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
+- Carte correcte de l'itinéraire → Test **Accessible (+20)** : lot B2b (#6498).
 
 ### Déroulé des Étapes
 

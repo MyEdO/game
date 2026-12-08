@@ -873,6 +873,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'depotsRestreints': return t('codex.op.depotsRestreints', { genres: o.genres.map((g) => t(`interlude.genre.${g}`)).join(', '), classes: classesVisees(o.classes, cat) }) + porteeDIntermede(o);
     case 'activitesDuGroupe': return t('codex.op.activitesDuGroupe', { n: o.n });
     case 'meteoDuProchainJet': return t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) });
+    case 'etapes': return t('codex.op.etapes', { n: avecSigne(o.n) });
     case 'activiteDeVoyageSupplementaire': return t('codex.op.activiteDeVoyageSupplementaire');
     case 'embuscadeDeRoute': return t('codex.op.embuscadeDeRoute');
     case 'montureEnFuite': return t('codex.op.montureEnFuite');

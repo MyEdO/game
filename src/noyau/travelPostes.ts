@@ -61,6 +61,7 @@ import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
 import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
 import { type TableStepDef, denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -447,9 +448,17 @@ export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Joue le Flow de donnée `flow` du voyage sous la cascade du jour, à moins qu'il ne s'ouvre pas (`refusDOuvrirLeFlow`) :
+ *  rend ce refus, `null` s'il se joue. */
+function jouerLeFlowDuVoyage(get: Get, set: Set, flow: Flow, label: string): string | null {
+  const refus = refusDOuvrirLeFlow(get(), flow);
+  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label));
+  return refus;
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeRencontre', 'etapeExposition',
+  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation', 'etapeRencontre', 'etapeExposition',
   'choixDActiviteSupplementaire', 'etapeBilanSupplementaire',
 ] as const;
 
@@ -668,6 +677,13 @@ export const TABLES = {
       pousseSi(insert, prochainChoix);
       return { applique: lignes, insert };
     },
+    /** EDOC 08 l.27 ; Lustria 83 l.17 */
+    etapeOrientation: (get, set) => {
+      const plan = garanti(get().travelPlan, 'etapeOrientation', 'trajet en cours');
+      const { orientation } = profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, get().catalogue);
+      const refus = jouerLeFlowDuVoyage(get, set, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation'));
+      return { applique: refus ? [ligneDeTexte(refus)] : [] };
+    },
     /** EDOC 08 l.182-233 */
     etapeRencontre: (get, set, step) => {
       const tiree = step.table?.result;
@@ -675,9 +691,8 @@ export const TABLES = {
       const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
       const evenement = noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] });
-      const refus = entree.consequence ? refusDOuvrirLeFlow(get(), entree.consequence) : null;
+      const refus = entree.consequence ? jouerLeFlowDuVoyage(get, set, entree.consequence, entree.label) : null;
       const j: EntreeDuJournal[] = (refus ? [evenement, refus] : [evenement]).map((texte) => ligneDeTexte(texte));
-      if (!refus && entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           const sortie: Applique = [];
