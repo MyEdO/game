@@ -950,18 +950,6 @@
     }
   },
   {
-    "id": "corselet-lace",
-    "type": "garde-robe",
-    "label": "Corselet lacé",
-    "kind": "variante",
-    "piece": {
-      "id": "gilet"
-    },
-    "dessins": {
-      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10.6,-49Q-6,-51 -3,-51.6L-2.6,-33.2Q-7,-33.4 -11,-34.4C-11.8,-40 -11.6,-45 -10.6,-49ZM10.6,-49Q6,-51 3,-51.6L2.6,-33.2Q7,-33.4 11,-34.4C11.8,-40 11.6,-45 10.6,-49Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-7.6,-50.2L-8.6,-55.6L-6.4,-56.4L-5.4,-51ZM7.6,-50.2L8.6,-55.6L6.4,-56.4L5.4,-51Z\" fill=\"var(--vet1, #8a684d)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-2.8,-49L2.8,-46M2.8,-49L-2.8,-46M-2.8,-44L2.8,-41M2.8,-44L-2.8,-41M-2.8,-39L2.8,-36M2.8,-39L-2.8,-36\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
-    }
-  },
-  {
     "id": "culotte",
     "type": "garde-robe",
     "label": "Culotte",
@@ -2112,17 +2100,6 @@
     }
   },
   {
-    "id": "braies",
-    "type": "garde-robe",
-    "label": "Braies",
-    "kind": "piece",
-    "categorie": "vetement",
-    "rang": 10,
-    "dessins": {
-      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-11.4,-37.4Q0,-35.4 11.4,-37.4L10.6,-27.4Q5.6,-26 .9,-27L0,-31L-.9,-27Q-5.6,-26 -10.6,-27.4Z\" fill=\"#d8cdb4\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-11.4,-37.4Q-8,-36.6 -6,-36.4L-6.6,-26.6Q-9,-26.6 -10.6,-27.4Z\" fill=\"#b3a78c\"/><path d=\"M-10.4,-28.6Q-5.6,-27.4 -1.2,-28.2M1.2,-28.2Q5.6,-27.4 10.4,-28.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
-    }
-  },
-  {
     "id": "pagne",
     "type": "garde-robe",
     "label": "Pagne",
@@ -2773,6 +2750,9 @@
       }
     },
     "variantesPieces": {
+      "casque": {
+        "id": "masque-a-bec"
+      },
       "tablier": {
         "id": "tablier-tache-de-sang"
       },
@@ -6098,7 +6078,8 @@
       "chapeau",
       "ceinture",
       "fraise",
-      "manteau-long"
+      "manteau-long",
+      "casque"
     ]
   },
   {

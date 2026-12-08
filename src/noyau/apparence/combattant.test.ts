@@ -288,6 +288,8 @@ describe('porteeDuCombattant', () => {
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), varie).map((p) => [p.piece, p.par]))
       .toEqual([[MORION, OBJET_CASQUE], [PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
     expect(pieces(heros({ career: CARRIERE }), varie).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
+    const masquee = catalogueDeTest({ ...livreDe(varie), 'garde-robe.json': varie['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PIECE_CASQUE] } : e)) });
+    expect(pieces(heros({ career: CARRIERE, items: [casque] }), masquee).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
   it('ne porte pas la pièce d’un objet que masque la tenue de sa carrière, et porte les autres (#6455)', () => {
@@ -295,6 +297,12 @@ describe('porteeDuCombattant', () => {
     const casque = objet(OBJET_CASQUE, { kind: 'armor' });
     expect(pieces(heros({ career: CARRIERE, items: [casque, gants] }), masquee).map((p) => [p.piece, p.par]))
       .toEqual([[PIECE_GANTS, OBJET_GANTS], [PIECE_CHEMISE, TENUE]]);
+  });
+
+  it('garde le couvre-chef de la tenue devant un objet de tête dont elle masque la pièce (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE_DE_BASE ? { ...e, masque: [PIECE_CHAPEAU] } : e)) });
+    expect(pieces(heros({ career: CARRIERE_DU_CULTE, items: [objet(OBJET_CHAPEAU)] }), masquee).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_CHEMISE, TENUE_DE_BASE], [PIECE_CAPUCHE, TENUE_DE_BASE], [PIECE_PLUMET, TENUE_DE_BASE]]);
   });
 
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {

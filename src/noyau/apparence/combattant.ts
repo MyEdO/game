@@ -186,7 +186,8 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     ...armures,
   ];
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
-  const { portees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
+  const { portees: apportees, rapport } = porteesDesObjets(objets, tenue?.variantesPieces, cat);
+  const portees = sansLesPiecesMasquees(apportees, tenue);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
   const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
