@@ -2661,6 +2661,40 @@
     }
   },
   {
+    "id": "offre-achat-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’un achat",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le marchand. Vous l’emportez : le prix baisse de 10 %, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte : le prix monte selon la même règle, son Négociateur compris.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.337"
+    }
+  },
+  {
+    "id": "offre-vente-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’une vente",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre l’acheteur. Vous l’emportez : le gain monte de 10 %, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte : il baisse selon la même règle, son Négociateur compris.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.337"
+    }
+  },
+  {
     "id": "halle-achat-marchandage",
     "type": "stakes",
     "label": "Marchandage d’achat de cargaison à la halle",

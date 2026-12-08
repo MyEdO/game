@@ -6,7 +6,8 @@
  * dont l'échec Impressionnant expose à la maladie d'une règle optionnelle ; une Activité de construction, dont la
  * composition offre chaque structure avec son refus, paie son coût en Bois, consomme l'Activité et bâtit la structure au
  * niveau 1 au lieu du groupe (lot B2) ; la vacance des structures que le ravitaillement ne soutient plus, le commerce
- * extérieur qu'ouvre un port en fonction, les imports et exports du port de colonie, et le mécène (lot C-a).
+ * extérieur qu'ouvre un port en fonction, les imports et exports du port de colonie, et le mécène (lot C-a) ; le
+ * Marchandage de ces imports et exports (lot C-b).
  * Lustria 86 l.30, l.36-40, l.74, l.94, l.98 ; Lustria 88 l.15-19, l.39-41
  *
  * Marchandise, sortes, croissance, règle, maladie, Activités et coque DÉCLARÉES par la suite.
@@ -29,7 +30,10 @@ import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
-import { prendreUneOffre } from './interactionsDExploration';
+import { conclureLaPrise } from './interactionsDExploration';
+import { offreDEtablissementSchema } from '../data/schemas/grammaire/offre';
+import { lesDesA } from './battleRng.testkit';
+import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher } from './cargaison.testkit';
 import { echoppesDInterlude } from './interludeFlow';
 import { texteDe } from '../engine/journal.testkit';
 import { refusDuRepos } from './restFlow';
@@ -71,14 +75,14 @@ const auGroupe = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', o
 const DIX_CO = { montant: { brass: 2400 }, payeur: 'groupe' };
 const DIX_SOUS = { op: 'money', montant: { brass: 120 }, groupe: true };
 const OFFRES_DU_PORT = [
-  { id: 'importer-du-bois', label: 'Importer', flow: auGroupe({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
-  { id: 'importer-du-ravitaillement', label: 'Importer', flow: auGroupe({ op: 'echangerDuRavitaillement', n: 1 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
+  { id: 'importer-du-bois', label: 'Importer', negoce: 'achat', flow: auGroupe({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
+  { id: 'importer-du-ravitaillement', label: 'Importer', negoce: 'achat', flow: auGroupe({ op: 'echangerDuRavitaillement', n: 1 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
   {
-    id: 'exporter-du-bois', label: 'Exporter', flow: auGroupe(DIX_SOUS), prix: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc: 10 }], payeur: 'groupe' },
+    id: 'exporter-du-bois', label: 'Exporter', negoce: 'vente', flow: auGroupe(DIX_SOUS), prix: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc: 10 }], payeur: 'groupe' },
     when: { kind: 'all', of: [A_L_INTERLUDE, A_FLOT] }, refus: { texte: REFUS_DU_COMMERCE },
   },
   {
-    id: 'exporter-du-ravitaillement', label: 'Exporter', flow: auGroupe({ op: 'echangerDuRavitaillement', n: -1 }, DIX_SOUS),
+    id: 'exporter-du-ravitaillement', label: 'Exporter', negoce: 'vente', flow: auGroupe({ op: 'echangerDuRavitaillement', n: -1 }, DIX_SOUS),
     when: { kind: 'all', of: [A_L_INTERLUDE, A_FLOT, RAVITAILLE] }, refus: { texte: REFUS_DU_COMMERCE },
   },
 ];
@@ -360,13 +364,14 @@ function aLInterlude(banc: Banc): Banc {
 }
 /** Le port de fixture du comptoir, résolu (`servicesDuLieu`). */
 const portIci = (banc: Banc) => servicesDuLieu(banc.getState()).find((svc) => svc.kind === sorte(PORT))!;
-/** Prend l'offre `offreId` du port du comptoir : son refus (`refusDeLOffreDuService`), sinon la prise (`prendreUneOffre`). */
+/** Prend l'offre `offreId` du port du comptoir, sans Marchandage : son refus (`refusDeLOffreDuService`), sinon la prise
+ *  (`conclureLaPrise`). */
 function prendre(banc: Banc, offreId: string): string | null {
   const svc = portIci(banc);
   const refus = refusDeLOffreDuService(banc.getState(), svc.id, offreId);
   if (refus) return refus;
   const offre = svc.offres.find((o) => o.id === offreId)!;
-  prendreUneOffre(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offreId, clotures: [] });
+  conclureLaPrise(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offreId, clotures: [] }, 0);
   return null;
 }
 const vacant = (label: string) => t('lieu.serviceVacant', { service: label });
@@ -489,8 +494,14 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
       [`${port}/exporter-du-bois`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-bois'] }],
       [`${port}/exporter-du-ravitaillement`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-ravitaillement'] }],
     ]]);
-    banc.getState().prendreLOffre(port, 'importer-du-bois');
-    expect(boisIci(banc), 'l’import pose 10 Bois au fret').toBe(40);
+    lesDesA(1, 100, () => banc.getState().prendreLOffre(port, 'importer-du-bois'));
+    expect([etapeCourante(banc.getState).kind, banc.getState().interlude!.phase], 'le choix de marchander s’ouvre sur les achats').toEqual(['offre-achat-choix', 'achats']);
+    expect(marchander(banc.getState).kind).toBe('offre-achat-marchandage');
+    poserLeDeDuMarchandeur(banc.getState, 1);
+    banc.getState().jetValider('cascade');
+    banc.reprendreLesEnAttente();
+    expect([boisIci(banc), banc.getState().pendingCascade, banc.getState().interlude!.phase], 'conclu, l’import pose 10 Bois au fret ; les achats reprennent la main')
+      .toEqual([40, null, 'achats']);
   });
 
   it('aux achats, l’export sur une coque trop pleine se refuse par son propre refus', () => {
@@ -498,6 +509,129 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     const port = portIci(banc).id;
     banc.getState().prendreLOffre(port, 'exporter-du-bois');
     expect([boisIci(banc), dernierTexte(banc)]).toEqual([30, REFUS_DU_COMMERCE]);
+  });
+});
+
+describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.335)', () => {
+  /** Une colonie de `fermes` fermes et d'un port, 30 points de Bois au fret, une coque de fixture vide à quai, son interlude
+   *  ouvert ; le colon hors d'action quand `inconscient`. */
+  function colonie({ fermes = 1, inconscient = false } = {}): Banc {
+    const banc = monter({ services: [...etablissements(FERME, fermes), ...etablissements(PORT, 1)], bois: 30 });
+    banc.setState({ vessel: { vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
+    aLInterlude(banc);
+    if (inconscient) banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, conditions: [{ id: 'inconscient', value: 1 }] as never })) }));
+    return banc;
+  }
+  /** Le marchand l'emporte (ses dés à 1, le d100 du colon à 100) ou le colon (l'inverse). */
+  const GAGNE = { marchand: 100, colon: 1 };
+  const PERDU = { marchand: 1, colon: 100 };
+  /** Prend l'offre `offreId` du port par le verbe, le d100 du marchand à `marchand` : rend l'étape de choix ouverte. */
+  function ouvrir(banc: Banc, offreId: string, marchand: number): ReturnType<typeof etapeCourante> {
+    lesDesA(1, marchand, () => banc.getState().prendreLOffre(portIci(banc).id, offreId));
+    return etapeCourante(banc.getState);
+  }
+  /** Ouvre l'offre `offreId`, choisit « Marchander » et jette le Marchandage au d100 `issue.colon` sans le valider. Rend
+   *  la variation que l'étape prévoit. */
+  function jeter(banc: Banc, offreId: string, issue: typeof GAGNE): number {
+    ouvrir(banc, offreId, issue.marchand);
+    marchander(banc.getState);
+    poserLeDeDuMarchandeur(banc.getState, issue.colon);
+    const [prevu] = prixEnVue(banc.getState);
+    if (typeof prevu?.valeur !== 'number') throw new Error('le Marchandage prévoit sa variation');
+    return prevu.valeur;
+  }
+  /** Valide l'étape de Marchandage jetée. */
+  function valider(banc: Banc): void {
+    banc.getState().jetValider('cascade');
+    banc.reprendreLesEnAttente();
+  }
+  const journal = (banc: Banc) => banc.getState().journal.map(texteDe);
+
+  it('le marchandeur choisit : l’opposition du marchand est figée dès le choix, qui marchande par défaut, ou prend au prix écrit', () => {
+    const achat = ouvrir(colonie(), 'importer-du-bois', 100);
+    const vente = ouvrir(colonie(), 'exporter-du-bois', 100);
+    expect([achat.kind, achat.defaultChoice, !!achat.meta?.opposed, achat.options?.map((o) => o.key)]).toEqual(['offre-achat-choix', 'marchander', true, ['marchander', 'acheter']]);
+    expect([vente.kind, vente.defaultChoice, !!vente.meta?.opposed, vente.options?.map((o) => o.key)]).toEqual(['offre-vente-choix', 'marchander', true, ['conclure', 'marchander', 'renoncer']]);
+  });
+
+  it('au prix écrit, l’import se paie 10 CO et l’export rapporte 10 s, sans Marchandage', () => {
+    const [importe, exporte] = [colonie(), colonie()];
+    const avant = [bourseDuColon(importe), bourseDuColon(exporte)];
+    ouvrir(importe, 'importer-du-bois', 100);
+    trancher(importe.getState, 'acheter');
+    ouvrir(exporte, 'exporter-du-bois', 100);
+    trancher(exporte.getState, 'conclure');
+    expect([avant[0] - bourseDuColon(importe), boisIci(importe), bourseDuColon(exporte) - avant[1], boisIci(exporte), importe.getState().pendingCascade, exporte.getState().pendingCascade])
+      .toEqual([2400, 40, 120, 20, null, null]);
+    expect([journal(importe), journal(exporte)]).toEqual([expect.arrayContaining([t('cargo.sansMarchanderPrixPlein')]), expect.arrayContaining([t('cargo.sansMarchanderPrixDOffre')])]);
+  });
+
+  it('un import marchandé gagné se paie moins, perdu plus, au prix écrit que la variation prévue module', () => {
+    const issues = [GAGNE, PERDU].map((issue) => {
+      const banc = colonie();
+      const avant = bourseDuColon(banc);
+      const pct = jeter(banc, 'importer-du-bois', issue);
+      valider(banc);
+      return [Math.sign(pct), avant - bourseDuColon(banc) - Math.round(2400 * (1 + pct / 100)), boisIci(banc)];
+    });
+    expect(issues).toEqual([[-1, 0, 40], [1, 0, 40]]);
+  });
+
+  it('un export marchandé gagné rapporte plus, perdu moins, que le gain écrit', () => {
+    const issues = [GAGNE, PERDU].map((issue) => {
+      const banc = colonie();
+      const avant = bourseDuColon(banc);
+      const pct = jeter(banc, 'exporter-du-bois', issue);
+      valider(banc);
+      return [Math.sign(pct), bourseDuColon(banc) - avant - Math.round(120 * (1 + pct / 100)), boisIci(banc)];
+    });
+    expect(issues).toEqual([[1, 0, 20], [-1, 0, 20]]);
+  });
+
+  it('sans marchandeur, l’offre se prend au prix écrit, sans étape', () => {
+    const banc = colonie({ inconscient: true });
+    const avant = bourseDuColon(banc);
+    banc.getState().prendreLOffre(portIci(banc).id, 'importer-du-bois');
+    expect([banc.getState().pendingCascade, avant - bourseDuColon(banc), boisIci(banc)]).toEqual([null, 2400, 40]);
+    expect(journal(banc)).toContain(t('cargo.sansMarchandeurPrixPlein'));
+  });
+
+  it('la prise se rejuge à la conclusion : l’excédent vendu entre le jet et la conclusion, la vente se refuse sans rien prendre', () => {
+    const banc = colonie({ fermes: 2 });
+    const avant = bourseDuColon(banc);
+    jeter(banc, 'exporter-du-ravitaillement', GAGNE);
+    banc.setState({ ravitaillementEchange: { [ICI]: -1 } });
+    valider(banc);
+    expect([bourseDuColon(banc) - avant, banc.getState().ravitaillementEchange, banc.getState().pendingCascade]).toEqual([0, { [ICI]: -1 }, null]);
+    expect(journal(banc)).toContain(REFUS_DU_COMMERCE);
+  });
+
+  it('la bourse vidée entre l’ouverture et la conclusion : rien n’est pris ni reçu, et le refus du prix est écrit', () => {
+    const banc = colonie();
+    const pct = jeter(banc, 'importer-du-bois', GAGNE);
+    banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest, s.catalogue)) }));
+    valider(banc);
+    const refus = refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), { montant: { brass: Math.round(2400 * (1 + pct / 100)) }, payeur: 'groupe' }));
+    expect([bourseDuColon(banc), boisIci(banc), banc.getState().pendingCascade]).toEqual([0, 30, null]);
+    expect(journal(banc)).toContain(refus);
+  });
+
+  it('la prise dont le prix se refuse au paiement s’arrête : ni Flow ni horloge, et le refus est écrit', () => {
+    const banc = colonie();
+    banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest, s.catalogue)) }));
+    const svc = portIci(banc);
+    const offre = svc.offres.find((o) => o.id === 'importer-du-bois')!;
+    const heure = banc.getState().gameTime;
+    conclureLaPrise(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offre.id, clotures: [] }, 0);
+    expect([boisIci(banc), banc.getState().gameTime, journal(banc)[journal(banc).length - 1]]).toEqual([30, heure, refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), offre.prix!))]);
+  });
+
+  it('le schéma refuse un Marchandage sur un montant non littéral : le prix d’un achat, un `money` d’une vente', () => {
+    const offre = (negoce: 'achat' | 'vente', brass: unknown) => offreDEtablissementSchema.safeParse({
+      id: 'offre-de-fixture', label: 'Fixture', negoce, flow: auGroupe({ op: 'money', montant: { brass }, groupe: true }), prix: { montant: { brass }, payeur: 'groupe' },
+    }).success;
+    const formule = { sum: [60, 60] };
+    expect([offre('achat', 120), offre('achat', formule), offre('vente', 120), offre('vente', formule)]).toEqual([true, false, true, false]);
   });
 });
 
