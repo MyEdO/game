@@ -219,12 +219,12 @@ export interface CargoCarrier extends PorteurLocalise {
 }
 
 /** Enc TOTAL occupé par un porteur = objets discrets + cargaison en vrac (décision 2). PUR. */
-export function carrierUsedEnc(c: CargoCarrier): number {
+export function carrierUsedEnc(c: Pick<CargoCarrier, 'discreteEnc' | 'cargo'>): number {
   return c.discreteEnc + cargoTotalEnc(c.cargo);
 }
 
 /** Enc RESTANT avant le plafond de capacité (jamais négatif ; `Infinity` pour un porteur non plafonné). PUR. */
-export function carrierFreeEnc(c: CargoCarrier): number {
+export function carrierFreeEnc(c: Pick<CargoCarrier, 'capacity' | 'discreteEnc' | 'cargo'>): number {
   return Math.max(0, c.capacity - carrierUsedEnc(c));
 }
 

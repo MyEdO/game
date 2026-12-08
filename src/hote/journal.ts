@@ -141,6 +141,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
+    case 'ravitaillementEchange': return t(e.n > 0 ? 'eff.ravitaillementImporte' : 'eff.ravitaillementVendu', { lieu: e.lieu, n: Math.abs(e.n) });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
@@ -497,13 +498,13 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
- *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient et pour une qualité jugée ; l'échec du groupe pour la méfiance d'un marchand et pour un Test étendu échoué. */
+ *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient, pour une qualité jugée et pour un échange de ravitaillement ; l'échec du groupe pour la méfiance d'un marchand et pour un Test étendu échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }

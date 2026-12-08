@@ -192,7 +192,7 @@ const doc = document(
     },
     dessins: {
       label: 'Dessins des pièces',
-      hint: 'Le dessin vectoriel nu de chaque pièce d’une arête de cette apparence (mur, porte fermée ou ouverte, fenêtre, volets clos, brèche, échelle ; « <pièce>--gauche », « --milieu » ou « --droite » pour sa seule place dans une ouverture de plusieurs arêtes), que l’hôte 2D pose sur l’arête : cadre « -40 -120 80 140 », l’arête courant de (-23, -11,5) à (23, 11,5), son pan haut de 57,5, vue de son côté éclairé ; l’hôte le retourne et l’ombre sur l’autre axe de la grille, et le teint de la palette de l’apparence (variables CSS --corps, --bois, --joint, --gravats, --accent, --vet1, --metal, --planche, --vitre, --barreau, --traverse). Une pièce sans dessin se montre par son pan.',
+      hint: 'Le dessin vectoriel nu de chaque pièce d’une arête de cette apparence (mur, porte fermée ou ouverte, fenêtre, volets clos, brèche, échelle ; « pièce--gauche », « --milieu » ou « --droite » pour sa seule place dans une ouverture de plusieurs arêtes), que l’hôte 2D pose sur l’arête : cadre « -40 -120 80 140 », l’arête courant de (-23, -11,5) à (23, 11,5), son pan haut de 57,5, vue de son côté éclairé ; l’hôte le retourne et l’ombre sur l’autre axe de la grille, et le teint de la palette de l’apparence (variables CSS --corps, --bois, --joint, --gravats, --accent, --vet1, --metal, --planche, --vitre, --barreau, --traverse). Une pièce sans dessin se montre par son pan.',
     },
   },
   {

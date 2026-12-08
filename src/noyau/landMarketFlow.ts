@@ -10,7 +10,7 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
-import { lieuDuGroupe, marcheDuLieu } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
 import { MARCHANDAGE } from '../engine/bargain';
 import { partyAssisted, partyBest, testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
@@ -129,10 +129,12 @@ export function ouvrirLeMarche(get: Get, set: Set): void {
   ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
 }
 
-/** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`MapPlace.market`) ; `null` : il s'ouvre.
- *  PUR. */
-export function refusDuMarche(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
-  return lieuDuGroupe(s)?.market ? null : t('lieu.sansMarche');
+/** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`MapPlace.market`), ou ne commerce pas
+ *  avec l'extérieur (`commerceDuLieu`) ; `null` : il s'ouvre. PUR. Lustria 86 l.52, l.74 */
+export function refusDuMarche(s: Jeu): string | null {
+  const ici = lieuDuGroupe(s);
+  if (!ici?.market) return t('lieu.sansMarche');
+  return commerceDuLieu(ici, conditionCtxDe(s)) ? null : t('lieu.sansCommerce', { lieu: ici.label });
 }
 
 /** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide

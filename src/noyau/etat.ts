@@ -959,6 +959,13 @@ export interface EtatDeJeu {
   /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
    *  prennent (`noyau/fretDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
+  /** L'échange de ravitaillement des lieux de la carte, par id de lieu, signé : les imports (+) et les ventes (−) de
+   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de l'interlude
+   *  suivant (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
+  ravitaillementEchange: Record<import('../lib/idDeLieu').IdDeLieu, number>;
+  /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (Effet `courtiserUnMecene`), effacée quand elle
+   *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
+  mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
@@ -1047,6 +1054,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tenants: {},
     attitudes: {},
     fretDesLieux: {},
+    ravitaillementEchange: {},
+    mecenes: {},
     worldMapOpen: false,
     lieuOuvert: false,
     enSceneDepuis: null,

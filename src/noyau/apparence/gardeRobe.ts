@@ -86,6 +86,20 @@ export function dessinDeLaCoiffure({ id }: { id: string }, cat: Catalogue = cata
   return { ...(svg === undefined ? {} : { svg, sommet }), rase: rase ?? false };
 }
 
+/** Le dessin d'une pièce portée sur le pion : ses dessins par partie du corps et le sommet de celui de la tête, ceux de
+ *  la variante qui en a, sinon ceux de sa pièce ; les points qu'il offre et la taille de l'emblème, ceux de la variante qui en porte, sinon ceux de
+ *  sa pièce sous une variante sans dessin ; son rang, qu'elle couvre le torse, la couleur de ses manches et de ses mains
+ *  et le point où elle se pose, ceux de sa pièce. */
+export type DessinDeLaPiece = Pick<LigneDeGardeRobe<'piece'>, 'rang' | 'dessins' | 'sommet' | 'couvreLeTorse' | 'manches' | 'mains' | 'points' | 'tailleDeLEmbleme' | 'pose'>;
+
+/** Le dessin de la pièce ou de la variante `id` de la garde-robe (`pieceRacine`). MyEdO/game#6455 */
+export function dessinDeLaPiece({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaPiece {
+  const { rang, dessins, sommet, couvreLeTorse, manches, mains, points, tailleDeLEmbleme, pose } = garanti(pieceRacine(id, cat), id, 'pièce de la garde-robe');
+  const variante = varianteDePiece(id, cat);
+  const dessin = variante?.dessins ? { dessins: variante.dessins, sommet: variante.sommet } : { dessins, sommet, points, tailleDeLEmbleme };
+  return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, manches, mains, pose }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
+}
+
 /** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), si elle va nue, et la coiffure que
  *  porte chaque sexe. */
 export type SilhouetteDeLaRace = { allure: Allure; nu: boolean; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']> };

@@ -457,8 +457,8 @@ export interface CorpsDuVehicule {
  * dont les PA (`armour`) ont ce Groupe pour palier (`palierPA` le plus haut atteint), de la `couche` la plus haute à la
  * plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
  * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue et la coiffure de sa carrière et de son culte
- * (`tenueDeLaCarriere`, #3456, #5408). Une pièce n'y est portée qu'une fois, par le premier qui la revêt
- * (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
+ * (`tenueDeLaCarriere`, #3456, #5408), hors les pièces que masque la tenue (`sansLesPiecesMasquees`). Une pièce n'y est
+ * portée qu'une fois, par le premier qui la revêt (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
  * Les mains s'attribuent en un seul lieu (`armesDuCombattant`,
  * `src/noyau/equipementDessine.ts`) : les mains explicites du set passent avant les armes sans main du statbloc, qui
  * prennent `main` puis `secondaire` ; un bouclier demande `secondaire` ; une arme à deux mains réserve les deux mains ; une attaque
