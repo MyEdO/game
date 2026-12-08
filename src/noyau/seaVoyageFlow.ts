@@ -48,6 +48,7 @@ import {
   lieuDuGroupe,
   nomDuLieu,
   placeById,
+  portDuLieu,
   type CaleSecheFluviale,
   merChaudeSurLaRoute,
   type WorldMap,
@@ -177,7 +178,7 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
 import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
-import { payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import { conditionCtxDe, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -3189,7 +3190,7 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   const accostage = accosterLeNavire(get, set, to.id);
   if (accostage.length) log(get, set, accostage);
   const avant = get().pendingCascade;
-  resolvePortArrival(get, set, to.port, battleRng(), allow);
+  resolvePortArrival(get, set, portDuLieu(to, conditionCtxDe(get())), battleRng(), allow);
   const ouverte = get().pendingCascade;
   // L'événement a SUSPENDU sur sa propre cascade (Test, choix) : l'arrivée au lieu attend sa clôture.
   if (ouverte && ouverte !== avant) { set({ pendingCascade: { ...ouverte, portArrival: { toPlaceId: to.id, allow, evenementJoue: true } } }); return; }

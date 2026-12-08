@@ -277,6 +277,21 @@
     }
   },
   {
+    "id": "corbeau",
+    "type": "planDeBestiaire",
+    "label": "Corbeau",
+    "corps": {
+      "id": "corbeau"
+    },
+    "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
     "id": "cornu",
     "type": "planDeBestiaire",
     "label": "Cornu",
@@ -286,6 +301,21 @@
     "echelle": 1.12,
     "localisations": "quadrupede",
     "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
+  },
+  {
+    "id": "demigriffon",
+    "type": "planDeBestiaire",
+    "label": "Demigriffon",
+    "corps": {
+      "id": "demigriffon"
+    },
+    "echelle": 1.15,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   },
   {
     "id": "demon",
@@ -1270,7 +1300,7 @@
     "type": "planDeBestiaire",
     "label": "Spectre de cairn",
     "corps": {
-      "id": "spectre"
+      "id": "spectre-de-cairn"
     },
     "echelle": 0.98,
     "localisations": "humanoide",
@@ -1434,6 +1464,21 @@
       "id": "noctecorbe"
     },
     "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "vouivre",
+    "type": "planDeBestiaire",
+    "label": "Vouivre",
+    "corps": {
+      "id": "vouivre"
+    },
+    "echelle": 1.25,
     "localisations": "oiseau",
     "source": {
       "book": "livre-de-base",

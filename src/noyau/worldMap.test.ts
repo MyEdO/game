@@ -13,16 +13,19 @@ import {
   resolvePortRef,
   portVersDepot,
   placeServices,
+  marcheDuLieu,
   couchagesDeLAubergeDeScene,
   produitsDuProfil,
   quaiDuGroupe,
   carteEcrite,
   dansLaRegion,
+  distancesDepuis,
   ouSeTient,
   regionDe,
   type MapPlace,
 } from './worldMap';
 import { findCargoEntryById } from '../engine/cargo';
+import { conditionCtx } from '../engine/flowCore';
 import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -307,7 +310,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   const place = (patch: Partial<MapPlace>): MapPlace =>
     ({ id: lieuDeTest('l1'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
 
-  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et couchages RÉFÉRENCÉS, marché à la Taille et à la Richesse du port', () => {
+  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port, marché et couchages RÉFÉRENCÉS ; le profil du marché à la Taille et à la Richesse du port', () => {
     const port = { taille: 4, richesse: 5, production: ['commerce-mer'] };
     const market: NonNullable<MapPlace['market']> = { produits: ['vin-eau-de-vie'] };
     const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
@@ -315,7 +318,8 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     const svc = placeServices(p, undefined, CAT);
     expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
-    expect(svc[1].market, 'le marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
+    expect(svc[1].market).toBe(p.market);
+    expect(marcheDuLieu(p, conditionCtx({ flags: {}, gameTime: 0 })), 'le profil du marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
     expect(svc[2].rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages });
     expect(svc[2].rest?.couchages).toBe(couchages);
     expect(svc[2].label).toBe('Auberge'); // libellé du catalogue lieux-services.json
@@ -515,6 +519,35 @@ describe('la région où se tient le groupe (`ouSeTient`, `regionDe`, `dansLaReg
     expect(dansLaRegion(carte, AVERLAND, region(REIKLAND)), 'une région sœur').toBe(false);
     expect(dansLaRegion(carte, REIKLAND, region(EMPIRE)), 'la région parente').toBe(false);
     expect(dansLaRegion(carte, REIKLAND, undefined), 'hors région').toBe(false);
+  });
+});
+
+describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes', () => {
+  /** A —4— B —1— C, et A —9— C, D isolé derrière C (C —2— D). */
+  const carte = carteEcrite({
+    ...wm,
+    places: ['a', 'b', 'c', 'd'].map(place),
+    routes: [
+      { id: 'ab', a: { id: 'a' }, b: { id: 'b' }, km: 4, modes: ['pied'] },
+      { id: 'bc', a: { id: 'b' }, b: { id: 'c' }, km: 1, modes: ['pied'] },
+      { id: 'ac', a: { id: 'a' }, b: { id: 'c' }, km: 9, modes: ['pied'] },
+      { id: 'cd', a: { id: 'c' }, b: { id: 'd' }, km: 2, modes: ['pied'] },
+    ],
+  });
+  const depuis = (lieu: string) => carte.routes.filter((r) => r.a.id === lieu || r.b.id === lieu);
+  const km = (r: { km: number }) => r.km;
+
+  it('le plus court chemin de chaque lieu, au coût de la route, et la route du premier pas', () => {
+    const { distance, premierPas } = distancesDepuis(lieuDeTest('a'), depuis, km);
+    expect(Object.fromEntries(distance)).toEqual({ a: 0, b: 4, c: 5, d: 7 });
+    expect(Object.fromEntries([...premierPas].map(([l, r]) => [l, r.id]))).toEqual({ b: 'ab', c: 'ab', d: 'ab' });
+  });
+
+  it('le coût est celui que l’appelant donne, et un lieu évité n’est jamais traversé', () => {
+    const enHeures = distancesDepuis(lieuDeTest('a'), depuis, (r) => (r.id === 'bc' ? 10 : r.km / 2));
+    expect(Object.fromEntries(enHeures.distance)).toEqual({ a: 0, b: 2, c: 4.5, d: 5.5 });
+    const sansB = distancesDepuis(lieuDeTest('a'), depuis, km, new Set([lieuDeTest('b')]));
+    expect(Object.fromEntries(sansB.distance)).toEqual({ a: 0, c: 9, d: 11 });
   });
 });
 

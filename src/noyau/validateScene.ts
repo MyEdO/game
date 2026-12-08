@@ -45,6 +45,7 @@ import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
 import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
+import { tailleEcrite } from '../engine/croissances';
 import { objetInstanciableDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   colonneDeDisponibiliteDuMarchand,
@@ -272,7 +273,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
-      if (colonneDeDisponibiliteDuMarchand(undefined, p, cat) === undefined)
+      if (colonneDeDisponibiliteDuMarchand(undefined, tailleEcrite(p), cat) === undefined)
         for (const svc of resolus)
           if (svc.merchantArchetype !== undefined) addWm(p.id, `Lieu « ${p.label} » → l’échoppe « ${svc.label} » ouvre un marchand, mais le lieu n’a pas de Taille : pose-lui une Taille`);
       const resolvedServiceIds = new Set<string>();
@@ -357,7 +358,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // La colonne de Disponibilité d'un marchand se résout (`colonneDeDisponibiliteDuMarchand`) au lieu où se tient la scène.
     const lieuDeLaSceneValidee = lieuDeLaScene(worldMap, s.id);
     for (const e of s.entities)
-      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee, cat) === undefined)
+      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee && tailleEcrite(lieuDeLaSceneValidee), cat) === undefined)
         add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
     const checkEffect = (eff: Effect, refId: string, scope: Warning['scope']) => {
       const handler = EFFECT_HANDLERS[eff.type] as EffectHandler;

@@ -22,8 +22,10 @@ import {
 const REFERENCE = fileURLToPath(new URL('./reference', import.meta.url));
 /** L'écart toléré par canal : la composition d'un calque filtré (un portrait hors de combat) varie d'une unité d'une
  *  passe à l'autre sur le même poste, mesuré sur cinq passes à la même tête (#5010) ; le dégradé doré d'une étiquette
- *  (`hameau.png`, « 900 CO »), de deux unités sur quatre pixels, dans quatre courses de file du 30/11 au 06/12 (#5041). */
-const SEUIL = 2;
+ *  (`hameau.png`, « 900 CO »), de deux unités sur quatre pixels, dans quatre courses de file du 30/11 au 06/12 (#5041) ;
+ *  le sol au pied d'un pion tombé (`combat-issue.png`, de (498, 422) à (504, 425)), de trois unités sur quatre pixels
+ *  entre la file et le poste, à contenu égal, dans trois courses de file du 07/12 (#6432, #5491). */
+const SEUIL = 3;
 const IMAGES = join(CAPTURES, 'images');
 rmSync(IMAGES, { recursive: true, force: true });
 mkdirSync(IMAGES, { recursive: true });

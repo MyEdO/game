@@ -311,9 +311,12 @@ function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
   const brass = n.cout.montant.brass;
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
-    ...(n.cout.objets ?? []).map((o) => tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })),
+    ...(n.cout.objets ?? []).map((o) => ('objet' in o
+      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })
+      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.fret.id, cat)?.label ?? o.fret.id }))),
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
-    ...(n.apporte ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
   ].join(' · ');
 }
 
@@ -1917,6 +1920,20 @@ const CODEX_SPECS = {
         sections: sections(...reverseSections('locations', l.id, bibliotheque, cat)),
       }, cat);
     }),
+  },
+  croissances: {
+    label: 'codex.fiche.croissances', group: 'monde',
+    // Les paliers, puis les lieux et les Conditions qui nomment la croissance, en références inverses. MyEdO/game#5480
+    build: (bibliotheque, cat) => collectionDuCatalogue('croissances', cat).map((c) => depuisEnveloppe(c, {
+      sections: sections({
+        title: tr('codex.fiche.paliers'),
+        rows: c.paliers.map((p): CodexRow => ({
+          t: 'kv',
+          k: p.taille !== undefined ? tr('codex.fiche.palierTaille', { valeur: p.taille }) : tr('codex.fiche.palierRichesse', { valeur: garanti(p.richesse, p.id, 'richesse du palier') }),
+          v: humanizeCondition(p.prerequis, [], false, cat),
+        })),
+      }, ...reverseSections('croissances', c.id, bibliotheque, cat)),
+    }, cat)),
   },
   milieux: {
     label: 'codex.fiche.milieux', group: 'monde',
