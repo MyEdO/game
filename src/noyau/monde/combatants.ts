@@ -22,7 +22,7 @@ import { ecrireLeCorpsDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { membreSoumisALEntretien, possessionLaOuEstLeGroupe, reserveDuHeros } from '../compagnies';
+import { membreSoumisALEntretien, membresDeLaCompagnieDuGroupe, possessionLaOuEstLeGroupe, reserveDuHeros } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -143,6 +143,15 @@ export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possession
   if (s.battle) return [];
   const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && s.party.some((h) => h.id === p.ownerId) && possessionLaOuEstLeGroupe(s, p));
   return betes.length ? betes.map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)) : [];
+}
+
+/** Les porteurs du groupe : hors rencontre, les membres de la compagnie du groupe (`membresDeLaCompagnieDuGroupe`), puis
+ *  les bêtes qui le suivent (`betesHorsRencontre`) ; en rencontre, ses héros et ses bêtes en jeu. Les patients de
+ *  l'infirmerie, et ceux qu'expose une feuille `porteurs`. LDB 09 l.521 ; Lustria 87 l.51 ; MyEdO/game#5251 ; #6145 */
+export function porteursDuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Combatant[] {
+  if (!s.battle) return [...membresDeLaCompagnieDuGroupe(s), ...betesHorsRencontre(s)];
+  const duGroupe = (id: string) => s.party.some((h) => h.id === id);
+  return acteursEnJeu(s).filter((c) => duGroupe(c.id) || s.possessions.some((p) => p.uid === c.id && p.nature === 'bete' && duGroupe(p.ownerId)));
 }
 
 /** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris l'état de corps de sa

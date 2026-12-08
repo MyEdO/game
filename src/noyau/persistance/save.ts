@@ -43,6 +43,8 @@ import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
+import { facesDuDe } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
@@ -289,14 +291,29 @@ const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotDuFretSchema`) dont le catalogue porte la marchandise, un échange
- *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie ? */
+ *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
+ *  annoncée ou un blocus autre que `true`, une jungle qui n'est pas un entier positif ? Lustria 87 l.15, l.75, l.91 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
   const refuse = <V>(etat: Readonly<Record<string, V>> | undefined, admise: (v: V) => boolean) =>
     Object.entries(etat ?? {}).some(([lieu, v]) => !lieux.some((p) => p.id === lieu) || !admise(v));
   return refuse(data.fretDesLieux, (lots) => z.array(lotDuFretSchema).safeParse(lots).success && lots.every((l) => entreeDe('cargoes', l.cargoId, cat)))
     || refuse(data.ravitaillementEchange, (n) => echangeDuLieuSchema.safeParse(n).success)
-    || refuse(data.mecenes, (m) => meceneDuLieuSchema.safeParse(m).success && (data.favors ?? []).some((f) => f.id === m.faveur && f.sens === 'due'));
+    || refuse(data.mecenes, (m) => meceneDuLieuSchema.safeParse(m).success && (data.favors ?? []).some((f) => f.id === m.faveur && f.sens === 'due'))
+    || refuse(data.ruinesAnnoncees, (v) => v === true)
+    || refuse(data.blocus, (v) => v === true)
+    || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
+}
+
+/** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
+ *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table. Lustria 87 l.7 ; MyEdO/game#5480 */
+function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+  return Object.values(data.interlude?.perHero ?? {}).some((st) => {
+    const ev = st?.evenement;
+    if (!ev) return false;
+    if (!entreeDe('effectTables', ev.tableId, cat)) return true;
+    return !Number.isInteger(ev.roll) || ev.roll < 1 || ev.roll > facesDuDe(effectTableDie(ev.tableId, cat));
+  });
 }
 
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
@@ -369,7 +386,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
  *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
- *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
+ *  (`evenementsDInterludeRefuses`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -384,7 +402,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat)) return true;
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || evenementsDInterludeRefuses(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
   const regions = data.worldMap?.regions ?? [];

@@ -29,7 +29,7 @@ function bandeDeContagion(
   const rangees = [...dues].flatMap(({ porteurId, difficulty, nombre }) => {
     if (nombre <= 0) return [];
     const aLui = porteurs.find((p) => p.id === porteurId);
-    if (!aLui || !contractionDue(aLui.porteur, diseaseName)) return [];
+    if (!aLui || !contractionDue(aLui.porteur, diseaseName, get().catalogue)) return [];
     return [{
       ...aLui.contraction(diseaseName),
       difficulty,

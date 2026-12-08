@@ -59,6 +59,7 @@ import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
 import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
+import { tomberLesRuines } from './developpement';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { sansRabaisDIntermede } from './merchantFlow';
@@ -100,8 +101,9 @@ import {
   enjeuDuTirage,
   tableDIntermede,
   tableDuHeros,
+  tableQuiRemplace,
   libelleDuModificateur,
-  TABLES_D_INTERMEDE,
+  tablesDIntermedeDe,
   type AxeDuBrouillon,
   type CibleDeDressage,
   type CiblesChoisies,
@@ -161,9 +163,10 @@ import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExplora
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
-  /** Jet d100 sur le Tableau des Événements (LDB 22). ABSENT tant que le dé n'est pas tombé (phase
-   *  `'tirage'`, #942 L7) : l'état porte le DÉ, tout lecteur re-résout la ligne par `evenementDuJet`, sur la table de son modèle (`tableDuHeros`). */
-  eventRoll?: number;
+  /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
+   *  ABSENT tant que le dé n'est pas tombé (phase `'tirage'`, #942 L7) ; tout lecteur résout la rangée par
+   *  `evenementDuJet` sur cette table, jamais re-dérivée. */
+  evenement?: { tableId: string; roll: number };
   /** Modificateurs de la période propres au héros, posés par les ops d'intermède (`opsDIntermede.ts`). */
   modificateurs?: ModificateurDIntermede[];
   /** Activités restantes (min(3, semaines) − pertes d'événement/devoir elfique). */
@@ -252,15 +255,16 @@ export interface BankDeposit {
  *  l'interlude ne s'ouvre jamais en combat, et aucun autre `purpose` hors-combat ne doit y fusionner. */
 const INTERLUDE_PURPOSE = 'interlude' as const;
 
-/** Étape à TABLE de l'Événement d'UN héros (dé à poser), sur la table de son modèle — une par héros, dans l'ordre du
- *  groupe. Le dé NATUREL est celui du lookup : c'est ce que `perHero.eventRoll` persiste. */
-function eventStep(hero: Combatant, cat: Catalogue): CascadeStep {
+/** Étape à TABLE de l'Événement d'UN héros (dé à poser), sur sa table dans l'état `s` (`tableDuHeros`) — une par héros,
+ *  dans l'ordre du groupe. Le dé NATUREL est celui du lookup : c'est ce que `perHero.evenement` persiste, avec la table. */
+function eventStep(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
+  const tableId = tableDuHeros(hero, s);
   return {
     id: `interlude-event-${hero.id}`,
     kind: 'evenementDInterlude', actorId: hero.id, icon: 'navigation/des',
     label: t('step.evenement'),
-    table: { tableId: tableDuHeros(hero) },
-    stake: enjeuDuTirage(tableDuHeros(hero), cat),
+    table: { tableId },
+    stake: enjeuDuTirage(tableId, s.catalogue),
   };
 }
 
@@ -276,11 +280,13 @@ function regionalStep(tableId: string, cat: Catalogue): CascadeStep {
   };
 }
 
-/** L'événement régional à tirer pour les héros vivants `party` : la table régionale du premier modèle qui en porte une,
- *  et les héros dont le modèle la porte ; `undefined` si aucun n'en porte. CRB 046 l.5 */
-function regionalDe(party: readonly Combatant[]): { tableId: string; heros: string[] } | undefined {
+/** L'événement régional à tirer pour les héros vivants `party` dans l'état `s` : la table régionale du premier modèle qui
+ *  en porte une, et les héros dont le modèle la porte ; `undefined` si aucun n'en porte, ou si une table la remplace
+ *  (`tableQuiRemplace`), tirée une fois par héros. CRB 046 l.5 ; Lustria 86 l.5 ; Lustria 87 l.7 */
+function regionalDe(party: readonly Combatant[], s: Jeu): { tableId: string; heros: string[] } | undefined {
   const tableId = party.map((h) => modeleDe(h).intermede.tableRegionale).find((x) => x !== undefined);
-  return tableId ? { tableId, heros: party.filter((h) => modeleDe(h).intermede.tableRegionale === tableId).map((h) => h.id) } : undefined;
+  if (!tableId || tableQuiRemplace(s, tableId)) return undefined;
+  return { tableId, heros: party.filter((h) => modeleDe(h).intermede.tableRegionale === tableId).map((h) => h.id) };
 }
 
 /** Étape FINALE de la séquence : le dénouement de GROUPE (bourses), après TOUS les dénouements par
@@ -323,6 +329,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
+  // Lustria 87 l.15
+  lines.push(...tomberLesRuines(get, set));
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
   for (const h of blesses) applyHealWounds(h, h.wounds.max - h.wounds.current, lines, {}, cat); // CRB 044 l.19 ; CRB 101 l.17
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
@@ -345,7 +353,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const left = baseLeft - (elfDuty ? 1 : 0);
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(elfDuty && { elfDuty }) };
   }
-  const regional = regionalDe(party);
+  const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun
@@ -354,22 +362,22 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // fenêtre pour le siège qui tient le héros, une résolution d'office si nul siège ne le tient — et
   // l'option « Dés fixés » n'y ajoute que la POSE. L'événement régional ouvre la séquence (CRB 044 l.21-22), le
   // dénouement de GROUPE la ferme.
-  const steps: CascadeStep[] = [...(regional ? [regionalStep(regional.tableId, cat)] : []), ...party.map((h) => eventStep(h, cat))];
+  const steps: CascadeStep[] = [...(regional ? [regionalStep(regional.tableId, cat)] : []), ...party.map((h) => eventStep(h, get()))];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
 }
 
-/** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé est l'autorité : il est persisté
- *  (`eventRoll`) et re-résolu sur la table du modèle du héros (`tableDuHeros`). Renvoie les lignes de journal. LDB 22 l.5 ;
- *  CRB 047 l.5 */
-function finishInterludeEvent(get: Get, set: Set, hero: Combatant, roll: number): Applique {
+/** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé et la table de l'étape sont
+ *  l'autorité : ils sont persistés (`evenement`) et la rangée se résout sur cette table. Renvoie les lignes de journal.
+ *  LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
+function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { tableId: string; roll: number }): Applique {
   const itl = get().interlude;
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
-  const ev = evenementDuJet(tableDuHeros(hero), roll, get().catalogue);
+  const ev = evenementDuJet(evenement.tableId, evenement.roll, get().catalogue);
   const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), label: ev.label })];
   if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
-  itl.perHero[hero.id] = { ...st, eventRoll: roll };
+  itl.perHero[hero.id] = { ...st, evenement };
   set({ interlude: { ...itl }, party: [...get().party] });
   return [...lines.map((x) => ligneDeTexte(x)), ...jouerLaRangee(get, set, ev, [hero])];
 }
@@ -1658,10 +1666,11 @@ export function cloturesDInterlude(get: Get, set: Set) {
 export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
-/** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression
- *  (`TABLES_D_INTERMEDE`), rangées et libellés lus dans la donnée à chaque lecture. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+/** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
+ *  celles qui les remplacent (`tablesDIntermedeDe`), rangées et libellés lus dans la donnée à chaque lecture. LDB 22 l.5 ;
+ *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
 const tablesDIntermede = (cat: Catalogue): ReadonlyMap<string, TableStepDef> => new Map(
-  TABLES_D_INTERMEDE.filter((tableId) => entreeDe('effectTables', tableId, cat) !== undefined).map((tableId) => {
+  tablesDIntermedeDe(cat).filter((tableId) => entreeDe('effectTables', tableId, cat) !== undefined).map((tableId) => {
     const table = tableDIntermede(tableId, cat);
     return [tableId, {
       label: table.label,
@@ -1689,8 +1698,8 @@ export const TABLES = {
     /** La LIGNE tirée résout l'Événement du héros de l'étape. */
     evenementDInterlude: (get, set, step, hero) => {
       const rolled = step.table?.result;
-      if (!rolled || !hero) return;
-      return { applique: finishInterludeEvent(get, set, hero, rolled.roll) };
+      if (!rolled || !hero || !step.table) return;
+      return { applique: finishInterludeEvent(get, set, hero, { tableId: step.table.tableId, roll: rolled.roll }) };
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);

@@ -1,5 +1,5 @@
 """Données de la statuaire (#4335) : un GLB par décor `statue`, `gargouille`, `idole-chaos`, `urne`, `oeuf-dragon`,
-`crane-monstre`, `trophee-cranes` et `ossements` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
+`crane-monstre`, `trophee-cranes`, `ossements` et `statue-d-ancetre-nain` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
 de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la
 primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, z vers le haut). Une
 position `(x, y, z)` se compte en demi-côtés depuis le centre de la primitive qui la porte, `y` vers le front de la
@@ -25,11 +25,15 @@ verticale, nul au front, le même des deux côtés.
 - `trophee-cranes` : une pierre de calage, un pieu, sa traverse ; quatre crânes : un fiché sur le pieu, un contre
   lui, deux pendus à la traverse par une corde nouée.
 - `ossements` : quatre os longs à épiphyses, un crâne, une cage : des vertèbres en file et leurs côtes courbes.
+- `statue-d-ancetre-nain` : le socle à deux corps de la statue ; une figure trapue, son manteau du socle aux épaules,
+  ceinturé ; la tête modelée de la statue sous un casque rond, une corne courbe de chaque côté, sous le rampant des
+  prismes de la recette ; une barbe en mèches jusqu'à la ceinture ; un bras sur un bouclier rond à umbo, appuyé au
+  socle ; l'autre, le poing sur le manche d'une hache dressée à deux fers.
 
 Matières : celles des recettes. L'idole prend `os`, que sa recette ne nomme pas, pour ses défenses. Le trophée prend
 `corde`, que sa recette ne nomme pas, pour pendre ses deux crânes de côté, que la recette place sous la traverse sans
 les y relier. Le matériau `sculpture` de la gargouille est la `pierre-atre` de son pilier, à part pour que la bête se
-lisse sous un angle plus ouvert que lui (`ANGLE_LISSE`). Aucun emplacement de palette ne nomme la pierre, l'os, la
+lisse sous un angle plus ouvert que lui (`ANGLE_LISSE`), comme celui de l'ancêtre nain. Aucun emplacement de palette ne nomme la pierre, l'os, la
 paille ni l'écaille : ils prennent `corps` ; l'ombre, la rune, la corne et la corde, `accent`."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
@@ -41,6 +45,7 @@ OMBRE = {"ombre": ("accent", "ombre")}
 MATERIAUX = {
     "statue": {**PIERRE, **MARBRE},
     "gargouille": {**PIERRE, "sculpture": ("corps", "pierre-atre")},
+    "statue-d-ancetre-nain": {**PIERRE, "sculpture": ("corps", "pierre-atre")},
     "idole-chaos": {**PIERRE, **OS, **CORNE, "chaos": ("corps", "pierre-chaos"), "rune": ("accent", "rune-chaos")},
     "urne": {**PIERRE, **MARBRE},
     "oeuf-dragon": {"paille": ("corps", "paille"), "ecaille": ("corps", "ecaille")},
@@ -49,7 +54,7 @@ MATERIAUX = {
     "ossements": {**OS, **OMBRE},
 }
 
-BUDGET_TRIANGLES = {"statue": 3300, "gargouille": 3300, "idole-chaos": 4900, "urne": 2400, "oeuf-dragon": 4400,
+BUDGET_TRIANGLES = {"statue-d-ancetre-nain": 3200, "statue": 3300, "gargouille": 3300, "idole-chaos": 4900, "urne": 2400, "oeuf-dragon": 4400,
                     "crane-monstre": 2600, "trophee-cranes": 4000, "ossements": 3600}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 50, "sculpture": 50, "chaos": 50, "os": 50, "corne": 50, "rune": 30, "ombre": 40,
@@ -395,4 +400,38 @@ OSSEMENTS = {
     "cotes": {"fleche": 0.66, "taille": (5, 3),
               "stations": ((0.94, 0.0, 0.45), (0.96, 0.40, 0.55), (0.86, 0.80, 0.62), (0.50, 0.92, 0.70),
                            (0.0, 0.10, 0.75))},
+}
+
+# Statue d'ancêtre nain : rangs des deux corps du socle et leur profil ; rangs du corps, de la tête, des deux cornes, du
+# bouclier, du manche et du fer de la hache dans la recette.
+ANCETRE = {
+    "socle": ((0, ASSISE), (1, DE)), "corps": 2, "tete": 3, "bouclier": 6, "manche": 7, "fer": 8,
+    # Tronc (`modele.modelee`), dans la boîte du corps : le manteau, la ceinture, les épaules.
+    "tronc": {"cotes": 20, "resserre": 1.0, "sommet": 1.02, "reliefs": (),
+              "profil": ((-1.0, 0.86), (-0.88, 0.92), (-0.40, 0.92), (-0.08, 0.86), (-0.02, 0.95), (0.08, 0.95),
+                         (0.14, 0.86), (0.55, 0.98), (0.80, 0.92), (0.93, 0.62))},
+    # Casque : son bord (part de la demi-hauteur de la tête, depuis son centre), son profil (`geometrie.tournee`, en
+    # fractions de la demi-largeur de la tête), ses côtés.
+    "casque": (0.30, ((0.0, 0.96), (0.12, 0.98), (0.17, 0.90), (0.55, 0.80), (0.85, 0.50), (1.0, 0.15)), 14),
+    # Cornes (`geometrie.courbee`) : rangs de leurs prismes ; points de leur fil (part du rampant depuis son égout, part
+    # de la hauteur du prisme) ; rayons au pied et en pointe (fractions de la profondeur du prisme).
+    "cornes": {"rangs": (4, 5), "points": ((-0.30, 0.12), (0.40, 0.14), (0.78, 0.42), (0.88, 0.90)),
+               "rayons": (0.40, 0.06), "pas": 3, "cotes": 6},
+    "barbe": {"plis": 9, "pas": 3, "pointe": (0.0, 0.95, -2.9),
+              "stations": (((0.0, 0.26, -0.45), 0.92, 0.62, 0.14), ((0.0, 0.42, -1.2), 0.95, 0.55, 0.24),
+                           ((0.0, 0.75, -2.1), 0.62, 0.40, 0.26))},
+    # Bras (`modele.membre`), dans la boîte du corps, celui du bouclier puis celui de la hache : de l'épaule au poing.
+    "taille": (8, 3),
+    "bras": ((((0.82, 0.0, 0.66), 0.26, 0.26), ((1.12, 0.12, 0.30), 0.24, 0.24), ((1.22, 0.30, -0.25), 0.22, 0.22),
+              ((1.24, 0.42, -0.62), 0.25, 0.25)),
+             (((0.82, 0.0, 0.66), 0.26, 0.26), ((1.15, 0.10, 0.42), 0.24, 0.24), ((1.28, 0.05, 0.12), 0.22, 0.22),
+              ((1.28, 0.0, -0.04), 0.27, 0.27))),
+    # Bouclier : ses côtés, son profil du revers à l'umbo (`geometrie.tournee`).
+    "umbo": (16, ((0.0, 0.90), (0.30, 1.0), (0.55, 1.0), (0.62, 0.34), (0.85, 0.26), (1.0, 0.10))),
+    # Hache : `hampe`, le profil du manche et ses côtés ; `lame`, le contour d'un fer, d'un côté du manche, dans la
+    # boîte du fer (demi-côtés x et z) ; `epaisseur` : part de l'épaisseur de la boîte ; `arete` : chanfrein (fraction
+    # de cette épaisseur).
+    "hampe": (((0.0, 1.0), (0.03, 1.0), (0.05, 0.72), (0.72, 0.72), (0.74, 0.95), (0.98, 0.95), (1.0, 0.70)), 8),
+    "lame": ((0.10, -0.42), (0.72, -1.0), (1.0, -0.55), (1.0, 0.55), (0.72, 1.0), (0.10, 0.42)),
+    "epaisseur": 0.7, "arete": 0.22,
 }

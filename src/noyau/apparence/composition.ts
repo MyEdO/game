@@ -180,9 +180,17 @@ export function porteesDeLaTenue(tenue: TenueId, variantes: VariantesDePieces = 
   return portees(piecesDEnsemble(habille, cat), variantes, par(habille, cat), undefined, cat);
 }
 
-/** Les pièces de la tenue `parDefaut` de la garde-robe (`tenueParDefaut`), aucune sans elle. MyEdO/game#6455 */
-export function porteesDeLaTenueParDefaut(cat: Catalogue = catalogueDuProcessus()): Portee[] {
-  const tenue = tenueParDefaut(cat);
+/** Par pièce portée, la variante qu'en porte un membre de la race de rendu `race` : celle de `variantes`, puis celle de
+ *  la tenue de sa race (`tenue`), qui ajuste la pièce à son allure. MyEdO/game#6464 */
+export const variantesDeLaRace = (race: Pick<EntreeDuDataset<'raceAppearance'>, 'tenue'> | undefined, variantes: VariantesDePieces, cat: Catalogue): VariantesDePieces =>
+  ({ ...variantes, ...ligneDeGardeRobe('tenue', race?.tenue?.id, cat)?.variantesPieces });
+
+/** Les pièces que porte sans tenue de carrière un membre de la race de rendu `race` : celles de la tenue de sa race
+ *  (`tenue`), sinon aucune s'il va nu, sinon celles de la tenue `parDefaut` de la garde-robe (`tenueParDefaut`), chacune
+ *  sous la variante qu'en déclare la tenue (`variantesPieces`). MyEdO/game#6455 #6464 */
+export function porteesDeLaTenueDeRace(race: string, cat: Catalogue = catalogueDuProcessus()): Portee[] {
+  const ligne = entreeDe('raceAppearance', race, cat);
+  const tenue = ligneDeGardeRobe('tenue', ligne?.tenue?.id, cat) ?? (ligne?.nu ? undefined : tenueParDefaut(cat));
   return tenue ? porteesDeLaTenue(tenue.id, tenue.variantesPieces, cat) : [];
 }
 
@@ -250,9 +258,10 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 /** Ce que porte `composition` : sa tête, sa coiffure, les pièces de l'ensemble de sa tenue puis ses `pieces` (D6(b)), puis
  *  chaque objet, tenu puis porté (`porteesDesObjets`), son apparence choisie (`apparencesObjets`), à défaut sa forme, à son
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
- *  composition, à défaut celle de sa tenue (#6434), hors les pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les
- *  facteurs de son gabarit et les formes de sa tête (#4413). Sa coiffure vient de la composition ou de sa tenue, sa
- *  palette superpose la race de rendu, la tenue et la composition (`paletteDesCouleurs`). */
+ *  composition, à défaut celle de sa tenue (#6434), puis celle de la tenue de sa race (`variantesDeLaRace`), hors les
+ *  pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les facteurs de son gabarit et les formes de sa tête (#4413).
+ *  Sa coiffure vient de la composition ou de sa tenue, sa palette superpose la race de rendu, la tenue et la composition
+ *  (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
   const race = entreeDe('raceAppearance', composition.race.id, cat);
   if (!race) throw new Error(`porteeDeComposition : « ${composition.race.id} » n'est aucune race de \`raceAppearance.json\`.`);
@@ -260,7 +269,7 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
   const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
   const coiffure = porteeDeLaCoiffure(composition.coiffure ?? tenue?.coiffure, cat);
   if (coiffure) liste.push(coiffure);
-  const variantesPieces = { ...tenue?.variantesPieces, ...composition.variantesPieces };
+  const variantesPieces = variantesDeLaRace(race, { ...tenue?.variantesPieces, ...composition.variantesPieces }, cat);
   if (tenue) liste.push(...porteesDeLaTenue(tenue.id, variantesPieces, cat));
   liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));
   const objet = (id: Id<'trapping'>, prise?: string): ObjetPorte => {
