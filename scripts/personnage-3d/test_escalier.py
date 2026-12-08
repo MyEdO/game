@@ -2,7 +2,7 @@
 octets, et reproduit ses éléments publiés sans lire hors de ses entrées (`reconstruction.DUneFamille`), sous les gardes
 communes aux kits de pièces (`banc_des_kits.py`). Chaque famille de kit d'escalier qu'un terrain nomme (`kitDEscalier`,
 `src/data/terrains.json`) a son modèle. Son GLB porte un nœud racine à mesh par pièce (`PIECES_D_ESCALIER`,
-`src/noyau/monde/piecesDArete.ts`), un par position de la rampe au bout d'une suite (`volee.BOUTS`), et aucun autre, à
+`src/data/schemas/piecesDArete.ts`), un par position de la rampe au bout d'une suite (`volee.BOUTS`), et aucun autre, à
 plat, dans le repère d'une pièce d'escalier (`escalier/volee.py`) : X le long de l'axe montant, d'un bout à l'autre de
 la case ; Y depuis le pied du limon, sur le dessus duquel la rampe se dresse ; Z vers le dehors, depuis le plan du bord
 de la case, que rien ne passe. Deux cases voisines se raccordent bout à bout : la section d'une pièce est la même à ses

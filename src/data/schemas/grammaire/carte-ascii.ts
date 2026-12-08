@@ -88,6 +88,15 @@ export function dimensionsDesPonts(ponts: readonly string[]): { w: number; h: nu
   return dimensionsDesLignes(ponts.map((p) => p.split('\n')));
 }
 
+/** La coque d'un plan de ponts `[cartes, hauteurs]` (`vehicles.json › ponts`) : ses dimensions en cases et la hauteur
+ *  (m, au-dessus de la flottaison) de son pont le plus bas au-dessus de la cale, le plus bas des sols du deuxième pont
+ *  (`grilleDesPonts`) ; `null` pour un plan d'un seul pont, sans pont au-dessus de la cale. PURE. */
+export function coqueDesPonts([cartes, hauteurs]: readonly [readonly string[], Readonly<Record<string, number>>]): { w: number; h: number; hauteurM: number } | null {
+  const { w, h, cases } = grilleDesPonts(cartes);
+  const sols = cases.filter((c) => c.z === 1).map((c) => hauteurs[c.glyphe]);
+  return sols.length ? { w, h, hauteurM: Math.min(...sols) } : null;
+}
+
 /** La grille des ponts : dimensions en cases, cases et arêtes non vides. PURE. */
 export function grilleDesPonts(ponts: readonly string[]): { w: number; h: number; cases: CaseDePont[]; aretes: AreteDePont[] } {
   const lignes = ponts.map((p) => p.split('\n'));

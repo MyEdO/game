@@ -24,7 +24,7 @@ import { memoByRefDeps } from './sceneMemo';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { KitDeToit } from '../../data';
-import { DEMI_LARGEUR_DE_POSE_M, type PIECES_DE_TOIT } from './piecesDArete';
+import { DEMI_LARGEUR_DE_POSE_M, type PIECES_DE_TOIT } from '../../data/schemas/piecesDArete';
 
 /** La pièce qu'un segment de toit porte, l'une de `PIECES_DE_TOIT`. */
 export type PieceDeToit = (typeof PIECES_DE_TOIT)[number];
