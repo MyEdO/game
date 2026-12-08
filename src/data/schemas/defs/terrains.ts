@@ -20,11 +20,13 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { GLYPHES_RESERVES, glyphesReservesEnClair } from '../grammaire/carte-ascii';
-import { couleurHexSchema, detailRecipeSchema } from '../grammaire/valeurs';
+import { couleurHexSchema, detailRecipeSchema, enumNomme } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
 import { refusDeSvg } from '../grammaire/svg';
-import { nommerChamps } from '../grammaire/meta';
+
+/** La face d'une case qu'une tuile de motif habille : le losange du dessus, ou chaque étage des flancs d'une case levée. */
+const faceDuMotif = enumNomme({ dessus: 'Tuile du dessus', flanc: 'Tuile du flanc' });
 
 /** Une tuile de motif : un document SVG nu au repère `motif` (`refusDeSvg`). */
 const tuileDeMotif = z.string().superRefine((svg, ctx) => {
@@ -75,10 +77,7 @@ const doc = document(
     solidHeightM: z.number().positive().optional(),
     matiere: ref('material', undefined, 'relief').optional(),
     kitDEscalier: kitDEscalierSchema.optional(),
-    motif: nommerChamps(z.strictObject({ dessus: tuileDeMotif.optional(), flanc: tuileDeMotif.optional() }), {
-      dessus: { label: 'Tuile du dessus', hint: 'Posée sur le losange de chaque case, par-dessus sa teinte' },
-      flanc: { label: 'Tuile du flanc', hint: 'Posée sur chaque étage des flancs d’une case levée, de la largeur d’une case et de la hauteur d’un pan de mur' },
-    }).optional(),
+    motif: z.partialRecord(faceDuMotif, tuileDeMotif).optional(),
   },
   {
     walkable: { label: 'Franchissable', hint: 'Le terrain se traverse à pied' },
