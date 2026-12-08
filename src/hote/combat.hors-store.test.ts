@@ -3,7 +3,16 @@
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
 import { describe, expect, it } from 'vitest';
-import { areneDuCombat, bilanDesCombats, jouerLeCombat, releveDesPas, releveDuCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
+import {
+  areneDuCombat,
+  bilanDesCombats,
+  jouerLeCombat,
+  releveDesPas,
+  releveDuCombat,
+  RENCONTRE_DE_L_ARENE,
+  type Adversaire,
+  type IssueDuCombat,
+} from './combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
 import { plateauEnVue, terrainEnVue } from './projection';

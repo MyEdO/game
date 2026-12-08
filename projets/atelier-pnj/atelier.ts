@@ -5,9 +5,25 @@
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#6541 */
 import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
-import { areneDuCombat, bilanDesCombats, jouerLeCombat, RENCONTRE_DE_L_ARENE, type BilanDesCombats, type IssueDuCombat, type PertesDuCamp } from '../../src/hote/combat';
+import {
+  areneDuCombat,
+  bilanDesCombats,
+  jouerLeCombat,
+  RENCONTRE_DE_L_ARENE,
+  type BilanDesCombats,
+  type IssueDuCombat,
+  type PertesDuCamp,
+} from '../../src/hote/combat';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { entreesDuJeu, nouvellesEntrees, ouvrirAuGroupe, ouvrirLeLancement, type EntreesDeLEntete, type JeuOuvert, type PartieOuverte } from '../../src/hote/partie';
+import {
+  entreesDuJeu,
+  nouvellesEntrees,
+  ouvrirAuGroupe,
+  ouvrirLeLancement,
+  type EntreesDeLEntete,
+  type JeuOuvert,
+  type PartieOuverte,
+} from '../../src/hote/partie';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
