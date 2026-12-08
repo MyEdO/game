@@ -77,13 +77,9 @@ describe('le dialogue Rencontres', () => {
 });
 
 /** Ouvre le dialogue Rencontres d'une page dont « Duel » range le PNJ de carrière allié et `adversaire` ennemi `fois`
- *  fois, coche « Jouer aussi les ennemis à la main » si `ennemisALaMain`, puis presse son « Jouer » ; rend la page et
- *  l'écran de combat. */
-function jouerLeDuel(adversaire: SceneEntity, fois: number, ennemisALaMain = false) {
+ *  fois, puis presse son « Jouer » ; rend la page et l'écran de combat. */
+function jouerLeDuel(adversaire: SceneEntity, fois: number) {
   const racine = pageAvec([range(CARRIERE, 'Duel', { camp: 'allies', fois: 1 }), range(adversaire, 'Duel', { camp: 'ennemis', fois })]);
-  const coche = racine.querySelector<HTMLInputElement>('.dialogues input[data-a="ennemisALaMain"]')!;
-  coche.checked = ennemisALaMain;
-  coche.dispatchEvent(new Event('change', { bubbles: true }));
   jouer(racine, 'Duel').click();
   return { racine, combat: racine.querySelector<HTMLElement>('.combat')! };
 }
@@ -140,28 +136,6 @@ describe('« Jouer » ouvre le combat vivant de la rencontre dans l’écran des
       expect(tour(), 'la fin du tour jouée n’avance pas le combat').not.toBe(avant);
       jouerAuClic(combat, () => !combatOuvert());
       expect(combatOuvert()).toBe(false);
-    }, 120_000);
-
-    it('« Jouer aussi les ennemis à la main » coché, au tour de l’ennemi, la main montre ses offres et le combat attend le geste du MJ', () => {
-      const { combat } = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, 1, true);
-      const ecran = combat.firstElementChild as HTMLElement;
-      vi.runAllTimers();
-      const auTourDeLEnnemi = () => !!ecran.querySelector('.pion.actif.camp-ennemi') && !!ecran.querySelector('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
-      for (let n = 0; n < 40 && !auTourDeLEnnemi(); n++) {
-        const fin = ecran.querySelector<HTMLElement>('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
-        if (fin) {
-          cliquer(fin);
-          vi.runAllTimers();
-          const confirmer = ecran.querySelector<HTMLElement>('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
-          if (confirmer) cliquer(confirmer);
-        } else presserLaFenetre(ecran);
-        vi.runAllTimers();
-      }
-      expect([auTourDeLEnnemi(), !!ecran.querySelector('.main [data-zone="combat.offres"] [data-id="attaque"]:not([disabled])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
-      const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
-      const avant = tour();
-      vi.runAllTimers();
-      expect(tour(), 'l’IA joue l’ennemi à la place du MJ').toBe(avant);
     }, 120_000);
   });
 });

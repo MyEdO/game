@@ -69,7 +69,7 @@ describe('Identité', () => {
     expect(garde.entite.label).toBe(nom);
     presser(racine, 'voirMesPnj');
     expect(racine.querySelector('.mes-pnj .garde')!.textContent).toContain(nom);
-    const { partie } = ouvrirLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1, false);
+    const { partie } = ouvrirLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1);
     try {
       expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
     } finally {
