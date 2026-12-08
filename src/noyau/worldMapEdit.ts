@@ -139,12 +139,17 @@ export function ciblerPoi(map: WorldMap, lieu: string, id: string, cible: CibleD
  *  hors du port et du marché, que le lieu porte en profil (`MapPlace.port`, `MapPlace.market`). #4277 */
 export const typesDEtablissement = (cat: Catalogue = catalogueDuProcessus()) => (cat['lieux-services.json'] ?? []).filter((sv) => sv.id !== SERVICE_CITE.port && sv.id !== SERVICE_CITE.marche);
 
-/** Le patch du lieu `lieu` où un établissement neuf du type `kind` s'ajoute à ses services, sous un identifiant dérivé du
- *  type qu'aucun service du lieu ne porte, déclaré ou automatique (`uniqueSlugId`, `placeServices`). #4277 */
-export function etablissementAjoute(lieu: MapPlace, kind: PlaceService['kind']['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu {
+/** L'établissement neuf de la sorte `kind` au lieu `lieu`, sous un identifiant dérivé de la sorte qu'aucun service du lieu
+ *  ne porte, déclaré ou automatique (`uniqueSlugId`, `placeServices`) : celui de l'éditeur, et celui que bâtit l'Effet
+ *  `batir`. #4277 */
+export function etablissementNeuf(lieu: MapPlace, kind: PlaceService['kind']['id'], cat: Catalogue): PlaceService {
   const pris = new Set(placeServices(lieu, undefined, cat).map((sv) => sv.id));
-  const neuf: PlaceService = { id: idDEtablissementSchema.parse(uniqueSlugId(kind, pris)), kind: { id: kind } };
-  return { services: [...(lieu.services ?? []), neuf] };
+  return { id: idDEtablissementSchema.parse(uniqueSlugId(kind, pris)), kind: { id: kind } };
+}
+
+/** Le patch du lieu `lieu` où un établissement neuf du type `kind` s'ajoute à ses services (`etablissementNeuf`). #4277 */
+export function etablissementAjoute(lieu: MapPlace, kind: PlaceService['kind']['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu {
+  return { services: [...(lieu.services ?? []), etablissementNeuf(lieu, kind, cat)] };
 }
 
 /** Le point d'intérêt du lieu `lieu` qui vise son service `id` (`PlacePoi.service`), le premier. */

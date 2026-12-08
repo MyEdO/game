@@ -283,6 +283,18 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
  *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
 export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
 
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, sur le prérequis de ce
+ *  niveau, sans rien payer : la composition de l'interlude en a payé le coût (`prixDeLaComposition`). Une Activité l'écrit
+ *  sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit sur la sorte choisie (`flowDeLActivite`) :
+ *  exactement l'un des deux. Lustria 88 l.39-41 */
+export const batirSchema = nommerChamps(z.strictObject({
+  type: z.literal('batir'),
+  sortes: refs('serviceDeLieu', { min: 1 }).optional(),
+  sorte: ref('serviceDeLieu').optional(),
+}).superRefine((v, ctx) => {
+  if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" } });
+
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
@@ -646,6 +658,7 @@ export type Effect =
   | z.infer<typeof openMerchantSchema>
   | z.infer<typeof ouvrirLEtablissementSchema>
   | z.infer<typeof developperSchema>
+  | z.infer<typeof batirSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
@@ -715,6 +728,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openMerchantSchema,
     ouvrirLEtablissementSchema,
     developperSchema,
+    batirSchema,
     openPortSchema,
     medicalAidSchema,
     restoreFortuneSchema,
@@ -827,6 +841,7 @@ nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
 nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
 nommerEffet(developperSchema, "Développer un établissement");
+nommerEffet(batirSchema, "Bâtir un établissement au lieu du groupe");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");
 nommerEffet(medicalAidSchema, "Acte de soin payant");

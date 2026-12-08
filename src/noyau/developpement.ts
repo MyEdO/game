@@ -1,12 +1,14 @@
 /**
  * LE NIVEAU D'UN ÉTABLISSEMENT (MyEdO/game#5479, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : le niveau atteint
  * que l'établissement porte dans la carte de l'état (`PlaceService.niveau`, absent au niveau 0), sa lecture `niveauDe`,
- * et l'Effet `developper`, qui le monte d'un niveau sur le prérequis du niveau suivant de sa sorte, sans rien payer : le
- * coût de ce niveau se paie par l'offre qui développe (`placeServices`).
+ * l'Effet `developper`, qui le monte d'un niveau sur le prérequis du niveau suivant de sa sorte, sans rien payer : le
+ * coût de ce niveau se paie par l'offre qui développe (`placeServices`) ; et l'Effet `batir`, qui pose au lieu du groupe
+ * un établissement neuf au niveau 1, payé par la composition de l'interlude (`prixDeLaComposition`). Lustria 88 l.39-41
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, niveauQuiSuit, refusDuNoeud, type PlaceService, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type PlaceService, type WorldMap } from './worldMap';
+import { etablissementNeuf } from './worldMapEdit';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -14,6 +16,8 @@ import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
+import { positionDuGroupe } from './compagnies';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 
 /** L'établissement que désigne `ref` sur la carte `carte` ; `undefined` : `ref` ne désigne aucun établissement. */
@@ -44,4 +48,32 @@ export function developper(get: Get, set: Set, ref: RefDeLieu): void {
   const niveau = niveauDe(get(), ref) + 1;
   const carte = get().worldMap;
   if (carte) set({ worldMap: carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })) });
+}
+
+/** Le lieu où se tient le groupe sur la carte de l'état ; `undefined` en route ou hors carte. */
+const lieuDuGroupe = (s: Jeu) => {
+  const lieu = positionDuGroupe(s)?.lieu;
+  return lieu === undefined || !s.worldMap ? undefined : placeById(s.worldMap, lieu);
+};
+
+/** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
+ *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à
+ *  part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 */
+export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: string): string | null {
+  const entree = entreeDe('lieuxServices', sorte, catalogueDu(s));
+  const premier = niveauQuiSuit({}, entree?.niveaux);
+  if (!premier) return t('eff.batir.sansNiveau', { sorte: entree?.label ?? sorte });
+  if (!lieuDuGroupe(s)) return t('eff.batir.sansLieu');
+  return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? t('eff.batir.prerequis', { sorte: entree?.label ?? sorte }) : null;
+}
+
+/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), sauf si
+ *  `refusDeBatir` le refuse sur l'état du moment ; rend l'entrée du journal qui le dit. Lustria 88 l.39-41 */
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id']): EntreeDuJournal[] {
+  const s = get();
+  const lieu = lieuDuGroupe(s);
+  if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
+  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1 };
+  set({ worldMap: { ...s.worldMap, places: s.worldMap.places.map((p) => (p.id === lieu.id ? { ...p, services: [...(p.services ?? []), neuf] } : p)) } });
+  return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
 }

@@ -115,7 +115,7 @@ import {
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
-import { developper, refusDeDevelopper } from './developpement';
+import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -195,7 +195,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { groupesLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { premierOffert } from '../data/schemas/catalogue/semences';
+import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
@@ -3001,6 +3001,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
     refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
     apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
+  },
+  batir: {
+    group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',
+    make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
+    // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
+    refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id)) env.get().ecrireAuJournal(entree); },
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',

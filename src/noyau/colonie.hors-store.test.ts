@@ -3,8 +3,9 @@
  * au lieu où se tient le groupe et qu'un prix en fret (`Prix.objets`, ligne `{ fret, enc }`) y prend, tout ou rien ; le
  * ravitaillement d'un lieu, somme des apports de ses établissements bâtis, et la Condition `ravitaillement` ; les
  * prérequis d'une structure consommatrice et d'un Capitole ; une Activité de déforestation à double quart et à équipe,
- * dont l'échec Impressionnant expose à la maladie d'une règle optionnelle. Lustria 86 l.30, l.40, l.94, l.98 ;
- * Lustria 88 l.15-19
+ * dont l'échec Impressionnant expose à la maladie d'une règle optionnelle ; une Activité de construction, dont la
+ * composition offre chaque structure avec son refus, paie son coût en Bois, consomme l'Activité et bâtit la structure au
+ * niveau 1 au lieu du groupe (lot B2). Lustria 86 l.30, l.40, l.94, l.98 ; Lustria 88 l.15-19, l.39-41
  *
  * Marchandise, sortes, croissance, règle, maladie et Activité DÉCLARÉES par la suite.
  */
@@ -20,6 +21,9 @@ import { fretDuLieu } from './fretDesLieux';
 import { runFlow } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { ravitaillementDuLieu } from '../engine/croissances';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -28,6 +32,7 @@ import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { t } from '../i18n';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { MapPlace, PlaceService } from './worldMap';
 
 const source = { book: 'lustria', page: 212 };
@@ -35,37 +40,26 @@ const BOIS = 'bois-de-fixture';
 const FERME = 'ferme-de-fixture';
 const CONSOMMATRICE = 'halle-de-fixture';
 const SIEGE = 'siege-de-fixture';
+const REMISE = 'remise-de-fixture';
 const CROISSANCE = 'colonie-de-fixture';
 const REPUTATION = 'reputation-de-fixture';
 const REGLE = 'maladie-de-fixture';
 const MALADIE = 'fievre-de-fixture';
-const ACTIVITE = 'abattage-de-fixture';
-const RAVITAILLE: Condition = { kind: 'ravitaillement', min: 1 };
-const niveau = (enc: number, ravitaillement?: number, prerequis?: Condition) => ({
+const CONSTRUCTION = 'chantier-de-fixture';
+const RAVITAILLE = { kind: 'ravitaillement', min: 1 } as const;
+const niveau = (enc: number, ravitaillement?: number, prerequis?: object) => ({
   cout: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc }], payeur: 'groupe' },
   ...(prerequis ? { prerequis } : {}), ...(ravitaillement === undefined ? {} : { apporte: { ravitaillement } }), source,
 });
-const SIEGE_UNIQUE: Condition = { kind: 'not', of: { kind: 'etablissements', sortes: [SIEGE], min: 1 } as never };
-const fret = (enc: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'apporterDuFret', cargo: { id: BOIS }, enc }] } } as never);
-const ABATTAGE: Flow = {
-  kind: 'sequence', etapes: [
-    fret(10),
-    { kind: 'choix', invite: 'Double quart', oui: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' } }] } },
-      { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: REGLE }, valeur: MALADIE }] },
-        alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: MALADIE } }] } } },
-    ] } } },
-    { kind: 'choix', invite: 'Équipe', oui: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } },
-  ],
-} as never;
 const LIVRE = {
   'cargoes.json': [{ id: BOIS, type: 'cargoes', label: 'Bois de fixture', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source }],
   'lieux-services.json': [
     { id: FERME, type: 'lieux-services', label: 'Ferme de fixture', niveaux: [niveau(100, 1)] },
     { id: CONSOMMATRICE, type: 'lieux-services', label: 'Halle de fixture', niveaux: [niveau(150, -1, RAVITAILLE)] },
     { id: SIEGE, type: 'lieux-services', label: 'Siège de fixture', niveaux: [niveau(200, -1, { kind: 'all', of: [
-      RAVITAILLE, { kind: 'croissance', croissance: { id: CROISSANCE }, palier: REPUTATION } as never, SIEGE_UNIQUE,
+      RAVITAILLE, { kind: 'croissance', croissance: { id: CROISSANCE }, palier: REPUTATION }, { kind: 'not', of: { kind: 'etablissements', sortes: [SIEGE], min: 1 } },
     ] })] },
+    { id: REMISE, type: 'lieux-services', label: 'Remise de fixture' },
   ],
   'croissances.json': [{
     id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', source,
@@ -79,8 +73,26 @@ const LIVRE = {
     id: MALADIE, type: 'maladies', label: 'Fièvre de fixture', desc: 'Fixture.', contractDifficulty: 'accessible',
     incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [], source,
   }],
-  'activities.json': [{ type: 'activities', id: ACTIVITE, label: 'Abattage de fixture', contexts: ['interlude'], source, temps: { activites: 1 }, flow: ABATTAGE }],
+  'activities.json': [{
+    type: 'activities', id: CONSTRUCTION, label: 'Chantier de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
+    flow: { kind: 'effet', effet: { type: 'batir', sortes: [FERME, CONSOMMATRICE, SIEGE, REMISE] } },
+  }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
+const DES_IDS = catalogueAvec(LIVRE);
+const BOIS_DE_FIXTURE = idDeFixtureSousCatalogue('cargo', BOIS, undefined, DES_IDS);
+const sorte = (id: string) => idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, DES_IDS);
+const fret = (enc: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'apporterDuFret', cargo: { id: BOIS_DE_FIXTURE }, enc }] } });
+const ABATTAGE: Flow = {
+  kind: 'sequence', etapes: [
+    fret(10),
+    { kind: 'choix', invite: 'Double quart', oui: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
+      { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' } }] } },
+      { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: MALADIE }] },
+        alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS) } }] } } },
+    ] } } },
+    { kind: 'choix', invite: 'Équipe', oui: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } },
+  ],
+};
 
 /** Le catalogue de la suite, la règle de maladie posée à `regle`. */
 const catalogue = (regle: string = 'off'): Catalogue => {
@@ -91,11 +103,11 @@ const catalogue = (regle: string = 'off'): Catalogue => {
 const ICI = lieuDeTest('comptoir');
 const AILLEURS = lieuDeTest('large');
 let rang = 0;
-/** `n` établissements de la sorte `sorte` au niveau `niveau` (1 : bâtis). */
-const etablissements = (sorte: string, n: number, niveau = 1): PlaceService[] =>
-  Array.from({ length: n }, () => ({ id: etablissementDeTest(`${sorte}-${rang++}`), kind: { id: sorte }, niveau } as PlaceService));
+/** `n` établissements de la sorte `id` au niveau `niveau` (1 : bâtis). */
+const etablissements = (id: string, n: number, niveau = 1): PlaceService[] =>
+  Array.from({ length: n }, () => ({ id: etablissementDeTest(`${id}-${rang++}`), kind: { id: sorte(id) }, niveau }));
 const lieu = (id: typeof ICI, services: PlaceService[] = []): MapPlace =>
-  ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, taille: 1, richesse: 1, croissance: { id: CROISSANCE }, services } as never);
+  ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, taille: 1, richesse: 1, croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) }, services });
 
 /** Le banc sous la règle de maladie `regle`, un héros, le comptoir fait de `services`, le groupe posé à `ou`, `bois` points
  *  de Bois de fixture au fret du comptoir. */
@@ -103,7 +115,7 @@ function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle 
   const h = combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' });
   const banc = ouvrirLeBanc({ catalogue: catalogue(regle), graine: 3, desFixes: true, etat: { party: [h] } });
   banc.setState((s) => ({
-    worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(ICI, services), lieu(AILLEURS)] } as never,
+    worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(ICI, services), lieu(AILLEURS)] },
     fretDesLieux: bois ? { [ICI]: [{ uid: 'lot-de-fixture', cargoId: BOIS, enc: bois, basePriceGold: 0 }] } : {},
     ...(ou ? avecLaPosition(s, { lieu: ou }) : {}),
   }));
@@ -111,7 +123,7 @@ function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle 
 }
 const boisIci = (banc: Banc) => fretDuLieu(banc.getState(), ICI, BOIS);
 const vraie = (banc: Banc, c: Condition) => evalCondition(c, conditionCtxDe(banc.getState()), banc.getState().catalogue);
-const prerequisDe = (banc: Banc, sorte: string) => entreeDe('lieuxServices', sorte, catalogueDu(banc.getState()))!.niveaux![0].prerequis!;
+const prerequisDe = (banc: Banc, id: string) => entreeDe('lieuxServices', id, catalogueDu(banc.getState()))!.niveaux![0].prerequis!;
 const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', undefined, { heroId: 'colon' });
 
 describe('le fret d’un lieu (Lustria 86 l.40)', () => {
@@ -126,7 +138,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
   });
 
   it('un prix en fret se refuse sur un Encombrement insuffisant sans rien prendre ; couvert, il se prend tout entier', () => {
-    const prix = { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc: 60 }, { fret: { id: BOIS }, enc: 20 }], payeur: 'groupe' } as never;
+    const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ fret: { id: BOIS_DE_FIXTURE }, enc: 60 }, { fret: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
     const court = monter({ bois: 70 });
     const refus = t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 80, stock: 70 });
     expect(refusDuPrix(court.getState(), prixHorsChoix(court.getState(), prix))).toBe(refus);
@@ -214,5 +226,69 @@ describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
       expose(abattre({ quart: -3 }, MALADIE)),
       expose(abattre({ quart: -4 }, MALADIE)),
     ]).toEqual([false, false, true]);
+  });
+});
+
+describe('une Activité de construction (Lustria 88 l.39-41)', () => {
+  const HEROS = 'colon';
+  /** Le banc d'un interlude ouvert au comptoir fait de `services`, `bois` points de Bois au fret, la construction composée. */
+  function chantier(services: PlaceService[], bois: number): Banc {
+    const banc = monter({ services, bois });
+    banc.setState({ screen: 'interlude' });
+    banc.actions.ouvrirLInterlude(1);
+    tirerSansEffet(banc.getState);
+    banc.actions.fenetreChoisir('interlude', 'activite', CONSTRUCTION, HEROS);
+    return banc;
+  }
+  /** Chaque structure que l'axe `batiment` offre, avec son refus. */
+  const offertes = (banc: Banc) => (reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'batiment', HEROS).valeurs ?? [])
+    .map((v) => [v.valeur, v.refus]);
+  const restantes = (banc: Banc) => banc.getState().interlude!.perHero[HEROS].left;
+  /** Les établissements du comptoir : leur sorte et leur niveau. */
+  const batis = (banc: Banc) => (banc.getState().worldMap!.places.find((p) => p.id === ICI)!.services ?? []).map((sv) => [sv.kind.id, sv.niveau]);
+  const prerequis = (label: string) => t('eff.batir.prerequis', { sorte: label });
+
+  it('offre une valeur par structure, chacune avec son refus : Bois insuffisant, prérequis faux, sorte sans niveau', () => {
+    expect(offertes(chantier(etablissements(FERME, 1), 120))).toEqual([
+      [FERME, null],
+      [CONSOMMATRICE, t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 150, stock: 120 })],
+      [SIEGE, prerequis('Siège de fixture')],
+      [REMISE, t('eff.batir.sansNiveau', { sorte: 'Remise de fixture' })],
+    ]);
+  });
+
+  it('refuse une consommatrice à ravitaillement 0, un Capitole sans réputation établie ou déjà bâti (Lustria 86 l.30, l.98)', () => {
+    const refusDe = (banc: Banc, id: string) => offertes(banc).find(([v]) => v === id)?.[1];
+    const ravitaille = () => etablissements(FERME, 6);
+    expect([
+      refusDe(chantier([], 1000), CONSOMMATRICE),
+      refusDe(chantier([...ravitaille(), ...etablissements(CONSOMMATRICE, 2)], 1000), SIEGE),
+      refusDe(chantier([...ravitaille(), ...etablissements(CONSOMMATRICE, 3)], 1000), SIEGE),
+      refusDe(chantier([...ravitaille(), ...etablissements(CONSOMMATRICE, 3), ...etablissements(SIEGE, 1)], 1000), SIEGE),
+    ]).toEqual([prerequis('Halle de fixture'), prerequis('Siège de fixture'), null, prerequis('Siège de fixture')]);
+  });
+
+  it('la prise paie le Bois, consomme l’Activité et bâtit la structure au niveau 1 au lieu du groupe', () => {
+    const banc = chantier([], 120);
+    const avant = restantes(banc);
+    pratiquer(banc.getState, HEROS, CONSTRUCTION, { batiment: sorte(FERME) });
+    expect([boisIci(banc), restantes(banc), batis(banc)]).toEqual([20, avant - 1, [[FERME, 1]]]);
+  });
+
+  it('un refus ne paie ni ne consomme ni ne bâtit', () => {
+    const banc = chantier([], 50);
+    const avant = restantes(banc);
+    pratiquer(banc.getState, HEROS, CONSTRUCTION, { batiment: sorte(FERME) });
+    expect([boisIci(banc), restantes(banc), batis(banc)]).toEqual([50, avant, []]);
+  });
+
+  it('la structure bâtie compte aussitôt aux établissements et au ravitaillement : le prérequis de la consommatrice s’ouvre', () => {
+    const banc = chantier([], 250);
+    pratiquer(banc.getState, HEROS, CONSTRUCTION, { batiment: sorte(FERME) });
+    expect([
+      vraie(banc, { kind: 'etablissements', sortes: [sorte(FERME)], min: 1 }),
+      vraie(banc, RAVITAILLE),
+      vraie(banc, prerequisDe(banc, CONSOMMATRICE)),
+    ]).toEqual([true, true, true]);
   });
 });
