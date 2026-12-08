@@ -74,6 +74,7 @@ export const TYPES = {
   navire: { espace: 'vehicles.json?ship', catalogue: 'navires' },
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
+  apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },

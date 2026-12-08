@@ -12,6 +12,7 @@ import { isoPxToM } from '../iso';
 import { METRES_PER_LEVEL, gradeBetween } from '../relief';
 import { crenellatedAt, edgeOf, heightAt, isCrenellated, solPraticable, structureAt, tileAt, wallEnds, type SceneDuVolume, type WallSide } from '../scene';
 import { estAbsent } from '../terrain';
+import { displayHeightAt } from './pente';
 import { structureAppearance } from './structures';
 import type { Face, GP } from './types';
 
@@ -52,13 +53,14 @@ export interface CreteDePerimetre {
   /** L'arête où elle se dresse (`edgeOf`), à la couche de la case. */
   arete: { x: number; y: number; side: WallSide; z: number };
   apparence: EntreeVivante<StructureAppearanceDef>;
-  /** Ses extrémités, à la surface de la case (`wallEnds`, `heightAt`). */
+  /** Ses extrémités, à la surface de la case (`wallEnds`, `displayHeightAt`). */
   ends: [GP, GP];
   faces: Face[];
 }
 
 /** Les crêtes crénelées de `scene` : pour chaque arête de PÉRIMÈTRE d'une case crénelée (voisine de même couche NON
- *  crénelée), sa couronne (`crownFaces`) assise à la surface de la case. Merlons CEINTURANT la zone, jamais à
+ *  crénelée), sa couronne (`crownFaces`) assise à la surface de la case, le dessus de son bloc plein s'il en porte un
+ *  (`displayHeightAt`). Merlons CEINTURANT la zone, jamais à
  *  l'intérieur. Une case crénelée sans sol (`estAbsent`) n'en porte aucune. Une crête n'est PAS un `WallSeg` de scène :
  *  elle ne coupe NI le passage NI la LdV plongeante (les défenseurs tirent par-dessus). La MAÇONNERIE, elle, vient du
  *  bloc plein du sol. */
@@ -71,7 +73,7 @@ export function cretesDePerimetre(scene: SceneDuVolume, cat: Catalogue = catalog
       for (let x = 0; x < w; x++) {
         const appId = crenellatedAt(scene, x, y, z);
         if (!appId || estAbsent(tileAt(scene, x, y, z), cat)) continue;
-        const surfaceH = heightAt(scene, x, y, z);
+        const surfaceH = displayHeightAt(scene, x, y, z, cat);
         const apparence = structureAppearance(appId, cat);
         for (const cap of DIR4_ORDER) {
           const nx = x + DIR8_DELTA[cap].gx, ny = y + DIR8_DELTA[cap].gy;

@@ -5,12 +5,13 @@
  * en décor, sans geste, perdues dans la pénombre en s'éloignant de la zone, la zone jouable cernée de son liseré, les
  * arêtes par leur pièce, les décors en volumes ou en dessins, sous le voile de l'ambiance (`TerrainEnVue.palier`), et
  * au-delà des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`). Chaque case se dessine à sa couche
- * montrée : levée à sa hauteur, sur ses flancs dressés de leur pied, et la coque d'un navire dessiné sous ses ponts
- * (`TerrainEnVue.coques`).
+ * montrée : levée à sa hauteur, sur ses flancs dressés de leur pied, appareillés des assises de leur pierre
+ * (`TerrainEnVue.appareils`), sous la crête de sa crénelure (`TerrainEnVue.cretes`), et la coque d'un navire dessiné
+ * sous ses ponts (`TerrainEnVue.coques`).
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
-import { cleDeLaCase, type FaceDuMotif, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, type AppareilEnVue, type FaceDuMotif, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 import { hasard, melange } from '../kit/peinture';
 
@@ -206,14 +207,90 @@ function flancCouvert({ id, haut }: TuilesDuFlanc, a: [number, number], b: [numb
   return s + `<path d="${contourDuPan(a, b, hauteur)}" fill="#000" opacity="${ton === 'clair' ? 0.28 : 0.56}" ${TRAIT}/>`;
 }
 
+/** L'axe de la grille que longe un pan dressé : `x` pour le flanc sud-ouest d'une case (éclairé), `y` pour son flanc
+ *  sud-est (à l'ombre). */
+type AxeDuPan = 'x' | 'y';
+
+/** Les assises de la tuile d'un appareil, et sa largeur en largeurs moyennes de bloc. */
+const ASSISES_DE_LA_TUILE = 8;
+const BLOCS_DE_LA_TUILE = 8;
+
+/** La tuile de l'appareil `a`, en centimètres : `ASSISES_DE_LA_TUILE` assises hautes de `hM`, chacune partagée en blocs
+ *  larges de `blockWM`, décalés d'un rang sur l'autre de `stagger`, teints de sa face variée de `paletteVar`, sous ses
+ *  joints larges de `jointW`, tremblés de `edgeWobble` ; une assise sans `blockWM` est continue. Raccord sans couture
+ *  d'un bord à l'autre ; tirée de `graine`. */
+function tuileDeLAppareil(a: AppareilEnVue, graine: number): { largeur: number; hauteur: number; svg: string } {
+  const r = hasard(graine);
+  const cm = (m: number) => +(m * 100).toFixed(1);
+  const [min, max] = a.blockWM ?? [0, 0];
+  const moyenne = (min + max) / 2;
+  const largeur = a.blockWM ? moyenne * BLOCS_DE_LA_TUILE : a.hM * ASSISES_DE_LA_TUILE;
+  const [L, H] = [cm(largeur), cm(a.hM * ASSISES_DE_LA_TUILE)];
+  const tremble = () => (r() - 0.5) * 2 * (a.edgeWobble ?? 0);
+  let blocs = '', joints = '';
+  for (let rang = 0; rang < ASSISES_DE_LA_TUILE; rang++) {
+    const [haut, bas] = [rang * a.hM, (rang + 1) * a.hM];
+    const bords: number[] = [];
+    if (a.blockWM) {
+      const largeurs = Array.from({ length: BLOCS_DE_LA_TUILE }, () => min + r() * (max - min));
+      const somme = largeurs.reduce((t, l) => t + l, 0);
+      let x = (rang % 2) * (a.stagger ?? 0) * moyenne;
+      for (const l of largeurs) { bords.push(x); x += (l * largeur) / somme; }
+    }
+    bords.forEach((x, i) => {
+      const fin = bords[i + 1] ?? bords[0] + largeur;
+      const teinte = melange(a.face, r() < 0.5 ? '#000000' : '#ffffff', r() * (a.paletteVar ?? 0));
+      for (const dx of fin > largeur ? [0, -largeur] : [0]) blocs += `<rect x="${cm(x + dx)}" y="${cm(haut)}" width="${cm(fin - x)}" height="${cm(a.hM)}" fill="${teinte}"/>`;
+      joints += `M${cm(x % largeur)},${cm(haut)}V${cm(bas)}`;
+    });
+    const lit = [0, ...bords.map((x) => x % largeur).sort((p, q) => p - q).filter((x) => x > 0), largeur];
+    const depart = tremble();
+    joints += lit.map((x, i) => `${i ? 'L' : 'M'}${cm(x)},${cm(bas + (i === 0 || i === lit.length - 1 ? depart : tremble()))}`).join('');
+  }
+  return { largeur: L, hauteur: H, svg: `<rect class="face" width="${L}" height="${H}" fill="${a.face}"/>${blocs}<path class="joints" d="${joints}" fill="none" stroke="${a.joint}" stroke-width="${cm(a.jointW)}" stroke-linecap="round" stroke-linejoin="round"/>` };
+}
+
+/** Le motif (`<pattern>`) qui couvre de son appareil un pan dressé le long d'un axe de la grille, `null` sans
+ *  appareil. */
+type MotifDeLAppareil = (appareil: string | null, axe: AxeDuPan) => string | null;
+
+/** Les appareils d'un plateau (`TerrainEnVue.appareils`) : le motif de chacun le long de chaque axe (`MotifDeLAppareil`),
+ *  sa tuile (`tuileDeLAppareil`) posée au réseau des cases et montée du sol à l'échelle `pixelsParMetre`, les assises
+ *  d'une case filant sur celles de sa voisine, et les définitions des motifs servis (`defs`, lues le plateau
+ *  dessiné). Un id se tire du contenu, comme celui d'un dégradé (`degradeRadial`). */
+function appareilsDuPlateau(appareils: TerrainEnVue['appareils'], [ox, oy]: [number, number], pixelsParMetre: number, metresParCase: number): { defs: () => string; motif: MotifDeLAppareil } {
+  const motifs = new Map<string, string>();
+  return {
+    defs: () => [...motifs.values()].join(''),
+    motif: (appareil, axe) => {
+      const a = appareil === null ? undefined : appareils[appareil];
+      if (!a) return null;
+      const { largeur, hauteur, svg } = tuileDeLAppareil(a, hash32('appareil', appareil!));
+      const k = 1 / (100 * metresParCase);
+      const matrice = [(TW / 2) * k, (axe === 'x' ? TH / 2 : -TH / 2) * k, 0, pixelsParMetre / 100, ox, oy].map((n) => +n.toFixed(5)).join(' ');
+      const id = `plateau-appareil-${hash32('appareil', svg, matrice).toString(36)}`;
+      if (!motifs.has(id)) motifs.set(id, `<pattern id="${id}" class="appareil" data-axe="${axe}" patternUnits="userSpaceOnUse" width="${largeur}" height="${hauteur}" patternTransform="matrix(${matrice})">${svg}</pattern>`);
+      return id;
+    },
+  };
+}
+
+/** Le contour `d` couvert du motif d'appareil `motif`, à la classe `classe`, assombri au ton de son flanc (`TONS`),
+ *  sans cerne : ses assises filent sur le pan voisin du même mur. */
+const appareille = (classe: string, motif: string, d: string, ton: Exclude<Ton, 'dessus'>) =>
+  `<path class="${classe}" d="${d}" fill="url(#${motif})"/><path d="${d}" fill="#000" opacity="${ton === 'clair' ? 0.28 : 0.56}"/>`;
+
 /** Les variables CSS des tuiles de motif d'une case : ses deux tons et sa `teinte`. */
 const tonsDuMotif = ([clair, sombre]: readonly [string, string], teinte: string) => ` style="--clair:${clair};--sombre:${sombre};--teinte:${teinte}"`;
 
 /** Les flancs du bloc de la case (x, y), hauts de `hauteur` pixels depuis le sol, teints de `couleur` : ses deux flancs
- *  tournés vers le regard (les côtés +x et +y), couverts des tuiles de flanc `flanc` de son terrain s'il en porte,
- *  sinon de rangs d'assises s'il est `bati`. Son dessus est la case levée (`dessinerLePlateau`). */
-function flancs(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, flanc: TuilesDuFlanc | null, style: string): string {
+ *  tournés vers le regard (les côtés +x et +y), couverts de son appareil (`appareil`, son motif par axe) s'il en porte
+ *  un, sinon des tuiles de flanc `flanc` de son terrain s'il en porte, sinon de rangs d'assises s'il est `bati`. Son
+ *  dessus est la case levée (`dessinerLePlateau`). */
+function flancs(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, flanc: TuilesDuFlanc | null, style: string, appareil: (axe: AxeDuPan) => string | null): string {
   const [e, sud, o] = [point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
+  const [versX, versY] = [appareil('x'), appareil('y')];
+  if (versX && versY) return appareille('appareille', versY, contourDuPan(sud, e, hauteur), 'ombre') + appareille('appareille', versX, contourDuPan(o, sud, hauteur), 'clair');
   if (flanc) return flancCouvert(flanc, sud, e, hauteur, 'ombre', style) + flancCouvert(flanc, o, sud, hauteur, 'clair', style);
   const leve = ([px, py]: [number, number], dh: number) => `${px},${py - dh}`;
   let rangs = '';
@@ -328,6 +405,19 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
     }
   });
   return morceaux.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+}
+
+/** La crête `crete` (`TerrainEnVue.cretes`) : les faces de sa couronne projetées (`projete`), chacune à la classe de sa
+ *  pièce et au ton du flanc de son côté (`TONS`), le parapet couvert de son appareil s'il en porte un. */
+function dessinDeLaCrete({ cote, appareil, faces }: TerrainEnVue['cretes'][number], projete: (x: number, y: number, hM: number) => [number, number], motif: MotifDeLAppareil): string {
+  const ton = cote === 'N' || cote === 'S' ? 'clair' : 'ombre';
+  const assises = motif(appareil, ton === 'clair' ? 'x' : 'y');
+  return faces.map(({ sommets, couleur, piece }) => {
+    const d = `M${sommets.map(([x, y, hM]) => pt(projete(x, y, hM))).join('L')}Z`;
+    return piece === 'parapet' && assises
+      ? appareille('parapet', assises, d, ton)
+      : `<path class="${piece}" d="${d}" fill="${TONS[ton](couleur)}" ${TRAIT}/>`;
+  }).join('');
 }
 
 /** Le signe de l'aire à l'écran (repère y vers le bas) d'une face tournée vers le regard. */
@@ -518,6 +608,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const motifs = tuilesDesMotifs(terrain.motifs, terrain.toits.flatMap(({ tuile }) => (tuile ? [tuile] : [])));
   let s = dessinDuHorsCarte(terrain, point, boite, motifs.dessus);
   const pixelsParMetre = HAUTEUR_D_ARETE / terrain.metresParCase;
+  const appareils = appareilsDuPlateau(terrain.appareils, point(0, 0), pixelsParMetre, terrain.metresParCase);
   const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
   const poseeA = (leve: number, x: number, y: number) => {
     const perdu = perdueHorsDeLaZone(terrain, x, y);
@@ -540,7 +631,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       return;
     }
     const [haut, pied] = [c.hauteurM * pixelsParMetre, Math.max(0, c.piedM) * pixelsParMetre];
-    const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile} transform="translate(0,${-pied})">${flancs(point, x, y, haut - pied, c.teintes[0], c.bati, tuilesDuFlanc(motifs.tuile, c.terrain), tonsDuMotif(c.teintes, c.teintes[0]))}</g>` : '';
+    const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile} transform="translate(0,${-pied})">${flancs(point, x, y, haut - pied, c.teintes[0], c.bati, tuilesDuFlanc(motifs.tuile, c.terrain), tonsDuMotif(c.teintes, c.teintes[0]), (axe) => appareils.motif(c.appareil, axe))}</g>` : '';
     blocs.push([depth(x, y, dims), `${dresse}<g class="levee" transform="translate(0,${-haut})">${sol.sol}${sol.brins}</g>`]);
   });
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
@@ -556,6 +647,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const debout: [number, string][] = [
     ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, point, dessins)]),
     ...blocs,
+    ...terrain.cretes.map((crete): [number, string] => {
+      const [x, y, z] = crete.case;
+      return [depth(x, y, dims), `<g class="crete" data-cle="${cleDeLaCase(x, y, z)}" data-cote="${crete.cote}"${voileDuToit(x, y, terrain.cases[y * w + x]!.vue)}>${dessinDeLaCrete(crete, projete, appareils.motif)}</g>`];
+    }),
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
       const pans = Array.from({ length: a.etages }, (_, i) => {
@@ -581,7 +676,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   }));
   return {
     terrain,
-    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs()}${pans.join('')}${[...dessins.values()].join('')}</defs>${s}</svg>`,
+    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs()}${appareils.defs()}${pans.join('')}${[...dessins.values()].join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n, z) => {
       const [px, py] = point(x + (n - 1) / 2, y + (n - 1) / 2);
