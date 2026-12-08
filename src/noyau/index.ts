@@ -333,7 +333,7 @@ export {
 export type { Sexe } from '../data/schemas/grammaire/valeurs';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
-export { distanceDeCombat, footprintN } from './monde/footprint';
+export { distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';

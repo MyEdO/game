@@ -9,11 +9,15 @@ import {
   teteDessineePortee,
   type CombattantProjete,
   type TeteDessinee,
+  type VueDuVehicule,
 } from '../../src/hote/projection';
+import { cadreDuDessin } from './plateau';
 import { SLOTS, type Slot } from '../../src/lib/palette';
 import { melange } from '../kit/peinture';
 
-type ApparenceDePion = Pick<CombattantProjete, 'portee' | 'forme'>;
+/** L'apparence d'un pion : ce qu'il porte et sa forme, et le dessin du véhicule entier qu'il est, s'il en est un
+ *  (`CombattantProjete.vue`) : il remplace sa figure. */
+type ApparenceDePion = Pick<CombattantProjete, 'portee' | 'forme'> & Partial<Pick<CombattantProjete, 'vue'>>;
 type Portee = NonNullable<ApparenceDePion['portee']>['portees'][number];
 type Palette = NonNullable<NonNullable<ApparenceDePion['portee']>['palette']>;
 type DessinDuCorps = NonNullable<ReturnType<typeof dessinDuCorpsPorte>>;
@@ -496,8 +500,22 @@ const variablesDeLaPalette = (palette: Palette | undefined) => SLOTS.map((slot) 
 const figure = (g: Gabarit, camp: 'heros' | 'ennemi') =>
   `<g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${g.taille})" style="${variablesDeLaPalette(g.palette)}">${g.creature ? corpsDeCreature(g.creature) : humanoide(g)}</g>`;
 
-/** La figurine sur son socle : un `<svg>` dont le pied est au bas, tournée vers la droite (héros) ou la gauche. */
+/** Le dessin du véhicule entier `vue` dans le cadre de son empreinte (`cadreDuDessin`), retourné s'il le demande. */
+const vehicule = ({ svg, miroir }: VueDuVehicule) => {
+  const [x, y, largeur, hauteur] = cadreDuDessin(svg);
+  return `<g transform="scale(${miroir ? -1 : 1},1)">${imbrique(svg, x, y, largeur, hauteur)}</g>`;
+};
+
+/** La figurine sur son socle : un `<svg>` dont le pied est au bas, tournée vers la droite (héros) ou la gauche ; celle
+ *  d'un véhicule, son dessin entier à son cap, sans socle, sur un halo à la largeur de son empreinte. MyEdO/game#6491 */
 export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
+  if (apparence.vue) {
+    const largeur = cadreDuDessin(apparence.vue.svg)[2];
+    return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" aria-hidden="true">
+    <ellipse class="halo" cx="0" cy="0" rx="${largeur / 4}" ry="${largeur / 8}"/>
+    <g class="corps">${vehicule(apparence.vue)}</g>
+  </svg>`;
+  }
   const g = gabaritDe(apparence);
   const anneau = camp === 'ennemi' ? '#d2553a' : '#e9dcc0';
   return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" aria-hidden="true">${degradeDe(g.teinte)}
@@ -513,14 +531,16 @@ export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): 
 /** La tête de la figurine de `apparence` dans le repère de son pied, tournée vers la droite (héros) ou la gauche, à
  *  l'échelle de sa figure (`figurine`). */
 export function teteDeLaFigurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): [number, number] {
+  if (apparence.vue) return [0, -hauteurDeLaFigurine(apparence)];
   const g = gabaritDe(apparence);
   const [hx, hy] = tete(g);
   return [(camp === 'ennemi' ? -hx : hx) * g.taille, hy * g.taille];
 }
 
 /** La hauteur de la figurine de `apparence` au-dessus de son pied, à l'échelle de sa figure : jusqu'au `sommet` du dessin
- *  d'une créature, jusqu'au haut de la tête d'un humanoïde (`sommetDeLaTete`), à la taille de sa tête. */
+ *  d'une créature ou d'un véhicule, jusqu'au haut de la tête d'un humanoïde (`sommetDeLaTete`), à la taille de sa tête. */
 export function hauteurDeLaFigurine(apparence: ApparenceDePion): number {
+  if (apparence.vue) return -apparence.vue.sommet;
   const g = gabaritDe(apparence);
   return -(g.creature ? g.creature.sommet : tete(g)[1] + g.chef * sommetDeLaTete(g)) * g.taille;
 }
@@ -528,6 +548,7 @@ export function hauteurDeLaFigurine(apparence: ApparenceDePion): number {
 /** L'emprise de la figurine de `apparence`, aux unités de son cadre : le cadre, élargi de sa figure à son échelle (la figure
  *  se dessine dans le cadre, centrée sur le pied), et rehaussé de sa hauteur au-dessus du pied (`hauteurDeLaFigurine`). */
 export function empriseDeLaFigurine(apparence: ApparenceDePion): { largeur: number; hauteur: number } {
+  if (apparence.vue) return { largeur: cadreDuDessin(apparence.vue.svg)[2], hauteur: CADRE.hauteur + Math.max(0, CADRE.y - apparence.vue.sommet) };
   return {
     largeur: CADRE.largeur * Math.max(1, gabaritDe(apparence).taille),
     hauteur: CADRE.hauteur + Math.max(0, hauteurDeLaFigurine(apparence) + CADRE.y),
@@ -541,8 +562,14 @@ const BUSTE = { marge: 6, rayon: 19, bas: 20 };
 const HAUTEUR_DU_BUSTE = 2.3;
 
 /** Le buste d'une figurine : la même figure, cadrée sur sa tête, pour les portraits ; celle d'un humanoïde depuis le haut
- *  de sa tête (`sommetDeLaTete`), où montent cornes, crêtes et coiffes. */
+ *  de sa tête (`sommetDeLaTete`), où montent cornes, crêtes et coiffes ; un véhicule entier, de son sommet au bas de son
+ *  cadre. */
 export function buste(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
+  if (apparence.vue) {
+    const [x, y, largeur, hauteur] = cadreDuDessin(apparence.vue.svg);
+    const haut = apparence.vue.sommet;
+    return `<svg class="buste-fig" viewBox="${x} ${haut} ${largeur} ${y + hauteur - haut}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${vehicule(apparence.vue)}</svg>`;
+  }
   const g = gabaritDe(apparence);
   const t = g.taille, sens = camp === 'ennemi' ? -1 : 1, k = g.chef;
   const [hx, hy] = tete(g);
