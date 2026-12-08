@@ -1,5 +1,20 @@
 [
   {
+    "id": "choses-du-bois-mort",
+    "type": "raceAppearance",
+    "label": "Choses du Bois Mort",
+    "gabarit": {
+      "id": "elance-voute"
+    },
+    "allure": "voute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-ecorce-blafarde"
+      }
+    },
+    "nu": true
+  },
+  {
     "id": "demon",
     "type": "raceAppearance",
     "label": "Démon",
@@ -9,6 +24,11 @@
     "gabaritOverride": {
       "sl": 1.06,
       "legs": 1.06
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-rouge-sang"
+      }
     }
   },
   {
@@ -40,7 +60,33 @@
     "label": "Fimir",
     "gabarit": {
       "id": "brute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-olive-terne"
+      }
     }
+  },
+  {
+    "id": "geant",
+    "type": "raceAppearance",
+    "label": "Géant",
+    "gabarit": {
+      "id": "brute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-claire"
+      },
+      "cheveux": {
+        "id": "cheveux-chatains"
+      },
+      "yeux": {
+        "id": "yeux-marron"
+      }
+    },
+    "allure": "brute",
+    "nu": true
   },
   {
     "id": "gnome",
@@ -111,6 +157,11 @@
     "label": "Guerrier du Chaos",
     "gabarit": {
       "id": "trapu-massif"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      }
     }
   },
   {
@@ -177,6 +228,21 @@
     "nu": true
   },
   {
+    "id": "homme-lezard",
+    "type": "raceAppearance",
+    "label": "Homme-lézard",
+    "gabarit": {
+      "id": "trapu-massif"
+    },
+    "allure": "voute",
+    "nu": true,
+    "couleurs": {
+      "peau": {
+        "id": "ecailles-bleues"
+      }
+    }
+  },
+  {
     "id": "humain",
     "type": "raceAppearance",
     "label": "Humain",
@@ -207,7 +273,12 @@
       "legs": 0.9
     },
     "allure": "brute",
-    "nu": true
+    "nu": true,
+    "couleurs": {
+      "peau": {
+        "id": "peau-brun-fauve"
+      }
+    }
   },
   {
     "id": "nain",
@@ -272,6 +343,20 @@
     }
   },
   {
+    "id": "ostrix",
+    "type": "raceAppearance",
+    "label": "Ostrix",
+    "gabarit": {
+      "id": "elance"
+    },
+    "nu": true,
+    "couleurs": {
+      "peau": {
+        "id": "ecailles-vertes"
+      }
+    }
+  },
+  {
     "id": "skaven",
     "type": "raceAppearance",
     "label": "Skaven",
@@ -291,11 +376,31 @@
     }
   },
   {
+    "id": "skink",
+    "type": "raceAppearance",
+    "label": "Skink",
+    "gabarit": {
+      "id": "gremlin"
+    },
+    "allure": "voute",
+    "nu": true,
+    "couleurs": {
+      "peau": {
+        "id": "ecailles-turquoise"
+      }
+    }
+  },
+  {
     "id": "snotling",
     "type": "raceAppearance",
     "label": "Snotling",
     "gabarit": {
       "id": "gremlin-mini"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-vert-vif"
+      }
     }
   },
   {
@@ -305,7 +410,12 @@
     "gabarit": {
       "id": "decharne"
     },
-    "allure": "os"
+    "allure": "os",
+    "couleurs": {
+      "peau": {
+        "id": "os-blanchi"
+      }
+    }
   },
   {
     "id": "troll",
@@ -314,7 +424,33 @@
     "gabarit": {
       "id": "brute-bras-longs"
     },
-    "allure": "brute"
+    "allure": "brute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-vert-de-gris"
+      }
+    }
+  },
+  {
+    "id": "ungor",
+    "type": "raceAppearance",
+    "label": "Ungor",
+    "gabarit": {
+      "id": "elance-voute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-brune"
+      },
+      "cheveux": {
+        "id": "cheveux-miel"
+      },
+      "yeux": {
+        "id": "yeux-or"
+      }
+    },
+    "allure": "voute",
+    "nu": true
   },
   {
     "id": "vampire",
@@ -327,6 +463,11 @@
       "sl": 1.04,
       "st": 0.96,
       "legs": 1
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-livide"
+      }
     }
   },
   {
@@ -336,6 +477,11 @@
     "gabarit": {
       "id": "trapu-voute"
     },
-    "allure": "voute"
+    "allure": "voute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-cireuse"
+      }
+    }
   }
 ]

@@ -108,14 +108,13 @@ const variables = (palette: Record<string, string>) => {
 
 /** Le dessin `svg` d'une pièce d'arête (repère `arete`, `src/data/schemas/grammaire/svg.ts`) posé sur l'arête de `a` à
  *  `b` : à l'échelle des figurines, au milieu de l'arête, tel quel le long de l'axe x de la grille (vers le bas à droite,
- *  le flanc éclairé), retourné et mis à l'ombre (`OMBRE`) le long de l'axe y, teint de la `palette` de son apparence. */
-function dessinPoseSurLArete(svg: string, palette: Record<string, string>, a: [number, number], b: [number, number]): string {
-  const [x, y, largeur, hauteur] = cadreDuDessin(svg);
+ *  le flanc éclairé), retourné et mis à l'ombre (`OMBRE`) le long de l'axe y, teint de la `palette` de son apparence : un
+ *  renvoi au dessin (`renvoiAuDessin`). */
+function dessinPoseSurLArete(svg: string, palette: Record<string, string>, a: [number, number], b: [number, number], dessins: Map<string, string>): string {
   const k = ECHELLE_DES_FIGURINES;
   const axeX = (b[0] - a[0]) * (b[1] - a[1]) > 0;
   const [mx, my] = entre(a, b, 0.5);
-  return `<g transform="translate(${+mx.toFixed(2)},${+my.toFixed(2)}) scale(${axeX ? k : -k},${k})"${variables(palette)}${axeX ? '' : ` filter="url(#${OMBRE})"`}>`
-    + `${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`;
+  return `<g transform="translate(${+mx.toFixed(2)},${+my.toFixed(2)}) scale(${axeX ? k : -k},${k})"${variables(palette)}${axeX ? '' : ` filter="url(#${OMBRE})"`}>${renvoiAuDessin(svg, dessins)}</g>`;
 }
 
 /** Les tuiles de motif d'un plateau (`TerrainEnVue.motifs`) : leurs `<symbol>` à poser dans ses définitions, et l'id du
@@ -254,13 +253,24 @@ const cadreDuDessin = (svg: string): [number, number, number, number] => {
   return [x, y, largeur, hauteur];
 };
 
+/** Le renvoi (`<use>`) au dessin `svg`, que `dessins` définit une fois par plateau dans le cadre de son repère (`cadreDuDessin`).
+ *  L'id du dessin se tire de son contenu, comme celui d'un dégradé (`degradeRadial`). */
+function renvoiAuDessin(svg: string, dessins: Map<string, string>): string {
+  const ref = `plateau-dessin-${hash32(svg).toString(36)}`;
+  if (!dessins.has(ref)) {
+    const [x, y, largeur, hauteur] = cadreDuDessin(svg);
+    dessins.set(ref, `<g id="${ref}">${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`);
+  }
+  return `<use href="#${ref}"/>`;
+}
+
 /** Le décor d'id `id` (`TerrainEnVue.decors`) au dessin `dessin` posé en (cx, cy), l'ancre de sa recette, à son échelle
- *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée, dans le cadre de son repère. */
-const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number) => {
-  const [x, y, largeur, hauteur] = cadreDuDessin(svg);
+ *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée à la largeur de son repère : un renvoi au dessin
+ *  (`renvoiAuDessin`). */
+const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number, dessins: Map<string, string>) => {
+  const largeur = cadreDuDessin(svg)[2];
   const k = +echelleDuDecor(id).toFixed(4);
-  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}`
-    + `${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`;
+  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins)}</g>`;
 };
 
 /** Le rayon du voile de l'ambiance, en part de la somme des côtés de la zone jouable fois la largeur d'une case : le
@@ -408,15 +418,16 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   s += brins
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`
     + terrain.lueurs.map((l) => lueur(l, point)).join('');
+  const dessins = new Map<string, string>();
   const debout: [number, string][] = [
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
-      return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}">${a.dessin ? dessinPoseSurLArete(a.dessin, a.palette, d, f) : dessinDeLArete(a.piece, a.palette, d, f)}</g>`];
+      return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}">${a.dessin ? dessinPoseSurLArete(a.dessin, a.palette, d, f, dessins) : dessinDeLArete(a.piece, a.palette, d, f)}</g>`];
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
-      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay)) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
+      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
       return [depth(ax, ay, dims), `<g class="decor" data-cle="${e.id}">${dessin}</g>`];
     }),
   ];
@@ -430,7 +441,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   }));
   return {
     terrain,
-    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs}</defs>${s}</svg>`,
+    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs}${[...dessins.values()].join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };

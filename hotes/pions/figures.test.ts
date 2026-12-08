@@ -211,6 +211,33 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
   });
 
+  describe('le corps voûté nu (#6444)', () => {
+    const id = 'race-voutee-des-figures', vetue = 'race-voutee-vetue-des-figures';
+    const teteDeTest = (race: string) => ({ type: 'garde-robe', id: race as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40"><path d="M0 0"/></svg>' } as const);
+    poserLeDataset('gardeRobe', (livre) => [...livre, teteDeTest(id), teteDeTest(vetue)]);
+    poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id, label: 'Race de test', gabarit: { id: 'moyen' }, allure: 'voute', nu: true },
+      { type: 'raceAppearance', id: vetue, label: 'Race vêtue de test', gabarit: { id: 'moyen' }, allure: 'voute' }]);
+    const peau = '#a0c8f0';
+    const torse = 'M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z';
+    const jambes = 'M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z';
+    const voute = (race: string, portees: Element[] = []) => figurine(humain([{ cle: { champ: 'tete', id: race }, label: 'Tête' }, ...portees], { palette: { peau } }), 'heros');
+
+    it('peint son torse et ses jambes de la peau de sa palette', () => {
+      const pion = voute(id);
+      expect(pion).toContain(`d="${torse}" fill="${peau}"`);
+      expect(pion, 'la peau assombrie aux jambes').toContain(`d="${jambes}" fill="#80a0c0"`);
+    });
+
+    it('couvre le torse d’une race voûtée vêtue, ou d’une race nue qui porte une chemise', () => {
+      const vetu = voute(vetue);
+      expect(vetu).toContain(`d="${torse}" fill="url(#f-8a684d)"`);
+      expect(vetu, 'les jambes brunes').toContain(`d="${jambes}" fill="#3a3228"`);
+      const enChemise = voute(id, [{ cle: { champ: 'piece', id: 'chemise' }, label: 'Chemise' }]);
+      expect(enChemise).toContain(`d="${torse}" fill="url(#f-8a684d)"`);
+      expect(enChemise).not.toContain(`d="${torse}" fill="${peau}"`);
+    });
+  });
+
   describe('les pièces que la tenue porte (#6427)', () => {
     const piece = (id: string, point?: string): Element => ({ cle: { champ: 'piece', id }, label: 'Pièce', ...(point ? { point } : {}) });
     const peau = '#d6b596';
