@@ -367,7 +367,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
   v.close = v.clore(v.partie.partie.etat());
-  retirerLaMain(r.scene);
+  retirerLaMain($('.plateau'), $('.main'));
   $('.cadence').innerHTML = dessinerLaCadence(v.dessins);
   const p = r.pas[r.i];
   if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -427,7 +427,7 @@ function rattraper() {
   const v = r.vivant;
   if (!v) return terminerLeCombat();
   if (!v.close) {
-    poserLaMain(r.scene, v.partie, v.panneau, v.refus, v.dessins);
+    poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
     return ajusterLeRecit();
   }
   arreterLesEffets();

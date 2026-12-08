@@ -33,6 +33,16 @@ export type ClicsParGenre = Record<'fenetre' | 'cible' | 'case' | 'offre' | 'fin
  *  joués sur une cible ou une case ; et, sur toute la rencontre, les clics par genre. */
 interface Memoire { cle: string; etape: number; vers: string | null; essais: number; compte: ClicsParGenre }
 
+/** L'enfant de classe `classe` de `parent`. */
+const enfant = (parent: Element, classe: string) => [...parent.children].find((e) => e.classList.contains(classe)) as HTMLElement;
+
+/** Les zones de l'écran de combat `racine` (`.combat-ecran`) où l'automate cherche : la main, le plateau et son calque
+ *  de pions. Chercher dans une zone plutôt que dans l'écran épargne le plateau SVG au moteur de sélecteurs de jsdom. */
+const zonesDuJeu = (racine: HTMLElement) => {
+  const plateau = racine.querySelector<HTMLElement>('.plateau')!;
+  return { main: enfant(racine, 'main'), plateau, pions: enfant(plateau, 'pions') };
+};
+
 /**
  * Le prochain élément que le joueur presse parmi ceux que l'écran montre : le geste mis en avant d'une fenêtre (jets
  * compris) ou celui qui ferme le récit de la fin du combat (`GESTE_DU_RECIT`), sinon son premier geste, sinon la première valeur d'un réglage qu'elle laisse à trancher (le choix d'une
@@ -41,18 +51,19 @@ interface Memoire { cle: string; etape: number; vers: string | null; essais: num
  * rien à presser.
  */
 function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
-  const jouables = (sel: string) => [...racine.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
-  const fenetre = jouables(`[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}`)[0] ?? jouables('[data-zone="fenetre.gestes"] [data-jeu]')[0]
-    ?? jouables('[data-zone="fenetre.reglages"] [data-jeu]:not([aria-pressed="true"])')[0];
+  const { main, plateau, pions } = zonesDuJeu(racine);
+  const jouables = (zone: Element, sel: string) => [...zone.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
+  const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
+    ?? jouables(main, '[data-zone="fenetre.reglages"] [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
-  const fin = jouables('[data-zone="combat.offres"] [data-id="fin-de-tour"]')[0];
-  const actif = racine.querySelector<HTMLElement>('.pion.actif.camp-heros');
+  const fin = jouables(main, '[data-zone="combat.offres"] [data-id="fin-de-tour"]')[0];
+  const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-heros');
   if (!fin || !actif) return null;
   const cle = `${racine.querySelector('#round')?.textContent}/${actif.dataset.id}`;
   if (m.cle !== cle) Object.assign(m, { cle, etape: 0, vers: null, essais: 0 });
-  const cible = jouables('.pion.ciblable:not(.camp-heros)[data-jeu]')[0];
+  const cible = jouables(pions, '.pion.ciblable:not(.camp-heros)[data-jeu]')[0];
   if (cible && m.essais < 4) return (m.essais++, m.compte.cible++, cible);
-  const attaque = jouables('[data-zone="combat.offres"] [data-id="attaque"]')[0];
+  const attaque = jouables(main, '[data-zone="combat.offres"] [data-id="attaque"]')[0];
   for (;;) {
     switch (m.etape++) {
       case 0: case 3:
@@ -62,11 +73,11 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
         if (attaque?.getAttribute('aria-pressed') === 'true') return (m.compte.offre++, attaque);
         break;
       case 2: {
-        const ennemis = [...racine.querySelectorAll<HTMLElement>('.pion:not(.camp-heros):not(.gisant)[data-jeu]')].map(caseDu);
+        const ennemis = [...pions.querySelectorAll<HTMLElement>('.pion:not(.camp-heros):not(.gisant)[data-jeu]')].map(caseDu);
         const proche = (c: string) => Math.min(...ennemis.map((e) => distance(c, e)));
-        const vers = m.vers ?? jouables('.case.jouable[data-jeu]').map((c) => c.getAttribute('data-cle')!)
+        const vers = m.vers ?? jouables(plateau, '.case.jouable[data-jeu]').map((c) => c.getAttribute('data-cle')!)
           .filter((c) => proche(c) < proche(caseDu(actif))).sort((a, b) => proche(a) - proche(b))[0] ?? null;
-        const la = vers && racine.querySelector(`.case.jouable[data-cle="${vers}"]`);
+        const la = vers && plateau.querySelector(`.case.jouable[data-cle="${vers}"]`);
         if (la && caseDu(actif) !== vers && m.essais < 3) return (m.etape--, m.vers = vers, m.essais++, m.compte.case++, la);
         m.essais = 0;
         break;
@@ -86,7 +97,7 @@ export function jouerAuClic(ecran: HTMLElement, fini: () => boolean): ClicsParGe
     expect(el, `rien à presser après ${n} clics`).toBeTruthy();
     cliquer(el!);
     vi.runAllTimers();
-    expect(ecran.querySelector('.main > .refus')?.textContent ?? null, 'un geste refusé').toBeNull();
+    expect(zonesDuJeu(ecran.firstElementChild as HTMLElement).main.querySelector(':scope > .refus')?.textContent ?? null, 'un geste refusé').toBeNull();
   }
   return m.compte;
 }
