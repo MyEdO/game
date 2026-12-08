@@ -1918,6 +1918,20 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  croissances: {
+    label: 'codex.fiche.croissances', group: 'monde',
+    // Les paliers, puis les lieux et les Conditions qui nomment la croissance, en références inverses. MyEdO/game#5480
+    build: (bibliotheque, cat) => collectionDuCatalogue('croissances', cat).map((c) => depuisEnveloppe(c, {
+      sections: sections({
+        title: tr('codex.fiche.paliers'),
+        rows: c.paliers.map((p): CodexRow => ({
+          t: 'kv',
+          k: p.taille !== undefined ? tr('codex.fiche.palierTaille', { valeur: p.taille }) : tr('codex.fiche.palierRichesse', { valeur: garanti(p.richesse, p.id, 'richesse du palier') }),
+          v: humanizeCondition(p.prerequis, [], false, cat),
+        })),
+      }, ...reverseSections('croissances', c.id, bibliotheque, cat)),
+    }, cat)),
+  },
   milieux: {
     label: 'codex.fiche.milieux', group: 'monde',
     // Les milieux fils, les herbes, les potions et les régions qui nomment le milieu, en références inverses. MyEdO/game#5491

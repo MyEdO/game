@@ -171,14 +171,16 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
- *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position. Forme PURE, pour un verdict sur un état.
+ *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
+ *  lieu (`MondeEnLecture.lieuEvalue`). Forme PURE, pour un verdict sur un état.
  *  MyEdO/game#5214 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
   const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites });
   const porteurs = effectifDeLaCompagnie(s, compagnie);
-  const monde = { worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: compagnie, positionDuGroupe: compagnieParId(s, compagnie)?.position ?? null };
+  const position = compagnieParId(s, compagnie)?.position ?? null;
+  const monde = { worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: compagnie, positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}) };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }
 

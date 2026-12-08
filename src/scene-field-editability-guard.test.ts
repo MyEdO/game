@@ -96,7 +96,8 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
   // type, `CustomStatblock.type` ; `OptionalSwap.note`, discriminant de PRÉSENCE, reste).
   // 1 538 = mesure #1468 avec Condition, Flow et GameOp, leurs déclarations récursives partagées.
   // L'audit du dépôt, les écritures que l'aller-retour de l'éditeur Godot joue comprises (`ecrituresJouees`).
-  const { perimetre, ecritures, audit: auditReel } = garderLaRacine('scene', ecrituresJouees, { plancher: 1_538, delai: 250_000 });
+  // #2349 : 243 s en file à main le 2026-12-07, 254 s avec l'Effet de récolte de #5491.
+  const { perimetre, ecritures, audit: auditReel } = garderLaRacine('scene', ecrituresJouees, { plancher: 1_538, delai: 320_000 });
 
   it('l’aller-retour partagé crédite tout ce que crédite chaque porteur joué SEUL à ses branches', { timeout: 120_000 }, () => {
     // Un porteur rejoué ne s'ajoute pas à `out` aux empreintes déjà jouées (`ecrituresJouees.testkit.ts`) : une offre ainsi
