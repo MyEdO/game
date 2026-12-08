@@ -278,7 +278,7 @@ describe('session d’édition', () => {
     );
     expect(pointee.presse, 'la presse tient déjà une autre entité').toMatchObject({ kind: 'heroStart' });
     const collee = jouer(pointee, { geste: 'coller', entite: venue });
-    expect(ent(collee)).toMatchObject({ kind: 'personnage', label: 'Gardé', pos: { x: 2, y: 3 }, z: 1 });
+    expect(ent(collee)).toMatchObject({ kind: 'personnage', label: 'Gardé', statblock: venue.statblock, pos: { x: 2, y: 3 }, z: 1 });
     expect(ent(collee)?.id).not.toBe(venue.id);
     expect(collee.historique.passe.length, 'un cran').toBe(pointee.historique.passe.length + 1);
     expect(collee.presse, 'la presse garde l’entité donnée pour un second collage').toBe(venue);
