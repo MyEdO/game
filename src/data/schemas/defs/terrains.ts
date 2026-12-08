@@ -23,6 +23,14 @@ import { GLYPHES_RESERVES, glyphesReservesEnClair } from '../grammaire/carte-asc
 import { couleurHexSchema, detailRecipeSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
+import { refusDeSvg } from '../grammaire/svg';
+import { nommerChamps } from '../grammaire/meta';
+
+/** Une tuile de motif : un document SVG nu au repère `motif` (`refusDeSvg`). */
+const tuileDeMotif = z.string().superRefine((svg, ctx) => {
+  const refus = refusDeSvg(svg, 'motif');
+  if (refus) ctx.addIssue({ code: 'custom', message: `la tuile ${refus}` });
+});
 
 export const file = 'terrains.json';
 
@@ -67,6 +75,10 @@ const doc = document(
     solidHeightM: z.number().positive().optional(),
     matiere: ref('material', undefined, 'relief').optional(),
     kitDEscalier: kitDEscalierSchema.optional(),
+    motif: nommerChamps(z.strictObject({ dessus: tuileDeMotif.optional(), flanc: tuileDeMotif.optional() }), {
+      dessus: { label: 'Tuile du dessus', hint: 'Posée sur le losange de chaque case, par-dessus sa teinte' },
+      flanc: { label: 'Tuile du flanc', hint: 'Posée sur chaque étage des flancs d’une case levée, de la largeur d’une case et de la hauteur d’un pan de mur' },
+    }).optional(),
   },
   {
     walkable: { label: 'Franchissable', hint: 'Le terrain se traverse à pied' },
@@ -116,6 +128,10 @@ const doc = document(
     kitDEscalier: {
       label: 'Famille du kit d’escalier',
       hint: 'Les pièces 3D (limon, rampe) que l’hôte Godot pose sur les côtés d’une volée de ce terrain — à renseigner si et seulement si le terrain est bâti sans bloc plein',
+    },
+    motif: {
+      label: 'Motif du plateau 2D',
+      hint: 'Les tuiles vectorielles nues, carrées (cadre « 0 0 64 64 », raccord sans couture d’un bord à l’autre), que l’hôte 2D pose sur le dessus de ses cases et sur les flancs de ses cases levées, teintes par les variables CSS --clair et --sombre (ses deux tons) et --teinte (celle de la case). Un terrain sans motif se montre par sa teinte et ses marques.',
     },
   },
   {

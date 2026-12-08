@@ -57,7 +57,7 @@ import { DIR8_DELTA } from '../../geometry/dir8';
 import { wallPartColor } from './volume/structures';
 import type { WallPart } from '../../data/schemas/structureAppearance.types';
 import type { Slot } from '../../lib/palette';
-import type { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from './piecesDArete';
+import type { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from '../../data/schemas/piecesDArete';
 
 /** La pièce qu'une arête porte, l'une de `PIECES_D_ARETE`. */
 export type PieceDArete = (typeof PIECES_D_ARETE)[number];
@@ -278,6 +278,29 @@ export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catal
     hauteurM,
     bloc: blocDeLaCase({ x: seg.x, y: seg.y, z }),
   };
+}
+
+/** Le sens des bouts `[a, b]` descend-il les coordonnées de la grille ? */
+const descend = ([a, b]: [Pt, Pt]): boolean => b.x - a.x + b.y - a.y < 0;
+
+/** La place de l'autre bout d'une ouverture. */
+const PLACE_OPPOSEE = { seule: 'seule', gauche: 'droite', milieu: 'milieu', droite: 'gauche' } as const satisfies Record<PositionDansLOuverture, PositionDansLOuverture>;
+
+/** Par clé d'arête (`edgeKey`), le dessin de la pièce que porte chaque arête de `scene` hors des ponts de ses navires
+ *  (`aretesHorsDesNavires`), pris aux `dessins` de son apparence (`apparenceDArete`) : celui de sa pièce
+ *  (`pieceDArete`) à sa place dans son ouverture (`ouverturesDeLaScene`), sinon celui de sa pièce ; aucune entrée pour
+ *  une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la grille, sa gauche au bout le plus
+ *  bas : la place d'une ouverture dont le sens les descend se lit à l'autre bout. */
+export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Map<string, string> {
+  const ouvertures = ouverturesDeLaScene(scene, cat);
+  return new Map(aretesHorsDesNavires(scene, cat).flatMap((seg) => {
+    const dessins = apparenceDe(apparenceDArete(scene, seg), cat)?.dessins;
+    const piece = pieceDArete(scene, seg);
+    const ouverture = ouvertures.get(edgeKey(seg));
+    const place = ouverture === undefined ? 'seule' : descend(ouverture.bouts) ? PLACE_OPPOSEE[ouverture.position] : ouverture.position;
+    const dessin = (place === 'seule' ? undefined : dessins?.[`${piece}--${place}`]) ?? dessins?.[piece];
+    return dessin ? [[edgeKey(seg), dessin] as const] : [];
+  }));
 }
 
 /** Les arêtes dessinées de la couche `z` de `scene`, hors des ponts de ses navires, que leur modèle montre
