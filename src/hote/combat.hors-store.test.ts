@@ -3,7 +3,8 @@
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
 import { describe, expect, it } from 'vitest';
-import { areneDuCombat, jouerLeCombat, releveDesPas, releveDuCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
+import { areneDuCombat, bilanDesCombats, jouerLeCombat, releveDesPas, releveDuCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
 import { plateauEnVue, terrainEnVue } from './projection';
 import { catalogueDeLaPartie } from './contenu';
@@ -359,5 +360,24 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
     const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
     expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'le compte rendu s’écarte de l’état du jeu au dernier pas')
       .toEqual(parId(issue.pas[issue.pas.length - 1].plateau).map((c) => [c.id, ...c.pb, c.sorti]));
+  });
+});
+
+describe('bilanDesCombats', () => {
+  it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
+    const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
+      ({ issue, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants });
+    const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
+    const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
+    const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });
+    const bilan = bilanDesCombats([
+      issueDe('victoire', [debout('heros'), sorti('heros'), mort('ennemi'), sorti('ennemi')]),
+      issueDe('defaite', [mort('heros'), debout('ennemi')]),
+      issueDe('impasse', [debout('heros'), debout('ennemi'), debout('pnj')]),
+    ]);
+    expect(bilan).toEqual({
+      combats: 3, victoires: 1, defaites: 1, impasses: 1,
+      parCamp: { heros: { engages: 4, horsDeCombat: 1, morts: 1 }, ennemi: { engages: 4, horsDeCombat: 1, morts: 1 }, pnj: { engages: 1, horsDeCombat: 0, morts: 0 } },
+    });
   });
 });

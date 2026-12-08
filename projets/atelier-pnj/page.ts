@@ -100,6 +100,7 @@ import {
   niveauxDeLaCarriere,
   nomme,
   nomTire,
+  mesurerLaRencontre,
   ouvrirLaRencontre,
   parcoursDuPersonnage,
   personnageDuProfil,
@@ -129,6 +130,7 @@ import {
   type CharKey,
   type CleDuProfil,
   type IssueDuCombat,
+  type MesureDeLaRencontre,
   type Faute,
   type FicheDuPorteur,
   type Money,
@@ -273,7 +275,8 @@ interface Etat {
   troupe: { nombre: number; rencontre: string; nomsDifferents: boolean; varies: boolean };
   /** Le dialogue ouvert (MyEdO/game#5817). */
   dialogue?: Dialogue;
-  /** Ce que dit l'issue du dernier combat de chaque rencontre jouée, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
+  /** Ce que dit le dernier combat ou la dernière mesure de chaque rencontre, par son nom (MyEdO/game#5817,
+   *  MyEdO/game#6541, MyEdO/game#6546). */
   bilans: Map<string, string>;
   /** Les ennemis d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
   ennemisALaMain: boolean;
@@ -319,6 +322,19 @@ function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, val
   const liste = (camp: keyof CampsDeLaRencontre) => survivants[camp]
     .map((c) => `${c.nom} (${Math.max(0, c.blessures[0])}/${c.blessures[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => libelleDEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
   return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${liste('allies')}. Survivants ennemis : ${liste('ennemis')}.`;
+}
+
+/** Combien de combats « Mesurer » joue d'une rencontre. MyEdO/game#6546 */
+const COMBATS_MESURES = 10;
+
+/** Ce que dit la mesure `m` d'une rencontre : ses issues pour le camp allié, et les pertes de chaque camp. MyEdO/game#6546 */
+function suiteDeLaMesure(m: MesureDeLaRencontre): string {
+  const fois = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+  const pertes = (camp: keyof CampsDeLaRencontre) => {
+    const p = m.parCamp[camp];
+    return `${fois(p.horsDeCombat, 'hors de combat', 'hors de combat')} et ${fois(p.morts, 'mort', 'morts')} sur ${p.engages} engagés`;
+  };
+  return `Sur ${m.combats} combats : ${fois(m.victoires, 'victoire alliée', 'victoires alliées')}, ${fois(m.defaites, 'défaite', 'défaites')}, ${fois(m.impasses, 'impasse', 'impasses')}. Alliés : ${pertes('allies')}. Ennemis : ${pertes('ennemis')}.`;
 }
 
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
@@ -916,8 +932,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   };
 
   /** Le dialogue « Rencontres » : chaque rencontre de Mes PNJ sous son nom, ses deux camps, chaque PNJ avec son
-   *  sous-titre, son nombre et le geste qui le passe à l'autre camp ; « Jouer », ou pourquoi il ne joue pas ; le bilan de
-   *  son dernier combat. Sans rencontre, comment en faire une. MyEdO/game#6541 */
+   *  sous-titre, son nombre et le geste qui le passe à l'autre camp ; « Jouer » et « Mesurer », ou pourquoi ils ne jouent
+   *  pas ; le bilan de son dernier combat ou de sa dernière mesure. Sans rencontre, comment en faire une.
+   *  MyEdO/game#6541, MyEdO/game#6546 */
   function dialogueDesRencontres(): string {
     const corps = rencontres().map((nom) => {
       const refus = refusDeLancer(nom);
@@ -927,7 +944,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           champ('', `data-a="nombreDansLaRencontre" data-i="${i}" min="1" aria-label="Nombre"`, { valeur: String(campDe(p).fois), nature: 'nombre' })}${
           plaque(camp === 'allies' ? 'Aux ennemis' : 'Aux alliés', `data-a="changerDeCamp" data-i="${i}"`, { taille: 'petite' })}</div></div>`).join('') || '<p class="message">Aucun PNJ.</p>'}</div>`).join('');
       return `<section class="une-rencontre" data-rencontre="${esc(nom)}">${rubrique({ texte: esc(nom) })}<div class="les-camps">${colonnes}</div>${
-        plaque('Jouer', `data-a="jouer" data-rencontre="${esc(nom)}"`, { armee: true, fermee: !!refus })}${refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : ''}${
+        plaque('Jouer', `data-a="jouer" data-rencontre="${esc(nom)}"`, { armee: true, fermee: !!refus })}${
+        plaque(`Mesurer sur ${COMBATS_MESURES} combats`, `data-a="mesurer" data-rencontre="${esc(nom)}"`, { fermee: !!refus })}${refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : ''}${
         bilan ? `<p class="message bilan">${esc(bilan)}</p>` : ''}</section>`;
     }).join('');
     return dialogue({
@@ -1150,6 +1168,11 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       }
       case 'ennemisALaMain': e.ennemisALaMain = (el as HTMLInputElement).checked; return;
       case 'jouer': return jouer(el.dataset.rencontre!);
+      case 'mesurer': {
+        const nom = el.dataset.rencontre!;
+        e.bilans.set(nom, suiteDeLaMesure(mesurerLaRencontre(campsDe(nom), tirerUneGraine(), COMBATS_MESURES)));
+        return montrerLeDialogue();
+      }
       case 'fermerDialogue': e.dialogue = undefined; e.aSupprimer = undefined; return montrerLeDialogue();
       case 'tri': e.tri = el.dataset.k as Tri; return montrerLeDialogue();
       case 'toutChoisir': case 'aucunChoisir':

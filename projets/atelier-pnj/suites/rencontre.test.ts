@@ -39,6 +39,8 @@ const camp = (racine: HTMLElement, nom: string, c: 'allies' | 'ennemis') =>
   [...rencontreDe(racine, nom).querySelectorAll<HTMLElement>(`.camp[data-camp="${c}"] .engage`)].map((x) => [Number(x.dataset.i), x.querySelector<HTMLInputElement>('[data-a="nombreDansLaRencontre"]')!.value]);
 /** Le bouton « Jouer » de la rencontre `nom`. */
 const jouer = (racine: HTMLElement, nom: string) => rencontreDe(racine, nom).querySelector<HTMLButtonElement>('button[data-a="jouer"]')!;
+/** Le bouton « Mesurer » de la rencontre `nom`. */
+const mesurer = (racine: HTMLElement, nom: string) => rencontreDe(racine, nom).querySelector<HTMLButtonElement>('button[data-a="mesurer"]')!;
 
 describe('le dialogue Rencontres', () => {
   beforeEach(() => localStorage.clear());
@@ -65,14 +67,14 @@ describe('le dialogue Rencontres', () => {
     expect([camp(rouverte, 'Embuscade', 'allies'), camp(rouverte, 'Embuscade', 'ennemis')]).toEqual([[[0, '1']], [[1, '3']]]);
   });
 
-  it('« Jouer » est fermé, sa raison écrite dessous, tant qu’un camp de sa rencontre est vide', () => {
+  it('« Jouer » et « Mesurer » sont fermés, leur raison écrite dessous, tant qu’un camp de sa rencontre est vide', () => {
     const racine = pageAvec([
       range(CARRIERE, 'Embuscade'), range(PROFIL, 'Embuscade'),
       range(STATBLOC, 'Duel', { camp: 'allies', fois: 1 }), range(PROFIL, 'Duel'),
     ].map((p, i) => ({ ...p, entite: { ...p.entite, id: `pnj-${i}` } })));
     const raison = (nom: string) => rencontreDe(racine, nom).querySelector('.refus-de-lancer')?.textContent ?? null;
-    expect([jouer(racine, 'Embuscade').disabled, raison('Embuscade'), jouer(racine, 'Duel').disabled, raison('Duel')])
-      .toEqual([true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.', false, null]);
+    expect([jouer(racine, 'Embuscade').disabled, mesurer(racine, 'Embuscade').disabled, raison('Embuscade'), jouer(racine, 'Duel').disabled, mesurer(racine, 'Duel').disabled, raison('Duel')])
+      .toEqual([true, true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.', false, false, null]);
   });
 });
 
@@ -164,4 +166,19 @@ describe('« Jouer » ouvre le combat vivant de la rencontre dans l’écran des
       expect(tour(), 'l’IA joue l’ennemi à la place du MJ').toBe(avant);
     }, 120_000);
   });
+});
+
+describe('« Mesurer » joue la rencontre N fois sans l’ouvrir et en écrit le bilan', () => {
+  beforeEach(() => localStorage.clear());
+  sousLaCadence('manuel');
+
+  it('en cadence automatique quelle que soit la préférence : N issues, et par camp ses N fois engagés, hors de combat et morts (#6546)', () => {
+    const racine = pageAvec([range(CARRIERE, 'Duel', { camp: 'allies', fois: 1 }), range(PROFIL, 'Duel', { camp: 'ennemis', fois: 2 })]);
+    mesurer(racine, 'Duel').click();
+    expect([combatOuvert(), racine.querySelector<HTMLElement>('.dialogues')!.hidden]).toEqual([false, false]);
+    const bilan = rencontreDe(racine, 'Duel').querySelector('.bilan')?.textContent ?? '';
+    const [, combats, victoires, defaites, impasses] = bilan.match(/^Sur (\d+) combats : (\d+) victoires? alliées?, (\d+) défaites?, (\d+) impasses?\./) ?? [];
+    expect(bilan, bilan).toMatch(/Alliés : \d+ hors de combat et \d+ morts? sur 10 engagés\. Ennemis : \d+ hors de combat et \d+ morts? sur 20 engagés\.$/);
+    expect([Number(combats), Number(victoires) + Number(defaites) + Number(impasses), Number(impasses)], bilan).toEqual([10, 10, 0]);
+  }, 120_000);
 });

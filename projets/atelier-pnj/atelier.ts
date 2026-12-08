@@ -5,9 +5,9 @@
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#6541 */
 import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
-import { areneDuCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
+import { areneDuCombat, bilanDesCombats, jouerLeCombat, RENCONTRE_DE_L_ARENE, type BilanDesCombats, type IssueDuCombat, type PertesDuCamp } from '../../src/hote/combat';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { entreesDuJeu, ouvrirAuGroupe, ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
+import { entreesDuJeu, nouvellesEntrees, ouvrirAuGroupe, ouvrirLeLancement, type EntreesDeLEntete, type JeuOuvert, type PartieOuverte } from '../../src/hote/partie';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
@@ -1242,15 +1242,20 @@ export { texteDeLEtat } from '../../src/hote/journal';
 /** Les deux camps d'une rencontre de l'atelier : ses PNJ alliés et ses PNJ ennemis, chacun une entité personnage. */
 export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: readonly SceneEntity[] }
 
-/** Ouvre à la graine `graine` la rencontre des `camps`, sans héros : chaque PNJ passé en ennemi authoré
- *  (`ennemiAuthoreDe`), les alliés du camp du groupe, sur l'arène commune en plein jour (`areneDuCombat`), à la cadence
- *  et aux dés fixés des préférences (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège
- *  de la page pris au rôle de MJ que le noyau offre (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les
- *  résultats de ses appels. L'issue se lit pour le camp allié. MyEdO/game#5706, MyEdO/game#6541 */
-export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
+/** Ouvre sur les `entrees` la rencontre des `camps`, sans héros : chaque PNJ passé en ennemi authoré (`ennemiAuthoreDe`),
+ *  les alliés du camp du groupe, sur l'arène commune en plein jour (`areneDuCombat`). L'issue se lit pour le camp allié. */
+function ouvrirLesCamps(camps: CampsDeLaRencontre, entrees: EntreesDeLEntete): PartieOuverte {
   const adversaires = [...camps.ennemis.map(ennemiAuthoreDe), ...camps.allies.map((ent) => ({ ...ennemiAuthoreDe(ent), side: 'allie' as const }))];
   const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
-  const o = ouvrirLeLancement(entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
+  return ouvrirLeLancement(entrees, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
+}
+
+/** Ouvre à la graine `graine` la rencontre des `camps` (`ouvrirLesCamps`), à la cadence et aux dés fixés des préférences
+ *  (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège de la page pris au rôle de MJ que
+ *  le noyau offre (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats de ses appels.
+ *  MyEdO/game#5706, MyEdO/game#6541 */
+export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
+  const o = ouvrirLesCamps(camps, entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles));
   const recus = [o.lancement];
   if (ennemisALaMain) {
     const { net } = o.partie.etat();
@@ -1258,6 +1263,26 @@ export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number, enn
     if (auSiege) recus.push(o.partie.envoyer(auSiege.intention));
   }
   return { partie: { ...o, lignes: 0, jour: null }, recus };
+}
+
+/** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp. */
+export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<keyof CampsDeLaRencontre, PertesDuCamp> };
+
+/** Le bilan (`bilanDesCombats`) de la rencontre des `camps` (`ouvrirLesCamps`) jouée `combats` fois en cadence
+ *  automatique, aux graines `graine`, `graine + 1`…, chaque camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le
+ *  camp du groupe. MyEdO/game#6546 */
+export function mesurerLaRencontre(camps: CampsDeLaRencontre, graine: number, combats: number): MesureDeLaRencontre {
+  const issues = Array.from({ length: combats }, (_, i) => {
+    const o = ouvrirLesCamps(camps, nouvellesEntrees({ graine: graine + i, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
+    try {
+      return jouerLeCombat(o, [o.lancement]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+  const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
+  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
+  return { ...issuesComptees, parCamp: { allies: parCamp.heros ?? aucune, ennemis: parCamp.ennemi ?? aucune } };
 }
 
 /** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */
