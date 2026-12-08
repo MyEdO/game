@@ -714,14 +714,16 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors, sur le
                             hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
                             `TerrainEnVue.zoneJouable`, la lisière qu'une arène reçoit de `avecLaLisiere`
-                            (`src/noyau/lisiere.ts`), en décor sans geste ; l'`Habillage` du projet
-                            dessine son décor hors des cases et sa lumière posée sur elles, sous ce qui s'y dresse),
+                            (`src/noyau/lisiere.ts`), en décor sans geste ; un décor au dessin en donnée
+                            (`PropData.svg`, repère `decor`) se dessine tel quel, et chaque source de lumière posée
+                            (`TerrainEnVue.lueurs`) étend sa flaque sur les cases, sous ce qui s'y dresse ;
+                            `terrainDeLaScene` projette une scène entière hors de toute partie, pour un fond),
                             `figures.ts` (les figurines), `ecranDeCombat.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
                             de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
                             `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
                             vitesse, coupure et réglages du son (`son.ts`, #6000), coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
-                            habillage, icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
+                            icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
                             l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
                             (`SourceFigee`) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
                             chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est

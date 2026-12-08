@@ -7,14 +7,19 @@ import { dansLaZoneJouable, isWalkable, startOf, tileAt } from './monde/scene';
 /** Une arène de 6 × 4 cases, le départ du groupe en (2, 3). */
 const ARENE = arena({ id: 'arene-de-la-lisiere', label: 'Arène', w: 6, h: 4, heroStart: { x: 2, y: 3 } });
 
-/** Une lisière de 3 cases, semée au nord et à l'ouest de deux décors, l'un sans poids, un repère au nord-est. */
+/** Les décors de la bande proche : l'un sans poids. */
+const DECORS = [{ decor: 'decor-a', poids: 1 }, { decor: 'decor-sans-poids', poids: 0 }];
+
+/** Une lisière de 3 cases, semée au nord et à l'ouest d'une bande sur toute sa profondeur, un repère au nord-est. */
 const LISIERE: Lisiere = {
   largeur: 3,
   bords: ['nord', 'ouest'],
-  densite: 0.5,
-  decors: [{ decor: 'decor-a', poids: 1 }, { decor: 'decor-sans-poids', poids: 0 }],
+  bandes: [{ de: 1, a: 3, densite: 0.5, decors: DECORS }],
   reperes: [{ decor: 'decor-repere', x: 7, y: -2 }],
 };
+
+/** `LISIERE` d'une seule bande à la densité `densite`. */
+const aDensite = (densite: number): Lisiere => ({ ...LISIERE, bandes: [{ de: 1, a: 3, densite, decors: DECORS }] });
 
 const decorsDe = (scene: ReturnType<typeof avecLaLisiere>) => scene.entities.filter((e) => e.kind === 'prop');
 
@@ -51,13 +56,22 @@ describe('la lisière d’une scène générée (#6441)', () => {
   });
 
   it('ne tire jamais un décor sans poids', () => {
-    expect(decorsDe(avecLaLisiere(ARENE, { ...LISIERE, densite: 1 })).filter((e) => e.decor?.id === 'decor-sans-poids')).toEqual([]);
+    expect(decorsDe(avecLaLisiere(ARENE, aDensite(1))).filter((e) => e.decor?.id === 'decor-sans-poids')).toEqual([]);
   });
 
   it('sème chaque case des bords déclarés à pleine densité, aucune à densité nulle', () => {
-    const cases = (densite: number) => decorsDe(avecLaLisiere(ARENE, { ...LISIERE, densite, reperes: [] })).length;
+    const cases = (densite: number) => decorsDe(avecLaLisiere(ARENE, { ...aDensite(densite), reperes: [] })).length;
     expect(cases(1)).toBe(12 * 3 + 7 * 3);
     expect(cases(0)).toBe(0);
+  });
+
+  it('sème chaque bande à sa profondeur au-delà de l’arène, rien où aucune bande ne va', () => {
+    const bandes: Lisiere = { ...LISIERE, reperes: [], bandes: [{ de: 3, a: 3, densite: 1, decors: [{ decor: 'decor-loin', poids: 1 }] }, { de: 1, a: 1, densite: 1, decors: DECORS }] };
+    const decors = decorsDe(avecLaLisiere(ARENE, bandes));
+    const profondeur = ({ x, y }: { x: number; y: number }) => Math.max(3 - x, 3 - y, x - 8, y - 6);
+    expect(new Set(decors.filter((e) => e.decor?.id === 'decor-loin').map((e) => profondeur(e.pos)))).toEqual(new Set([3]));
+    expect(new Set(decors.filter((e) => e.decor?.id === 'decor-a').map((e) => profondeur(e.pos)))).toEqual(new Set([1]));
+    expect(decors.length).toBe(25 + 13);
   });
 
   it('sème la même lisière à la même scène, une autre à une autre scène', () => {

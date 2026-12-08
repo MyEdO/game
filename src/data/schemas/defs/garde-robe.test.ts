@@ -300,8 +300,8 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     const ENSEMBLE = { id: 'ensemble-temoin', type: 'garde-robe', label: 'Ensemble témoin', kind: 'ensemble', habille: { id: 'tenue-temoin', type: 'tenue' }, pieces: ['chemise'] };
 
     it('chaque dessin d’une pièce tient au repère de sa partie : la figurine pour le torse, la coiffure pour la tête', () => {
-      expect(refus(avec('chemise', { dessins: { torse: '<svg viewBox="-20 -30 40 60"></svg>' } }))).toContain('le dessin du torse de « chemise » porte le viewBox « -20 -30 40 60 », « -50 -130 100 150 » attendu');
-      expect(refus(avec('bonnet', { dessins: { tete: '<svg viewBox="-50 -130 100 150"></svg>' }, sommet: -10 }))).toContain('le dessin de la tête de « bonnet » porte le viewBox « -50 -130 100 150 », « -20 -30 40 60 » attendu');
+      expect(refus(avec('chemise', { dessins: { torse: '<svg viewBox="-20 -30 40 60"></svg>' } }))).toContain('le dessin « torse » de « chemise » porte le viewBox « -20 -30 40 60 », « -50 -130 100 150 » attendu');
+      expect(refus(avec('bonnet', { dessins: { tete: '<svg viewBox="-50 -130 100 150"></svg>' }, sommet: -10 }))).toContain('le dessin « tete » de « bonnet » porte le viewBox « -50 -130 100 150 », « -20 -30 40 60 » attendu');
       const r = parserSousCatalogue(schema, avec('bonnet', { dessins: { tete: '<svg viewBox="-20 -30 40 60"></svg>', torse: '<svg viewBox="-50 -130 100 150"></svg>' }, sommet: -10 }), catalogueDuProcessus());
       expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
     });

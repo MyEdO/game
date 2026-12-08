@@ -123,9 +123,6 @@ export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes:
 /** Une partie du corps que couvre le dessin d'une pièce. */
 export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
 
-/** Le nom d'une partie du corps dans un message de refus. */
-const NOM_DE_LA_PARTIE: Readonly<Record<PartieDuCorps, string>> = { dos: 'du dos', torse: 'du torse', jambes: 'des jambes', tete: 'de la tête' };
-
 /** Le nom d'une nature qui porte un sommet au repère de la tête, dans un message de refus. */
 const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pièce', variante: 'la variante' } as const;
 
@@ -304,7 +301,7 @@ const doc = document(
             if (estObjet(e.dessins)) {
               for (const [partie, svg] of Object.entries(e.dessins) as [PartieDuCorps, unknown][]) {
                 const refus = typeof svg === 'string' && refusDeSvg(svg, REPERE_DE_LA_PARTIE[partie]);
-                if (refus) ctx.addIssue({ code: 'custom', path: ['dessins', partie], message: `garde-robe : le dessin ${NOM_DE_LA_PARTIE[partie]} de « ${e.id} » ${refus}.` });
+                if (refus) ctx.addIssue({ code: 'custom', path: ['dessins', partie], message: `garde-robe : le dessin « ${partie} » de « ${e.id} » ${refus}.` });
               }
             }
             const cadreDuSommet = e.kind === 'tete' ? REPERES.tete : REPERES.coiffure;

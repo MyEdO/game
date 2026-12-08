@@ -248,7 +248,8 @@
           "emet": true
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-13,2L-5,-30M13,2L5,-30M0,7L0,-30\" stroke=\"#141214\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M-19,-40Q0,-12 19,-40Z\" fill=\"#1b181a\" stroke=\"#0a0909\"/><ellipse cx=\"0\" cy=\"-40\" rx=\"19\" ry=\"6.5\" fill=\"#3a1c0c\" stroke=\"#0a0909\"/><g class=\"flamme\"><path d=\"M-11,-41C-15,-56 -5,-60 -6,-74C2,-66 1,-58 5,-66C13,-56 13,-48 10,-41Z\" fill=\"#f08a2c\"/><path d=\"M-6,-41C-8,-52 -1,-54 -1,-63C6,-55 7,-48 5,-41Z\" fill=\"#ffd778\"/></g></svg>"
   },
   {
     "id": "chandelier",
@@ -902,7 +903,8 @@
           "material": "bois-chene"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-39.5,-15.25L-38.5,-63.25L-34.5,-75.25L-30.5,-63.25L-29.5,-15.25Z\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-16.5,-3.75L-15.5,-57.75L-11.5,-69.75L-7.5,-57.75L-6.5,-3.75Z\" fill=\"#5a3f26\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M6.5,7.75L7.5,-52.25L11.5,-64.25L15.5,-52.25L16.5,7.75Z\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M29.5,19.25L30.5,-28.75L34.5,-40.75L38.5,-28.75L39.5,19.25Z\" fill=\"#5a3f26\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-36,-42L36,-6\" stroke=\"#2a1d12\" stroke-width=\"3\" opacity=\".8\"/></svg>"
   },
   {
     "id": "tribune",
@@ -1739,7 +1741,8 @@
           "material": "pierre-atre"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M4,-106L14,-77L16,1L2,8Z\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-14,3L-16,-66L-8,-110L4,-106L2,8Z\" fill=\"#8e8a98\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-9,-55q4,-9 8,0q-4,9 -7,-1M-10,-30.800000000000004h9\" stroke=\"#a8321f\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
   },
   {
     "id": "rocher",
@@ -1807,7 +1810,8 @@
           "material": "pierre-atre"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-21.599999999999998,0L-16.8,-19.2L2.4,-14.399999999999999L7.199999999999999,7.199999999999999L-9.6,6Z\" fill=\"#5e5b68\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M2.4,-14.399999999999999L14.399999999999999,-21.599999999999998L21.599999999999998,-2.4L7.199999999999999,7.199999999999999Z\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-16.8,-19.2L-2.4,-28.799999999999997L14.399999999999999,-21.599999999999998L2.4,-14.399999999999999Z\" fill=\"#8e8a98\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/></svg>"
   },
   {
     "id": "stalagmite",
@@ -1990,7 +1994,8 @@
           "material": "pierre-atre"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-22,-4L-22,2A22,10 0 0 0 22,2L22,-4Z\" fill=\"#4a4753\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-16,-66L-16,-4A16,7 0 0 0 16,-4L16,-52L8,-60L2,-50L-6,-64Z\" fill=\"#6a6773\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M3,-50L3,3M10,-56L10,1\" stroke=\"#33313c\" stroke-width=\"5\" opacity=\".55\"/></svg>"
   },
   {
     "id": "autel",
@@ -2069,7 +2074,8 @@
           "material": "sang-repandu"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-43.699999999999996,-16L0,5.849999999999998L0,21.849999999999998L-43.699999999999996,0Z\" fill=\"#4c3d42\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,5.849999999999998L43.699999999999996,-16L43.699999999999996,0L0,21.849999999999998Z\" fill=\"#291f24\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-37.849999999999994L43.699999999999996,-16L0,5.849999999999998L-43.699999999999996,-16Z\" fill=\"#75666a\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-28.52,-42L0,-27.740000000000002L0,-1.7400000000000002L-28.52,-16Z\" fill=\"#4c3d42\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-27.740000000000002L28.52,-42L28.52,-16L0,-1.7400000000000002Z\" fill=\"#291f24\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-56.26L28.52,-42L0,-27.740000000000002L-28.52,-42Z\" fill=\"#75666a\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-28.52,-29L0,-14.740000000000002L28.52,-29\" fill=\"none\" stroke=\"#15131a\" stroke-width=\".8\" opacity=\".55\"/><path d=\"M-20,-42L20,-42M-14.142135623730951,-49.071067811865476L14.142135623730951,-34.928932188134524M-1.2246467991473533e-15,-52L1.2246467991473533e-15,-32M14.14213562373095,-49.071067811865476L-14.14213562373095,-34.928932188134524\" stroke=\"#ff5a3a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-42\" rx=\"12\" ry=\"6\" fill=\"none\" stroke=\"#ff5a3a\" stroke-width=\"1.6\"/><circle cx=\"-34\" cy=\"12\" r=\"6\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-36.7,11.4v.1M-31.3,11.4v.1\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"-24\" cy=\"17\" r=\"5\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-26.25,16.5v.1M-21.75,16.5v.1\" stroke=\"#15131a\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"36\" cy=\"8\" r=\"6\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M33.3,7.4v.1M38.7,7.4v.1\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"
   },
   {
     "id": "idole-chaos",
@@ -2661,7 +2667,8 @@
           "material": "pierre-atre"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><g transform=\"rotate(0 0 0)\"><path d=\"M9,-36l5,-3V-3L9,0Z\" fill=\"#34323d\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-9,0V-36Q-9,-44 0,-44Q9,-44 9,-36V0Z\" fill=\"#8e8a98\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-37v13M-4,-32h8M-5,-8l4,-5\" stroke=\"#2a2833\" stroke-width=\"1.4\" fill=\"none\" opacity=\".7\"/></g></svg>"
   },
   {
     "id": "gibet",
@@ -3375,7 +3382,8 @@
           "material": "feuillage"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-4,0L-2.5,-45H2.5L4,0Z\" fill=\"#2a1c12\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-81L28.5,-24L11.4,-28.5L0,-19.5L-11.4,-28.5L-28.5,-24Z\" fill=\"#1a2a1e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-81L-28.5,-24L-11.4,-28.5L-2.85,-54Z\" fill=\"#35503a\"/><path d=\"M0,-111L23.085,-54L9.234,-58.5L0,-49.5L-9.234,-58.5L-23.085,-54Z\" fill=\"#1a2a1e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-111L-23.085,-54L-9.234,-58.5L-2.3085,-84Z\" fill=\"#35503a\"/><path d=\"M0,-141L17.669999999999998,-84.00000000000001L7.068,-88.50000000000001L0,-79.50000000000001L-7.068,-88.50000000000001L-17.669999999999998,-84.00000000000001Z\" fill=\"#1a2a1e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-141L-17.669999999999998,-84.00000000000001L-7.068,-88.50000000000001L-1.767,-114.00000000000001Z\" fill=\"#35503a\"/><path d=\"M0,-171L12.254999999999999,-114.00000000000001L4.902,-118.50000000000001L0,-109.50000000000001L-4.902,-118.50000000000001L-12.254999999999999,-114.00000000000001Z\" fill=\"#1a2a1e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-171L-12.254999999999999,-114.00000000000001L-4.902,-118.50000000000001L-1.2255,-144Z\" fill=\"#35503a\"/></svg>"
   },
   {
     "id": "arbre-mort",
@@ -3479,7 +3487,8 @@
           "material": "bois-mort"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><g stroke=\"#17131c\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M0,0C-3,-30 5,-52 0,-82\" stroke-width=\"7\"/><path d=\"M2,-44l18,-22l2,-16M13,-57l13,-5M-1,-56l-16,-18l-3,-18M-11,-67l-11,2M0,-80l7,-20\" stroke-width=\"3\"/></g></svg>"
   },
   {
     "id": "souche",
@@ -3558,7 +3567,8 @@
           "material": "bois-mort"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-16,0L-14,-22A14,6 0 0 1 14,-22L16,0A16,7 0 0 1 -16,0Z\" fill=\"#5a3f26\" stroke=\"#1d130b\" stroke-width=\".9\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"14\" ry=\"6\" fill=\"#a07a4a\" stroke=\"#1d130b\" stroke-width=\".9\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"7\" ry=\"3\" fill=\"none\" stroke=\"#6a4c2e\"/></svg>"
   },
   {
     "id": "tonneau",
@@ -3649,7 +3659,8 @@
         }
       ]
     },
-    "maison": "couvert maison : un fût de bois à hauteur de taille EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)"
+    "maison": "couvert maison : un fût de bois à hauteur de taille EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-15,-36Q-19,-16 -15,3A15,6.5 0 0 0 15,3Q19,-16 15,-36Z\" fill=\"#6a4c2e\" stroke=\"#15100a\" stroke-width=\".9\"/><ellipse cx=\"0\" cy=\"-36\" rx=\"15\" ry=\"6.5\" fill=\"#6a4c2e\" stroke=\"#15100a\" stroke-width=\".9\"/><path d=\"M-17,-24A17,7 0 0 0 17,-24M-17,-8A17,7 0 0 0 17,-8\" fill=\"none\" stroke=\"#1d1b1a\" stroke-width=\"2.4\"/></svg>"
   },
   {
     "id": "tonneaux-pile",
@@ -3964,7 +3975,8 @@
         }
       ]
     },
-    "maison": "couvert maison : une caisse de bois à hauteur de taille — même matière et même hauteur que la barrière de l’étalon MOYEN (LDB 14 l.81)"
+    "maison": "couvert maison : une caisse de bois à hauteur de taille — même matière et même hauteur que la barrière de l’étalon MOYEN (LDB 14 l.81)",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-27,-32L0,-18.5L0,13.5L-27,0Z\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-18.5L27,-32L27,0L0,13.5Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M0,-45.5L27,-32L0,-18.5L-27,-32Z\" fill=\"#8a6a44\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-27,-21.333333333333336L0,-7.833333333333334L27,-21.333333333333336\" fill=\"none\" stroke=\"#15131a\" stroke-width=\".8\" opacity=\".55\"/><path d=\"M-27,-10.666666666666668L0,2.833333333333332L27,-10.666666666666668\" fill=\"none\" stroke=\"#15131a\" stroke-width=\".8\" opacity=\".55\"/></svg>"
   },
   {
     "id": "coffre",
@@ -10388,7 +10400,8 @@
           "material": "fer-noirci"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M0,0V-96\" stroke=\"#1a1216\" stroke-width=\"4\"/><path d=\"M0,-90L34,-74L34,-26L26,-36L18,-28L10,-42L0,-38Z\" fill=\"#7c1f14\" stroke=\"#2a0b06\" stroke-width=\".9\"/><path d=\"M9,-70l16,22M9,-52l16,-12M17,-76v32\" stroke=\"#e2c06a\" stroke-width=\"1.6\" opacity=\".8\"/></svg>"
   },
   {
     "id": "barre-de-navire",
@@ -10705,7 +10718,8 @@
           "material": "feuillage"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><g stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"><circle cx=\"-11\" cy=\"-8\" r=\"11\" fill=\"#22361f\"/><circle cx=\"9\" cy=\"-10\" r=\"13\" fill=\"#22361f\"/><circle cx=\"-2\" cy=\"-17\" r=\"11\" fill=\"#3f5a30\"/></g></svg>"
   },
   {
     "id": "cabestan",
@@ -13206,7 +13220,8 @@
           "material": "os"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-2.7,-0.6000000000000001v.1M2.7,-0.6000000000000001v.1\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"5\" r=\"5\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M9.75,4.5v.1M14.25,4.5v.1\" stroke=\"#15131a\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"-9\" cy=\"7\" r=\"5\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-11.25,6.5v.1M-6.75,6.5v.1\" stroke=\"#15131a\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
   },
   {
     "id": "panneau",
@@ -14792,7 +14807,8 @@
           "material": "ombre"
         }
       ]
-    }
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M0,0V-88M-19,-64H19\" stroke=\"#3a2a1a\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M-17,-63l2,24l4,-8l3,11l3,-27ZM6,-63l2,20l4,-7l4,9l1,-22Z\" fill=\"#6a1c12\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-6,-96C-16,-99 -19,-108 -15,-114C-13,-107 -9,-103 -3,-100ZM6,-96C16,-99 19,-108 15,-114C13,-107 9,-103 3,-100Z\" fill=\"#d8cdb4\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-93\" r=\"7.5\" fill=\"#d8d2bf\" stroke=\"#15131a\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M-3.375,-93.75v.1M3.375,-93.75v.1\" stroke=\"#15131a\" stroke-width=\"3.75\" stroke-linecap=\"round\"/></svg>"
   },
   {
     "id": "fanal",

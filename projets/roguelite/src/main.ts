@@ -103,7 +103,7 @@ function raconterLaSalle(recit: J.RecitDeSalle, salle: ReturnType<typeof salleCo
 
 /** Ouvre l'écran du `combat` de la `salle` courante, entré ou repris (`J.combatRepris`), qui raconte la salle soldée. */
 const combattreDansLaSalle = (combat: Parameters<typeof ouvrirLeCombatDeSalle>[1], salle: ReturnType<typeof salleCourante>) =>
-  ouvrirLeCombatDeSalle(etat, combat, salle.destination, (recit) => raconterLaSalle(recit, salle));
+  ouvrirLeCombatDeSalle(etat, combat, (recit) => raconterLaSalle(recit, salle));
 
 /** La fiche ouverte, plein écran ; ou le panneau du service ouvert, posé sur le lieu (hameau, ou salle de l'expédition). */
 const ficheOuverte = (): string => (panneau?.type === 'heros' ? ecranDuHeros({ e: etat, congediement }, panneau.id, panneau.onglet) : '');
@@ -254,7 +254,7 @@ function demarrer(): void {
         const m = ouvert;
         const { combat } = ouvert.recit;
         ouvert = null; rendre();
-        return revoirLeCombat(combat, m.destination, () => { ouvert = m; rendre(); });
+        return revoirLeCombat(combat, () => { ouvert = m; rendre(); });
       }
       case 'rentrer': {
         if (!etat.expedition) return;

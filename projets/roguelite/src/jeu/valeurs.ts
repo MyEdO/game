@@ -21,6 +21,8 @@ import {
   sortsDuPlan,
   SORTES_DU_HAMEAU,
   type IdEtablissement,
+  type BandeDeLaLisiere,
+  type Lisiere,
 } from '../noyau';
 
 import { profil } from './outils';
@@ -200,31 +202,49 @@ export const roleDe = (carriere: string | undefined): Role | undefined => profil
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';
 
 export type TypeDeSalle = 'combat' | 'elite' | 'camp' | 'tresor' | 'rencontre' | 'autel' | 'puits' | 'blesse' | 'boss';
-/** Le décor d'une destination autour du plateau (`ui/habillage.ts`) : sa lisière, ses pierres (dessus, flanc éclairé,
- *  flanc à l'ombre), ses arbres (du plus sombre au plus clair) et si un feu y brûle. */
-export interface DecorDeDestination { lisiere: 'sapins' | 'buttes' | 'pics' | 'hardes'; pierre: readonly [string, string, string]; arbres: readonly [string, string]; feu: boolean }
+/** Une destination : son nom, son récit, son palier, ses salles, ses adversaires, son or, sa lumière, son terrain et la
+ *  lisière de son arène (`Lisiere` : le décor que le noyau pose autour de la zone jouable, au nord et à l'ouest, au fond
+ *  du plateau, et ses repères). */
 export interface Destination {
   id: string; nom: string; recit: string; palier: number; salles: number;
-  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string; decor: DecorDeDestination;
+  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string; lisiere: Lisiere;
 }
+/** Les bords du fond du plateau, où pousse la lisière d'une destination. */
+const AU_FOND = ['nord', 'ouest'] as const;
+/** L'orée d'une lisière de 5 cases : ses deux rangées du dehors, pleines ou semées à `densite`. */
+const oree = (decors: BandeDeLaLisiere['decors'], densite = 1): BandeDeLaLisiere => ({ de: 4, a: 5, densite, decors });
+/** Le bord d'une lisière de 5 cases : la rangée sous son orée, pleine ; les deux rangées contre l'arène ne portent que
+ *  les repères. */
+const bord = (decors: BandeDeLaLisiere['decors']): BandeDeLaLisiere => ({ de: 3, a: 3, densite: 1, decors });
 export const DESTINATIONS: readonly Destination[] = [
   { id: 'reikwald', nom: 'Lisière du Reikwald', palier: 0, salles: 4, or: 45, lumiere: 'jour', terrain: 'herbe',
-    decor: { lisiere: 'sapins', pierre: ['#868a78', '#5c6052', '#34382e'], arbres: ['#0b130e', '#182619'], feu: false },
+    lisiere: { largeur: 5, bords: AU_FOND,
+      bandes: [oree([{ decor: 'pin', poids: 1 }]), bord([{ decor: 'pin', poids: 62 }, { decor: 'rocher', poids: 18 }, { decor: 'buisson', poids: 20 }])],
+      reperes: [{ decor: 'souche', x: -2, y: 1 }, { decor: 'souche', x: 3, y: -2 }, { decor: 'tonneau', x: -1, y: 4 }, { decor: 'buisson', x: -1, y: 6 }] },
     recit: 'Des loups et des peaux-vertes rôdent le long de la route de la diligence.',
     meutes: [['gobelin', 'gobelin'], ['loup'], ['rat-geant', 'rat-geant'], ['brigand'], ['snotling', 'snotling', 'gobelin']],
     elites: [['orc'], ['brigand', 'loup']], boss: ['loup-funeste'] },
   { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule', terrain: 'dalle',
-    decor: { lisiere: 'buttes', pierre: ['#8e8a98', '#5e5b68', '#34323d'], arbres: ['#0c0e18', '#1a1d2b'], feu: true },
+    lisiere: { largeur: 5, bords: AU_FOND,
+      bandes: [oree([{ decor: 'arbre-mort', poids: 2 }, { decor: 'rocher', poids: 1 }], 0.35), bord([{ decor: 'tombe', poids: 40 }, { decor: 'arbre-mort', poids: 20 }, { decor: 'rocher', poids: 20 }, { decor: 'colonne-brisee', poids: 10 }, { decor: 'ossements', poids: 10 }])],
+      reperes: [{ decor: 'colonne-brisee', x: -2, y: 5 }, { decor: 'colonne-brisee', x: 4, y: -2 },
+        { decor: 'brasero', x: -1, y: 3 }, { decor: 'brasero', x: 3, y: -1 }] },
     recit: 'Les morts ne reposent plus sous les vieux tertres. Quelqu’un les réveille.',
     meutes: [['squelette', 'zombie'], ['zombie', 'zombie', 'zombie'], ['goule-de-crypte', 'zombie']],
     elites: [['squelette', 'squelette', 'goule-de-crypte'], ['chevalier-mort-vivant-revenant']], boss: ['necromancien', 'squelette', 'squelette'] },
   { id: 'hardes', nom: 'Clairière des hardes', palier: 2, salles: 5, or: 75, lumiere: 'couvert', terrain: 'terre',
-    decor: { lisiere: 'hardes', pierre: ['#8a8470', '#5e5946', '#36322a'], arbres: ['#100e0a', '#201a12'], feu: true },
+    lisiere: { largeur: 5, bords: AU_FOND,
+      bandes: [oree([{ decor: 'pin', poids: 1 }]), bord([{ decor: 'menhir', poids: 36 }, { decor: 'palissade', poids: 38 }, { decor: 'trophee-cranes', poids: 14 }, { decor: 'rocher', poids: 12 }])],
+      reperes: [{ decor: 'menhir', x: 2, y: -2 }, { decor: 'trophee-cranes', x: 1, y: -2 }, { decor: 'trophee-cranes', x: 3, y: -2 }, { decor: 'caisse', x: -2, y: 1 },
+        { decor: 'tonneau', x: -2, y: 2 }, { decor: 'brasero', x: -1, y: 4 }, { decor: 'brasero', x: 4, y: -1 }] },
     recit: 'Les hommes-bêtes se rassemblent autour d’une pierre de harde.',
     meutes: [['ungor', 'ungor'], ['gor', 'ungor'], ['ungor', 'ungor', 'ungor']],
     elites: [['gor', 'gor', 'ungor'], ['gor-combattant', 'ungor']], boss: ['minotaure', 'ungor'] },
   { id: 'autel', nom: 'Autel du Chaos', palier: 3, salles: 6, or: 100, lumiere: 'crepuscule', terrain: 'roche',
-    decor: { lisiere: 'pics', pierre: ['#75666a', '#4c3d42', '#291f24'], arbres: ['#12080a', '#201014'], feu: true },
+    lisiere: { largeur: 5, bords: AU_FOND,
+      bandes: [oree([{ decor: 'pin', poids: 3 }, { decor: 'arbre-mort', poids: 1 }]), bord([{ decor: 'menhir', poids: 40 }, { decor: 'rocher', poids: 30 }, { decor: 'colonne-brisee', poids: 30 }])],
+      reperes: [{ decor: 'autel', x: 2, y: -2 }, { decor: 'banniere-chaos', x: 2, y: -3 }, { decor: 'colonne-brisee', x: -2, y: 4 }, { decor: 'menhir', x: -2, y: 1 },
+        { decor: 'ossements', x: -1, y: -1 }, { decor: 'brasero', x: -1, y: 3 }, { decor: 'brasero', x: 4, y: -1 }] },
     recit: 'Un culte a dressé un autel aux Puissances de la Ruine. Il faut l’abattre.',
     meutes: [['cultiste', 'cultiste'], ['mutant', 'cultiste'], ['cultiste', 'cultiste', 'mutant']],
     elites: [['guerrier-du-chaos', 'cultiste'], ['mutant', 'mutant', 'cultiste']], boss: ['guerrier-du-chaos', 'troll'] },

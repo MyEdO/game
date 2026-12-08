@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { cell2Schema, deckCoverSchema, dir8Schema } from '../grammaire/valeurs';
 import { idDe } from '../grammaire/ref';
 import { document } from '../grammaire/document';
+import { refusDeSvg } from '../grammaire/svg';
 import { CAP_IDENTITE_PROP, PROP_CYLINDER_AXES, PROP_CYLINDER_SIDES } from '../props.types';
 
 export const file = 'props.json';
@@ -109,6 +110,7 @@ const doc = document(
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' } }).optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
+    svg: z.string().optional(),
   },
   {
     searchable: { label: 'Fouillable', hint: 'L’éditeur pré-arme l’action « fouiller » à la pose du décor' },
@@ -119,6 +121,10 @@ const doc = document(
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
+    svg: {
+      label: 'Dessin',
+      hint: 'Le dessin vectoriel du décor vu de trois quarts, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent, sans ombre portée. Il tient dans un cadre de 180 de large sur 220 de haut, le centre de sa case 200 sous le haut du cadre, au milieu de sa largeur ; la case s’y étend de 46 à gauche et à droite, de 23 en haut et en bas. Un décor sans dessin se montre par son volume.',
+    },
   },
   {
     codex: {
@@ -136,7 +142,9 @@ const doc = document(
     /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown };
+        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown; svg?: string };
+        const refus = e.svg === undefined ? null : refusDeSvg(e.svg, 'decor');
+        if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `${e.id} : le dessin ${refus}` });
         const regles = (['light', 'cover', 'opaque'] as const).filter((k) => e[k] !== undefined);
         if (regles.length && e.source === undefined && (typeof e.maison !== 'string' || !e.maison))
           ctx.addIssue({

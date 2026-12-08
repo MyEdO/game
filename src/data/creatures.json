@@ -1835,7 +1835,7 @@
       "page": 318
     },
     "appearance": {
-      "species": "griffon"
+      "species": "demigriffon"
     },
     "grantGroups": [
       "bete",
@@ -3046,7 +3046,7 @@
       "page": 325
     },
     "appearance": {
-      "species": "dragon"
+      "species": "vouivre"
     },
     "harvest": {
       "rarity": "rare",
@@ -5924,7 +5924,7 @@
       "page": 109
     },
     "appearance": {
-      "species": "griffon",
+      "species": "demigriffon",
       "armurePortee": true
     },
     "competenceDuCavalier": {
@@ -11457,7 +11457,7 @@
       "page": 34
     },
     "appearance": {
-      "species": "dragon"
+      "species": "vouivre"
     },
     "harvest": {
       "rarity": "rare",
@@ -78589,7 +78589,7 @@
       "page": 26
     },
     "appearance": {
-      "species": "volee-de-noctecorbes"
+      "species": "corbeau"
     },
     "grantGroups": [
       "bete"
@@ -87983,7 +87983,7 @@
       ]
     },
     "appearance": {
-      "species": "volee-de-noctecorbes"
+      "species": "corbeau"
     },
     "grantGroups": [
       "bete"
