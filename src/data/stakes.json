@@ -2551,6 +2551,10 @@
     "cascade": "combat",
     "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
     "form": "descripteur",
+    "rule": {
+      "id": "avantage",
+      "type": "regle"
+    },
     "source": {
       "book": "core-rulebook-5e",
       "page": 169,
