@@ -528,6 +528,10 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
+/** Le héros courtise le mécène de la colonie où se tient le groupe : il lui doit une Faveur de niveau `level`, que garde
+ *  l'état des mécènes (`EtatDeJeu.mecenes`) jusqu'à ce qu'il la rompe (`breakFavor`). Lustria 86 l.38 */
+export const courtiserUnMeceneSchema = nommerChamps(z.strictObject({ type: z.literal('courtiserUnMecene'), level: favorLevelSchema }), { type: { label: "type" }, level: { label: "niveau" } });
+
 /** LDB 23 l.139-153 */
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('grantFavor'),
@@ -703,6 +707,7 @@ export type Effect =
   | z.infer<typeof openCharacterCreatorSchema>
   | z.infer<typeof interludeSchema>
   | z.infer<typeof grantFavorSchema>
+  | z.infer<typeof courtiserUnMeceneSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -776,6 +781,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openCharacterCreatorSchema,
     interludeSchema,
     grantFavorSchema,
+    courtiserUnMeceneSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -826,6 +832,7 @@ nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
+nommerEffet(courtiserUnMeceneSchema, "Courtiser le mécène de la colonie");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");

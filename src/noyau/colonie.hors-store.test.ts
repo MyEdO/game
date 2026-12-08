@@ -5,9 +5,11 @@
  * prérequis d'une structure consommatrice et d'un Capitole ; une Activité de déforestation à double quart et à équipe,
  * dont l'échec Impressionnant expose à la maladie d'une règle optionnelle ; une Activité de construction, dont la
  * composition offre chaque structure avec son refus, paie son coût en Bois, consomme l'Activité et bâtit la structure au
- * niveau 1 au lieu du groupe (lot B2). Lustria 86 l.30, l.40, l.94, l.98 ; Lustria 88 l.15-19, l.39-41
+ * niveau 1 au lieu du groupe (lot B2) ; la vacance des structures que le ravitaillement ne soutient plus, le commerce
+ * extérieur qu'ouvre un port en fonction, les imports et exports du port de colonie, et le mécène (lot C-a).
+ * Lustria 86 l.30, l.36-40, l.74, l.94, l.98 ; Lustria 88 l.15-19, l.39-41
  *
- * Marchandise, sortes, croissance, règle, maladie et Activité DÉCLARÉES par la suite.
+ * Marchandise, sortes, croissance, règle, maladie, Activités et coque DÉCLARÉES par la suite.
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -25,7 +27,17 @@ import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeT
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
-import { ravitaillementDuLieu } from '../engine/croissances';
+import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
+import { prendreUneOffre } from './interactionsDExploration';
+import { echoppesDInterlude } from './interludeFlow';
+import { texteDe } from '../engine/journal.testkit';
+import { refusDuRepos } from './restFlow';
+import { refusDuMarche } from './landMarketFlow';
+import { currentPort } from './portFlow';
+import { withBourseMoney, bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
@@ -46,7 +58,30 @@ const REPUTATION = 'reputation-de-fixture';
 const REGLE = 'maladie-de-fixture';
 const MALADIE = 'fievre-de-fixture';
 const CONSTRUCTION = 'chantier-de-fixture';
+const PORT = 'port-de-fixture';
+const AUBERGE = 'auberge-de-fixture';
+const MECENAT = 'mecenat-de-fixture';
+const COQUE = 'coque-de-fixture';
 const RAVITAILLE = { kind: 'ravitaillement', min: 1 } as const;
+const A_L_INTERLUDE = { kind: 'interlude' } as const;
+const A_FLOT = { kind: 'contenanceAFlot', min: 10 } as const;
+const REFUS_DU_COMMERCE = 'Fixture : commerce refusé.';
+const MECENE = { kind: 'mecene' } as const;
+const auGroupe = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
+const DIX_CO = { montant: { brass: 2400 }, payeur: 'groupe' };
+const DIX_SOUS = { op: 'money', montant: { brass: 120 }, groupe: true };
+const OFFRES_DU_PORT = [
+  { id: 'importer-du-bois', label: 'Importer', flow: auGroupe({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
+  { id: 'importer-du-ravitaillement', label: 'Importer', flow: auGroupe({ op: 'echangerDuRavitaillement', n: 1 }), prix: DIX_CO, when: A_L_INTERLUDE, refus: { texte: REFUS_DU_COMMERCE } },
+  {
+    id: 'exporter-du-bois', label: 'Exporter', flow: auGroupe(DIX_SOUS), prix: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc: 10 }], payeur: 'groupe' },
+    when: { kind: 'all', of: [A_L_INTERLUDE, A_FLOT] }, refus: { texte: REFUS_DU_COMMERCE },
+  },
+  {
+    id: 'exporter-du-ravitaillement', label: 'Exporter', flow: auGroupe({ op: 'echangerDuRavitaillement', n: -1 }, DIX_SOUS),
+    when: { kind: 'all', of: [A_L_INTERLUDE, A_FLOT, RAVITAILLE] }, refus: { texte: REFUS_DU_COMMERCE },
+  },
+];
 const niveau = (enc: number, ravitaillement?: number, prerequis?: object) => ({
   cout: { montant: { brass: 0 }, objets: [{ fret: { id: BOIS }, enc }], payeur: 'groupe' },
   ...(prerequis ? { prerequis } : {}), ...(ravitaillement === undefined ? {} : { apporte: { ravitaillement } }), source,
@@ -60,10 +95,17 @@ const LIVRE = {
       RAVITAILLE, { kind: 'croissance', croissance: { id: CROISSANCE }, palier: REPUTATION }, { kind: 'not', of: { kind: 'etablissements', sortes: [SIEGE], min: 1 } },
     ] })] },
     { id: REMISE, type: 'lieux-services', label: 'Remise de fixture' },
+    { id: PORT, type: 'lieux-services', label: 'Port de fixture', niveaux: [niveau(150, -1, RAVITAILLE)], offres: OFFRES_DU_PORT },
+    { id: AUBERGE, type: 'lieux-services', label: 'Auberge de fixture', hebergement: true, niveaux: [niveau(150, -1, RAVITAILLE)] },
   ],
+  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 30, oars: { m: 3, crew: 4 }, traits: [] }, source }],
   'croissances.json': [{
     id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', source,
-    paliers: [{ id: REPUTATION, richesse: 2, prerequis: { kind: 'etablissements', sortes: [CONSOMMATRICE], min: 3 }, source }],
+    commerce: { kind: 'etablissements', sortes: [PORT], min: 1, enFonction: true },
+    paliers: [{ id: REPUTATION, richesse: 2, prerequis: { kind: 'any', of: [
+      { kind: 'etablissements', sortes: [CONSOMMATRICE], min: 3 },
+      { kind: 'all', of: [MECENE, { kind: 'etablissements', sortes: [CONSOMMATRICE], min: 2 }] },
+    ] }, source }],
   }],
   'reglesOptionnelles.json': [{
     type: 'reglesOptionnelles', id: REGLE, label: 'Maladie de fixture', ref: 'Lustria 88 l.17', maison: 'fixture', group: 'Activités',
@@ -76,6 +118,10 @@ const LIVRE = {
   'activities.json': [{
     type: 'activities', id: CONSTRUCTION, label: 'Chantier de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
     flow: { kind: 'effet', effet: { type: 'batir', sortes: [FERME, CONSOMMATRICE, SIEGE, REMISE] } },
+  }, {
+    type: 'activities', id: MECENAT, label: 'Mécénat de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
+    flow: { kind: 'effet', effet: { type: 'courtiserUnMecene', level: 'importante' } },
+    when: { kind: 'all', of: [{ kind: 'croissance', croissance: { id: CROISSANCE } }, { kind: 'not', of: MECENE }] }, refus: { texte: 'Fixture : pas de mécène à courtiser.' },
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const DES_IDS = catalogueAvec(LIVRE);
@@ -94,10 +140,13 @@ const ABATTAGE: Flow = {
   ],
 };
 
-/** Le catalogue de la suite, la règle de maladie posée à `regle`. */
-const catalogue = (regle: string = 'off'): Catalogue => {
+/** L'ordre de vacance (`ordre-de-vacance`, Lustria 86 l.30). */
+type Ordre = 'derniere-batie' | 'premiere-batie';
+
+/** Le catalogue de la suite, la règle de maladie posée à `regle`, l'ordre de vacance à `ordre`. */
+const catalogue = (regle: string = 'off', ordre: Ordre = 'derniere-batie'): Catalogue => {
   const { composition } = catalogueDuProcessus();
-  return catalogueAvec(LIVRE, { ...composition, regles: { ...composition.regles, [REGLE]: regle } });
+  return catalogueAvec(LIVRE, { ...composition, regles: { ...composition.regles, [REGLE]: regle, 'ordre-de-vacance': ordre } });
 };
 
 const ICI = lieuDeTest('comptoir');
@@ -106,14 +155,17 @@ let rang = 0;
 /** `n` établissements de la sorte `id` au niveau `niveau` (1 : bâtis). */
 const etablissements = (id: string, n: number, niveau = 1): PlaceService[] =>
   Array.from({ length: n }, () => ({ id: etablissementDeTest(`${id}-${rang++}`), kind: { id: sorte(id) }, niveau }));
-const lieu = (id: typeof ICI, services: PlaceService[] = []): MapPlace =>
-  ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, taille: 1, richesse: 1, croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) }, services });
+const lieu = (id: typeof ICI, services: PlaceService[] = []): MapPlace => ({
+  id, label: id, pos: { x: 0, y: 0 }, scene: { id }, port: { taille: 1, richesse: 1, production: [] }, market: { produits: [] },
+  croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) }, services,
+});
 
-/** Le banc sous la règle de maladie `regle`, un héros, le comptoir fait de `services`, le groupe posé à `ou`, `bois` points
- *  de Bois de fixture au fret du comptoir. */
-function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle = 'off' }: { services?: PlaceService[]; ou?: typeof ICI | null; bois?: number; regle?: string } = {}): Banc {
-  const h = combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' });
-  const banc = ouvrirLeBanc({ catalogue: catalogue(regle), graine: 3, desFixes: true, etat: { party: [h] } });
+/** Le banc sous la règle de maladie `regle` et l'ordre de vacance `ordre`, un héros à 20 CO, le comptoir fait de `services`,
+ *  le groupe posé à `ou`, `bois` points de Bois de fixture au fret du comptoir. */
+function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle = 'off', ordre = 'derniere-batie' as Ordre }: { services?: PlaceService[]; ou?: typeof ICI | null; bois?: number; regle?: string; ordre?: Ordre } = {}): Banc {
+  const cat = catalogue(regle, ordre);
+  const h = withBourseMoney(combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' }), { gold: 20, silver: 0, brass: 0 }, idsDeTest, cat);
+  const banc = ouvrirLeBanc({ catalogue: cat, graine: 3, desFixes: true, etat: { party: [h] } });
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(ICI, services), lieu(AILLEURS)] },
     fretDesLieux: bois ? { [ICI]: [{ uid: 'lot-de-fixture', cargoId: BOIS, enc: bois, basePriceGold: 0 }] } : {},
@@ -165,7 +217,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
 describe('le ravitaillement d’un lieu (Lustria 86 l.30)', () => {
   it('une ferme bâtie apporte +1, une consommatrice bâtie −1 ; une consommatrice au niveau 0 ne compte pas', () => {
     const cat = catalogue();
-    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ services }, cat);
+    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementEchange: {} });
     expect([
       somme(etablissements(FERME, 2)),
       somme([...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 1)]),
@@ -290,5 +342,209 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
       vraie(banc, RAVITAILLE),
       vraie(banc, prerequisDe(banc, CONSOMMATRICE)),
     ]).toEqual([true, true, true]);
+  });
+});
+
+/** Le comptoir sur le banc. */
+const comptoir = (banc: Banc) => banc.getState().worldMap!.places.find((p) => p.id === ICI)!;
+/** Les établissements vacants du comptoir, par id (`structuresVacantes`). */
+const vacantsIci = (banc: Banc) => [...structuresVacantes(comptoir(banc), conditionCtxDe(banc.getState()).monde!)];
+const ravitaillementIci = (banc: Banc) => ravitaillementDuLieu(comptoir(banc), conditionCtxDe(banc.getState()).monde!);
+const bourseDuColon = (banc: Banc) => toBrass(bourseOf(banc.getState().party[0]));
+/** Le banc, son interlude ouvert. */
+function aLInterlude(banc: Banc): Banc {
+  banc.setState({ screen: 'interlude' });
+  banc.actions.ouvrirLInterlude(1);
+  tirerSansEffet(banc.getState);
+  return banc;
+}
+/** Le port de fixture du comptoir, résolu (`servicesDuLieu`). */
+const portIci = (banc: Banc) => servicesDuLieu(banc.getState()).find((svc) => svc.kind === sorte(PORT))!;
+/** Prend l'offre `offreId` du port du comptoir : son refus (`refusDeLOffreDuService`), sinon la prise (`prendreUneOffre`). */
+function prendre(banc: Banc, offreId: string): string | null {
+  const svc = portIci(banc);
+  const refus = refusDeLOffreDuService(banc.getState(), svc.id, offreId);
+  if (refus) return refus;
+  const offre = svc.offres.find((o) => o.id === offreId)!;
+  prendreUneOffre(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offreId, clotures: [] });
+  return null;
+}
+const vacant = (label: string) => t('lieu.serviceVacant', { service: label });
+
+describe('la vacance des structures que le ravitaillement ne soutient plus (Lustria 86 l.30)', () => {
+  const ferme = etablissements(FERME, 1);
+  const [halle, port] = [etablissements(CONSOMMATRICE, 1), etablissements(PORT, 1)];
+  const services = [...ferme, ...halle, ...port];
+
+  it('une consommatrice de trop est vacante : la dernière bâtie, ou la première sous l’autre ordre ; le ravitaillement revient à 0', () => {
+    const derniere = monter({ services });
+    const premiere = monter({ services, ordre: 'premiere-batie' });
+    expect([vacantsIci(derniere), vacantsIci(premiere), ravitaillementIci(derniere), ravitaillementIci(premiere)])
+      .toEqual([[port[0].id], [halle[0].id], 0, 0]);
+  });
+
+  it('le ravitaillement rétabli rend la structure à sa fonction', () => {
+    const banc = monter({ services });
+    jouer(banc, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }] } });
+    expect([vacantsIci(banc), ravitaillementIci(banc)]).toEqual([[], 0]);
+  });
+
+  it('un vacant n’offre rien ni ne loge, mais compte aux établissements ; `enFonction` l’écarte', () => {
+    const auberge = etablissements(AUBERGE, 1);
+    const banc = monter({ services: [...ferme, ...etablissements(PORT, 1), ...auberge] });
+    const lePort = monter({ services: [...ferme, ...etablissements(PORT, 1), ...etablissements(AUBERGE, 1)], ordre: 'premiere-batie' });
+    const sortes = [sorte(AUBERGE)];
+    expect([
+      refusDuRepos(banc.getState(), auberge[0].id),
+      refusDeLOffreDuService(lePort.getState(), portIci(lePort).id, 'importer-du-bois'),
+      vraie(banc, { kind: 'etablissements', sortes, min: 1 }),
+      vraie(banc, { kind: 'etablissements', sortes, min: 1, enFonction: true }),
+    ]).toEqual([vacant('Auberge de fixture'), vacant('Port de fixture'), true, false]);
+  });
+});
+
+describe('le commerce extérieur, qu’ouvre un port en fonction (Lustria 86 l.74)', () => {
+  const ferme = () => etablissements(FERME, 1);
+  const commerce = (banc: Banc) => [currentPort(banc.getState) !== null, refusDuMarche(banc.getState())];
+  const sansCommerce = t('lieu.sansCommerce', { lieu: ICI });
+
+  it('sans port, ou le port vacant, ni port ni halle ; le port en fonction les ouvre', () => {
+    expect([
+      commerce(monter({ services: ferme() })),
+      commerce(monter({ services: [...ferme(), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] })),
+      commerce(monter({ services: [...ferme(), ...etablissements(PORT, 1)] })),
+    ]).toEqual([[false, sansCommerce], [false, sansCommerce], [true, null]]);
+  });
+});
+
+describe('les imports du port de colonie (Lustria 86 l.36-37)', () => {
+  const colonie = () => [...etablissements(FERME, 1), ...etablissements(PORT, 1)];
+
+  it('hors interlude, l’import se refuse', () => {
+    expect(prendre(monter({ services: colonie() }), 'importer-du-bois')).toBe(REFUS_DU_COMMERCE);
+  });
+
+  it('à l’interlude, 10 CO importent 10 Bois au fret du lieu, ou le ravitaillement d’une ferme ; le ravitaillement tombe à l’interlude suivant', () => {
+    const banc = aLInterlude(monter({ services: colonie() }));
+    const avant = bourseDuColon(banc);
+    expect([prendre(banc, 'importer-du-bois'), prendre(banc, 'importer-du-ravitaillement')]).toEqual([null, null]);
+    expect([boisIci(banc), avant - bourseDuColon(banc), ravitaillementIci(banc)]).toEqual([10, 4800, 1]);
+    banc.getState().fenetreValider('interlude');
+    banc.getState().fenetreValider('interlude');
+    aLInterlude(banc);
+    expect([banc.getState().ravitaillementEchange, ravitaillementIci(banc), boisIci(banc)]).toEqual([{}, 0, 10]);
+  });
+});
+
+describe('les exports du port de colonie (Lustria 86 l.40)', () => {
+  /** Le banc d'une colonie de `fermes` fermes et d'un port, `bois` points de Bois au fret, une coque de fixture à quai
+   *  chargée de `cale` points (aucune : `null`), à l'interlude ou non. */
+  function colonie({ fermes = 1, bois = 0, cale = 0 as number | null, interlude = true } = {}): Banc {
+    const banc = monter({ services: [...etablissements(FERME, fermes), ...etablissements(PORT, 1)], bois });
+    if (cale !== null) banc.setState({ vessel: { vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: cale ? [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] : [] } });
+    return interlude ? aLInterlude(banc) : banc;
+  }
+  const fretRefuse = t('eff.fretRefuse', { cargo: 'Bois de fixture', n: 10, stock: 0 });
+
+  it('l’export de Bois se refuse hors interlude, sans coque à quai, sur une coque trop pleine, ou sans Bois au fret', () => {
+    expect([
+      prendre(colonie({ bois: 30, interlude: false }), 'exporter-du-bois'),
+      prendre(colonie({ bois: 30, cale: null }), 'exporter-du-bois'),
+      prendre(colonie({ bois: 30, cale: 21 }), 'exporter-du-bois'),
+      prendre(colonie({}), 'exporter-du-bois'),
+    ]).toEqual([REFUS_DU_COMMERCE, REFUS_DU_COMMERCE, REFUS_DU_COMMERCE, fretRefuse]);
+  });
+
+  it('10 Bois au fret partent pour 10 s, la coque à 20 points de cale libres', () => {
+    const banc = colonie({ bois: 30, cale: 10 });
+    const avant = bourseDuColon(banc);
+    expect(prendre(banc, 'exporter-du-bois')).toBeNull();
+    expect([boisIci(banc), bourseDuColon(banc) - avant]).toEqual([20, 120]);
+  });
+
+  it('l’excédent d’une ferme se vend pour 10 s sans vacance ; sans excédent, la vente se refuse', () => {
+    const banc = colonie({ fermes: 2 });
+    const avant = bourseDuColon(banc);
+    expect([prendre(colonie({ fermes: 1 }), 'exporter-du-ravitaillement'), prendre(banc, 'exporter-du-ravitaillement')]).toEqual([REFUS_DU_COMMERCE, null]);
+    expect([bourseDuColon(banc) - avant, ravitaillementIci(banc), vacantsIci(banc), prendre(banc, 'exporter-du-ravitaillement')]).toEqual([120, 0, [], REFUS_DU_COMMERCE]);
+  });
+});
+
+describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => {
+  /** Une colonie d'une ferme et d'un port, 30 points de Bois au fret, une coque de fixture à quai chargée de `cale` points,
+   *  son interlude ouvert. */
+  function colonie(cale: number): Banc {
+    const banc = monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)], bois: 30 });
+    banc.setState({ vessel: { vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] } });
+    return aLInterlude(banc);
+  }
+  const dernierTexte = (banc: Banc) => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
+
+  it('la phase des achats s’ouvre et liste les quatre offres du port, prises par le verbe `prendreLOffre`', () => {
+    const banc = colonie(10);
+    const port = portIci(banc).id;
+    expect([banc.getState().interlude!.phase, echoppesDInterlude(banc.getState()).map((e) => [e.id, e.geste])]).toEqual(['achats', [
+      [`${port}/importer-du-bois`, { verbe: 'prendreLOffre', args: [port, 'importer-du-bois'] }],
+      [`${port}/importer-du-ravitaillement`, { verbe: 'prendreLOffre', args: [port, 'importer-du-ravitaillement'] }],
+      [`${port}/exporter-du-bois`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-bois'] }],
+      [`${port}/exporter-du-ravitaillement`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-ravitaillement'] }],
+    ]]);
+    banc.getState().prendreLOffre(port, 'importer-du-bois');
+    expect(boisIci(banc), 'l’import pose 10 Bois au fret').toBe(40);
+  });
+
+  it('aux achats, l’export sur une coque trop pleine se refuse par son propre refus', () => {
+    const banc = colonie(21);
+    const port = portIci(banc).id;
+    banc.getState().prendreLOffre(port, 'exporter-du-bois');
+    expect([boisIci(banc), dernierTexte(banc)]).toEqual([30, REFUS_DU_COMMERCE]);
+  });
+});
+
+describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
+  const reputation: Condition = { kind: 'croissance', croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) }, palier: REPUTATION };
+  /** L'interlude ouvert d'une colonie à deux structures de la réputation, son mécène courtisé par le colon. */
+  function courtise(): Banc {
+    const banc = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
+    pratiquer(banc.getState, 'colon', MECENAT);
+    return banc;
+  }
+  const faveur = (banc: Banc) => banc.getState().favors.find((f) => f.id === banc.getState().mecenes[ICI]?.faveur);
+
+  it('courtisé, il donne la Réputation établie à deux structures, contre une Faveur importante due ; un second se refuse', () => {
+    const sans = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
+    const banc = courtise();
+    expect([vraie(sans, reputation), vraie(banc, reputation), faveur(banc)?.level, faveur(banc)?.sens, faveur(banc)?.heroId])
+      .toEqual([false, true, 'importante', 'due', 'colon']);
+    const faveurs = banc.getState().favors.length;
+    pratiquer(banc.getState, 'colon', MECENAT);
+    expect(banc.getState().favors).toHaveLength(faveurs);
+  });
+
+  it('la Faveur acquittée par une Activité garde le mécène ; rompue, la colonie perd sa Réputation établie', () => {
+    const banc = courtise();
+    const id = faveur(banc)!.id;
+    banc.getState().solderLaFaveur('colon', id);
+    expect([vraie(banc, reputation), faveur(banc)?.id]).toEqual([true, id]);
+    banc.getState().rompreLaFaveur('colon', id);
+    expect([vraie(banc, reputation), banc.getState().mecenes]).toEqual([false, {}]);
+  });
+});
+
+describe('la sauvegarde de l’échange de ravitaillement et des mécènes (Lustria 86 l.37, l.38)', () => {
+  it('l’aller-retour les garde ; la porte refuse un lieu absent, un échange nul ou un mécène sans sa Faveur', () => {
+    const banc = aLInterlude(monter({ services: [...etablissements(FERME, 3), ...etablissements(CONSOMMATRICE, 2), ...etablissements(PORT, 1)] }));
+    expect(prendre(banc, 'importer-du-ravitaillement')).toBeNull();
+    pratiquer(banc.getState, 'colon', MECENAT);
+    type Donnees = { ravitaillementEchange: Record<string, number>; mecenes: Record<string, { faveur: string }> };
+    const save = JSON.parse(sauverLeBanc(banc)) as { data: Donnees };
+    const avec = (data: Partial<Donnees>) => lireSave(JSON.stringify({ ...save, data: { ...save.data, ...data } }), null, catalogueDu(banc.getState()));
+    const lue = avec({});
+    expect(typeof lue === 'object' && [lue.data.ravitaillementEchange, lue.data.mecenes]).toEqual([{ [ICI]: 1 }, { [ICI]: save.data.mecenes[ICI] }]);
+    expect([
+      avec({ ravitaillementEchange: { 'lieu-inconnu': 1 } }),
+      avec({ ravitaillementEchange: { [ICI]: 0 } }),
+      avec({ mecenes: { [ICI]: { faveur: 'faveur-inconnue' } } }),
+    ]).toEqual(['sceneInvalide', 'sceneInvalide', 'sceneInvalide']);
   });
 });

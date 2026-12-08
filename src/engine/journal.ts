@@ -186,6 +186,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
+  | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
