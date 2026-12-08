@@ -26,9 +26,13 @@ import {
   estOpDuFretDuLieu,
   estOpDuRavitaillementDuLieu,
   estOpDuTrajet,
+  estOpDesLieux,
+  estOpDeTirageCommun,
   resolveFormula,
+  type DemandeDe,
   type GameOp,
   type NomDOpDuTrajet,
+  type OpDesLieux,
   type OpDuTrajet,
 } from '../engine/ops';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
@@ -44,14 +48,27 @@ import { mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } fr
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffects';
+import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { valeurSansTirage, type Referent } from '../engine/formule';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
-import { apporterDuFret, echangerDuRavitaillement, refusDApporterDuFret, refusDEchangerDuRavitaillement } from './fretDesLieux';
+import {
+  apporterDuFret,
+  defricher,
+  echangerDuRavitaillement,
+  jungleQuiAvance,
+  poserAuLieu,
+  refusDApporterDuFret,
+  refusDEchangerDuRavitaillement,
+  refusDeLEtatDuLieu,
+} from './fretDesLieux';
+import { choixDesDestructions, detruireDesStructures } from './developpement';
+import { sinistrerLesCoques } from './possessionsFlow';
+import { findTableEntry } from '../engine/tables';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { crediterLesPx } from './partyFlow';
 import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
@@ -165,7 +182,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): string | null =>
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s)
         : estOpDuFretDuLieu(o) ? refusDApporterDuFret(s, o.cargo.id)
-          : estOpDuRavitaillementDuLieu(o) ? refusDEchangerDuRavitaillement(s) : null);
+          : estOpDuRavitaillementDuLieu(o) ? refusDEchangerDuRavitaillement(s)
+            : estOpDesLieux(o) ? refusDeLEtatDuLieu(s) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de l'étape qui la
@@ -179,6 +197,7 @@ export interface ContexteDuMonde {
   source?: string;
   bete?: string;
   des?: ReadonlyMap<string, number>;
+  groupe?: string;
 }
 
 /** Joue les ops du MONDE de `ops`, une fois chacune, et rend le reste (à appliquer aux cibles) et les lignes du journal.
@@ -209,6 +228,8 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(get, set, o.objet.id, o.count, o.portee)];
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
+  if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
+  if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const portee = o.groupe === 'compagnie' ? o.groupe : undefined;
   const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
@@ -240,4 +261,43 @@ function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 't
   const devots = get().party.filter((h) => !h.dead && ctx.heros().includes(h.id) && priestCult(h) === dieu);
   for (const h of devots) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'gods', id: dieu }, { nature: 'diviniteTiree', devots: devots.map(nomDe) })];
+}
+
+/** Les lignes d'une op à dés tirés selon l'état (`DemandeDe`) : la demande s'ouvre à la porte dans la grappe de
+ *  `ctx.groupe`, et l'op se rejoue à la chute du dé. */
+function lignesOuDe(set: Set, o: GameOp, ctx: ContexteDuMonde, r: EntreeDuJournal[] | DemandeDe): EntreeDuJournal[] {
+  if (Array.isArray(r)) return r;
+  ouvrirLeDeDuMonde(set, o, ctx, r, ctx.groupe);
+  return [];
+}
+
+/** L'op `o` sur l'état du lieu du groupe. Lustria 87 l.11, l.15-47, l.75, l.91 */
+function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieux['op'] }>, ctx: ContexteDuMonde): LigneDuMonde[] {
+  switch (o.op) {
+    case 'detruireDesStructures': {
+      const flow = choixDesDestructions(get(), o);
+      if (!flow) return lignesOuDe(set, o, ctx, detruireDesStructures(get, set, o, ctx.des));
+      jouerFlowEntier(runFlow(get, set, flow, ctx.label, undefined, { heroId: garanti(ctx.heros()[0], o.op, 'héros visé'), ...(ctx.source ? { source: ctx.source } : {}) }));
+      return [];
+    }
+    case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des));
+    case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
+    case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
+    case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations);
+    case 'defricher': return defricher(get, set);
+  }
+}
+
+/** UN tirage sur la table de l'op (son dé à la porte, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
+ *  chaque porteur du groupe (`on: 'porteurs'`). Lustria 87 l.51 */
+function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const cat = catalogueDu(get());
+  const cle = cleDeDe(0, 'tirage');
+  const jet = ctx.des?.get(cle);
+  const table = findEffectTableById(o.table.id, cat);
+  if (jet === undefined) return lignesOuDe(set, o, ctx, { cle, spec: effectTableDie(o.table.id, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
+  const rangee = findTableEntry(table.entries, jet);
+  const heroId = garanti(ctx.heros()[0], o.op, 'héros visé');
+  jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
+  return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, o.table.id, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, o.table.id, 'libellé de rangée')) })];
 }

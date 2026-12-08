@@ -5,6 +5,7 @@
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import { possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -14,6 +15,10 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDuHeros, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
+import { coquesAQuai, nomDuNavire } from './carriers';
+import { catalogueDu } from '../engine/catalogueDu';
+import { cleDeDe, type DemandeDe } from '../engine/ops';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import type { Jeu } from './etat';
@@ -272,6 +277,15 @@ export function detruireLaPossession(set: Set, uid: string): void {
   set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, destroyed: true } : p)) }));
 }
 
+/** Le navire de campagne `vessel` perdu : levé de l'état, et le navire possédé qui le porte (même fiche de véhicule), avec
+ *  ce qu'il embarque, détruits ; rend ce navire possédé, `undefined` sans lui. MDG 13 l.674 ; Lustria 87 l.35 */
+export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: { vehicleId: string }): Possession | undefined {
+  const sombre = get().possessions.find((p) => p.nature === 'navire' && p.vehicleId === vessel.vehicleId && !p.destroyed);
+  const coule = (p: Possession) => p.uid === sombre?.uid || (p.location.kind === 'embarquee' && p.location.hostUid === sombre?.uid);
+  set({ vessel: null, possessions: get().possessions.map((p) => (sombre && coule(p) ? { ...p, destroyed: true } : p)) });
+  return sombre;
+}
+
 /** Ajoute un trait appris (`learnedTraits`, nature `bete` uniquement — LDB 23 → LDB 85, dresse-*). */
 export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: string, valeur?: number): void {
   const tire = findTraitById(traitId)?.bonusDeCaracteristiqueAppris !== undefined;
@@ -310,4 +324,29 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
     cederLaPossession: (possessionUid) => cederLaPossession(get, set, possessionUid),
     apprendreLeTrait: (uid, traitId, valeur) => apprendreLeTrait(get, set, uid, traitId, valeur),
   } satisfies FabriqueDuNoyau;
+}
+
+/** Joue le sinistre des coques au lieu du groupe (`coquesAQuai`) : chaque coque détruite sur son d100 (clé
+ *  `cleDeDe(i, 'coque')`, posé dans `des`) ≤ `chance`, le navire de campagne levé avec le navire possédé qui le porte ; ou
+ *  la demande du premier dé manquant. Sans position, rien. Lustria 87 l.35 */
+export function sinistrerLesCoques(get: Get, set: Set, chance: number, des: ReadonlyMap<string, number> | undefined): EntreeDuJournal[] | DemandeDe {
+  const lieu = positionDuGroupe(get())?.lieu;
+  if (lieu === undefined) return [];
+  const cat = catalogueDu(get());
+  const coques = coquesAQuai(get(), lieu).map((c) => ({ c, nom: 'vessel' in c ? nomDuNavire(c.vessel, cat) : dataLabel(possessionLabel(c.possession, cat)) }));
+  const jets: number[] = [];
+  for (const [i, { nom }] of coques.entries()) {
+    const cle = cleDeDe(i, 'coque');
+    const jet = des?.get(cle);
+    if (jet === undefined) return { cle, spec: { n: 1, sides: 100 }, libelle: t('op.sinistreDesCoques.de', { nom }) };
+    jets.push(jet);
+  }
+  return coques.filter((_, i) => jets[i] <= chance).map(({ c, nom }) => {
+    if ('vessel' in c) {
+      perdreLeNavireDeCampagne(get, set, c.vessel);
+      return entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom });
+    }
+    detruireLaPossession(set, c.possession.uid);
+    return entreeDeDonnee({ category: 'vehicles', id: c.possession.vehicleId }, { nature: 'coqueSinistree', nom });
+  });
 }

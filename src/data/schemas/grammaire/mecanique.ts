@@ -843,6 +843,31 @@ const DECLARATIONS_D_OPS = {
    *  où se tient le groupe (`EtatDeJeu.ravitaillementEchange`, `noyau/fretDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */
   echangerDuRavitaillement: nommerChamps(z.strictObject({ op: z.literal('echangerDuRavitaillement'), n: z.number().int().refine((n) => n !== 0, 'un échange de ravitaillement nul ne change rien') }), { op: { label: "opération" }, n: { label: "fermes (signé)" } }),
+  /** Ops du MONDE des LIEUX (`OPS_DES_LIEUX`, `engine/faitsDOp.ts`), jouées au lieu où se tient le groupe ; refusées sans
+   *  position. `detruireDesStructures` — `n` établissements bâtis des `sortes` détruits, choisis par la règle
+   *  `choix-des-destructions` ; une sorte qui se détruit à la place (`detruiteALaPlace`) s'y substitue au choix du joueur,
+   *  une par structure, toutes d'une seule (`unique`) ou jamais (`aucune`) (`noyau/developpement.ts`). Lustria 86 l.48 ;
+   *  Lustria 87 l.11, l.15-47 */
+  detruireDesStructures: nommerChamps(z.strictObject({
+    op: z.literal('detruireDesStructures'), n: z.number().int().min(1), sortes: refs('serviceDeLieu', { min: 1 }),
+    substitution: enumNomme({ unique: 'Une seule à la place de toutes', aucune: 'Aucune à la place' }).optional(),
+  }), { op: { label: "opération" }, n: { label: "structures" }, sortes: { label: "sortes", texte: { regime: "technique" } }, substitution: { label: "substitution" } }),
+  /** `sinistreDesCoques` — chaque coque à quai au lieu du groupe (le navire de campagne en escale, les navires possédés au
+   *  lieu) est détruite sur un d100 ≤ `chance`. Lustria 87 l.35 */
+  sinistreDesCoques: nommerChamps(z.strictObject({ op: z.literal('sinistreDesCoques'), chance: z.number().int().min(1).max(100) }), { op: { label: "opération" }, chance: { label: "chance (%)" } }),
+  /** `annoncerLaRuine` — la ruine du lieu du groupe, qui tombe à l'ouverture du prochain interlude (`EtatDeJeu.ruinesAnnoncees`).
+   *  Lustria 87 l.15 */
+  annoncerLaRuine: nommerChamps(z.strictObject({ op: z.literal('annoncerLaRuine') }), { op: { label: "opération" } }),
+  /** `bloquerLePort` — le blocus du lieu du groupe (`EtatDeJeu.blocus`). Lustria 87 l.75 */
+  bloquerLePort: nommerChamps(z.strictObject({ op: z.literal('bloquerLePort') }), { op: { label: "opération" } }),
+  /** `jungleQuiAvance` — les Déforestations dues au lieu du groupe avant toute Construction (`EtatDeJeu.jungle`) portées à
+   *  `deforestations`. Lustria 87 l.91 */
+  jungleQuiAvance: nommerChamps(z.strictObject({ op: z.literal('jungleQuiAvance'), deforestations: z.number().int().min(1) }), { op: { label: "opération" }, deforestations: { label: "Déforestations dues" } }),
+  /** `defricher` — une Déforestation due de moins au lieu du groupe (`EtatDeJeu.jungle`). Lustria 87 l.91 */
+  defricher: nommerChamps(z.strictObject({ op: z.literal('defricher') }), { op: { label: "opération" } }),
+  /** `tirageCommun` — op du MONDE : une rangée de la table `table` tirée UNE fois (dé à la porte), ses ops jouées sur
+   *  chaque porteur du groupe, cible `porteurs` (`noyau/opsDuMonde.ts`). Lustria 87 l.51 */
+  tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), table: ref('table') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
   /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/faitsDOp.ts`) : jouées sur la carte et les attitudes de l'état
    *  (`noyau/tenueFlow.ts`). MSRC 13 l.185 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
@@ -1785,7 +1810,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', testeur: 'Le héros qui a jeté le Test', ...LIBELLES_D_ACTEUR });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', testeur: 'Le héros qui a jeté le Test', ...LIBELLES_D_ACTEUR });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
  *  Resserré depuis `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) : les 9 JSON ne
@@ -2007,6 +2032,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Pendant un interlude', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlude') }), { kind: { label: "type" } }), 'conditionDe', 'condition.interlude')),
     // Lustria 86 l.38
     variante('Mécène d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mecene'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.mecene')),
+    // Lustria 87 l.75
+    variante('Blocus d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('blocus'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.blocus')),
+    // Lustria 87 l.91
+    variante('La jungle avance sur un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jungle'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.jungle')),
     variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), regle: ref('regleOptionnelle'), valeur: ruleValueSchema }), { kind: { label: "type" }, regle: { label: "règle" }, valeur: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),
@@ -2629,6 +2658,13 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   payerEnObjets: 'Payer en objets (groupe)',
   apporterDuFret: 'Apporter du fret au lieu du groupe',
   echangerDuRavitaillement: 'Importer ou vendre du ravitaillement au lieu du groupe',
+  detruireDesStructures: 'Détruire des structures au lieu du groupe',
+  sinistreDesCoques: 'Sinistre des coques à quai au lieu du groupe',
+  annoncerLaRuine: 'Annoncer la ruine du lieu du groupe',
+  bloquerLePort: 'Bloquer le port du lieu du groupe',
+  jungleQuiAvance: 'La jungle avance sur le lieu du groupe',
+  defricher: 'Défricher la jungle du lieu du groupe',
+  tirageCommun: 'Tirage commun sur une table (héros visés)',
   changerDeTenant: 'Changer le tenant d’un lieu',
   presenceDeFaction: 'Présence d’une faction en un lieu',
   poserAttitude: 'Attitude d’une faction envers une autre',

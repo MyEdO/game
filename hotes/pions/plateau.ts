@@ -4,22 +4,26 @@
  * leur terrain, voilées si elles ne sont qu'explorées, les cases hors de la zone jouable (`TerrainEnVue.zoneJouable`)
  * en décor, sans geste, perdues dans la pénombre en s'éloignant de la zone, la zone jouable cernée de son liseré, les
  * arêtes par leur pièce, les décors en volumes ou en dessins, sous le voile de l'ambiance (`TerrainEnVue.palier`), et
- * au-delà des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`).
+ * au-delà des bords le hors-carte que le noyau en dit (`TerrainEnVue.horsCarte`). Chaque case se dessine à sa couche
+ * montrée : levée à sa hauteur, sur ses flancs dressés de leur pied, et la coque d'un navire dessiné sous ses ponts
+ * (`TerrainEnVue.coques`).
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
-import type { FaceEnVue, TerrainEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 import { hasard, melange } from '../kit/peinture';
 
 /** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer (la
  *  zone jouable, et les décors dessinés debout sur elle et sur ses cases voisines) et le centre au sol d'un pion de `n`
- *  cases de côté posé en (x, y). */
+ *  cases de côté posé en (x, y) à la couche `z`, à la hauteur de sa case (`TerrainEnVue.hauteursParCouche`). */
 export interface Plateau {
   terrain: TerrainEnVue;
   svg: string;
   cadrage: Boite;
-  centre(x: number, y: number, n: number): [number, number];
+  centre(x: number, y: number, n: number, z: number): [number, number];
+  /** Le centre de la case (x, y) d'un pion de `n` cases de côté, au plan du sol, sans hauteur : son rang de profondeur. */
+  pied(x: number, y: number, n: number): [number, number];
 }
 
 /** L'échelle d'une figurine (dessinée pour une case de 92 px de large) sur la case isométrique. */
@@ -41,11 +45,11 @@ const VOILE_DE_L_EXPLORE = 0.45;
 /** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
 export const PIED_DU_PION = [50, 130] as const;
 
-/** La position d'un pion de `n` cases de côté posé en (x, y) sur `plateau` : son centre au sol, le coin de sa boîte,
- *  son rang de profondeur et son échelle. */
-export function placeDuPion(plateau: Plateau, x: number, y: number, n: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
-  const [px, py] = plateau.centre(x, y, n);
-  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(py), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
+/** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
+ *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `Plateau.pied`) et son échelle. */
+export function placeDuPion(plateau: Plateau, x: number, y: number, n: number, z: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
+  const [px, py] = plateau.centre(x, y, n, z);
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
 }
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;
@@ -173,21 +177,17 @@ const dessusCouvert = (id: string, n: [number, number], e: [number, number], o: 
 /** Les variables CSS des tuiles de motif d'une case : ses deux tons et sa `teinte`. */
 const tonsDuMotif = ([clair, sombre]: readonly [string, string], teinte: string) => ` style="--clair:${clair};--sombre:${sombre};--teinte:${teinte}"`;
 
-/** Le bloc plein de la case (x, y), haut de `hauteur` pixels, teint de `couleur` : ses deux flancs tournés vers le
- *  regard (les côtés +x et +y), couverts de la tuile de flanc `motif.flanc` de son terrain s'il en porte une, sinon de
- *  rangs d'assises s'il est `bati`, puis son dessus, couvert de sa tuile de dessus s'il en porte une. */
-function bloc(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, motif: { dessus: string | null; flanc: string | null; style: string }): string {
-  const [n, e, sud, o] = [point(x - 0.5, y - 0.5), point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
-  const leve = ([px, py]: [number, number], dh = hauteur) => `${px},${py - dh}`;
-  const haut = ([px, py]: [number, number]): [number, number] => [px, py - hauteur];
-  const dessus = `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="${TONS.dessus(couleur)}" ${TRAIT}/>`
-    + (motif.dessus ? dessusCouvert(motif.dessus, haut(n), haut(e), haut(o), motif.style) + `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="none" ${TRAIT}/>` : '');
-  if (motif.flanc) return flancCouvert(motif.flanc, sud, e, hauteur, 'ombre', motif.style) + flancCouvert(motif.flanc, o, sud, hauteur, 'clair', motif.style) + dessus;
+/** Les flancs du bloc de la case (x, y), hauts de `hauteur` pixels depuis le sol, teints de `couleur` : ses deux flancs
+ *  tournés vers le regard (les côtés +x et +y), couverts de la tuile de flanc `flanc` de son terrain s'il en porte une,
+ *  sinon de rangs d'assises s'il est `bati`. Son dessus est la case levée (`dessinerLePlateau`). */
+function flancs(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, flanc: string | null, style: string): string {
+  const [e, sud, o] = [point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
+  if (flanc) return flancCouvert(flanc, sud, e, hauteur, 'ombre', style) + flancCouvert(flanc, o, sud, hauteur, 'clair', style);
+  const leve = ([px, py]: [number, number], dh: number) => `${px},${py - dh}`;
   let rangs = '';
   for (let k = 1; bati && k * ASSISE < hauteur - ASSISE / 2; k++) rangs += `M${leve(e, k * ASSISE)}L${leve(sud, k * ASSISE)}L${leve(o, k * ASSISE)}`;
   return pan(e, sud, hauteur, couleur) + pan(sud, o, hauteur, couleur)
-    + (rangs && `<path d="${rangs}" fill="none" stroke="#15131a" stroke-width=".8" opacity=".55"/>`)
-    + dessus;
+    + (rangs && `<path d="${rangs}" fill="none" stroke="#15131a" stroke-width=".8" opacity=".55"/>`);
 }
 
 /** Le produit vectoriel de `u` par `v`. */
@@ -271,6 +271,15 @@ const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boole
   const largeur = cadreDuDessin(svg)[2];
   const k = +echelleDuDecor(id).toFixed(4);
   return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins)}</g>`;
+};
+
+/** La coque `c` (`TerrainEnVue.coques`) posée à la flottaison sous le centre de ses ponts, à l'échelle des figurines,
+ *  retournée si son cap le demande : un renvoi à son dessin (`renvoiAuDessin`), dans le cadre de son plan
+ *  (`cadreDeLaCoque`, `src/data/schemas/grammaire/svg.ts`). */
+const dessinDeLaCoque = ({ id, centre: [x, y], dessin: { svg, miroir } }: TerrainEnVue['coques'][number], point: (x: number, y: number) => [number, number], dessins: Map<string, string>) => {
+  const [cx, cy] = point(x, y);
+  const k = +ECHELLE_DES_FIGURINES.toFixed(4);
+  return `<g class="coque" data-cle="${id}" transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${renvoiAuDessin(svg, dessins)}</g>`;
 };
 
 /** Le rayon du voile de l'ambiance, en part de la somme des côtés de la zone jouable fois la largeur d'une case : le
@@ -409,17 +418,24 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const genre = x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h ? 'case' : 'hors-zone';
     const opacite = (c.vue === 1 ? VOILE_DE_L_EXPLORE : 1) * (1 - perdueHorsDeLaZone(terrain, x, y));
     const voile = opacite < 1 ? ` opacity="${+opacite.toFixed(3)}"` : '';
-    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="${genre}" data-cle="${x},${y}"`, voile, c.hauteurM > 0 ? null : motifs.tuile(c.terrain, 'dessus'));
-    s += sol.sol;
-    brins += sol.brins;
-    if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.teintes[0], c.bati, { dessus: motifs.tuile(c.terrain, 'dessus'), flanc: motifs.tuile(c.terrain, 'flanc'), style: tonsDuMotif(c.teintes, c.teintes[0]) })}</g>`]);
+    const cle = cleDeLaCase(x, y, c.z);
+    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="${genre}" data-cle="${cle}"`, voile, motifs.tuile(c.terrain, 'dessus'));
+    if (c.hauteurM <= 0) {
+      s += sol.sol;
+      brins += sol.brins;
+      return;
+    }
+    const [haut, pied] = [c.hauteurM * pixelsParMetre, Math.max(0, c.piedM) * pixelsParMetre];
+    const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile} transform="translate(0,${-pied})">${flancs(point, x, y, haut - pied, c.teintes[0], c.bati, motifs.tuile(c.terrain, 'flanc'), tonsDuMotif(c.teintes, c.teintes[0]))}</g>` : '';
+    blocs.push([depth(x, y, dims), `${dresse}<g class="levee" transform="translate(0,${-haut})">${sol.sol}${sol.brins}</g>`]);
   });
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
+  const dessins = new Map<string, string>();
   s += brins
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`
     + terrain.lueurs.map((l) => lueur(l, point)).join('');
-  const dessins = new Map<string, string>();
   const debout: [number, string][] = [
+    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, point, dessins)]),
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
@@ -443,6 +459,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     terrain,
     svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs}${[...dessins.values()].join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
-    centre: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
+    centre: (x, y, n, z) => {
+      const [px, py] = point(x + (n - 1) / 2, y + (n - 1) / 2);
+      return [px, py - Math.max(0, terrain.hauteursParCouche[z][y * w + x]) * pixelsParMetre];
+    },
+    pied: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };
 }

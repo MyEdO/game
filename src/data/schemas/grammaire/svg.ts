@@ -31,6 +31,20 @@ export const REPERES = {
 /** Le repère d'un dessin : un `viewBox` exact (`REPERES`), ou `embleme`, un carré à taille intrinsèque carrée. */
 export type Repere = keyof typeof REPERES | 'embleme';
 
+/** La hauteur d'un pan d'arête au repère des cases de 92 de large (`arete`) : un côté de case
+ *  (`sceneMetresPerTile`, 2 m à l'échelle des ponts, `aLEchelleDesPonts`) dressé. */
+const PIXELS_PAR_METRE_DES_PONTS = 57.5 / 2;
+
+/** Le cadre exact du dessin de la coque d'un navire dont le plan des ponts a `w` × `h` cases et le pont le plus bas
+ *  au-dessus de la cale `hauteurM` mètres au-dessus de la flottaison (`coqueDesPonts`) : à l'échelle des cases de 92 ×
+ *  46 (`decor`), l'origine au centre du plan, à la flottaison ; le losange du plan vu de trois quarts, quel que soit
+ *  son quart de tour, haussé jusqu'à ce pont. PUR. */
+export function cadreDeLaCoque({ w, h, hauteurM }: { w: number; h: number; hauteurM: number }): CadreDeRepere {
+  const [demiLargeur, demiHauteur] = [(w + h) * 23, (w + h) * 11.5];
+  const haut = +(hauteurM * PIXELS_PAR_METRE_DES_PONTS).toFixed(3);
+  return { x: -demiLargeur, y: -demiHauteur - haut, largeur: 2 * demiLargeur, hauteur: 2 * demiHauteur + haut };
+}
+
 /** Ce qui peut précéder la racine d'un document SVG : prologue XML, commentaire, doctype (sous-ensemble interne compris). */
 const PROLOGUE_SVG = /^(?:\s+|<\?xml\b[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE\b[^>[]*(?:\[[\s\S]*?\])?\s*>)*/;
 
@@ -47,10 +61,11 @@ const longueur = (valeur: string): string | null => {
 };
 
 /** Le refus d'un `svg` qui n'est pas un document `<svg …>…</svg>` nu (sans `<metadata>`, sans attribut `id`, sans espace
- *  de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` est un `viewBox` exact ; celui d'un
+ *  de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` ou un cadre calculé
+ *  (`CadreDeRepere`, `cadreDeLaCoque`) est un `viewBox` exact ; celui d'un
  *  emblème, un `viewBox` carré à taille intrinsèque carrée : `width` et `height`, chacun remplacé à défaut par le côté du
  *  `viewBox`, la taille que l'hôte Godot rastérise (`hotes/godot/pont/CONTRAT.md`, « Atelier 3D »). */
-export function refusDeSvg(svg: string, repere: Repere): string | null {
+export function refusDeSvg(svg: string, repere: Repere | CadreDeRepere): string | null {
   const corps = svg.replace(PROLOGUE_SVG, '').trimEnd();
   const ouverture = /^<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(corps);
   if (!ouverture || !corps.endsWith('</svg>')) return 'n’est pas un document « <svg …>…</svg> »';
@@ -60,7 +75,8 @@ export function refusDeSvg(svg: string, repere: Repere): string | null {
   if (prefixe) return `déclare l’espace de noms « ${prefixe[1]} », document nu attendu`;
   const valeur = attribut(ouverture[0], 'viewBox');
   if (repere !== 'embleme') {
-    const attendu = Object.values(REPERES[repere]).join(' ');
+    const { x, y, largeur, hauteur } = typeof repere === 'string' ? REPERES[repere] : repere;
+    const attendu = [x, y, largeur, hauteur].join(' ');
     if (valeur === null) return `n’a pas de viewBox, « ${attendu} » attendu`;
     return valeur.trim().split(/[\s,]+/).map(Number).join(' ') === attendu ? null : `porte le viewBox « ${valeur} », « ${attendu} » attendu`;
   }

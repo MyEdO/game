@@ -1,12 +1,26 @@
 /**
  * La galerie des décors (#6457) : chaque décor du catalogue posé au cap S et au cap E, chaque pièce de chaque apparence
- * d'arête au milieu de son mur, en coin, et chaque terrain en plaque, chacun sur une petite scène que la projection rend
- * comme en jeu (`terrainDeLaScene`), avec ce qui n'y porte pas encore de dessin. Montée par `hotes/pions/galerieDesDecors.ts`.
+ * d'arête au milieu de son mur, en coin, chaque terrain en plaque, et chaque navire à plan des ponts (#6461) aux caps S
+ * et N, en blocs, le gabarit de sa coque, et sous son dessin s'il en a un, le cadre exact de ce dessin
+ * (`cadreDeLaCoque`) à son libellé ; chacun sur une petite scène que la projection rend comme en jeu
+ * (`terrainDeLaScene`), avec ce qui n'y porte pas encore de dessin. Montée par `hotes/pions/galerieDesDecors.ts`.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { NOM_DE_LA_PIECE } from '../data/schemas/defs/structureAppearance';
-import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { emptyScene, facesDuDecor, porteAuteur, setDoorOpen, setStructureDown, type Catalogue, type Scene } from '../noyau';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
+import { cadreDeLaCoque } from '../data/schemas/grammaire/svg';
+import {
+  emptyScene,
+  facesDuDecor,
+  sceneEnJeu,
+  setDoorOpen,
+  setStructureDown,
+  typesDeNavire,
+  type Catalogue,
+  type Scene,
+  porteAuteur,
+} from '../noyau';
 import { terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /** Une vignette de la galerie : l'id et le libellé de ce qu'elle montre, ses plateaux, et ce qui y manque de dessin. */
@@ -19,7 +33,7 @@ export interface VignetteDeLaGalerie {
 
 /** Une section de la galerie des décors : ses groupes de vignettes sous leur titre. */
 export interface SectionDesDecors {
-  readonly id: 'decors' | 'aretes' | 'terrains';
+  readonly id: 'decors' | 'aretes' | 'terrains' | 'navires';
   readonly titre: string;
   readonly groupes: readonly { readonly titre: string; readonly vignettes: readonly VignetteDeLaGalerie[] }[];
 }
@@ -74,6 +88,16 @@ function plateauDuTerrain(t: EntreeDuDataset<'terrains'>): TerrainEnVue {
   return terrainDeLaScene({ ...s, layers: [{ ...s.layers[0], tiles }] });
 }
 
+/** Le navire `id`, de ponts `w` × `h` cases, posé au cap `cap` au milieu d'une scène qui contient ses ponts et deux cases
+ *  autour, en jeu (`sceneEnJeu`, qui pose ses ponts) : en blocs (`gabarit`), sans sa coque dessinée ni le pied de flanc
+ *  qu'elle pose, sinon tel qu'en jeu. */
+function plateauDuNavire(id: string, w: number, h: number, cap: 'S' | 'N', gabarit: boolean, cat: Catalogue): TerrainEnVue {
+  const n = Math.max(w, h) + 4;
+  const s = scene(`${id}-${cap}`, n, n);
+  const terrain = terrainDeLaScene(sceneEnJeu({ ...s, entities: [{ id, kind: 'personnage', vehicule: { id }, pos: { x: Math.floor(n / 2) - 1, y: Math.floor(n / 2) - 1 }, facing: cap } as Scene['entities'][number]] }, cat));
+  return gabarit ? { ...terrain, coques: [], cases: terrain.cases.map((c) => c && { ...c, piedM: 0 }) } : terrain;
+}
+
 /** Les sections de la galerie. */
 export function sectionsDesDecors(cat = catalogueDuProcessus()): SectionDesDecors[] {
   const props = collectionDuCatalogue('props', cat);
@@ -87,9 +111,18 @@ export function sectionsDesDecors(cat = catalogueDuProcessus()): SectionDesDecor
     ]),
   }));
   const terrains = collectionDuCatalogue('terrains', cat).map((t): VignetteDeLaGalerie => ({ id: t.id, libelle: t.label, plateaux: [plateauDuTerrain(t)], sansDessin: !t.motif }));
+  const navires = typesDeNavire(cat).flatMap(({ id, label }): VignetteDeLaGalerie[] => {
+    const fiche = entreeDe('vehicles', id, cat)!;
+    const coque = fiche.ponts && coqueDesPonts(fiche.ponts);
+    if (!coque) return [];
+    const { x, y, largeur, hauteur } = cadreDeLaCoque(coque);
+    const plateaux = (gabarit: boolean) => (['S', 'N'] as const).map((cap) => plateauDuNavire(id, coque.w, coque.h, cap, gabarit, cat));
+    return [{ id, libelle: `${label} · coque au viewBox « ${x} ${y} ${largeur} ${hauteur} »`, plateaux: [...plateaux(true), ...(fiche.dessins ? plateaux(false) : [])], sansDessin: !fiche.dessins }];
+  });
   return [
     { id: 'decors', titre: 'Décors', groupes: [{ titre: 'Dessinés', vignettes: decors.filter((d) => !d.sansDessin) }, { titre: 'Sans dessin', vignettes: decors.filter((d) => d.sansDessin) }].filter((g) => g.vignettes.length) },
     { id: 'aretes', titre: 'Murs, portes et clôtures', groupes: aretes },
     { id: 'terrains', titre: 'Terrains', groupes: [{ titre: 'Motif dessiné', vignettes: terrains.filter((t) => !t.sansDessin) }, { titre: 'Tracé du plateau', vignettes: terrains.filter((t) => t.sansDessin) }].filter((g) => g.vignettes.length) },
+    { id: 'navires', titre: 'Navires', groupes: [{ titre: 'Coques aux caps S et N, en blocs puis dessinées', vignettes: navires }] },
   ];
 }

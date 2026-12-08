@@ -4,6 +4,7 @@ import { terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { lumiereDeLaScene, solDuTerrain, terrainDuPourtour } from '../../src/noyau/index';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
+import { terrainDeTest } from './plateau.testkit';
 
 /**
  * Le plateau de « La salle et le réduit » à l'ouverture du combat, écrit depuis le plan du scénario :
@@ -56,7 +57,7 @@ describe('le sol du plateau (#6426)', () => {
   /** Une rangée de vingt cases d'un même terrain, bâti ou non, de tons `teintes`. */
   const sol = (teintes: [string, string], bati: boolean) => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 20, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 20, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes, bati, hauteurM: 0, vue: 2 as const })) }).svg;
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 20, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 20, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes, bati, hauteurM: 0, vue: 2 as const })) })).svg;
     return el;
   };
   const canal = (hex: string, k: number) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
@@ -77,19 +78,19 @@ describe('le sol du plateau (#6426)', () => {
 
   it('voile une case explorée hors de vue avec ses marques', () => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 20, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 20, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 1 as const })) }).svg;
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 20, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 20, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, cases: Array.from({ length: 20 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 1 as const })) })).svg;
     const marques = [...el.querySelectorAll('path[fill="none"][opacity="0.8"]')];
     expect(marques.length).toBeGreaterThan(0);
     expect(marques.every((m) => m.closest('g[opacity="0.45"]'))).toBe(true);
   });
 
-  it('pose la lueur d’une source posée sur le sol des cases, sous ce qui s’y dresse, de la couleur de la source', () => {
+  it('pose la lueur d’une source posée sur le sol des cases, sous ce qui s’y dresse et sous les cases levées, de la couleur de la source', () => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, cases: [0, 2].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
-      decors: [{ id: 'caisse', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null, dessin: null }], lueurs: [{ x: 0, y: 0, rayonCases: 3, couleur: '#ff9a3a' }] }).svg;
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, cases: [0, 2].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
+      decors: [{ id: 'caisse', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null, dessin: null }], lueurs: [{ x: 0, y: 0, rayonCases: 3, couleur: '#ff9a3a' }] })).svg;
     const ordre = [...el.querySelectorAll('.case, .lueur, .bloc, .decor')].map((e) => e.getAttribute('class'));
-    expect(ordre.slice(0, 3)).toEqual(['case', 'case', 'lueur']);
-    expect(ordre.slice(3).sort()).toEqual(['bloc', 'decor']);
+    expect(ordre.slice(0, 2), 'la case au sol, puis la lueur').toEqual(['case', 'lueur']);
+    expect(ordre.slice(2).sort(), 'la case levée sur son bloc, et le décor, par-dessus').toEqual(['bloc', 'case', 'decor']);
     const degrade = el.querySelector(el.querySelector('.lueur')!.getAttribute('fill')!.slice(4, -1))!;
     expect(new Set([...degrade.querySelectorAll('stop')].map((e) => e.getAttribute('stop-color')))).toEqual(new Set(['#ff9a3a']));
   });
@@ -97,8 +98,8 @@ describe('le sol du plateau (#6426)', () => {
   it('dessine un décor qui a son dessin à sa case, dans le cadre de son repère, au lieu de son volume ; un dessin posé deux fois n’est défini qu’une', () => {
     const dessin = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path class="dessin-d-epreuve" d="M0,0L0,-100"/></svg>';
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, lueurs: [], cases: [0, 0].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
-      decors: ['dessine', 'redessine'].map((id, x) => ({ id, genre: 'prop', nom: null, pos: [x, 0, 0] as [number, number, number], faces: null, dessin: { svg: dessin, miroir: false, ancre: [x, 0] as [number, number] } })) }).svg;
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, lueurs: [], cases: [0, 0].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
+      decors: ['dessine', 'redessine'].map((id, x) => ({ id, genre: 'prop', nom: null, pos: [x, 0, 0] as [number, number, number], faces: null, dessin: { svg: dessin, miroir: false, ancre: [x, 0] as [number, number] } })) })).svg;
     const renvois = ['dessine', 'redessine'].map((id) => el.querySelector(`.decor[data-cle="${id}"] use`)!.getAttribute('href')!);
     expect(renvois[0]).toBe(renvois[1]);
     const imbrique = el.querySelector(`${renvois[0]} > svg`)!;
@@ -112,9 +113,9 @@ describe('le sol du plateau (#6426)', () => {
     const arete = (cle: string, milieu: { x: number; y: number }, sens: { x: number; y: number }) =>
       ({ cle, cases: [], milieu, sens, piece: 'mur' as const, famille: 'colombage' as const, palette: { corps: '#a1b2c3' }, dessin });
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 2, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 2 }, motifs: {}, horsCarte: SANS_SOL, lueurs: [], decors: [],
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 2 }, motifs: {}, horsCarte: SANS_SOL, lueurs: [], decors: [],
       cases: Array.from({ length: 4 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 2 as const })),
-      aretes: [arete('le-long-de-x', { x: 1, y: 0.5 }, { x: 1, y: 0 }), arete('le-long-de-y', { x: 0.5, y: 1 }, { x: 0, y: 1 })] }).svg;
+      aretes: [arete('le-long-de-x', { x: 1, y: 0.5 }, { x: 1, y: 0 }), arete('le-long-de-y', { x: 0.5, y: 1 }, { x: 0, y: 1 })] })).svg;
     const pose = (cle: string) => el.querySelector(`.arete[data-cle="${cle}"] > g`)!;
     const echelle = (g: Element) => Number(/scale\((-?[\d.]+),/.exec(g.getAttribute('transform')!)![1]);
     for (const cle of ['le-long-de-x', 'le-long-de-y']) {
@@ -131,9 +132,9 @@ describe('le sol du plateau (#6426)', () => {
   it('couvre le dessus d’une case et chaque étage des flancs d’un bloc de la tuile de motif de leur terrain, aux tons de la case', () => {
     const motif = (classe: string) => `<rect class="${classe}" width="64" height="64" fill="var(--teinte)"/>`;
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], horsCarte: SANS_SOL, lueurs: [], decors: [],
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], horsCarte: SANS_SOL, lueurs: [], decors: [],
       motifs: { carrelage: { dessus: motif('dessus-d-epreuve') }, maconnerie: { flanc: motif('flanc-d-epreuve') } },
-      cases: [{ terrain: 'carrelage', teintes: ['#a7a39d', '#7c7872'], bati: true, hauteurM: 0, vue: 2 }, { terrain: 'maconnerie', teintes: ['#a7a39d', '#7c7872'], bati: true, hauteurM: 8, vue: 2 }] }).svg;
+      cases: [{ terrain: 'carrelage', teintes: ['#a7a39d', '#7c7872'], bati: true, hauteurM: 0, vue: 2 }, { terrain: 'maconnerie', teintes: ['#a7a39d', '#7c7872'], bati: true, hauteurM: 8, vue: 2 }] })).svg;
     const symbole = (classe: string) => el.querySelector(`symbol:has(.${classe})`)!;
     const poses = (classe: string) => [...el.querySelectorAll(`use[href="#${symbole(classe).id}"]`)];
     expect(symbole('dessus-d-epreuve').getAttribute('viewBox')).toBe('0 0 64 64');
@@ -152,8 +153,8 @@ describe('le sol du plateau (#6426)', () => {
 describe('la zone jouable du plateau (#6441)', () => {
   /** Un plateau de 4 × 3 cases dont seules (1, 1) et (2, 1) se jouent, le reste en lisière. */
   const el = document.createElement('div');
-  el.innerHTML = dessinerLePlateau({ w: 4, h: 3, metresParCase: 2, palier: 1, zoneJouable: { x: 1, y: 1, w: 2, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL,
-    cases: Array.from({ length: 12 }, () => ({ terrain: 'sol', teintes: ['#4a7536', '#3a5c28'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) }).svg;
+  el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 4, h: 3, metresParCase: 2, palier: 1, zoneJouable: { x: 1, y: 1, w: 2, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL,
+    cases: Array.from({ length: 12 }, () => ({ terrain: 'sol', teintes: ['#4a7536', '#3a5c28'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) })).svg;
   const cles = (selecteur: string) => [...el.querySelectorAll<SVGElement>(selecteur)].map((e) => e.dataset.cle).sort();
 
   it('ne tient en cases que celles de la zone jouable, les autres dessinées en lisière', () => {
@@ -162,8 +163,8 @@ describe('la zone jouable du plateau (#6441)', () => {
   });
 
   it('cerne la zone jouable de son liseré, pas la grille', () => {
-    const autour = dessinerLePlateau({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL,
-      cases: Array.from({ length: 2 }, () => ({ terrain: 'sol', teintes: ['#4a7536', '#3a5c28'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) }).svg;
+    const autour = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL,
+      cases: Array.from({ length: 2 }, () => ({ terrain: 'sol', teintes: ['#4a7536', '#3a5c28'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) })).svg;
     const trace = (svg: string) => /class="lisere" d="([^"]*)"/.exec(svg)![1];
     const coins = (d: string) => d.slice(1, -1).split('L').map((p) => p.split(',').map(Number));
     const [zone, deux] = [coins(trace(el.innerHTML)), coins(trace(autour))];
@@ -172,8 +173,8 @@ describe('la zone jouable du plateau (#6441)', () => {
   });
 
   /** Le plateau de `w` × `h` cases dont la zone `zoneJouable` se joue, au palier d'ambiance `palier`. */
-  const plateau = (w: number, h: number, zoneJouable: TerrainEnVue['zoneJouable'], palier = 1) => dessinerLePlateau({ w, h, metresParCase: 2, palier, zoneJouable, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL,
-    cases: Array.from({ length: w * h }, () => ({ terrain: 'sol', teintes: ['#4a7536', '#3a5c28'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) });
+  const plateau = (w: number, h: number, zoneJouable: TerrainEnVue['zoneJouable'], palier = 1) => dessinerLePlateau(terrainDeTest({ w, h, metresParCase: 2, palier, zoneJouable, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL,
+    cases: Array.from({ length: w * h }, () => ({ terrain: 'sol', teintes: ['#4a7536', '#3a5c28'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) }));
 
   it('cadre la zone jouable, pas la grille : la lisière ne rapetisse pas l’arène', () => {
     const [entouree, seule] = [plateau(8, 7, { x: 3, y: 3, w: 2, h: 1 }).cadrage, plateau(2, 1, { x: 0, y: 0, w: 2, h: 1 }).cadrage];
@@ -208,8 +209,8 @@ describe('le hors-carte du plateau (#6438)', () => {
   /** Un plateau de `w` × `h` cases dont le pourtour se perd en `fonduCases` cases. */
   const plateau = (w: number, h: number, sol: TerrainEnVue['horsCarte']['sol']) => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w, h, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w, h }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: { sol, fonduCases: 4, penombre: '#123456' },
-      cases: Array.from({ length: w * h }, () => ({ terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 2 as const })) }).svg;
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w, h, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w, h }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: { sol, fonduCases: 4, penombre: '#123456' },
+      cases: Array.from({ length: w * h }, () => ({ terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 2 as const })) })).svg;
     return el;
   };
   const canal = (hex: string, k: number) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
@@ -246,8 +247,8 @@ describe('le hors-carte du plateau (#6438)', () => {
 
   it('voile le pourtour comme la case du bord la plus proche : rien devant une case inconnue, voilé devant une explorée', () => {
     const el = document.createElement('div');
-    el.innerHTML = dessinerLePlateau({ w: 3, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: { sol: { terrain: 'sol', teintes: TEINTES, bati: false }, fonduCases: 4, penombre: '#123456' },
-      cases: [null, { terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 1 }, { terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 2 }] }).svg;
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 3, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: { sol: { terrain: 'sol', teintes: TEINTES, bati: false }, fonduCases: 4, penombre: '#123456' },
+      cases: [null, { terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 1 }, { terrain: 'sol', teintes: TEINTES, bati: false, hauteurM: 0, vue: 2 }] })).svg;
     const voile = (cle: string) => Number(el.querySelector(`.hors-carte[data-cle="${cle}"]`)!.closest('g')!.getAttribute('opacity'));
     expect(el.querySelector('.hors-carte[data-cle="0,-1"]')).toBeNull();
     expect(voile('1,-1')).toBeCloseTo(voile('2,-1') * 0.45, 3);

@@ -117,6 +117,7 @@ import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
+import { leverAuLieu } from './fretDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -216,6 +217,7 @@ import {
   meneurDeboutDuMonde,
   meneurDuMonde,
   porteurParId,
+  porteursDuGroupe,
   rencontreEngagee,
 } from './monde/combatants';
 import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
@@ -1183,6 +1185,7 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
  */
 const CIBLES_DU_MARCHEUR_DE_SCENE = [
   { on: 'groupe', label: libelleDeValeur(cibleDeFeuilleSchema, 'groupe') },
+  { on: 'porteurs', label: libelleDeValeur(cibleDeFeuilleSchema, 'porteurs') },
   { on: 'heros', label: libelleDeValeur(cibleDeFeuilleSchema, 'heros') },
   { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') },
   { on: 'role', label: 'Un rôle d’équipage' },
@@ -1219,9 +1222,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de
  *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
  *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
- *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
- *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`makeEffectEnv`), dont la grammaire
- *    (`sceneFlowSchema`) prouve le placement du testeur.
+ *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
+ *    (`pratiquer`, `interludeFlow.ts`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
+ *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue — le marcheur de scène sous son porteur
+ *    (`makeEffectEnv`), dont la grammaire (`sceneFlowSchema`) prouve le placement du testeur.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -1936,8 +1940,9 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
 /** Les cibles des ops `e`, le héros `heroId` pour `heros` ; la compagnie se choisit explicitement pour un effet hors
- *  scène. MyEdO/game#5251 */
-function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp, heroId = e.heroId): Combatant[] {
+ *  scène ; `porteurs`, hors rencontre, les porteurs du groupe (`porteursDuGroupe`). MyEdO/game#5251 ; Lustria 87 l.51 */
+function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: EffectOp, heroId = e.heroId): Combatant[] {
+  if (on === 'porteurs') return porteursDuGroupe(s).filter((c) => !c.dead);
   if (e.portee === undefined || s.battle) return effectTargets(s, on, heroId);
   const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
@@ -1956,7 +1961,7 @@ function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): string
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role, undefined, catalogueDu(s)) });
-  return on === 'groupe' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e)) : null;
+  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e)) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
@@ -2447,6 +2452,20 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const hero = env.targets('heros', undefined)[0];
       if (hero) courtiserUnMecene(env.get, env.set, hero.id, e.level);
     },
+  },
+
+  leverLaRuine: {
+    group: 'Navigation', label: libelleEffet('leverLaRuine'), icon: 'scenario/siege',
+    make: () => ({ type: 'leverLaRuine', lieu: { id: LIEU_NEUF } }),
+    refusDOuverture: sansRefus,
+    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'ruinesAnnoncees', e.lieu.id)); },
+  },
+
+  leverLeBlocus: {
+    group: 'Navigation', label: libelleEffet('leverLeBlocus'), icon: 'voyage/ancre',
+    make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
+    refusDOuverture: sansRefus,
+    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id)); },
   },
 
   // ── Afflictions ────────────────────────────────────────────────────────
@@ -3352,7 +3371,7 @@ export const TABLES = {
       const ctx: ContexteDuMonde = {
         rng: battleRng(),
         referent: (op) => get().party.find((h) => heros.includes(h.id) && !h.dead) ?? referentDeScene(get(), porteeDeLOpDuMonde(op)),
-        heros: () => heros, des,
+        heros: () => heros, des, groupe: groupeDe(step),
         ...(label !== undefined ? { label } : {}),
         ...(source !== undefined ? { source } : {}),
       };

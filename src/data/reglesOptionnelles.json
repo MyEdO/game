@@ -1193,6 +1193,25 @@
     "hint": "Quand le ravitaillement d’une colonie manque, ses structures qui en consomment deviennent vacantes, une à une, jusqu’à l’équilibre : celle-ci choisit lesquelles. Une structure vacante n’offre plus rien et reprend dès que le ravitaillement revient."
   },
   {
+    "id": "choix-des-destructions",
+    "type": "reglesOptionnelles",
+    "label": "Choix des structures de colonie détruites",
+    "ref": "Lustria 87 l.15-43",
+    "maison": "Les événements de Lustrie laissent au MJ le choix des structures détruites (« The GM chooses and destroys 2 Colony Structures », Lustria 87 l.15, l.19, l.23, l.27, l.43) : valeur maison révisable, tirées au hasard parmi les structures visées.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "au-hasard",
+    "options": [
+      "au-hasard",
+      "derniere-batie"
+    ],
+    "libelles": {
+      "au-hasard": "Au hasard",
+      "derniere-batie": "La dernière bâtie d’abord"
+    },
+    "hint": "Quand un événement détruit des structures d’une colonie, celle-ci choisit lesquelles parmi celles qu’il vise : au hasard, ou la dernière bâtie d’abord. Le joueur peut toujours détruire une Fortification à la place, sauf quand l’événement l’interdit."
+  },
+  {
     "id": "maladie-du-double-quart",
     "type": "reglesOptionnelles",
     "label": "Maladie du double quart de Déforestation",

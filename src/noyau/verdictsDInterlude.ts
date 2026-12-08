@@ -29,7 +29,7 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
-import { lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
+import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Flow } from '../engine/flowCore';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
@@ -68,7 +68,7 @@ import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ciblesDeDressage, type EtatDesBetesDInterlude } from './dressageDInterlude';
-import { prixDeLEtape, prixHorsChoix, refusDeBourse, refusDuPrix, resoudreLePrix, type MetaDuPrix } from './bourseFlow';
+import { conditionCtxDe, prixDeLEtape, prixHorsChoix, refusDeBourse, refusDuPrix, resoudreLePrix, type EtatDesConditions, type MetaDuPrix } from './bourseFlow';
 import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
@@ -204,16 +204,34 @@ export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }, c
   return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
 }
 
-/** L'id de la table d'événements tirée pour `h` (`ModeleDeProgression.intermede`). LDB 22 l.5 ; CRB 047 l.5 */
-export const tableDuHeros = (h: Pick<Combatant, 'progression'>): string => modeleDe(h).intermede.tableDuPersonnage;
+/** La table du catalogue de `s` qui remplace la table d'intermède `tableId` (`remplace`), sa Condition vraie au lieu du
+ *  groupe ; `undefined` sans remplacement actif. Lustria 87 l.7 ; Lustria 86 l.5 */
+export function tableQuiRemplace(s: EtatDesConditions, tableId: string): string | undefined {
+  const cat = catalogueDu(s);
+  const remplacantes = collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace?.tables.some((id) => id === tableId));
+  if (!remplacantes.length) return undefined;
+  const ctx = conditionCtxDe(s);
+  return remplacantes.find((table) => evalCondition(table.remplace!.quand, ctx, cat))?.id;
+}
 
-/** Les ids des tables d'intermède de tous les modèles de progression, sans doublon. */
-export const TABLES_D_INTERMEDE: readonly string[] = [...new Set(Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]))];
+/** L'id de la table d'événements tirée pour `h` dans l'état `s` : celle de son modèle (`ModeleDeProgression.intermede`),
+ *  ou la table qui la remplace (`tableQuiRemplace`). LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
+export function tableDuHeros(h: Pick<Combatant, 'progression'>, s: EtatDesConditions): string {
+  const tableId = modeleDe(h).intermede.tableDuPersonnage;
+  return tableQuiRemplace(s, tableId) ?? tableId;
+}
+
+/** Les ids des tables d'intermède du catalogue `cat`, sans doublon : celles de tous les modèles de progression, et celles
+ *  qui en remplacent une (`remplace`). LDB 22 l.5 ; CRB 046 l.5 ; Lustria 87 l.7 */
+export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new Set([
+  ...Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]),
+  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace).map((table) => table.id),
+])];
 
 /** Le libellé de la rangée qui a posé le modificateur `m`, cherchée dans les tables d'intermède. */
 export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
   const cat = catalogueDuProcessus();
-  return (m.source && TABLES_D_INTERMEDE
+  return (m.source && tablesDIntermedeDe(cat)
     .map((id) => entreeDe('effectTables', id, cat)?.entries.find((r) => r.id === m.source)?.label)
     .find(Boolean)) || t('if.eventGeneric');
 };
@@ -581,7 +599,7 @@ export function sortesABatir(def: Pick<ActivityDef, 'flow'>): IdDeSorteDEtabliss
 }
 
 /** Le prix de l'entrée composée `c` de `def` : son prix fixe, sinon le coût du niveau 1 de la sorte qu'elle bâtit
- *  (`batiment`) ; `undefined` sans l'un ni l'autre. Payé à la prise de l'entrée (`prendreUneOffre`). Lustria 88 l.41 */
+ *  (`batiment`) ; `undefined` sans l'un ni l'autre. Payé à la prise de l'entrée (`conclureLaPrise`). Lustria 88 l.41 */
 export function prixDeLaComposition(def: Pick<ActivityDef, 'prix'>, c: Pick<CompositionDActivite, 'batiment'>, cat: Catalogue): PrixSansTirage | undefined {
   return def.prix ?? (c.batiment === undefined ? undefined : niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.cout);
 }
