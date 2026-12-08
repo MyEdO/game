@@ -54,10 +54,10 @@ import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
-import { croissanceDuLieu, etablissementsBatis } from './croissances';
+import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu } from './croissances';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -208,8 +208,8 @@ export interface ConditionCtx {
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
-   *  par les Conditions `tenant`, `presente`, `attitude`, `position`, `etablissements` et `croissance`. Absente → elles sont
-   *  fausses. #5473 ; #5474 ; MyEdO/game#5480 */
+   *  par les Conditions `tenant`, `presente`, `attitude`, `position`, `etablissements`, `croissance` et `ravitaillement`.
+   *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
@@ -357,6 +357,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const palier = croissance.paliers.find((p) => p.id === cond.palier);
       return !!palier && evalCondition(palier.prerequis, { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } }, cat);
     }
+    case 'ravitaillement': {
+      const lieu = lieuDeLaCondition(cond.lieu && { id: refDeLieuDe(cond.lieu).lieu }, ctx.monde);
+      return !!lieu && ravitaillementDuLieu(lieu, ctx.monde!.cat) >= cond.min;
+    }
+    case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
       return v !== undefined && (cond.value === undefined || v === cond.value);

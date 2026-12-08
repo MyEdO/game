@@ -639,7 +639,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest.quality ?? q, s.rest?.quality);
+    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest?.quality ?? q, s.rest?.quality);
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });

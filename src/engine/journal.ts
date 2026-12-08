@@ -31,7 +31,8 @@ type DetailDeDonnee =
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   | { nature: 'sequelleDeMonte'; animal: PlayerText }
-  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
+  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
+  | { nature: 'fretApporte'; enc: number };
 
 /** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
  *  quand la donnée nomme la situation (`libelle`, le `label` d'un Test de donnée) ; ou le seul libellé d'une source qui

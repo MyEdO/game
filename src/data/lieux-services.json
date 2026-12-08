@@ -303,7 +303,34 @@
       "book": "lustria",
       "page": 210,
       "note": "Lustria 86 l.24"
-    }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 100
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "apporte": {
+          "ravitaillement": 1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 210,
+          "note": "Lustria 86 l.26, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
   },
   {
     "id": "fortification",
@@ -314,7 +341,31 @@
       "book": "lustria",
       "page": 211,
       "note": "Lustria 86 l.42"
-    }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 80
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "source": {
+          "book": "lustria",
+          "page": 211,
+          "note": "Lustria 86 l.44"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
   },
   {
     "id": "port-de-colonie",
@@ -325,7 +376,38 @@
       "book": "lustria",
       "page": 212,
       "note": "Lustria 86 l.66"
-    }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.68, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
   },
   {
     "id": "monument",
@@ -336,7 +418,38 @@
       "book": "lustria",
       "page": 212,
       "note": "Lustria 86 l.76"
-    }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.78, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
   },
   {
     "id": "lieu-de-divertissement",
@@ -347,7 +460,38 @@
       "book": "lustria",
       "page": 212,
       "note": "Lustria 86 l.84"
-    }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.86, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
   },
   {
     "id": "capitole",
@@ -358,6 +502,59 @@
       "book": "lustria",
       "page": 212,
       "note": "Lustria 86 l.92"
-    }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 200
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "ravitaillement",
+              "min": 1
+            },
+            {
+              "kind": "croissance",
+              "croissance": {
+                "id": "colonie"
+              },
+              "palier": "reputation-etablie"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "capitole"
+                ],
+                "min": 1
+              }
+            }
+          ]
+        },
+        "apporte": {
+          "ravitaillement": -1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.94, l.98, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
   }
 ]
