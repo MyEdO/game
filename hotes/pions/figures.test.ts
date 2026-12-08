@@ -405,3 +405,20 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
   });
 });
+
+describe('la figurine d’un véhicule entier (MyEdO/game#6491)', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -400 360 440"><path class="caisse-temoin" d="M0,0"/></svg>';
+  const vehicule = (miroir: boolean): Apparence & Pick<CombattantProjete, 'vue'> => ({ portee: null, forme: null, vue: { svg, miroir, sommet: -150 } });
+
+  it('montre son dessin au cap dans le cadre de son empreinte, retourné s’il le demande, haut jusqu’à son sommet', () => {
+    expect(figurine(vehicule(false), 'heros')).toContain(imbriquee(svg, -180, -400, 360, 440));
+    expect(figurine(vehicule(false), 'heros')).toContain('scale(1,1)');
+    expect(figurine(vehicule(true), 'ennemi')).toContain('scale(-1,1)');
+    expect(hauteurDeLaFigurine(vehicule(false))).toBe(150);
+    expect(teteDeLaFigurine(vehicule(false), 'heros')).toEqual([0, -150]);
+  });
+
+  it('se cadre en buste de son sommet au bas de son cadre', () => {
+    expect(buste(vehicule(false), 'heros')).toMatch(/viewBox="-180 -150 360 190"[^>]*>.*caisse-temoin/);
+  });
+});
