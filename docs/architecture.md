@@ -353,7 +353,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet, planche du kit ou galerie des pions, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792), publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de

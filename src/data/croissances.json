@@ -1,0 +1,56 @@
+[
+  {
+    "id": "colonie",
+    "type": "croissances",
+    "label": "Colonie",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.64"
+    },
+    "paliers": [
+      {
+        "id": "cinq-structures",
+        "taille": 2,
+        "prerequis": {
+          "kind": "etablissements",
+          "sortes": [
+            "ferme",
+            "fortification",
+            "port-de-colonie",
+            "monument",
+            "lieu-de-divertissement",
+            "capitole"
+          ],
+          "min": 5
+        },
+        "source": {
+          "book": "lustria",
+          "page": 211,
+          "note": "Lustria 86 l.64"
+        }
+      },
+      {
+        "id": "reputation-etablie",
+        "richesse": 2,
+        "prerequis": {
+          "kind": "etablissements",
+          "sortes": [
+            "port-de-colonie",
+            "monument",
+            "lieu-de-divertissement"
+          ],
+          "min": 3
+        },
+        "source": {
+          "book": "lustria",
+          "page": 211,
+          "note": "Lustria 86 l.64, l.98"
+        }
+      }
+    ],
+    "partoutSous": {
+      "id": "colonies-hors-du-nouveau-monde"
+    }
+  }
+]

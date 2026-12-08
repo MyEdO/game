@@ -1160,6 +1160,39 @@
     "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve dans la région où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
   },
   {
+    "id": "colonies-hors-du-nouveau-monde",
+    "type": "reglesOptionnelles",
+    "label": "Règles de colonie hors du Nouveau Monde",
+    "ref": "Lustria 86 l.5",
+    "source": {
+      "book": "lustria",
+      "page": 210
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activez cette option pour que toute agglomération qui ne déclare aucune croissance grandisse comme une colonie : sa Taille et sa Richesse montent avec ses structures de colonie. Par défaut, seule une agglomération qui déclare la croissance « Colonie » en est une (Lustria 86 l.5)."
+  },
+  {
+    "id": "maladie-du-double-quart",
+    "type": "reglesOptionnelles",
+    "label": "Maladie du double quart de Déforestation",
+    "ref": "Lustria 88 l.17",
+    "maison": "Lustria 88 l.17 dit qu’un Échec Impressionnant ou Stupéfiant au double quart « may also expose the Character to tropical diseases », sans nommer la maladie : valeur maison révisable, la Pourriture nécrotique du pied, contractée en errant dans les marais et les jungles de Lustria (Lustria 79 l.101).",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "off",
+    "options": [
+      "off",
+      "pourriture-necrotique-du-pied"
+    ],
+    "libelles": {
+      "off": "Aucune",
+      "pourriture-necrotique-du-pied": "Pourriture nécrotique du pied"
+    },
+    "hint": "Désactivée par défaut. Active, un Échec Impressionnant ou Stupéfiant (−4 DR ou pire) au Test d’Endurance du double quart de Déforestation expose le héros à la maladie choisie, qui fait tester sa Contraction."
+  },
+  {
     "id": "progression-saut-de-niveau",
     "type": "reglesOptionnelles",
     "label": "Sauts de Niveau de Carrière",

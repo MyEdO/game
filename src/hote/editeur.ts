@@ -170,6 +170,7 @@ import {
   UNITES_DU_PLAN_DE_CARTE,
   LARGEUR_DU_SYMBOLE,
   lieuDuPlan,
+  tailleEcrite,
   DECOR_DU_PLAN_VIDE,
   EMPRISE_ENTIERE,
   decorDuPlan,
@@ -2378,7 +2379,7 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
   return {
     lieux: [
-      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id))),
+      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), tailleEcrite(p))),
       ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false }] : []),
     ],
     routes: [

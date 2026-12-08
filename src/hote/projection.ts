@@ -16,6 +16,7 @@ import {
   ambientScalar,
   ARMES_DU_LIEU,
   boitesAuNiveau,
+  campaignStart,
   ECU,
   CLIC_DU_CHAMP,
   coupe,
@@ -639,11 +640,11 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
 }
 
 /** Le terrain de `scene` tout en vue, à la couche 0, tous ses décors posés compris, sous son éclairage ambiant à
- *  l'heure 0 : ce qu'un écran montre d'un lieu hors de la partie. */
+ *  l'heure où commence une partie (`campaignStart`) : ce qu'un écran montre d'un lieu hors de la partie. */
 export function terrainDeLaScene(scene: Scene): TerrainEnVue {
   const decors = scene.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === 0)
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, 0] }));
-  return terrainConnu(scene, 0, new Uint8Array(scene.dimensions.w * scene.dimensions.h).fill(255), decors, ambientScalar(scene, 0));
+  return terrainConnu(scene, 0, new Uint8Array(scene.dimensions.w * scene.dimensions.h).fill(255), decors, ambientScalar(scene, campaignStart()));
 }
 
 /** Le terrain de `scene` à la couche `z` (`TerrainEnVue`) que connaît le masque `vue` (un octet par case de la couche :

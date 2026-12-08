@@ -38,6 +38,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/favor.ts', 'Faveurs dues'],
   ['src/engine/faits.ts', 'Faits appliqués par les ops : conséquences en données et leur texte de journal'],
   ['src/engine/factions.ts', "Factions : tenant et présences d'un lieu, attitude d'une faction envers une autre"],
+  ['src/engine/croissances.ts', "Croissance d'un lieu : valeur écrite, établissements bâtis, croissance qui vaut pour lui"],
   ['src/engine/fixedDie.ts', 'Dés fixés'],
   ['src/engine/capabilities.ts', "Capacités d'entité (aptitudes)"],
   ['src/engine/careerSlots.ts', "Carrières : emplacements, statut en carrière"],
