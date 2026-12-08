@@ -63,7 +63,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -90,17 +90,17 @@ export const estOpDePx = (o: GameOp): o is Extract<GameOp, { op: 'px' }> => o.op
 export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';
 
 /** Op du FRET DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte (`apporterDuFret`,
- *  `noyau/fretDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.40 */
+ *  `noyau/etatsDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.40 */
 export const estOpDuFretDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'apporterDuFret' }> => o.op === 'apporterDuFret';
 
 /** Op du RAVITAILLEMENT DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte
- *  (`echangerDuRavitaillement`, `noyau/fretDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.37, l.40 */
+ *  (`echangerDuRavitaillement`, `noyau/etatsDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.37, l.40 */
 export const estOpDuRavitaillementDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'echangerDuRavitaillement' }> => o.op === 'echangerDuRavitaillement';
 
-/** Les ops des LIEUX : jouées au lieu où se tient le groupe sur sa carte et ses états tenus par lieu (structures, ruine,
+/** Les ops des LIEUX : jouées au lieu où se tient le groupe sur sa carte et ses états tenus par lieu (structures et leur ravitaillement, ruine,
  *  blocus, jungle, coques à quai), une fois par la feuille de scène qui les porte (`noyau/opsDuMonde.ts`), inertes dans
- *  `applyOps`. Lustria 86 l.48 ; Lustria 87 l.11-91 */
-const OPS_DES_LIEUX = ['detruireDesStructures', 'sinistreDesCoques', 'annoncerLaRuine', 'bloquerLePort', 'jungleQuiAvance', 'defricher'] as const satisfies readonly GameOp['op'][];
+ *  `applyOps`. Lustria 86 l.48 ; Lustria 87 l.11-91, l.127 */
+const OPS_DES_LIEUX = ['detruireDesStructures', 'ravitaillementEnPlus', 'sinistreDesCoques', 'annoncerLaRuine', 'bloquerLePort', 'jungleQuiAvance', 'defricher'] as const satisfies readonly GameOp['op'][];
 export type OpDesLieux = Extract<GameOp, { op: (typeof OPS_DES_LIEUX)[number] }>;
 export const estOpDesLieux = (o: GameOp): o is OpDesLieux => (OPS_DES_LIEUX as readonly string[]).includes(o.op);
 
@@ -150,7 +150,7 @@ export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as r
  *  lieu du groupe, le dieu tiré, le tirage commun, la dépense
  *  d’Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'tirageCommun', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
@@ -346,6 +346,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
  *  `ChampsDOp` pour les ops que l'état du monde joue une fois. */
 interface ChampsDOpDuMonde {
   tirageDeDivinite: 'divinite';
+  parChance: 'chance';
 }
 
 /** DÉCLARATION des dés d'une op du MONDE (#1508) : même canal que `DES_DUNE_OP` (même clé `cleDeDe`, même `DemandeDe`,
@@ -354,6 +355,8 @@ interface ChampsDOpDuMonde {
 const DES_DUNE_OP_DU_MONDE: { [K in keyof ChampsDOpDuMonde]: (o: Extract<GameOp, { op: K }>) => DeDeclare<ChampsDOpDuMonde[K]>[] } = {
   // CRB 046 l.9
   tirageDeDivinite: (o) => [{ champ: 'divinite', spec: { n: 1, sides: o.dieux.length }, libelle: t('op.tirageDeDivinite.de') }],
+  // Lustria 87 l.83
+  parChance: (o) => [{ champ: 'chance', spec: { n: 1, sides: 100 }, libelle: t('op.parChance.de', { chance: o.chance }) }],
 };
 
 /** DÉS QUE CES OPS DU MONDE DEMANDENT À LA PORTE (#1508) : l'énumération de `DES_DUNE_OP_DU_MONDE`, au format de

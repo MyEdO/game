@@ -1,5 +1,5 @@
 /**
- * LE FRET ET LE RAVITAILLEMENT DES LIEUX (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : les lots de
+ * LES ÉTATS DES LIEUX (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3), tenus par id de lieu : les lots de
  * marchandise (`CargoLot`) que tient un lieu de la carte (`EtatDeJeu.fretDesLieux`), en points d'Encombrement, et son
  * échange de ravitaillement (`EtatDeJeu.ravitaillementEchange`), signé. L'op `apporterDuFret` pose des lots au lieu où se
  * tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ fret, enc }`) les y prend, tout ou rien, par la couture du prix

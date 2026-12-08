@@ -651,20 +651,22 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string):
   return out;
 }
 
-/** Une sorte d'établissement à deux niveaux, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
+/** Une sorte d'établissement à deux niveaux qui apportent du ravitaillement, déclarée au catalogue de son banc
+ *  (`ecrituresDuNiveau`). */
 const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
 
-/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux : le projet de test ouvert
- *  sous un catalogue qui déclare une sorte à deux niveaux (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au
- *  premier lieu de la carte, son niveau joué à l'inspecteur. MyEdO/game#5479 */
+/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux, et son ravitaillement en
+ *  plus, offert si son niveau en apporte : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
+ *  niveaux qui en apportent (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au premier lieu de la carte, son
+ *  niveau et son ravitaillement en plus joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 */
 function ecrituresDuNiveau(out: EcritureJouee[]): void {
-  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1 }, source: { book: 'livre-de-base', page: 302 } };
   const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] }] } as never);
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');
   const avecRelais = consigner(lieu, premierBouton(lieu, `lieu/etablissement/ajouter/${SORTE_A_NIVEAUX}`), ['services'], out);
   const rang = (porteurDu(avecRelais, porteurChoisi(avecRelais)!)!.donnee as { services: unknown[] }).services.length - 1;
-  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`]);
+  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :

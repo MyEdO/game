@@ -143,6 +143,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
     case 'ravitaillementEchange': return t(e.n > 0 ? 'eff.ravitaillementImporte' : 'eff.ravitaillementVendu', { lieu: e.lieu, n: Math.abs(e.n) });
     case 'etatDuLieu': return t(`eff.etatDuLieu.${e.etat}`, { lieu: e.lieu, n: e.n ?? 0 });
+    case 'faveurAcquittee': return t('favor.settled', { name: e.nom, level: e.level, owedTo: e.owedTo });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
@@ -493,6 +494,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'fretApporte') return t('op.fretApporte', { enc: detail.enc, cargo: libelle });
   if (detail?.nature === 'etablissementBati') return t('eff.batir.bati', { sorte: libelle, lieu: detail.lieu });
   if (detail?.nature === 'etablissementDetruit') return t('eff.destructions.detruit', { sorte: libelle, lieu: detail.lieu });
+  if (detail?.nature === 'ravitaillementEnPlus') return t('eff.ravitaillementEnPlus', { sorte: libelle, lieu: detail.lieu });
   if (detail?.nature === 'coqueSinistree') return t('eff.sinistreDesCoques.detruite', { nom: detail.nom });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
@@ -508,7 +510,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }
