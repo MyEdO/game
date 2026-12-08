@@ -1,26 +1,15 @@
 // @vitest-environment jsdom
-/** La rencontre de deux camps de PNJ de l'atelier, sans héros : jouée par la capacité commune de combat jusqu'à son
- *  issue, chaque pas posé dans les pions ; composée et lancée depuis la page, rejouée, puis la main rendue à l'atelier
- *  avec ses camps, gardés au rechargement (MyEdO/game#5817). MyEdO/game#5706 */
-import { beforeEach, describe, expect, it } from 'vitest';
-import { combatOuvert, gisant, pionsDu, poserLePas } from '../../../hotes/pions/ecranDeCombat';
-import {
-  auProfil,
-  auStatblocDuProfil,
-  carrieresOuvertes,
-  especeDuPersonnage,
-  jouerLaRencontre,
-  personnageDuProfil,
-  profilsDuBestiaire,
-  survivantsDeLaRencontre,
-  type CampsDeLaRencontre,
-  type SceneEntity,
-} from '../atelier';
-import { isOutOfAction } from '../../../src/noyau';
-import { ecrireLeDocument } from '../mesPnj';
-import { cat, GRAINE, gardes, page, presser, recharger } from './page.testkit';
+/** Les rencontres de l'atelier : les PNJ de Mes PNJ rangés sous un même nom de rencontre, chacun dans son camp et à son
+ *  nombre, montrés au dialogue « Rencontres », gardés au document ; « Jouer » ouvre le combat vivant dans l'écran des pions,
+ *  à la cadence du MJ, et rend la main à l'atelier avec le bilan de la rencontre. MyEdO/game#5706, MyEdO/game#6541 */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
+import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
-import { GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { auProfil, auStatblocDuProfil, carrieresOuvertes, especeDuPersonnage, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
+import { ecrireLeDocument, type PnjGarde } from '../mesPnj';
+import { gardes, page, presser, recharger } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -30,107 +19,123 @@ const humanoide = profils.find((p) => {
 })!.id;
 const premiereCarriere = carrieresOuvertes(especeDuPersonnage(personnageDuProfil(humanoide))!, false)[0].id;
 
-/** Un PNJ de chaque sorte : statbloc, profil du bestiaire, PNJ de carrière. */
+/** Un PNJ de chaque sorte : PNJ de carrière, statbloc, profil du bestiaire. */
+const CARRIERE = auProfil(personnageDuProfil(humanoide, 'pnj-carriere'), humanoide, { [premiereCarriere]: 1 });
 const STATBLOC = auStatblocDuProfil(personnageDuProfil(profils[0].id, 'pnj-statbloc'), profils[0].id);
 const PROFIL = personnageDuProfil(profils[Math.floor(profils.length / 2)].id, 'pnj-profil');
-const CARRIERE = auProfil(personnageDuProfil(humanoide, 'pnj-carriere'), humanoide, { [premiereCarriere]: 1 });
-const CAMPS: CampsDeLaRencontre = { allies: [CARRIERE, STATBLOC], ennemis: [PROFIL, PROFIL] };
 
-describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée dans les pions', () => {
-  it('jouée jusqu’à son issue ; chaque pas posé ; au premier, les deux camps présents, chaque PNJ dans son camp ; au dernier, les vaincus gisants ou sortis ; les survivants des deux camps lus dans l’issue, tels que le dernier pas les montre', () => {
-    const issue = jouerLaRencontre(CAMPS, GRAINE);
-    expect(issue.issue, 'à cette graine, le camp allié tombe').toBe('defaite');
-    const conteneur = document.createElement('div');
-    for (const pas of issue.pas) {
-      poserLePas(conteneur, pas);
-      expect([...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => el.dataset.id).sort()).toEqual(pionsDu(pas).map((c) => c.id).sort());
-    }
-    const [premier] = issue.pas;
-    const camps = (camp: string) => premier.plateau.filter((c) => c.camp === camp).length;
-    expect([camps('heros'), camps('ennemi')], 'au premier pas, un camp manque ou un PNJ est hors de son camp').toEqual([CAMPS.allies.length, CAMPS.ennemis.length]);
-    const dernier = issue.pas[issue.pas.length - 1];
-    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'heros' : c.camp === 'heros'));
-    expect(vaincus.length, 'au dernier pas, le camp vaincu est absent').toBe(issue.issue === 'victoire' ? CAMPS.ennemis.length : CAMPS.allies.length);
-    const dessin = (id: string) => conteneur.querySelector(`.pion[data-id="${id}"]`)!.classList;
-    for (const c of vaincus) {
-      expect(c.horsCombat || gisant(c), `${c.nom} reste dans la rencontre`).toBe(true);
-      expect([dessin(c.id).contains('gisant'), dessin(c.id).contains('sorti')], c.nom).toEqual([!c.sorti, c.sorti]);
-    }
-    const survivants = survivantsDeLaRencontre(issue);
-    expect(survivants.allies, 'un allié debout après la défaite').toEqual([]);
-    expect(survivants.ennemis.length, 'aucun ennemi debout après la défaite').toBeGreaterThan(0);
-    const debout = issue.combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
-    expect(survivants.ennemis.map((s) => [s.nom, ...s.blessures]), 'un survivant ennemi s’écarte de son combattant (deux PNJ d’un camp peuvent porter le même nom)')
-      .toEqual(debout.map((c) => [c.label, c.wounds.current, c.wounds.max]));
-    const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
-    expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'l’issue s’écarte de l’état du jeu au dernier pas')
-      .toEqual(parId(dernier.plateau).map((c) => [c.id, ...c.pb, c.sorti]));
-  }, 60_000);
-});
+/** La page dont Mes PNJ gardent `pnj`, dans cet ordre, son dialogue Rencontres ouvert. */
+const pageAvec = (pnj: readonly PnjGarde[]) => {
+  const racine = page(ecrireLeDocument(pnj));
+  presser(racine, 'voirRencontres');
+  return racine;
+};
+/** `entite` rangé dans la rencontre `rencontre`, son camp `dansLeCamp` s'il en dit un. */
+const range = (entite: SceneEntity, rencontre: string, dansLeCamp?: PnjGarde['dansLeCamp']): PnjGarde => ({ entite, rencontre, ...(dansLeCamp ? { dansLeCamp } : {}) });
+/** La section de la rencontre `nom` du dialogue. */
+const rencontreDe = (racine: HTMLElement, nom: string) => racine.querySelector<HTMLElement>(`.dialogues .une-rencontre[data-rencontre="${nom}"]`)!;
+/** Les PNJ du camp `camp` de la rencontre `nom` : leur rang dans Mes PNJ, et le nombre que dit leur champ. */
+const camp = (racine: HTMLElement, nom: string, c: 'allies' | 'ennemis') =>
+  [...rencontreDe(racine, nom).querySelectorAll<HTMLElement>(`.camp[data-camp="${c}"] .engage`)].map((x) => [Number(x.dataset.i), x.querySelector<HTMLInputElement>('[data-a="nombreDansLaRencontre"]')!.value]);
+/** Le bouton « Jouer » de la rencontre `nom`. */
+const jouer = (racine: HTMLElement, nom: string) => rencontreDe(racine, nom).querySelector<HTMLButtonElement>('button[data-a="jouer"]')!;
 
-describe('la rencontre composée et lancée depuis la page', () => {
-  poserLEcranDeJsdom();
-
+describe('le dialogue Rencontres', () => {
   beforeEach(() => localStorage.clear());
 
-  /** La page dont Mes PNJ gardent `pnj`, dans cet ordre, son dialogue ouvert. */
-  const pageAvec = (pnj: readonly SceneEntity[]) => {
-    const racine = page(ecrireLeDocument(pnj.map((entite) => ({ entite }))));
-    presser(racine, 'voirMesPnj');
-    return racine;
-  };
-  /** Presse le bouton qui range le PNJ gardé de rang `i` dans le camp `camp`. */
-  const auCamp = (racine: HTMLElement, camp: keyof CampsDeLaRencontre, i: number) =>
-    racine.querySelector<HTMLElement>(`button[data-a="auCamp"][data-camp="${camp}"][data-i="${i}"]`)!.click();
-  const engages = (racine: HTMLElement, camp: keyof CampsDeLaRencontre) => racine.querySelectorAll(`.camps .camp[data-camp="${camp}"] .engage`).length;
-  const lancer = (racine: HTMLElement) => racine.querySelector<HTMLButtonElement>('button[data-a="lancer"]')!;
-
-  it('un camp vide : le bouton inactif, et l’écran dit pourquoi ; un PNJ retiré de son camp', () => {
-    const racine = pageAvec([STATBLOC, PROFIL]);
-    expect([lancer(racine).disabled, racine.querySelector('.refus-de-lancer')?.textContent]).toEqual([true, 'Ajoutez au moins un PNJ à chaque camp pour lancer la rencontre.']);
-    auCamp(racine, 'allies', 0);
-    expect([lancer(racine).disabled, racine.querySelector('.refus-de-lancer')?.textContent]).toEqual([true, 'Ajoutez au moins un PNJ aux ennemis pour lancer la rencontre.']);
-    auCamp(racine, 'ennemis', 1);
-    auCamp(racine, 'ennemis', 1);
-    expect([lancer(racine).disabled, racine.querySelector('.refus-de-lancer'), engages(racine, 'ennemis')]).toEqual([false, null, 2]);
-    racine.querySelector<HTMLElement>('button[data-a="retirerDuCamp"][data-camp="ennemis"][data-r="0"]')!.click();
-    expect(engages(racine, 'ennemis')).toBe(1);
+  it('sans rencontre, il dit comment en faire une ; une rencontre rangée y paraît sous son nom, ses PNJ aux ennemis d’office', () => {
+    const vide = pageAvec([{ entite: STATBLOC }]);
+    expect([vide.querySelector('button[data-a="voirRencontres"]')!.textContent, vide.querySelectorAll('.une-rencontre').length, !!vide.querySelector('.dialogues .glose')])
+      .toEqual(['Rencontres (0)', 0, true]);
+    const racine = pageAvec([range(CARRIERE, 'Embuscade'), { entite: STATBLOC }, range(PROFIL, 'Embuscade')]);
+    expect(racine.querySelector('button[data-a="voirRencontres"]')!.textContent).toBe('Rencontres (1)');
+    expect([...racine.querySelectorAll<HTMLElement>('.une-rencontre')].map((s) => s.dataset.rencontre)).toEqual(['Embuscade']);
+    expect([camp(racine, 'Embuscade', 'allies'), camp(racine, 'Embuscade', 'ennemis')]).toEqual([[], [[0, '1'], [2, '1']]]);
   });
 
-  it('ses camps rouverts au rechargement, tels que composés ; un PNJ ouvert puis regardé garde son camp', () => {
-    const racine = pageAvec([CARRIERE, STATBLOC, PROFIL]);
-    auCamp(racine, 'allies', 0);
-    auCamp(racine, 'ennemis', 1);
-    auCamp(racine, 'ennemis', 2);
-    auCamp(racine, 'ennemis', 2);
-    auCamp(racine, 'allies', 1);
-    const noms = (r: HTMLElement, camp: keyof CampsDeLaRencontre) => [...r.querySelectorAll(`.camps .camp[data-camp="${camp}"] .engage`)].map((x) => x.firstChild!.textContent!.trim());
-    const avant = [noms(racine, 'allies'), noms(racine, 'ennemis')];
-    expect(avant.map((l) => l.length)).toEqual([2, 2]);
+  it('le nombre et le camp d’un PNJ s’écrivent au document gardé et reviennent au rechargement', () => {
+    const racine = pageAvec([range(CARRIERE, 'Embuscade'), range(PROFIL, 'Embuscade')]);
+    const nombre = rencontreDe(racine, 'Embuscade').querySelector<HTMLInputElement>('[data-a="nombreDansLaRencontre"][data-i="1"]')!;
+    nombre.value = '3';
+    nombre.dispatchEvent(new Event('change', { bubbles: true }));
+    cliquer(rencontreDe(racine, 'Embuscade').querySelector('button[data-a="changerDeCamp"][data-i="0"]')!);
+    expect(gardes().map((p) => p.dansLeCamp)).toEqual([{ camp: 'allies', fois: 1 }, { camp: 'ennemis', fois: 3 }]);
     const rouverte = recharger();
-    presser(rouverte, 'voirMesPnj');
-    expect([noms(rouverte, 'allies'), noms(rouverte, 'ennemis')]).toEqual(avant);
-    rouverte.querySelector<HTMLElement>('button[data-a="ouvrir"][data-i="2"]')!.click();
-    presser(rouverte, 'garder');
-    expect(gardes()[2].dansLeCamp).toEqual({ camp: 'ennemis', fois: 2 });
+    presser(rouverte, 'voirRencontres');
+    expect([camp(rouverte, 'Embuscade', 'allies'), camp(rouverte, 'Embuscade', 'ennemis')]).toEqual([[[0, '1']], [[1, '3']]]);
   });
 
-  it('lancée : l’écran de combat s’ouvre, sa suite dit l’issue pour le camp allié ; sa fin rend l’atelier avec ses camps', () => {
-    const racine = pageAvec([CARRIERE, STATBLOC, PROFIL]);
-    auCamp(racine, 'allies', 0);
-    auCamp(racine, 'allies', 1);
-    auCamp(racine, 'ennemis', 2);
-    auCamp(racine, 'ennemis', 2);
-    lancer(racine).click();
-    const combat = racine.querySelector<HTMLElement>('.combat')!;
-    expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden]).toEqual([true, false, true]);
-    combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
-    const debout = jouerLaRencontre(CAMPS, GRAINE).combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
-    expect(debout.length, 'aucun ennemi debout à cette graine').toBeGreaterThan(0);
-    const suite = combat.querySelector('.ecran-plein [data-place="issue/suite"]')!.textContent!;
-    expect(suite.startsWith('Le camp allié est vaincu. Survivants alliés : aucun. Survivants ennemis : '), suite).toBe(true);
-    for (const c of debout) expect(suite, c.label).toContain(`${c.label} (${Math.max(0, c.wounds.current)}/${c.wounds.max} Blessures`);
-    combat.querySelector<HTMLElement>(GESTE_DU_RECIT)!.click();
-    expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, engages(racine, 'allies'), engages(racine, 'ennemis')]).toEqual([false, true, false, 2, 2]);
-  }, 60_000);
+  it('« Jouer » est fermé, sa raison écrite dessous, tant qu’un camp de sa rencontre est vide', () => {
+    const racine = pageAvec([
+      range(CARRIERE, 'Embuscade'), range(PROFIL, 'Embuscade'),
+      range(STATBLOC, 'Duel', { camp: 'allies', fois: 1 }), range(PROFIL, 'Duel'),
+    ].map((p, i) => ({ ...p, entite: { ...p.entite, id: `pnj-${i}` } })));
+    const raison = (nom: string) => rencontreDe(racine, nom).querySelector('.refus-de-lancer')?.textContent ?? null;
+    expect([jouer(racine, 'Embuscade').disabled, raison('Embuscade'), jouer(racine, 'Duel').disabled, raison('Duel')])
+      .toEqual([true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.', false, null]);
+  });
+});
+
+/** Ouvre le dialogue Rencontres d'une page dont « Duel » range le PNJ de carrière allié et `adversaire` ennemi `fois`
+ *  fois, puis presse son « Jouer » ; rend la page et l'écran de combat. */
+function jouerLeDuel(adversaire: SceneEntity, fois: number) {
+  const racine = pageAvec([range(CARRIERE, 'Duel', { camp: 'allies', fois: 1 }), range(adversaire, 'Duel', { camp: 'ennemis', fois })]);
+  jouer(racine, 'Duel').click();
+  return { racine, combat: racine.querySelector<HTMLElement>('.combat')! };
+}
+/** Les pions du camp `c` au plateau de l'écran de combat. */
+const pions = (combat: HTMLElement, c: 'heros' | 'ennemi') => combat.querySelectorAll(`.plateau .pion.camp-${c}`).length;
+
+describe('« Jouer » ouvre le combat vivant de la rencontre dans l’écran des pions', () => {
+  poserLEcranDeJsdom();
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  describe('en cadence auto', () => {
+    sousLaCadence('auto');
+    it('les deux camps au plateau, le PNJ à nombre 2 deux fois ; joué jusqu’à son issue, la main revient à l’atelier, Rencontres rouvert avec le bilan de la rencontre', () => {
+      const { racine, combat } = jouerLeDuel(PROFIL, 2);
+      vi.runAllTimers();
+      expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, !!combat.querySelector('.combat-tete .cadence [data-id^="preference/combat-cadence/"]')])
+        .toEqual([true, false, true, true]);
+      expect([pions(combat, 'heros'), pions(combat, 'ennemi')], 'un allié, l’ennemi deux fois').toEqual([1, 2]);
+      jouerAuClic(combat, () => !combatOuvert());
+      expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, racine.querySelector<HTMLElement>('.dialogues')!.hidden])
+        .toEqual([false, true, false, false]);
+      const bilan = rencontreDe(racine, 'Duel').querySelector('.bilan')?.textContent ?? '';
+      expect(bilan, bilan).toMatch(/^Le camp allié (l’emporte|est vaincu)\. Survivants alliés : .+\. Survivants ennemis : .+\.$/);
+    }, 120_000);
+  });
+
+  describe('en cadence manuelle', () => {
+    sousLaCadence('manuel');
+    it('au tour du PNJ allié, le combat attend le geste du MJ : la main montre ses offres, dont son attaque, et la fin du tour jouée, armée puis confirmée, fait avancer le combat', () => {
+      const { combat } = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, 1);
+      const ecran = combat.firstElementChild as HTMLElement;
+      vi.runAllTimers();
+      const offerte = () => ecran.querySelector<HTMLElement>('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
+      for (let n = 0; n < 20 && !offerte(); n++) {
+        presserLaFenetre(ecran);
+        vi.runAllTimers();
+      }
+      const fin = offerte();
+      expect(fin, 'le tour du PNJ allié n’attend pas le MJ').toBeTruthy();
+      expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-heros'), !!ecran.querySelector('.main [data-zone="combat.offres"] [data-id="attaque"]:not([disabled])')],
+        'la main ne montre pas l’attaque du PNJ allié actif').toEqual([true, true]);
+      const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
+      const avant = tour();
+      vi.runAllTimers();
+      expect(tour(), 'le combat avance sans le geste du MJ').toBe(avant);
+      cliquer(fin!);
+      vi.runAllTimers();
+      cliquer(offerte()!);
+      vi.runAllTimers();
+      expect(tour(), 'la fin du tour jouée n’avance pas le combat').not.toBe(avant);
+      jouerAuClic(combat, () => !combatOuvert());
+      expect(combatOuvert()).toBe(false);
+    }, 120_000);
+  });
 });

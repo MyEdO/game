@@ -1,12 +1,13 @@
 /** La façade du noyau de l'Atelier des PNJ (`construire.mjs`) : ce que sa page lit du noyau, par sa porte et
  *  `src/hote`, sous le catalogue de la bibliothèque de l'hôte sans règle maison, et l'écriture de l'entité personnage
  *  du schéma de Scène que chaque geste de la page fait. Un outil sans partie : son état durable est son document ; la
- *  rencontre de deux camps de ses PNJ se joue dans une partie jetable, par la capacité commune de combat.
- *  MyEdO/game#5705, MyEdO/game#5706 */
+ *  rencontre de deux camps de ses PNJ s'ouvre dans une partie fermée à son issue, jouée par l'écran de combat des pions.
+ *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#6541 */
 import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
-import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
-import { ouvrirAuGroupe, ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
+import { areneDuCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
+import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { entreesDuJeu, ouvrirAuGroupe, ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
@@ -75,6 +76,7 @@ import {
   type FicheDuPorteur,
   type GesteDuBrouillon,
   type ParcoursDeCarriere,
+  type ResultatDeLAppel,
   type SceneEntity,
   type StepId,
   type TraitPose,
@@ -100,7 +102,7 @@ export {
   type SceneEntity,
 } from '../../src/noyau';
 
-/** Ce que l'atelier déclare à la partie jetable de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
+/** Ce que l'atelier déclare à la partie de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
  *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison. MyEdO/game#5706 */
 const JEU_DE_L_ATELIER = {
   tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
@@ -1239,19 +1241,15 @@ export { texteDeLEtat } from '../../src/hote/journal';
 /** Les deux camps d'une rencontre de l'atelier : ses PNJ alliés et ses PNJ ennemis, chacun une entité personnage. */
 export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: readonly SceneEntity[] }
 
-/** Joue à la graine `graine` la rencontre des `camps`, sans héros, jusqu'à son issue : chaque PNJ passé en ennemi
- *  authoré (`ennemiAuthoreDe`), les alliés du camp du groupe, qui voient pour lui et que la cadence `auto` pilote, sur
- *  l'arène commune en plein jour (`areneDuCombat`), dans une partie jetable fermée ensuite (`jouerLeCombat`). L'issue se
- *  lit pour le camp allié. MyEdO/game#5706 */
-export function jouerLaRencontre(camps: CampsDeLaRencontre, graine: number): IssueDuCombat {
+/** Ouvre à la graine `graine` la rencontre des `camps`, sans héros : chaque PNJ passé en ennemi authoré
+ *  (`ennemiAuthoreDe`), les alliés du camp du groupe, sur l'arène commune en plein jour (`areneDuCombat`), à la cadence
+ *  et aux dés fixés des préférences (`entreesDuJeu`) ; rend la partie, que l'appelant ferme à l'issue, et le résultat de
+ *  l'entrée en rencontre. L'issue se lit pour le camp allié. MyEdO/game#5706, MyEdO/game#6541 */
+export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number): { partie: PartieDeLHote; entree: ResultatDeLAppel } {
   const adversaires = [...camps.ennemis.map(ennemiAuthoreDe), ...camps.allies.map((ent) => ({ ...ennemiAuthoreDe(ent), side: 'allie' as const }))];
   const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
-  const o = ouvrirLeLancement({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
-  try {
-    return jouerLeCombat(o, [o.lancement]);
-  } finally {
-    o.partie.fermer();
-  }
+  const o = ouvrirLeLancement(entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
+  return { partie: { ...o, lignes: 0, jour: null }, entree: o.lancement };
 }
 
 /** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */

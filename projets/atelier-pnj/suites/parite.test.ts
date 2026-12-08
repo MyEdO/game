@@ -12,8 +12,8 @@ import {
   carrieresOuvertes,
   especesDeCreation,
   especesDuProfil,
-  jouerLaRencontre,
   libelleDe,
+  ouvrirLaRencontre,
   personnageDuProfil,
   profilsDuBestiaire,
   sortsDuPersonnage,
@@ -69,8 +69,12 @@ describe('Identité', () => {
     expect(garde.entite.label).toBe(nom);
     presser(racine, 'voirMesPnj');
     expect(racine.querySelector('.mes-pnj .garde')!.textContent).toContain(nom);
-    const issue = jouerLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1);
-    expect(issue.combattants.map((c) => c.label)).toEqual([nom, nom]);
+    const { partie } = ouvrirLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1);
+    try {
+      expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
+    } finally {
+      partie.partie.fermer();
+    }
   }, 60_000);
 
   it('« Tirer » le nom l’écrit à l’entité ; le genre retire le nom fixé', () => {

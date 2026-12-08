@@ -105,7 +105,8 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 .atelier .fiche section { margin-top: 10px; }
 .atelier .mes { margin-top: 30px; }
 .atelier .mes > .fond { padding-top: 30px; }
-.atelier .camps { margin-top: 14px; }
+.dialogues .une-rencontre + .une-rencontre { margin-top: 14px; }
+.dialogues .engage input[type="number"] { width: 64px; }
 .atelier .les-camps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
 .atelier .garde { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--filet-encre); }
 .atelier .garde > .gestes { gap: 6px; }
