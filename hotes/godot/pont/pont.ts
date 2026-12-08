@@ -452,10 +452,12 @@ export interface CorpsDuVehicule {
  * ses armes tenues, chacune à sa main (`prise`), puis rangées, chacune par ses apparences candidates
  * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ni les mains nues ; les
  * objets équipés qui revêtent des pièces (`piecesDeLObjet`) ; son armure : ses armures équipées, chacune par ses
- * localisations (`locs`), sinon, si son apparence déclare son armure de statbloc portée (`armurePortee`, de son
- * apparence d'auteur, sinon de sa créature, #774), un objet par Groupe d'armure atteint, couvrant les localisations
- * dont les PA (`armour`) ont ce Groupe pour palier (`palierPA` le plus haut atteint), de la `couche` la plus haute à la
- * plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
+ * localisations (`locs`), sinon les pièces que le profil de son porteur décrit par son Trait Armure
+ * (`decritLeTraitArmure`, #6487), chacune par les localisations et le Groupe d'armure de son trapping, sinon, si son
+ * armure de statbloc est portée (`armurePortee` de son apparence d'auteur, sinon de sa créature, #774 ; sans
+ * déclaration, quand la matière lue de son Trait Armure n'est pas la peau), un objet par Groupe d'armure atteint,
+ * couvrant les localisations dont les PA ont ce Groupe pour palier (`seuil` le plus haut atteint), de la `couche` la
+ * plus haute à la plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
  * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue et la coiffure de sa carrière et de son culte
  * (`tenueDeLaCarriere`, #3456, #5408), hors les pièces que masque la tenue (`sansLesPiecesMasquees`). Une pièce n'y est
  * portée qu'une fois, par le premier qui la revêt (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
