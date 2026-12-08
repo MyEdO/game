@@ -1,0 +1,226 @@
+[
+  {
+    "id": "foret-de-pins",
+    "type": "lisieres",
+    "label": "Forêt de pins",
+    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 62
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 18
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tertres-funeraires",
+    "type": "lisieres",
+    "label": "Tertres funéraires",
+    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "tertre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "muret"
+            },
+            "poids": 42
+          },
+          {
+            "decor": {
+              "id": "tombe"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 14
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pierres-de-harde",
+    "type": "lisieres",
+    "label": "Pierres de harde",
+    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 36
+          },
+          {
+            "decor": {
+              "id": "palissade"
+            },
+            "poids": 38
+          },
+          {
+            "decor": {
+              "id": "trophee-cranes"
+            },
+            "poids": 14
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "autel-du-chaos",
+    "type": "lisieres",
+    "label": "Autel du Chaos",
+    "maison": "Lisière d’une arène du roguelite : décor d’adaptation, aucune règle ne le porte. #6459",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "muret"
+            },
+            "poids": 70
+          },
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 16
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 14
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -103,7 +103,12 @@ describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
     volume: BLOC,
   };
   poserLeDataset('props', (livre) => [...livre, SOUCHE, FEU]);
-  const LISIERE: Lisiere = { largeur: 3, bords: ['nord', 'ouest', 'sud', 'est'], bandes: [{ de: 1, a: 3, densite: 0.4, decors: [{ decor: SOUCHE.id, poids: 1 }] }], reperes: [{ decor: FEU.id, x: -1, y: 1 }] };
+  const SOUCHES = idDeFixtureSousCatalogue('lisiere', 'souches-de-l-arene', undefined, catalogueDeTest({}));
+  poserLeDataset('lisieres', (livre) => [...livre, {
+    id: SOUCHES, type: 'lisieres', label: 'Souches d’épreuve', maison: 'lisière d’épreuve',
+    bords: ['nord', 'ouest', 'sud', 'est'], bandes: [{ de: 1, a: 3, densite: 0.4, decors: [{ decor: { id: SOUCHE.id }, poids: 1 }] }],
+  }]);
+  const LISIERE: Lisiere = { lisiere: SOUCHES, largeur: 3, reperes: [{ decor: FEU.id, x: -1, y: 1 }] };
 
   it('le groupe voit la lisière en décor autour de la zone jouable, et le combat, joué jusqu’à son issue, ne la quitte pas', () => {
     const groupe = [heros('h1', 60, ['epee-batarde']), heros('h2', 60, ['epee-batarde'])];
