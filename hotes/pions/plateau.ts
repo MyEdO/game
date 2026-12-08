@@ -10,7 +10,7 @@
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
-import { cleDeLaCase, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, type FaceDuMotif, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 import { hasard, melange } from '../kit/peinture';
 
@@ -124,9 +124,9 @@ function dessinPoseSurLArete(svg: string, palette: Record<string, string>, a: [n
 /** Les tuiles de motif d'un plateau (`TerrainEnVue.motifs`) : leurs `<symbol>` à poser dans ses définitions, et l'id du
  *  symbole de la tuile `face` d'un terrain, `null` s'il n'en porte pas. L'id se tire du contenu, comme celui d'un dégradé
  *  (`degradeRadial`). */
-function tuilesDesMotifs(motifs: TerrainEnVue['motifs']): { defs: string; tuile: (terrain: string, face: 'dessus' | 'flanc') => string | null } {
+function tuilesDesMotifs(motifs: TerrainEnVue['motifs']): { defs: string; tuile: (terrain: string, face: FaceDuMotif) => string | null } {
   const ids = new Map<string, string>();
-  for (const motif of Object.values(motifs)) for (const svg of [motif.dessus, motif.flanc]) if (svg) ids.set(svg, `plateau-motif-${hash32('motif', svg).toString(36)}`);
+  for (const motif of Object.values(motifs)) for (const svg of Object.values(motif)) ids.set(svg, `plateau-motif-${hash32('motif', svg).toString(36)}`);
   return {
     defs: [...ids].map(([svg, id]) => `<symbol id="${id}" viewBox="0 0 64 64">${svg}</symbol>`).join(''),
     tuile: (terrain, face) => { const svg = motifs[terrain]?.[face]; return svg ? ids.get(svg)! : null; },
@@ -159,14 +159,24 @@ export function boiteIsometrique(cx: number, cy: number, a: number, b: number, h
 /** L'écart des rangs d'assises d'un bloc bâti, en pixels. */
 const ASSISE = TH * 0.4;
 
+/** Les tuiles du flanc d'un terrain : celle de ses étages (`id`), et celle de l'étage du sommet (`haut`), la tuile
+ *  `flanc-haut` du terrain, ou à défaut celle de ses étages. */
+interface TuilesDuFlanc { id: string; haut: string }
+
+/** Les tuiles du flanc du terrain `terrain` (`TuilesDuFlanc`), `null` s'il ne porte pas de tuile de flanc. */
+const tuilesDuFlanc = (tuile: (terrain: string, face: FaceDuMotif) => string | null, terrain: string): TuilesDuFlanc | null => {
+  const id = tuile(terrain, 'flanc');
+  return id ? { id, haut: tuile(terrain, 'flanc-haut') ?? id } : null;
+};
+
 /** Le flanc dressé de `a` à `b` (de gauche à droite à l'écran), haut de `hauteur` pixels, couvert de la tuile `id` :
- *  autant d'étages que de hauteurs de pan d'arête (`HAUTEUR_D_ARETE`) il en tient, chacun une tuile, assombri au ton de
- *  son flanc (`TONS`), sous son cerne. */
-function flancCouvert(id: string, a: [number, number], b: [number, number], hauteur: number, ton: Exclude<Ton, 'dessus'>, style: string): string {
+ *  autant d'étages que de hauteurs de pan d'arête (`HAUTEUR_D_ARETE`) il en tient, chacun une tuile, l'étage du sommet à
+ *  la tuile `haut`, assombri au ton de son flanc (`TONS`), sous son cerne. */
+function flancCouvert({ id, haut }: TuilesDuFlanc, a: [number, number], b: [number, number], hauteur: number, ton: Exclude<Ton, 'dessus'>, style: string): string {
   const etages = Math.max(1, Math.round(hauteur / HAUTEUR_D_ARETE));
   const h = hauteur / etages;
   let s = '';
-  for (let i = 1; i <= etages; i++) s += tuilePosee(id, [a[0], a[1] - i * h], [b[0] - a[0], b[1] - a[1]], [0, h], style);
+  for (let i = 1; i <= etages; i++) s += tuilePosee(i === etages ? haut : id, [a[0], a[1] - i * h], [b[0] - a[0], b[1] - a[1]], [0, h], style);
   return s + `<path d="${contourDuPan(a, b, hauteur)}" fill="#000" opacity="${ton === 'clair' ? 0.28 : 0.56}" ${TRAIT}/>`;
 }
 
@@ -178,9 +188,9 @@ const dessusCouvert = (id: string, n: [number, number], e: [number, number], o: 
 const tonsDuMotif = ([clair, sombre]: readonly [string, string], teinte: string) => ` style="--clair:${clair};--sombre:${sombre};--teinte:${teinte}"`;
 
 /** Les flancs du bloc de la case (x, y), hauts de `hauteur` pixels depuis le sol, teints de `couleur` : ses deux flancs
- *  tournés vers le regard (les côtés +x et +y), couverts de la tuile de flanc `flanc` de son terrain s'il en porte une,
+ *  tournés vers le regard (les côtés +x et +y), couverts des tuiles de flanc `flanc` de son terrain s'il en porte,
  *  sinon de rangs d'assises s'il est `bati`. Son dessus est la case levée (`dessinerLePlateau`). */
-function flancs(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, flanc: string | null, style: string): string {
+function flancs(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, flanc: TuilesDuFlanc | null, style: string): string {
   const [e, sud, o] = [point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
   if (flanc) return flancCouvert(flanc, sud, e, hauteur, 'ombre', style) + flancCouvert(flanc, o, sud, hauteur, 'clair', style);
   const leve = ([px, py]: [number, number], dh: number) => `${px},${py - dh}`;
@@ -426,7 +436,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       return;
     }
     const [haut, pied] = [c.hauteurM * pixelsParMetre, Math.max(0, c.piedM) * pixelsParMetre];
-    const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile} transform="translate(0,${-pied})">${flancs(point, x, y, haut - pied, c.teintes[0], c.bati, motifs.tuile(c.terrain, 'flanc'), tonsDuMotif(c.teintes, c.teintes[0]))}</g>` : '';
+    const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile} transform="translate(0,${-pied})">${flancs(point, x, y, haut - pied, c.teintes[0], c.bati, tuilesDuFlanc(motifs.tuile, c.terrain), tonsDuMotif(c.teintes, c.teintes[0]))}</g>` : '';
     blocs.push([depth(x, y, dims), `${dresse}<g class="levee" transform="translate(0,${-haut})">${sol.sol}${sol.brins}</g>`]);
   });
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];

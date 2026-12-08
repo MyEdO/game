@@ -17,6 +17,7 @@ import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '.
 import { messageDApparenceDObjet } from '../catalogue/apparences';
 import { estObjet } from '../../../lib/objet.mjs';
 import { structureDuDomaine } from './interne/domaine';
+import { refusDeSvg } from './svg';
 import type { TrappingData, TrappingResolver } from '../trappings.types';
 
 import {
@@ -1795,3 +1796,10 @@ export function ouReserve(feuille: z.ZodType, reserve: string | readonly string[
     },
   });
 }
+
+/** Une tuile de motif : un document SVG nu au repère `motif` (`refusDeSvg`), carré à raccord sans couture, que l'hôte 2D
+ *  pose sur une case, un flanc ou un pan de toit (`terrains.json`, `materials.json`). */
+export const tuileDeMotifSchema = z.string().superRefine((svg, ctx) => {
+  const refus = refusDeSvg(svg, 'motif');
+  if (refus) ctx.addIssue({ code: 'custom', message: `la tuile ${refus}` });
+});

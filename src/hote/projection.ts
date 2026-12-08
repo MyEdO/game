@@ -296,6 +296,11 @@ export interface EntiteProjetee {
  *  mètres en hauteur, et la couleur de sa matière (`couleurDeMatiere`). MyEdO/game#6082 */
 export interface FaceEnVue { sommets: [x: number, y: number, hM: number][]; couleur: string }
 
+/** Le motif d'un terrain (`TerrainDef.motif`) : sa tuile par face qu'elle habille. */
+type MotifDeTerrain = NonNullable<Catalogue['terrains.json'][number]['motif']>;
+/** Une face qu'une tuile de motif habille : le dessus, le flanc, le sommet du flanc. */
+export type FaceDuMotif = keyof MotifDeTerrain;
+
 /** Le terrain que le groupe connaît, tel qu'un affichage le dessine : à chaque case, la couche que le regard montre
  *  (`masqueDuRegard`). */
 export interface TerrainEnVue {
@@ -325,9 +330,9 @@ export interface TerrainEnVue {
   /** Les arêtes dessinées de la scène, ponts des navires compris (`toutesLesAretesDeLaScene`), dont une case est montrée
    *  à leur couche et connue, chacune avec le dessin de sa pièce (`dessinsDesAretes`), `null` sans dessin. */
   aretes: (Pick<AreteDessinee, 'cle' | 'cases' | 'milieu' | 'sens' | 'piece' | 'famille' | 'palette'> & { dessin: string | null })[];
-  /** Par terrain des cases et du pourtour qui en porte un, son motif (`TerrainDef.motif` : les tuiles de son dessus et
-   *  de ses flancs). MyEdO/game#6457 */
-  motifs: Record<string, { dessus?: string; flanc?: string }>;
+  /** Par terrain des cases et du pourtour qui en porte un, son motif (`TerrainDef.motif` : les tuiles de son dessus, de ses
+   *  flancs et du sommet de ses flancs). MyEdO/game#6457 #6476 */
+  motifs: Record<string, MotifDeTerrain>;
   /** Les décors connus (`entitesConnues`, genre `prop`) posés à la couche montrée de leur case, chacun avec les faces de son volume
    *  (`posesDesDecors`, `facesDuDecor`), `null` pour un décor sans volume, et son dessin (`PropData.svg`), posé à
    *  l'ancre de sa recette (`PoseDeDecor.ancre`) et retourné quand son cap (`PoseDeDecor.cap`) regarde l'est ou

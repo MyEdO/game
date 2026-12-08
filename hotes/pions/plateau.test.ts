@@ -145,6 +145,19 @@ describe('le sol du plateau (#6426)', () => {
     expect(etages).toBeGreaterThanOrEqual(4);
   });
 
+  it('pose la tuile du sommet du flanc sur l’étage du haut de chacun des deux flancs vus, celle du flanc sur les autres', () => {
+    const motif = (classe: string) => `<rect class="${classe}" width="64" height="64" fill="var(--teinte)"/>`;
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], horsCarte: SANS_SOL, lueurs: [], decors: [],
+      motifs: { motte: { flanc: motif('corps-d-epreuve'), 'flanc-haut': motif('sommet-d-epreuve') } },
+      cases: [{ terrain: 'motte', teintes: ['#a7a39d', '#7c7872'], bati: false, hauteurM: 0, vue: 2 }, { terrain: 'motte', teintes: ['#a7a39d', '#7c7872'], bati: false, hauteurM: 8, vue: 2 }] })).svg;
+    const poses = (classe: string) => [...el.querySelectorAll(`use[href="#${el.querySelector(`symbol:has(.${classe})`)!.id}"]`)];
+    expect(poses('sommet-d-epreuve')).toHaveLength(2);
+    expect(poses('corps-d-epreuve').length).toBeGreaterThanOrEqual(2);
+    const haut = (u: Element) => Number(u.getAttribute('transform')!.match(/ ([-\d.]+)\)$/)![1]);
+    for (const sommet of poses('sommet-d-epreuve')) expect(poses('corps-d-epreuve').filter((c) => haut(c) < haut(sommet)), 'aucun étage au-dessus du sommet').toHaveLength(0);
+  });
+
   it('borde les cases jouables d’un liseré', () => {
     expect(sol(['#4a7536', '#3a5c28'], false).querySelectorAll('.lisere')).toHaveLength(1);
   });
