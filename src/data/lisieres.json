@@ -228,5 +228,781 @@
         ]
       }
     ]
+  },
+  {
+    "id": "rue-de-ville",
+    "type": "lisieres",
+    "label": "Rue de ville",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "de": 1,
+        "a": 2,
+        "densite": 0.1,
+        "decors": [
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tonneaux-pile"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "cargaison-bachee"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "banc"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quai-de-fleuve",
+    "type": "lisieres",
+    "label": "Quai de fleuve",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "de": 1,
+        "a": 3,
+        "densite": 0.14,
+        "decors": [
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "cargaison-bachee"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rouleau-de-cordage"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tonneaux-pile"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "pieu"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "oree-des-bois",
+    "type": "lisieres",
+    "label": "Orée des bois",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "sud"
+    ],
+    "bandes": [
+      {
+        "de": 1,
+        "a": 2,
+        "densite": 0.22,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 2
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 4,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bosquets-de-feuillus",
+    "type": "lisieres",
+    "label": "Bosquets de feuillus",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 2,
+        "a": 3,
+        "densite": 0.45,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 25
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 25
+          }
+        ]
+      },
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 0.8,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 35
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 35
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lande-desolee",
+    "type": "lisieres",
+    "label": "Lande désolée",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 1,
+        "a": 2,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 45
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 35
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 20
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 5,
+        "densite": 0.6,
+        "decors": [
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eboulis-de-montagne",
+    "type": "lisieres",
+    "label": "Éboulis de montagne",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 1,
+        "a": 1,
+        "densite": 0.55,
+        "decors": [
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 50
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 15
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lande-aux-tertres",
+    "type": "lisieres",
+    "label": "Lande aux tertres",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 3,
+        "a": 3,
+        "densite": 0.5,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 25
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "tombe"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 25
+          }
+        ]
+      },
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 0.7,
+        "decors": [
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 45
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lande-de-bruyere",
+    "type": "lisieres",
+    "label": "Lande de bruyère",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 1,
+        "a": 2,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 65
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 5
+          }
+        ]
+      },
+      {
+        "de": 3,
+        "a": 5,
+        "densite": 0.55,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 50
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 25
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 10
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "village-du-reikland",
+    "type": "lisieres",
+    "label": "Abords d’un village du Reikland",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 5,
+        "a": 5,
+        "densite": 0.9,
+        "decors": [
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          }
+        ]
+      },
+      {
+        "de": 4,
+        "a": 4,
+        "densite": 0.6,
+        "decors": [
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bocage",
+    "type": "lisieres",
+    "label": "Bocage",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 5,
+        "a": 5,
+        "densite": 0.7,
+        "decors": [
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          }
+        ]
+      },
+      {
+        "de": 4,
+        "a": 4,
+        "densite": 0.4,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foret-du-reikwald",
+    "type": "lisieres",
+    "label": "Forêt du Reikwald",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 3,
+        "a": 5,
+        "densite": 0.95,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 2
+          }
+        ]
+      },
+      {
+        "de": 1,
+        "a": 2,
+        "densite": 0.45,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rocaille",
+    "type": "lisieres",
+    "label": "Rocaille des collines",
+    "maison": "Lisière d’un plateau de Chroniques : décor d’adaptation, aucune règle ne le porte. #6460",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "de": 4,
+        "a": 5,
+        "densite": 0.5,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "de": 1,
+        "a": 3,
+        "densite": 0.2,
+        "decors": [
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 2
+          }
+        ]
+      }
+    ]
   }
 ]
