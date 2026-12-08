@@ -292,7 +292,7 @@ describe('porteeDuCombattant', () => {
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), masquee).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
-  it('porte la pièce d’un objet et celle de la tenue de sa carrière sous la variante qu’en porte la tenue de sa race, après celle de sa carrière (#6464)', () => {
+  it('porte la pièce d’un objet et celle de la tenue de sa carrière sous la variante qu’en porte la tenue de sa carrière, jamais sous celle de la tenue de sa race (#6485)', () => {
     const MORION = 'combattant-morion' as Id<'gardeRobe', 'variante'>;
     const BOURGUIGNOTE = 'combattant-bourguignote' as Id<'gardeRobe', 'variante'>;
     const TENUE_DE_RACE = 'combattant-tenue-de-race' as Id<'gardeRobe', 'tenue'>;
@@ -307,9 +307,9 @@ describe('porteeDuCombattant', () => {
         { ...gardeRobe, id: BOURGUIGNOTE, kind: 'variante', label: 'Bourguignote de test', piece: { id: PIECE_CASQUE } },
       ] });
     const casque = objet(OBJET_CASQUE, { kind: 'armor' });
-    expect(pieces(heros({ items: [casque] }), varie).map((p) => [p.piece, p.par])).toEqual([[MORION, OBJET_CASQUE]]);
+    expect(pieces(heros({ items: [casque] }), varie).map((p) => [p.piece, p.par])).toEqual([[PIECE_CASQUE, OBJET_CASQUE]]);
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), varie).map((p) => [p.piece, p.par]))
-      .toEqual([[MORION, OBJET_CASQUE], [CHEMISE_DE_RACE, TENUE], [PIECE_GANTS, TENUE]]);
+      .toEqual([[BOURGUIGNOTE, OBJET_CASQUE], [PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
   it('ne porte pas la pièce d’un objet que masque la tenue de sa carrière, et porte les autres (#6455)', () => {

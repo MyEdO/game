@@ -31,7 +31,6 @@ import {
   porteesDeLaTenue,
   porteesDesObjets,
   sansLesPiecesMasquees,
-  variantesDeLaRace,
   teinteDeLObjet,
   type ObjetPorte,
   type Portee,
@@ -173,8 +172,7 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
- *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), puis la
- *  tenue de sa race (`variantesDeLaRace`), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
@@ -192,7 +190,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     ...armures,
   ];
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
-  const variantes = variantesDeLaRace(race, tenue?.variantesPieces, cat);
+  const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);

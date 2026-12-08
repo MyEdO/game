@@ -298,8 +298,14 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   describe('les corps de race (#6464)', () => {
     const FIGURINE = '<svg viewBox="-50 -130 100 150"></svg>', COIFFURE = '<svg viewBox="-20 -30 40 60"></svg>';
-    const CORPS = { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, manches: 'peau', mains: 'peau', griffes: true };
+    const CORPS = { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, flancs: { torse: [-12, 12], jambes: [-10, 10] }, manches: 'peau', mains: 'peau', griffes: true };
     const avecCorps = (champs: Record<string, unknown>): Entree[] => [...structuredClone(gardeRobeJson), { ...CORPS, ...champs }];
+
+    it('un corps de race porte ses flancs, l’arrière en négatif avant l’avant (#6485)', () => {
+      expect(refus(avecCorps({ flancs: undefined }))).not.toBe('');
+      expect(refus(avecCorps({ flancs: { torse: [12, -12], jambes: [-10, 10] } }))).not.toBe('');
+      expect(refus(avecCorps({ flancs: { torse: [-12, -14], jambes: [-10, 10] } }))).toContain('l’arrière précède l’avant');
+    });
 
     it('chaque dessin d’un corps de race tient au repère de la figurine, et aucun ne dessine la tête', () => {
       expect(refus(avecCorps({ dessins: { jambes: COIFFURE } }))).toContain('le dessin « jambes » de « corps-de-race-temoin » porte le viewBox « -20 -30 40 60 », « -50 -130 100 150 » attendu');
@@ -310,7 +316,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
     it('la race nomme en `corps` un corps de race, et rien d’autre', () => {
       const ajouts = [
-        { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE } },
+        { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, flancs: { torse: [-12, 12], jambes: [-10, 10] } },
         { id: 'tenue-temoin-du-corps' as TenueId, type: 'garde-robe', label: 'Tenue témoin', kind: 'tenue' },
       ] satisfies NonNullable<LivreDeTest['garde-robe.json']>;
       const cat = catalogueAvec({ 'garde-robe.json': ajouts });
@@ -336,6 +342,24 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     it('une pièce porte le sommet de son dessin de tête avec lui, et l’un sans l’autre jamais', () => {
       expect(refus(avec('bonnet', { dessins: { tete: '<svg viewBox="-20 -30 40 60"></svg>' }, sommet: undefined }))).toContain('« bonnet » porte son sommet avec son dessin de tête');
       expect(refus(avec('bonnet', { dessins: undefined, sommet: -10 }))).toContain('« bonnet » porte son sommet avec son dessin de tête');
+    });
+
+    it('une coupe d’allure tient chaque dessin au repère de sa partie, et porte la taille de l’emblème avec son point emblème (#6485)', () => {
+      const FIG = '<svg viewBox="-50 -130 100 150"></svg>';
+      expect(refus(avec('chemise', { allures: { voute: { dessins: { torse: '<svg viewBox="-20 -30 40 60"></svg>' } } } }))).toContain('le dessin « voute torse » de « chemise » porte le viewBox « -20 -30 40 60 », « -50 -130 100 150 » attendu');
+      expect(refus(avec('chemise', { allures: { brute: { dessins: { torse: FIG }, points: { embleme: { x: 0, y: -46 } } } } }))).toContain('« chemise » porte la taille de l’emblème avec son point emblème');
+      expect(refus(avec('chemise', { allures: { brute: { dessins: { tete: FIG } } } }))).not.toBe('');
+      const r = parserSousCatalogue(schema, avec('chemise', { allures: { os: { dessins: { torse: FIG }, points: { embleme: { x: 0, y: -46 } }, tailleDeLEmbleme: 6 } } }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+    });
+
+    it('une variante ne porte de coupe d’allure qu’avec ses dessins (#6485)', () => {
+      const COUPE = { voute: { dessins: { torse: '<svg viewBox="-50 -130 100 150"></svg>' } } };
+      const variante = gardeRobeJson.find((e) => e.kind === 'variante' && !('dessins' in e))!.id;
+      expect(refus(avec(variante, { allures: COUPE }))).toContain(`la variante « ${variante} » sans dessins montre ceux de sa pièce, et ne porte aucune coupe d’allure`);
+      const dessinee = gardeRobeJson.find((e) => e.kind === 'variante' && 'dessins' in e && !('sommet' in e))!.id;
+      const r = parserSousCatalogue(schema, avec(dessinee, { allures: COUPE }), catalogueDuProcessus());
+      expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
     });
 
     it('une pièce porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais', () => {
