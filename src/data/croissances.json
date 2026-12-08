@@ -34,23 +34,53 @@
         "id": "reputation-etablie",
         "richesse": 2,
         "prerequis": {
-          "kind": "etablissements",
-          "sortes": [
-            "port-de-colonie",
-            "monument",
-            "lieu-de-divertissement"
-          ],
-          "min": 3
+          "kind": "any",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "port-de-colonie",
+                "monument",
+                "lieu-de-divertissement"
+              ],
+              "min": 3
+            },
+            {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "mecene"
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "port-de-colonie",
+                    "monument",
+                    "lieu-de-divertissement"
+                  ],
+                  "min": 2
+                }
+              ]
+            }
+          ]
         },
         "source": {
           "book": "lustria",
           "page": 211,
-          "note": "Lustria 86 l.64, l.98"
+          "note": "Lustria 86 l.38, l.64, l.98"
         }
       }
     ],
     "partoutSous": {
       "id": "colonies-hors-du-nouveau-monde"
+    },
+    "commerce": {
+      "kind": "etablissements",
+      "sortes": [
+        "port-de-colonie"
+      ],
+      "min": 1,
+      "enFonction": true
     }
   }
 ]

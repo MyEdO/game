@@ -116,6 +116,7 @@ import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFl
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
+import { courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -2435,6 +2436,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // premier héros vivant (`env.targets` : même défaut que les autres Effets `hero`).
       const hero = env.targets('heros', e.heroId)[0];
       if (hero) env.get().accorderLaFaveur(hero.id, e.level, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'), 'due');
+    },
+  },
+
+  courtiserUnMecene: {
+    group: 'Récompenses', label: libelleEffet('courtiserUnMecene'), icon: 'interface/balance',
+    make: () => ({ type: 'courtiserUnMecene', level: 'importante' }),
+    refusDOuverture: (_e, s) => refusSansCible(effectTargets(s, 'heros', undefined)) ?? refusDeCourtiserUnMecene(s),
+    apply: (e, env) => {
+      const hero = env.targets('heros', undefined)[0];
+      if (hero) courtiserUnMecene(env.get, env.set, hero.id, e.level);
     },
   },
 

@@ -4,7 +4,8 @@
  * l.120 — ou événement du Tableau — « Allié inculpé », LDB 22 l.10-12 — ou authoring de scène,
  * Effet `grantFavor`), acquittée par Activités (Mineure : 1, l.147 ; Majeure : 2+ consécutives,
  * l.149) ou jamais par Activité (Importante, l.151 — « jouées comme des aventures complètes »),
- * et rompable au prix d'un Niveau de Carrière (l.141, canal existant `fenetreValider('interlude')`).
+ * et rompable au prix d'un Niveau de Carrière (l.141, canal existant `fenetreValider('interlude')`). La Faveur due au
+ * mécène d'une colonie (Lustria 86 l.38) se pose par `courtiserUnMecene` ; la rompre efface le mécène.
  */
 import { ligneDeTexte } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
@@ -19,6 +20,9 @@ import { actorStatus } from '../engine/social';
 import { libelleDuStatut } from '../engine/money';
 import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { ecrireAuLieu } from './fretDesLieux';
+import { lieuDuGroupe, nomDuLieu } from './worldMap';
+import type { Jeu } from './etat';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
  *  ou Effet d'éditeur `grantFavor`). */
@@ -88,6 +92,8 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;
   set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
+  // Lustria 86 l.38
+  for (const { id } of get().worldMap?.places ?? []) if (get().mecenes[id]?.faveur === favorId) ecrireAuLieu(get, set, 'mecenes', id, () => undefined);
   const faveur = { name: nomDe(h), level: favor.level, owedTo: favor.owedTo };
   let ligne = t('favor.brokenSilent', faveur);
   if (modeleDe(h).intermede.faveurRompue === 'echelon') {
@@ -99,6 +105,24 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   }
   set({ party: [...get().party] });
   get().ecrireAuJournal(ligneDeTexte(ligne));
+}
+
+/** Le refus de courtiser le mécène de la colonie où se tient le groupe : il ne se tient en aucun lieu, ou le lieu a déjà
+ *  son mécène ; `null` : il se courtise. Lustria 86 l.38 */
+export function refusDeCourtiserUnMecene(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'mecenes'>): string | null {
+  const ici = lieuDuGroupe(s);
+  if (!ici) return t('favor.mecene.sansLieu');
+  return s.mecenes[ici.id] ? t('favor.mecene.deja', { lieu: nomDuLieu(s.worldMap, ici.id) }) : null;
+}
+
+/** Le héros `heroId` courtise le mécène de la colonie où se tient le groupe : il lui doit une Faveur de niveau `level`
+ *  (`grantFavor`), que l'état des mécènes garde pour ce lieu ; refusé (`refusDeCourtiserUnMecene`), rien ne se pose.
+ *  Lustria 86 l.38 */
+export function courtiserUnMecene(get: Get, set: Set, heroId: string, level: FavorLevel): void {
+  const ici = lieuDuGroupe(get());
+  if (refusDeCourtiserUnMecene(get()) || !ici) return;
+  const favor = grantFavor(get, set, heroId, level, t('favor.mecene.owedTo', { lieu: ici.label }), t('favor.mecene.desc', { lieu: ici.label }), 'due');
+  ecrireAuLieu(get, set, 'mecenes', ici.id, () => ({ faveur: favor.id }));
 }
 
 export function creerActionsDesFaveurs(get: Get, set: Set) {

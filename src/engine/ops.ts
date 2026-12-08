@@ -203,6 +203,7 @@ export {
   estOpDuNavire,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
+  estOpDuRavitaillementDuLieu,
   estOpDuTrajet,
   differeesDeRangeeInertes,
   estTableDuNavire,
@@ -2280,6 +2281,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'marcheDuPort':
       case 'payerEnObjets':
       case 'apporterDuFret':
+      case 'echangerDuRavitaillement':
       case 'attaquesSubies':
       case 'perteDeBourse':
       case 'revenusDIntermede':

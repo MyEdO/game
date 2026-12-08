@@ -34,6 +34,7 @@ import {
 } from '../engine/cargo';
 import { t } from '../i18n';
 import type { Jeu } from './etat';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PatchDeFlux } from './flowTypes';
 import { estBateauFluvial } from './worldMap';
 import { nomDe } from '../engine/nom';
@@ -79,12 +80,25 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
   return vessel.label != null ? dataLabel(vessel.label) : libelleOuAbsence(entreeDe('vehicles', vessel.vehicleId, cat), 'navire', vessel.vehicleId);
 }
 
+/** La capacité de la cale d'une coque : celle de sa fiche de véhicule (`ship.capacity`), 0 sans elle. */
+const capaciteDeLaCoque = (vehicleId: string, cat: Catalogue): number => entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0;
+
 /** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1). */
 function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
   if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
-  const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel, cat), hull: 'coque', capacity, discreteEnc: 0, cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
+  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: 0, cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
+}
+
+/** L'Encombrement libre des coques à flot au lieu `lieu` (`carrierFreeEnc`) : le navire de campagne à quai (`escale`) et
+ *  les navires possédés intacts laissés au lieu (`au-lieu`), chacun à la capacité de sa fiche de véhicule. Lustria 86 l.40 */
+export function contenanceAFlot(s: Pick<CarrierStateSlice, 'vessel' | 'possessions'>, lieu: IdDeLieu, cat: Catalogue): number {
+  const coques = [
+    ...(s.vessel?.escale === lieu ? [{ vehicleId: s.vessel.vehicleId, cargo: s.vessel.cargo ?? [] }] : []),
+    ...s.possessions.filter((p): p is Extract<Possession, { nature: 'navire' }> => p.nature === 'navire' && !p.destroyed
+      && p.location.kind === 'au-lieu' && p.location.ref.lieu === lieu).map((p) => ({ vehicleId: p.vehicleId, cargo: p.cargo ?? [] })),
+  ];
+  return coques.reduce((libre, c) => libre + carrierFreeEnc({ capacity: capaciteDeLaCoque(c.vehicleId, cat), discreteEnc: 0, cargo: c.cargo }), 0);
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → navire). Chaque carrier LIT sa
