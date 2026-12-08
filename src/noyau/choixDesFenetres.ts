@@ -12,7 +12,7 @@ import type { FateSaveOption } from '../engine/fortune';
 import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
-  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeVehicule, IdDuCoupleMonte,
+  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeVehicule, IdDeCreancier, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
@@ -168,8 +168,17 @@ export interface ChoixDesFenetres {
     etablissement: IdDEtablissement;
     /** Lustria 88 l.33 : le bateau que construit l'Activité. */
     vehicule: IdDeVehicule;
-    /** Lustria 88 l.33, l.76 : le Timber pris au lieu, ou la mise de l'expédition en couronnes d'or. */
+    /** Lustria 88 l.33, l.76 : le Timber pris au lieu, ou la mise de l'expédition en couronnes d'or ; ADE3 07 l.15 : la
+     *  dette remboursée, en sous de cuivre. */
     montant: number;
+    /** ADE3 06 l.22, l.24 : l'associé dont la composition règle l'apport. */
+    associe: IdDeHeros;
+    /** ADE3 06 l.24 ; ADE3 08 l.7 : l'apport de l'associé, en sous de cuivre. */
+    apport: number;
+    /** ADE3 06 l.24 ; ADE3 07 l.7 : le créancier qui prête le reste du coût. */
+    creancier: IdDeCreancier;
+    /** ADE3 07 l.23 : les investisseurs refusent de payer l'intérêt de leur Entreprise à la clôture. */
+    refuserLInteret: boolean;
     /** LDB 23 l.5 : l'Activité composée se pratique. */
     pratiquer: true;
   };
@@ -295,7 +304,8 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros, pratiquer: figeDuHeros,
+    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
+    associe: duHeros, apport: duHeros, creancier: duHeros, refuserLInteret: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

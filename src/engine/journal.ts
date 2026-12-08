@@ -37,7 +37,13 @@ type DetailDeDonnee =
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
   | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
-  | { nature: 'coqueSinistree'; nom: PlayerText };
+  | { nature: 'coqueSinistree'; nom: PlayerText }
+  /** La dette d'une Entreprise remboursée de `montant` sous de cuivre par le héros `nom`, `reste` dû. ADE3 07 l.15 */
+  | { nature: 'detteRemboursee'; nom: PlayerText; montant: number; reste: number }
+  /** L'intérêt de `montant` sous de cuivre d'une Entreprise payé à son créancier, ou manqué (`impayes` : les intérêts
+   *  manqués depuis que sa dette court). ADE3 07 l.19, l.23 */
+  | { nature: 'interetPaye'; montant: number; creancier: string }
+  | { nature: 'interetManque'; montant: number; creancier: string; impayes: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
 export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';

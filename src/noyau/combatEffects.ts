@@ -3030,15 +3030,17 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   developper: {
     group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
     make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
-    refusDOuverture: (e, s) => refusDeDevelopper(s, refDeLieuDe(e.cible)),
-    apply: (e, env) => developper(env.get, env.set, refDeLieuDe(e.cible)),
+    refs: (e) => (e.cible ? [] : [{ level: 'error', message: 'Effet → aucun établissement à développer désigné' }]),
+    // Sans `cible` : la composition de l'interlude la remplit et juge son refus (`refusDeLaComposition`).
+    refusDOuverture: (e, s) => (e.cible ? refusDeDevelopper(s, refDeLieuDe(e.cible)) : null),
+    apply: (e, env) => { if (e.cible) developper(env.get, env.set, refDeLieuDe(e.cible), e.entreprise); },
   },
   batir: {
     group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',
     make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
     // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
     refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
-    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, e.benediction?.id)) env.get().ecrireAuJournal(entree); },
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, e.benediction?.id, e.entreprise)) env.get().ecrireAuJournal(entree); },
   },
   recolter: {
     group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',

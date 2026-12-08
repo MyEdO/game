@@ -781,5 +781,885 @@
         "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG. Séjour : le groupe dirige la colonie quand sa compagnie, ou une faction alliée de la sienne, tient le Capitole en fonction, tant que la colonie a sa Réputation établie (Lustria 86 l.98, l.100) ; un chef fantoche relève de la compagnie du groupe."
       }
     ]
+  },
+  {
+    "id": "entreprise-coursiers",
+    "type": "lieux-services",
+    "label": "Service de coursiers",
+    "icon": "fichier/lettre",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 12,
+      "note": "ADE3 10 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 3600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Heilwig Foxe, postmaster general and Imperial spy",
+      "Odina Faerberg, toll collector and traffic regulator for the River Reik",
+      "Lady Griselda, society gossip addict",
+      "Aldwin the Spider, criminal mastermind",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-atelier",
+    "type": "lieux-services",
+    "label": "Atelier d’artisan",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 13,
+      "note": "ADE3 11 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 3600
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 360,
+          "interet": 180
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 13,
+          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 180
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 13,
+          "note": "ADE3 11 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 14,
+          "note": "ADE3 11 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 14,
+          "note": "ADE3 11 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Dunstan Färberg, 'generous' patron of the arts",
+      "Guildmaster de Groot, trade matriarch of Ubersreik",
+      "Grimneth the Maverick, outcast of the Karak Kadrin Engineering Guild",
+      "Eike Glitterstep, Wizard of the Gold College",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-bande",
+    "type": "lieux-services",
+    "label": "Bande criminelle",
+    "icon": "objet/dague",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 15,
+      "note": "ADE3 12 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 0,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 15,
+          "note": "ADE3 12 l.9, l.11, l.19 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 480
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 15,
+          "note": "ADE3 12 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 4800
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 15,
+          "note": "ADE3 12 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 96000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 9600,
+          "interet": 19200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 16,
+          "note": "ADE3 12 l.31 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Woder Intz, street-born thug turned city-wide kingpin",
+      "Matthias Reinhardt, corrupt magistrate",
+      "The Estalian, anonymous unseen mastermind of an Empire-spanning crime syndicate",
+      "Magister Xemo, cultist of Tzeentch, eroding the rule of law within the Empire",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-temple",
+    "type": "lieux-services",
+    "label": "Temple (Entreprise)",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 17,
+      "note": "ADE3 13 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 6
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 96000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 9600,
+          "interet": 4800
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Gerde Diefenbach, craftswoman charged with upkeep of religious buildings",
+      "Zachaeus Kantor, Imperial tithe collector",
+      "Rolanda Essen, lector of your cult",
+      "Sir Rufus Adhemar, warrior templar and determined crusader",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-ordre",
+    "type": "lieux-services",
+    "label": "Ordre de chevalerie",
+    "icon": "objet/bouclier",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 19,
+      "note": "ADE3 14 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 3600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 96000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 9600,
+          "interet": 4800
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.29 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Kirste, Custode del Portale, head of the cult of Morr",
+      "Jarl De Vend, disgraced knight of the Reiksguard",
+      "Baroness Ludgera, a distant cousin of the Emperor Karl-Franz",
+      "Francesco of Miragliano, heavy cavalry mercenary commander",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-taverne",
+    "type": "lieux-services",
+    "label": "Taverne (Entreprise)",
+    "icon": "repos/chope",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 21,
+      "note": "ADE3 15 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Irmalinda Bek, stern village matriarch",
+      "Randall Wurterkunst, exploitative franchise landlord",
+      "Marcus Fairburne, route master for Castle Rock Coaches",
+      "Roving Hartung, free company captain",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-etal",
+    "type": "lieux-services",
+    "label": "Étal de marché",
+    "icon": "marchand/panier",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 23,
+      "note": "ADE3 16 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Johann Neuberg, exploitative franchise owner",
+      "Sinner Sigritte, crime boss desiring a legitimate front for illegitimate dealings",
+      "Burgomeister Raina Brandtdfurt, mistress of the marketplatz",
+      "Sassa Beutelg, desperate investor",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-domaine",
+    "type": "lieux-services",
+    "label": "Domaine noble",
+    "icon": "objet/couronne",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 25,
+      "note": "ADE3 17 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 720
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 120000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 12000,
+          "interet": 6000
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.29 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Alastar the Younger, High Elf of Chrace",
+      "Baroness Amalia, mistress of the Reikland Botanical Gardens",
+      "Governor Kurtz, regent-lord of Penzkirchen",
+      "Duchess Salica, Tilean lady in exile",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-troupe",
+    "type": "lieux-services",
+    "label": "Troupe de spectacle",
+    "icon": "scenario/opera",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 27,
+      "note": "ADE3 18 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 720
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Dunstan Färberg, 'generous' patron of the arts",
+      "Grulessa, Asrai, wardancer of Loec",
+      "Asphodel Bridgefoot, retired Halfling ringmaster",
+      "Wolfgang Berger, wealthy writer and propagandist",
+      "Grafina Griselda von Wallenstein"
+    ]
+  },
+  {
+    "id": "entreprise-edition",
+    "type": "lieux-services",
+    "label": "Maison d’édition",
+    "icon": "fichier/document",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 29,
+      "note": "ADE3 19 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Filibert Pewte, professor of Imperial History at the University of Altdorf",
+      "Morvaria, exile from the Tower of Hoeth",
+      "Percival Curmoch, tyrannical media mogul",
+      "Quolos, hierophant of the College of Light Magic",
+      "Grafina Griselda von Wallenstein"
+    ]
   }
 ]

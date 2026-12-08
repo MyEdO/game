@@ -955,6 +955,9 @@ export interface EtatDeJeu {
    *  posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
    *  le reste se lit à la carte (`tenantDe`). #5473 */
   tenants: import('../engine/factions').TenantsPoses;
+  /** Les Entreprises des établissements de la carte, par `cleDuNoeud` : ce que chaque héros y a investi et la dette qui
+   *  court (`noyau/entreprises.ts`). ADE3 06 l.22-24 ; ADE3 07 l.13 */
+  entreprises: Record<string, import('./entreprises').Entreprise>;
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
    *  catalogue de la partie (`attitudeEnvers`). #5473 */
   attitudes: import('../engine/factions').AttitudesPosees;
@@ -1066,6 +1069,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     landMarket: null,
     worldMap: null,
     tenants: {},
+    entreprises: {},
     attitudes: {},
     fretDesLieux: {},
     ravitaillementEchange: {},

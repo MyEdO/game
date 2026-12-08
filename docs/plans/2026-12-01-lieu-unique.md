@@ -89,9 +89,6 @@ aucune règle de jeu n'est inventée, les valeurs du hameau sont des valeurs d'a
 
 - Aucun livre ne donne de relations entre factions (allié, hostile) ; DSLF 060 l.57-69 donne seulement des
   organisations nommées et leur niveau **[C10]**.
-- ADE3 08 l.5-9 ne dit pas ce que coûte une Expansion en Activités ; ADE3 06 l.20 dit qu'acquérir une Entreprise
-  coûte une Activité. Que l'Expansion en coûte une aussi est une déduction, tranchée au plus juste au lot ADE3
-  (`user-doctrine-regle-laissee-ouverte-tranchee-au-plus-juste`) **[C2]**.
 - Un seul livre fait changer la Taille ou la Richesse d'un lieu : Lustria 86 l.64, pour une colonie, jusqu'à 2.
   Aucune phrase ne dit que ce changement est laissé au MJ ; ailleurs, une Taille réduite n'existe qu'en donnée
   (MDG 15 l.488-489, MSRC 13 l.189).
@@ -227,8 +224,9 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   `poserAttitude` a posées, sauvées avec l'état ; le libellé et les relations d'auteur se lisent au catalogue de la
   partie, par la lecture unique `attitudeEnvers` (l'attitude posée, sinon la relation du catalogue, sinon `neutre`).
 - **Chef** : le Boss d'un gang (DSLF 058 l.5), un héros, un PNJ, une compagnie. Diriger une faction n'est pas en
-  être membre. Les associés d'ADE3 06 l.22 peuvent n'être qu'une partie de la compagnie, et un personnage ne gère
-  qu'une Entreprise (même ligne) : L6 étend le tenant à plusieurs héros et pose ce refus, avec ses cas **[N11]**.
+  être membre. Les associés d'ADE3 06 l.22 ne passent pas par le tenant, qui reste la compagnie qui bâtit : ce sont
+  les investisseurs de l'Entreprise (`EtatDeJeu.entreprises`, `src/noyau/entreprises.ts`), et la composition refuse à
+  un personnage une seconde Entreprise (même ligne) (#5481).
 - **Membres** : un PNJ par `SceneEntity.faction` puis `Combatant.faction` ; une compagnie par `Compagnie.faction`,
   dont ses membres (le groupe engagé et la réserve de la compagnie du groupe, la réserve d'une autre) héritent par
   lecture, `factionDuMembre` (`src/noyau/compagnies.ts`), que `groupesDe` lit par le lecteur de faction posé au
@@ -240,8 +238,8 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   (`entreeDe('factions', …, catalogueDuProcessus())`) : aucune table n'entre par les contextes (#5513). Le PNJ en est
   membre par `SceneEntity.faction`, que `fiche()` (`src/noyau/monde/sceneNpc.ts`) recopie en `Combatant.faction`. Une
   faction n'est pas un Groupe : le Groupe est une catégorie du LDB (LDB 21), la faction une instance du monde.
-- **Niveau** : une faction d'une sorte d'organisation (gang de DSLF, gang d'ADE3) porte `niveau`, sur le patron du
-  § 3.3 ; la collection des sortes d'organisation naît avec le premier des lots L6 et L7. Elle ne fusionne pas avec
+- **Niveau** : une faction d'une sorte d'organisation (gang de DSLF) porte `niveau`, sur le patron du § 3.3 ; la
+  collection des sortes d'organisation naît avec L7. Le gang d'ADE3 est une sorte d'établissement à niveaux (#5481). Elle ne fusionne pas avec
   `lieux-services.json` : la règle de fusion vise N instances d'un même système, or une sorte d'établissement a des
   offres, une scène et un accueil, lus par `placeServices`, et une sorte d'organisation a du Muscle, des Ressources
   et de l'Influence (DSLF 059 l.15-21), lus par les factions. Ce qu'elles partagent, la déclaration des niveaux, est
@@ -249,8 +247,8 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 - **Relations** : une liste, lue dans un seul sens (ce que la faction pense de `faction`) ; une faction absente de la
   liste est `neutre`. Deux factions peuvent ne pas se voir de la même façon.
 - **Camps** : #5210 les déduit des factions et de leurs `relations`.
-- `Favor.owedTo` reste une chaîne tant qu'aucun lot ne lit une Faveur par faction ; il devient une `IdDeFaction`
-  avec le créancier d'ADE3 (L6).
+- `Favor.owedTo` reste une chaîne tant qu'aucun lot ne lit une Faveur par faction. Le créancier d'ADE3 est une
+  personne nommée (ADE3 07 l.13 de chaque gabarit), pas une faction : sa dette porte son nom (#5481).
 
 ### 3.5 La position : une compagnie posée sur un lieu [B3, C13]
 
@@ -298,7 +296,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | op `changerDeFaction { faction \| null }` | pose ou retire la faction de la compagnie du groupe |
 | `developper { cible, sens: 1 \| -1 }` | monte (sur prérequis) ou descend d'un niveau, sans payer |
 | `batir { lieu, sorte }` | crée un établissement d'une sorte au niveau 1 (Lustria 88 l.41 : « Your colony gains one of the Colony Structures » ; une Entreprise bâtie, ADE3 06 l.20) **[N8]** |
-| `fonder { sorte, chef }` | crée une faction d'une sorte d'organisation au niveau 1 (DSLF 058 l.5 ; ADE3 06 l.20) **[N8]** |
+| `fonder { sorte, chef }` | crée une faction d'une sorte d'organisation au niveau 1 (DSLF 058 l.5), au lot L7 ; une Entreprise d'ADE3 se bâtit par `batir` (#5481) **[N8]** |
 
 | Condition | Ce qu'elle lit |
 |---|---|
@@ -424,10 +422,9 @@ merChaude?: true; terreTenue?: true; etendue?: 'localite' | 'province' | 'grande
 | Colonie (Lustria 86-88) | agglomération + établissements | `MapPlace` tenu (Ruler) ; structures = établissements des sortes de Lustria ; coût en bois, porté comme fret au lieu (un point de Timber pour une unité de fret : valeur d'adaptation, dite au lot **[C5]**) ; prérequis par `etablissements` ; Size et Wealth à 1 sur le lieu, relevés par la croissance `colonie` (86 l.64, § 3.3) ; *Vacated* par `suspendu` |
 | Colonie hors du Nouveau Monde | agglomération | « Unless the GM rules otherwise, Characters are only eligible to use the options in this chapter if they are spending their downtime in a New World colony » (Lustria 86 l.5) : la règle optionnelle « Règles de colonie hors du Nouveau Monde », désactivée par défaut. Une Condition `colonie` lit si le lieu a la croissance `colonie` ; règle active, elle est vraie pour toute agglomération, et un lieu sans croissance propre se lit avec celle de la colonie. Elle garde toute la portée de l.5 : structures, événements (87) et Activités (88) de Lustria **[R14]**. laurent, 2026-12-01 : « Après les colonies c est une ville en devenir. Lustrie montre un système et l adapte à son environnement mais ça peut s appliquer presque partout » |
 | Fief, domaine, province (EDOC 05, Ubersreik 06) | région | région imbriquée, tenue par une maison noble (faction), dessinée sur la carte à ses couleurs |
-| Domaine noble d'ADE3 (ADE3 17) | faction + région | la faction `Noble Estate` d'un héros tient, à sa 2e Expansion, la région de son domaine (l.25), désignée à la fondation ; dans une région `terreTenue` (l.49), fonder exige le Talent Sang noble, ou une tenure accordée, c'est-à-dire la région déjà tenue par le héros par un `changerDeTenant` de la campagne ; ailleurs (les marches, l.53), rien de plus **[R11]** ; au lot L6 |
+| Domaine noble d'ADE3 (ADE3 17) | établissement | sorte `entreprise-domaine` à 4 niveaux, bâtie au lieu du groupe ; dans une région `terreTenue` (l.49), fonder exige le Talent Sang noble, ou une tenure accordée ; ailleurs (les marches, l.53), rien de plus **[R11]** ; la région du domaine naît avec ses lecteurs (#5481) |
 | Récolte de l'herboriste (VDM 12, MSRC 04) | région | deux offres : *Réunir des ingrédients* (VDM, milieu de la région, règle optionnelle) et *Récolter* (MSRC, milieux à une journée de voyage, herbe de saison) (§ 3.8) **[R5]** |
-| Entreprise bâtie (ADE3 : Tavern, Market Parlour…) | établissement | sorte ADE3 à 4 niveaux, tenue par un héros ou une compagnie d'associés ; Expansion = offre d'interlude qui développe ; dette et créancier au lot ADE3 |
-| Entreprise territoriale (ADE3 : Criminal Gang, Courier Service, Noble Estate) | faction | faction d'une sorte d'organisation ADE3, dont le chef est le héros ; son territoire est l'ensemble des nœuds qu'elle tient |
+| Entreprise d'ADE3 (les dix gabarits, ADE3 10 à 19) | établissement | sorte `entreprise-*` à 4 niveaux et crédit, tenue par la compagnie qui la bâtit, ses associés étant ses investisseurs ; Fonder et Développer sont des Activités d'interlude à apports et créancier ; dette, intérêt et remboursement (#5481) |
 | Gang (DSLF) | faction | faction d'une sorte d'organisation DSLF, chef le Boss, présente dans sa ville ; entretien au lot DSLF |
 | Petits Rois de Middenheim (MCLB 06, DSLF 060) | factions | une faction par organisation, chacune à son niveau (DSLF 060 l.57-69), tenant des quartiers de Middenheim ; une entrée, deux livres ; quota au lot qui adaptera Middenheim |
 | Hameau du roguelite | agglomération + établissements | voir ci-dessous |
@@ -466,8 +463,8 @@ Chaque lot migre ses consommateurs et donne un écrivain à chaque champ neuf (�
 | L5 Colonie | #5064 | sortes de Lustria, Activités *Deforestation* et *Construction*, les croissances et la croissance `colonie`, la règle optionnelle « Règles de colonie hors du Nouveau Monde », `suspendu`, table d'événements | L4, O3 |
 | L8 Région | #5064 | § 3.8 : `Region` dans la `WorldMap`, `MapPlace.region`, `MapRoute.region`, `regionDe` (la plus interne, par la position du groupe) et la correspondance par parents ; tenue de la région, couleurs d'affichage de la faction, zone dessinée sur la carte Godot ; `decalageMeteo` (`travelFlow.ts:778-823`), `merChaude` (`seaVoyageFlow.ts:1387`), `terreTenue`, `etendue` ; éditeur de la carte. Disparaissent, avec leurs écrivains et lecteurs **[R9]** : `campaignDoc.regions` (`projet.ts:50-80`, `src/noyau/lancementDeScenario.ts:34`, `:66`, `:85`, `:88-89`, `src/noyau/etat.ts:306`, `:320`, `src/noyau/persistance/save.ts:253`, `src/noyau/sceneEditLecture.ts:601-611`, `src/noyau/sceneEdit.ts:1945`), les quatre lectures de `worldMap.ts:301-326` et leurs appelants (`opsDIntermede.ts:82`, `:100`, `:105`, `restFlow.ts:821`, `negoceDeCargaison.ts:35`), `ancreRegionaleDesHaltes` ; l'arène (`generate.mjs` l.80, l.132, lieu au départ) et *Loup et saumure* (l.755) migrées. Sondes : `git grep -nE "ancreRegionaleDesHaltes\|RegionsDeProjet\|regionsDuPaquetSchema\|regionDuLieu\|regionDeLaHalte\|regionDuGroupe"` vide ; pour les 17 scènes rattachées aujourd'hui, la région d'avant égale celle d'après **[R7]** | L2 |
 | L9 Milieux | #5064 | catalogue des milieux ; milieux et Difficulté des ingrédients des potions (#890), milieux et saisons des herbes ; `Region.milieux` ; la Condition de saison ; *Réunir des ingrédients* (VDM 02 l.800, VDM 12 l.364) avec la règle optionnelle de proximité, et *Récolter* (MSRC 04 l.61-70) à une journée de voyage **[R5, R6]** | L8, O3 |
-| L6 Entreprise | #5064 | sortes d'ADE3 (établissement et organisation), `fonder`, dette et créancier, sources de revenu, associés et une Entreprise par personnage, table d'événements | L4, O3 |
-| L7 Gang | #5064 | sorte d'organisation DSLF, `fonder` (s'il n'est pas né en L6), entretien, Activités du gang, Gang War | L4, O3 |
+| L6 Entreprise | #5064 | sortes d'établissement d'ADE3 à crédit, dette et créancier, sources de revenu, associés et une Entreprise par personnage, table d'événements | L4, O3 |
+| L7 Gang | #5064 | sorte d'organisation DSLF, `fonder`, entretien, Activités du gang, Gang War | L4, O3 |
 
 **Tickets.** L1 #5472, L2 #5473, L3 #5474, L4 #5479, L5 #5480, L6 #5481, L7 #5482 ; l'offre : O0 #5475, O1 #5468,
 O2 #5476, O3 #5477, O4 et suivants #5478 ; hors périmètre : les postes #5483, la mention `immeuble` #5484.
@@ -602,10 +599,13 @@ aujourd'hui). Son temps à l'auberge est la règle optionnelle `auberge-recueill
   `rabaisDIntermede`) **[D6]**.
 - **Un prix choisi dans le flow** ne peut pas être payé avant : il se paie là où il se choisit, par l'op `money` ou
   l'op `payerEnObjets` dans un flow, ou par l'écran qui compose le panier. Ce sont le couchage du repos, le panier, le
-  soin par acte, l'apport de 10 % d'une Entreprise (« At a minimum, Character must pay 10% », ADE3 06 l.24), le dépôt
+  soin par acte, le dépôt
   bancaire (LDB 23 l.164-170) et le dépôt du *Mécénat* (ACE 12 l.49) **[D5]**. Le plancher d'un montant choisi
   (`minInvest` du *Mécénat*) est un refus de l'offre (Condition `money`) et un paramètre de l'Effet de dépôt, pas un
   `prix`.
+- **Un apport choisi à la composition** : l'apport d'une Entreprise (« At a minimum, Character must pay 10% », ADE3 06
+  l.24) est un axe de la composition d'interlude, par associé, payé à la prise de l'Activité par l'allocation de
+  `prixDeLaComposition` (#5481).
 - **Un temps choisi dans le flow [D11]** (les nuits du repos) avance l'horloge là où il se choisit, comme le prix
   choisi.
 - **Une seule couture de paiement** : le prix de l'offre, l'op `money`, l'op `payerEnObjets` et les écrans à panier

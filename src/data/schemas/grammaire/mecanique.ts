@@ -991,6 +991,10 @@ const DECLARATIONS_D_OPS = {
     bornes: nommerChamps(z.strictObject({ min: z.number().int().min(1), max: z.number().int().min(1) }), { min: { label: "mise minimale (CO)" }, max: { label: "mise maximale (CO)" } }).optional(),
   }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
   { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise" } }),
+  /** Le héros visé rembourse `montant` sous de cuivre de la dette de son Entreprise, que la composition de l'Activité pose
+   *  (`flowDeLActivite`) et que sa prise a payé : la dette diminuée, effacée soldée, le remboursement investi
+   *  (`entrepriseRemboursee`). ADE3 07 l.15 ; ADE3 12 l.19 */
+  rembourser: nommerChamps(z.strictObject({ op: z.literal('rembourser'), montant: z.number().int().min(1).optional() }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97-124 */
@@ -2757,6 +2761,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   inversionDuJet: 'Inversion du jet d’intermède (une fois par interlude)',
   devoirsDuPouvoirLeves: 'Devoirs du rang levés (intermède)',
   financerUneExpedition: 'Expédition financée (intermède)',
+  rembourser: 'Dette d’Entreprise remboursée (intermède)',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',

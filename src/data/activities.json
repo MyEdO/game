@@ -6506,5 +6506,92 @@
     "refus": {
       "texte": "Seul un interlude passé dans une colonie sans mécène permet d’en courtiser un."
     }
+  },
+  {
+    "id": "fonder-une-entreprise",
+    "type": "activities",
+    "label": "Fonder une Entreprise",
+    "icon": "marchand/pieces",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 7,
+      "note": "ADE3 06 l.20-24 ; ADE3 07 l.13"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "batir",
+        "sortes": [
+          "entreprise-coursiers",
+          "entreprise-atelier",
+          "entreprise-bande",
+          "entreprise-temple",
+          "entreprise-ordre",
+          "entreprise-taverne",
+          "entreprise-etal",
+          "entreprise-domaine",
+          "entreprise-troupe",
+          "entreprise-edition"
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "developper-son-entreprise",
+    "type": "activities",
+    "label": "Développer son Entreprise",
+    "icon": "marchand/pieces",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 08 l.5-9 ; ADE3 09 l.103"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "developper"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "rembourser-sa-dette",
+    "type": "activities",
+    "label": "Rembourser sa dette",
+    "icon": "marchand/pieces",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 8,
+      "note": "ADE3 07 l.15"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "rembourser"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   }
 ]

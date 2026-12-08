@@ -45,9 +45,10 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
 }
 
 /** Qui cotise : toute la compagnie du groupe, le seul héros placé `heros` (`placeDuHeros`, réserve de toute compagnie
- *  comprise ; absent : personne ne porte la dépense), l'effectif de la compagnie `compagnie` hormis le héros `sauf`,
- *  sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5222 ; MyEdO/game#5214 */
-export type Cotisation = PorteeDeCotisation | { heros: string | undefined } | { compagnie: IdDeCompagnie; sauf?: string };
+ *  comprise ; absent : personne ne porte la dépense), ou chacun des héros placés `heros`, dans leur ordre, l'effectif de
+ *  la compagnie `compagnie` hormis le héros `sauf`, sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5222 ;
+ *  MyEdO/game#5214 ; ADE3 06 l.36 */
+export type Cotisation = PorteeDeCotisation | { heros: string | undefined | readonly string[] } | { compagnie: IdDeCompagnie; sauf?: string };
 
 /** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
 export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisation): Combatant[] {
@@ -56,8 +57,8 @@ export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisa
   if ('compagnie' in cotisation) {
     return effectifDeLaCompagnie(s, cotisation.compagnie).filter((h) => h.id !== cotisation.sauf);
   }
-  const heros = cotisation.heros === undefined ? undefined : placeDuHeros(s, cotisation.heros)?.heros;
-  return heros ? [heros] : [];
+  const ids = cotisation.heros === undefined ? [] : typeof cotisation.heros === 'string' ? [cotisation.heros] : cotisation.heros;
+  return ids.flatMap((id) => placeDuHeros(s, id)?.heros ?? []);
 }
 
 /** La cotisation de la compagnie `compagnie` qui agit : pour la compagnie du groupe, la portée `portee` (sans portée,
@@ -287,8 +288,8 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
     beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;
 }
 
-/** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. */
-function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {
+/** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */
+export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {
   let restant = aDebiter;
   const debits: Record<string, Money> = {};
   for (const h of porteurs) {

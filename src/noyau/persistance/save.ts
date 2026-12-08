@@ -35,7 +35,7 @@ import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
-import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
 import { noeudDe } from '../../engine/factions';
@@ -307,6 +307,23 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
+/** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette et le
+ *  refus de payer son intérêt. ADE3 06 l.22-24 ; ADE3 07 l.13, l.23 */
+const entrepriseSchema = z.strictObject({
+  investi: z.record(z.string().min(1), z.int().nonnegative()),
+  dette: z.strictObject({ montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative() }).optional(),
+  interetRefuse: z.literal(true).optional(),
+});
+
+/** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la
+ *  sorte porte un crédit, ou une Entreprise refusée par sa porte (`entrepriseSchema`) ? ADE3 06 l.24 */
+function entreprisesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
+  const aCredit = new Set((data.worldMap?.places ?? []).flatMap((p) => (p.services ?? [])
+    .filter((sv) => entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux?.some((n) => n.credit))
+    .map((sv) => cleDuNoeud({ lieu: p.id, etablissement: sv.id }))));
+  return Object.entries(data.entreprises ?? {}).some(([cle, e]) => !aCredit.has(cle) || !entrepriseSchema.safeParse(e).success);
+}
+
 /** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
  *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
  *  interlude (`InterludeState.inversion`), un héros de l'intermède. Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 */
@@ -393,7 +410,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
  *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
  *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
- *  (`evenementsDInterludeRefuses`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -410,7 +427,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || evenementsDInterludeRefuses(data, cat)) return true;
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
   const regions = data.worldMap?.regions ?? [];

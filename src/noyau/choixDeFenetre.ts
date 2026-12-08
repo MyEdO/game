@@ -40,10 +40,12 @@ import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
-import { fromBrass, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
+import { bourseOf } from '../engine/bourse';
+import { entrepriseDe, entrepriseDuHeros } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, type AxeDuBrouillon,
+  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -286,7 +288,29 @@ const VEHICULE: CibleDeLaComposition<string> = {
 /** Les bornes du montant de l'Activité que compose le héros `pid` (`bornesDuMontant`). Lustria 88 l.33, l.76 */
 const bornesDeLaComposee = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const lu = composee(s, pid, () => true, cat);
-  return lu && bornesDuMontant({ ...s, catalogue: cat }, lu.def, lu.c);
+  return lu && bornesDuMontant({ ...s, catalogue: cat }, pid, lu.def, lu.c);
+};
+/** Le héros `pid` qui compose une Activité qui finance un niveau à crédit (`niveauAFinancer`), et ce niveau. ADE3 06 l.24 ;
+ *  ADE3 08 l.7 */
+const financee = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
+  const lu = composee(s, pid, (d) => sortesABatir(d).length > 0 || developpeLEntreprise(d), cat);
+  const niveau = lu && niveauAFinancer({ ...s, catalogue: cat }, lu.h.id, lu.def, lu.c);
+  return lu && niveau ? { ...lu, niveau } : null;
+};
+/** L'associé dont la composition du héros `pid` règle l'apport : celui qu'elle choisit, sinon le preneur. */
+const associeDe = (c: CompositionDActivite, pid: IdDeHeros): IdDeHeros => c.associe ?? pid;
+/** Les bornes de l'apport de l'associé de la composition du héros `pid` : de 0 au plus que couvrent sa bourse et le coût
+ *  du niveau qu'elle finance. ADE3 06 l.24 */
+const bornesDeLApport = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+  const lu = financee(s, pid, cat);
+  const associe = lu && s.party.find((h) => h.id === associeDe(lu.c, pid));
+  return lu && associe ? { min: 0, max: Math.min(lu.niveau.cout, toBrass(bourseOf(associe))) } : null;
+};
+/** L'Entreprise endettée dont le héros `pid` de l'interlude est investisseur (`entrepriseDuHeros`). ADE3 07 l.23 */
+const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
+  const ref = pid === undefined || !s.interlude?.perHero[pid] ? undefined : entrepriseDuHeros(s, pid);
+  const e = ref && entrepriseDe(s, ref);
+  return e?.dette ? e : undefined;
 };
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
@@ -543,6 +567,20 @@ export const OUVERTS_DU_CHOIX = {
     // Lustria 88 l.33, l.76
     montant: quantite('interlude', 'montant', (s, pid, cat) => bornesDeLaComposee(s, pid, cat) ?? null,
       (s, pid, cat) => composee(s, pid, () => true, cat)?.c.montant ?? bornesDeLaComposee(s, pid, cat)?.min ?? 0),
+    // ADE3 06 l.22, l.24 ; ADE3 08 l.7
+    associe: reglage('interlude', 'associe', (s, pid, cat) => {
+      const lu = financee(s, pid, cat);
+      const etat = { ...s, catalogue: cat };
+      return lu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDeLaValeur(etat, lu.h.id, lu.c, 'associe', h.id))) : [];
+    }, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu && pid !== undefined ? associeDe(lu.c, pid) : null; }),
+    apport: quantite('interlude', 'apport', bornesDeLApport, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu?.c.apports?.[associeDe(lu.c, pid)] ?? 0; }),
+    creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
+      const lu = financee(s, pid, cat);
+      const etat = { ...s, catalogue: cat };
+      return lu ? lu.niveau.creanciers.map((nom) => ouverte(nom, nom, refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
+    }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
+    // ADE3 07 l.23
+    refuserLInteret: reglage('interlude', 'refuserLInteret', ouiNon((s, pid) => entrepriseEndettee(s, pid) !== undefined), (s, pid) => entrepriseEndettee(s, pid)?.interetRefuse === true),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];

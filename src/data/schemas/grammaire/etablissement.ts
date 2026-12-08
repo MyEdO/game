@@ -32,15 +32,31 @@ const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' } }), ADMISSION);
 export type ApportDuNiveau = z.output<typeof apportDuNiveauSchema>;
 
+/** Le crédit d'un niveau, en sous de cuivre : l'apport minimal des héros qui empruntent le reste de son coût à un
+ *  créancier, et l'intérêt dû à chaque interlude tant qu'une dette court sur l'établissement qui l'a atteint
+ *  (`interetDu`, `noyau/entreprises.ts`). ADE3 06 l.24, l.34, l.36 ; ADE3 08 l.7 ; ADE3 09 l.103 */
+const creditDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  minimum: z.number().int().min(0),
+  interet: z.number().int().min(1),
+}), { minimum: { label: 'apport minimal' }, interet: { label: 'intérêt' } }), ADMISSION);
+
 /** Un niveau d'une sorte d'établissement : son coût, payé par l'offre qui développe, le prérequis qui l'ouvre, ce qu'il
- *  fixe sur l'établissement (`placeServices`) et sa provenance, `source` ou `maison`. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
+ *  fixe sur l'établissement (`placeServices`), son crédit et sa provenance, `source` ou `maison`. Un crédit exige un coût
+ *  littéral qu'il ne dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 */
 const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cout: prixSchema,
   prerequis: conditionCondCtxSchema.optional(),
   apporte: apportDuNiveauSchema.optional(),
+  credit: creditDuNiveauSchema.optional(),
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
-}).superRefine((niveau, ctx) => refuserSansProvenance(niveau, ctx, 'du niveau')), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
+}).superRefine((niveau, ctx) => {
+  refuserSansProvenance(niveau, ctx, 'du niveau');
+  const cout = niveau.cout.montant.brass;
+  if (niveau.credit && (typeof cout !== 'number' || niveau.credit.minimum > cout)) {
+    ctx.addIssue({ code: 'custom', path: ['credit', 'minimum'], message: 'crédit : l’apport minimal exige un coût littéral qu’il ne dépasse pas' });
+  }
+}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
 export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
 
 /** Les niveaux d'une sorte d'établissement, du premier au dernier. */

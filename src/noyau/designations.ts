@@ -153,6 +153,8 @@ export type IdDObjetDuCatalogue = string;
 export type IdDeSorteDEtablissement = string;
 /** Un véhicule du catalogue (`vehicles.json`). */
 export type IdDeVehicule = string;
+/** Un créancier que suggère une sorte d'établissement (`creanciers`, `lieux-services.json`), par son nom. ADE3 07 l.7 */
+export type IdDeCreancier = string;
 /** Un Atout ou un Défaut qu'un ouvrage d'Artisanat peut viser (`qualitesDArtisanat`). */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
@@ -304,6 +306,8 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
   const lanceur = s.pendingCast ? actorIn(s, s.pendingCast.casterId) : undefined;
   return lanceur ? conjureFormOptions(lanceur, catalogueDu(s)).map((f) => f.weapon) : [];
 };
+/** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
+const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -434,6 +438,7 @@ export const DESIGNATIONS = {
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
+  IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => (id) => (lesCreanciers(s).includes(id) ? id : null) },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',
     lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),

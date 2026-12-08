@@ -54,7 +54,9 @@ import {
   type PrixResolu,
   conditionCtxDe,
 } from './bourseFlow';
-import { lieuDuGroupe, tailleDuLieu } from './worldMap';
+import { lieuDuGroupe, placeById, tailleDuLieu } from './worldMap';
+import { avecLEntreprise, ecrireLesEntreprises, entrepriseApresLInteret, entrepriseDe, entrepriseDuHeros, entrepriseQuiRefuse } from './entreprises';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, structuresVacantes } from '../engine/croissances';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
@@ -87,11 +89,14 @@ import {
   benedictionDeLaComposition,
   flowDeLActivite,
   prixDeLaComposition,
+  niveauAFinancer,
+  apportsDeLaComposition,
   specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
   preJetDActivite,
   devisDeCloture,
+  type InteretDeCloture,
   pertesDArgentDuTirage,
   depotsDeLaPeriode,
   revenusDeLaPeriode,
@@ -1587,9 +1592,34 @@ function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, her
 const ligneDuStanding = (h: Combatant, niveau: number | null): EntreeDuJournal =>
   ligneDeTexte(niveau === null ? msg('if.standingPerdu', { name: nomDe(h) }) : msg('if.careerDemotion', { name: nomDe(h), level: niveau }));
 
-/** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, puis le temps passe (repos
- *  standard), puis les Tests de gain des devoirs du rang. Touche toutes les bourses : geste du groupe, la validation de
- *  l'interlude (`fenetreValider('interlude')`). LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 */
+/** Les investisseurs de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) refusent (`refuse`), ou non, de payer son
+ *  intérêt à la clôture (`interetsDeCloture`) ; sans Entreprise, rien. ADE3 07 l.23 */
+function refuserLInteret(get: Get, set: Set, heroId: string, refuse: boolean): void {
+  const ref = entrepriseDuHeros(get(), heroId);
+  if (ref) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseQuiRefuse(e, refuse)));
+}
+
+/** Les intérêts du devis (`interetsDeCloture`) : chacun payé, débité de ses investisseurs et investi, ou manqué, un impayé
+ *  de plus ; le refus de payer levé sur toute Entreprise. Rend les entrées du journal qui les disent. ADE3 07 l.19, l.23 ;
+ *  ADE3 12 l.19 */
+function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[]): EntreeDuJournal[] {
+  const regles = interets.map((i) => ({
+    ...i, debits: i.debits && payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(i.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'interlude' }) ? i.debits : null,
+  }));
+  const leves = (es: Jeu['entreprises']) => Object.fromEntries(Object.entries(es).map(([cle, e]) => [cle, entrepriseQuiRefuse(e, false)]));
+  ecrireLesEntreprises(get, set, (es) => regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), leves(es)));
+  return regles.map((i) => {
+    const sorte = garanti(placeById(garanti(get().worldMap, 'carte', 'carte des Entreprises'), i.entreprise.lieu)?.services?.find((sv) => sv.id === i.entreprise.etablissement), cleDuNoeud(i.entreprise), 'établissement de l’Entreprise').kind.id;
+    return entreeDeDonnee({ category: 'lieuxServices', id: sorte }, i.debits
+      ? { nature: 'interetPaye', montant: i.montant, creancier: i.creancier }
+      : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 });
+  });
+}
+
+/** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, les intérêts des Entreprises avant le gaspillage,
+ *  puis le temps passe (repos standard), puis les Tests de gain des devoirs du rang. Touche toutes les bourses : geste du
+ *  groupe, la validation de l'interlude (`fenetreValider('interlude')`). LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ;
+ *  CRB 048 l.19, l.176 ; ADE3 07 l.19 */
 function cloreLInterlude(get: Get, set: Set): void {
   const devis = devisDeCloture(get());
   if (!devis) return;
@@ -1599,6 +1629,7 @@ function cloreLInterlude(get: Get, set: Set): void {
     h.careerLevel = niveau;
     lines.push(ligneDuStanding(h, niveau));
   }
+  lines.push(...reglerLesInterets(get, set, devis.interets));
   if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
@@ -1671,14 +1702,19 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const ici = lieuDuGroupe(get());
     const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
     const benediction = benedictionDeLaComposition(get(), def, c);
+    const prix = prixDeLaComposition(get(), heroId, def, c);
+    const finance = niveauAFinancer(get(), heroId, def, c);
     conclureLaPrise(get, set, {
-      offre: { ...def, prix: prixDeLaComposition(def, c, cat) },
+      offre: prix && !('debits' in prix) ? { ...def, prix } : def,
+      ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
         ...(c.vehicule === undefined ? {} : { vehicule: c.vehicule }),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
         ...(benediction === undefined ? {} : { benediction }),
         ...(taille === undefined ? {} : { taille }),
+        ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
+        ...(finance?.entreprise ? { cible: finance.entreprise } : {}),
       }),
       nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
     }, 0);
@@ -1736,6 +1772,13 @@ export function choixDInterlude(get: Get, set: Set) {
       etablissement: poser('etablissement'),
       vehicule: poser('vehicule'),
       montant: (montant, pid) => composer(pid, { ...composee(pid), montant }),
+      associe: poser('associe'),
+      apport: (apport, pid) => {
+        const c = composee(pid);
+        composer(pid, { ...c, apports: { ...c.apports, [c.associe ?? pid]: apport } });
+      },
+      creancier: poser('creancier'),
+      refuserLInteret: (refuse, pid) => refuserLInteret(get, set, pid, refuse),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },
   } satisfies Partial<CorpsDesChoix>;

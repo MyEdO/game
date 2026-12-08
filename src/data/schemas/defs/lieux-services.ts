@@ -46,6 +46,9 @@ const doc = document(
     /** Le siège du lieu : qui tient un établissement de cette sorte en fonction le dirige, sous `tenueSi` (Condition
      *  `dirigeant`). Lustria 86 l.98, l.100 ; Lustria 87 l.139 */
     siege: siegeSchema.optional(),
+    /** Les créanciers que suggère la sorte, au choix des héros qui empruntent sur le crédit d'un de ses niveaux, chacun un
+     *  nom verbatim de son livre. ADE3 07 l.7 */
+    creanciers: z.array(z.string().min(1)).min(1).optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -57,6 +60,7 @@ const doc = document(
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
+    creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
   },
   {
     codex: { keys: ['lieuxServices'] },
