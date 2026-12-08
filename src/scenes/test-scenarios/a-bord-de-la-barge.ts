@@ -5,7 +5,7 @@ import type { TestScenario } from './_shared';
 /**
  * À BORD DE LA BARGE FLUVIALE (#3772, #3790). Une barge fluviale, l'entité de son type, dans un bassin à l'échelle de son
  * plan, proue à l'est : ses ponts (`vehicles.json › ponts`), relevés sur la planche du Bérébéli, et son décor
- * (`planDeLaBarge.ts`), en exploration. Le groupe est à bord dans l'allée du pont avant, entre la cargaison bâchée, et
+ * (`vehicles.json › amenagement`), en exploration. Le groupe est à bord dans l'allée du pont avant, entre la cargaison bâchée, et
  * parcourt la barge : cabines du rouf, cale par l'échelle de sa trappe, plate-forme de proue, plate-forme de poupe,
  * passerelle et toits du rouf. Aucune rencontre.
  */

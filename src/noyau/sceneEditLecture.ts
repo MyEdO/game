@@ -31,7 +31,6 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   dialogueSchema,
   encounterDefSchema,
-  faceDAreteSchema,
   CLES_DU_CORPS,
   HORS_DE_LA_FICHE_DE_HEROS,
   optionalDeSceneSchema,
@@ -41,6 +40,7 @@ import {
   triggerSchema,
   type Terrain,
 } from '../data/schemas/defs-scenes/scene';
+import { faceDAreteSchema } from '../data/schemas/grammaire/arete';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { mapPlaceSchema, mapRouteSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { regionSchema } from '../data/schemas/grammaire/region';
