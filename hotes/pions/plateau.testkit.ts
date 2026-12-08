@@ -3,7 +3,7 @@
  * par une coque quand le test ne les dit pas, la hauteur de chaque case de chaque couche tirée de ses cases, aucune
  * coque ni navire posé par ses ponts quand le test n'en pose pas.
  */
-import type { TerrainEnVue } from '../../src/hote/projection';
+import { hauteursDesCouches, type TerrainEnVue } from '../../src/hote/projection';
 
 type CaseEnVue = NonNullable<TerrainEnVue['cases'][number]>;
 
@@ -17,5 +17,5 @@ export function terrainDeTest(t: Omit<TerrainEnVue, 'cases' | 'hauteursParCouche
 }): TerrainEnVue {
   const cases = t.cases.map((c) => c && { z: 0, piedM: 0, ...c });
   const couches = [...new Set([0, ...cases.flatMap((c) => (c ? [c.z] : []))])];
-  return { ...t, cases, coques: t.coques ?? [], parLeursPonts: t.parLeursPonts ?? [], hauteursParCouche: Object.fromEntries(couches.map((z) => [z, cases.map((c) => (c?.z === z ? c.hauteurM : 0))])) };
+  return { ...t, cases, coques: t.coques ?? [], parLeursPonts: t.parLeursPonts ?? [], hauteursParCouche: hauteursDesCouches(new Map(couches.map((z) => [z, cases.map((c) => ({ hauteurM: c?.z === z ? c.hauteurM : 0 }))]))) };
 }
