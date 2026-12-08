@@ -9,6 +9,26 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { detailRecipeSchema, enumNomme } from '../grammaire/valeurs';
 import { WALL_PARTS, type WallPart } from '../structureAppearance.types';
+import { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from '../piecesDArete';
+import { refusDeSvg } from '../grammaire/svg';
+
+/** Le libellé de chaque pièce d'arête (`PIECES_D_ARETE`) et de chaque place dans une ouverture de plusieurs arêtes. */
+export const NOM_DE_LA_PIECE = { mur: 'Mur', 'porte-fermee': 'Porte fermée', 'porte-ouverte': 'Porte ouverte', fenetre: 'Fenêtre', 'fenetre-close': 'Fenêtre aux volets clos', breche: 'Brèche', echelle: 'Échelle' } as const satisfies Record<(typeof PIECES_D_ARETE)[number], string>;
+const NOM_DE_LA_PLACE = { gauche: 'à gauche', milieu: 'au milieu', droite: 'à droite' } as const satisfies Record<Exclude<(typeof POSITIONS_DANS_L_OUVERTURE)[number], 'seule'>, string>;
+
+/** Les clés d'un dessin de pièce d'arête : la pièce (`PIECES_D_ARETE`), pour toute place dans son ouverture, ou
+ *  `<pièce>--<place>` pour sa seule place `gauche`, `milieu` ou `droite` d'une ouverture de plusieurs arêtes
+ *  (`POSITIONS_DANS_L_OUVERTURE`), comme les nœuds des kits 3D. */
+const cleDeDessinDArete = enumNomme(Object.fromEntries(PIECES_D_ARETE.flatMap((piece) => [
+  [piece, NOM_DE_LA_PIECE[piece]],
+  ...Object.entries(NOM_DE_LA_PLACE).map(([place, nom]) => [`${piece}--${place}`, `${NOM_DE_LA_PIECE[piece]} ${nom}`]),
+])) as Record<(typeof PIECES_D_ARETE)[number] | `${(typeof PIECES_D_ARETE)[number]}--${keyof typeof NOM_DE_LA_PLACE}`, string>);
+
+/** Le dessin d'une pièce d'arête : un document SVG nu au repère `arete` (`refusDeSvg`). */
+const dessinDArete = z.string().superRefine((svg, ctx) => {
+  const refus = refusDeSvg(svg, 'arete');
+  if (refus) ctx.addIssue({ code: 'custom', message: `le dessin ${refus}` });
+});
 
 export const file = 'structureAppearance.json';
 export const famille = 'entite';
@@ -147,6 +167,7 @@ const doc = document(
         wallM: z.number().positive().optional(),
       }), { jut: { label: 'Saillie' }, thick: { label: 'Épaisseur' }, wallM: { label: 'Épaisseur du mur (m)' } })
       .optional(),
+    dessins: z.partialRecord(cleDeDessinDArete, dessinDArete).optional(),
   },
   {
     kit: { label: 'Famille du kit 3D', hint: 'Les pièces 3D que l’hôte Godot pose sur une arête de cette apparence' },
@@ -168,6 +189,10 @@ const doc = document(
     relief: {
       label: 'Relief de paroi',
       hint: 'Saillie et épaisseur en mètres par partie de mur, plus l’épaisseur de matière pleine (wallM)',
+    },
+    dessins: {
+      label: 'Dessins des pièces',
+      hint: 'Le dessin vectoriel nu de chaque pièce d’une arête de cette apparence (mur, porte fermée ou ouverte, fenêtre, volets clos, brèche, échelle ; « <pièce>--gauche », « --milieu » ou « --droite » pour sa seule place dans une ouverture de plusieurs arêtes), que l’hôte 2D pose sur l’arête : cadre « -40 -120 80 140 », l’arête courant de (-23, -11,5) à (23, 11,5), son pan haut de 57,5, vue de son côté éclairé ; l’hôte le retourne et l’ombre sur l’autre axe de la grille, et le teint de la palette de l’apparence (variables CSS --corps, --bois, --joint, --gravats, --accent, --vet1, --metal, --planche, --vitre, --barreau, --traverse). Une pièce sans dessin se montre par son pan.',
     },
   },
   {

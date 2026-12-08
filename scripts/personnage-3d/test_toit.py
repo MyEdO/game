@@ -2,7 +2,7 @@
 et reproduit ses éléments publiés sans lire hors de ses entrées (`reconstruction.DUneFamille`), sous les gardes
 communes aux kits de pièces (`banc_des_kits.py`). Chaque famille de kit de toit qu'une couverture nomme (`kit`,
 `src/data/materials.json`) a son modèle. Les nœuds racine de son GLB sont exactement les pièces d'une arête de toit
-(`PIECES_DE_TOIT`, `src/noyau/monde/piecesDArete.ts`), un mesh chacun, dans le repère d'une pièce de toit
+(`PIECES_DE_TOIT`, `src/data/schemas/piecesDArete.ts`), un mesh chacun, dans le repère d'une pièce de toit
 (`toit/faitage.py`) : X le long de l'arête, d'un bout à l'autre de la pièce (`faitage.longueur`) ; Y depuis l'arête ; Z
 en travers, autant d'un côté que de l'autre, sans passer la demi-largeur de pose (`DEMI_LARGEUR_DE_POSE_M`). Elle
 coiffe le toit d'école, dont chaque pan descend de l'arête d'une pente de 1, ou en monte sous la noue

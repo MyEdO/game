@@ -1,0 +1,95 @@
+/**
+ * La galerie des décors (#6457) : chaque décor du catalogue posé au cap S et au cap E, chaque pièce de chaque apparence
+ * d'arête au milieu de son mur, en coin, et chaque terrain en plaque, chacun sur une petite scène que la projection rend
+ * comme en jeu (`terrainDeLaScene`), avec ce qui n'y porte pas encore de dessin. Montée par `hotes/pions/galerieDesDecors.ts`.
+ */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { NOM_DE_LA_PIECE } from '../data/schemas/defs/structureAppearance';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { emptyScene, facesDuDecor, setDoorOpen, setStructureDown, type Catalogue, type Scene } from '../noyau';
+import { terrainDeLaScene, type TerrainEnVue } from './projection';
+
+/** Une vignette de la galerie : l'id et le libellé de ce qu'elle montre, ses plateaux, et ce qui y manque de dessin. */
+export interface VignetteDeLaGalerie {
+  readonly id: string;
+  readonly libelle: string;
+  readonly plateaux: readonly TerrainEnVue[];
+  readonly sansDessin: boolean;
+}
+
+/** Une section de la galerie des décors : ses groupes de vignettes sous leur titre. */
+export interface SectionDesDecors {
+  readonly id: 'decors' | 'aretes' | 'terrains';
+  readonly titre: string;
+  readonly groupes: readonly { readonly titre: string; readonly vignettes: readonly VignetteDeLaGalerie[] }[];
+}
+
+type Apparence = Catalogue['structureAppearance.json'][number];
+type WallSeg = NonNullable<Scene['walls']>[number];
+type Piece = 'mur' | 'porte-fermee' | 'porte-ouverte' | 'fenetre' | 'fenetre-close' | 'breche';
+
+/** Une scène vide de `w`×`h` cases au terrain de la semence, en intérieur pour qu'aucune heure ne l'assombrisse. */
+const scene = (id: string, w: number, h: number): Scene => ({ ...emptyScene(`galerie-${id}`, w, h), ambiance: 'interieur' });
+
+/** Le décor `prop` au milieu d'une scène carrée qui contient son emprise (`facesDuDecor`) et une case autour, tourné
+ *  vers `cap`. */
+function plateauDuDecor(prop: EntreeDuDataset<'props'>, cap: 'S' | 'E'): TerrainEnVue {
+  const portee = Math.max(0.5, ...(facesDuDecor(prop.id, { ancre: { x: 0, y: 0 }, facing: cap, baseHeightM: 0 }, 2) ?? []).flatMap((f) => f.poly.flatMap((q) => [Math.abs(q.x), Math.abs(q.y)])));
+  const milieu = Math.ceil(portee - 0.5) + 1;
+  const s = scene(`${prop.id}-${cap}`, 2 * milieu + 1, 2 * milieu + 1);
+  return terrainDeLaScene({ ...s, entities: [{ id: prop.id, kind: 'prop', decor: { id: prop.id }, pos: { x: milieu, y: milieu }, facing: cap } as Scene['entities'][number]] });
+}
+
+/** Les pièces que montre l'apparence `a` : les deux états de sa porte, sinon son mur, sa croisée s'il en a une, et sa
+ *  brèche. */
+const piecesDeLApparence = (a: Apparence): Piece[] =>
+  a.door ? ['porte-fermee', 'porte-ouverte'] : ['mur', ...(a.window ? ['fenetre', 'fenetre-close'] as const : []), 'breche'];
+
+/** La pièce `piece` de l'apparence `a` sur `largeur` arêtes en coin, au milieu de chacun de ses deux murs d'une arête de
+ *  plus à chaque bout : le long de x (le côté N de la rangée y = 1) et le long de y (le côté E de la colonne x = 0). Une
+ *  porte s'ouvre dans le mur par défaut ; une brèche abat la structure de son arête, la première du catalogue. */
+function plateauDeLaPiece(a: Apparence, piece: Piece, largeur: number, structure: string): TerrainEnVue {
+  const porte = piece === 'porte-fermee' || piece === 'porte-ouverte';
+  const milieu: Partial<WallSeg> = {
+    appearance: a.id,
+    ...(porte ? { door: true } : {}),
+    ...(piece === 'fenetre' || piece === 'fenetre-close' ? { window: true, ...(piece === 'fenetre-close' ? { shuttered: true } : {}) } : {}),
+    ...(piece === 'breche' ? { structure } : {}),
+  };
+  const bord: Partial<WallSeg> = porte ? {} : { appearance: a.id };
+  const n = largeur + 2;
+  const walls = Array.from({ length: n }, (_, i) => (i === 0 || i === n - 1 ? bord : milieu))
+    .flatMap((genre, i): WallSeg[] => [{ x: i + 1, y: 1, side: 'N', ...genre }, { x: 0, y: i + 1, side: 'E', ...genre }]);
+  let s: Scene = { ...scene(`${a.id}-${piece}-${largeur}`, n + 1, n + 1), walls };
+  for (const seg of walls.filter((w) => w.door || w.structure)) {
+    s = piece === 'breche' ? setStructureDown(s, seg.x, seg.y, seg.side, 0, true) : setDoorOpen(s, seg.x, seg.y, seg.side, 0, piece === 'porte-ouverte');
+  }
+  return terrainDeLaScene(s);
+}
+
+/** Le terrain `t` en plaque de 3×3 cases au milieu d'une scène de 5×5 cases. */
+function plateauDuTerrain(t: EntreeDuDataset<'terrains'>): TerrainEnVue {
+  const s = scene(t.id, 5, 5);
+  const tiles = s.layers[0].tiles.map((sol, i) => (i % 5 >= 1 && i % 5 <= 3 && i >= 5 && i < 20 ? t.id : sol));
+  return terrainDeLaScene({ ...s, layers: [{ ...s.layers[0], tiles }] });
+}
+
+/** Les sections de la galerie. */
+export function sectionsDesDecors(cat = catalogueDuProcessus()): SectionDesDecors[] {
+  const props = collectionDuCatalogue('props', cat);
+  const structure = collectionDuCatalogue('structures', cat)[0].id;
+  const decors = props.map((p): VignetteDeLaGalerie => ({ id: p.id, libelle: p.label, plateaux: [plateauDuDecor(p, 'S'), plateauDuDecor(p, 'E')], sansDessin: !p.svg }));
+  const aretes = cat['structureAppearance.json'].map((a) => ({
+    titre: a.label,
+    vignettes: piecesDeLApparence(a).flatMap((piece): VignetteDeLaGalerie[] => [
+      { id: `${a.id}--${piece}`, libelle: NOM_DE_LA_PIECE[piece], plateaux: [plateauDeLaPiece(a, piece, 1, structure)], sansDessin: !a.dessins?.[piece] },
+      ...(a.dessins?.[`${piece}--milieu`] ? [{ id: `${a.id}--${piece}--large`, libelle: `${NOM_DE_LA_PIECE[piece]} sur trois arêtes`, plateaux: [plateauDeLaPiece(a, piece, 3, structure)], sansDessin: false }] : []),
+    ]),
+  }));
+  const terrains = collectionDuCatalogue('terrains', cat).map((t): VignetteDeLaGalerie => ({ id: t.id, libelle: t.label, plateaux: [plateauDuTerrain(t)], sansDessin: !t.motif }));
+  return [
+    { id: 'decors', titre: 'Décors', groupes: [{ titre: 'Dessinés', vignettes: decors.filter((d) => !d.sansDessin) }, { titre: 'Sans dessin', vignettes: decors.filter((d) => d.sansDessin) }].filter((g) => g.vignettes.length) },
+    { id: 'aretes', titre: 'Murs, portes et clôtures', groupes: aretes },
+    { id: 'terrains', titre: 'Terrains', groupes: [{ titre: 'Motif dessiné', vignettes: terrains.filter((t) => !t.sansDessin) }, { titre: 'Tracé du plateau', vignettes: terrains.filter((t) => t.sansDessin) }].filter((g) => g.vignettes.length) },
+  ];
+}

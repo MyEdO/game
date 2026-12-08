@@ -28,7 +28,7 @@ const LUS_PAR_LA_CHAINE = [
  *  `decor/polygones.mjs`, `base/gabarit.mjs` (opérations `formesDeTete`, `silhouettes`). */
 const MODULES_EVALUES = [
   'src/noyau/monde/relief.ts',
-  'src/noyau/monde/piecesDArete.ts',
+  'src/data/schemas/piecesDArete.ts',
   'src/data/schemas/props.types.ts',
   'src/lib/formesDeTete.ts',
   'hotes/godot/asset/silhouettes.ts',

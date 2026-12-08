@@ -11,12 +11,19 @@ interface CadreDeRepere {
   readonly hauteur: number;
 }
 
-/** Les repères à `viewBox` exact : celui de la figurine (`corps`, sol en y = 0), celui de la tête (`tete`, origine au
- *  centre du visage), celui de la coiffure, le repère de la tête prolongé vers le bas pour la barbe, et celui d'un décor
- *  (`decor`, origine au centre de sa case, dont le losange s’étend de 46 de part et d’autre et de 23 en haut et en bas). */
+/** Les repères à `viewBox` exact, à l'échelle de la case de 92 de large : celui de la figurine (`corps`, sol en y = 0),
+ *  celui de la tête (`tete`, origine au centre du visage), celui de la coiffure, le repère de la tête prolongé vers le bas
+ *  pour la barbe ; celui d'un décor (`decor`, origine à l'origine de sa recette volumique, dont la case s’étend de 46 de
+ *  part et d’autre et de 23 en haut et en bas) et celui d'un décor à emprise de plusieurs cases (`decor-grand`, même
+ *  origine) ; celui d'une pièce d'arête (`arete`, origine au milieu de l'arête, qui court de (-23, -11,5) à (23, 11,5),
+ *  son pan haut de 57,5) ; et celui d'un motif de terrain (`motif`, la tuile carrée que l'hôte pose sur le losange
+ *  d'une case ou sur le pan d'un étage d'un flanc de bloc). */
 export const REPERES = {
   corps: { x: -50, y: -130, largeur: 100, hauteur: 150 },
   decor: { x: -90, y: -200, largeur: 180, hauteur: 220 },
+  'decor-grand': { x: -180, y: -260, largeur: 360, hauteur: 320 },
+  arete: { x: -40, y: -120, largeur: 80, hauteur: 140 },
+  motif: { x: 0, y: 0, largeur: 64, hauteur: 64 },
   tete: { x: -20, y: -30, largeur: 40, hauteur: 40 },
   coiffure: { x: -20, y: -30, largeur: 40, hauteur: 60 },
 } as const satisfies Record<string, CadreDeRepere>;

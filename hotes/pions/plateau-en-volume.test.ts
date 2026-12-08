@@ -27,7 +27,7 @@ const faces: FaceEnVue[] = buildPropVolumes(CAISSE, { ancre: { x: 0, y: 0 }, fac
 
 /** Trois cases en rangée, à 0, 2 et 4 m, la caisse en volume sur la première, un décor sans volume sur la dernière. */
 const TERRAIN: TerrainEnVue = {
-  w: 3, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, aretes: [], lueurs: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' },
+  w: 3, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, aretes: [], motifs: {}, lueurs: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' },
   cases: [0, 2, 4].map((hauteurM) => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM, vue: 2 as const })),
   decors: [
     { id: 'caisse', genre: 'prop', pos: [0, 0, 0], faces, dessin: null } as TerrainEnVue['decors'][number],

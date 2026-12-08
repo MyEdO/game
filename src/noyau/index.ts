@@ -367,6 +367,7 @@ export {
   areteDessinee,
   aretesDeLaCouche,
   aretesDeLaScene,
+  dessinsDesAretes,
   masqueDuRegard,
   paletteDeLApparence,
   plateauDeLaScene,
@@ -538,7 +539,19 @@ export {
   type SorteDeRepere,
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
-export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, rectJouable, reposDeScene, secretAuteur } from './monde/scene';
+export {
+  crenellatedAt,
+  emptyScene,
+  tileAt,
+  heightAt,
+  idDuCorps,
+  porteAuteur,
+  rectJouable,
+  reposDeScene,
+  secretAuteur,
+  setDoorOpen,
+  setStructureDown,
+} from './monde/scene';
 export { sceneMetresPerTile } from '../geometry/grid';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';

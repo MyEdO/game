@@ -95,6 +95,45 @@ const TONS: Record<Ton, (couleur: string) => string> = {
   ombre: (c) => melange(c, '#000000', 0.56),
 };
 
+/** Le filtre qui met à l'ombre un dessin d'arête posé sur l'autre axe de la grille, défini dans le `<svg>` du plateau :
+ *  ses tons passent de ceux du flanc éclairé à ceux du flanc à l'ombre (`TONS`). */
+const OMBRE = 'plateau-ombre';
+const PENTE_DE_L_OMBRE = +((1 - 0.56) / (1 - 0.28)).toFixed(3);
+
+/** Les variables CSS d'une palette (`--<emplacement>: <couleur>`), en attribut `style`. */
+const variables = (palette: Record<string, string>) => {
+  const v = Object.entries(palette).map(([k, c]) => `--${k}:${c}`).join(';');
+  return v && ` style="${v}"`;
+};
+
+/** Le dessin `svg` d'une pièce d'arête (repère `arete`, `src/data/schemas/grammaire/svg.ts`) posé sur l'arête de `a` à
+ *  `b` : à l'échelle des figurines, au milieu de l'arête, tel quel le long de l'axe x de la grille (vers le bas à droite,
+ *  le flanc éclairé), retourné et mis à l'ombre (`OMBRE`) le long de l'axe y, teint de la `palette` de son apparence : un
+ *  renvoi au dessin (`renvoiAuDessin`). */
+function dessinPoseSurLArete(svg: string, palette: Record<string, string>, a: [number, number], b: [number, number], dessins: Map<string, string>): string {
+  const k = ECHELLE_DES_FIGURINES;
+  const axeX = (b[0] - a[0]) * (b[1] - a[1]) > 0;
+  const [mx, my] = entre(a, b, 0.5);
+  return `<g transform="translate(${+mx.toFixed(2)},${+my.toFixed(2)}) scale(${axeX ? k : -k},${k})"${variables(palette)}${axeX ? '' : ` filter="url(#${OMBRE})"`}>${renvoiAuDessin(svg, dessins)}</g>`;
+}
+
+/** Les tuiles de motif d'un plateau (`TerrainEnVue.motifs`) : leurs `<symbol>` à poser dans ses définitions, et l'id du
+ *  symbole de la tuile `face` d'un terrain, `null` s'il n'en porte pas. L'id se tire du contenu, comme celui d'un dégradé
+ *  (`degradeRadial`). */
+function tuilesDesMotifs(motifs: TerrainEnVue['motifs']): { defs: string; tuile: (terrain: string, face: 'dessus' | 'flanc') => string | null } {
+  const ids = new Map<string, string>();
+  for (const motif of Object.values(motifs)) for (const svg of [motif.dessus, motif.flanc]) if (svg) ids.set(svg, `plateau-motif-${hash32('motif', svg).toString(36)}`);
+  return {
+    defs: [...ids].map(([svg, id]) => `<symbol id="${id}" viewBox="0 0 64 64">${svg}</symbol>`).join(''),
+    tuile: (terrain, face) => { const svg = motifs[terrain]?.[face]; return svg ? ids.get(svg)! : null; },
+  };
+}
+
+/** La tuile `id` (repère `motif`, 64 de côté) posée sur le parallélogramme d'origine `o`, de côtés `u` (le bord haut de la
+ *  tuile) et `v` (son bord gauche), aux variables CSS `style`. */
+const tuilePosee = (id: string, o: [number, number], u: [number, number], v: [number, number], style: string) =>
+  `<use href="#${id}" width="64" height="64" transform="matrix(${[u[0] / 64, u[1] / 64, v[0] / 64, v[1] / 64, o[0], o[1]].map((n) => +n.toFixed(4)).join(' ')})"${style}/>`;
+
 /** L'ombre portée floue d'un décor, ellipse de centre (x, y), d'opacité `o`. */
 export const ombrePortee = (x: number, y: number, rx: number, ry: number, o = 0.4) =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#000" opacity="${o}" filter="url(#${FLOU})"/>`;
@@ -116,16 +155,39 @@ export function boiteIsometrique(cx: number, cy: number, a: number, b: number, h
 /** L'écart des rangs d'assises d'un bloc bâti, en pixels. */
 const ASSISE = TH * 0.4;
 
+/** Le flanc dressé de `a` à `b` (de gauche à droite à l'écran), haut de `hauteur` pixels, couvert de la tuile `id` :
+ *  autant d'étages que de hauteurs de pan d'arête (`HAUTEUR_D_ARETE`) il en tient, chacun une tuile, assombri au ton de
+ *  son flanc (`TONS`), sous son cerne. */
+function flancCouvert(id: string, a: [number, number], b: [number, number], hauteur: number, ton: Exclude<Ton, 'dessus'>, style: string): string {
+  const etages = Math.max(1, Math.round(hauteur / HAUTEUR_D_ARETE));
+  const h = hauteur / etages;
+  let s = '';
+  for (let i = 1; i <= etages; i++) s += tuilePosee(id, [a[0], a[1] - i * h], [b[0] - a[0], b[1] - a[1]], [0, h], style);
+  return s + `<path d="${contourDuPan(a, b, hauteur)}" fill="#000" opacity="${ton === 'clair' ? 0.28 : 0.56}" ${TRAIT}/>`;
+}
+
+/** Le dessus de la case au coin nord `n`, au coin est `e` et au coin ouest `o`, couvert de la tuile `id`. */
+const dessusCouvert = (id: string, n: [number, number], e: [number, number], o: [number, number], style: string) =>
+  tuilePosee(id, n, [e[0] - n[0], e[1] - n[1]], [o[0] - n[0], o[1] - n[1]], style);
+
+/** Les variables CSS des tuiles de motif d'une case : ses deux tons et sa `teinte`. */
+const tonsDuMotif = ([clair, sombre]: readonly [string, string], teinte: string) => ` style="--clair:${clair};--sombre:${sombre};--teinte:${teinte}"`;
+
 /** Le bloc plein de la case (x, y), haut de `hauteur` pixels, teint de `couleur` : ses deux flancs tournés vers le
- *  regard (les côtés +x et +y), leurs rangs d'assises s'il est `bati`, puis son dessus. */
-function bloc(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean): string {
+ *  regard (les côtés +x et +y), couverts de la tuile de flanc `motif.flanc` de son terrain s'il en porte une, sinon de
+ *  rangs d'assises s'il est `bati`, puis son dessus, couvert de sa tuile de dessus s'il en porte une. */
+function bloc(point: (x: number, y: number) => [number, number], x: number, y: number, hauteur: number, couleur: string, bati: boolean, motif: { dessus: string | null; flanc: string | null; style: string }): string {
   const [n, e, sud, o] = [point(x - 0.5, y - 0.5), point(x + 0.5, y - 0.5), point(x + 0.5, y + 0.5), point(x - 0.5, y + 0.5)];
   const leve = ([px, py]: [number, number], dh = hauteur) => `${px},${py - dh}`;
+  const haut = ([px, py]: [number, number]): [number, number] => [px, py - hauteur];
+  const dessus = `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="${TONS.dessus(couleur)}" ${TRAIT}/>`
+    + (motif.dessus ? dessusCouvert(motif.dessus, haut(n), haut(e), haut(o), motif.style) + `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="none" ${TRAIT}/>` : '');
+  if (motif.flanc) return flancCouvert(motif.flanc, sud, e, hauteur, 'ombre', motif.style) + flancCouvert(motif.flanc, o, sud, hauteur, 'clair', motif.style) + dessus;
   let rangs = '';
   for (let k = 1; bati && k * ASSISE < hauteur - ASSISE / 2; k++) rangs += `M${leve(e, k * ASSISE)}L${leve(sud, k * ASSISE)}L${leve(o, k * ASSISE)}`;
   return pan(e, sud, hauteur, couleur) + pan(sud, o, hauteur, couleur)
     + (rangs && `<path d="${rangs}" fill="none" stroke="#15131a" stroke-width=".8" opacity=".55"/>`)
-    + `<path d="M${leve(n)}L${leve(e)}L${leve(sud)}L${leve(o)}Z" fill="${TONS.dessus(couleur)}" ${TRAIT}/>`;
+    + dessus;
 }
 
 /** Le produit vectoriel de `u` par `v`. */
@@ -178,23 +240,37 @@ const volume = (cx: number, cy: number) => {
   return ombrePortee(cx + a * 0.3, cy + 2, a * 1.2, b * 1.2) + boiteIsometrique(cx, cy, a, b, TH * 0.6, [TONS.dessus(BOIS), TONS.clair(BOIS), TONS.ombre(BOIS)]);
 };
 
-/** La hauteur du dessin d'un décor au-dessus du centre de sa case, à l'échelle de la case de 92 px. */
-const HAUT_DU_DECOR = 200;
-
 /** La part dont la taille d'un dessin de décor varie autour de l'échelle des figurines, d'un décor posé à l'autre. */
 const VARIATION_DU_DECOR = 0.24;
 
 /** L'échelle du dessin du décor posé `id` : celle des figurines, variée par son id dans `VARIATION_DU_DECOR`. */
 const echelleDuDecor = (id: string) => ECHELLE_DES_FIGURINES * (1 + VARIATION_DU_DECOR * (hash32('decor', id) / 0x100000000 - 0.5));
 
-/** Le décor d'id `id` (`TerrainEnVue.decors`) au dessin `dessin` posé au centre (cx, cy) de sa case, à son échelle
- *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée, dans le cadre de son repère (`REPERES.decor`,
+/** Le cadre (`viewBox` : x, y, largeur, hauteur) du document SVG `svg`, dans son repère (`REPERES`,
  *  `src/data/schemas/grammaire/svg.ts`). */
-const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number) => {
-  const [x, y, largeur, hauteur] = [-90, -HAUT_DU_DECOR, 180, 220];
+const cadreDuDessin = (svg: string): [number, number, number, number] => {
+  const [x, y, largeur, hauteur] = /\sviewBox\s*=\s*["']([^"']+)["']/.exec(svg)![1].trim().split(/[\s,]+/).map(Number);
+  return [x, y, largeur, hauteur];
+};
+
+/** Le renvoi (`<use>`) au dessin `svg`, que `dessins` définit une fois par plateau dans le cadre de son repère (`cadreDuDessin`).
+ *  L'id du dessin se tire de son contenu, comme celui d'un dégradé (`degradeRadial`). */
+function renvoiAuDessin(svg: string, dessins: Map<string, string>): string {
+  const ref = `plateau-dessin-${hash32(svg).toString(36)}`;
+  if (!dessins.has(ref)) {
+    const [x, y, largeur, hauteur] = cadreDuDessin(svg);
+    dessins.set(ref, `<g id="${ref}">${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`);
+  }
+  return `<use href="#${ref}"/>`;
+}
+
+/** Le décor d'id `id` (`TerrainEnVue.decors`) au dessin `dessin` posé en (cx, cy), l'ancre de sa recette, à son échelle
+ *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée à la largeur de son repère : un renvoi au dessin
+ *  (`renvoiAuDessin`). */
+const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number, dessins: Map<string, string>) => {
+  const largeur = cadreDuDessin(svg)[2];
   const k = +echelleDuDecor(id).toFixed(4);
-  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24, 9)}`
-    + `${svg.replace(/^<svg\b/, `<svg x="${x}" y="${y}" width="${largeur}" height="${hauteur}"`)}</g>`;
+  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins)}</g>`;
 };
 
 /** Le rayon du voile de l'ambiance, en part de la somme des côtés de la zone jouable fois la largeur d'une case : le
@@ -244,13 +320,19 @@ const verdure = (hex: string) => {
 /** Le sol `c` de la case au centre (cx, cy), tiré de sa place (x, y), son contour `d` aux attributs `attributs` : sa
  *  teinte entre les deux tons de son terrain, son joint, et ses marques à l'échelle `k` de la case, le tout dans
  *  `brins` pour les touffes : un sol bâti se fend et se partage en dalles, un sol naturel se marque de traces et de
- *  cailloux, et se couvre d'herbe d'autant plus qu'il est vert, fleuri s'il l'est tout à fait. */
-function solDeLaCase(c: SolDessine, x: number, y: number, cx: number, cy: number, k: number, d: string, attributs: string, voile: string): { sol: string; brins: string } {
+ *  cailloux, et se couvre d'herbe d'autant plus qu'il est vert, fleuri s'il l'est tout à fait. Un sol à tuile de dessus
+ *  (`tuile`, l'id de son symbole) la porte sur sa teinte, sous son joint, sans autre marque. */
+function solDeLaCase(c: SolDessine, x: number, y: number, cx: number, cy: number, k: number, d: string, attributs: string, voile: string, tuile: string | null): { sol: string; brins: string } {
   const r = hasard(((x + 1) * 73856093) ^ ((y + 1) * 19349663));
   const [clair, sombre] = c.teintes;
   const joint = melange(sombre, '#000000', 0.45);
   const q = (dx: number, dy: number) => `${(cx + dx * k).toFixed(1)},${(cy + dy * k).toFixed(1)}`;
-  let sol = `<path${attributs} d="${d}" fill="${melange(clair, sombre, r())}" stroke="${joint}" stroke-width="${c.bati ? 1.1 : 0.7}" stroke-linejoin="round"/>`;
+  const teinte = melange(clair, sombre, r());
+  if (tuile) {
+    const [n, e, o]: [number, number][] = [[cx, cy - TH / 2], [cx + TW / 2, cy], [cx - TW / 2, cy]];
+    return { sol: `<g${voile}><path${attributs} d="${d}" fill="${teinte}"/>${dessusCouvert(tuile, n, e, o, tonsDuMotif(c.teintes, teinte))}<path d="${d}" fill="none" stroke="${joint}" stroke-width="${c.bati ? 1.1 : 0.7}" stroke-linejoin="round"/></g>`, brins: '' };
+  }
+  let sol = `<path${attributs} d="${d}" fill="${teinte}" stroke="${joint}" stroke-width="${c.bati ? 1.1 : 0.7}" stroke-linejoin="round"/>`;
   const marque = r(), [dx, dy] = [(r() - 0.5) * 40, (r() - 0.5) * 16], herbe = verdure(clair);
   let brins = '';
   const trace = (chemin: string, o: number) => `<path d="${chemin}" fill="none" stroke="${joint}" stroke-width="${0.9 * k}" opacity="${o}"/>`;
@@ -287,7 +369,7 @@ const perdueHorsDeLaZone = ({ zoneJouable: z, horsCarte: { fonduCases } }: Terra
  *  cases, chacune voilée comme la case du bord la plus proche (absente si elle est inconnue, voilée si elle n'est
  *  qu'explorée) et perdue dans la pénombre à mesure que son centre s'éloigne de la zone jouable
  *  (`perdueHorsDeLaZone`). */
-function dessinDuHorsCarte(terrain: TerrainEnVue, point: (x: number, y: number) => [number, number], boite: Boite): string {
+function dessinDuHorsCarte(terrain: TerrainEnVue, point: (x: number, y: number) => [number, number], boite: Boite, tuile: (terrain: string, face: 'dessus' | 'flanc') => string | null): string {
   const { w, h, cases, horsCarte: { sol, fonduCases, penombre } } = terrain;
   let s = `<rect class="penombre" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${penombre}"/>`;
   if (!sol) return s;
@@ -299,7 +381,7 @@ function dessinDuHorsCarte(terrain: TerrainEnVue, point: (x: number, y: number) 
     const perdu = perdueHorsDeLaZone(terrain, x, y);
     if ((x === bx && y === by) || !bord || perdu >= 1) continue;
     const voile = ` opacity="${+((1 - perdu) * (bord.vue === 1 ? VOILE_DE_L_EXPLORE : 1)).toFixed(3)}"`;
-    const c = solDeLaCase(sol, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="hors-carte" data-cle="${x},${y}"`, voile);
+    const c = solDeLaCase(sol, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="hors-carte" data-cle="${x},${y}"`, voile, tuile(sol.terrain, 'dessus'));
     s += c.sol;
     brins += c.brins;
   }
@@ -314,7 +396,8 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const [gauche, droite] = [point(-0.5 - MARGE, h - 0.5 + MARGE)[0], point(w - 0.5 + MARGE, -0.5 - MARGE)[0]];
   const [haut, bas] = [point(-0.5 - MARGE, -0.5 - MARGE)[1] - 160, point(w - 0.5 + MARGE, h - 0.5 + MARGE)[1] + 20];
   const boite = { x: gauche, y: haut, largeur: droite - gauche, hauteur: bas - haut };
-  let s = dessinDuHorsCarte(terrain, point, boite);
+  const motifs = tuilesDesMotifs(terrain.motifs);
+  let s = dessinDuHorsCarte(terrain, point, boite, motifs.tuile);
   const pixelsParMetre = HAUTEUR_D_ARETE / terrain.metresParCase;
   const projete = (x: number, y: number, hM: number): [number, number] => { const [px, py] = point(x, y); return [px, py - hM * pixelsParMetre]; };
   const blocs: [number, string][] = [];
@@ -326,36 +409,39 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const genre = x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h ? 'case' : 'hors-zone';
     const opacite = (c.vue === 1 ? VOILE_DE_L_EXPLORE : 1) * (1 - perdueHorsDeLaZone(terrain, x, y));
     const voile = opacite < 1 ? ` opacity="${+opacite.toFixed(3)}"` : '';
-    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="${genre}" data-cle="${x},${y}"`, voile);
+    const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="${genre}" data-cle="${x},${y}"`, voile, c.hauteurM > 0 ? null : motifs.tuile(c.terrain, 'dessus'));
     s += sol.sol;
     brins += sol.brins;
-    if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.teintes[0], c.bati)}</g>`]);
+    if (c.hauteurM > 0) blocs.push([depth(x, y, dims), `<g class="bloc" data-cle="${x},${y}"${voile}>${bloc(point, x, y, c.hauteurM * pixelsParMetre, c.teintes[0], c.bati, { dessus: motifs.tuile(c.terrain, 'dessus'), flanc: motifs.tuile(c.terrain, 'flanc'), style: tonsDuMotif(c.teintes, c.teintes[0]) })}</g>`]);
   });
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
   s += brins
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`
     + terrain.lueurs.map((l) => lueur(l, point)).join('');
+  const dessins = new Map<string, string>();
   const debout: [number, string][] = [
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
-      return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}">${dessinDeLArete(a.piece, a.palette, d, f)}</g>`];
+      return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}">${a.dessin ? dessinPoseSurLArete(a.dessin, a.palette, d, f, dessins) : dessinDeLArete(a.piece, a.palette, d, f)}</g>`];
     }),
     ...terrain.decors.map((e): [number, string] => {
-      const [cx, cy] = point(e.pos[0], e.pos[1]);
-      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, cx, cy) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(cx, cy);
-      return [depth(e.pos[0], e.pos[1], dims), `<g class="decor" data-cle="${e.id}">${dessin}</g>`];
+      const [ax, ay] = e.dessin?.ancre ?? e.pos;
+      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
+      return [depth(ax, ay, dims), `<g class="decor" data-cle="${e.id}">${dessin}</g>`];
     }),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;
   s += voileDeLAmbiance(terrain, point(zone.x + (zone.w - 1) / 2, zone.y + (zone.h - 1) / 2), (zone.w + zone.h) * TW * RAYON_DE_L_AMBIANCE, boite);
   const cadre = [point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)];
-  const dessus = Math.min(cadre[0][1] - TETE, ...terrain.decors
-    .filter((e) => e.dessin && e.pos[0] >= x0 - 1 && e.pos[0] <= x1 + 1 && e.pos[1] >= y0 - 1 && e.pos[1] <= y1 + 1)
-    .map((e) => point(e.pos[0], e.pos[1])[1] - HAUT_DU_DECOR * echelleDuDecor(e.id)));
+  const dessus = Math.min(cadre[0][1] - TETE, ...terrain.decors.flatMap((e) => {
+    if (!e.dessin) return [];
+    const [ax, ay] = e.dessin.ancre;
+    return ax >= x0 - 1 && ax <= x1 + 1 && ay >= y0 - 1 && ay <= y1 + 1 ? [point(ax, ay)[1] + cadreDuDessin(e.dessin.svg)[1] * echelleDuDecor(e.id)] : [];
+  }));
   return {
     terrain,
-    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter></defs>${s}</svg>`,
+    svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs}${[...dessins.values()].join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };
