@@ -268,13 +268,13 @@ const BATIMENT: CibleDeLaComposition<string> = {
 /** Les Bénédictions que choisit la structure bâtie qui la lit (`benedictionsABatir`). Lustria 86 l.82 */
 const BENEDICTION: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0,
-  liste: (_h, _def, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat) : []),
+  liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat) : []),
   valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('spells', id, cat), id, 'Bénédiction').label,
 };
 /** Les établissements dont l'Activité vise la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 */
 const ETABLISSEMENT: CibleDeLaComposition<PlaceService> = {
   lue: laisseLaBenedictionALEtablissement,
-  liste: (_h, _def, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
+  liste: (_h, _activite, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
   valeur: (sv) => sv.id, libelle: (sv, cat) => sv.label ?? garanti(entreeDe('lieuxServices', sv.kind.id, cat), sv.kind.id, 'établissement').label,
 };
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
