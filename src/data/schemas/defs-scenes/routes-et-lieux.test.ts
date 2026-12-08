@@ -176,3 +176,15 @@ describe('`offresDEtablissementSchema` — l’offre d’un établissement n’a
     expect(parserSousCatalogue(worldMapSchema, avecOffre({ type: 'ouvrirLEtablissement', ecran: 'repos' }), catalogueDuProcessus()).success).toBe(true);
   });
 });
+
+describe('le nombre d’Étapes d’une route est une valeur de scénario tracée (EDOC 8 l.23)', () => {
+  const avecEtapes = (provenances: Record<string, { maison: string }>) => carte((c) => Object.assign(c.routes[LIBRE], { etapes: 3, provenances }));
+
+  it('posé sans provenance, il est refusé', () => {
+    expect(messages(avecEtapes({ km: { maison: 'fixture de test' } }))).toContain(`routes.${LIBRE}.provenances.etapes provenance manquante : cite le livre et la page, ou dis la raison maison du nombre d’Étapes.`);
+  });
+
+  it('posé avec sa provenance, il parse', () => {
+    expect(parserSousCatalogue(worldMapSchema, avecEtapes({ km: { maison: 'fixture de test' }, etapes: { maison: 'fixture de test' } }), catalogueDuProcessus()).success).toBe(true);
+  });
+});

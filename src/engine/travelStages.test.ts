@@ -10,11 +10,19 @@ import { weatherTestMods } from './weatherTestMod';
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
     id: 'voyage-etapes-supplementaires', type: 'reglesOptionnelles', label: 'Bonus du témoin',
-    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 0, min: 0, max: 4, maison: 'Témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
+  },
+  {
+    id: 'voyage-etapes-supplementaires-nombre', type: 'reglesOptionnelles', label: 'Nombre du bonus du témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-groupe-lent', type: 'reglesOptionnelles', label: 'Groupe lent du témoin',
     ref: 'EDOC 08 l.25', group: 'Voyage', kind: 'param', default: 1, min: 1, max: 2, maison: 'Témoin',
+  },
+  {
+    id: 'voyage-etapes-km-par-etape', type: 'reglesOptionnelles', label: 'Kilomètres par Étape du témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 50, min: 10, max: 200, maison: 'Témoin',
   },
 ];
 
@@ -46,7 +54,13 @@ const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json'
 const catB = catalogueDeTest({
   'weather.json': meteoB,
   'reglesOptionnelles.json': regles,
-  regles: { 'voyage-etapes-supplementaires': 2, 'voyage-etapes-groupe-lent': 2 },
+  regles: { 'voyage-etapes-supplementaires': true, 'voyage-etapes-supplementaires-nombre': 2, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
+});
+/** Le catalogue B, ses Étapes supplémentaires au nombre `nombre` mais éteintes ou actives. */
+const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
+  'weather.json': meteoB,
+  'reglesOptionnelles.json': regles,
+  regles: { 'voyage-etapes-supplementaires': actives, 'voyage-etapes-supplementaires-nombre': nombre, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
 });
 
 describe('seasonOfMonth (calendrier impérial → table de Météo)', () => {
@@ -110,64 +124,55 @@ describe('Tables et modificateurs sous le catalogue', () => {
   });
 });
 
-describe('stageCount (EDOC 8 l.40) — distance → Étapes ± bonus', () => {
-  it('village proche (≤ 25 km) = 1 Étape', () => {
-    expect(stageCount(10, undefined, undefined, catA)).toBe(1);
-    expect(stageCount(25, undefined, undefined, catA)).toBe(1);
-    expect(stageCount(0, undefined, undefined, catA)).toBe(1); // minimum 1 (l.19/22)
+describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
+  it('la route fixe sa base, quelle que soit sa distance', () => {
+    expect(stageCount({ km: 10, etapes: 3 }, undefined, catA)).toBe(3);
+    expect(stageCount({ km: 900, etapes: 2 }, undefined, catA)).toBe(2);
   });
-  it('ville à ville (26-150 km) = 2 à 4 Étapes', () => {
-    expect(stageCount(26, undefined, undefined, catA)).toBe(2);
-    expect(stageCount(74, undefined, undefined, catA)).toBe(2);
-    expect(stageCount(75, undefined, undefined, catA)).toBe(3);
-    expect(stageCount(125, undefined, undefined, catA)).toBe(4);
-    expect(stageCount(150, undefined, undefined, catA)).toBe(4); // plafonné à 4 (l.34 « entre 2 et 4 étapes »)
+  it('sans base de route : une Étape par tranche de `voyage-etapes-km-par-etape` km, au moins 1', () => {
+    expect(stageCount({ km: 0 }, undefined, catA)).toBe(1);
+    expect(stageCount({ km: 50 }, undefined, catA)).toBe(1);
+    expect(stageCount({ km: 51 }, undefined, catA)).toBe(2);
+    expect(stageCount({ km: 150 }, undefined, catA)).toBe(3);
   });
-  it('au-delà : +1 Étape par tranche de 50 km', () => {
-    expect(stageCount(200, undefined, undefined, catA)).toBe(5);
-    expect(stageCount(250, undefined, undefined, catA)).toBe(6);
+  it('sans base de route : au plus 4 Étapes, quelle que soit la distance (EDOC 8 l.40 « entre 2 et 4 étapes »)', () => {
+    expect(stageCount({ km: 151 }, undefined, catA)).toBe(4);
+    expect(stageCount({ km: 1000 }, undefined, catA)).toBe(4);
   });
-  it('bonus d’Étapes (règle voyage-etapes-supplementaires) : +N additif', () => {
-    expect(stageCount(10, 2, undefined, catA)).toBe(3); // 1 + 2
-    expect(stageCount(75, 3, undefined, catA)).toBe(6); // 3 + 3
-    expect(stageCount(10, 0, undefined, catA)).toBe(1); // bonus 0 = inerte
+  it('le catalogue règle la tranche de km et les Étapes supplémentaires', () => {
+    expect(stageCount({ km: 41 }, undefined, catA)).toBe(1);
+    expect(stageCount({ km: 41 }, undefined, catB)).toBe(5); // ceil(41 / 20) = 3, + 2
+    expect(stageCount({ km: 10, etapes: 1 }, undefined, catB)).toBe(3);
   });
-  it('bonus négatif ignoré (jamais < base)', () => {
-    expect(stageCount(75, -3, undefined, catA)).toBe(3);
-  });
-  it('le catalogue fixe le bonus absent et préserve un bonus explicite de zéro', () => {
-    expect(stageCount(10, undefined, undefined, catA)).toBe(1);
-    expect(stageCount(10, undefined, undefined, catB)).toBe(3);
-    expect(stageCount(10, 0, undefined, catB)).toBe(1);
+  it('les Étapes supplémentaires ne s’ajoutent qu’actives, à leur nombre (EDOC 8 l.40 « de 2 ou plus »)', () => {
+    expect(stageCount({ km: 10, etapes: 1 }, undefined, catBAvec(false, 3))).toBe(1);
+    expect(stageCount({ km: 10, etapes: 1 }, undefined, catBAvec(true, 3))).toBe(4);
   });
 });
 
-describe('stageCount — modificateur de Mouvement du groupe (EDOC 8 l.25)', () => {
-  it('sans Mouvement de groupe fourni : aucun modificateur (comportement inchangé)', () => {
-    expect(stageCount(75, undefined, undefined, catA)).toBe(3);
+describe('stageCount : le Mouvement le plus faible du groupe (EDOC 8 l.25)', () => {
+  const aPied = (mouvementMin: number) => ({ mouvementMin, enSelle: false });
+  const enSelle = (mouvementMin: number) => ({ mouvementMin, enSelle: true });
+  it('Mouvement ≤ 3, à pied, en selle ou en véhicule : + `voyage-etapes-groupe-lent` Étapes', () => {
+    expect(stageCount({ km: 0, etapes: 3 }, aPied(3), catA)).toBe(4);
+    expect(stageCount({ km: 0, etapes: 3 }, enSelle(3), catA)).toBe(4);
+    expect(stageCount({ km: 0, etapes: 3 }, aPied(3), catB)).toBe(7); // 3 + 2 supplémentaires + 2 groupe lent
   });
-  it('Mouvement le plus faible ≤ 3 : +N Étapes (règle `voyage-etapes-groupe-lent`, défaut 1)', () => {
-    expect(stageCount(75, 0, 3, catA)).toBe(4); // 3 (base) + 1 (défaut de la règle)
-    expect(stageCount(10, 0, 1, catA)).toBe(2); // 1 (base) + 1
+  it('Mouvement entre 4 et 5 : aucun modificateur', () => {
+    expect(stageCount({ km: 0, etapes: 3 }, enSelle(4), catA)).toBe(3);
+    expect(stageCount({ km: 0, etapes: 3 }, aPied(5), catA)).toBe(3);
   });
-  it('deux catalogues distinguent les deux règles pour le même groupe lent', () => {
-    expect(stageCount(75, undefined, 3, catA)).toBe(4);
-    expect(stageCount(75, undefined, 3, catB)).toBe(7);
-    expect(stageCount(75, 0, 3, catB)).toBe(5);
+  it('tous en selle à Mouvement ≥ 6 : moitié, minimum 1', () => {
+    expect(stageCount({ km: 0, etapes: 4 }, enSelle(6), catA)).toBe(2);
+    expect(stageCount({ km: 0, etapes: 3 }, enSelle(8), catA)).toBe(1);
+    expect(stageCount({ km: 0, etapes: 1 }, enSelle(6), catA)).toBe(1);
   });
-  it('Mouvement le plus faible entre 4 et 5 : aucun modificateur (ni bonus ni division)', () => {
-    expect(stageCount(75, 0, 4, catA)).toBe(3);
-    expect(stageCount(75, 0, 5, catA)).toBe(3);
+  it('un véhicule à Mouvement ≥ 6 ne divise pas : la moitié ne vaut que pour des montures', () => {
+    expect(stageCount({ km: 0, etapes: 4 }, aPied(8), catA)).toBe(4);
   });
-  it('le moteur divise le nombre d’Étapes par deux si groupMinMovement vaut au moins 6', () => {
-    expect(stageCount(200, 0, 6, catA)).toBe(2); // base 5 → 2 (floor)
-    expect(stageCount(76, 0, 8, catA)).toBe(1);  // base 3 → 1 (floor)
-  });
-  it('division par deux : minimum 1 (l.25 « résultat minimum de 1 »)', () => {
-    expect(stageCount(10, 0, 6, catA)).toBe(1); // base 1 → floor(0.5) = 0 → plancher 1
-  });
-  it('bonus d’Étapes (l.34) appliqué AVANT le modificateur de Mouvement (l.25)', () => {
-    expect(stageCount(10, 2, 6, catA)).toBe(1); // (1 + 2) = 3 → ÷2 = 1 (floor 1.5)
+  it('les Étapes supplémentaires entrent avant la moitié', () => {
+    expect(stageCount({ km: 0, etapes: 1 }, enSelle(6), catB)).toBe(1); // (1 + 2) / 2
+    expect(stageCount({ km: 0, etapes: 4 }, enSelle(6), catB)).toBe(3); // (4 + 2) / 2
   });
 });
 

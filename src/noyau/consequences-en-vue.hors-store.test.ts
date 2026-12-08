@@ -77,7 +77,7 @@ describe('une rangée de bande garde ses faits appliqués', () => {
   it('la Résistance de traversée ratée (EDOC 8 l.86) : le fait sur sa rangée, publié par la ligne de la rangée', () => {
     seedBattleRng(42);
     get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 'h-artur' })]);
-    banc.setState({ pendingCascade: cascadeDeTest(buildWeatherResistanceSteps(get, 'neige'), { title: 'Traversée', icon: 'repos/froid' }) });
+    banc.setState({ pendingCascade: cascadeDeTest(buildWeatherResistanceSteps(get, 'neige', 0), { title: 'Traversée', icon: 'repos/froid' }) });
     imposerLesD100(100);
     get().jetLancer('cascade');
     const [rangee] = get().pendingCascade!.participants[0].participants!;

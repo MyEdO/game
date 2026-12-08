@@ -238,6 +238,12 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
 describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI, une journée NEUVE part', () => {
   afterEach(() => { retablirLaPartie('voyage-allures'); });
 
+  /** Les premières étapes de la journée ouverte, jusqu'à sa première Météo d'Étape comprise. EDOC 08 l.9, l.50, l.90 */
+  const ouvertureDEtape = (): string[] => {
+    const genres = (get().pendingCascade?.participants ?? []).map((st) => st.kind);
+    return genres.slice(0, genres.indexOf('etape-meteo') + 1);
+  };
+
   /** Embuscade du jour, « Faire face », victoire simulée et route neutralisée. */
   function interromptPuisVainc(): void {
     setDesFixes(true); // « Dés fixés » : le banc pose le dé de l'embuscade
@@ -259,7 +265,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     get().reprendreLeVoyage();
     const log = get().travelPlan!.log!;
     expect(log, 'le jour interrompu est clos, tel quel').toEqual([jourInterrompu]);
-    expect(get().pendingCascade?.participants[0].kind, 'la journée neuve tire sa Météo d’Étape').toBe('etape-meteo');
+    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
   });
 
   it('à pied, nuit passée en scène puis reprise : une carte = un jour, la journée neuve a sa météo', () => {
@@ -274,7 +280,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     const log = get().travelPlan!.log!;
     expect(log).toHaveLength(1);
     expect(log[0].hours).toBeLessThanOrEqual(6.01);
-    expect(get().pendingCascade?.participants[0].kind).toBe('etape-meteo');
+    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
   });
 
   it('allure forcée, conducteur joueur : la journée neuve ouvre la Conduite d’attelage à la porte, aucun Test roulé hors porte', () => {
@@ -295,15 +301,18 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
 });
 
 describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 08 l.141)', () => {
+  /** Deux Étapes sur 40 km : le premier jour (24 km) passe le seuil de la seconde, et clôt la première avant la halte, chaque
+   *  Météo d'Étape posée sur la pluie diluvienne. EDOC 08 l.9, l.90 */
   function journeeSousLAverse(issue: number): string[] {
     reglerLaPartie('voyage-etapes', true);
     reglerLaPartie('voyage-attraper-froid', true);
     setDesFixes(true);
-    setup(map(), undefined, [hero({ travelRole: { activityId: 'plein-air' } })]);
+    setup(map({ km: 40, etapes: 2, provenances: { etapes: { maison: 'Banc du Plein air.' } } }), undefined, [hero({ travelRole: { activityId: 'plein-air' } })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-    poseMeteo('pluie-diluvienne');
+    const averse = tableStepDef(`stage-weather-${currentSeason(get().gameTime)}`)!.rows.find((r) => r.id === 'pluie-diluvienne')!.min;
     const jour: string[] = [];
-    draineCascade(get, 200, (step) => { jour.push(step.kind); return step.table || step.de ? undefined : issue; });
+    draineCascade(get, 200, (step) => { jour.push(step.kind); return step.kind === 'etape-meteo' ? averse : step.table || step.de ? undefined : issue; });
+    expect(jour.filter((k) => k === 'etape-meteo'), 'prémisse : le jour ouvre les deux Étapes').toHaveLength(2);
     expect(get().pendingRest?.travelHalt).toBe(true);
     return jour;
   }
