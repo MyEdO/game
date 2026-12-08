@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "bruyere"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "feuillage",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "fleur",
+      "palette": "corps",
+      "matiere": "prop--petale"
+    }
+  ],
+  "glb": {
+    "sha256": "b38f1bd4dcb63e940935982dfd92ba32f4ac7ae0c4958a767612dd8c8ae3c770",
+    "octets": 37024
+  }
+}

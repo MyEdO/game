@@ -1,0 +1,13 @@
+{
+  "model": "decor--oie.glb",
+  "model_sha256": "3d708ab54df50159a328cb1292dc3595b8f52a24a011cfbd8d24eeea34c68665",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

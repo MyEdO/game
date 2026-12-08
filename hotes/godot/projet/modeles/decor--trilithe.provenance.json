@@ -1,0 +1,13 @@
+{
+  "model": "decor--trilithe.glb",
+  "model_sha256": "9a9b02cce94140ff958d47fef628d78f4ed263ef3834d22543ce2bb3309617a4",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

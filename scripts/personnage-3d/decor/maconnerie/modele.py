@@ -2,21 +2,23 @@
 (`gabarit.py`), dont il lit les cotes (`geometrie.pave` et `geometrie.rond`) et où `Gabarit.rentrer` ramène le sommet
 qui en sortirait. Chaque pièce est une coque close : une pierre taillée d'un mur rond, ses sections en onglet le long du
 polygone de la recette (`claveau`), devant un blocage plein (`geometrie.cercle`) ; un bloc mouluré, ses sections
-horizontales empilées (`dalle`) ; un tambour cannelé et sa cassure ; une dalle dressée, son contour d'une face à
-l'autre, des ardoises en rangs, une pièce tournée, une planche, un poteau et une cheville, ceux de `geometrie`. Chaque
-matériau du décor est un nœud à son nom. L'aléa est semé des codes de caractères de l'id du décor : deux constructions
-rendent les mêmes octets."""
+horizontales empilées (`dalle`) ; un tambour cannelé et sa cassure ; un arc de claveaux (`arc`) ; une margelle
+rectangulaire (`margelle`) ; une dalle dressée, son contour d'une face à l'autre, des ardoises en rangs, une pièce
+tournée, une planche, un poteau et une cheville, ceux de `geometrie`. Chaque matériau du décor est un nœud à son nom.
+L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
 import math
 
 from mathutils import Vector
 
 import geometrie
-from geometrie import (COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, barre, cap, cercle, cheville, coque, decoupee, lisse,
-                       octogone, partage, pave, planche, profilee, rampant, rond, tournee)
+from geometrie import (ANGLES, COTES, CYLINDRE, FRONT, HAUT, MAT, POTEAU, X, Y, apotheme, appareil, autour, barre, cap, cercle,
+                       cheville, coque, decoupee, lisse, octogone, partage, pave, planche, profile, profilee, rampant,
+                       rond, tournee)
 from gabarit import VERSANTS
 from maille import poutre, tube
 
-DECORS = ("puits", "fontaine", "abreuvoir", "autel", "sarcophage", "tombe", "colonne-brisee")
+DECORS = ("puits", "fontaine", "abreuvoir", "autel", "sarcophage", "tombe", "colonne-brisee", "colonne", "arcade",
+          "portail-de-tombeau", "calvaire", "borne-milliaire", "auge")
 
 
 def dalle(m, pied, demi, hauteur, profil, mat):
@@ -396,10 +398,10 @@ def cassure(m, centre, rayon, hauteur, descend, C, K, a, mat):
     coque(m, anneaux, mat, centre + HAUT * (hauteur * K["coeur"]))
 
 
-def colonne(D, G, pieces, a):
-    """Une colonne brisée d'après `COLONNE` : socle, base moulurée, tambours cannelés et cassure du fût, tambour
-    tombé, éclat."""
-    K, m, marbre = D["COLONNE"], pieces["pierre"], pieces["marbre"]
+def fut_sur_sa_base(D, G, pieces, K, a):
+    """Le socle, la base moulurée et les tambours cannelés du fût d'une colonne d'après `K`. Rend le milieu du fût, sa
+    hauteur et son rayon en tête."""
+    m, marbre = pieces["pierre"], pieces["marbre"]
     s, (sx, sy, sz) = pave(G.primitives[K["socle"]])
     dalle(m, s - HAUT * (sz / 2), (sx / 2, sy / 2), sz, D["PLINTHE"], "pierre")
     b, r_base, h_base = rond(G.primitives[K["base"]])
@@ -413,6 +415,14 @@ def colonne(D, G, pieces, a):
     for t0, t1 in zip(bornes, bornes[1:]):
         tambour(marbre, f + HAUT * (h_fut * (t0 - 1 / 2)), h_fut * (t1 - t0),
                 (r_pied + (r_tete - r_pied) * t0, r_pied + (r_tete - r_pied) * t1), K["cannele"], "marbre")
+    return f, h_fut, r_tete
+
+
+def colonne(D, G, pieces, a):
+    """Une colonne brisée d'après `COLONNE` : socle, base et fût (`fut_sur_sa_base`), cassure du fût, tambour tombé,
+    éclat."""
+    K, m, marbre = D["COLONNE"], pieces["pierre"], pieces["marbre"]
+    f, h_fut, r_tete = fut_sur_sa_base(D, G, pieces, K, a)
     brise = G.primitives[K["cassure"]]
     _, (_, _, h_cassure) = pave(brise)
     cassure(marbre, f + HAUT * (h_fut / 2), r_tete, h_cassure, Vector(VERSANTS[brise["slope"]]), K["cannele"],
@@ -436,8 +446,154 @@ def colonne(D, G, pieces, a):
     coque(m, [ovale(base, ex / 2, ey / 2, E, a), median], "pierre", base + HAUT * ez + monte * (demi * E["pointe"]))
 
 
+def colonne_entiere(D, G, pieces, a):
+    """Une colonne d'après `COLONNE_ENTIERE` : socle, base et fût (`fut_sur_sa_base`), chapiteau tourné, tailloir."""
+    K = D["COLONNE_ENTIERE"]
+    fut_sur_sa_base(D, G, pieces, K, a)
+    c, r, h = rond(G.primitives[K["chapiteau"]])
+    cotes, echine = K["echine"]
+    tournee(pieces["marbre"], c - HAUT * (h / 2), c + HAUT * (h / 2), X, Y, r, echine, cotes, "marbre")
+    t, (tx, ty, tz) = pave(G.primitives[K["tailloir"]])
+    dalle(pieces["pierre"], t - HAUT * (tz / 2), (tx / 2, ty / 2), tz, K["abaque"], "pierre")
+
+
+def massif(m, G, rangs, P, K, a):
+    """Le massif harpé (`geometrie.appareil`, d'après `P`) des boîtes empilées de `rangs` de la recette, du pied de la
+    première à la tête de la dernière, aux côtés de la première. Rend son milieu, ses côtés, son pied et sa tête."""
+    c, cotes = pave(G.primitives[rangs[0]])
+    d, (_, _, haut) = pave(G.primitives[rangs[-1]])
+    pied, tete = c.z - cotes[2] / 2, d.z + haut / 2
+    appareil(m, c, cotes, pied, tete, P, K, a, {})
+    return c, cotes, pied, tete
+
+
+def arc(m, centre, rayon, epais, demi, A, a):
+    """Un arc en plein cintre autour de `centre`, dans le plan normal à y, d'intrados `rayon`, d'après `A` : ses
+    claveaux d'épaisseur `epais` et de demi-profondeur `demi`, chacun de trois sections le long de son arc, la clef
+    plus épaisse vers l'extrados et plus profonde."""
+    nombre, ecart = A["claveaux"]
+    bornes = [math.pi * part for part in partage(a, nombre, ecart)]
+    joint = A["joint"] * epais / rayon
+    for k, (t0, t1) in enumerate(zip(bornes, bornes[1:])):
+        gros = A["clef"] if k == nombre // 2 else 1.0
+        e = epais * gros
+        coque(m, [octogone(centre + autour(X, HAUT, t) * (rayon + e / 2), autour(X, HAUT, t), Y, e / 2 - epais * bout,
+                           demi * gros - epais * bout, epais * A["arete"])
+                  for t, bout in ((t0 + joint, A["arete"]), ((t0 + t1) / 2, 0), (t1 - joint, A["arete"]))], "pierre")
+
+
+def arcade(D, G, pieces, a):
+    """Une arcade d'après `ARCADE` : mur bahut, piles harpées, arc en plein cintre, écoinçons, entablement."""
+    A, K, m = D["ARCADE"], D["TAILLE"], pieces["pierre"]
+    massif(m, G, (A["bahut"],), D["BAHUT"], K, a)
+    piles = [massif(m, G, rangs, D["PILE"], K, a) for rangs in A["piles"]]
+    (gauche, (large, profond, haut), _, tete), (droite, _, _, _) = piles
+    R = A["arc"]
+    rayon = (droite.x - gauche.x - large) / 2
+    epais = large * R["epaisseur"]
+    centre = Vector(((gauche.x + droite.x) / 2, gauche.y, gauche.z + haut / 2 - haut * R["naissance"]))
+    arc(m, centre, rayon, epais, profond / 2 * R["profondeur"], R, a)
+    part, arete = A["ecoincon"]
+    extrados, monte = rayon + epais, tete - centre.z
+    for cote in COTES:
+        contour = [Vector((centre.x + cote * x, 0, centre.z + z))
+                   for x, z in ((rayon, math.sqrt(extrados ** 2 - rayon ** 2)), (rayon, monte),
+                                (math.sqrt(extrados ** 2 - monte ** 2), monte))]
+        decoupee(m, contour, Y, (centre.y - profond / 2 * part, centre.y + profond / 2 * part), profond * arete,
+                 "pierre")
+    e, (ex, ey, ez) = pave(G.primitives[A["entablement"]])
+    dalle(m, e - HAUT * (ez / 2), (ex / 2, ey / 2), ez, A["corniche"], "pierre")
+
+
+def portail(D, G, pieces, a):
+    """Un portail de tombeau d'après `PORTAIL` : piédroits harpés, linteau, fronton à tympan, dalle entrebâillée à
+    panneaux, seuil."""
+    P, m = D["PORTAIL"], pieces["pierre"]
+    for rang in P["piedroits"]:
+        massif(m, G, (rang,), D["PIEDROIT"], D["TAILLE"], a)
+    li, (lx, ly, lz) = pave(G.primitives[P["linteau"]])
+    dalle(m, li - HAUT * (lz / 2), (lx / 2, ly / 2), lz, P["corniche"], "pierre")
+    (g, (fx, fy, fz)), (d, _) = (pave(G.primitives[rang]) for rang in P["fronton"])
+    s, (sx, sy, sz) = pave(G.primitives[P["seuil"]])
+    devant = math.copysign(1, s.y - li.y)
+    contour = [Vector((g.x - fx / 2, 0, g.z - fz / 2)), Vector((d.x + fx / 2, 0, g.z - fz / 2)),
+               Vector(((g.x + d.x) / 2, 0, g.z + fz / 2))]
+    corps, face, part, arete = P["tympan"]
+    dos = g.y - devant * fy / 2
+    decoupee(m, contour, Y, (dos, dos + devant * fy * corps), fy * arete, "pierre")
+    milieu = sum(contour, Vector()) / len(contour)
+    decoupee(m, [milieu.lerp(p, part) for p in contour], Y, (g.y, dos + devant * fy * face), fy * arete, "pierre")
+
+    v, (vx, vy, vz) = pave(G.primitives[P["dalle"]])
+    garde, panneaux, large, arete = P["vantail"]
+    pied = v - HAUT * (vz / 2)
+    dalle(m, pied, (vx / 2, vy / 2 * garde), vz, D["PAVE"], "pierre")
+    for bas, haut in panneaux:
+        decoupee(m, [Vector((v.x + sx_ * vx / 2 * large, 0, pied.z + vz * (bas if sz_ < 0 else haut)))
+                     for sx_, sz_ in ANGLES], Y, (v.y, v.y + devant * vy / 2), vy * arete, "pierre")
+    dalle(m, s - HAUT * (sz / 2), (sx / 2, sy / 2), sz, D["PLINTHE"], "pierre")
+
+
+def calvaire(D, G, pieces, a):
+    """Un calvaire d'après `CALVAIRE` : degrés en talus, fût et traverse à chanfreins arrêtés."""
+    K, m = D["CALVAIRE"], pieces["pierre"]
+    for rang in K["degres"]:
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        dalle(m, c - HAUT * (lz / 2), (lx / 2, ly / 2), lz, D["PLINTHE"], "pierre")
+    profile(m, G.primitives[K["fut"]], "h", POTEAU, "pierre")
+    profile(m, G.primitives[K["traverse"]], "x", POTEAU, "pierre")
+
+
+def borne(D, G, pieces, a):
+    """Une borne milliaire d'après `BORNE` : borne à tête cintrée et son cartouche, tertre."""
+    B, m = D["BORNE"], pieces["pierre"]
+    c, (lx, ly, lz) = pave(G.primitives[B["corps"]])
+    tete = G.primitives[B["tete"]]
+    t, _, _ = rond(tete)
+    rayon, demi = apotheme(tete), lx / 2 * B["largeur"]
+    te, _, haut = rond(G.primitives[B["terre"]])
+    devant = FRONT.y
+    contour = [Vector((c.x - demi, 0, c.z - lz / 2)), Vector((c.x + demi, 0, c.z - lz / 2)), Vector((c.x + demi, 0, t.z))]
+    contour += [Vector((t.x, 0, t.z)) + autour(X, HAUT, math.pi * k / B["arc"]) * rayon for k in range(B["arc"] + 1)]
+    contour.append(Vector((c.x - demi, 0, t.z)))
+    dos, arete = c.y - devant * ly / 2, ly * B["arete"]
+    decoupee(m, contour, Y, (dos, dos + devant * ly * B["corps_garde"]), arete, "pierre")
+    part, fond, saillie = B["cartouche"]
+    milieu = sum(contour, Vector()) / len(contour)
+    decoupee(m, [milieu.lerp(p, part) for p in contour], Y, (dos + devant * ly * fond, dos + devant * ly * saillie),
+             arete, "pierre")
+    Te = B["tertre_forme"]
+    base, r = te - HAUT * (haut / 2), apotheme(G.primitives[B["terre"]])
+    coque(pieces["terre"], [ovale(base + HAUT * (haut * h), r * garde, r * garde, Te, a) for h, garde in Te["anneaux"]],
+          "terre", base + HAUT * (haut * Te["sommet"]))
+
+
+def margelle(m, c, dehors, dedans, lit, tete, arete, mat):
+    """Une margelle rectangulaire close autour de la verticale de `c`, du `lit` à la `tete` : de demi-côtés `dehors`
+    (x, y) au-dehors et `dedans` au-dedans, ses deux arêtes hautes abattues d'`arete`."""
+    section = ((dehors, 0, lit), (dehors, 0, tete - arete), (dehors, arete, tete), (dedans, -arete, tete),
+               (dedans, 0, tete - arete), (dedans, 0, lit))
+    n = len(section)
+    sommets = [(c.x + sx * (dx - retrait), c.y + sy * (dy - retrait), z)
+               for sx, sy in ANGLES for (dx, dy), retrait, z in section]
+    faces = [[k * n + j, k * n + (j + 1) % n, (k + 1) % 4 * n + (j + 1) % n, (k + 1) % 4 * n + j]
+             for k in range(4) for j in range(n)]
+    m.ajouter(sommets, faces, mat)
+
+
+def auge(D, G, pieces, a):
+    """Une auge de pierre d'après `AUGE` : corps en retrait, margelle."""
+    A, m = D["AUGE"], pieces["pierre"]
+    c, (lx, ly, lz) = pave(G.primitives[A["cuve"]])
+    dalle(m, c - HAUT * (lz / 2), (lx / 2, ly / 2), lz, A["corps"], "pierre")
+    (b, (_, ey, ez)), _, (_, (ex, _, _)), _ = (pave(G.primitives[rang]) for rang in A["bords"])
+    margelle(m, c, (lx / 2, ly / 2), (lx / 2 - ex, ly / 2 - ey), c.z + lz / 2 - lz * A["prise"], b.z + ez / 2,
+             min(ex, ey) * A["arete"], "pierre")
+
+
 BATIR = {"puits": puits, "fontaine": fontaine, "abreuvoir": abreuvoir, "autel": autel, "sarcophage": sarcophage,
-         "tombe": tombe, "colonne-brisee": colonne}
+         "tombe": tombe, "colonne-brisee": colonne, "colonne": colonne_entiere, "arcade": arcade,
+         "portail-de-tombeau": portail, "calvaire": calvaire, "borne-milliaire": borne, "auge": auge}
 
 
 def construire(D, id_):
