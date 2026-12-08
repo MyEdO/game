@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
 import { ouvrirAuGroupe, ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
-import { t } from '../../src/i18n';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
@@ -531,17 +530,9 @@ function maxiDuTalent(ent: SceneEntity, id: string): number | undefined {
 export const aidesDeCreation = (): readonly Aide[] => AIDES;
 
 /** La fiche de `ent` est-elle celle d'un profil du bestiaire seul ou d'un statbloc, et non d'un parcours de carrière ou
- *  d'une fiche de héros ? */
-const ficheDeProfil = (ent: SceneEntity): boolean => !!(ent.statblock || (ent.creature && !ent.carrieres));
-
-/** Pourquoi l'aide de création ne s'offre pas au personnage `ent`, `undefined` si elle s'offre (`ficheDeProfil`). */
-export const refusDesAides = (ent: SceneEntity): string | undefined =>
-  ficheDeProfil(ent) ? undefined
-    : 'Les aides de création écrivent un statbloc : un PNJ de carrière ou façon PJ tire sa fiche de son parcours, qu’aucune aide ne réécrit.';
-
-/** Pourquoi les gabarits de créature ne s'offrent pas au personnage `ent`, `undefined` s'ils s'offrent
- *  (`ficheDeProfil`). CRB 113 ; MyEdO/game#6005 */
-export const refusDesGabaritsDuPersonnage = (ent: SceneEntity): string | undefined => (ficheDeProfil(ent) ? undefined : t('ecran.editeur.combat.gabaritsSansObjet'));
+ *  d'une fiche de héros ? Les aides de création et les gabarits de créature ne s'offrent qu'à elle. CRB 113 ;
+ *  MyEdO/game#6005, MyEdO/game#6541 */
+export const ficheDeProfil = (ent: SceneEntity): boolean => !!(ent.statblock || (ent.creature && !ent.carrieres));
 
 /** Les gabarits de créature que `ent` applique (`combat.gabarits`). */
 const gabaritsDe = (ent: SceneEntity): NonNullable<NonNullable<SceneEntity['combat']>['gabarits']> => ent.combat?.gabarits ?? [];

@@ -849,7 +849,6 @@ export const fr = {
   'ecran.editeur.profil.neuf': 'Profil neuf',
   'ecran.editeur.profil.copie': 'Copie de {fiche}',
   'ecran.editeur.combat.tirageDuNomme': 'Sans objet : un individu nommé n’est pas varié.',
-  'ecran.editeur.combat.gabaritsSansObjet': 'Sans objet : une fiche de carrière ou de héros tire son profil de son parcours, qu’aucun gabarit de créature ne réécrit.',
   'ecran.editeur.sorts.imprimes': 'Sorts imprimés au profil : {liste}',
   'ecran.editeur.sorts.connus': 'Sorts au combat : {liste}',
   'ecran.editeur.rencontre': 'Rencontre « {id} »',

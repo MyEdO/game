@@ -180,6 +180,7 @@ describe('Mes PNJ', () => {
     expect(racine.querySelector('.mes-pnj [data-rencontre="Rencontre de test"] .garde')).not.toBeNull();
     presser(racine, 'ouvrir');
     montreLaFiche(racine, garde[0].entite);
+    presser(racine, 'onglet', 'identite');
     expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('Note de test');
     presser(racine, 'supprimer');
     expect(gardes()).toEqual(garde);

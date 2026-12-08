@@ -87,6 +87,7 @@ import {
   especesDeCreation,
   especesDuProfil,
   faconPJ,
+  ficheDeProfil,
   ficheDIndividuNomme,
   ficheDuPersonnage,
   grilleDuPersonnage,
@@ -103,8 +104,6 @@ import {
   personnageDuProfil,
   possessionsDuCatalogue,
   profilsDuBestiaire,
-  refusDesAides,
-  refusDesGabaritsDuPersonnage,
   gabaritsOfferts,
   gabaritsDuPersonnage,
   avecLeGabarit,
@@ -180,14 +179,21 @@ import {
   type PnjGarde,
 } from './mesPnj';
 
-/** Les modes de création d'un PNJ. */
+/** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
-const MODES: [Mode, string][] = [['profil', 'Profil du bestiaire'], ['carriere', 'PNJ de carrière'], ['heros', 'Façon PJ'], ['statbloc', 'Statbloc']];
+const MODES: [Mode, string, string][] = [
+  ['profil', 'Profil du bestiaire', 'Le profil d’une créature ou d’un PNJ du bestiaire, tel que le livre l’imprime ou varié.'],
+  ['carriere', 'PNJ de carrière', 'Un profil du bestiaire qui gagne les Niveaux d’une ou de plusieurs carrières.'],
+  ['heros', 'Façon PJ', 'Un personnage tiré comme un PJ : espèce, carrière et tirages de création.'],
+  ['statbloc', 'Statbloc', 'Un profil saisi à la main, champ par champ, copié d’un profil du bestiaire ou fait à partir de rien.'],
+];
+/** L'intertitre du bloc de chaque base dans l'onglet Base : ce que ses champs y choisissent. MyEdO/game#6541 */
+const TITRES_DU_BLOC_DE_BASE: Record<Mode, string> = { profil: 'Profil', carriere: 'Profil et carrière', heros: 'Espèce et carrière', statbloc: 'Profil' };
 
 
-/** Les onglets de la saisie ; l'encadré n'en est un que sous 900 px. MyEdO/game#5814 */
-type Onglet = 'profil' | 'caracteristiques' | 'talents' | 'equipement' | 'magie' | 'encadre';
-const ONGLETS: [Onglet, string][] = [['profil', 'Profil'], ['caracteristiques', 'Caractéristiques'], ['talents', 'Talents et traits'], ['equipement', 'Équipement'], ['magie', 'Magie'], ['encadre', 'Encadré']];
+/** Les onglets de la saisie ; l'encadré n'en est un que sous 900 px. MyEdO/game#5814, MyEdO/game#6541 */
+type Onglet = 'base' | 'identite' | 'caracteristiques' | 'talents' | 'equipement' | 'magie' | 'encadre';
+const ONGLETS: [Onglet, string][] = [['base', 'Base'], ['identite', 'Identité'], ['caracteristiques', 'Caractéristiques'], ['talents', 'Talents et traits'], ['equipement', 'Équipement'], ['magie', 'Magie'], ['encadre', 'Encadré']];
 /** Les gestes de saisie d'un texte : ils ne redessinent que l'encadré et les blocs de la saisie qui en montrent des
  *  valeurs calculées (`data-rafraichir`), le reste de la saisie restant en place (MyEdO/game#5814, MyEdO/game#5815). */
 const GESTES_DE_TEXTE = new Set(['nom', 'notes', 'rencontre', 'sousTitre', 'car', 'champDuStatbloc', 'apparence', 'description', 'apparenceDansLEncadre', 'notesDansLEncadre', 'augmCar', 'augmComp', 'rangTalent', 'champDuTrait']);
@@ -374,7 +380,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   const premier = profilsDuBestiaire()[0].id;
   const lu = chargerMesPnj();
   const e: Etat = {
-    ent: personnageDuProfil(premier, 'pnj-0'), onglet: 'profil', mode: 'profil', profil: premier, ignorer: false, tirage: 0,
+    ent: personnageDuProfil(premier, 'pnj-0'), onglet: 'base', mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, reserves: new Set(),
     descriptions: DESCRIPTIONS_D_OFFICE, optionsOuvertes: false, cadenas: new Set(), mes: lu.pnj, recherche: '', tri: 'ajout', rangement: '', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilan: '',
     choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
@@ -494,13 +500,22 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** Le champ `html` et le cadenas `k` à sa droite. */
   const avecCadenas = (html: string, k: Cadenas): string => `<div class="avec-cadenas">${html}${cadenas(k)}</div>`;
 
-  /** Ce que montre l'onglet `onglet` de la saisie, bloc par bloc. */
+  /** Ce que montre l'onglet `onglet` de la saisie : hors de l'encadré, la base du PNJ en tête, ses segments et la
+   *  glose de celle choisie, puis les blocs de l'onglet. MyEdO/game#6541 */
   function saisie(onglet: Onglet): string {
+    if (onglet === 'encadre') return '';
+    const gloseDeLaBase = MODES.find(([k]) => k === e.mode)![2];
+    return `<div class="base-du-pnj">${segments(MODES.map(([k, n]) => [k, esc(n)] as const), e.mode, 'data-a="mode"')}${glose({ texte: esc(gloseDeLaBase) })}</div>${blocsDeLOnglet(onglet)}`;
+  }
+
+  /** Les blocs de l'onglet `onglet` de la saisie, chacun ceux de la base du PNJ seulement (MyEdO/game#5815,
+   *  MyEdO/game#6541). */
+  function blocsDeLOnglet(onglet: Exclude<Onglet, 'encadre'>): string {
     const ent = e.ent;
     const sb = ent.statblock;
     switch (onglet) {
-      case 'profil': {
-        const corps: string[] = [segments(MODES.map(([k, n]) => [k, esc(n)] as const), e.mode, 'data-a="mode"')];
+      case 'base': {
+        const corps: string[] = [];
         if (e.mode !== 'heros') {
           corps.push(avecCadenas(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', arbreDesProfils(), ent.creature?.id ?? (ent.statblock ? AUCUN_PROFIL : e.profil)), 'profil'));
           const accroche = ent.creature && accrocheDuProfil(ent.creature.id);
@@ -512,7 +527,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
         }
         if (e.mode === 'heros') corps.push(avecCadenas(choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especesDeCreation()), espece), 'profil'));
-        if (e.mode !== 'profil') {
+        if (e.mode === 'carriere' || e.mode === 'heros') {
           const deLaRace = new Set(carrieresOuvertes(espece, false).map((o) => o.id));
           const ouvertes = carrieresOuvertes(espece, e.ignorer).map((o) => (deLaRace.has(o.id) ? o : { ...o, label: `${o.label} (hors race)` }));
           const etapes = Object.entries(parcoursDe(ent));
@@ -524,24 +539,19 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           if (e.mode === 'carriere') corps.push(`<div class="talents-de-carriere"><span class="rubrique">Talents de carrière</span>${segments([['un', '1 par niveau'], ['tous', 'Tous']], talentsDeCarriereDe(ent), 'data-a="talentsDeCarriere"')}</div>`);
           if (e.mode === 'heros') corps.push(plaque('Tirer une autre fiche', 'data-a="retirer"', { taille: 'petite' }));
         }
-        return [
-          bloc('Profil et carrière', corps),
-          recapitulatif(),
-          aides(),
-          gabarits(),
-          bloc('Identité', [
-            `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenas('nom')}</div>`,
-            `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}${cadenas('genre')}</div>`,
-            peuple(),
-            champ('Sous-titre', 'data-a="sousTitre"', { valeur: e.sousTitre, attente: sousTitreDOffice(ent) }),
-            `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: e.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
-            coche('Apparence dans l’encadré', 'data-a="apparenceDansLEncadre"', e.apparenceDansLEncadre),
-            champ('Description d’accroche', 'data-a="description"', { valeur: e.description, nature: 'lignes' }),
-            champ('Notes du MJ', 'data-a="notes"', { valeur: e.notes, nature: 'lignes' }), coche('Notes dans l’encadré', 'data-a="notesDansLEncadre"', e.notesDansLEncadre),
-            champ('Rencontre', 'data-a="rencontre"', { valeur: e.rencontre }),
-          ]),
-        ].join('');
+        return [bloc(TITRES_DU_BLOC_DE_BASE[e.mode], corps), recapitulatif(), aides(), gabarits()].join('');
       }
+      case 'identite': return bloc('Identité', [
+        `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenas('nom')}</div>`,
+        `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}${cadenas('genre')}</div>`,
+        peuple(),
+        champ('Sous-titre', 'data-a="sousTitre"', { valeur: e.sousTitre, attente: sousTitreDOffice(ent) }),
+        `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: e.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
+        coche('Apparence dans l’encadré', 'data-a="apparenceDansLEncadre"', e.apparenceDansLEncadre),
+        champ('Description d’accroche', 'data-a="description"', { valeur: e.description, nature: 'lignes' }),
+        champ('Notes du MJ', 'data-a="notes"', { valeur: e.notes, nature: 'lignes' }), coche('Notes dans l’encadré', 'data-a="notesDansLEncadre"', e.notesDansLEncadre),
+        champ('Rencontre', 'data-a="rencontre"', { valeur: e.rencontre }),
+      ]);
       case 'caracteristiques': return [
         grille(),
         e.mode !== 'heros' ? bloc('Variation', [`<div class="barre">${plaque('Varier au hasard', 'data-a="varier"', { taille: 'petite', fermee: ficheDIndividuNomme(ent), titre: ficheDIndividuNomme(ent) ? esc(t('ecran.editeur.combat.tirageDuNomme')) : '' })}${plaque('Revenir au profil du livre', 'data-a="revenir"', { taille: 'petite', fermee: !ent.combat?.randomChars })}</div>`]) : '',
@@ -557,7 +567,6 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       ].join('');
       case 'equipement': return [possessions(), bourse()].join('');
       case 'magie': return magie();
-      case 'encadre': return '';
     }
   }
 
@@ -644,9 +653,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
 
   /** Les Traits que l'auteur pose sur le profil du PNJ (`traitsDAuteur`), chacun sa Précision, son Indice, retirable ;
    *  la liste qui en ajoute un ; les puces de ses Traits facultatifs et des Traits standard (`traitsAProposer`). Un PNJ
-   *  façon PJ n'en porte pas. MyEdO/game#5815 */
+   *  façon PJ n'en porte pas. MyEdO/game#5815, MyEdO/game#6541 */
   function traits(): string {
-    if (e.ent.heros) return bloc('Traits', [glose({ texte: 'Un PNJ créé façon PJ ne porte pas de Traits.' })]);
+    if (e.ent.heros) return '';
     const lignes = traitsDAuteur(e.ent).map((x) => `<div class="trait" data-rang="${x.rang}"><span>${esc(x.libelle)}</span>${
       champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
       champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${
@@ -717,11 +726,10 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       tires.length ? plaque('Relancer', 'data-a="relancerLesTalentsDEspece"', { taille: 'petite' }) : ''}</section>`;
   }
 
-  /** Les aides de création : leur liste, le Niveau d'un modèle, le bouton qui l'applique ; ou pourquoi elles ne
-   *  s'offrent pas. */
+  /** Les aides de création d'une fiche de profil (`ficheDeProfil`) : leur liste, le Niveau d'un modèle, le bouton qui
+   *  l'applique. MyEdO/game#6541 */
   function aides(): string {
-    const refus = refusDesAides(e.ent);
-    if (refus) return `<section class="bloc aides">${rubrique({ texte: 'Aides de création' })}<p class="message">${esc(refus)}</p></section>`;
+    if (!ficheDeProfil(e.ent)) return '';
     const toutes = aidesDeCreation();
     const choisie = toutes.find((a) => cleDAide(a) === e.aide);
     return `<section class="bloc aides">${rubrique({ texte: 'Aides de création' })}<div class="barre">${
@@ -730,11 +738,11 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     }${plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' })}</div></section>`;
   }
 
-  /** Les gabarits de créature du PNJ (`gabaritsDuPersonnage`) : chacun son nom, ses choix et « Retirer » ; la liste
-   *  qui en applique un de plus (`gabaritsOfferts`) ; ou pourquoi ils sont sans objet. CRB 113 ; MyEdO/game#6005 */
+  /** Les gabarits de créature d'une fiche de profil (`ficheDeProfil`, `gabaritsDuPersonnage`) : chacun son nom, ses
+   *  choix et « Retirer » ; la liste qui en applique un de plus (`gabaritsOfferts`). CRB 113 ; MyEdO/game#6005,
+   *  MyEdO/game#6541 */
   function gabarits(): string {
-    const refus = refusDesGabaritsDuPersonnage(e.ent);
-    if (refus) return `<section class="bloc gabarits">${rubrique({ texte: 'Gabarits de créature' })}<p class="message">${esc(refus)}</p></section>`;
+    if (!ficheDeProfil(e.ent)) return '';
     const offerts = gabaritsOfferts(e.ent);
     return `<section class="bloc gabarits">${rubrique({ texte: 'Gabarits de créature' })}${gabaritsDuPersonnage(e.ent).map((g) => `<div class="gabarit" data-rang="${g.rang}"><span class="rubrique">${esc(g.libelle)}</span>${
       g.choix.map((c) => choix(c.libelle, `data-a="choixDuGabarit" data-cle="${esc(c.cle)}"`, arbre(c.valeurs), c.valeur)).join('')}${
@@ -1084,7 +1092,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     switch (a) {
       case 'onglet': e.onglet = el.dataset.k as Onglet; break;
       case 'nouveau':
-        Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, ouvert: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, onglet: 'profil' });
+        Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, ouvert: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, onglet: 'base' });
         e.ent = personnageDuProfil(premier, e.ent.id);
         nouveauTirage();
         break;
