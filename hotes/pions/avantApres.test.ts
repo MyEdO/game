@@ -2,6 +2,8 @@
 // MyEdO/game#6428
 import { describe, expect, it } from 'vitest';
 import { decorsDeLaGalerie, sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
+import { terrainDeLaScene } from '../../src/hote/projection';
+import { arena } from '../../src/noyau/index';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import AVANT from './avant-apres/avant/index.json';
 import { planche } from './avantApres';
@@ -26,6 +28,11 @@ describe('la planche avant/après des pions et des décors', () => {
       for (const p of s.groupes.flatMap((g) => g.pions)) expect(parCle.get(`${s.id}:${p.id}`)!.querySelectorAll('.case-d-apres svg.figurine').length, p.id).toBe(p.apparence ? 1 : 0);
     }
     for (const c of cartes('decors')) expect(c.querySelector('.case-d-apres svg.plateau-sol .case'), c.dataset.cle).not.toBeNull();
+  });
+
+  it('montre chaque décor de jour, à l’heure où commence une partie, et non dans la nuit de l’heure 0', () => {
+    const jour = terrainDeLaScene({ ...arena({ id: 'jour', label: 'Jour', w: 1, h: 1 }), ambientLight: 'jour' }).palier;
+    for (const d of decors) expect(d.terrain.palier, d.id).toBe(jour);
   });
 
   it('découpe l’avant de la case de la capture qui porte sa clé, et le dit absent sinon', () => {
