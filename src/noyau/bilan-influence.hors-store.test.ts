@@ -35,13 +35,15 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 
 const ration = (uid: string) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
 
-/** Fige un ÉCHEC sur la RANGÉE `rowId` de la bande `bandId` (dé 100, DR négatif) — pour exercer
- *  l'influence sur un jet raté. Depuis #1117 L3 le jet d'un Test de nuit vit sur SA rangée. */
-function forceFail(bandId: string, rowId: string): void {
+/** Fige un ÉCHEC (dé 100, DR négatif) sur l'étape `stepId` : sur sa RANGÉE `rowId` si c'est une bande (#1117 L3, le
+ *  jet d'un Test de nuit vit sur sa rangée), sur l'étape elle-même sinon (l'abri de fortune, Test de groupe) — pour
+ *  exercer l'influence sur un jet raté. */
+function forceFail(stepId: string, rowId?: string): void {
   const p = banc.getState().pendingCascade!;
-  const parts = p.participants.map((s): CascadeStep => (s.id === bandId
-    ? { ...s, participants: s.participants!.map((r) => (r.id === rowId
-      ? { ...r, result: { roll: 100, target: r.target, sl: -5, success: false } as CascadeRoll } : r)) } : s));
+  const ko = (target: number) => ({ roll: 100, target, sl: -5, success: false }) as CascadeRoll;
+  const parts = p.participants.map((s): CascadeStep => (s.id !== stepId ? s
+    : s.participants ? { ...s, participants: s.participants.map((r) => (r.id === rowId ? { ...r, result: ko(r.target) } : r)) }
+      : { ...s, result: ko(s.target!) }));
   banc.setState({ pendingCascade: { ...p, participants: parts } });
 }
 
@@ -200,7 +202,7 @@ describe('#253 — EXPOSITION de campement : étape de cascade influençable', (
 
     // L'abri de fortune (Survie en extérieur) ouvre la séquence ; son échec INSÈRE les jets d'Exposition.
     const abri = stepOfKind('abri-de-fortune');
-    if (abri) { forceFail(abri.id, 'A'); banc.getState().jetValider('cascade'); }
+    if (abri) { forceFail(abri.id); banc.getState().jetValider('cascade'); }
 
     const expo = stepOfKind('exposition-nocturne');
     expect(expo).toBeTruthy();
