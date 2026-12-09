@@ -142,7 +142,7 @@ import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
-import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs';
@@ -463,6 +463,9 @@ export interface PatchDArchitecture {
 
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
 export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
+
+/** Les côtés d'égout bas d'un appentis (`eaveSideSchema`). */
+export const COTES_D_EGOUT = eaveSideSchema.options;
 
 /** Les qualités d'une offre de repos, chacune son libellé. */
 export const QUALITES_DE_REPOS = optionsDuNoeud(qualiteDeReposSchema) as [QualiteDeRepos, string][];

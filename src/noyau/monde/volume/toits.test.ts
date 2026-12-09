@@ -10,6 +10,7 @@ import {
   nappeKey,
   resolveMass,
   pansDesNappes,
+  pignonsDesNappes,
   resolveNappes,
   riseAt,
   type RoofShapeSpec,
@@ -22,6 +23,7 @@ import { MISSING_ID, MISSING_TONE } from './missing';
 import { emptyScene, type BuildingMass, type Scene, type WallSeg } from '../scene';
 import { addLayer, effectiveArchitecture, fillTerrainRect, paintTiles, putLayer, rederiveRoofMasses, toitureEffective } from '../../sceneEdit';
 import { METRES_PER_LEVEL } from '../relief';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { encloseRect, perimeterWallSegs } from '../../sceneEdit.testkit';
 import { RELAIS_COUVERT, relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { ornementsDuBati } from './ornements';
@@ -226,6 +228,140 @@ describe('roofPans — croupe d’une emprise en L, T ou U : un pan par côté, 
         for (const dy of [0, 0.25, 0.5, 0.75, 1])
           expect(riseAt({ x: x + dx, y: y + dy }, cells, shape), `(${x + dx}, ${y + dy})`).toBeCloseTo(montee(cells, x + dx, y + dy), 9);
     }
+  });
+});
+
+/**
+ * L'APPENTIS DE COUR (#6530) : un `shed` d'égout `cour` monte à `S` depuis le bord des cours que son emprise enclôt, sur
+ * la distance de Tchebychev : égout côté cour, faîte au bord extérieur, noues à 45° aux angles, aucun pignon.
+ */
+describe('appentis de cour — un toit qui fait le tour d’une cour (#6530)', () => {
+  const sans = (cells: Set<string>, trou: Set<string>) => new Set([...cells].filter((k) => !trou.has(k)));
+  const COUR = rect(2, 2, 6, 3);
+  const ANNEAU = sans(rect(0, 0, 10, 7), COUR);
+  const deCour = (eaveHeightM = 0): RoofShapeSpec => ({ profile: 'shed', ridge: 'x', pitch: S, eaveHeightM, eaveSide: 'cour' });
+  /** La montée attendue en `(x, y)` (repère des coins de case) : `S` fois la distance de Tchebychev à la cour. */
+  const montee = (x: number, y: number): number => {
+    let d = Infinity;
+    for (const key of COUR) {
+      const [cx, cy] = key.split(',').map(Number);
+      d = Math.min(d, Math.max(0, cx - x, x - cx - 1, cy - y, y - cy - 1));
+    }
+    return S * d;
+  };
+
+  it('quatre pans plans, un par côté de la cour, chacun descendant vers elle à S', () => {
+    const { faces, pans } = roofPans(ANNEAU, 'tuile', undefined, deCour());
+    expect(partsOf(faces)).toEqual(['E', 'N', 'O', 'S']);
+    for (const f of faces) expect(isPlanar(f)).toBe(true);
+    // galerie nord (y < 2) : monte vers −y, donc descend au sud ; galerie ouest (x < 2) : descend à l'est
+    const pan = (part: string) => pans.find((p) => p.face.material.part === part)!;
+    expect([pan('S').gx, pan('S').gy]).toEqual([expect.closeTo(0, 9), expect.closeTo(-S, 9)]);
+    expect([pan('N').gx, pan('N').gy]).toEqual([expect.closeTo(0, 9), expect.closeTo(S, 9)]);
+    expect([pan('E').gx, pan('E').gy]).toEqual([expect.closeTo(-S, 9), expect.closeTo(0, 9)]);
+    expect([pan('O').gx, pan('O').gy]).toEqual([expect.closeTo(S, 9), expect.closeTo(0, 9)]);
+    expect(Math.min(...pan('S').face.poly.map((p) => p.y))).toBe(-0.5);
+    expect(Math.max(...pan('E').face.poly.map((p) => p.x))).toBe(1.5);
+  });
+
+  it('égout au bord de la cour, faîte au bord extérieur : chaque sommet est à la montée de Tchebychev à la cour', () => {
+    for (const f of roofPans(ANNEAU, 'tuile', undefined, deCour(4)).faces)
+      for (const p of f.poly) expect(p.h, `(${p.x}, ${p.y})`).toBeCloseTo(4 + montee(p.x + 0.5, p.y + 0.5), 9);
+    for (const [x, y] of [[0, 0], [10, 0], [10, 7], [0, 7], [5, 0], [0, 3]]) expect(riseAt({ x, y }, ANNEAU, deCour())).toBeCloseTo(2 * S, 9);
+    for (const [x, y] of [[2, 2], [8, 5], [5, 2], [2, 3.5]]) expect(riseAt({ x, y }, ANNEAU, deCour())).toBeCloseTo(0, 9);
+    expect(riseAt({ x: 1.25, y: 3 }, ANNEAU, deCour())).toBeCloseTo(0.75 * S, 9);
+  });
+
+  it('quatre noues à 45°, de chaque angle de la cour (égout) à l’angle extérieur (faîte)', () => {
+    const noues = sharedEdges(roofPans(ANNEAU, 'tuile', undefined, deCour()).faces);
+    expect(noues).toHaveLength(4);
+    for (const noue of noues) {
+      const [bas, haut] = [...noue].sort((p, q) => p.h - q.h);
+      expect(bas.h).toBeCloseTo(0, 9);
+      expect(haut.h).toBeCloseTo(2 * S, 9);
+      expect(Math.abs(haut.x - bas.x)).toBe(2);
+      expect(Math.abs(haut.y - bas.y)).toBe(2);
+    }
+  });
+
+  it('l’avant-toit ne borde que la cour : quatre soffites à la cote de l’égout, aucun au bord extérieur', () => {
+    const { faces } = roofPans(ANNEAU, 'tuile', { overhang: 0.25, fasciaDrop: 0.2 }, deCour(4));
+    const soffites = faces.filter((f) => f.material.part === 'soffite');
+    expect(soffites).toHaveLength(4);
+    expect(faces.filter((f) => f.material.part === 'fascia')).toHaveLength(4);
+    for (const s of soffites) {
+      expect(Math.max(...s.poly.map((p) => p.h))).toBeCloseTo(4, 9);
+      expect(Math.min(...s.poly.map((p) => p.h))).toBeCloseTo(4 - 0.25 * S, 9);
+    }
+    // aux angles de la cour, rentrants, les soffites se coupent en onglet : le bord extérieur recule du débord
+    const nord = soffites.find((s) => s.poly.every((p) => p.y < 2))!;
+    expect(nord.poly.map((p) => [p.x, p.y]).sort((a, b) => a[1] - b[1] || a[0] - b[0])).toEqual([[1.5, 1.5], [7.5, 1.5], [1.75, 1.75], [7.25, 1.75]]);
+  });
+
+  it('aucun pignon : le faîte s’adosse, chaque côté du bord extérieur fermé du sommet des murs à la nappe', () => {
+    const fermetures = gableEnds(ANNEAU, deCour(4));
+    expect(fermetures.map((f) => f.edges.length).sort((a, b) => a - b)).toEqual([7, 7, 10, 10]);
+    for (const f of fermetures) {
+      expect(f.poly).toHaveLength(4);
+      expect(f.poly.map((p) => p.h).sort((a, b) => a - b)).toEqual([4, 4, expect.closeTo(4 + 2 * S, 9), expect.closeTo(4 + 2 * S, 9)]);
+      for (const c of f.inside) expect(ANNEAU.has(`${c.x},${c.y}`)).toBe(true);
+      for (const c of f.outside) expect(ANNEAU.has(`${c.x},${c.y}`) || COUR.has(`${c.x},${c.y}`)).toBe(false);
+    }
+    // le bord nord porte les arêtes N de ses cases, le bord est les arêtes E des siennes
+    expect(fermetures.find((f) => f.outside[0].y === -1)!.edges).toEqual([...Array(10)].map((_, x) => ({ x, y: 0, side: 'N' })));
+    expect(fermetures.find((f) => f.outside[0].x === 10)!.edges).toEqual([...Array(7)].map((_, y) => ({ x: 9, y, side: 'E' })));
+  });
+
+  it('un bord extérieur jointif à un autre volume ne se ferme pas, case par case', () => {
+    const fermetures = gableEnds(ANNEAU, deCour(4), (x, y) => y === -1 && x >= 3 && x <= 6);
+    const nord = fermetures.filter((f) => f.outside[0].y === -1);
+    expect(nord.map((f) => f.edges.map((e) => e.x))).toEqual([[0, 1, 2], [7, 8, 9]]);
+    expect(fermetures).toHaveLength(5);
+  });
+
+  it('une galerie plus large d’un côté monte plus haut de ce côté, à la même pente', () => {
+    const large = sans(rect(0, 0, 10, 9), COUR);
+    expect(riseAt({ x: 5, y: 9 }, large, deCour())).toBeCloseTo(4 * S, 9);
+    expect(riseAt({ x: 5, y: 0 }, large, deCour())).toBeCloseTo(2 * S, 9);
+  });
+
+  it('une emprise sans cour n’a aucun égout de cour : sa nappe reste à plat', () => {
+    expect(riseAt({ x: 1, y: 1 }, rect(0, 0, 4, 2), deCour())).toBe(0);
+    expect(riseAt({ x: 1, y: 1 }, sans(rect(0, 0, 4, 4), rect(1, 0, 2, 3)), deCour())).toBe(0); // un U : sa cour est ouverte
+  });
+
+  it('en scène : la masse d’un cloître sert ses quatre pans et ses noues, sans pignon ni faîtière', () => {
+    const scene = emptyScene('cloitre', 14, 12);
+    const footprint = [{ x: 2, y: 2, w: 10, h: 2 }, { x: 2, y: 7, w: 10, h: 2 }, { x: 2, y: 4, w: 2, h: 3 }, { x: 10, y: 4, w: 2, h: 3 }];
+    scene.architecture = [{ id: 'cloitre', label: 'Cloître', storeys: [], facades: [], masses: [
+      { id: 'galerie', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } },
+    ] }];
+    const toits = buildRoofs(scene);
+    expect(toits.map((t) => t.panId).sort()).toEqual(['e-0', 'n-0', 'o-0', 's-0']);
+    const adossee = { ...scene, walls: perimeterWallSegs([{ x: 2, y: 2, w: 10, h: 7 }]) };
+    const fermetures = buildRoofs(adossee).filter((t) => t.panId?.startsWith('pignon-'));
+    expect(fermetures).toHaveLength(4);
+    expect(new Set(fermetures.flatMap((t) => t.faces.map((f) => f.side)))).toEqual(new Set(['N', 'E']));
+    const faite = WALL_H_M + 2 * sceneMetresPerTile(scene) * Math.tan((30 * Math.PI) / 180);
+    expect(Math.max(...toits.flatMap((t) => t.faces.filter((f) => f.material.part !== 'soffite' && f.material.part !== 'fascia').flatMap((f) => f.poly.map((p) => p.h))))).toBeCloseTo(faite, 9);
+    const pieces = piecesDeToitDeLaScene(scene);
+    expect(new Set(pieces.map((p) => p.piece))).toEqual(new Set(['noue']));
+    expect(new Set(pieces.map((p) => p.nappe))).toEqual(new Set([nappeKey('cloitre', 'galerie')]));
+  });
+
+  it('en scène : un volume voisin de deux niveaux couvre aussi le niveau de la galerie, son bord n’y est pas fermé (#6559)', () => {
+    const scene = emptyScene('cloitre-adosse', 14, 12);
+    const footprint = [{ x: 2, y: 2, w: 10, h: 2 }, { x: 2, y: 7, w: 10, h: 2 }, { x: 2, y: 4, w: 2, h: 3 }, { x: 10, y: 4, w: 2, h: 3 }];
+    const nef = (levels: number): BuildingMass => ({ id: 'nef', z: levels - 1, footprint: [{ x: 2, y: 0, w: 10, h: 2 }], levels, profile: 'gable', pitchDeg: 45, material: { id: 'tuile' } });
+    const fermeesAuNord = (levels: number) => {
+      const adossee: Scene = { ...scene, walls: perimeterWallSegs([{ x: 2, y: 2, w: 10, h: 7 }]), architecture: [
+        { id: 'cloitre', label: 'Cloître', storeys: [], facades: [], masses: [{ id: 'galerie', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }] },
+        { id: 'eglise', label: 'Église', storeys: [], facades: [], masses: [nef(levels)] },
+      ] };
+      return pignonsDesNappes(adossee).get(nappeKey('cloitre', 'galerie'))!.flatMap((f) => f.edges).filter((e) => e.side === 'N' && e.y === 2).length;
+    };
+    expect(fermeesAuNord(1), 'témoin : la nef d’un niveau au niveau de la galerie couvre son bord nord').toBe(0);
+    expect(fermeesAuNord(2)).toBe(0);
   });
 });
 

@@ -80,6 +80,7 @@ import {
   sceneMetresPerTile,
   PENTE_TOIT_DEG,
   PROFILS_DE_TOIT,
+  COTES_D_EGOUT,
   toitureEffective,
   BORNES_D_OUVERTURE,
   buildingsMeta,
@@ -650,8 +651,8 @@ export interface ZonesDeLEditeur {
    *
    * D'un corps : le formulaire qui le nomme, son type de bâtiment en liste, sans type ou chaque type de
    * `buildingsMeta`, son nombre d'étages ; sa toiture : celle qui s'applique (`toitureEffective`), puis son profil en
-   * liste, qui suit la portée ou l'un de `PROFILS_DE_TOIT`, le côté d'égout bas d'un appentis, à déclarer ou l'un des
-   * quatre côtés, sa pente (au pas de 5°, entre `PENTE_TOIT_DEG`) et son comble (au pas d'un étage, au moins un) à la
+   * liste, qui suit la portée ou l'un de `PROFILS_DE_TOIT`, le côté d'égout bas d'un appentis, à déclarer ou l'un de
+   * `COTES_D_EGOUT`, sa pente (au pas de 5°, entre `PENTE_TOIT_DEG`) et son comble (au pas d'un étage, au moins un) à la
    * réglette, chacun avec « Suit », et sa couverture en liste, qui suit ou l'une de `matieresCouvrantes` ; chacune de
    * ses exclusions de toiture, à retirer ;
    *
@@ -1404,7 +1405,6 @@ function inspecteurDArchitecture(s: SessionDEdition): (Choix | Ligne | Bouton | 
 /** Les pas des réglettes de la pente d'un toit, en degrés, du comble d'un corps et des niveaux d'une masse. */
 const PAS_DE_PENTE: Pas = { pas: 5, unite: '°', ...PENTE_TOIT_DEG };
 const PAS_D_ETAGE: Pas = { pas: 1, unite: '', min: 1, max: Infinity };
-const COTES_D_EGOUT = ['N', 'E', 'S', 'O'] as const;
 
 type Corps = NonNullable<ReturnType<typeof corpsActif>>;
 type Toiture = NonNullable<Extract<GesteDEdition, { geste: 'architecture' }>['patch']['toiture']>;
@@ -1427,7 +1427,7 @@ function reglette(id: string, texte: string, v: number, p: Pas, jeu: (v: number)
   ];
 }
 
-/** Le choix du côté d'égout bas d'un appentis : à déclarer (`null`), ou chacun des quatre côtés. */
+/** Le choix du côté d'égout bas d'un appentis : à déclarer (`null`), ou chacun des côtés du schéma (`eaveSideSchema`). */
 const choixDEgout = (id: string, cote: string | undefined, jeu: (c: (typeof COTES_D_EGOUT)[number] | null) => GesteDEdition): Choix =>
   choix(id, t('ecran.editeur.toiture.egout'), [null, ...COTES_D_EGOUT].map((c) => boutonDEdition(`${id}/${c ?? 'aucun'}`, t(`ecran.editeur.toiture.egout.${c ?? 'aucun'}`), jeu(c), (cote ?? null) === c)));
 

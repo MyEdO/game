@@ -93,6 +93,7 @@ import {
   bodyFootCellsByZ,
   bodyFootCells,
   adoptableOpeningsAt,
+  appentisDeCourSansCour,
 } from './sceneEdit';
 import { edgeWallState } from './sceneEditLecture';
 import { HORS_PROJET } from './monde/idsDEntites';
@@ -512,7 +513,9 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
           throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : emprise carrée (${bw}×${bh}) — l'axe de faîtage (\`ridge\`) est ambigu, déclare-le ('x' ou 'y')`);
       }
       if (mass.profile === 'shed' && !mass.eaveSide)
-        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : profil \`shed\` sans \`eaveSide\` déclaré — précise le côté d'égout bas ('N'|'E'|'S'|'O')`);
+        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : profil \`shed\` sans \`eaveSide\` déclaré — précise le côté d'égout bas ('N'|'E'|'S'|'O'|'cour')`);
+      if (appentisDeCourSansCour(mass))
+        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : égout \`cour\` sans cour — l'emprise n'enclôt aucun vide ; ferme l'anneau ou déclare un côté ('N'|'E'|'S'|'O')`);
       if (mass.z !== 0 && !layerZs.has(mass.z))
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : étage ${mass.z} inexistant — ajoute la couche ou corrige \`z\``);
     }
