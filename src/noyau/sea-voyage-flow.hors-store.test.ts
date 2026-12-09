@@ -11,6 +11,7 @@ import {
 import { creatures, type CreatureData } from '../data';
 import { setDataset } from '../data/overrides';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLeCalendrierDeFixture, CALENDRIER_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
 import * as meteoDeMerNs from '../engine/seaWeather';
 import { windForces } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -57,7 +58,7 @@ import { applyVesselCrewLoss, navigationDuNavire, shipboardSouls } from './shipC
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
-import { dayIndex, duskMinute, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, duskMinute, EPOCH_YEAR, fromDate, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import {
@@ -119,7 +120,11 @@ const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, seatNam
  * combat = les PJ (MDG 14 l.39).
  */
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+// La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.recomposer(avecLeCalendrierDeFixture(banc.getState().catalogue));
+});
 
 const get = () => banc.getState();
 
@@ -5897,7 +5902,11 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
   beforeEach(freshState);
 
   it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
-    set({ vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, daysToEvent: 99 } });
+    // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date : la traversée
+    // tire sa mer d'hiver dès le lendemain et accoste.
+    const { debut } = CALENDRIER_DE_FIXTURE.hiver;
+    const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
+    set({ gameTime: t, lastUpkeepDay: dayIndex(t), vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, daysToEvent: 99, morale: { ...get().vessel!.morale, lastMoraleWeek: semainesCompletes(dayIndex(t), get().catalogue) } } });
     const journees: TravelRecapDay[] = [];
     banc.subscribe((s, p) => {
       const avant = p.travelPlan?.log ?? [];

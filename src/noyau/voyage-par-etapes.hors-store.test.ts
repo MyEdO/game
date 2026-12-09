@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import {
   tableStepDef,
   fenetreDesParticipants,
@@ -22,7 +23,7 @@ import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import type { Weather } from '../engine/travelStages';
+import { currentSeason, type Weather } from '../engine/travelStages';
 import type { TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import type { RencontreDEtape } from '../engine/travelTables';
@@ -46,6 +47,8 @@ import {
   ORIENTATION_DIFFICILE,
   ORIENTATION_INTERMEDIAIRE,
   TEST_AVANCE_AU_DEPART,
+  CALENDRIER_DE_FIXTURE,
+  saisonsDuCalendrierDeFixture,
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { itemLabel } from '../engine/items';
@@ -74,7 +77,7 @@ interface Variante {
 }
 
 /** Le catalogue du banc des Étapes : la règle `voyage-etapes` et ses réglages posés ; la bête de fixture à Mouvement 8 ;
- *  le coche ; le profil à deux saisons et ses saisons ; chaque saison du calendrier tire la Pluie (Exposition « difficile ») ; chaque table de Rencontre au d6 ne porte qu'une
+ *  le coche ; le profil à deux saisons et ses saisons ; chaque saison du calendrier de fixture tire la Pluie (Exposition « difficile ») ; chaque table de Rencontre au d6 ne porte qu'une
  *  rangée sans suite ; la `variante` posée. */
 function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue {
   const fond = get().catalogue;
@@ -94,7 +97,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'weather.json': {
       ...fond['weather.json'],
       seasons: [
-        ...fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [...(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' as const } }])] })),
+        ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
         ...LIVRE_DES_DEUX_SAISONS.saisons,
       ],
       conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
@@ -412,12 +415,31 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     });
   }
 
+  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps', () => {
+    const { debut } = CALENDRIER_DE_FIXTURE.ete;
+    poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
+    reglerLaPartie('voyage-heure-de-depart', false);
+    const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
+    banc.setState({ party: [cocher], gameTime: le(debut.month, debut.day) - 10 * 60 });
+    creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
+    get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
+    let tiree: string | undefined;
+    let saisonDeLEtape: string | undefined;
+    for (let i = 0; i < 200 && get().pendingCascade && saisonDeLEtape === undefined; i++) {
+      avanceEtapeCascade(get);
+      tiree ??= get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table?.tableId;
+      saisonDeLEtape = get().travelPlan?.stage?.season;
+    }
+    expect(currentSeason(get().gameTime, get().catalogue), 'prémisse : l’Étape s’applique en été').toBe('ete');
+    expect([tiree, saisonDeLEtape]).toEqual(['stage-weather-printemps', 'printemps']);
+  });
+
   /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
   const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
-  for (const [mois, nom, rhume] of [[1, 'au printemps, saison froide', ['rhume-commun']], [4, 'en été', []]] as const) {
+  for (const [{ debut }, nom, rhume] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', ['rhume-commun']], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
     it(`Hilda rate son Exposition sous la Pluie ${nom} : ${rhume.length ? 'le rhume' : 'aucun rhume'}`, () => {
       poser(enEtapes(1));
-      banc.setState({ gameTime: le(mois, 10) });
+      banc.setState({ gameTime: le(debut.month, debut.day) });
       const jouees = relever();
       voyagerJusquALArrivee(rateLExposition);
       expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);

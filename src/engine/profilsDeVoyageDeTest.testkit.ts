@@ -11,6 +11,7 @@
  * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise ;
  * - à part (`LIVRE_DES_DEUX_SAISONS`), les deux saisons : sans modificateur, la météo d'Étape tirée de deux saisons de
  *   fixture bornées au jour, la forme de Lustria 83 l.21, et ces saisons ;
+ * - à part (`CALENDRIER_DE_FIXTURE`), les quatre saisons du calendrier, leurs débuts et leur froid déclarés ;
  * - à part (`LIVRE_DE_LA_CARTE`), l'orientation à la carte : le Test au départ, Accessible quand le groupe porte la carte de
  *   fixture du trajet (EDOC 08 l.163), et cette carte.
  */
@@ -18,7 +19,8 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { saisonSchema } from '../data/schemas/grammaire/valeurs';
-import type { ProfilDeVoyage, SaisonDeMeteo } from './travelStages';
+import type { ProfilDeVoyage, SaisonDeMeteo, Season } from './travelStages';
+import type { DiceSpec } from './dice';
 
 const VIDE = catalogueDeTest({});
 
@@ -72,18 +74,54 @@ export const LIVRE_DES_PROFILS = {
   ],
 } satisfies LivreDeTest;
 
-/** Une saison de fixture qui s'ouvre au jour `day` du mois d'index `month` et tire `weather` à tout jet de son d10. */
-const saisonDeFixture = (id: string, month: number, day: number, weather: SaisonDeMeteo['entries'][number]['weather']['id']): SaisonDeMeteo => ({
-  id, label: `Saison ${id}`, debut: { month, day }, provenanceDuDebut: { maison: 'Saison de fixture.' },
-  die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, weather: { id: weather } }],
+type RangeesDeSaison = readonly SaisonDeMeteo['entries'][number][];
+
+/** Une saison de fixture qui s'ouvre au jour `debut`, froide si `froide`, et tire `entries` à son dé `die`. */
+const saisonDeFixture = (id: string, debut: SaisonDeMeteo['debut'], entries: RangeesDeSaison, die: DiceSpec = { n: 1, sides: 10 }, froide?: true): SaisonDeMeteo => ({
+  id, label: `Saison ${id}`, debut, provenanceDuDebut: { maison: 'Saison de fixture.' }, ...(froide ? { froide } : {}), die, entries: [...entries],
 });
 
 /** Le profil à deux saisons, et ses saisons de fixture à ajouter à celles de `weather.json` : la sèche s'ouvre le 17
  *  Sommerzeit (index 4) et tire le Temps sec, l'inondée le 17 Ulriczeit (index 10) et tire la Pluie. Lustria 83 l.21 */
 export const LIVRE_DES_DEUX_SAISONS = {
   profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [] },
-  saisons: [saisonDeFixture(SAISON_SECHE, 4, 17, 'sec'), saisonDeFixture(SAISON_INONDEE, 10, 17, 'pluie')],
+  saisons: [
+    saisonDeFixture(SAISON_SECHE, { month: 4, day: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
+    saisonDeFixture(SAISON_INONDEE, { month: 10, day: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
+  ],
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; saisons: readonly SaisonDeMeteo[] };
+
+/** Le début et le froid de chaque saison du calendrier d'une fixture (`saisonSchema`), déclarés par la fixture et jamais
+ *  lus à `weather.json` : le printemps, froid, s'ouvre le 20 Vorhexen (index 11), l'été le 1er Pflugzeit (2), au
+ *  lendemain de Mitterfruhl, l'automne le 5 Vorgeheim (5) et l'hiver, froid, le 12 Brauzeit (8). Un jour intercalaire
+ *  tombe dans la saison de la veille (`periodeALaDate`) : Mitterfruhl reste au printemps, et l'époque (Hexenstag,
+ *  minute 0) y tombe. */
+export const CALENDRIER_DE_FIXTURE = {
+  printemps: { debut: { month: 11, day: 20 }, froide: true },
+  ete: { debut: { month: 2, day: 1 } },
+  automne: { debut: { month: 5, day: 5 } },
+  hiver: { debut: { month: 8, day: 12 }, froide: true },
+} as const satisfies Record<Season, { debut: SaisonDeMeteo['debut']; froide?: true }>;
+
+/** Les quatre saisons du calendrier de fixture (`CALENDRIER_DE_FIXTURE`), chacune tirant `entries` au dé `die`. */
+export const saisonsDuCalendrierDeFixture = (entries: RangeesDeSaison, die?: DiceSpec): SaisonDeMeteo[] =>
+  saisonSchema.options.map((id) => {
+    const { debut, ...froid } = CALENDRIER_DE_FIXTURE[id];
+    return saisonDeFixture(id, debut, entries, die, 'froide' in froid ? froid.froide : undefined);
+  });
+
+/** Les douze mois d'un calendrier de fixture, de 30 jours chacun, sous lesquels se jugent les débuts de
+ *  `CALENDRIER_DE_FIXTURE` (`jourDuCalendrierSchema`). */
+export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = Array.from({ length: 12 }, (_, i) => ({
+  id: `mois-${i}`, type: 'calendarMonths', label: `Mois ${i}`, days: 30, source,
+}));
+
+/** Le catalogue `cat`, les saisons de sa météo remplacées par celles du calendrier de fixture, qui tirent le Beau temps :
+ *  la saison d'une date se lit au calendrier de la fixture. */
+export const avecLeCalendrierDeFixture = (cat: Catalogue): Catalogue => {
+  const { regles, ...documents } = livreDe(cat);
+  return composer({ ...documents, 'weather.json': { ...cat['weather.json'], seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) } }, { regles: regles ?? {} });
+};
 
 /** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe
  *  porte la carte de fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.27, l.163 */

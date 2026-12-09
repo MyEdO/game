@@ -16,7 +16,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
+import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
 import type { BatchParticipant } from './pendings';
@@ -1519,9 +1519,9 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de l’orage', abbr: 'TEST', language: 'VF', folder: null }],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [
+        seasons: saisonsDuCalendrierDeFixture([
           { min: 1, max: 60, weather: { id: 'beau' } }, { min: 61, max: 90, weather: { id: 'pluie' } }, { min: 91, max: null, weather: { id: 'blizzard' } },
-        ] })),
+        ], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}` })),
         physicalTestChars: [],
       },
@@ -1637,9 +1637,9 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', language: 'VF', folder: null }],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [
+        seasons: saisonsDuCalendrierDeFixture([
           ...(pluie ? [] : [{ min: 1, max: 60, weather: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, weather: { id: 'pluie' as const } },
-        ] })),
+        ], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
         physicalTestChars: [],
       },
@@ -2282,7 +2282,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [{ min: 1, max: null, weather: { id: meteo } }] })),
+        seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
         physicalTestChars: [],
       },

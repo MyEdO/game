@@ -19,6 +19,7 @@ import type {
   ItemInstance,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
+import type { SaisonDeMeteo } from '../engine/travelStages';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
@@ -1932,6 +1933,8 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
+  /** La saison d'Étape (`weather.json › seasons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
+  saison?: SaisonDeMeteo['id'];
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

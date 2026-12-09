@@ -7,11 +7,15 @@
       "id": "printemps",
       "label": "Printemps",
       "debut": {
-        "month": 1,
-        "day": 1
+        "month": 0,
+        "day": 17
       },
       "provenanceDuDebut": {
-        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Jahrdrung, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.66, l.75"
+        }
       },
       "froide": true,
       "die": {
@@ -65,11 +69,15 @@
       "id": "ete",
       "label": "Été",
       "debut": {
-        "month": 4,
-        "day": 1
+        "month": 3,
+        "day": 18
       },
       "provenanceDuDebut": {
-        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Sommerzeit, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.107, l.114"
+        }
       },
       "die": {
         "n": 1,
@@ -115,11 +123,15 @@
       "id": "automne",
       "label": "Automne",
       "debut": {
-        "month": 7,
-        "day": 1
+        "month": 6,
+        "day": 17
       },
       "provenanceDuDebut": {
-        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Erntezeit, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.138, l.142"
+        }
       },
       "die": {
         "n": 1,
@@ -172,11 +184,15 @@
       "id": "hiver",
       "label": "Hiver",
       "debut": {
-        "month": 10,
-        "day": 1
+        "month": 9,
+        "day": 18
       },
       "provenanceDuDebut": {
-        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Ulriczeit, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.172, l.181"
+        }
       },
       "froide": true,
       "die": {

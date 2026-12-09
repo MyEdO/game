@@ -52,7 +52,7 @@ import {
   type RefTypee,
   type TypeEntite,
 } from './ref';
-import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { COMPETENCE_DU_MODE } from '../../../engine/propulsion';
 import { controlerSousPortee, listeCle } from './collection-cle';
@@ -1656,12 +1656,26 @@ export const plageDeSousTirageSchema = structureDuDomaine(
   { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
 );
 
-/** Le jour où s'ouvre une saison de météo : index 0-based du mois (`calendarMonths`) et jour 1-based, sans année
- *  (`PeriodeDeLAnnee`, `engine/clock.ts`). EDOC 8 */
-export const debutDeSaisonSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ month: z.int().min(0), day: z.int().min(1) }), { month: { label: 'mois' }, day: { label: 'jour' } }),
-  { raison: 'le jour où s’ouvre une saison de météo, récurrent chaque année : mois et jour sans année ; `atDate` porte une date absolue', ticket: 6498 },
+/** JOUR DU CALENDRIER impérial hors intercalaire : index 0-based du mois (`calendarMonths`) et jour 1-based
+ *  (`DateDuCalendrier`, `engine/clock.ts`), jugé au parse sous le catalogue : le mois et son jour existent. Composé tel
+ *  quel par l'ouverture d'une saison (`weather.json`) et par l'échéance d'horloge (`scheduleShape.atDate`). EDO 12 l.32-47 */
+export const jourDuCalendrierSchema = nommerChamps(
+  affinerAvecCatalogues(z.strictObject({ month: z.int().min(0), day: z.int().min(1) }), (lire) => {
+    const cat = lire.catalogueLu('calendarMonths.json');
+    return (j, ctx) => {
+      const mois = collectionDuCatalogue('calendarMonths', cat());
+      if (j.month >= mois.length) {
+        ctx.addIssue({ code: 'custom', path: ['month'], message: `le mois d'index ${j.month} n'est pas au calendrier (${mois.length} mois, index 0 à ${mois.length - 1}).` });
+      } else if (j.day > mois[j.month].days) {
+        ctx.addIssue({ code: 'custom', path: ['day'], message: `le jour ${j.day} n'est pas un jour de ${mois[j.month].label} (${mois[j.month].days} jours).` });
+      }
+    };
+  }),
+  { month: { label: 'mois' }, day: { label: 'jour' } },
 );
+
+/** Un jour du calendrier (`jourDuCalendrierSchema`). */
+export type JourDuCalendrier = z.output<typeof jourDuCalendrierSchema>;
 
 /**
  * FOURCHETTE À BORNE EXTRÊME OUVERTE — même concept `plage`, une seule divergence : la DERNIÈRE bande

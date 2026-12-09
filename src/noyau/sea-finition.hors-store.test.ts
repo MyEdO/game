@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { buildSeaPlan } from './seaVoyageFlow';
@@ -25,7 +26,11 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+// La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.recomposer(avecLeCalendrierDeFixture(banc.getState().catalogue));
+});
 
 /** Remet la Bourse d'un héros à un montant EXACT (test) — vide puis crédite (SOCLE POSSESSIONS #531). */
 function fund(id: string, m: { gold: number; silver: number; brass: number }): void {

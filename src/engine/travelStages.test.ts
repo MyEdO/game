@@ -6,12 +6,22 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
   currentSeason, weatherFromRoll, weatherRanges, weatherDie,
-  stageCount, stageExposureDifficulty, forageYield, type GroupeEnRoute, type Weather,
+  stageCount, stageExposureDifficulty, forageYield, type GroupeEnRoute, type Season, type Weather,
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
 import { evalCondition, type Condition } from './flowCore';
-import { EMPIRE, JUNGLE, LIVRE_DES_PROFILS, MOITIE_D_ABORD, AJOUT_D_ABORD, profilDe } from './profilsDeVoyageDeTest.testkit';
+import {
+  EMPIRE,
+  JUNGLE,
+  LIVRE_DES_PROFILS,
+  MOITIE_D_ABORD,
+  AJOUT_D_ABORD,
+  profilDe,
+  avecLeCalendrierDeFixture,
+  CALENDRIER_DE_FIXTURE,
+} from './profilsDeVoyageDeTest.testkit';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs';
 
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
@@ -73,13 +83,18 @@ const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
 });
 
 describe('currentSeason : la saison du calendrier, celle dont le début (`weather.json`) est le plus récent', () => {
-  const cat = catalogueDuProcessus();
-  const le = (mois: number, day: number, year = EPOCH_YEAR + 1) => fromDate({ year, mois, day, hour: 12, minute: 0 }, cat);
-  const jours = (mois: number) => collectionDuCatalogue('calendarMonths', cat)[mois]!.days;
+  const cat = avecLeCalendrierDeFixture(catalogueDuProcessus());
+  const le = (j: { month: number; day: number }) => fromDate({ year: EPOCH_YEAR + 1, mois: j.month, day: j.day, hour: 12, minute: 0 }, cat);
+  const saisons = saisonSchema.options;
+  /** La saison qui précède `saison` dans l'ordre des débuts sur l'année. */
+  const precedente = (saison: Season): Season => {
+    const ordre = [...saisons].sort((a, b) => le(CALENDRIER_DE_FIXTURE[a].debut) - le(CALENDRIER_DE_FIXTURE[b].debut));
+    return ordre[(ordre.indexOf(saison) + ordre.length - 1) % ordre.length]!;
+  };
 
-  it('chaque saison s’ouvre à son début et la veille reste à la précédente, cyclique sur l’année', () => {
-    expect([le(1, 1), le(4, 1), le(7, 1), le(10, 1)].map((t) => currentSeason(t, cat))).toEqual(['printemps', 'ete', 'automne', 'hiver']);
-    expect([le(0, jours(0)), le(3, jours(3)), le(6, jours(6)), le(9, jours(9))].map((t) => currentSeason(t, cat))).toEqual(['hiver', 'printemps', 'ete', 'automne']);
+  it('chaque saison s’ouvre au jour de son début et la veille reste à la précédente, cyclique sur l’année', () => {
+    expect(saisons.map((s) => currentSeason(le(CALENDRIER_DE_FIXTURE[s].debut), cat))).toEqual(saisons);
+    expect(saisons.map((s) => currentSeason(le(CALENDRIER_DE_FIXTURE[s].debut) - MINUTES_PER_DAY, cat))).toEqual(saisons.map(precedente));
   });
 
   it('un jour intercalaire tombe dans la saison du jour qui le précède', () => {
@@ -87,9 +102,7 @@ describe('currentSeason : la saison du calendrier, celle dont le début (`weathe
       const t = fromDate({ year: EPOCH_YEAR + 1, intercalaire: i.id, hour: 12, minute: 0 }, cat);
       return [i.id, currentSeason(t, cat), currentSeason(t - MINUTES_PER_DAY, cat)];
     });
-    expect(intercalaires.map(([id, saison]) => [id, saison])).toEqual([
-      ['hexenstag', 'hiver'], ['mitterfruhl', 'printemps'], ['sonnstill', 'ete'], ['geheimnistag', 'ete'], ['mittherbst', 'automne'], ['mondstille', 'automne'],
-    ]);
+    expect(intercalaires.length, 'prémisse : le calendrier a des jours intercalaires').toBeGreaterThan(0);
     expect(intercalaires.filter(([, saison, veille]) => saison !== veille)).toEqual([]);
   });
 });

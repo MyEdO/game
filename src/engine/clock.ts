@@ -2,7 +2,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
-import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
+import type { DureeEnJours, JourDuCalendrier } from '../data/schemas/grammaire/valeurs';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -115,9 +115,8 @@ export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProces
   return totalDays * MINUTES_PER_DAY + d.hour * 60 + d.minute;
 }
 
-/** Une période de l'année qui s'ouvre au jour `day` du mois d'index `month` (la forme de `ScheduleSpec.atDate` sans
- *  l'année). */
-export interface PeriodeDeLAnnee { debut: { month: number; day: number } }
+/** Une période de l'année qui s'ouvre au jour `debut`. */
+export interface PeriodeDeLAnnee { debut: JourDuCalendrier }
 
 /** La période en cours à la minute `minutes` : celle des `periodes` dont le début est le plus récent, cyclique sur
  *  l'année ; un jour intercalaire tombe dans celle du jour qui le précède (ordre des jours de l'année). */
@@ -233,7 +232,7 @@ export interface ScheduleSpec {
   /** Dans N jours (à partir d'AUJOURD'HUI), à l'heure `atHour:atMinute` (défaut minuit). */
   afterDays?: number;
   /** Date impériale ABSOLUE (année défaut = année courante de la partie). */
-  atDate?: { year?: number; month: number; day: number; hour?: number; minute?: number };
+  atDate?: { year?: number; jour: JourDuCalendrier; hour?: number; minute?: number };
   atHour?: number;
   atMinute?: number;
 }
@@ -241,8 +240,8 @@ export interface ScheduleSpec {
 /** Résout une `ScheduleSpec` en minute absolue `gameTime`. Source UNIQUE (delayedEffect ET setObjective). */
 export function scheduleAt(now: number, spec: ScheduleSpec, cat: Catalogue = catalogueDuProcessus()): number {
   if (spec.atDate) {
-    const { year, month, day, hour = 0, minute = 0 } = spec.atDate;
-    return fromDate({ year: year ?? toDate(now, cat).year, mois: month, day, hour, minute }, cat);
+    const { year, jour, hour = 0, minute = 0 } = spec.atDate;
+    return fromDate({ year: year ?? toDate(now, cat).year, mois: jour.month, day: jour.day, hour, minute }, cat);
   }
   if (spec.afterDays != null) return (dayIndex(now) + spec.afterDays) * MINUTES_PER_DAY + (spec.atHour ?? 0) * 60 + (spec.atMinute ?? 0);
   if (spec.afterMinutes != null) return now + Math.max(0, spec.afterMinutes);

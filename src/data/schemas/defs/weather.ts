@@ -4,9 +4,10 @@ import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import {
   charKeySchema,
-  debutDeSaisonSchema,
   difficultySchema,
+  jourDuCalendrierSchema,
   plageOuverteSchema,
+  saisonSchema,
   sourceRefSchema,
   enumNomme,
 } from '../grammaire/valeurs';
@@ -37,8 +38,8 @@ const doc = document(
         champs: {
           id: z.string(),
           label: z.string().min(1),
-          /** Le jour où la saison s'ouvre, forme de `ScheduleSpec.atDate` sans l'année (`periodeALaDate`). */
-          debut: debutDeSaisonSchema,
+          /** Le jour où la saison s'ouvre (`periodeALaDate`). EDO 12 l.66-181 */
+          debut: jourDuCalendrierSchema,
           provenanceDuDebut: provenanceDeValeurSchema,
           /** EDOC 08 l.92 */
           froide: z.literal(true).optional(),
@@ -126,6 +127,7 @@ const doc = document(
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
     //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
     //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235
+    // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`).
     // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `weatherAttackLine` (engine) émet.
     // Refus NOMINATIF dans chaque cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
     affinerEntree: (entree) =>
@@ -142,6 +144,15 @@ const doc = document(
         }
 
         const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).seasons;
+        for (const id of saisonSchema.options) {
+          if (!saisons.some((s) => s.id === id)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['seasons'],
+              message: `weather.json : la saison « ${id} » manque ; le calendrier en date chacune (saisonSchema).`,
+            });
+          }
+        }
         for (const [i, s] of saisons.entries()) {
           const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `« ${r.weather.id} » (${r.min}-${r.max})`);
           if (ecarts.length) {
