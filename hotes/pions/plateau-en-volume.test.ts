@@ -3,7 +3,9 @@
  * Le plateau des pions en volume (MyEdO/game#6082) : une case à hauteur d'affichage se dresse en bloc, à proportion de
  * sa hauteur ; un décor à volume se dessine par les faces de ses primitives tournées vers le regard, un décor sans
  * volume reste une caisse ; la projection donne à chaque case sa hauteur (`displayHeightAt`) et à chaque décor les
- * faces de sa pose (`posesDesDecors`, `facesDuDecor`), celui que le terrain sème sans entité compris (MyEdO/game#6515).
+ * faces de sa pose (`posesDesDecors`, `facesDuDecor`), celui que le terrain sème sans entité compris (MyEdO/game#6515) ;
+ * un dessus qui se raccorde à ses voisines se dessine en pente, ses flancs coupés à son bord, et deux blocs au même nu
+ * se joignent sans trait (MyEdO/game#6531).
  */
 import { afterAll, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
@@ -13,7 +15,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../src/data/schema
 import type { PropData } from '../../src/data/schemas/props.types';
 import { terrainDeLaScene, terrainEnVue, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { buildPropVolumes } from '../../src/noyau/monde/volume/propVolumes';
-import { displayHeightAt, emptyScene, facesDuDecor, posesDesDecors, type Scene } from '../../src/noyau';
+import { dessusDe, displayHeightAt, emptyScene, facesDuDecor, facesDuDessus, posesDesDecors, type Scene } from '../../src/noyau';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
@@ -108,5 +110,53 @@ describe('les décors que le terrain pose sans entité (MyEdO/game#6515)', () =>
     const decors = terrainDeLaScene(scene).decors;
     expect(decors.map((d) => d.id).sort()).toEqual(semes.map((p) => p.cle).sort());
     expect(decors.every((d) => d.faces?.length), 'chacun en volume').toBe(true);
+  });
+});
+
+/** Une rangée de trois cases d'un sol naturel du catalogue, à 0, 0,8 et 1,6 m (liens franchissables), puis la même
+ *  rangée dont la case du milieu monte à 3 m (liens en falaise, `gradeBetween`). */
+function rangee(hauteurs: number[]): Scene {
+  const naturel = collectionDuCatalogue('terrains', catalogueDuProcessus()).find((t) => !t.absence && !t.solidHeightM && !t.built && !t.overlayProps?.length)!.id;
+  const vide = emptyScene('pente-d-epreuve', 3, 1);
+  return { ...vide, layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map(() => naturel), height: hauteurs }] };
+}
+
+describe('le relief en pente sur le plateau (MyEdO/game#6531)', () => {
+  const pente = rangee([0, 0.8, 1.6]);
+  const terrain = terrainDeLaScene(pente);
+
+  it('sert le dessus d’une case qui se raccorde à ses voisines : ses faces et ses bords, ceux du noyau ; un dessus en falaise reste plat', () => {
+    const d = dessusDe(pente, 1, 0, 0);
+    expect(terrain.cases[1]!.pente!.faces).toEqual(facesDuDessus(d, terrain.cases[1]!.terrain).map((f) => f.poly.map((p) => [p.x, p.y, p.h])));
+    const { E, O } = terrain.cases[1]!.pente!.bords;
+    expect(O[0][1], 'le bord ouest à mi-chemin du sol').toBeCloseTo(0.4);
+    expect(E[0][1], 'le bord est à mi-chemin de la case haute').toBeCloseTo(1.2);
+    expect(terrainDeLaScene(rangee([0, 3, 0])).cases[1]!.pente).toBeNull();
+  });
+
+  it('dessine le dessus sur le contour de ses bords, ombré face par face, et coupe ses flancs à ce bord', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLePlateau(terrain).svg;
+    const contour = ys(racine.querySelector('.case[data-cle="1,0"]'));
+    expect(new Set(contour.map((y) => y.toFixed(1))).size, 'un contour qui suit la pente, pas un losange plat').toBeGreaterThan(4);
+    const bloc = racine.querySelector('.bloc[data-cle="2,0"]')!;
+    expect(bloc.querySelector('clipPath path'), 'ses flancs coupés au bord de son dessus').not.toBeNull();
+    expect(bloc.querySelector('g[clip-path]')!.getAttribute('clip-path')).toBe(`url(#${bloc.querySelector('clipPath')!.id})`);
+  });
+});
+
+describe('les flancs au même nu (MyEdO/game#6531)', () => {
+  /** Deux blocs de 2 m l'un devant l'autre, sur une colonne. */
+  const racine = document.createElement('div');
+  racine.innerHTML = dessinerLePlateau(terrainDeTest({
+    w: 1, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 2 }, aretes: [], motifs: {}, lueurs: [], decors: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' },
+    cases: [0, 1].map(() => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM: 2, vue: 2 as const })),
+  })).svg;
+  /** Les sous-tracés du cerne du bloc `cle`. */
+  const traits = (cle: string) => racine.querySelector(`.bloc[data-cle="${cle}"] .cerne`)!.getAttribute('d')!.split('M').filter(Boolean);
+
+  it('cerne chaque bloc de sa tête et de son pied ; l’angle du coin sud seulement où le voisin du sud ne le continue pas', () => {
+    expect(traits('0,0'), 'tête et pied, sans angle : le bloc du sud le continue').toHaveLength(2);
+    expect(traits('0,1'), 'tête, angle et pied').toHaveLength(3);
   });
 });
