@@ -10,6 +10,7 @@ import { entreeDe, type Catalogue, type CleDeListe } from '../catalogue/catalogu
 import { libelleDeLElement } from './cle-d-espace';
 import { LIBELLE_AU_LABEL } from './sourcesDeSpecs';
 import { tableTotale } from '../../../lib/tableTotale';
+import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 import '../../../lib/zodEnFrancais';
 
 type InverseCodex =
@@ -168,9 +169,14 @@ function libellesAuCatalogue(noeud: unknown, cat: Catalogue): Readonly<Record<st
 export const valeursSous = (noeud: unknown, cat: Catalogue): Readonly<Record<string, string>> | undefined =>
   valeursDe(noeud) ?? libellesAuCatalogue(noeud, cat);
 
+const libellesRetenus = memoParIdentiteEtDeps<object, Readonly<Record<string, string>> | undefined>();
+
 /** Libellé de chaque clé d'un nœud objet sous `cat` : sa méta écrite (`metaDesChamps`), sinon sa collection
- *  (`libellesAuCatalogue`). */
+ *  (`libellesAuCatalogue`) ; `undefined` hors d'un nœud. Retenus par nœud et catalogue. */
 export function libellesDesCles(noeud: unknown, cat: Catalogue): Readonly<Record<string, string>> | undefined {
-  const champs = metaDesChamps(noeud);
-  return champs ? tableTotale(Object.keys(champs), (cle) => champs[cle].label) : libellesAuCatalogue(noeud, cat);
+  if (noeud === null || typeof noeud !== 'object') return undefined;
+  return libellesRetenus(noeud, [cat], () => {
+    const champs = metaDesChamps(noeud);
+    return champs ? tableTotale(Object.keys(champs), (cle) => champs[cle].label) : libellesAuCatalogue(noeud, cat);
+  });
 }

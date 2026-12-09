@@ -11,6 +11,7 @@ import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import type { Segment } from './noyau/index';
 import { isDeepStrictEqual } from 'node:util';
 import { auChemin, estObjet } from './lib/objet.mjs';
+import { memoParIdentite } from './lib/memoParIdentite';
 import {
   champsDeclares,
   choixDuNoeud,
@@ -173,7 +174,8 @@ type Element = Choix | Ligne | Bouton | Formulaire;
 interface GesteDeValeur { geste: 'valeur'; chemin: Segment[]; valeur?: unknown }
 
 /** Ce qu'un porteur donne au jeu de ses offres, de session `S`, de zones `Z`, de gestes `G` :
- *  - `zones`, celles de la session que lit le jeu de ses offres, et `elements`, les éléments de son formulaire ;
+ *  - `zones`, celles de la session que lit le jeu de ses offres, réduites aux éléments sous les préfixes d'id `branches`
+ *    quand elle les rend seuls (`dessine`), et `elements`, les éléments de son formulaire ;
  *  - `deballe`, le geste qu'emballe le jeu d'un bouton ; `geste`, celui que valident les zones d'un jeu reçu en JSON ;
  *  - `jouer`, la session après un geste ;
  *  - `porteur`, la clé qui nomme le porteur d'un geste `valeur`, sa donnée et son chemin depuis son document ;
@@ -184,7 +186,7 @@ interface GesteDeValeur { geste: 'valeur'; chemin: Segment[]; valeur?: unknown }
  *  - `exemplaires`, les valeurs que le corpus du porteur porte au nœud de schéma d'un champ. Ce corpus ouvre aussi
  *    l'exploration des unions et le rejeu d'une écriture que le porteur refuse (`valeurDeRepli`, `exemplaireDe`). */
 export interface BancDuFormulaire<S, Z, G extends { geste: string }> {
-  zones(s: S): Z;
+  zones(s: S, branches?: readonly string[]): Z;
   elements(z: Z): readonly Element[];
   deballe(jeu: Jeu): unknown;
   geste(z: Z, s: S, jeu: Jeu): G | undefined;
@@ -194,6 +196,19 @@ export interface BancDuFormulaire<S, Z, G extends { geste: string }> {
   schema(s: S, jeu: Jeu): { noeud: unknown; donnee: unknown } | undefined;
   explorerLesUnions?: (noeud: unknown) => boolean;
   exemplaires?: (noeud: unknown) => readonly unknown[];
+}
+
+/** Les zones d'un banc (`BancDuFormulaire.zones`) retenues par session et par préfixes d'id rendus, la lecture d'une
+ *  session ne changeant pas entre deux gestes : `dessiner` les dessine sous les `branches`, entières (`undefined`) quand
+ *  l'une d'elles est vide, et des zones entières servent toute branche. */
+export function zonesRetenues<S extends object, Z>(dessiner: (s: S, branches: readonly string[] | undefined) => Z): (s: S, branches?: readonly string[]) => Z {
+  const parSession = memoParIdentite((_s: S) => new Map<string, Z>());
+  return (s, branches) => {
+    const lues = parSession(s);
+    const rendues = branches?.includes('') ? undefined : branches;
+    const cle = JSON.stringify(rendues ?? null);
+    return lues.get(cle) ?? lues.get('null') ?? lues.set(cle, dessiner(s, rendues)).get(cle)!;
+  };
 }
 
 /** L'union que choisit le choix de dernier pas `discriminant` (`forme` d'une union sans discriminant) au chemin
@@ -521,7 +536,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     const rejoueLesStructures = !fort && branches.some(Boolean);
     const ouvreDesChamps = (valeur: unknown) => estObjet(valeur) || Array.isArray(valeur);
     for (let n = 0; n < GESTES_AU_PLUS; n++) {
-      const zones = banc.zones(s);
+      const zones = banc.zones(s, branches);
       const offertes = offres(banc, banc.elements(zones)).filter((o) => branches.some((b) => o.id.startsWith(b)));
       const restantes = offertes.filter((o) => {
         const repetition = repetitionDe(s, o);
@@ -592,7 +607,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   /** La session où l'exemplaire `jeu` de l'offre `offre` de la session `s`, de geste `geste`, est joué et consigné à
    *  `out` (`ecrire`) ; d'un geste à son rang (`Offre.rang`), en écriture de ce qui le porte, sa valeur lue après lui. */
   function ecrireLExemplaire(s: S, offre: Offre, geste: Valeur, jeu: Jeu, out: EcritureJouee[]): S {
-    const joue = valeurDuJeu(banc.zones(s), s, jeu, offre.id);
+    const joue = valeurDuJeu(banc.zones(s, [offre.id]), s, jeu, offre.id);
     if (!offre.rang) return ecrire(s, joue, offre.saisie, out);
     return consignerLeConteneur(s, banc.jouer(s, joue), joue, geste, offre, out);
   }
@@ -604,7 +619,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
 
   function jouerLesVariantes(s: S, id: string, out: EcritureJouee[], identite?: string): void {
     const branche = id.slice(0, id.lastIndexOf('/') + 1);
-    const zones = banc.zones(s);
+    const zones = banc.zones(s, [id]);
     const valeurs = choixDes(banc.elements(zones), id).valeurs;
     if (banc.explorerLesUnions && identite === undefined) {
       const premier = valeurDuJeu(zones, s, valeurs[0].jeu, valeurs[0].id);
@@ -648,7 +663,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     };
     /** Le choix de la variante `w` joué depuis `x`, ses clés figées (`clesFigees`) écrites avec lui. */
     const ecrireLaVariante = (x: S, w: Choix['valeurs'][number]): S => {
-      const geste = valeurDuJeu(banc.zones(x), x, w.jeu, w.id);
+      const geste = valeurDuJeu(banc.zones(x, [w.id]), x, w.jeu, w.id);
       return ecrire(x, geste, 'saisieChoix', out, discriminant, figeesDe(geste.valeur));
     };
     const enCours = unionsEnCours.has(identite);
@@ -696,11 +711,11 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     if (!enCours) unionsEnCours.delete(identite);
   }
 
-  const choix = (s: S, id: string): Choix => choixDes(banc.elements(banc.zones(s)), id);
+  const choix = (s: S, id: string): Choix => choixDes(banc.elements(banc.zones(s, [id])), id);
 
   function gesteDuChoix(s: S, id: string, voulue: (valeur: unknown) => boolean): Valeur {
     const b = choix(s, id).valeurs.find((v) => 'args' in v.jeu && v.jeu.type === 'valeur' && voulue(v.jeu.args[2]));
-    const geste = b && gesteDuJeu(banc.zones(s), s, b.jeu);
+    const geste = b && gesteDuJeu(banc.zones(s, [id]), s, b.jeu);
     if (!estValeur(geste)) throw new Error(`aucune valeur voulue au choix ${id}`);
     return geste;
   }
