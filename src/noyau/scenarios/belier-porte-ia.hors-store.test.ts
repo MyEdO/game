@@ -9,6 +9,7 @@ import type { BattleState } from '../etat';
 import { chooseEnemyAction } from '../monde/ai';
 import { distanceDeContact } from '../monde/footprint';
 import { leaveChef, serveAtPoste, translaterFormation } from '../monde/shipPostes';
+import { decalage } from '../translationDeLaScene';
 import { placeCombatant } from '../monde/spawn';
 
 const CAT = catalogueDuBanc();
@@ -41,7 +42,7 @@ function ouvrirLeSiege(auContact = false) {
 
   if (auContact) {
     const dy = porte.pos!.y + 1 - coque.pos!.y;
-    expect(translaterFormation(battle.combatants, scene, coque, poste.crewIds!, { x: 0, y: dy })).not.toBeNull();
+    expect(translaterFormation(battle.combatants, scene, [coque.id, ...poste.crewIds!], decalage(0, dy))).not.toBeNull();
     const dernierServant = membres[membres.length - 1];
     const positionDuChef = { ...chef.pos! };
     placeCombatant(chef, scene, dernierServant.pos!);

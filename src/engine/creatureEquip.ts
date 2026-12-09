@@ -207,7 +207,7 @@ export function traitsDevantLEquipement(
   const tenus = new Set(objets.filter((o) => peutEtreTenu(o, cat)).map((o) => o.kind));
   const armurePortee = objets.some((o) => o.equipped && o.kind === 'armor' && !itemCapability(o, 'armureDeMonture'));
   return traits.filter((t) => {
-    if (armurePortee && armureDuTrait([t], cat)) return false;
+    if (armurePortee && t.matiere !== 'peau' && armureDuTrait([t], cat)) return false;
     const w = weaponFromTrait(t, resolveTrapping, cat);
     return !(w && estUneVraieArme(w) && tenus.has(w.type));
   });
@@ -234,8 +234,8 @@ export function ajusterTraitsDuProfil(
     const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, profil, armes, cat) : undefined;
     let reste = lie ?? (restent.has(t) ? t : undefined);
     if (armureDuTrait([t], cat)) {
-      if (t.matiere === 'peau' || armureDecriteParLeTrait) reste = t;
-      else if (couvertes.size) reste = armureRestante(t, couvertes);
+      if (armureDecriteParLeTrait) reste = t;
+      else if (t.matiere !== 'peau' && couvertes.size) reste = armureRestante(t, couvertes);
     }
     if (reste) retenus.set(t, reste);
   }

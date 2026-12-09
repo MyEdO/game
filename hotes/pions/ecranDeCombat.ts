@@ -90,6 +90,34 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
   sourcesDesFigurines.set(el, dessin);
 }
 
+/** Chaque navire du plateau `apres` du conteneur `conteneur` que le plateau `avant` dessinait ailleurs au même dessin
+ *  (`TerrainEnVue.coques`, son `centre`) : chacun de ses éléments (`data-navire`) reposé d'un coup à son ancienne
+ *  place, puis glissé à la nouvelle (`.glisse`, `pions.css`), comme les pions ; un navire qui a viré change de dessin et
+ *  se pose à son arrivée. Rien ne glisse sous `prefers-reduced-motion`. */
+function glisserLesNavires(conteneur: HTMLElement, avant: Plateau, apres: Plateau): void {
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  for (const coque of apres.terrain.coques) {
+    const ancienne = avant.terrain.coques.find((c) => c.id === coque.id);
+    if (!ancienne || ancienne.dessin.svg !== coque.dessin.svg || ancienne.dessin.miroir !== coque.dessin.miroir) continue;
+    const [[ax, ay], [bx, by]] = [apres.pied(...ancienne.centre, 1), apres.pied(...coque.centre, 1)];
+    if (ax === bx && ay === by) continue;
+    const elements = conteneur.querySelectorAll<SVGGElement>(`:scope > .plateau-sol [data-navire="${CSS.escape(coque.id)}"]`);
+    for (const g of elements) g.style.transform = `translate(${+(ax - bx).toFixed(2)}px, ${+(ay - by).toFixed(2)}px)`;
+    void conteneur.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      for (const g of elements) {
+        g.classList.add('glisse');
+        g.style.transform = '';
+        g.addEventListener('transitionend', () => g.classList.remove('glisse'), { once: true });
+      }
+    });
+  }
+}
+
+/** Les figurines du calque des pions `calque`, par id de pion : ses enfants `.pion` (`poserLePas`). */
+const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
+  new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
+
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
@@ -98,17 +126,20 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
 export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
+    const avant = plateau;
     plateau = dessinerLePlateau(pas.terrain);
     dessines.set(conteneur, plateau);
     const sol = conteneur.querySelector(':scope > .plateau-sol');
     if (sol) sol.outerHTML = plateau.svg;
     else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
+    if (avant) glisserLesNavires(conteneur, avant, plateau);
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
   const pions = pionsDu(pas);
-  for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
+  const figures = figuresDuCalque(calque);
+  for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) el.remove();
   for (const c of pions) {
-    let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
+    let el = figures.get(c.id);
     if (!el) {
       el = document.createElement('div');
       el.dataset.id = c.id;
@@ -200,7 +231,14 @@ let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
 
-const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T;
+/** Les zones de la scène ouverte, par sélecteur : le gabarit de `ouvrirLeCombat` les pose une fois, et `poserLePas` le
+ *  calque des pions à sa première pose ; aucune n'est remplacée tant que la scène reste ouverte. */
+let zones = new Map<string, HTMLElement>();
+const $ = <T extends HTMLElement>(sel: string): T => {
+  const zone = zones.get(sel) ?? scene!.querySelector<HTMLElement>(sel);
+  if (zone) zones.set(sel, zone);
+  return zone as T;
+};
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
  *  (`gisant`). */
@@ -298,6 +336,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   const { icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) arreterLesEffets();
   scene = ecran;
+  zones = new Map();
   brancherLesClics(ecran);
   installerLesListesAChoisir();
   ecran.hidden = false;
@@ -355,7 +394,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
   v.close = v.clore(v.partie.partie.etat());
-  retirerLaMain(r.scene);
+  retirerLaMain($('.plateau'), $('.main'));
   $('.cadence').innerHTML = dessinerLaCadence(v.dessins);
   const p = r.pas[r.i];
   if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -415,7 +454,7 @@ function rattraper() {
   const v = r.vivant;
   if (!v) return terminerLeCombat();
   if (!v.close) {
-    poserLaMain(r.scene, v.partie, v.panneau, v.refus, v.dessins);
+    poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
     return ajusterLeRecit();
   }
   arreterLesEffets();
@@ -442,7 +481,7 @@ function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
 
-const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
+const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
 
 /** La vie d'un texte flottant. */
 const VIE_DU_FLOTTANT_MS = 1500;
@@ -822,7 +861,7 @@ function terminerLeCombat() {
   if (!f || recitPose()) return;
   $('.combat-ecran').insertAdjacentHTML('beforeend', monterLeGabarit('recit', recitDeLIssue(f.issue, f.suite || null), DESSINS_DE_L_ISSUE));
   ajusterLeRecit();
-  $('.combat-ecran .ecran-plein [data-jeu]').focus();
+  scene!.querySelector<HTMLElement>('.combat-ecran .ecran-plein [data-jeu]')!.focus();
 }
 
 /** Annule tous les minuteurs de l'écran de combat ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur

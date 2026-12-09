@@ -18,7 +18,7 @@ Parties de la planche « Caraque, avec plans de ses ponts » (MDG 12 l.286 ; fic
 - les Améliorations, pièces à part (`ameliorations.py`) : Sabord (sa trappe et le cadre de son ouverture), Nid-de-pie (la
   hune), Embarcation de bord (le canot), et les autres que la planche ne dessine pas ;
 - l'armement : bombardes du gaillard et canons, pièces de siège aux `postes` ;
-- le décor, posé par le plan de la caraque au noyau (`src/noyau/planDeLaCaraque.ts`) : le fanal du couronnement, le
+- le décor, posé par l'aménagement de ses ponts (`vehicles.json › amenagement`) : le fanal du couronnement, le
   mobilier des pièces ;
 - le pavillon et la flamme : surfaces `blason`.
 

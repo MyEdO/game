@@ -267,7 +267,7 @@ import {
   rechargeDuTour,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
-import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew } from './shipManeuver';
+import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
 import {
   crewTestContributors,
   navigationDuNavire,
@@ -305,7 +305,7 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
-import { capEnCombat, estPoseParSesPonts } from './planDeNavire';
+import { capEnCombat } from './planDeNavire';
 import { facingToward } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
@@ -1380,7 +1380,6 @@ export function createCombatSlice(get: Get, set: Set) {
       // un héros-équipage prend la barre (`id` = le héros, navire dérivé via `shipOfCrew`).
       const ship = estNavire(active, get().catalogue) ? active : shipOfCrew(battle.combatants, id);
       if (!ship) return;
-      if (estPoseParSesPonts(get().scene, ship.id, get().catalogue)) return void refuserGeste(get, set, t('agate.navireAncre'));
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
       set({
@@ -2882,7 +2881,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     manoeuvreDuNavire: {
       virage: (steps) => {
         const p = get().pendingShipManeuver;
-        if (p) set({ pendingShipManeuver: { ...p, turnSteps: steps } });
+        if (p && viragesAdmis(get().scene, p.shipId, get().catalogue).includes(steps)) set({ pendingShipManeuver: { ...p, turnSteps: steps } });
       },
     },
     chansonDeMarin: {

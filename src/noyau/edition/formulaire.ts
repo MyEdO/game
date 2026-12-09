@@ -271,9 +271,11 @@ const fautesDuParse = (objet: unknown, donnee: unknown, cat: Catalogue): { cle: 
 /** Le message de la première faute du parse de `objet` sur `apres` qui n'était pas déjà sur `avant`, compte tenu des
  *  fautes égales (`fautesDuParse`, sous le catalogue `cat`) ; `undefined` sans faute neuve. */
 export function fauteNeuve(objet: unknown, avant: unknown, apres: unknown, cat: Catalogue): string | undefined {
+  const fautes = fautesDuParse(objet, apres, cat);
+  if (!fautes.length) return undefined;
   const deja = new Map<string, number>();
   for (const { cle } of fautesDuParse(objet, avant, cat)) deja.set(cle, (deja.get(cle) ?? 0) + 1);
-  for (const { cle, message } of fautesDuParse(objet, apres, cat)) {
+  for (const { cle, message } of fautes) {
     const reste = deja.get(cle) ?? 0;
     if (!reste) return message;
     deja.set(cle, reste - 1);

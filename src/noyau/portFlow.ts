@@ -48,7 +48,7 @@ import {
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant } from './bourseFlow';
+import { payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, type EtatDesConditions } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
@@ -130,11 +130,12 @@ export function currentPort(get: Get): { placeId: IdDeLieu; label: string; ref?:
   return { placeId: place.id, label: place.label, ref: duLieu.ref, port, cosmopolite: !!duLieu.cosmopolite };
 }
 
-/** Un port de la carte tiré au hasard, hors le lieu de l'escale (`vessel.escale`) ; `undefined` sans autre port.
- *  MDG 15 l.259, l.261 */
+/** Un port en fonction de la carte (`portDuLieu`) tiré au hasard, hors le lieu de l'escale (`vessel.escale`) ;
+ *  `undefined` sans autre port. MDG 15 l.259, l.261 ; Lustria 86 l.30 */
 export function autrePortAuHasard(get: Get, rng: RNG): MapPlace | undefined {
   const escale = get().vessel?.escale;
-  const ports = (get().worldMap?.places ?? []).filter((p) => p.port && p.id !== escale);
+  const ctx = conditionCtxDe(get());
+  const ports = (get().worldMap?.places ?? []).filter((p) => p.id !== escale && portDuLieu(p, ctx));
   return ports.length ? ports[rng.int(0, ports.length - 1)] : undefined;
 }
 
@@ -155,7 +156,7 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
     poser({ placeId: port.id, jusqua: now + jours * MINUTES_PER_DAY, demande: { cargoId: cargo.id, delta: o.demande } });
     return [t('eff.marcheDemande', { label, cargo: cargo.label, port: port.label, delta: avecSigne(o.demande), n: jours })];
   }
-  if (!ici?.port) return [t('eff.marcheHorsPort', { label })];
+  if (!ici || !portDuLieu(ici, conditionCtxDe(get()))) return [t('eff.marcheHorsPort', { label })];
   if (o.colonnes !== undefined) {
     poser({ placeId: ici.id, jusqua: 'escale', colonnes: o.colonnes });
     return [t(o.colonnes === 'penurie' ? 'eff.marchePenurie' : 'eff.marcheSaturation', { label, port: ici.label })];
@@ -237,10 +238,11 @@ export function ouvrirLePort(get: Get, set: Set): void {
   ouvrirEtal(get, set, 'port', `Port — ${garanti(currentPort(get), 'port', 'port du lieu').label}`);
 }
 
-/** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de port, puis le navire n'y est pas à quai
- *  (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 15 l.319 */
-export function refusDuPort(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
-  return lieuDuGroupe(s)?.port ? refusAQuai(s) : t('lieu.sansPort');
+/** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis le navire
+ *  n'y est pas à quai (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 15 l.319 ; Lustria 86 l.30 */
+export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
+  const ici = lieuDuGroupe(s);
+  return ici && portDuLieu(ici, conditionCtxDe(s)) ? refusAQuai(s) : t('lieu.sansPort');
 }
 
 /** Le GÉNÉRATEUR de l'étal portuaire : même contrat que la halle (aléa injecté, dés nommés). */

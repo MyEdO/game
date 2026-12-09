@@ -39,7 +39,10 @@ import { echoppesDInterlude } from './interludeFlow';
 import { texteDe } from '../engine/journal.testkit';
 import { refusDuRepos } from './restFlow';
 import { refusDuMarche } from './landMarketFlow';
-import { currentPort } from './portFlow';
+import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
+import { openPortAt } from './seaVoyageFlow';
+import { quaiDuGroupe } from './worldMap';
+import { desEnSuite } from '../engine/dice.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -422,6 +425,33 @@ describe('le commerce extérieur, qu’ouvre un port en fonction (Lustria 86 l.7
       commerce(monter({ services: [...ferme(), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] })),
       commerce(monter({ services: [...ferme(), ...etablissements(PORT, 1)] })),
     ]).toEqual([[false, sansCommerce], [false, sansCommerce], [true, null]]);
+  });
+});
+
+describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.127)', () => {
+  const vacant = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] });
+  const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
+  const navire = (banc: Banc) => banc.setState({ vessel: { vehicleId: COQUE, escale: AILLEURS, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
+  const ici = (banc: Banc) => banc.getState().worldMap!.places[0];
+  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => texteDe(e).startsWith('Événement de port'));
+  const aLArrivee = (banc: Banc) => {
+    navire(banc);
+    openPortAt(banc.getState, banc.setState, ici(banc));
+    const relache = banc.getState().pendingShoreLeave?.to.id ?? null;
+    if (relache) banc.getState().fenetreChoisir('relacheATerre', 'accorder', false);
+    return [relache, evenementDePort(banc), banc.getState().vessel?.escale];
+  };
+
+  it('à l’arrivée, le Port vacant n’ouvre ni relâche à terre ni événement de port ; le Port en fonction ouvre l’une et tire l’autre', () => {
+    expect([aLArrivee(vacant()), aLArrivee(enFonction())]).toEqual([[null, false, ICI], [ICI, true, ICI]]);
+  });
+
+  it('le Port vacant n’est ni une cible de Demande ni un quai ; son port se refuse sans lever', () => {
+    const dePort = (banc: Banc) => {
+      const s = banc.getState();
+      return [autrePortAuHasard(banc.getState, desEnSuite([0], { boucle: true, borne: true }))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
+    };
+    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, t('lieu.sansPort')], [ICI, { escale: ICI }, t('port.sansNavire')]]);
   });
 });
 

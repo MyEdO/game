@@ -162,6 +162,8 @@ const NOMMES = [
   'vue|ouie',
   'action|free|charge',
   'base|avancee',
+  // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 14 l.143 ; Lustria 88 l.33.
+  'bete|serviteur|vehicule|navire',
   'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
@@ -299,7 +301,7 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions',
-  'woundsCurrent|woundsMax|size|advantage|blessuresRecues',
+  'woundsCurrent|woundsMax|size|advantage|blessuresRecues|sortsConnus',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onAttackResolved|onCastResolved|onMiscast|onOwnTestFailed',
   'soi|victime|engages|empoigne',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
@@ -404,7 +406,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|serviteur|vehicule',
   'bete|vehicule-terrestre',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',

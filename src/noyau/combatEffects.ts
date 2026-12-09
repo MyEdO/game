@@ -174,6 +174,8 @@ import {
 import { buildActorView } from '../engine/actorView';
 import { inRect, combatantsWithinRadius } from './monde/combatGeometry';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
+import { estEntiteDeNavire } from './planDeNavire';
+import { porterLeNavire } from './shipManeuver';
 import { bus, EVT } from './bus';
 import { distanceDeContact } from './monde/footprint';
 import {
@@ -234,7 +236,7 @@ import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence } from './codex/humanize';
 import { ajouterLaPossession } from './possessionsFlow';
-import { possessionLabel, type Possession, type PossessionInput } from '../engine/possession';
+import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
@@ -247,7 +249,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, effectifDeLaCompagnie, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, positionDuGroupe, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -1230,7 +1232,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `rencontres-edoc.json`
- *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de
+ *    (`etapeRencontre`, `travelPostes.ts`), `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au départ
+ *    d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`) — le marcheur de
  *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
  *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
@@ -2293,8 +2296,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!sc) return;
       const ent = sc.entities.find((x) => x.id === e.id.id);
       if (!ent) return; // entité introuvable → no-op
-      // Ce que l'entité porte la suit, et ce qui ne tient plus sur elle (une autre couche) retombe au sol.
-      if (e.to) {
+      // Un navire posé emporte ce qui est à son bord (`porterLeNavire`) ; ce qu'une autre entité porte la suit, et ce
+      // qui ne tient plus sur elle (une autre couche) retombe au sol.
+      if (e.to && estEntiteDeNavire(ent, env.get().catalogue)) porterLeNavire(env.get, env.set, ent.id, { pos: { x: e.to.x, y: e.to.y }, facing: ent.facing });
+      else if (e.to) {
         const cat = env.get().catalogue;
         const pose = { ...sc, entities: sc.entities.map((x) => (x.id === e.id.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) };
         env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, pose, e.id.id, cat), cat) });
@@ -2338,19 +2343,26 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   givePossession: {
     group: 'Récompenses', label: libelleEffet('givePossession'), icon: 'objet/divers',
     make: (cat) => ({ type: 'givePossession', nature: 'bete', ref: { id: creatureSemee(cat), type: 'creature' } }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? t('pos.aucunLieu') : null),
     apply: (e, env) => {
-      const owner = env.hero(e.heroId);
+      const owner = env.hero(e.heroId ?? env.porteurId);
+      // Le navire au choix se résout à la composition de l'Activité (`flowDeLActivite`).
+      const r = garanti(e.ref, 'givePossession', 'référence résolue avant la pose (`flowDeLActivite`)');
       if (!owner) return;
-      // Le `type` de la référence choisit la variante : un véhicule, ou le vivant (`LivingRef`) de sa nature.
-      const r = e.ref;
-      const commun = { ownerId: owner.id, location: { kind: 'avec-son-proprietaire' as const }, items: [] };
+      // Le `type` de la référence choisit la variante : un véhicule ou un navire, ou le vivant (`LivingRef`) de sa nature.
+      const ici = positionDuGroupe(env.get());
+      const location: PossessionLocation = e.auLieu && ici ? { kind: 'au-lieu', ref: { lieu: ici.lieu } } : { kind: 'avec-son-proprietaire' };
+      const commun = { ownerId: owner.id, location, items: [] };
       const nature = e.nature === 'serviteur' ? 'serviteur' : 'bete';
       const input = ((): PossessionInput => {
         if ('custom' in r) return { nature, ref: r, ...commun };
         switch (r.type) {
-          case 'vehicle':
-            return { nature: 'vehicule', vehicleId: r.id, ...commun };
+          case 'vehicle': {
+            if (e.nature !== 'navire') return { nature: 'vehicule', vehicleId: r.id, ...commun };
+            // MDG 14 l.143
+            const cat = env.get().catalogue;
+            return { nature: 'navire', vehicleId: r.id, naval: { morale: { score: moraleBase(cat), lastMoraleWeek: semainesCompletes(dayIndex(env.get().gameTime), cat), factors: [] } }, ...commun };
+          }
           case 'creature':
             return { nature, ref: { id: r.id }, ...commun };
         }
@@ -2361,7 +2373,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     // La bête ou le serviteur donné est une RÉFÉRENCE : sa fiche (monture de combat, `spawnEnemy`) s'y lit (#1882).
     refs: (e, ctx) => {
       const r = e.ref;
-      if ('custom' in r) return [];
+      if (!r || 'custom' in r) return [];
       switch (r.type) {
         case 'creature':
           return entreeDe('creatures', r.id, catalogueDu(ctx)) ? [] : [{ level: 'error', message: `Possession → créature inexistante « ${r.id || '(aucune)'} »` }];
@@ -2930,7 +2942,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
           ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
           ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.roleId && h.count > 0) } : {}),
-          ...quaiDuGroupe(env.get(), { vehicleId: e.navire.id }, cat),
+          ...quaiDuGroupe(env.get(), { vehicleId: e.navire.id }, conditionCtxDe(env.get()), cat),
         },
       });
       env.get().ecrireAuJournal(ligneDeTexte(t('eff.navirePossede', { name: e.label?.trim() || v.label })));

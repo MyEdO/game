@@ -1212,6 +1212,31 @@
     "hint": "Quand un événement détruit des structures d’une colonie, celle-ci choisit lesquelles parmi celles qu’il vise : au hasard, ou la dernière bâtie d’abord. Le joueur peut toujours détruire une Fortification à la place, sauf quand l’événement l’interdit."
   },
   {
+    "id": "nouveau-monde-prix",
+    "type": "reglesOptionnelles",
+    "label": "Prix du Nouveau Monde (maison)",
+    "ref": "Lustria 88 l.9",
+    "maison": "Lustria 88 l.9 dit que les commodités du Vieux Monde se trouvent en Lustrie « for Characters willing to pay an inflated price », sans chiffrer la majoration : valeur maison révisable, +50 % proposés à qui l’active, désactivée par défaut.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 200,
+    "step": 10,
+    "hint": "Majoration, en pour cent, des prix d’achat au marché d’un lieu du Nouveau Monde (une région qui le déclare). 0 la désactive ; 50 est la valeur maison proposée."
+  },
+  {
+    "id": "ragot-selon-la-taille",
+    "type": "reglesOptionnelles",
+    "label": "Ragot selon la taille du lieu (maison)",
+    "ref": "LDB 23 l.118",
+    "maison": "LDB 23 l.118 dit que la Difficulté du Test de Ragot qui localise l’expert « peut varier en fonction de la taille du village », sans barème (Lustria 88 l.9 : « may be higher ») : valeur maison révisable, −10 pour la Taille 1, +0 pour la Taille 2, +10 pour la Taille 3, +20 pour la Taille 4.",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, le Test de Ragot qui localise un expert est modifié par la Taille du lieu du groupe : −10 pour la Taille 1, +0 pour la Taille 2, +10 pour la Taille 3, +20 pour la Taille 4."
+  },
+  {
     "id": "maladie-du-double-quart",
     "type": "reglesOptionnelles",
     "label": "Maladie du double quart de Déforestation",
@@ -1839,6 +1864,19 @@
       "libre": "Libre"
     },
     "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres » (EDO 01 l.231). En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne (LDB 15 l.55 et l.57). Avec « Libre », la suspension ne coûte rien de plus que le pas."
+  },
+  {
+    "id": "valeur-px-par-point-de-puissance",
+    "type": "reglesOptionnelles",
+    "label": "PX par point de Puissance",
+    "ref": "ADE II 08 l.34",
+    "group": "Combat",
+    "kind": "param",
+    "default": 10,
+    "min": 1,
+    "max": 100,
+    "hint": "Valeur d’un combattant : chaque point de Puissance de son profil vaut ce nombre de PX, comptés avec ses PX investis et la valeur de son équipement en couronnes.",
+    "maison": "ADE II 08 l.34 chiffre la Puissance d’une armée, jamais son prix en PX : la valeur d’un point de Puissance est une valeur maison, révisable jusqu’à la revue du module (#6552) ; le générateur de rencontres la confronte au danger mesuré (#6553)."
   },
   {
     "id": "chute-tombant-non-debout",

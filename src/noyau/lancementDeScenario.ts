@@ -16,7 +16,7 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
-import { creditBourse } from './bourseFlow';
+import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
@@ -100,7 +100,7 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
     uid: get().forgerUnId('navire'),
     morale: { ...l.vessel.morale, lastMoraleWeek: semainesCompletes(dayIndex(now), catalogue) },
     ...(l.vessel.provisions ? { provisions: l.vessel.provisions.map((lot) => ({ ...lot, entre: now })) } : {}),
-    ...quaiDuGroupe(get(), l.vessel, catalogue),
+    ...quaiDuGroupe(get(), l.vessel, conditionCtxDe(get()), catalogue),
   } });
   if (l.combatDirect) get().lancerLeCombat(l.combatDirect);
   if (l.semainesDInterlude) get().ouvrirLInterlude(l.semainesDInterlude);

@@ -61,6 +61,7 @@ import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
 import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
 import { type TableStepDef, denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -76,6 +77,7 @@ import { ecrireActeur } from './monde/combatants';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { profilDeVoyageDeLaRoute } from './worldMap';
 
 const POSTE_ICON: Record<string, IconId> = {
   'plein-air': 'expedition/grand-air', approvisionnement: 'objet/consommable', 'recueillir-informations': 'expedition/rumeurs', 'rester-aux-aguets': 'interface/oeil',
@@ -170,10 +172,12 @@ function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: Trav
   return mouvementMin ? { mouvementMin, enSelle: false } : undefined;
 }
 
-/** Le nombre d'Étapes du `trajet` (`stageCount`), sur la base de sa route (`MapRoute.etapes`), lu au départ. EDOC 8 l.23, l.25 */
+/** Le nombre d'Étapes du `trajet` (`stageCount`), sur la base de sa route (`MapRoute.etapes`) et le profil de voyage de
+ *  sa région (`profilDeVoyageDeLaRoute`), lu au départ. EDOC 8 l.23, l.25 */
 export function etapesDuTrajet(s: Jeu & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>): number {
   const route = s.worldMap?.routes.find((r) => r.id === trajet.routeId);
-  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(s.party, s.possessions, trajet.mode, s.catalogue), s.catalogue);
+  const profil = profilDeVoyageDeLaRoute(s.worldMap, trajet.routeId, s.catalogue);
+  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(s.party, s.possessions, trajet.mode, s.catalogue), profil, s.catalogue);
 }
 
 /** Le suffixe des ids des étapes de l'Étape de rang `index` : deux Étapes ouvertes le même jour partagent une séquence
@@ -444,9 +448,17 @@ export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Joue le Flow de donnée `flow` du voyage sous la cascade du jour, à moins qu'il ne s'ouvre pas (`refusDOuvrirLeFlow`) :
+ *  rend les lignes du journal, l'annonce de ce qui le porte puis ce refus. */
+function jouerLeFlowDuVoyage(get: Get, set: Set, flow: Flow | undefined, label: string, annonce?: string): EntreeDuJournal[] {
+  const refus = flow ? refusDOuvrirLeFlow(get(), flow) : null;
+  if (flow && !refus) jouerFlowEntier(runFlow(get, set, flow, label));
+  return [annonce, refus].flatMap((texte) => (texte ? [ligneDeTexte(texte)] : []));
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeRencontre', 'etapeExposition',
+  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation', 'etapeRencontre', 'etapeExposition',
   'choixDActiviteSupplementaire', 'etapeBilanSupplementaire',
 ] as const;
 
@@ -665,6 +677,12 @@ export const TABLES = {
       pousseSi(insert, prochainChoix);
       return { applique: lignes, insert };
     },
+    /** EDOC 08 l.27 ; Lustria 83 l.17 */
+    etapeOrientation: (get, set) => {
+      const plan = garanti(get().travelPlan, 'etapeOrientation', 'trajet en cours');
+      const { orientation } = profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, get().catalogue);
+      return { applique: jouerLeFlowDuVoyage(get, set, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation')) };
+    },
     /** EDOC 08 l.182-233 */
     etapeRencontre: (get, set, step) => {
       const tiree = step.table?.result;
@@ -672,9 +690,7 @@ export const TABLES = {
       const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
       const evenement = noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] });
-      const refus = entree.consequence ? refusDOuvrirLeFlow(get(), entree.consequence) : null;
-      const j: EntreeDuJournal[] = (refus ? [evenement, refus] : [evenement]).map((texte) => ligneDeTexte(texte));
-      if (!refus && entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
+      const j = jouerLeFlowDuVoyage(get, set, entree.consequence, entree.label, evenement);
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           const sortie: Applique = [];

@@ -4,9 +4,9 @@
  *  en tête, que le journal plafonné de l'état a déjà perdus ; les compagnies de la partie sont chacune un pion de la
  *  carte et une carte du socle ; la dernière rencontre jouée se revoit depuis le panneau des rencontres, les deux camps
  *  sur le plateau de son premier pas (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), le rejeu ouvert puis
- *  refermé. Un témoin joue d'abord les deux mêmes tours dans une partie à part, de même graine, dont la chronique de
- *  la page doit rendre les faits ; les tests de la page suivent dans l'ordre, le dernier continuant la partie du
- *  précédent. */
+ *  refermé. Un témoin joue d'abord les deux mêmes tours dans une partie à part, de même graine, un tour par test, dont la
+ *  chronique de la page doit rendre les faits ; les tests de la page suivent dans l'ordre, un tour par test, chacun
+ *  continuant la partie du précédent. */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -15,19 +15,13 @@ import { dansLaChronique } from '../../../src/hote/partieDeCampagne';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir } from '../partie';
 
-/** Les faits rédigés de chacun des `n` premiers tours de la partie à la graine 1, et le journal de son état après eux. */
-function temoin(n: number) {
-  const o = ouvrir(1);
-  try {
-    const tours = Array.from({ length: n }, () => jouerLeTour(o).journal.flatMap((e) => (dansLaChronique(e) ? redigerLEntree(e) ?? [] : [])));
-    return { tours, journal: o.partie.etat().journal };
-  } finally {
-    o.partie.fermer();
-  }
-}
+/** La partie témoin à la graine 1, ouverte par le premier test du témoin et fermée par le second. */
+let temoin: ReturnType<typeof ouvrir>;
+/** Les faits rédigés d'un tour de la partie `o`. */
+const faitsDuTour = (o: ReturnType<typeof ouvrir>) => jouerLeTour(o).journal.flatMap((e) => (dansLaChronique(e) ? redigerLEntree(e) ?? [] : []));
 
-/** Les faits du témoin, tour par tour : posés par son test, lus par celui des deux tours de la page. */
-let tours: ReturnType<typeof temoin>['tours'] = [];
+/** Les faits du témoin, tour par tour : posés par ses tests, lus par ceux des tours de la page. */
+const tours: string[][] = [];
 
 const page = document.createElement('main');
 const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
@@ -47,20 +41,37 @@ const chronique = () => {
 
 describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => {
   poserLEcranDeJsdom();
-  it('témoin : deux tours d’une partie à part, le journal plafonné a perdu le tour 1, chaque tour écrit ses faits', () => {
-    const t = temoin(2);
-    expect(t.journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
-    expect(t.tours.every((faits) => faits.length > 0), 'témoin : chaque tour écrit ses faits').toBe(true);
-    tours = t.tours;
+  it('témoin : le premier tour d’une partie à part écrit ses faits', () => {
+    temoin = ouvrir(1);
+    tours.push(faitsDuTour(temoin));
+    expect(tours[0].length, 'témoin : le tour 1 écrit ses faits').toBeGreaterThan(0);
   }, 60_000);
 
-  it('deux tours : la date et le tour avancent, la chronique garde chaque tour, le dernier en tête', () => {
+  it('témoin : au deuxième tour, le journal plafonné a perdu le tour 1, le tour 2 écrit ses faits', () => {
+    try {
+      tours.push(faitsDuTour(temoin));
+      expect(temoin.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
+      expect(tours[1].length, 'témoin : le tour 2 écrit ses faits').toBeGreaterThan(0);
+    } finally {
+      temoin.partie.fermer();
+    }
+  }, 60_000);
+
+  let avant = '';
+  it('un tour : le tour avance, la chronique garde le tour joué', () => {
     document.body.replaceChildren(page);
     demarrer(page);
     expect(tour()).toBe('Tour 1');
     expect(chronique(), 'aucun tour joué').toEqual([]);
-    const avant = date();
-    for (let n = 0; n < 2; n++) $('[data-tour]')!.click();
+    avant = date();
+    $('[data-tour]')!.click();
+    expect($('.avertissement-de-la-carte'), 'aucun refus').toBeNull();
+    expect(tour()).toBe('Tour 2');
+    expect(chronique(), 'la chronique du premier tour').toEqual([{ numero: 'Tour 1', faits: tours[0] }]);
+  }, 60_000);
+
+  it('deux tours : la date avance, la chronique garde chaque tour, le dernier en tête', () => {
+    $('[data-tour]')!.click();
     expect($('.avertissement-de-la-carte'), 'aucun refus').toBeNull();
     expect(tour()).toBe('Tour 3');
     expect(date(), 'la date a avancé').not.toBe(avant);

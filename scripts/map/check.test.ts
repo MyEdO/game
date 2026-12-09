@@ -198,7 +198,7 @@ describe('mode PROJET — une carte authorée dans l\'éditeur se contrôle sans
     return ecrireProjet(dir, 'appentis-projet.json', {
       ...emptyScene('scene-test', w, h),
       id: 'appentis', label: 'Appentis sur cour', desc: 'Appentis sur cour — fixture.',
-      layers: [{ z: 0, tiles: z0 }, { z: 1, tiles: z1 }],
+      layers: [{ z: 0, tiles: z0 }, { z: 1, tiles: z1, height: new Array(w * h).fill(3) }],
       walls: [],
       effectZones: [{ id: 'salle', label: 'Salle commune', presentation: 'interior', area: { kind: 'rect', x: 0, y: 0, w, h }, z: 0 }],
     });
@@ -287,7 +287,7 @@ describe('RAPPORT — ce qui n\'a pas été mesuré ne se totalise pas', () => {
       id: 'quai', label: 'Quai avec étage', desc: 'Quai avec étage — fixture.',
       layers: [
         { z: 0, tiles: new Array(w * h).fill('plancher') },
-        { z: 1, tiles: Array.from({ length: w * h }, (_, i) => (i % w <= 1 ? 'plancher' : 'vide')) },
+        { z: 1, tiles: Array.from({ length: w * h }, (_, i) => (i % w <= 1 ? 'plancher' : 'vide')), height: new Array(w * h).fill(3) },
       ],
       walls: [],
       effectZones: [{ id: 'quai-z', label: 'Quai', presentation: 'interior', area: { kind: 'rect', x: 0, y: 0, w, h }, z: 0 }],

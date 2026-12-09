@@ -417,6 +417,12 @@
         },
         {
           "files": [
+            "profils-de-voyage.json"
+          ],
+          "desc": "Profils du voyage par Étapes (`modificateurs` : les modificateurs du nombre d'Étapes, sur une Condition du groupe en route ; `parDefaut` : le profil d'une route sans profil déclaré) ; désignés par `ref('profilDeVoyage')` depuis les régions de la carte"
+        },
+        {
+          "files": [
             "lisieres.json"
           ],
           "desc": "Lisières : le décor du dehors (`bords`, `bandes` de décors de `props.json`) qu'une scène sème autour de sa zone jouable ; désignées par `ref('lisiere')` depuis la scène"

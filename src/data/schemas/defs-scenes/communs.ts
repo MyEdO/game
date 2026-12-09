@@ -36,11 +36,6 @@ export const PORTEES_DE_LA_SCENE: readonly PorteeLocale[] = [DIALOGUES_DE_LA_SCE
 
 /** `Pt` (`noyau/monde/path.ts`) — case, `z` = couche d'empilement (absent = base). */
 export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, z: { label: "étage" } });
-/** CANON de l'arête de mur — arête cardinale N/E, diagonales `\` (NO→SE) et `/` (NE→SO). Source
- *  UNIQUE de l'union : `noyau/monde/scene.ts` (`WallSide`) et `engine/types.ts` (`WallEdgeSide`) en
- *  DÉRIVENT, l'éditeur en dérive ses options (`wallSideSchema.options`). Garde : `unions-canon.test.ts`. */
-export const wallSideSchema = z.enum(['N', 'E', '\\', '/']);
-export type WallSide = z.infer<typeof wallSideSchema>;
 /** `SkillRef` d'un porteur qui DÉSIGNE (`competenceChiffreeSchema`) : la scène
  *  et le `CustomStatblock` ne portent aucun emplacement (`choix`). */
 export type SkillRefDesignee = RefDesignee & { value: number };

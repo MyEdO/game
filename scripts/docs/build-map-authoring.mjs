@@ -129,13 +129,14 @@ function rendu() {
     return alias && (alias.type.getText(sfScene).match(/^z\.infer<\s*typeof\s+([A-Za-z0-9_$]+)\s*>$/) ?? [])[1]
   }
 
-  /** Constantes des schémas lus : les schémas de scène et la grammaire de valeurs qu'ils importent. */
-  const SCHEMAS = indexerConstantes([SCENE_SCHEMA, 'src/data/schemas/grammaire/valeurs.ts'])
+  /** Constantes des schémas lus : les schémas de scène et la grammaire qu'ils importent (valeurs, arêtes). */
+  const FICHIERS_DE_SCHEMAS = [SCENE_SCHEMA, 'src/data/schemas/grammaire/valeurs.ts', 'src/data/schemas/grammaire/arete.ts']
+  const SCHEMAS = indexerConstantes(FICHIERS_DE_SCHEMAS)
 
   /** Propriétés d'un schéma objet zod lu (`SCHEMAS`) : clé → initialiseur et 1re phrase de JSDoc. */
   function proprietesZod(nomSchema) {
     const entree = SCHEMAS.get(nomSchema)
-    if (!entree) abandon(`schéma \`${nomSchema}\` introuvable dans ${SCENE_SCHEMA} (déplacé ?)`)
+    if (!entree) abandon(`schéma \`${nomSchema}\` introuvable dans ${FICHIERS_DE_SCHEMAS.join(', ')} (déplacé ?)`)
     return new Map(lireProprietesZod(entree.decl.initializer, entree).filter(p => p.nom).map(p => [p.nom, p]))
   }
 
@@ -424,7 +425,7 @@ function rendu() {
 **Périmètre mesuré / angles morts** — sont LUS par AST à \`${MAPSPEC}\` : les ${MAP_FIELDS.length}
 champs de \`MapSpec\` (nom, type, 1re phrase de JSDoc), ceux de \`WallSpec\` (${WALL_FIELDS.length}, héritage
 \`extends\` SUIVI : un parent hors du fichier est résolu à \`${SCENE}\`, et un parent \`Pick<Cible, clés>\`
-tire ses clés du tableau \`as const\` cité et leurs type/JSDoc du schéma zod de \`${SCENE_SCHEMA}\`),
+tire ses clés du tableau \`as const\` cité et leurs type/JSDoc du schéma zod qui les déclare (${FICHIERS_DE_SCHEMAS.map((f) => `\`${f}\``).join(', ')})),
 \`CellRecipe\` (${CELL_FIELDS.length}) et \`EncounterSpec\` (${ENC_FIELDS.length}), les
 ${BIND.rows.length} formes de \`BindSpec\` et les ${RELIEF.rows.length} de \`ReliefSpec\`, et les ${ETAPES}
 étapes de l'ordre de compilation citées au JSDoc de tête. Le harnais QC liste les fonctions

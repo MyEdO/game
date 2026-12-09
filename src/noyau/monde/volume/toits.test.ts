@@ -1556,3 +1556,52 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
     expect(caps).toEqual(['E']); // le faîtage du corps court selon x
   });
 });
+
+/** MyEdO/game#6515 — deux bâtiments MITOYENS (deux corps), toits `gable` de faîtage `x`, le premier plus pentu : sa
+ *  nappe dépasse celle du voisin au mur qu'ils partagent (x = 6). */
+describe('toits mitoyens de deux bâtiments (MyEdO/game#6515)', () => {
+  const HAUT = { x: 2, y: 2, w: 4, h: 4 }, BAS = { x: 6, y: 2, w: 4, h: 4 };
+  /** `socleDuHaut` : la hauteur (m) du relief sous le premier, qui hausse son égout au-dessus de celui du voisin. */
+  const mitoyens = (socleDuHaut = 0): Scene => {
+    const sc = emptyScene('scene-test', 12, 8);
+    sc.layers = [{ ...sc.layers[0], height: Array.from({ length: 12 * 8 }, (_, k) => (k % 12 >= HAUT.x && k % 12 < HAUT.x + HAUT.w && Math.floor(k / 12) >= HAUT.y && Math.floor(k / 12) < HAUT.y + HAUT.h ? socleDuHaut : 0)) }];
+    sc.walls = perimeterWallSegs([HAUT, BAS]);
+    const corps = (id: string, footprint: typeof HAUT, pitchDeg: number) => ({ id, style: { id: 'maison' }, storeys: [], facades: [],
+      masses: [{ id, z: 0, footprint: [footprint], levels: 1, profile: 'gable', ridge: 'x', pitchDeg, material: { id: 'tuile' } } satisfies BuildingMass] });
+    sc.architecture = [corps('haut', HAUT, 60), corps('bas', BAS, 30)];
+    return sc;
+  };
+  /** Les soffites et fascias de `scene`, par corps, avec les abscisses de leurs sommets. */
+  const avantToitsDe = (scene: Scene) => buildRoofs(scene).flatMap((el) => el.faces
+    .filter((f) => f.material.part === 'soffite' || f.material.part === 'fascia')
+    .map((f) => ({ corps: el.bodyId, xs: f.poly.map((p) => p.x) })));
+  /** L'abscisse (cases centrées sur leur coin, comme les `GP`) du mur que les deux corps partagent. */
+  const MUR = BAS.x - 0.5;
+
+  it('le pignon du toit le plus haut ferme la marche au-dessus du toit voisin, rien de plus', () => {
+    const sc = mitoyens();
+    const [haut, bas] = ['haut', 'bas'].map((id) => [...resolveNappes(sc).values()].find((n) => n.bodyId === id)!);
+    const pignons = buildRoofs(sc).filter((el) => el.bodyId === 'haut' && el.panId?.startsWith('pignon-')
+      && el.faces[0].poly.every((p) => Math.abs(p.x - MUR) < 1e-9));
+    expect(pignons, 'aucun pignon sur le mur mitoyen').toHaveLength(1);
+    for (const p of pignons[0].faces[0].poly) {
+      const v = { x: p.x + 0.5, y: p.y + 0.5 };
+      expect(p.h).toBeGreaterThanOrEqual(fieldHeightAt(bas.field, v) - 1e-9);
+      expect(p.h).toBeLessThanOrEqual(fieldHeightAt(haut.field, v) + 1e-9);
+    }
+  });
+
+  it('aucun avant-toit ne perce le toit mitoyen né à la même hauteur : chaque corps garde ses soffites et ses fascias de son côté du mur', () => {
+    const avantToits = avantToitsDe(mitoyens());
+    expect(new Set(avantToits.map((a) => a.corps)), 'les égouts libres portent leur avant-toit').toEqual(new Set(['haut', 'bas']));
+    for (const { corps, xs } of avantToits)
+      if (corps === 'haut') expect(Math.max(...xs)).toBeLessThanOrEqual(MUR + 1e-9);
+      else expect(Math.min(...xs)).toBeGreaterThanOrEqual(MUR - 1e-9);
+  });
+
+  it('le toit né plus haut que son voisin déborde au-dessus de lui ; celui du voisin bute contre son mur', () => {
+    const avantToits = avantToitsDe(mitoyens(2));
+    expect(Math.max(...avantToits.filter((a) => a.corps === 'haut').flatMap((a) => a.xs))).toBeGreaterThan(MUR + 1e-9);
+    expect(Math.min(...avantToits.filter((a) => a.corps === 'bas').flatMap((a) => a.xs))).toBeGreaterThanOrEqual(MUR - 1e-9);
+  });
+});
