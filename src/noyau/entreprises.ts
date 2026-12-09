@@ -10,9 +10,13 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeHeros } from './designations';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
+import { niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
+import type { EntrepriseDeDepart } from '../engine/types';
+import { formatMoney, fromBrass } from '../engine/money';
+import { t } from '../i18n';
 
 /** La dette d'une Entreprise, en sous de cuivre, le créancier qui l'a prêtée, les intérêts manqués depuis qu'elle
  *  court, et le facteur qui majore l'intérêt dû jusqu'au premier payé (`majoration`). ADE3 07 l.13, l.23, l.27-29 */
@@ -36,6 +40,36 @@ export type EtatDesEntreprises = Pick<Jeu, 'entreprises' | 'worldMap'> & Partial
 /** Ce qu'investissent des héros dans une Entreprise, en sous de cuivre, par héros, et le créancier qui prête le reste
  *  d'un coût qu'ils ne paient pas en entier. ADE3 06 l.24 ; ADE3 08 l.7 */
 export interface ApportsDEntreprise { apports: Record<IdDeHeros, number>; creancier?: string }
+
+/** Un niveau à crédit : son coût et son crédit, en sous de cuivre, et les créanciers que suggère sa sorte.
+ *  ADE3 06 l.24 ; ADE3 07 l.7 */
+export interface NiveauACredit { cout: number; credit: NonNullable<NiveauDEtablissement['credit']>; creanciers: readonly string[] }
+
+/** Le niveau `niveau` de la sorte `sorte` à crédit (`NiveauACredit`) ; `undefined` sans crédit ou sans coût littéral. PUR. */
+export function niveauACredit(sorte: EntreeDuDataset<'lieuxServices'>, niveau: NiveauDEtablissement | undefined): NiveauACredit | undefined {
+  const cout = niveau?.cout.montant.brass;
+  return niveau?.credit && typeof cout === 'number' ? { cout, credit: niveau.credit, creanciers: sorte.creanciers ?? [] } : undefined;
+}
+
+/** Refus des apports `somme`, en sous de cuivre, au niveau à crédit `niveau`, sous le créancier `creancier` : au-delà du
+ *  coût ; puis, les apports conclus (`conclus`), sous l'apport minimal, ou un créancier hors de ceux de la sorte quand ils
+ *  ne couvrent pas le coût ; `null` : ils financent le niveau. PUR. ADE3 06 l.24 ; ADE3 07 l.7 */
+export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): string | null {
+  if (somme > niveau.cout) return t('entreprise.apportAuDela', { cout: formatMoney(fromBrass(niveau.cout)) });
+  if (!conclus) return null;
+  if (somme < niveau.credit.minimum) return t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(niveau.credit.minimum)) });
+  return somme < niveau.cout && !niveau.creanciers.some((x) => x === creancier) ? t('interlude.choisir.creancier') : null;
+}
+
+/** Refus de l'Entreprise de départ `e` sous `cat` : un apport qui n'est pas un entier positif ou nul, une sorte dont le
+ *  niveau 1 ne porte pas de crédit, ou son apport refusé (`refusDesApports`) ; `null` : elle se fonde. PUR.
+ *  ADE3 06 l.20, l.24 */
+export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): string | null {
+  if (!Number.isInteger(e.apport) || e.apport < 0) return t('entreprise.apportInvalide');
+  const sorte = entreeDe('lieuxServices', e.sorte, cat);
+  const niveau = sorte && niveauACredit(sorte, niveauQuiSuit({}, sorte.niveaux));
+  return niveau ? refusDesApports(niveau, e.apport, e.creancier) : t('entreprise.sansCredit', { sorte: sorte?.label ?? e.sorte });
+}
 
 /** L'Entreprise de l'établissement `ref` ; `undefined` : il n'en porte aucune. PUR. */
 export const entrepriseDe = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): Entreprise | undefined => s.entreprises[cleDuNoeud(ref)];

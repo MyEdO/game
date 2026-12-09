@@ -11,9 +11,13 @@
  * Trapping le plus précieux saisi, l'Entreprise saisie, ou une Faveur due au créancier ; une dette reniée mène au
  * troisième palier. ADE3 07 l.7, l.23, l.27-29
  *
+ * L'Entreprise de départ : choisie à l'Étape 5 de la création, son apport borné par la richesse tirée et débité d'elle ;
+ * posée sur la carte, au lieu du groupe, aux trois points où un héros y arrive (entrée en scène, recrutement,
+ * remplacement), une fois. ADE3 06 l.20, l.24 ; MyEdO/game#5484
+ *
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,6 +37,12 @@ import type { ChoisitCle } from './cascade.testkit';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { devisDeCloture } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros, interetDu, TABLE_DES_IMPAYES } from './entreprises';
+import { brouillonComplet, engage } from './creation/engagement.testkit';
+import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
+import type { HerosEngage } from './creation/engagement';
+import { resetSceneRegistry } from './monde/registreDesScenes';
+import { emptyScene } from './monde/scene';
+import type { EntrepriseDeDepart } from '../engine/types';
 import { servicesDuLieu } from './lieuFlow';
 import { conditionCtxDe } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
@@ -374,5 +384,85 @@ describe('la table lue par une valeur (ADE3 07 l.27-29)', () => {
   it('un `rollTable` ne tire qu’une table tirée : vers une table par valeur, il est refusé au chargement', () => {
     const tirer = (id: string) => parserSousCatalogue(gameOpSchema, { op: 'rollTable', table: { id } }, CAT).success;
     expect([tirer(TIREE), tirer(PAR_VALEUR)]).toEqual([true, false]);
+  });
+});
+
+describe('l’Entreprise de départ, à l’Étape 5 de la création (ADE3 06 l.20, l.24)', () => {
+  const RICHESSE = toBrass(draftWealth(brouillonComplet(), 1, CAT).montant);
+  const APPORT = 3;
+  const depart = (id: string, apport: number, creancier?: string): EntrepriseDeDepart => ({ sorte: sorte(id), apport, ...(creancier === undefined ? {} : { creancier }) });
+  const refus = (e: EntrepriseDeDepart) => validateStep(withEntrepriseDeDepart(brouillonComplet(), e), 'trappings', CAT);
+
+  it('l’apport est borné par la richesse tirée, l’apport minimal et le coût ; le créancier est l’un de ceux de la sorte', () => {
+    expect(RICHESSE).toBeGreaterThan(APPORT);
+    expect([
+      refus(depart(BANDE, APPORT, PRETEUR)), refus(depart(BANDE, RICHESSE + 1, PRETEUR)), refus(depart(ENTREPRISE, RICHESSE, PRETEUR)),
+      refus(depart(BANDE, APPORT)), refus(depart(BANDE, APPORT, 'Inconnu de fixture')), refus(depart(BANDE, -1, PRETEUR)), refus(depart(TAVERNE, 0)),
+    ]).toEqual([
+      null, t('entreprise.apportHorsRichesse', { cost: formatMoney(fromBrass(RICHESSE + 1)) }), t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(N1.minimum)) }),
+      t('interlude.choisir.creancier'), t('interlude.choisir.creancier'), t('entreprise.apportInvalide'), t('entreprise.sansCredit', { sorte: 'Taverne de fixture' }),
+    ]);
+  });
+
+  it('l’apport est débité de la richesse de départ ; sans Entreprise, rien', () => {
+    const d = withEntrepriseDeDepart(brouillonComplet(), depart(BANDE, APPORT, PRETEUR));
+    expect([toBrass(richesseDeDepart(d, 1, CAT)), toBrass(richesseDeDepart(withEntrepriseDeDepart(d, null), 1, CAT))]).toEqual([RICHESSE - APPORT, RICHESSE]);
+  });
+});
+
+describe('l’Entreprise de départ posée sur la carte (ADE3 06 l.20, l.24 ; MyEdO/game#5484)', () => {
+  const SCENE = 'scene-des-entreprises';
+  const scene = () => {
+    const s = emptyScene(SCENE, 6, 6);
+    s.label = 'Ville';
+    s.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    return s;
+  };
+  const APPORT = 3;
+  /** Le brouillon complet engagé sous l'id `id`, fondateur d'une Bande à l'apport `APPORT`, le reste prêté par le créancier
+   *  de fixture. */
+  const fondateur = (id: string): HerosEngage => ({ brouillon: withEntrepriseDeDepart(brouillonComplet(), { sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }), id });
+  let banc: Banc;
+  const g = () => banc.getState();
+  /** Le projet ouvert sur la ville, le groupe à son lieu. */
+  const ouvrir = () => g().chargerLeProjet({ scenes: [scene()], entryId: SCENE, worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: ICI, label: 'Ville', pos: { x: 0, y: 0 }, scene: { id: SCENE }, services: [] }] }, projet: null });
+  const fiche = (id: string) => g().party.find((h) => h.id === id)!.entrepriseDeDepart;
+  const BANDE_FONDEE = { investi: { r1: APPORT }, dette: { montant: 1200 - APPORT, creancier: PRETEUR, impayes: 0 } };
+  beforeEach(() => {
+    resetSceneRegistry();
+    banc = ouvrirLeBanc({ catalogue: CAT });
+  });
+
+  it('recrutée en partie : bâtie au lieu du groupe, investie de l’apport, endettée du reste, l’apport débité de sa bourse', () => {
+    ouvrir();
+    g().recruterLeHeros(engage('r1'));
+    const temoin = bourse(banc, 'r1');
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    resetSceneRegistry();
+    ouvrir();
+    g().recruterLeHeros(fondateur('r1'));
+    expect([batis(banc), entreprise(banc, 'r1'), fiche('r1'), bourse(banc, 'r1')]).toEqual([[[BANDE, 1]], BANDE_FONDEE, undefined, temoin - APPORT]);
+  });
+
+  it('recrutée sans lieu : elle reste sur sa fiche, puis l’entrée en scène la bâtit une fois', () => {
+    g().recruterLeHeros(fondateur('r1'));
+    expect([fiche('r1'), g().entreprises]).toEqual([{ sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }, {}]);
+    ouvrir();
+    expect([batis(banc), entreprise(banc, 'r1'), fiche('r1')]).toEqual([[[BANDE, 1]], BANDE_FONDEE, undefined]);
+  });
+
+  it('recrutée puis remplacée par elle-même : une seule Entreprise, bâtie une fois', () => {
+    ouvrir();
+    g().recruterLeHeros(fondateur('r1'));
+    g().remplacerLeHeros('r1', fondateur('r1'));
+    expect([batis(banc), entreprise(banc, 'r1'), fiche('r1')]).toEqual([[[BANDE, 1]], BANDE_FONDEE, undefined]);
+  });
+
+  it('éditée en place : l’Entreprise de départ reste celle que la Richesse de départ a payée, la bourse aussi', () => {
+    ouvrir();
+    g().recruterLeHeros(engage('r1'));
+    const avant = bourse(banc, 'r1');
+    g().remplacerLeHeros('r1', fondateur('r1'));
+    expect([batis(banc), g().entreprises, fiche('r1'), bourse(banc, 'r1')]).toEqual([[], {}, undefined, avant]);
   });
 });

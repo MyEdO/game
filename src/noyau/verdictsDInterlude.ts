@@ -45,9 +45,18 @@ import { t, type MsgKey } from '../i18n';
 import type {
   IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
 } from './designations';
-import { entrepriseDe, entrepriseDuHeros, etablissementsDEntreprise, interetDu, type ApportsDEntreprise, type DetteDEntreprise } from './entreprises';
+import {
+  entrepriseDe,
+  entrepriseDuHeros,
+  etablissementsDEntreprise,
+  interetDu,
+  niveauACredit,
+  refusDesApports,
+  type ApportsDEntreprise,
+  type DetteDEntreprise,
+  type NiveauACredit,
+} from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import { possesses, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -786,7 +795,7 @@ const detteDuPreneur = (s: EtatDeComposition, heroId: string): DetteDEntreprise 
 
 /** Le niveau à crédit que finance une composition : sa sorte, son coût et son crédit, en sous de cuivre, les créanciers
  *  que suggère la sorte, et l'établissement de l'Entreprise qui se développe. ADE3 06 l.24 ; ADE3 08 l.7 */
-export interface NiveauAFinancer { sorte: IdDeSorteDEtablissement; cout: number; credit: NonNullable<NiveauDEtablissement['credit']>; creanciers: readonly string[]; entreprise?: RefDeLieu }
+export interface NiveauAFinancer extends NiveauACredit { sorte: IdDeSorteDEtablissement; entreprise?: RefDeLieu }
 
 /** Le niveau à crédit (`credit`) que finance la composition `c` de `def` prise par `heroId` : le niveau 1 de la sorte
  *  qu'elle bâtit, ou le niveau suivant de l'Entreprise du preneur qu'elle développe (`entrepriseDuHeros`) ; `undefined`
@@ -796,10 +805,8 @@ export function niveauAFinancer(s: EtatDeComposition, heroId: string, def: Activ
   const service = ref && s.worldMap?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
   const sorte = service ? service.kind.id : sortesABatir(def).length ? c.batiment : undefined;
   const entree = sorte === undefined ? undefined : entreeDe('lieuxServices', sorte, catalogueDu(s));
-  const niveau = niveauQuiSuit(service ?? {}, entree?.niveaux);
-  const cout = niveau?.cout.montant.brass;
-  return entree && niveau?.credit && typeof cout === 'number'
-    ? { sorte: entree.id, cout, credit: niveau.credit, creanciers: entree.creanciers ?? [], ...(ref ? { entreprise: ref } : {}) } : undefined;
+  const niveau = entree && niveauACredit(entree, niveauQuiSuit(service ?? {}, entree.niveaux));
+  return niveau && { ...niveau, sorte: entree.id, ...(ref ? { entreprise: ref } : {}) };
 }
 
 /** Les apports de la composition `c`, en sous de cuivre, par héros : ceux de ses associés et celui du preneur `heroId`,
@@ -824,11 +831,7 @@ function refusDuFinancement(s: EtatDeComposition, heroId: string, def: ActivityD
     const bourse = refusDeBourse(h, fromBrass(n), 'entreprise.apportHorsBourse');
     if (bourse) return bourse;
   }
-  const somme = Object.values(apports).reduce((x, n) => x + n, 0);
-  if (somme > niveau.cout) return t('entreprise.apportAuDela', { cout: formatMoney(fromBrass(niveau.cout)) });
-  if (!conclue) return null;
-  if (somme < niveau.credit.minimum) return t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(niveau.credit.minimum)) });
-  return somme < niveau.cout && !niveau.creanciers.some((x) => x === c.creancier) ? t('interlude.choisir.creancier') : null;
+  return refusDesApports(niveau, Object.values(apports).reduce((x, n) => x + n, 0), c.creancier, conclue);
 }
 
 /** Refus de développer l'Entreprise du preneur `heroId` : il n'en gère aucune, sa dette court, puis le refus de

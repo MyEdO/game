@@ -27,7 +27,7 @@ import { placeOfScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { refusDuProfil } from './profilsDeCompagnie';
 import { avecLaPosition, herosPlaces } from './compagnies';
-import { poserLesBiensDuHeros } from './tenueFlow';
+import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { compteursDeRencontreRemis } from '../engine/persistence';
@@ -122,12 +122,15 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
       // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée, sinon
       // au lieu de départ de la carte, les compagnies de départ de la carte aux leurs, chaque héros placé ses biens
-      // (MyEdO/game#5484).
+      // (MyEdO/game#5484) et son Entreprise de départ (MyEdO/game#5481).
       if (worldMap !== undefined) {
         const lieu = placeOfScene(worldMap, entry.id)?.id ?? worldMap?.depart?.id;
         set({ worldMap, ...avecLaPosition(get(), lieu === undefined ? null : { lieu }) });
         get().poserLesCompagniesDeDepart();
-        for (const heros of herosPlaces(get())) poserLesBiensDuHeros(get, set, heros);
+        for (const heros of herosPlaces(get())) {
+          poserLesBiensDuHeros(get, set, heros);
+          poserLEntrepriseDeDepart(get, set, heros);
+        }
       }
       // Ouverture cérémonielle du chapitre (#717) : posée ICI, `lancerLaScene` vient de remettre l'état à
       // l'init. Absente du paquet = démarrage direct.
