@@ -5,7 +5,8 @@
  * combatFeatures, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
  */
 import type { Weapon, Combatant, HitLocation } from './types';
-import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
+import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
 import { qualitySum, qualityArmourBypasses, hasQuality } from './qualities/dispatch';
 import { talentDamageReduction } from './combatFeatures/dispatch';
@@ -63,4 +64,11 @@ export function woundsFromHit(
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
   const effAP = inoffensive ? ap * 2 : ap; // LDB 62 l.327 — PA doublés contre cette arme
   return Math.max(minWounds, totalDamage - (tb + effAP));
+}
+
+/** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de
+ *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon. EDO 11 l.91-95 ; décision de l'orchestrateur
+ *  (2026-11-03, #3059) : avec une arme, ⌊dégâts de l'arme ÷ 2⌋ au lieu du Bonus de Force. */
+export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number): number {
+  return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor)) / 2) : bonusDeForce(actor)) - be);
 }

@@ -39,7 +39,7 @@ const expose = (id: typeof VEROLE) => ({ kind: 'effet', effet: { type: 'ops', on
 
 /** La table des suites, déclarée ici sous l'id que lit la nuit : les bandes de la valeur maison, maladies de fixture. */
 const tableDeFixture = {
-  id: TABLE, type: 'tables', label: 'Suites de fixture', source: SOURCE, die: { n: 1, sides: 10 },
+  id: TABLE, type: 'tables', kind: 'tiree', label: 'Suites de fixture', source: SOURCE, die: { n: 1, sides: 10 },
   enjeu: { key: { dataset: 'nuit', kind: TABLE } },
   entries: [
     { id: 'suite-fixture-rien', min: 1, max: 3, label: 'Rien', ops: [] },

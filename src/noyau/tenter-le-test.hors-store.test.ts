@@ -1,6 +1,6 @@
 /**
- * Les Tests de Compétence hors combat d'un hôte (#4834) : le verbe `tenterLeTest` les lance, testeur choisi en toute
- * cadence (LDB 12 l.7, l.137) ; la branche d'un Test vise « le testeur », celui qui a jeté (`avecLeTesteur`) ; un
+ * Les Tests de Compétence hors combat d'un hôte (#4834) : le verbe `tenterLeTest` les lance, jeteur choisi en toute
+ * cadence (LDB 12 l.7, l.137) ; la branche d'un Test vise « les participants », ceux qui l'ont jeté (`avecLesParticipants`) ; un
  * lancement d'une forme que la porte du projet refuse est refusé avant toute écriture (`exigerUnProjetJouable`).
  */
 import { describe, it, expect } from 'vitest';
@@ -88,7 +88,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     });
   });
 
-  it('refus dit quand une fenêtre tient la main : le Test ouvert garde son testeur', () => {
+  it('refus dit quand une fenêtre tient la main : le Test ouvert garde son jeteur', () => {
     const party = groupe();
     avecUnePartie(party, 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'facile', party[0].id] });
@@ -107,17 +107,17 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
   });
 });
 
-describe('cible « testeur » : la conséquence frappe celui qui a jeté', () => {
-  const blesseLeTesteur: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } };
+describe('cible « participants » : la conséquence frappe celui qui a jeté, sans aidant', () => {
+  const blesseLesParticipants: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } };
 
-  it.each([['auto', 2], ['manuel', 1]] as const)('cadence %s : le testeur seul perd une Blessure, qu’il réussisse ou rate', (cadence, rang) => {
+  it.each([['auto', 2], ['manuel', 1]] as const)('cadence %s : le jeteur seul perd une Blessure, qu’il réussisse ou rate', (cadence, rang) => {
     const banc = ouvrirLeBanc({ cadence });
     const party = groupe();
     banc.setState({ party, pendingTest: null, battle: null });
     const avant = party.map((h) => h.wounds.current);
-    runFlow(banc.getState, banc.setState, testFlow({ skill: PERCEPTION, difficulty: 'intermediaire' }, blesseLeTesteur, blesseLeTesteur));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: PERCEPTION, difficulty: 'intermediaire' }, blesseLesParticipants, blesseLesParticipants));
     if (cadence === 'manuel') {
-      banc.getState().jetRegler('test', 'testeur', party[rang].id);
+      banc.getState().jetRegler('test', 'participants', [party[rang].id]);
       banc.getState().jetLancer('test');
       banc.getState().jetValider('test');
     }
@@ -125,16 +125,16 @@ describe('cible « testeur » : la conséquence frappe celui qui a jeté', () =>
     expect(banc.getState().party.map((h, i) => avant[i] - h.wounds.current)).toEqual(party.map((_, i) => (i === rang ? 1 : 0)));
   });
 
-  it('cadence manuel : un Test imbriqué dans la branche frappe son propre testeur, la suite de la branche celui du Test parent', () => {
+  it('cadence manuel : un Test imbriqué dans la branche frappe son propre jeteur, la suite de la branche celui du Test parent', () => {
     const banc = ouvrirLeBanc({ cadence: 'manuel' });
     const party = groupe();
     banc.setState({ party, pendingTest: null, battle: null });
     const avant = party.map((h) => h.wounds.current);
-    const interne = testFlow({ skill: PERCEPTION, difficulty: 'facile' }, blesseLeTesteur, blesseLeTesteur);
-    const branche: FlowDeScene = { kind: 'sequence', etapes: [interne, blesseLeTesteur] };
+    const interne = testFlow({ skill: PERCEPTION, difficulty: 'facile' }, blesseLesParticipants, blesseLesParticipants);
+    const branche: FlowDeScene = { kind: 'sequence', etapes: [interne, blesseLesParticipants] };
     runFlow(banc.getState, banc.setState, testFlow({ skill: PERCEPTION, difficulty: 'facile' }, branche, branche));
-    for (const testeur of [party[0], party[1]]) {
-      banc.getState().jetRegler('test', 'testeur', testeur.id);
+    for (const jeteur of [party[0], party[1]]) {
+      banc.getState().jetRegler('test', 'participants', [jeteur.id]);
       banc.getState().jetLancer('test');
       banc.getState().jetValider('test');
       banc.reprendreTout();
@@ -149,7 +149,7 @@ describe('porte du lancement : un projet d’une forme que la porte du projet re
   const FAUTIVES = {
     'etat-inconnu': action({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: 'empoisonne', value: 1 }] } }),
     'difficulte-inconnue': action({ kind: 'test', test: { skill: PERCEPTION, difficulty: 'tres-difficile' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }),
-    'testeur-hors-test': action({ kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [blessure] } }),
+    'participants-hors-test': action({ kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [blessure] } }),
     'sans-libelle': { id: 'chute', flow: EMPTY_FLOW },
   };
 

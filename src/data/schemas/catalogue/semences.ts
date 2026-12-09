@@ -1,5 +1,6 @@
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
 import { trappingsInstanciables } from './trappingsInstanciables';
+import { rangeesNommees } from './effectTables';
 
 /** Ce qu'un pinceau ou un effet neuf porte avant tout choix d'auteur (#877, #1882). */
 export const premierOffert = <E extends { readonly id: string }>(catalogue: readonly E[], quoi: string): E['id'] => {
@@ -19,5 +20,7 @@ export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croiss
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */
 export const marchandiseSemee = (cat: Catalogue) => collectionDuCatalogue('cargoes', cat)[0]?.id;
+/** La rangée d'une op `suiteDEvenement` neuve. */
+export const rangeeSemee = (cat: Catalogue) => rangeesNommees(cat)[0]?.rangee.id;
 /** La Classe de carrière d'une Condition `classeDeCarriere` neuve. */
 export const classeSemee = (cat: Catalogue) => collectionDuCatalogue('classes', cat)[0]?.id;

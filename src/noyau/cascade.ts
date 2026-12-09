@@ -20,9 +20,11 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
@@ -59,10 +61,19 @@ import { formatWardSave } from '../engine/traits/dispatch';
 import { t, type MsgKey } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
-import { gesteDuReglage, type ChoixNomme } from './reglages';
+import { gesteDuReglage, type SelectionNommee } from './reglages';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
-import { avecLaCibleDe, avecLaLigneDe, libelleDuTeste, entreeDOppositionFigee, surfaceDesEtapes, surfaceOf } from './rollSeam';
+import {
+  avecLaCibleDe,
+  avecLaLigneDe,
+  composerLeJet,
+  libelleDuTeste,
+  entreeDOppositionFigee,
+  participantsDuJet,
+  surfaceDesEtapes,
+  surfaceOf,
+} from './rollSeam';
 import { rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
@@ -1938,59 +1949,86 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
  * PORTE PUBLIQUE du curseur (#1426), rendue en VALEUR — pose le curseur d'une cascade OUVERTE sur
  * l'étape `i` : un `{ …casc, cursor: i }` écrit à la main court-circuite le pilote, et une table qu'aucun
  * siège ne joue reste alors non tirée. En valeur, le site publie `pendingCascade` DANS LE MÊME `set`
- * qu'un autre champ : le réglage `test.testeur` change le porteur du Test ET celui de l'étape, et deux
+ * qu'un autre champ : le réglage `test.participants` change le porteur du Test ET celui de l'étape, et deux
  * `set` successifs publient entre eux un état où les deux porteurs divergent (un abonné rend cet inter-état).
  */
 export function curseurPose(get: Get, casc: PendingCascade, i: number): PendingCascade {
   return poserLeCurseur(get, { ...casc, cursor: i });
 }
 
-/** Le candidat `id` jette le Test de groupe de l'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`
- *  (#6561) : sa ligne remplace celle de l'étape et du Test qu'elle héberge (`pendingTest`), et le curseur se re-pose
- *  sur le nouveau porteur par la porte du pilote (`curseurPose`) — les deux dans le même `set`, sans quoi un abonné
- *  rendrait un état où la fenêtre suit un porteur et l'étape l'autre. Refus nommé hors des candidats. */
-export function designerLeTesteur(get: Get, set: Set, id: string, stepId?: string): void {
+/** Le porteur du jet de groupe de l'étape `etape` : le Test ou le Test étendu qu'elle héberge, sinon elle. */
+const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest'>, etape: CascadeStep) =>
+  (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+
+/** Les `participants` jettent le Test de groupe de l'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`
+ *  (#6561) : le jet qu'ils composent (`composerLeJet`) remplace la ligne de l'étape et du Test qu'elle héberge
+ *  (`pendingTest`, `pendingExtendedTest`), et le curseur se re-pose sur le nouveau porteur par la porte du pilote
+ *  (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et l'étape
+ *  l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
+export function poserLesParticipants(get: Get, set: Set, participants: readonly string[], stepId?: string): void {
   const pc = get().pendingCascade;
   const i = pc ? (stepId === undefined ? pc.cursor : pc.participants.findIndex((st) => st.id === stepId)) : -1;
   const etape = pc?.participants[i];
-  const candidat = etape?.candidats?.find((c) => c.id === id);
-  if (!pc || !etape || !candidat) {
-    refuserGeste(get, set, t('jet.refus.pasCandidat', { name: nomOuAbsence(porteurParId(get(), id), 'heros', id) }));
+  if (!pc || !etape?.candidats) {
+    refuserGeste(get, set, t('jet.refus.reglageAbsent'));
     return;
   }
+  const jet = composerLeJet(etape.candidats, participants, (id) => porteurParId(get(), id), get().catalogue);
+  if ('refus' in jet) {
+    refuserGeste(get, set, jet.refus);
+    return;
+  }
+  const { id } = jet;
   const { pendingTest: pt, pendingExtendedTest: pet } = get();
-  const teste = candidat.teste ? { teste: candidat.teste, rollLabel: libelleDuTeste(candidat.teste, get().catalogue) } : {};
-  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, candidat) : { ...etape, actorId: id };
+  const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
+  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, jet) : { ...etape, actorId: id };
   set({
     pendingCascade: curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === i ? recible : st)) }, pc.cursor),
     ...(etape.jet === 'test' && pt ? {
       pendingTest: {
-        ...avecLaLigneDe(pt, candidat), actorId: id, skillValue: candidat.value,
-        psychMod: candidat.psychMod, psychDetail: candidat.psychDetail, itemUid: candidat.itemUid,
+        ...avecLaLigneDe(pt, jet), actorId: id, skillValue: jet.value,
+        psychMod: jet.psychMod, psychDetail: jet.psychDetail, itemUid: jet.itemUid,
       },
     } : {}),
     ...(etape.jet === 'testEtendu' && pet ? {
       pendingExtendedTest: {
-        ...avecLaCibleDe(pet, candidat), actorId: id,
-        rounds: rangeesDuRound(candidat, roundsOuverts(pet)),
+        ...avecLaCibleDe(pet, jet), actorId: id,
+        rounds: rangeesDuRound(jet, roundsOuverts(pet)),
       },
     } : {}),
   });
 }
 
-/** Le choix du testeur de l'étape courante, ses candidats nommés, celui qui jette retenu (réglage `testeur` du flux
- *  qui joue l'étape, `FENETRE_DU_JET`) ; `null` là où ce réglage est fermé (`fermetureDuReglage` : une fois le dé tombé,
- *  sans plusieurs candidats). PUR. LDB 12 l.189 ; #6561 */
-export function fenetreDuTesteur(s: Jeu): { testeur: ChoixNomme } | null {
+/** La sélection des participants du Test de groupe de l'étape courante (réglage `participants` du flux qui joue l'étape,
+ *  `FENETRE_DU_JET`) : ceux qui le jettent, et pour chaque membre qui peut y participer, l'équipe que son clic pose — sans
+ *  lui s'il en est, avec lui sinon, lui seul quand il ne peut que jeter seul —, refusée avec sa raison ; `null` là où ce
+ *  réglage est fermé (`fermetureDuReglage`). PUR. LDB 12 l.187-200 ; #6561 */
+export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): { participants: SelectionNommee } | null {
   const pc = s.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const flux = etape?.jet ? FENETRE_DU_JET[etape.jet].flux : 'cascade';
-  if (!etape?.candidats || !estFluxRegle(flux) || !declarationDuReglageNomme(flux, 'testeur')
-    || fermetureDuReglage(() => s, flux, 'testeur', etape.jet ? undefined : etape.id)) return null;
+  if (!etape?.candidats || !estFluxRegle(flux) || !declarationDuReglageNomme(flux, 'participants')
+    || fermetureDuReglage(() => s, flux, 'participants', etape.jet ? undefined : etape.id)) return null;
+  const { candidats } = etape;
+  const refus = (ids: readonly string[]): string | null => {
+    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id), catalogueDu(s));
+    return 'refus' in jet ? jet.refus : null;
+  };
+  const choisies = participantsDuJet(porteurDuJetDeGroupe(s, etape));
+  const membres = [...new Set(candidats.flatMap((c) => [c.id, ...c.eligibles.map((a) => a.id)]))];
+  const optionDe = (x: string): { valeur: string[]; refus: string | null } => {
+    if (choisies.includes(x)) {
+      const sans = choisies.filter((id) => id !== x);
+      return { valeur: sans, refus: refus(sans) };
+    }
+    const avec = [...choisies, x];
+    const refusAvec = refus(avec);
+    return refusAvec === null || refus([x]) !== null ? { valeur: avec, refus: refusAvec } : { valeur: [x], refus: null };
+  };
   return {
-    testeur: {
-      geste: gesteDuReglage(flux, 'testeur'), libelle: libelleDuReglage(flux, 'testeur'), choisie: etape.actorId ?? null,
-      options: etape.candidats.map((c) => ({ valeur: c.id, libelle: nomOuAbsence(porteurParId(s, c.id), 'heros', c.id) })),
+    participants: {
+      geste: gesteDuReglage(flux, 'participants'), libelle: libelleDuReglage(flux, 'participants'), choisies,
+      options: membres.map((x) => ({ ...optionDe(x), libelle: nomOuAbsence(porteurParId(s, x), 'heros', x) })),
     },
   };
 }

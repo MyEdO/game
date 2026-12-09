@@ -568,7 +568,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         const espece = e.mode === 'heros' ? ent.heros?.species.id : especeDuPersonnage(ent);
         if (e.mode === 'carriere') {
           const especes = especesDuProfil(ent);
-          corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
+          corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : ses carrières s’ouvrent en ignorant les restrictions de race.</p>`);
         }
         if (e.mode === 'heros') corps.push(avecCadenas(choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especesDeCreation()), espece), 'profil'));
         if (e.mode === 'carriere' || e.mode === 'heros') {

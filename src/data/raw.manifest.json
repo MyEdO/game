@@ -194,12 +194,6 @@
     "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
   },
   {
-    "id": "4e/entreprises",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Entreprises (Archives of the Empire III)",
-    "ticket": "#5064"
-  },
-  {
     "id": "4e/lustrie#cites-temples-butin-et-consequences",
     "type": "raw.manifest",
     "label": "Cités-temples : butin et conséquences",
@@ -238,5 +232,19 @@
     "label": "Gabarits de Troll",
     "ticket": "#6170",
     "bloque": "Non joués : Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
+  },
+  {
+    "id": "4e/entreprises#evenements-d-entreprise-table-d100",
+    "type": "raw.manifest",
+    "label": "Événements d'Entreprise (table d100)",
+    "ticket": "#5481",
+    "bloque": "Lot F : les rangées 06-08, 11-13, 37-39, 49-51, 67-69 et 92-94 (ADE3 09 l.17-19, l.25-27, l.57-59, l.73-75, l.97-99, l.129-131) lisent une Possession ou un employé de l’Entreprise, que les niveaux ne posent pas encore : prose et `ops: []`. La perte des Possessions de 01-02 et 52-54 (ADE3 09 l.11, l.79) attend le même lot."
+  },
+  {
+    "id": "4e/entreprises#format-d-une-fiche-d-entreprise",
+    "type": "raw.manifest",
+    "label": "Format d'une fiche d'Entreprise",
+    "ticket": "#5481",
+    "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
   }
 ]

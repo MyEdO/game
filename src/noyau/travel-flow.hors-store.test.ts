@@ -65,7 +65,7 @@ import {
   type PoseDe,
   lignesDeLApplier,
 } from './cascade.testkit';
-import { skillBaseValue, testValue, soutienDetail } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
@@ -832,7 +832,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
     const nue = skillBaseValue(lead, { skill: { id: 'survie-en-exterieur' } });
     const jetee = testValue(lead, { skill: { id: 'survie-en-exterieur' } });
     expect(jetee, 'l’État mord le jet, pas le Niveau de Compétence').toBeLessThan(nue);
-    const soutien = soutienDetail(get().party, lead, { skill: { id: 'survie-en-exterieur' } });
+    const soutien = testeurDOffice({ membres: get().party, impose: lead }, { skill: { id: 'survie-en-exterieur' } }, 'horsHote')!.support;
     expect(soutien.bonus, 'le camarade éligible soutient (l.195)').toBeGreaterThan(0);
 
     const st = perilInsert('ereintant', 'perilATerreSurvie')!;
@@ -890,7 +890,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     ouvreJournee();
     const st = () => get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     expect(st().actorId, 'le plus fort est proposé').toBe('lead');
-    get().jetRegler('cascade', 'testeur', 'aide', st().id);
+    get().jetRegler('cascade', 'participants', ['aide'], st().id);
     expect(st().actorId).toBe('aide');
     const designe = st();
     const reussi = { ...designe, result: { roll: 5, target: designe.target!, sl: 3, success: true } } as typeof designe;

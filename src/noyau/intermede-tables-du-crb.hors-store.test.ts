@@ -320,16 +320,17 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
 
   it('Revenus comptés à un Standing plus haut (CRB 047 l.25)', () => {
     const r = rangee(PERSONNAGE, (x) => x.ops.some((o) => o.op === 'revenusDIntermede' && o.standing !== undefined));
-    const { s } = unHeros5e(r);
-    expect(standingDesRevenus(s(), 'A')).toBe(opDe(r, 'revenusDIntermede')!.standing);
+    const { s, h } = unHeros5e(r);
+    expect(standingDesRevenus(s(), h('A'))).toBe(opDe(r, 'revenusDIntermede')!.standing);
   });
 
   it('Revenus d’une période filtrés par carrière (CRB 046 l.41)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'revenusDIntermede' && o.carrieres !== undefined));
     const o = opDe(r, 'revenusDIntermede')!;
     const visee = o.carrieres!.find((c) => !c.endsWith('-5e'))!;
-    expect(revenusDeLaPeriode(unHeros5e(r, visee).s(), 'A').pct).toBe(o.pct);
-    expect(revenusDeLaPeriode(unHeros5e(r, 'soldat').s(), 'A').pct).toBe(0);
+    const pctDe = ({ s, h }: ReturnType<typeof unHeros5e>) => revenusDeLaPeriode(s(), h('A')).pct;
+    expect(pctDe(unHeros5e(r, visee))).toBe(o.pct);
+    expect(pctDe(unHeros5e(r, 'soldat'))).toBe(0);
   });
 
   it('dépôt réduit à la planque pour les Classes visées (CRB 046 l.81)', () => {

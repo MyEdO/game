@@ -15,8 +15,7 @@
 ## de sa famille (`modele_servi`, #4471), sinon sa boîte, et les côtés de ses cases de marches, chacun les pièces qu'il
 ## nomme du modèle d'escalier servi de sa famille, cisaillées à sa pente, en groupes d'instances
 ## (`poser_les_aretes`), chaque instance vue teinte par l'état de la meilleure des cases qu'elle sépare ; et ce que qui
-## l'instancie en cache à la caméra (`cacher`) ou en retire
-## (`retirer_les_couronnes`).
+## l'instancie en cache à la caméra (`cacher`).
 class_name VolumeDeScene
 extends Node3D
 
@@ -141,8 +140,6 @@ var _pieces_peintes := {}
 ## Les clés des arêtes cachées à la caméra (`cacher`), indexées (`aretes`, chaque clé à `true`), et celles des nappes
 ## de toit et des couronnes cachées, en tableaux (`toits`, `couronnes`).
 var _cachees := {aretes = {}, toits = [], couronnes = []}
-## Les clés des couronnes retirées (`retirer_les_couronnes`).
-var _retirees: Array = []
 ## Par maillage d'une pièce d'un modèle d'arête ou d'une boîte, sa copie que voient les instances vues de ses
 ## arêtes, et par matière, sa copie qui prend pour albédo la couleur de l'instance (`_maillage_teint`) ; oubliés avec
 ## les modèles d'arête (`_oublier_les_modeles_d_arete`).
@@ -216,7 +213,7 @@ static func _relever_les_matieres(geometrie: Dictionary, matieres: Dictionary) -
 ## la case (0, 0) du plateau, ses morceaux, ses nappes de toit et ses couronnes réconciliés par clé (`reconcilier`) : un
 ## posé dont l'empreinte n'a pas bougé reste, un reçu (`recus`, la réponse de `morceaux` : `{ volume, toits, couronnes }`)
 ## se pose à la place, une clé partie du manifeste quitte l'arbre. Chaque morceau (`_morceau`) et chaque nappe
-## (`_nappe`) cachés si `cacher` les nomme, chaque couronne retirée si `retirer_les_couronnes` la nomme ; la vision posée
+## (`_nappe`) cachés si `cacher` les nomme ; la vision posée
 ## (`voir`) liée à l'échelle du volume.
 func poser(monde: Dictionary, recus: Dictionary) -> void:
 	_secours_des_decors = monde.monde.get("secoursDecors", {})
@@ -944,19 +941,11 @@ func cacher(aretes: Array, toits: Array, couronnes: Array) -> void:
 		retire.emit()
 
 
-## Chaque couronne que `cles` nomme retirée, ni vue ni ombre ; montrée sinon, et de même pour celles qui se poseront.
-func retirer_les_couronnes(cles: Array) -> void:
-	_retirees = cles
-	_montrer_le_pose()
-
-
 func _montrer_le_pose() -> void:
 	for groupe: Node3D in _aretes.get_children():
 		_ecrire_les_instances(groupe)
 	_cacher_sous(_toits, _cachees.toits)
 	_cacher_sous(_couronnes, _cachees.couronnes)
-	for couronne: Node3D in _couronnes.get_children():
-		couronne.visible = not _retirees.has(couronne.get_meta("cle"))
 
 
 ## Ce qui est posé : le nombre de triangles peints des morceaux posés, masqués compris, d'arêtes posées et de pièces
@@ -976,7 +965,7 @@ func ce_qui_est_pose() -> Dictionary:
 		cotesDeMarches = poses.escaliers.size(),
 		piecesDeToit = poses.toits.size(),
 		toits = _toits.get_child_count(),
-		couronnes = _couronnes.get_children().filter(func(couronne: Node3D) -> bool: return couronne.visible).size(),
+		couronnes = _couronnes.get_child_count(),
 	}
 
 

@@ -22,6 +22,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { z } from 'zod';
 import { OBJETS_DU_PROJET, ouReserve, qualiteDeReposSchema, rectDeCasesSchema, roleAmbiantSchema } from '../grammaire/valeurs';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
+import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
 import {
   amateurSchema,
   charKeySchema,
@@ -84,8 +85,6 @@ export type Terrain = string & {};
 const NOEUDS = { collection: 'nodes', catalogue: 'nœuds du dialogue' } as const satisfies PorteeLocale;
 /** Les pièces que désignent les étages et façades des bâtiments de la scène. */
 export const PIECES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones intérieures de la scène', retient: [{ champ: 'presentation', vaut: 'interior' }] } as const satisfies PorteeLocale;
-/** Les membres de la rencontre, que désigne la cible de son objectif `woundsThreshold`. #3606 */
-export const MEMBRES_DE_LA_RENCONTRE = { collection: 'members', catalogue: 'membres de la rencontre' } as const satisfies PorteeLocale;
 /** Les montures de la rencontre, ses membres qui portent `mount`, que désigne la monture chevauchée d'un membre. #3606 */
 export const MONTURES_DE_LA_RENCONTRE = { collection: 'members', catalogue: 'montures de la rencontre', retient: [{ champ: 'mount' }] } as const satisfies PorteeLocale;
 /** Les portées locales qu'ouvre la rencontre (`encounterDefSchema`) : ses membres, chacun désigné par l'id de son
@@ -449,8 +448,9 @@ export const roofProfileSchema = enumNomme({
   shed: 'Appentis (shed) — 1 pan',
   flat: 'Terrasse (flat) — plat',
 });
-/** Côté d'égout bas (OBLIGATOIRE pour `shed`, ignoré sinon). */
-export const eaveSideSchema = z.enum(['N', 'E', 'S', 'O']);
+/** Côté d'égout bas (OBLIGATOIRE pour `shed`, ignoré sinon) : un côté de l'emprise, ou `cour`, l'égout qui fait le
+ *  tour des cours que l'emprise enclôt (appentis de cloître : faîte au bord extérieur, noues aux angles). */
+export const eaveSideSchema = z.enum(['N', 'E', 'S', 'O', 'cour']);
 /**
  * Matière de COUVERTURE d'une masse : `ref('material')` sur la sous-liste `roof` de `materials.json` (une
  * matière de décor ou de relief posée sur un toit n'entre pas). La FORME DE SORTIE est DÉCLARÉE `{ id: string }`
@@ -799,7 +799,11 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   butinDesVaincus: z.literal(true).optional(),
   /** Camp adverse tenu par une compagnie de héros, nommée au lancement : le point d'entrée où il se déploie. #5252, D3 de #5199 */
   adversaire: ref(POINTS_D_ENTREE_DE_LA_SCENE).optional(),
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" } });
+  /** MSRC 14 l.159-161 */
+  grappins: z.array(grappinsDeRencontreSchema).optional(),
+  /** MSRC 14 l.163-165 */
+  deroute: moraleDeRencontreSchema.optional(),
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 

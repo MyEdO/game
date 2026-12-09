@@ -21,9 +21,10 @@
  */
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
+import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import type { Status } from '../../engine/money';
+import { formatMoney, fromBrass, toBrass, type Money, type Status } from '../../engine/money';
+import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import {
   rangeesAdmissibles,
   randomSpeciesTable,
@@ -180,6 +181,9 @@ export interface CreatorDraft
    *  d'agentivité : le montant, bien que déterministe côté `draftWealth`, ne s'affiche PLUS avant
    *  que le joueur ait pressé « Tirer aux dés » — jamais un résultat pré-rempli au montage). */
   wealthRoll?: boolean;
+  /** L'Entreprise de départ choisie (`withEntrepriseDeDepart`), son apport débité de la bourse tirée (`richesseDeDepart`).
+   *  ADE3 06 l.20 */
+  entrepriseDeDepart?: EntrepriseDeDepart;
   // 6) Détails
   label: string;
   motivation: string;
@@ -972,6 +976,27 @@ export function rollDraftWealth(d: CreatorDraft): CreatorDraft {
   return d.wealthRoll ? d : { ...d, wealthRoll: true };
 }
 
+/** Le brouillon `d` qui fonde l'Entreprise de départ `e`, ou aucune (`null`). ADE3 06 l.20 */
+export function withEntrepriseDeDepart(d: CreatorDraft, e: EntrepriseDeDepart | null): CreatorDraft {
+  const { entrepriseDeDepart: _, ...sans } = d;
+  return e ? { ...sans, entrepriseDeDepart: e } : sans;
+}
+
+/** La richesse de départ du brouillon `d` au Statut du niveau `niveau` (`draftWealth`), l'apport de son Entreprise de
+ *  départ débité. ADE3 06 l.20 ; LDB 05 l.578 */
+export function richesseDeDepart(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): Money {
+  const { montant } = draftWealth(d, niveau, cat);
+  return d.entrepriseDeDepart ? fromBrass(toBrass(montant) - d.entrepriseDeDepart.apport) : montant;
+}
+
+/** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, puis le refus de
+ *  l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 */
+function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): string | null {
+  return e.apport > toBrass(draftWealth(d, 1, cat).montant)
+    ? t('entreprise.apportHorsRichesse', { cost: formatMoney(fromBrass(e.apport)) })
+    : refusDeLEntrepriseDeDepart(e, cat);
+}
+
 /** Les dotations du brouillon : celles de sa classe et de son Niveau 1, puis celles du Niveau 2 retenues
  *  (`dotationsDuNiveauSuivant`) — la liste que `createHero` dote. LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
 export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
@@ -1126,7 +1151,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (!d.wealthRoll) return t('crea.tirerBourse');
     const unresolved = unresolvedTrappingSlots(d, cat);
     if (unresolved.length) return t('crea.choisirOption', { option: unresolved[0] });
-    return null;
+    return d.entrepriseDeDepart ? refusDeLEntrepriseDuBrouillon(d, d.entrepriseDeDepart, cat) : null;
   },
   details: ({ d }) => {
     if (!d.label.trim()) return t('crea.nommerPersonnage');
@@ -1202,6 +1227,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     idNeuf,
   }, cat);
   if (d.star) hero.star = d.star;
+  if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
   return hero;
 }
 

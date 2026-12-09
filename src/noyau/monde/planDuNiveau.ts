@@ -40,7 +40,7 @@ import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgre
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 
 /** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucune Activité d'interlude à dépenser. */
-export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, interlude: null, party: [], horsPartie: true };
+export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, interlude: null, party: [], bank: [], entreprises: {}, worldMap: null, horsPartie: true };
 
 type PlanDeCarriere = EntreeDuDataset<'plansDeCarriere'>;
 

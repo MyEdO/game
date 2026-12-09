@@ -254,16 +254,16 @@ export interface SalleAChoix<A extends string> {
 }
 
 /** MyEdO/game#4961 */
-const LAME: FluxDEpreuve['echec'] = { kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'wounds', amount: 4 }] } };
+const LAME: FluxDEpreuve['echec'] = { kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 4 }] } };
 const RIEN: FluxDEpreuve['echec'] = { kind: 'sequence', etapes: [] };
 const epreuve = (label: string, skill: string, difficulty: NonNullable<FluxDEpreuve['test']['difficulty']>, echec: FluxDEpreuve['echec'] = LAME): Epreuve =>
   ({ label, flux: { kind: 'test', test: { skill: { id: skill }, difficulty }, reussite: RIEN, echec } });
 
 /** LDB 19 l.29 ; LDB 19 l.48-51 */
 const PROFANATION = (nature: 'physique' | 'spirituelle'): FluxDEpreuve['echec'] =>
-  ({ kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'corruptionExposure', level: 'moderee', nature }] } });
+  ({ kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'corruptionExposure', level: 'moderee', nature }] } });
 /** LDB 20 l.11 */
-const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'exposeDisease', disease: { id: maladie } }] } });
+const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'exposeDisease', disease: { id: maladie } }] } });
 
 const DECLENCHE = 'Une pierre bascule et une lame jaillit du mur : le piège se déclenche, la bourse reste hors d’atteinte.';
 /** Valeurs d'adaptation : la cache piégée de la salle `tresor` ; les rencontres (`RENCONTRES`) : les voyageurs de la

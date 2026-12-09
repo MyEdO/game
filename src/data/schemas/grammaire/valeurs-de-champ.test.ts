@@ -297,6 +297,24 @@ const NOMMES = [
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
+  // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
+  // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
+  'jusquALaFin',
+  'cloture|aventure|durable',
+  'investisseurs',
+  // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
+  // l'Entreprise (ADE3 10 l.31 ; ADE3 17 l.37).
+  'cloture|aventure',
+  'cout|interet',
+  // `condition.pourLaProchaineAventure`, `suiteDEvenement.quand`, `tirageCommun.cible` (#5481) : l'État posé au début de
+  // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du seul héros visé (ADE3 12 l.35 ; ADE3 11 l.27 ;
+  // ADE3 18 l.31).
+  'pendant',
+  'interludeSuivant',
+  'heros',
+  // `revenusInterdits.sourceVisee`, `statutDeSource.sourceVisee` (#5481) : la Source visée par une rangée d'événement.
+  'laPlusPrise',
+  'auChoix',
   'held|mainHand',
   'magic',
   'maxUnits',
@@ -340,6 +358,8 @@ const NOMMES = [
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
+  // `defs/tables.ts` (#5481) : le `kind` d'une table.
+  'tiree|parValeur',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
@@ -363,7 +383,7 @@ const NOMMES = [
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|testeur|target|caster',
+  'groupe|porteurs|heros|navire|membreAuHasard|participants|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
@@ -400,7 +420,7 @@ const NOMMES = [
 const VOCABULAIRES_SANS_LIBELLES: string[] = [
   '5m|10m|unite',
   '>=|<=|==|<|>',
-  'N|E|S|O',
+  'N|E|S|O|cour',
   'N|E|\\|/',
   'Variable|Personnelle|Très courte|Courte|Moyenne|Longue|Très longue|Considérable',
   'X|V',

@@ -179,12 +179,10 @@ export const especeDuPersonnage = (ent: SceneEntity): string | undefined =>
 /** `ent` d'espèce `espece` (`appearance.species`). */
 export const dEspece = (ent: SceneEntity, espece: string): SceneEntity => ({ ...ent, appearance: { ...ent.appearance, species: espece } });
 
-/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`), toutes celles qu'ouvre leur règle si `ignorer` ;
- *  aucune sans espèce. */
-export function carrieresOuvertes(espece: string | undefined, ignorer: boolean): Choix[] {
-  const sp = entreeDe('species', espece, catalogue());
-  return sp ? options(careersForSpecies(sp, ignorer, catalogue())) : [];
-}
+/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`), aucune sans espèce ; toutes celles qu'ouvre leur
+ *  règle si `ignorer`, espèce ou non. MyEdO/game#6619 */
+export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean): Choix[] =>
+  options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue()));
 
 /** Les Niveaux de la carrière `id`, et leur libellé. */
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.level, label: l.label }));

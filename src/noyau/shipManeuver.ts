@@ -338,7 +338,7 @@ export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: C
 }
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`). */
-const RAISON_DU_REFUS = {
+export const RAISON_DU_REFUS = {
   horsDeLaZone: 'shipManv.refusHorsDeLaZone',
   echouage: 'shipManv.refusEchouage',
   occupee: 'shipManv.refusOccupee',
@@ -372,7 +372,7 @@ export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemande
 }
 
 /** Le refus de la pose `vers` du navire posé `hull` (`refusDeLaPose`), ou `null` quand il s'y porte (`porterLeNavire`). */
-function manoeuvrerLeNavirePose(get: Get, set: Set, hull: Combatant, vers: PoseDemandee): RefusDePose | null {
+export function manoeuvrerLeNavirePose(get: Get, set: Set, hull: Combatant, vers: PoseDemandee): RefusDePose | null {
   const { battle, catalogue: cat } = get();
   const scene = garanti(get().scene, hull.id, 'scène du navire posé');
   const auteur = garanti(sceneAuteurDuRegistre(scene.id), scene.id, 'scène auteur du navire posé');

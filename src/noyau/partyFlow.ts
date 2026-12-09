@@ -153,7 +153,7 @@ import {
   type PlaceDuHeros,
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
-import { poserLesBiensDuHeros } from './tenueFlow';
+import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import {
   aRecuLeDestinDeLaSuccession,
   etatDuHerosRetire,
@@ -1088,7 +1088,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
  *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202) ; sa compagnie en reçoit
  *  l'offrande (`poserLOffrande`), et ses biens tiennent les établissements que la carte leur réserve
- *  (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est recruté. */
+ *  (`poserLesBiensDuHeros`, MyEdO/game#5484), son Entreprise de départ posée (`poserLEntrepriseDeDepart`,
+ *  MyEdO/game#5481). Rend `true` s'il est recruté. */
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1120,6 +1121,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     });
   }
   poserLesBiensDuHeros(get, set, recrute);
+  poserLEntrepriseDeDepart(get, set, recrute);
   creditBourse(get, set, recrute.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
@@ -1451,9 +1453,11 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
  *  passe du siège qui décide (`decidingSeat`, qui possède `heroId`) au remplaçant (l'ancien id est libéré).
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
  *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
- *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle. Un id
+ *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle, et son
+ *  Entreprise de départ, que la Richesse de départ a payée (ADE3 06 l.20). Un id
  *  déjà placé est refusé et dit (`refusDejaPlace`). Les biens du remplaçant tiennent les établissements que la carte leur
- *  réserve (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est remplacé. */
+ *  réserve (`poserLesBiensDuHeros`, MyEdO/game#5484), son Entreprise de départ posée (`poserLEntrepriseDeDepart`,
+ *  MyEdO/game#5481). Rend `true` s'il est remplacé. */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): boolean {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const verdict = verdictDEngagement(get(), heros);
@@ -1470,7 +1474,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   const patron = memeHeros ? sortant.patron : undefined;
   const { heros: remplace, successionDeDestinee } = memeHeros ? {
     heros: {
-      ...bati, patron, destinee: sortant.destinee,
+      ...bati, patron, destinee: sortant.destinee, entrepriseDeDepart: sortant.entrepriseDeDepart,
       ...(aRecuLeDestinDeLaSuccession(s.successionDeDestinee, heroId) ? { fate: sortant.fate } : {}),
     },
     successionDeDestinee: s.successionDeDestinee,
@@ -1493,6 +1497,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
   poserLesBiensDuHeros(get, set, remplace);
+  poserLEntrepriseDeDepart(get, set, remplace);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;
 }

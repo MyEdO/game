@@ -33,20 +33,21 @@ const dessinDArete = z.string().superRefine((svg, ctx) => {
 export const file = 'structureAppearance.json';
 export const famille = 'entite';
 
-/** Parties SURCHARGEABLES par `relief.jut`/`relief.thick` : les 16 parties des familles `saillie` et
- *  `traversant`. Les 8 parties de la famille `matiere` (`face, poteau, couronnement, jambage, parapet,
+/** Parties SURCHARGEABLES par `relief.jut`/`relief.thick` : les 15 parties des familles `saillie` et
+ *  `traversant`. Les 9 parties de la famille `matiere` (`face, poteau, couronnement, jambage, parapet, bande,
  *  arase, merlon, joint`) en sont ABSENTES : leur volume EST celui du mur (`wallPartDepthM` rend `wallM` sans
- *  lire la surcharge) — c'est `relief.wallM` qui règle celui-là, pour toutes à la fois. Les y admettre
+ *  lire la surcharge, `relief.wallM` le règle pour toutes à la fois) ou celui de sa couronne (`parapet`). Les y admettre
  *  au schéma promettait une surcharge qui n'agit sur rien. */
+const PARTIES_DE_MATIERE = ['face', 'poteau', 'couronnement', 'jambage', 'parapet', 'bande', 'arase', 'merlon', 'joint'] as const satisfies readonly WallPart[];
 export const RELIEF_PART_KEYS = WALL_PARTS.filter(
-  (k) => !(['face', 'poteau', 'couronnement', 'jambage', 'parapet', 'arase', 'merlon', 'joint'] as readonly string[]).includes(k),
-) as Exclude<WallPart, 'face' | 'poteau' | 'couronnement' | 'jambage' | 'parapet' | 'arase' | 'merlon' | 'joint'>[];
+  (k) => !(PARTIES_DE_MATIERE as readonly string[]).includes(k),
+) as Exclude<WallPart, (typeof PARTIES_DE_MATIERE)[number]>[];
 
 /** Profondeur (m) par partie, toutes optionnelles, AUCUNE clé étrangère (`strictObject`). */
 const reliefParPartie = nommerChamps(z.strictObject(
   tableTotale(RELIEF_PART_KEYS, () => z.number().optional()),
 ), {
-  ...tableTotale(RELIEF_PART_KEYS, (partie) => ({ label: { panneau: 'Panneau', moulure: 'Moulure', plinthe: 'Plinthe', chambranle: 'Chambranle', vantail: 'Vantail', 'vantail-planche': 'Planche de vantail', poignee: 'Poignée', vitre: 'Vitre', meneau: 'Meneau', bande: 'Bande', linteau: 'Linteau', 'herse-barreau': 'Barreau de herse', 'herse-traverse': 'Traverse de herse', seuil: 'Seuil', gravats: 'Gravats', 'gravats-tas': 'Tas de gravats' }[partie] })),
+  ...tableTotale(RELIEF_PART_KEYS, (partie) => ({ label: { panneau: 'Panneau', moulure: 'Moulure', plinthe: 'Plinthe', chambranle: 'Chambranle', vantail: 'Vantail', 'vantail-planche': 'Planche de vantail', poignee: 'Poignée', vitre: 'Vitre', meneau: 'Meneau', linteau: 'Linteau', 'herse-barreau': 'Barreau de herse', 'herse-traverse': 'Traverse de herse', seuil: 'Seuil', gravats: 'Gravats', 'gravats-tas': 'Tas de gravats' }[partie] })),
 });
 
 /** La famille du kit 3D d'une apparence : le modèle `arete--<famille>` dont l'hôte pose les pièces (#4471), sinon une
@@ -97,19 +98,21 @@ const doc = document(
     parapet: nommerChamps(z
       .strictObject({
         heightLevelFrac: z.number(),
-        merlonCount: z.number(),
-        merlonStep: z.number(),
+        epaisseurM: z.number().positive(),
+        merlonM: z.number().positive(),
+        creneauM: z.number().positive(),
         merlonHeightPx: z.number(),
-        bandThickPx: z.number(),
-        parapetBandFrac: z.number(),
+        cordonM: z.number().positive(),
+        cordonSaillieM: z.number().positive(),
         arasePx: z.number(),
       }), {
       heightLevelFrac: { label: 'Hauteur (fraction de niveau)' },
-      merlonCount: { label: 'Nombre de merlons' },
-      merlonStep: { label: 'Espacement des merlons' },
+      epaisseurM: { label: 'Épaisseur du parapet (m)' },
+      merlonM: { label: 'Longueur d’un merlon (m)' },
+      creneauM: { label: 'Largeur d’un créneau (m)' },
       merlonHeightPx: { label: 'Hauteur des merlons (px)' },
-      bandThickPx: { label: 'Épaisseur des bandes (px)' },
-      parapetBandFrac: { label: 'Bande de parapet (fraction)' },
+      cordonM: { label: 'Hauteur du cordon au pied du parapet (m)' },
+      cordonSaillieM: { label: 'Saillie du cordon (m)' },
       arasePx: { label: 'Arase (px)' },
     })
       .optional(),
@@ -183,7 +186,7 @@ const doc = document(
       label: 'Habillage bois',
       hint: 'Teintes de panneau, cadre/chambranle, couronnement, plinthe et gravats en bois',
     },
-    parapet: { label: 'Parapet', hint: 'Hauteur, merlons et bandes du parapet' },
+    parapet: { label: 'Parapet', hint: 'Hauteur, épaisseur, merlons, créneaux et cordon du parapet' },
     door: { label: 'Porte', hint: 'Ouverture, linteau, jambages, vantail, poignée et herse' },
     window: { label: 'Fenêtre', hint: 'Vitre, bois des vantaux et meneau' },
     relief: {

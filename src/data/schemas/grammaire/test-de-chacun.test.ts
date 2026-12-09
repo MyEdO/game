@@ -1,6 +1,6 @@
 /**
  * Le Test que chaque héros fait (`chacun`) n'est exprimable que dans un Flow que `runFlow` joue (famille
- * `REGIMES_DE_SCENE`) ; toute autre famille le refuse au parse. Sous lui, aucune feuille ne vise « le testeur » : il en a
+ * `REGIMES_DE_SCENE`) ; toute autre famille le refuse au parse. Sous lui, aucune feuille ne vise « les participants » : il en a
  * N. EDOC 08 l.227
  */
 import { describe, expect, it } from 'vitest';
@@ -38,14 +38,14 @@ describe('Test `chacun` : la famille que `runFlow` joue seule l’admet', () => 
   });
 });
 
-describe('Test `chacun` : aucune feuille ne vise « le testeur » dans ses branches', () => {
-  it('une feuille `on:testeur` sous `chacun` est refusée à son chemin', () => {
-    const r = parse(rangeeDeRencontreSchema, rangee(test(true, feuille('testeur'))));
+describe('Test `chacun` : aucune feuille ne vise « les participants » dans ses branches', () => {
+  it('une feuille `on:participants` sous `chacun` est refusée à son chemin', () => {
+    const r = parse(rangeeDeRencontreSchema, rangee(test(true, feuille('participants'))));
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toContain('consequence.echec.effet.on');
   });
 
-  it('sous un Test à testeur unique imbriqué dans la branche, elle vise ce testeur-là', () => {
-    expect(parse(rangeeDeRencontreSchema, rangee(test(true, test(false, feuille('testeur'))))).success).toBe(true);
+  it('sous un Test à testeur unique imbriqué dans la branche, elle vise ses participants', () => {
+    expect(parse(rangeeDeRencontreSchema, rangee(test(true, test(false, feuille('participants'))))).success).toBe(true);
   });
 });

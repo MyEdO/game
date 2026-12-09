@@ -18,7 +18,7 @@ import {
   sortsImprimes,
   type SceneEntity,
 } from '../../../src/noyau';
-import { brouillonDuPJ, ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
+import { brouillonDuPJ, especesDuProfil, ficheDIndividuNomme, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
@@ -88,6 +88,21 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     cocher(racine, 'ignorer', true);
     expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
+  });
+
+  it('PNJ de carrière d’un profil sans espèce : les restrictions de race ignorées, toutes les carrières ouvertes (#6619)', () => {
+    const sansEspece = profils.find((p) => !especesDuProfil(personnageDuProfil(p.id)).length)!.id;
+    const toutes = careersForSpecies(undefined, true, cat);
+    const racine = page();
+    choisir(racine, 'profil', sansEspece);
+    presser(racine, 'mode', 'carriere');
+    cocher(racine, 'ignorer', true);
+    presser(racine, 'ajouterCarriere');
+    expect(new Set(cles(racine, 'carriere'))).toEqual(new Set(toutes.map((c) => c.id)));
+    choisir(racine, 'carriere', toutes[1].id);
+    const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: sansEspece }, carrieres: { [toutes[1].id]: 1 } };
+    montreLaFiche(racine, ent);
+    expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
   });
 
   it('façon PJ, la troupe aux profils variés : chaque membre la fiche d’un brouillon neuf tiré sur sa graine, portée au Niveau du parcours (#6606)', () => {
