@@ -2049,7 +2049,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
         beforeMinute: z.number().optional(),
       }), { afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'conditionDe', 'condition.time.window'),
     }), { kind: { label: "type"  }, window: { label: "créneau horaire" } }), 'conditionDe', 'condition.time')),
-    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema, count: z.number().optional(), portee: porteeDeCotisationSchema.optional() }), { kind: { label: "type"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }), 'conditionDe', 'condition.hasItem')),
+    // EDOC 08 l.163 ; MDG 15 l.290
+    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema, count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional() }), { kind: { label: "type"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" } }), 'conditionDe', 'condition.hasItem')),
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
       portee: porteeDeCotisationSchema.optional(),

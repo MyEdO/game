@@ -752,6 +752,9 @@ Dessiner une carte revendable et utile à l'orientation. **Test de Métier (Cart
 
 > « Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation. » — `MDG 15 l.290`
 
+Lecture maison, révisable : les « deux ports désignés » sont ceux du voyage en cours. La carte a pour sujet la route
+maritime de ce voyage, et ses +2 DR ne valent que sur elle.
+
 **Option Planque** : pendant la confection de la carte, on peut tenter **gratuitement** l'Activité *Opérations bancaires : Planque* pour cacher un butin à un endroit indiqué sur la carte. Le trésor est sûr tant qu'on conserve la carte, mais si elle tombe en de mauvaises mains, le butin est **découvert sur un 50 ou moins** (au lieu du 10 ou moins habituel) au lancer d'1d100.
 
 > « si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100. » — `MDG 15 l.292`

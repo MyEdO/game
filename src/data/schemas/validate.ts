@@ -18,7 +18,7 @@ import { exigeProvenanceExclusive, type Provenance } from './grammaire/document'
 import { defDe, descendre, enfantsDe, estConteneur, ouverts, pasDeDonnee } from './grammaire/descente';
 import { cleDesLibelles, cleDesSpecs, lireCleDEspace } from './grammaire/cle-d-espace';
 import { dependancesDuRaffinement } from './grammaire/ref';
-import { SOURCES_DE_SPECS } from './grammaire/sourcesDeSpecs';
+import { SOURCES_AU_CATALOGUE } from './grammaire/sourcesDeSpecs';
 import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeudsDeLElement, type EspaceDeNoms } from './grammaire/collection-cle';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
 import { valeursDe, valeursSous, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
@@ -173,7 +173,7 @@ function indexerLecteursDesCatalogues(): LecteursDesCatalogues {
   return { directs, specialisations };
 }
 
-const FICHIERS_DES_UNIVERS_DE_SPECS = new Set(Object.values(SOURCES_DE_SPECS).flatMap((source) =>
+const FICHIERS_DES_UNIVERS_DE_SPECS = new Set(SOURCES_AU_CATALOGUE.flatMap(([, source]) =>
   [source.univers, cleDesLibellesDeLaSource(source)].map((espace) => lireCleDEspace(espace).fichier),
 ));
 

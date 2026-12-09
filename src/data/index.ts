@@ -39,7 +39,7 @@ import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
 } from './schemas/grammaire/valeurs';
-import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
+import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from './schemas/grammaire/sourcesDeSpecs';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
@@ -1506,13 +1506,15 @@ export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: stri
 /** UNE source de spéc, lue sur sa déclaration (`SOURCES_DE_SPECS`) : `pool()` = ids CHOISISSABLES par un
  *  joueur ; `label()` = affichage ; `entree()` = l'entrée de l'univers qu'un id nomme, lue sur la racine
  *  vivante de son document (`entreeDeRacine`) ; aucune hors d'une source `resoutEnEntree` (vocabulaire, niche). `admetEntree()` juge
- *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Le pool borne le CHOIX joueur ;
+ *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Une source de lieux n'a ni pool, ni entrée :
+ *  son sujet se pose en jeu. Le pool borne le CHOIX joueur ;
  *  l'univers (⊇ pool) est le catalogue de l'entrée qui la déclare (`catalogueSpecs`, `grammaire/ref.ts`), le
  *  Triton compris (MDG 16 l.301). */
 export const SPEC_SOURCES = tableTotale(
   Object.keys(SOURCES_DE_SPECS) as SpecsSource[],
   (src): { pool(): string[]; label(id: string): string; entree(id: string): Readonly<Record<string, unknown>> | undefined; admetEntree(entree: { readonly id: string }): boolean } => {
-    const decl: SourceDeSpecs = SOURCES_DE_SPECS[src];
+    if (!sourceAuCatalogue(src)) return { pool: () => [], label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()), entree: () => undefined, admetEntree: () => false };
+    const decl: SourceDeCatalogue = SOURCES_DE_SPECS[src];
     const { fichier, filtre } = lireCleDEspace(decl.univers);
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
@@ -1524,6 +1526,7 @@ export const SPEC_SOURCES = tableTotale(
   },
 );
 export function specIdByLabel(label: string, source: SpecsSource, cat: Catalogue): string | undefined {
+  if (!sourceAuCatalogue(source)) return undefined;
   const cle = norm(label);
   return [...(idsDeLEspaceSous(SOURCES_DE_SPECS[source].univers, cat) ?? [])]
     .find((id) => norm(libelleDeSpecSource(source, id, cat)) === cle);

@@ -37,7 +37,7 @@ import {
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { bestForTests, testValue, skillBaseValue, possesses, type TestDesigne } from '../engine/skills';
+import { meilleurTestDe, testValue, skillBaseValue, possesses, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -809,9 +809,9 @@ export function testsDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuP
   });
 }
 
-/** Le Test du Distraire de `mover` qui vaut le plus (`bestForTests`), celui qu'il mène par défaut. CRB 021 l.199 */
+/** Le Test du Distraire de `mover` qui vaut le plus (`meilleurTestDe`), celui qu'il mène par défaut. CRB 021 l.199 */
 export function meilleurTestDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  return bestForTests([mover], testsDuDistraire(mover, cat).map((skill) => ({ skill })), undefined, cat)?.test.skill;
+  return meilleurTestDe(mover, testsDuDistraire(mover, cat).map((skill) => ({ skill })), undefined, cat)?.test.skill;
 }
 
 /**

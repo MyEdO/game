@@ -59,12 +59,8 @@ import {
 } from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
-  bestForTests,
-  partyBest,
-  soutenuPar,
   peutTenter,
   possesses,
-  soutienDuMeneurEtendu,
   isSocialTest,
   socialPsychLabel,
   socialPsychLines,
@@ -244,7 +240,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
+import { stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -592,7 +588,7 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
   // ZI 13 l.316 : sans MJ, le récolteur joue sa meilleure Compétence admise (choix d'ingénierie de l'orchestrateur).
   const admis = testsDeRecolte(c);
-  const { skill } = bestForTests(get().party, admis, undefined, cat)?.test ?? admis[0];
+  const { skill } = testeurDOffice({ membres: get().party, sansSoutien: true }, admis.map((test) => ({ test })), 'competence', cat)?.voie.test ?? admis[0];
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
     { skill, difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },
@@ -2079,16 +2075,21 @@ function soutiensPossibles(s: EtatDeJeu, a: Combatant): Combatant[] {
   return s.battle && !s.battle.over ? acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead) : groupeEnJeu(s);
 }
 
-/** Le meneur du Test étendu `e`, choisi dans le groupe engagé (`groupeEnJeu`) et soutenu par `soutiensPossibles`, et sa
- *  Difficulté, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le ferme
- *  (`resoudreFlowTest`). LDB 12 l.187-200 ; PUR. */
-function meneurDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { best: NonNullable<ReturnType<typeof soutenuPar>>; difficulty: Difficulty } | { refus: string } {
+/** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
+ *  Difficulté, et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
+ *  ferme au proposé (`resoudreFlowTest`). LDB 12 l.170-200 ; PUR. */
+function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: CandidatDuTest; candidats: CandidatDuTest[] } | { refus: string } {
   const cat = catalogueDu(s);
-  const meneur = partyBest(groupeEnJeu(s), e, undefined, undefined, cat);
-  const best = meneur ? soutenuPar(soutiensPossibles(s, meneur.actor), meneur, e, adjacentAuMeneur(s, meneur.actor, cat), cat) : null;
-  if (!best) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
-  const { joue, difficulty } = resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet: best.actor, groupe: s.party, catalogue: cat });
-  return joue ? { best, difficulty } : { refus: t('eff.testEtenduFerme', { label: e.label }) };
+  const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
+  const groupe = candidatsDuTest({
+    membres: groupeEnJeu(s),
+    soutiens: (testeur) => soutiensPossibles(s, testeur),
+    eligible: (aidant, testeur) => adjacentAuMeneur(s, testeur, cat)?.(aidant) ?? true,
+    etendu: true,
+  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
+  if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
+  if (!decisionDe(groupe.acteur).joue) return { refus: t('eff.testEtenduFerme', { label: e.label }) };
+  return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
 }
 
 /** Les héros vivants qui enfoncent la porte de l'effet `forceDoor`. EDO Append. 2 */
@@ -3144,21 +3145,20 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   extendedTest: {
     group: 'Tests', label: libelleEffet('extendedTest'), icon: 'interface/cle',
     make: (cat) => ({ type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter la serrure', drCible: 5, flag: '', stake: enjeuDuTestEtendu(cat) }),
-    refusDOuverture: (e, s) => { const meneur = meneurDuTestEtendu(s, e); return 'refus' in meneur ? meneur.refus : null; },
+    refusDOuverture: (e, s) => { const groupe = candidatsDuTestEtendu(s, e); return 'refus' in groupe ? groupe.refus : null; },
     apply: (e, env) => {
-      // Test ÉTENDU (LDB 12 l.187-200) : `meneurDuTestEtendu` (meneur, Soutien, adjacence l.196).
-      const meneur = meneurDuTestEtendu(env.get(), e);
-      if ('refus' in meneur) return;
-      const { best, difficulty } = meneur;
+      // LDB 12 l.170-200 ; CRB 076 l.115
+      const groupe = candidatsDuTestEtendu(env.get(), e);
+      if ('refus' in groupe) return;
+      const { propose, candidats } = groupe;
       const cat = env.get().catalogue;
-      // Cible montée par le MONTEUR CANONIQUE : la valeur SOUTENUE de `soutenuPar` se déclare avec
-      // son Soutien, l'écrêtage est celui de `rollTest` (`clampTarget`), plus une borne recopiée ici.
-      // Au `5e`, l'aide d'un Test étendu n'est pas un Avantage : chaque aidant jette son propre Test (CRB 076 l.115).
-      const test = { skill: e.skill, characteristic: e.characteristic };
-      const soutien = soutienDuMeneurEtendu(best.support);
-      const ligne = rollStep({ actor: best.actor, test, difficulty, valeur: best.value, soutien }, cat);
-      const aidants = !soutien ? best.support.ids.map((id) => ({ id, ...cibleMesuree(rollStep({ actor: garanti(porteurParId(env.get(), id), id, 'aidant du Test étendu'), test, difficulty }, cat)) })) : [];
-      env.get().ouvrirLeTestEtendu({ actorId: best.actor.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'), ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}), ...cibleMesuree(ligne), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat), ...(aidants.length ? { aidants } : best.support.count > 0 ? { support: best.support } : {}) });
+      env.get().ouvrirLeTestEtendu({
+        actorId: propose.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'),
+        ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}),
+        ...cibleMesuree(propose), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat),
+        ...(propose.aidants ? { aidants: propose.aidants } : propose.support ? { support: propose.support } : {}),
+        ...(candidats.length > 1 ? { candidats } : {}),
+      });
     },
   },
   forceDoor: {

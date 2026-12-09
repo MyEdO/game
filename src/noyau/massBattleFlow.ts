@@ -30,15 +30,14 @@ import { d100, rollDice, type RNG } from '../engine/dice';
 import {
   testValue,
   skillBaseValue,
-  bestForTests,
-  bestForCombined,
-  bestAssistedOption,
+  meilleurTestDe,
   peutTenter,
   refusPersonneNePeutTenter,
   type SupportDetail,
   type TestDesigne,
 } from '../engine/skills';
 import { isStructure } from '../engine/structures';
+import { testeurDOffice } from './rollSeam';
 import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
@@ -537,20 +536,19 @@ function battleActionRefus(mb: MassBattleState, party: Combatant[], def: Activit
   return (posted.length ? posted : party).some((c) => peutTenterAction(c, def, cat)) ? null : refusTenterAction(posted, def);
 }
 
-/** Sélectionne l'équipe SOUTENUE (Soutien LDB 12) d'une Scène de Round : les PJ POSTÉS (à défaut le meilleur
- *  PJ SEUL), puis la meilleure option assistée. Personne qui puisse tenter : refus nommé au journal, `null`.
- *  Source UNIQUE du motif crew→solo→team→picked des Scènes (multi-PJ l.116-118, tenue l.161). */
+/** L'équipe d'une Scène de Round et son testeur d'office : les PJ POSTÉS, soutenus (LDB 12 l.187-200), à défaut le
+ *  testeur seul du groupe, sur le Test au choix qu'il prend. Personne qui puisse tenter : refus nommé au journal,
+ *  `null`. Source UNIQUE du motif des Scènes (multi-PJ l.116-118, tenue l.161). */
 function resolveAssistedTeam(
   get: Get, mb: MassBattleState, party: Combatant[], def: ActivityDef,
-): { team: Combatant[]; picked: NonNullable<ReturnType<typeof bestAssistedOption>>; difficulty: Difficulty } | null {
+): { team: Combatant[]; picked: { actor: Combatant; value: number; test: TestDesigne; support: SupportDetail }; difficulty: Difficulty } | null {
   const crew = assignedHeroesFor(mb, party, def.id);
   const tests = testsDeLActivite(def);
   const cat = get().catalogue;
-  const solo = bestForTests(party, tests, undefined, cat)?.actor;
-  const team = crew.length ? crew : (solo ? [solo] : []);
-  const picked = bestAssistedOption(team, tests, undefined, cat);
-  if (!picked) { get().ecrireAuJournal(ligneDeTexte(refusTenterAction(crew, def))); return null; }
-  return { team, picked, difficulty: difficulteDeLOption(def, tests, picked.test) };
+  const r = testeurDOffice({ membres: crew.length ? crew : party, ...(crew.length ? {} : { sansSoutien: true }) }, tests.map((test) => ({ test })), 'horsHote', cat);
+  if (!r) { get().ecrireAuJournal(ligneDeTexte(refusTenterAction(crew, def))); return null; }
+  const picked = { actor: r.actor, value: r.value, test: r.voie.test, support: r.support };
+  return { team: crew.length ? crew : [r.actor], picked, difficulty: difficulteDeLOption(def, tests, picked.test) };
 }
 
 /** PRÉ-JET d'une Activité de bataille pré-combat (Planification/Infiltration/… l.79-106) MENÉE par `hero` : le
@@ -568,21 +566,20 @@ export function preJetDePreparation(s: EtatDInterlude, mb: MassBattleState, hero
   const commun = (test: TestDesigne) => ({ battle: 'prep' as const, def, test, difficulty: battleActivityDifficulty(def, mb, tests, test), mod, modLabel: mod ? t('mbf.modPrep') : undefined });
   if (def.combined && tests.length >= 2) {
     const [t1, t2] = tests;
-    const picked = bestForCombined([hero], t1, t2, cat);
-    return picked
-      ? pendingDeBataille({ ...commun(t1), actor: picked.actor, skillValue: picked.value1, combined: { test: t2, value: picked.value2 } }, cat)
+    return peutTenter(hero, t1, cat) && peutTenter(hero, t2, cat)
+      ? pendingDeBataille({ ...commun(t1), actor: hero, skillValue: testValue(hero, t1, undefined, cat), combined: { test: t2, value: testValue(hero, t2, undefined, cat) } }, cat)
       : null;
   }
   if (def.assisted) {
     const team = [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)];
-    const picked = bestAssistedOption(team, tests, hero, cat);
+    const picked = testeurDOffice({ membres: [hero], soutiens: () => team }, tests.map((test) => ({ test })), 'horsHote', cat);
     return picked
-      ? pendingDeBataille({ ...commun(picked.test), actor: picked.actor, skillValue: picked.value, heroIds: team.map((h) => h.id), support: picked.support }, cat)
+      ? pendingDeBataille({ ...commun(picked.voie.test), actor: hero, skillValue: picked.value, heroIds: team.map((h) => h.id), support: picked.support }, cat)
       : null;
   }
   // Activité SOLO (RAW l.75/102/106 « un Personnage », sans aide).
-  const picked = bestForTests([hero], tests, undefined, cat);
-  return picked ? pendingDeBataille({ ...commun(picked.test), actor: picked.actor, skillValue: picked.value }, cat) : null;
+  const picked = meilleurTestDe(hero, tests, undefined, cat);
+  return picked ? pendingDeBataille({ ...commun(picked.test), actor: hero, skillValue: picked.value }, cat) : null;
 }
 
 /** Ouvre le Test d'une Activité de bataille pré-combat MENÉE par `heroId` (`preJetDePreparation`). Le meneur sans

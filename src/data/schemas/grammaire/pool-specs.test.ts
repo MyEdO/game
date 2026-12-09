@@ -16,7 +16,7 @@ import { specRef, type TypeEntite } from './ref';
 import { idsDeLEspaceSous } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
-import { SOURCES_DE_SPECS } from './sourcesDeSpecs';
+import { sourceAuCatalogue, SOURCES_DE_SPECS } from './sourcesDeSpecs';
 import { skills, talents, traits, creatures, specCatalogOf, type SpecsSource } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
 
@@ -31,7 +31,7 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
     let compares = 0;
     for (const { fichier, entrees } of DATASETS) {
       for (const e of entrees) {
-        if (!e.specsSource) continue;
+        if (!e.specsSource || !sourceAuCatalogue(e.specsSource)) continue;
         compares++;
         const genere = IDS_PAR_ESPACE[`${fichier}#[${e.id}].specs`] ?? [];
         expect(genere.length, `${fichier} « ${e.id} »`).toBeGreaterThan(0);

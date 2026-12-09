@@ -7,7 +7,9 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, genreDArmeSchema, maniementSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
 import { manieAussiSchema, qualityRefSchema } from '../grammaire/reference';
-import { ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref } from '../grammaire/ref';
+import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
+import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
@@ -21,7 +23,7 @@ type Kind = keyof typeof KINDS;
 const chargeParDiscriminant = {
   weapon: ['combat', 'maniement', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'manieLesDefensives', 'opposeSansMainSecondaire'],
   ammo: ['poudre'],
-  armour: ['matiere', 'couche', 'seuil', 'teinte'],
+  armour: ['matiere', 'couche', 'seuil', 'teinte', 'variantesPieces'],
   inventory: [],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
@@ -51,6 +53,8 @@ const doc = document(
     ...palierSchema.partial().shape,
     /** Teinte d'une pièce d'armure du Groupe, à défaut de la sienne (#3456). */
     teinte: ref('material', undefined, 'objet').optional(),
+    /** Par pièce de la garde-robe, la variante que prend une pièce d'armure du Groupe (#6485). */
+    variantesPieces: variantesPiecesSchema.optional(),
     maniement: maniementSchema.optional(),
     /** #3771 */
     rendu: ref('rendu').optional(),
@@ -84,6 +88,7 @@ const doc = document(
     couche: { label: 'Rang de couche (armure)', hint: 'Deux armures portées qui revêtent une même pièce : celle de rang le plus haut la donne' },
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
+    variantesPieces: { label: 'Variantes des pièces (armure)', hint: 'Apparence que prend une pièce de l’armure du Groupe, à défaut de celle que choisit sa tenue ou sa composition' },
     maniement: { label: 'Maniement (arme)', hint: 'Animation d’une arme du Groupe dont la forme ne déclare pas de maniement' },
     rendu: { label: 'Rendu du coup (arme)', hint: 'Rendu visuel et sonore d’une arme du Groupe (`rendus.json`), à défaut du sien' },
     poudre: { label: 'À poudre', hint: 'Arme ou munition à Poudre noire et d’Ingénierie' },
@@ -106,13 +111,19 @@ const doc = document(
   {
     variantes: VARIANT_RESOLVED_FIELDS,
     espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire'] },
-    affinerEntree: (entree) => entree
-      .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })
-      .refine(
-        (g: { kind?: Kind; variants?: readonly { manieAussi?: unknown }[] }) =>
-          g.kind === 'weapon' || !g.variants?.some((v) => v.manieAussi !== undefined),
-        { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de maniement' },
-      ),
+    affinerEntree: (entree) => affinerAvecCatalogues(
+      entree
+        .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })
+        .refine(
+          (g: { kind?: Kind; variants?: readonly { manieAussi?: unknown }[] }) =>
+            g.kind === 'weapon' || !g.variants?.some((v) => v.manieAussi !== undefined),
+          { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de maniement' },
+        ),
+      (lire) => {
+        const cat = lire.catalogueLu('gardeRobe');
+        return (g, ctx) => varierSesPieces((g as { variantesPieces?: Readonly<Partial<Record<string, { id: string }>>> }).variantesPieces, (id) => varianteDePiece(id, cat())?.piece.id, ctx);
+      },
+    ),
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
         const groupes = v as ({ id: string; kind: string } & Partial<Record<(typeof RANGS_D_ARMURE)[number], number | null>>)[];

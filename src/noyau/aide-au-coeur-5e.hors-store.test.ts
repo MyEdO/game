@@ -6,12 +6,13 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { testeurDOffice } from './rollSeam';
 import { ouvrirLeBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { rollLine } from './ligneDeJet';
 import { cibleDe, jeterLeDe } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { partyAssisted, soutienDetail, type TestDesigne } from '../engine/skills';
+import { soutienDetail, type TestDesigne } from '../engine/skills';
 import { applyOps } from '../engine/ops';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -38,12 +39,12 @@ const heros = (id: string, force: number, skills: Combatant['skills'] = []): Com
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills, talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }) as unknown as Combatant;
 
-/** Le d100 `de` du Test de Force du meneur que `partyAssisted` retient dans `groupe`, Challenging (+0 SL), sa cible
+/** Le d100 `de` du Test de Force du meneur que la porte du Test de groupe retient dans `groupe`, Challenging (+0 SL), sa cible
  *  montée par `rollLine` et jetée par la porte des jets, le groupe posé sous le catalogue `cat`. */
 function jetDuMeneur(groupe: Combatant[], de: number, cat: Catalogue = CAT_5E) {
   const banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ battle: null, party: groupe });
-  const best = partyAssisted(groupe, FORCE, undefined, undefined, cat)!;
+  const best = testeurDOffice({ membres: groupe }, FORCE, 'horsHote', cat)!;
   const ligne = rollLine({ actor: best.actor, test: FORCE, difficulty: 'intermediaire', valeur: best.value, soutien: best.support }, cat);
   return { best, ligne, tr: jeterLeDe({ porteur: best.actor.id, teste: FORCE }, de, cibleDe(ligne), undefined, getTestPolicy(cat)) };
 }

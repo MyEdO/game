@@ -483,6 +483,27 @@ test('murs/interne : la pose brute du clavier ne s’importe que sous src/ui/cla
   }
 })
 
+test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/rollSeam.ts et les tests', () => {
+  const REGLE='murs/porte-du-groupe'
+  const cas = [
+    ['src/noyau/parite-porte.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
+    ['src/noyau/parite-porte-alias.ts',"import { candidatsDuGroupe } from '@/engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
+    ['src/engine/parite-porte-voisin.ts',"import { candidatsDuGroupe } from './testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
+    ['src/noyau/parite-porte-espace.ts',"import * as g from '../engine/testDeGroupe';\nexport const c=g.candidatsDuGroupe;",1],
+    ['src/noyau/parite-porte-relai.ts',"export { candidatsDuGroupe } from '../engine/testDeGroupe';",1],
+    ['hotes/texte/parite-porte.ts',"import { candidatsDuGroupe } from '../../src/engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
+    ['src/noyau/rollSeam.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
+    ['src/engine/parite-porte.test.ts',"import { candidatsDuGroupe } from './testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
+    ['src/noyau/parite-porte-neutre.ts',"import { testValue } from '../engine/skills';\nexport const c=testValue;",0],
+  ]
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
+    assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
+    for(const m of vus) {assert.equal(m.severity,2);assert.equal(m.line,1)}
+  }
+})
+
 test('murs/echap-import : `CODE_ECHAP` ne s’importe que sous src/state/clavier et src/ui/clavier, tests compris', () => {
   const REGLE='murs/echap-import'
   const cas = [
