@@ -196,7 +196,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
     expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
-    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.value)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
+    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
   });
 
   it('Étapes éteintes : le jour n’a pas de temps, l’embuscade se joue sous celui de la scène', () => {

@@ -193,7 +193,7 @@ describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', 
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
     expect(e.inMelee).toBe(true);
-    expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))?.value).toBe(-20);
+    expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toMatchObject({ value: -20 });
   });
 
   it('désactivée : pas de −20 NI artefact d’aperçu (inMelee reste false)', () => {

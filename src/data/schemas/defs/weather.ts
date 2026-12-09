@@ -55,8 +55,6 @@ const doc = document(
       desc: z.string().optional(),
       /** Visibilité en mètres (0 ≈ nulle) — plafonne la portée du tir en combat. */
       visibiliteM: z.number().optional(),
-      /** Pénalité aux armes à DISTANCE (combat). */
-      rangedMod: z.number().optional(),
       /** Armes à distance INUTILES (blizzard). */
       rangedUseless: z.boolean().optional(),
       /** Poudre à canon exposée inutilisable (pluie diluvienne). */
@@ -68,7 +66,8 @@ const doc = document(
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
       lightningNervous: z.boolean().optional(),
       exposition: expositionDuTempsSchema.optional(),
-      /** Règle chiffrée à une rangée qui pénalise toute attaque sous ce temps. LDB 14 l.76 */
+      /** Règle chiffrée à une rangée qui pénalise les attaques sous ce temps, sur le canal de sa rangée. LDB 14 l.76 ;
+       *  EDOC 08 l.76, l.82 */
       attaque: ref('regle').optional(),
       /** Test de Résistance de traversée (ou État) — DISTINCT de l'Exposition de fin d'Étape.
        *  `enjeu` = énoncé VERBATIM de la source (ce que l'échec coûte), rendu sous le titre d'étape. */
@@ -81,7 +80,6 @@ const doc = document(
       label: { label: 'Libellé' },
       desc: { label: 'Description' },
       visibiliteM: { label: 'Visibilité (m)' },
-      rangedMod: { label: 'Modificateur de tir' },
       rangedUseless: { label: 'Tir inutilisable' },
       powderUseless: { label: 'Poudre inutilisable' },
       physicalTestMod: { label: 'Modificateur des Tests physiques' },

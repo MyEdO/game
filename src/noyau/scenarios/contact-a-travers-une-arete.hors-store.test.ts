@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { refDeRegle } from '../../engine/reglesChiffrees';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { heroDuDuel, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { COUR, courDeFerme } from '../../scenes/fixtures/plans.testkit';
@@ -26,7 +27,6 @@ import { isStructure } from '../../engine/structures';
 import { chebyshev } from '../../engine/grid';
 import { t } from '../../i18n';
 import { ligneDe } from '../../engine/modLine.testkit';
-import { RULE_REF } from '../../engine/ruleRefs';
 import type { Combatant, Weapon } from '../../engine/types';
 
 /**
@@ -232,7 +232,7 @@ describe('#4105 lot 3 — la herse baissée sépare pour le corps à corps', () 
     expect(lineOfSightCover(banc.getState().scene!, HAUT, BAS, []).blocked).toBe(false);
     const tir = attackEnv(banc.getState, H, E, ARC);
     expect(tir.blocked).toBe(false);
-    expect(ligneDe(tir.env, RULE_REF['cible-sous-couverture'])).toBeUndefined();
+    expect(ligneDe(tir.env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
 
   it('posée en mur, sans porte : elle sépare de même', () => {

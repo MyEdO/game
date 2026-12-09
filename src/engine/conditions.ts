@@ -8,6 +8,7 @@ import type { FabriqueDId } from './fabriqueDId';
 import {
   Combatant,
   ActiveEffect,
+  type LigneDeDR,
   ConditionInstance,
   effectRef,
   type ModLine,
@@ -819,14 +820,19 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
  *  `movement` : contexte du Test COURANT, opposé aux gates portés par l'effet (`testModHand`/
  *  `testModMovementOnly`) — absents des DEUX côtés = mod global (comportement historique). */
 export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
-  const out: ModLine[] = [];
-  for (const e of c.activeEffects ?? []) {
-    if (e.testModChar !== ck) continue;
-    if (e.testModHand != null && e.testModHand !== ctx.weaponHand) continue;
-    if (e.testModMovementOnly && !ctx.movement) continue;
-    if (e.testMod) out.push({ label: e.label, value: e.testMod, famille: 'jet', ref: effectRef(e) });
-  }
-  return out;
+  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
+}
+
+/** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
+function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
+  return (c.activeEffects ?? []).filter((e) => e.testModChar === ck
+    && (e.testModHand == null || e.testModHand === ctx.weaponHand)
+    && (!e.testModMovementOnly || !!ctx.movement));
+}
+
+/** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
+export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): LigneDeDR[] {
+  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Σ de `activeCharTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */

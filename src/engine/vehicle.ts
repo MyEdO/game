@@ -19,7 +19,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from './fabriqueDId';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, VehicleData, type Difficulty, type ModLine } from './types';
-import { ligneDeRegle } from './reglesChiffrees';
+import { ligneDeValeur } from './reglesChiffrees';
 import { RNG, d10 } from './dice';
 import { applyOps } from './ops';
 import { inanimateCombatant } from './inanimate';
@@ -150,7 +150,7 @@ export interface ForcedPaceResult {
  * Test passe par ici.
  */
 export function ligneAllureForcee(kmDejaCourus: number | undefined = 0, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
-  return kmDejaCourus === 0 ? null : ligneDeRegle('allure-forcee-attelage', 'par-km', { ajuste: (parKm) => parKm * kmDejaCourus }, cat);
+  return kmDejaCourus === 0 ? null : ligneDeValeur('allure-forcee-attelage', 'par-km', { ajuste: (parKm) => parKm * kmDejaCourus }, cat);
 }
 
 /** Le jet de Résistance d'une bête de trait, sans fiche de combattant. EDOC 07 l.229 */

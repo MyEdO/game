@@ -126,6 +126,46 @@
         "label": "Main secondaire",
         "palier": "difficile",
         "famille": "circonstance"
+      },
+      {
+        "id": "parade-main-secondaire",
+        "label": "Main secondaire",
+        "palier": "difficile",
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 5,
+              "sum": "dd364f72c9e8f41d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.170"
+        },
+        "rangees": [
+          {
+            "id": "main-secondaire",
+            "label": "Main secondaire",
+            "dr": -2,
+            "famille": "circonstance"
+          }
+        ]
       }
     ]
   },
@@ -159,6 +199,40 @@
         "palier": "difficile",
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "called-shots",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "016d3aa787ef5482"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.179"
+        },
+        "rangees": [
+          {
+            "id": "localisation",
+            "label": "Localisation visée",
+            "dr": -2,
+            "famille": "circonstance"
+          }
+        ]
+      }
     ]
   },
   {
@@ -190,6 +264,40 @@
         "label": "Viser",
         "palier": "accessible",
         "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.160"
+        },
+        "rangees": [
+          {
+            "id": "viser",
+            "label": "Viser",
+            "dr": 1,
+            "famille": "circonstance"
+          }
+        ]
       }
     ]
   },
@@ -269,6 +377,40 @@
         "label": "Tir en bougeant",
         "palier": "complexe",
         "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.161"
+        },
+        "rangees": [
+          {
+            "id": "tir-en-mouvement",
+            "label": "Tir en bougeant",
+            "dr": -1,
+            "famille": "circonstance"
+          }
+        ]
       }
     ]
   },
@@ -815,6 +957,69 @@
         "famille": "circonstance",
         "plafond": 3
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.158 ; CRB 086 l.126"
+        },
+        "rangees": [
+          {
+            "id": "bout-portant",
+            "label": "Bout portant",
+            "dr": 2,
+            "famille": "circonstance",
+            "plafondMetres": 4
+          },
+          {
+            "id": "courte",
+            "label": "Courte portée",
+            "dr": 1,
+            "famille": "circonstance",
+            "plafond": 0.5
+          },
+          {
+            "id": "moyenne",
+            "label": "Moyenne",
+            "dr": 0,
+            "famille": "circonstance",
+            "plafond": 1
+          },
+          {
+            "id": "longue",
+            "label": "Longue",
+            "dr": -1,
+            "famille": "circonstance",
+            "plafond": 2
+          },
+          {
+            "id": "extreme",
+            "label": "Extrême",
+            "dr": -2,
+            "famille": "circonstance",
+            "plafond": 3
+          }
+        ]
+      }
     ]
   },
   {
@@ -905,7 +1110,97 @@
       "book": "livre-de-base",
       "page": 162,
       "note": "LDB 14 « Taille »"
-    }
+    },
+    "rangees": [
+      {
+        "id": "minuscule",
+        "label": "Taille (cible) — Minuscule",
+        "valeur": -30,
+        "famille": "circonstance"
+      },
+      {
+        "id": "tresPetite",
+        "label": "Taille (cible) — Très petite",
+        "valeur": -20,
+        "famille": "circonstance"
+      },
+      {
+        "id": "petite",
+        "label": "Taille (cible) — Petite",
+        "valeur": -10,
+        "famille": "circonstance"
+      },
+      {
+        "id": "moyenne",
+        "label": "Taille (cible) — Moyenne",
+        "valeur": 0,
+        "famille": "circonstance"
+      },
+      {
+        "id": "grande",
+        "label": "Taille (cible) — Grande",
+        "valeur": 20,
+        "famille": "circonstance"
+      },
+      {
+        "id": "enorme",
+        "label": "Taille (cible) — Énorme",
+        "valeur": 40,
+        "famille": "circonstance"
+      },
+      {
+        "id": "monstrueuse",
+        "label": "Taille (cible) — Monstrueuse",
+        "valeur": 60,
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.157 ; CRB 115 l.206-216"
+        },
+        "rangees": [
+          {
+            "id": "plus-grand",
+            "label": "Taille (cible plus grande)",
+            "dr": 1,
+            "famille": "circonstance"
+          },
+          {
+            "id": "monstrueux",
+            "label": "Taille (cible Monstrueuse)",
+            "dr": 2,
+            "famille": "circonstance"
+          },
+          {
+            "id": "plus-petit",
+            "label": "Taille (cible plus petite)",
+            "dr": -1,
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "superiorite-numerique",
@@ -944,6 +1239,41 @@
         "palier": "facile",
         "famille": "circonstance",
         "seuil": 3
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 5,
+              "sum": "dd364f72c9e8f41d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.167"
+        },
+        "rangees": [
+          {
+            "id": "deux-contre-un",
+            "label": "Surnombre",
+            "dr": 1,
+            "famille": "circonstance",
+            "seuil": 2
+          }
+        ]
       }
     ]
   },
@@ -1009,6 +1339,46 @@
         "palier": "complexe",
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 5,
+              "sum": "dd364f72c9e8f41d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.169, l.171"
+        },
+        "rangees": [
+          {
+            "id": "en-hauteur",
+            "label": "En hauteur",
+            "dr": 1,
+            "famille": "circonstance"
+          },
+          {
+            "id": "en-contrebas",
+            "label": "Défenseur en hauteur",
+            "dr": -1,
+            "famille": "circonstance"
+          }
+        ]
+      }
     ]
   },
   {
@@ -1073,6 +1443,33 @@
         "palier": "difficile",
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "024",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "darkness-and-tests",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "833e245d73fce156"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 130,
+          "note": "CRB 024 l.31"
+        },
+        "rangees": []
+      }
     ]
   },
   {
@@ -1097,7 +1494,62 @@
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14, Tableau des Difficultés de Combat — Complexe (-10), Difficile (-20), Très Difficile (-30)"
-    }
+    },
+    "rangees": [
+      {
+        "id": "imparfaite",
+        "label": "Couvert (imparfaite)",
+        "palier": "complexe",
+        "famille": "circonstance"
+      },
+      {
+        "id": "moyenne",
+        "label": "Couvert (moyenne)",
+        "palier": "difficile",
+        "famille": "circonstance"
+      },
+      {
+        "id": "totale",
+        "label": "Couvert (totale)",
+        "palier": "tresDifficile",
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.159"
+        },
+        "rangees": [
+          {
+            "id": "couvert-ou-a-terre",
+            "label": "Couvert ou À terre",
+            "dr": -1,
+            "famille": "circonstance",
+            "canal": "distance"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "climat-extreme",
@@ -1128,6 +1580,177 @@
         "label": "Tempête",
         "palier": "difficile",
         "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.160"
+        },
+        "rangees": [
+          {
+            "id": "climat-extreme",
+            "label": "Tempête",
+            "dr": -3,
+            "famille": "circonstance",
+            "canal": "distance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tir-sous-la-pluie",
+    "type": "regles",
+    "label": "Tirer sous la pluie",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pluie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "10ecda8d2db4de44"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 33,
+      "note": "EDOC 08 l.76"
+    },
+    "rangees": [
+      {
+        "id": "pluie",
+        "label": "Pluie",
+        "valeur": -10,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.160"
+        },
+        "rangees": [
+          {
+            "id": "pluie",
+            "label": "Pluie et vent",
+            "dr": -2,
+            "famille": "circonstance",
+            "canal": "distance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tir-sous-la-pluie-diluvienne",
+    "type": "regles",
+    "label": "Tirer sous une pluie diluvienne",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pluie-diluvienne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cebb56c5b8446a44"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 33,
+      "note": "EDOC 08 l.82"
+    },
+    "rangees": [
+      {
+        "id": "pluie-diluvienne",
+        "label": "Pluie diluvienne",
+        "valeur": -20,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "daeb4a09bf629824"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.160"
+        },
+        "rangees": [
+          {
+            "id": "pluie-diluvienne",
+            "label": "Pluie et vent",
+            "dr": -2,
+            "famille": "circonstance",
+            "canal": "distance"
+          }
+        ]
       }
     ]
   },

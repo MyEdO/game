@@ -126,7 +126,9 @@ import { damageString } from '../../engine/items';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
-import { AVAILABILITIES } from '../../engine/types';
+import { AVAILABILITIES, montantAffiche } from '../../engine/types';
+import { weatherAttackLine } from '../../engine/travelStages';
+import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
 import type { OutcomeBand } from '../../engine/activities';
 import { traitArgSkeleton, traitLisible } from '../../engine/traits/dispatch';
@@ -1307,7 +1309,7 @@ const CODEX_SPECS = {
       return [{
         id: 'sizes', label: tr('codex.fiche.taillesBarresParCategorie'),
         sections: sections(
-          table(tr('codex.fiche.modificateurDAToucherAuTir'), s.rangedMod, (n) => avecSigne(n)),
+          table(tr('codex.fiche.cranDeTailleCRB'), s.cranCRB, (n) => String(n)),
           table(tr('codex.fiche.encombrementOccupeABordSelonLa'), s.shipboardEnc, (n) => tr('codex.fiche.enc', { n: n })),
           table(tr('codex.fiche.empreinteDeGrilleParDefautCote'), s.footprintSide, (n) => tr('codex.fiche.caseS', { n: n, n2: n })),
         ),
@@ -2066,16 +2068,19 @@ const CODEX_SPECS = {
     label: 'codex.fiche.conditionsMeteo', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
     // Effets par condition (EDOC 8) — cible Codex des chips « Météo : … » des lignes de jet
     // (`engine/weatherTestMod.ts`, `noyau/combatFlow.ts`, `noyau/travelPostes.ts`).
-    build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => ({
+    build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
+      const auTir = weatherAttackLine(c.id, 'distance', cat);
+      return {
       id: c.id, label: c.label, desc: c.desc, source: src(c.source, cat),
       meta: facts(
         fact(tr('codex.fiche.visibilite'), c.visibiliteM != null ? `${c.visibiliteM} m` : null),
-        fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : c.rangedMod != null ? String(c.rangedMod) : null),
+        fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : auTir && montantAffiche(auTir)),
         fact(tr('codex.fiche.testsPhysiques'), c.physicalTestMod != null ? String(c.physicalTestMod) : null),
         fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
         fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
       ),
-    })),
+      };
+    }),
   },
   raceAppearance: {
     label: 'codex.fiche.apparences', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
@@ -3077,10 +3082,15 @@ const CODEX_SPECS = {
     label: 'codex.fiche.reglesDeJeu', group: 'monde',
     // Une règle chiffrée montre les valeurs et les Tests que le moteur lit (`engine/reglesChiffrees.ts`, #1173).
     build: (_bibliotheque, cat) => collectionDuCatalogue('regles', cat).map((r) => {
+      const enVigueur = rangeesEnVigueur(r, cat);
       const sections: CodexSection[] = [
-        ...(r.rangees?.length ? [{
+        ...(enVigueur.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
-          rows: r.rangees.map((x): CodexRow => ({ t: 'kv', k: x.label, v: x.palier !== undefined ? libelleDeDifficulte(x.palier, coeurDeLaPartie(cat)) : avecSigne(x.valeur!) })),
+          rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => ({
+            t: 'kv', k: rangee.label,
+            v: rangee.palier !== undefined ? libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat))
+              : echelle === 'dr' ? tr('difficulty.montantDR', { mod: avecSigne(mod) }) : avecSigne(mod),
+          })),
         }] : []),
         ...(r.tests?.length ? [{
           title: tr('codex.fiche.testsNommes'), layout: 'list' as const,

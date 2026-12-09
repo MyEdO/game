@@ -1,21 +1,19 @@
 import { elanFixe } from '../engine/elan.testkit';
+import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect } from 'vitest';
 import { attackEnv } from './combatFlow';
 import type { Get } from './flowTypes';
 import type { Combatant, Weapon, ShipPoste } from '../engine/types';
 import type { Scene } from './monde/scene';
-import type { ModLine } from '../engine/types';
+import type { LigneDeModificateur } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
-import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
  * #248 — COUVERT DE PONT au calcul de touche. Un défenseur SERVANT un poste couvert (MSRC f.66 l.111,
  * Plat-bord = « couverture moyenne » → tir Difficile −20 ; Sabord/Murs blindés = totale −30) reçoit sa
- * classe par le MÊME chemin que le couvert de terrain (`couvertLePlusProtecteur` sur la ligne
- * `cf.libelleDuCouvert`). Le barème est le canon `coverModifier` (`engine/cover.ts`) — aucun modificateur
- * parallèle. Mêlée non affectée.
+ * classe par le MÊME chemin que le couvert de terrain (`couvertLePlusProtecteur`, puis la rangée de la classe dans
+ * `cible-sous-couverture`) — aucun modificateur parallèle. Mêlée non affectée.
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { name: 'Épée', type: 'melee' } as unknown as Weapon;
@@ -41,17 +39,17 @@ function envFor(weapon: Weapon, hull?: Combatant) {
   const get = (() => ({ scene: clearScene(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60 })) as unknown as Get;
   return attackEnv(get, attacker, target, weapon).env;
 }
-const cover = (env: ModLine[]) => ligneDe(env, RULE_REF['cible-sous-couverture']);
+const cover = (env: LigneDeModificateur[]) => ligneDe(env, refDeRegle('cible-sous-couverture'));
 
 describe('#248 — couvert de pont raccordé au calcul de touche', () => {
   it('tir contre servant à poste `totale` → −30 (Sabord/Murs blindés)', () => {
-    expect(cover(envFor(bow, hullServing('totale')))!.value).toBe(-30);
+    expect(cover(envFor(bow, hullServing('totale')))).toMatchObject({ value: -30 });
   });
   it('tir contre servant à poste `moyenne` → −20 (Plat-bord, « couverture moyenne » = Difficile)', () => {
-    expect(cover(envFor(bow, hullServing('moyenne')))!.value).toBe(-20);
+    expect(cover(envFor(bow, hullServing('moyenne')))).toMatchObject({ value: -20 });
   });
   it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 12 l.364)', () => {
-    expect(cover(envFor(bow, hullServing(undefined, [{ id: 'sabord' }])))!.value).toBe(-30);
+    expect(cover(envFor(bow, hullServing(undefined, [{ id: 'sabord' }])))).toMatchObject({ value: -30 });
   });
   it('tir contre cible SANS couvert (aucun poste) → aucune ligne de couvert', () => {
     expect(envFor(bow)).toEqual([]);
@@ -63,8 +61,8 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
 });
 
 /**
- * #1680 ligne 15 — le couvert d'une STRUCTURE D'ARÊTE arrive au JET par le même chemin (`cf.libelleDuCouvert`,
- * barème `coverModifier`). `AA 10 l.23` : la Pénalité de Couvert d'une Structure EST la Difficulté par
+ * #1680 ligne 15 — le couvert d'une STRUCTURE D'ARÊTE arrive au JET par le même chemin (rangée de
+ * `cible-sous-couverture`). `AA 10 l.23` : la Pénalité de Couvert d'une Structure EST la Difficulté par
  * défaut d'un assaillant qui tire sur qui s'y abrite. Les deux structures ci-dessous sont celles que la
  * Diligence porte réellement : `mur-a-ossature-en-bois` (Complexe −10, 516 arêtes) et
  * `cloture-en-clayonnage` (Intermédiaire +0, 19 arêtes — le canon ne lui accorde aucune protection).
@@ -82,8 +80,8 @@ describe('#1680 — le couvert d’une Structure d’arête arrive au calcul de 
 
   it('mur à ossature en bois (Complexe) → ligne « Couvert (imparfaite) » à −10 au jet', () => {
     const ligne = cover(envAvecArete('mur-a-ossature-en-bois'))!;
-    expect(ligne.value).toBe(-10);
-    expect(ligne.label).toBe(t('cf.libelleDuCouvert', { cover: 'imparfaite' }));
+    expect(ligne).toEqual(ligneDeRegle('cible-sous-couverture', 'imparfaite'));
+    expect(ligne).toMatchObject({ value: -10 });
   });
 
   it('clôture en clayonnage (Intermédiaire) → AUCUNE ligne : le canon lui donne +0', () => {

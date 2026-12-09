@@ -1,11 +1,11 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { refDeRegle } from '../../engine/reglesChiffrees';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeDuel } from '../combatDeTest.testkit';
 import { armeDeTest, objetDeTest } from '../../engine/objetsDeTest.testkit';
 import { weaponFromItem } from '../../engine/items';
 import { ligneDe } from '../../engine/modLine.testkit';
-import { RULE_REF } from '../../engine/ruleRefs';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
@@ -190,7 +190,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
       expect(attackPlan(banc.getState, tireur, cible, { weaponUid: arc.uid }).kind).toBe('attaque');
       const tir = attackEnv(banc.getState, tireur, cible, arc);
       expect(tir.blocked).toBe(false);
-      expect(ligneDe(tir.env, RULE_REF['cible-sous-couverture'])).toBeUndefined();
+      expect(ligneDe(tir.env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
       tireur.weapons = armes;
     }
 

@@ -10,7 +10,10 @@ import { isOutOfAction } from '../engine/conditions';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { fearSizeAsMount, runMovementBonus } from '../engine/combatFeatures/dispatch';
-import type { ModLine, AttackOptions } from '../engine/combat';
+import type { AttackOptions } from '../engine/combat';
+import type { LigneDeModificateur } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
@@ -337,21 +340,22 @@ export function canMove(battle: BattleState, c: Combatant, metresPerTile: number
 /** Modificateurs d'attaque liés au Combat monté, injectés dans `env` (combat.ts reste pur, ignorant des
  *  montures) : un CAVALIER frappant une cible plus petite que SA monture (LDB 14 l.180, « toute attaque ») ;
  *  en MÊLÉE, cibler un CAVALIER alors qu'on est plus petit que sa monture (l.181). */
-export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, kind: 'melee' | 'distance'): ModLine[] {
-  const out: ModLine[] = [];
-  if (!target) return out;
+export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, kind: 'melee' | 'distance', cat: Catalogue): LigneDeModificateur[] {
+  if (!target) return [];
   const attMount = mountOf(battle, attacker);
-  if (attMount && sizeGap(attMount.size, target.size) >= 1) out.push(ligneDeRegle('combat-monte', 'cible-plus-petite'));
   const tgtMount = mountOf(battle, target); // la cible est-elle un cavalier ? (on frappe alors le cavalier, pas la monture)
-  if (kind === 'melee' && tgtMount && sizeGap(attacker.size, tgtMount.size) <= -1) out.push(ligneDeRegle('combat-monte', 'cibler-le-cavalier'));
-  return out;
+  return [
+    attMount && sizeGap(attMount.size, target.size, cat) >= 1 ? ligneDeRegle('combat-monte', 'cible-plus-petite', undefined, cat) : null,
+    kind === 'melee' && tgtMount && sizeGap(attacker.size, tgtMount.size, cat) <= -1 ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', undefined, cat) : null,
+  ].filter((l): l is LigneDeModificateur => l !== null);
 }
 
 /** Ligne d'Esquive d'un cavalier (LDB 14 l.184), sauf Talent Acrobaties équestres ; aucune à pied. SOURCE UNIQUE des
  *  lignes d'ESQUIVE du contexte : jet résolu (`attackAt` → `resolveMelee({ dodgeMods })`), défense réactive et pré-jet
  *  (`previewDefense`), pour que la rangée adverse annonce la Difficulté du jet (#1153 L4). */
-export function mountedDodgeMods(defender: Combatant): ModLine[] {
-  return defender.mountId && !hasAcrobatiesEquestres(defender) ? [ligneDeRegle('combat-monte', 'esquive-a-cheval')] : [];
+export function mountedDodgeMods(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur[] {
+  const l = defender.mountId && !hasAcrobatiesEquestres(defender) ? ligneDeRegle('combat-monte', 'esquive-a-cheval', undefined, cat) : null;
+  return l ? [l] : [];
 }
 
 /** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :

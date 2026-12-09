@@ -27,6 +27,7 @@ import {
   MAINS,
   type PerteSansEquipe,
   type ActiveEffect,
+  estLigneDeDR,
 } from './types';
 import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
@@ -70,7 +71,7 @@ import { itemCapability } from './capabilities';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
 } from './weaponLoad';
-import { modDeRegle } from './reglesChiffrees';
+import { ligneDeRegle } from './reglesChiffrees';
 import type { RuleId } from './ruleRefs';
 import { applyActiveEffect } from './effetsActifs';
 import { nextEntityId } from '../lib/entityId';
@@ -81,7 +82,7 @@ import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creature
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
 import { reconcilierLesBlessures, removeActiveEffects } from './conditions';
-import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet, type ObjetTenu } from './faits';
+import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet, type ObjetTenu, type OpAppliquee } from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
 import { classesDeCarriere } from './groups';
@@ -1001,7 +1002,7 @@ function mainsGantelees(c: Combatant, cat: Catalogue): Map<Main, ItemInstance> {
   return couvertes;
 }
 
-/** Le gantelet verrouillé de `c` retient-il `tenue` ? Sur retenue, `a` reçoit le fait `effet` de l'op `testMod` posée,
+/** Le gantelet verrouillé de `c` retient-il `tenue` ? Sur retenue, `a` reçoit le fait `effet` de l'op posée (`testMod`, ou `charDRBonus` en DR),
  *  sans durée : `lierLaRetenue` la fixe après coup. Un second évènement pendant la retenue la lève, et rend `false`.
  *  AA 08 l.236 */
 export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -1015,14 +1016,18 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
     c.activeEffects = c.activeEffects!.filter((e) => e !== courante);
     return false;
   }
-  const retenue = {
+  const testModChar = tenue.type === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat';
+  const ligne = garanti(ligneDeRegle(RETENUE, 'retenue', undefined, cat), RETENUE, 'rangée en vigueur de la retenue');
+  const retenue: ActiveEffect = {
     label: gantelet.label, bonus: 0, duration: { scale: 'rounds', left: ROUNDS_DE_RETENUE },
-    testMod: modDeRegle(RETENUE, 'retenue', cat),
-    testModChar: tenue.type === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat',
-    testModHand: main, source,
-  } satisfies ActiveEffect;
+    ...(estLigneDeDR(ligne) ? { testModDR: ligne.dr } : { testMod: ligne.value }),
+    testModChar, testModHand: main, source,
+  };
   applyActiveEffect(c, retenue, a, cat);
-  a.push(entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'testMod', amount: retenue.testMod, characteristic: retenue.testModChar, weaponHand: main }, valeur: 1 }, { entite: source }));
+  const op: OpAppliquee = estLigneDeDR(ligne)
+    ? { op: 'charDRBonus', characteristic: testModChar, bonus: ligne.dr }
+    : { op: 'testMod', amount: ligne.value, characteristic: testModChar, weaponHand: main };
+  a.push(entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 }, { entite: source }));
   return true;
 }
 

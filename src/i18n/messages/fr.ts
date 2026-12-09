@@ -78,6 +78,7 @@ export const fr = {
   // Une Difficulté de l'échelle avec son modificateur de valeur (4e) ou de DR (5e) (`libelleDeDifficulte`).
   'difficulty.cran': '{nom} ({mod})',
   'difficulty.cranDR': '{nom} ({mod} DR)',
+  'difficulty.montantDR': '{mod} DR',
   // Difficulté COMBINÉE : le modificateur que composent les circonstances quand il ne tombe sur aucun
   // cran de l'échelle (LDB 14 l.91-96 en nomme la combinaison, pas ce résultat) — terme validé par
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
@@ -1390,7 +1391,7 @@ export const fr = {
   'attaque.auHasard': 'Au hasard',
   'attaque.lieuVise': '{lieu} (-20)',
   'attaque.tas.armee': 'Dans le tas — armée',
-  'attaque.tas.armeeBonus': 'Dans le tas — armée (+{bonus})',
+  'attaque.tas.armeeBonus': 'Dans le tas — armée ({bonus})',
   'attaque.tas.sansObjet': 'Dans le tas — sans objet sur cette cible',
   'attaque.tas.nonArmee': 'Dans le tas — non armée',
   'attaque.tas.noteArmee': '{n} au contact — touche au hasard, 0 DR si sauvé par le bonus.',
@@ -2192,7 +2193,6 @@ export const fr = {
   'cs.cibleHorsDuGroupe': '{spell} : « {id} » n’est pas un héros du groupe.',
   'cs.sortIndisponible': '{spell} n’est pas disponible pour {name}.',
   // ── Phase C : narration du flux de combat (noyau/combatFlow). ──
-  'cf.libelleDuCouvert': 'Couvert ({cover})',
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',
   'cf.ecarteLesPlusPetits': '{name} écarte les plus petits et se déplace librement.',
@@ -5896,7 +5896,7 @@ export const fr = {
   'codex.fiche.disponibiliteTroc': 'Disponibilité & Troc',
   'codex.fiche.disponibiliteTrocFaireSonMarche': 'Disponibilité & Troc (Faire son marché)',
   'codex.fiche.taillesBarresParCategorie': 'Tailles — barres par catégorie',
-  'codex.fiche.modificateurDAToucherAuTir': 'Modificateur d’à-toucher au TIR selon la Taille de la CIBLE (LDB 14 l.118-131)',
+  'codex.fiche.cranDeTailleCRB': 'Cran de Taille (CRB 115 l.206-216)',
   'codex.fiche.encombrementOccupeABordSelonLa': 'Encombrement occupé à bord selon la Taille (MDG 12 l.25-33)',
   'codex.fiche.enc': '{n} Enc',
   'codex.fiche.empreinteDeGrilleParDefautCote': 'Empreinte de grille par défaut — côté N de N×N (LDB 15 l.12 dit « 2, 4 ou même plus » sans barème : valeurs MAISON)',

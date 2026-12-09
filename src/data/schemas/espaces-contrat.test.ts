@@ -286,7 +286,7 @@ describe('GRAPHIE DES SUITES — `suiteAvecPas` écrit, `pasDeLaSuite` et `estPr
       ['[art].specs', '[art].specs', true],
       ['[art]', '[art].specs', true],
       ['lots', 'lots[].items', true],
-      ['rang', 'rangedMod', false],
+      ['cran', 'cranCRB', false],
       ['[art].spec', '[art].specs', false],
     ];
     for (const [prefixe, suite, attendu] of cas) expect([prefixe, suite, estPrefixeDeSuite(prefixe, suite)]).toEqual([prefixe, suite, attendu]);

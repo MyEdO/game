@@ -630,6 +630,42 @@ export interface ModLine {
   by?: ModProvenance[];
 }
 
+/** UN modificateur ÉTIQUETÉ du DR d'un Test (« Visée +1 DR ») : le pendant de `ModLine`, compté au DR du jet, jamais à
+ *  sa valeur. CRB 024 l.58-75 */
+export interface LigneDeDR extends Omit<ModLine, 'value'> {
+  dr: number;
+}
+
+/** Un modificateur de Test, de valeur ou de DR selon la rangée qui l'émet. */
+export type LigneDeModificateur = ModLine | LigneDeDR;
+
+export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in l;
+
+/** Le nombre que porte une ligne, dans sa colonne. */
+export const montantDe = (l: LigneDeModificateur): number => (estLigneDeDR(l) ? l.dr : l.value);
+
+/** Le nombre d'une ligne tel qu'il s'affiche, signé, suivi de « DR » dans la colonne du DR. */
+export const montantAffiche = (l: LigneDeModificateur): string =>
+  (estLigneDeDR(l) ? t('difficulty.montantDR', { mod: avecSigne(l.dr) }) : avecSigne(l.value));
+
+/** Les modificateurs d'un Test rangés par colonne : la valeur (`mods`) et le DR (`modsDR`). */
+export interface ModificateursDuTest {
+  mods: ModLine[];
+  modsDR: LigneDeDR[];
+}
+
+/** `m` augmenté des lignes de DR `dr`. */
+export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr] });
+
+/** Range chaque ligne présente de `lignes` dans sa colonne de `m`. */
+export function verser(m: ModificateursDuTest, ...lignes: (LigneDeModificateur | null | undefined)[]): void {
+  for (const l of lignes) {
+    if (!l) continue;
+    if (estLigneDeDR(l)) m.modsDR.push(l);
+    else m.mods.push(l);
+  }
+}
+
 /** Renvoi Codex d'un effet actif : son entité SOURCE (`EffectSource`, table TOTALE
  *  `CATEGORY_BY_SOURCE_KIND` ci-dessus), sinon le sort qui l'a posé. Absent = effet dont le
  *  déclencheur n'a pas propagé la source (seul cas structurellement non liable, cf.
@@ -848,6 +884,9 @@ export interface ActiveEffect {
    *  futures : +N) — STACKE par-dessus la pénalité d'État (≠ État, donc non soumis au non-cumul ni à
    *  `ignoreStatePenalties`). Lu par `combatTestPenalty`/`testStatePenalty` (engine/conditions). */
   testMod?: number;
+  /** Le pendant de DR de `testMod`, sous les mêmes restrictions (`testModChar`, `testModHand`, `testModMovementOnly`) :
+   *  compté au DR du Test (`activeCharTestDRParts`). CRB 024 l.58-75 */
+  testModDR?: number;
   /** QUALIFIE `testMod` par Caractéristique (op `testMod{characteristic}` exécutée — Mystracine « +10 aux Tests
    *  d'Endurance et de FM, −10 Ag/I/Int », LDB 71 l.33) : le mod ne s'applique qu'aux Tests de cette
    *  carac, lu par `testValue` (engine/skills) ; EXCLU des `testMod` GLOBAUX (`effectGlobalTestMod`). */

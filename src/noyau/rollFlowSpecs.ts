@@ -70,7 +70,7 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
-import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
+import type { Combatant, LigneDeModificateur, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -103,7 +103,7 @@ import {
   type VerbeDeReglage,
 } from './reglagesDuJet';
 import { TestOutcome } from '../engine/testOutcome';
-import type { RollBreakdown, ModLine } from '../engine/combat';
+import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { rollOups } from '../engine/oups';
 import { touchActors, seaMagicContext, windsMagicModOf } from './combatOrParty';
@@ -309,7 +309,7 @@ export function parryWeaponOf(defender: Combatant, p: PendingDefense): Weapon | 
 /** Délègue à `finishRanged` ou `finishMelee` selon le type de l'arme figée dans `p.weapon`.
  *  `p.distanceTiles` alimente le breakdown Projectiles. `parryWeaponOf` fournit l'arme de parade.
  *  LDB 14 l.40, LDB 14 l.44, LDB 62 l.296 */
-function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult, dodgeMods: ModLine[] | undefined): AttackResult {
+function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult, dodgeMods: LigneDeModificateur[] | undefined): AttackResult {
   const metresPerTile = sceneMetresPerTile(s.scene);
   const binome = bouclierDuBinomeEnJeu(s, defender, catalogueDu(s));
   const cat = catalogueDu(s);

@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import {
   resolveMelee,
   resolveRanged,
-  rangeBandModifier,
+  rangeBandId,
   rangeBandName,
   attackModifiers,
   psychDRAdjust,
@@ -33,7 +33,6 @@ import { Combatant, Weapon, modificateurDeDifficulte, type QualityInstance } fro
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
-import { RULE_REF } from './ruleRefs';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
@@ -122,15 +121,15 @@ describe('attackModifiers : pénalité de main secondaire (LDB 14 l.181)', () =>
   const off: Weapon = { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'secondaire', hands: 1 };
   const main: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 1 };
   it('arme de main secondaire → -20', () => {
-    const mods = attackModifiers(mk(), mk(), off, { kind: 'melee' }, cat);
+    const mods = attackModifiers(mk(), mk(), off, { kind: 'melee' }, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))?.value).toBe(-20);
   });
   it('Ambidextre 1× → -10', () => {
-    const mods = attackModifiers(mk({ talents: [{ talentId: 'ambidextre', times: 1 }] }), mk(), off, { kind: 'melee' }, cat);
+    const mods = attackModifiers(mk({ talents: [{ talentId: 'ambidextre', times: 1 }] }), mk(), off, { kind: 'melee' }, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))?.value).toBe(-10);
   });
   it('arme de main principale → aucune pénalité', () => {
-    const mods = attackModifiers(mk(), mk(), main, { kind: 'melee' }, cat);
+    const mods = attackModifiers(mk(), mk(), main, { kind: 'melee' }, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
   });
 });
@@ -139,15 +138,15 @@ describe('parade : pénalité de main secondaire + exception Parade/Défensive (
   const parrySpec = { id: 'corps-a-corps', spec: 'parade', characteristic: 'capacite-de-combat', advances: 0 } as any;
   const offShield: Weapon = { label: 'Bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'defensive' }], hand: 'secondaire', hands: 1 };
   it('parade main secondaire : bouclier Défensive + spé Parade → AUCUNE pénalité', () => {
-    const mods = defenseModifiers(mk({ skills: [parrySpec] }), 'parade', [], offShield, cat);
+    const mods = defenseModifiers(mk({ skills: [parrySpec] }), 'parade', [], offShield, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
   });
   it('parade main secondaire SANS spé Parade → -20', () => {
-    const mods = defenseModifiers(mk({ skills: [] }), 'parade', [], offShield, cat);
+    const mods = defenseModifiers(mk({ skills: [] }), 'parade', [], offShield, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))?.value).toBe(-20);
   });
   it('parade main principale → aucune pénalité', () => {
-    const mods = defenseModifiers(mk(), 'parade', [], { ...offShield, hand: 'main' }, cat);
+    const mods = defenseModifiers(mk(), 'parade', [], { ...offShield, hand: 'main' }, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
   });
 });
@@ -155,34 +154,34 @@ describe('parade : pénalité de main secondaire + exception Parade/Défensive (
 describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118-131 / 85 l.301-303)', () => {
   // bow portée 60, distanceTiles 28 → 56 m ≤ 60 = Moyenne (+0, pas de ligne de portée) : isole la Taille.
   it('tir : mod de Taille de la cible (Grande → +20)', () => {
-    const mods = attackModifiers(mk(), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat);
-    expect(ligneDe(mods, RULE_REF['taille-cible-au-tir'])?.value).toBe(20);
+    const mods = attackModifiers(mk(), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat).mods;
+    expect(ligneDe(mods, refDeRegle('taille-cible-au-tir'))?.value).toBe(20);
   });
   it('tir : env injecté (Couvert -20) figure dans les mods', () => {
-    const mods = attackModifiers(mk(), mk(), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [{ label: 'Couvert (moyenne)', value: -20, famille: 'circonstance', ref: RULE_REF['cible-sous-couverture'] }], resolveTrapping: objetDuTest }, cat);
-    expect(ligneDe(mods, RULE_REF['cible-sous-couverture'])?.value).toBe(-20);
+    const mods = attackModifiers(mk(), mk(), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [{ label: 'Couvert (moyenne)', value: -20, famille: 'circonstance', ref: refDeRegle('cible-sous-couverture') }], resolveTrapping: objetDuTest }, cat).mods;
+    expect(ligneDe(mods, refDeRegle('cible-sous-couverture'))?.value).toBe(-20);
   });
   it('+10 au plus petit en mêlée (attaquant Petite vs cible Moyenne, LDB 85 l.366)', () => {
-    const mods = attackModifiers(mk({ size: 'petite' }), mk({ size: 'moyenne' }), sword, { kind: 'melee', env: [] }, cat);
+    const mods = attackModifiers(mk({ size: 'petite' }), mk({ size: 'moyenne' }), sword, { kind: 'melee', env: [] }, cat).mods;
     expect(ligneDe(mods, refDeRegle('taille-modificateurs-en-combat'))?.value).toBe(10);
   });
   it('tir : +10 plus petit ET mod de cible se cumulent (halfling Petite tire un ogre Grande)', () => {
-    const mods = attackModifiers(mk({ size: 'petite' }), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat);
-    expect(ligneDe(mods, RULE_REF['taille-cible-au-tir'])?.value).toBe(20);
+    const mods = attackModifiers(mk({ size: 'petite' }), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat).mods;
+    expect(ligneDe(mods, refDeRegle('taille-cible-au-tir'))?.value).toBe(20);
     expect(ligneDe(mods, refDeRegle('taille-modificateurs-en-combat'))?.value).toBe(10);
   });
   it('Moyenne par défaut (size absent des deux côtés) : aucun mod de Taille', () => {
-    const mods = attackModifiers(mk(), mk(), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat);
-    expect(ligneDe(mods, RULE_REF['taille-cible-au-tir'])).toBeUndefined();
+    const mods = attackModifiers(mk(), mk(), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat).mods;
+    expect(ligneDe(mods, refDeRegle('taille-cible-au-tir'))).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('taille-modificateurs-en-combat'))).toBeUndefined();
   });
   it('Peur : −1 DR au jet (PAS un −10 sur la cible) quand l’attaquant vise sa source (LDB 21 l.27)', () => {
     const a = mk({ psychState: [{ type: 'peur', sourceId: 'B', calmeDR: 0 }] });
     // Le modificateur n'est PAS une ligne de mods sur la cible : c'est un ajustement de DR (psychDRAdjust).
-    const mods = attackModifiers(a, mk({ id: 'B' }), sword, { kind: 'melee', env: [] }, cat);
+    const mods = attackModifiers(a, mk({ id: 'B' }), sword, { kind: 'melee', env: [] }, cat).mods;
     expect(ligneDe(mods, { category: 'psychologies', id: 'peur' })).toBeUndefined();
     // …ni une ligne SANS renvoi : les lignes et leurs valeurs sont celles d'un attaquant sans Peur.
-    expect(mods).toEqual(attackModifiers(mk(), mk({ id: 'B' }), sword, { kind: 'melee', env: [] }, cat));
+    expect(mods).toEqual(attackModifiers(mk(), mk({ id: 'B' }), sword, { kind: 'melee', env: [] }, cat).mods);
     expect(psychDRAdjust(a, mk({ id: 'B' }), cat)).toBe(-1);
   });
   it('Peur : aucun ajustement de DR si la cible n’est PAS la source de Peur', () => {
@@ -202,8 +201,8 @@ describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118
 
 describe('Esquive dans une haute épaisseur de neige −30 (LDB 14 l.82)', () => {
   it('defenseModifiers : −30 en esquive seulement (pas en parade)', () => {
-    expect(defenseModifiers(mk(), 'esquive', [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, cat).some((m) => m.value === -30)).toBe(true);
-    expect(defenseModifiers(mk(), 'parade', [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, cat).some((m) => m.value === -30)).toBe(false);
+    expect(defenseModifiers(mk(), 'esquive', [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, cat).mods.some((m) => m.value === -30)).toBe(true);
+    expect(defenseModifiers(mk(), 'parade', [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, cat).mods.some((m) => m.value === -30)).toBe(false);
   });
   it('rollMeleeDefender : la neige abaisse la cible de l’esquive, pas de la parade', () => {
     const d = mk();
@@ -396,12 +395,12 @@ describe('attackTestLabel — libellé du Test SUIT combatValue, ne ment jamais 
 
 describe('Bandes de portée (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118)', () => {
   // Arc portée 60 m ; échelle 1 case = 2 m → distanceTiles × 2 = mètres.
-  it('Bout portant ≤ Portée÷10 → +40', () => expect(rangeBandModifier(2, 60, 2, cat)).toBe(40)); // 4 m ≤ 6
-  it('Courte ≤ Portée÷2 → +20', () => expect(rangeBandModifier(10, 60, 2, cat)).toBe(20)); // 20 m ≤ 30
-  it('Moyenne ≤ Portée → +0', () => expect(rangeBandModifier(28, 60, 2, cat)).toBe(0)); // 56 m ≤ 60
-  it('Longue ≤ Portée×2 → −10 (corrige l’ancien 0)', () => expect(rangeBandModifier(50, 60, 2, cat)).toBe(-10)); // 100 m ≤ 120
-  it('Extrême ≤ Portée×3 → −30', () => expect(rangeBandModifier(80, 60, 2, cat)).toBe(-30)); // 160 m ≤ 180
-  it('hors de portée → null', () => expect(rangeBandModifier(100, 60, 2, cat)).toBeNull()); // 200 m > 180
+  it('Bout portant ≤ Portée÷10', () => expect(rangeBandId(2, 60, 2, cat)).toBe('bout-portant')); // 4 m ≤ 6
+  it('Courte ≤ Portée÷2', () => expect(rangeBandId(10, 60, 2, cat)).toBe('courte')); // 20 m ≤ 30
+  it('Moyenne ≤ Portée', () => expect(rangeBandId(28, 60, 2, cat)).toBe('moyenne')); // 56 m ≤ 60
+  it('Longue ≤ Portée×2', () => expect(rangeBandId(50, 60, 2, cat)).toBe('longue')); // 100 m ≤ 120
+  it('Extrême ≤ Portée×3', () => expect(rangeBandId(80, 60, 2, cat)).toBe('extreme')); // 160 m ≤ 180
+  it('hors de portée → null', () => expect(rangeBandId(100, 60, 2, cat)).toBeNull()); // 200 m > 180
   it('rangeBandName cohérent', () => {
     expect(rangeBandName(2, 60, 2, cat)).toBe('Bout portant');
     expect(rangeBandName(10, 60, 2, cat)).toBe('Courte portée');
@@ -413,51 +412,51 @@ describe('Bandes de portée — échelle métrique de la Scène (#249, metresPer
   // Scène Mer (MDG 13, ~10 m/case) : les mêmes seuils EN MÈTRES tombent sur MOINS de cases —
   // Courte ≤ Portée÷2 = 30 m → 3 cases au lieu de 15 (mpt=2, cf. describe ci-dessus).
   it('mpt=10 : Courte portée ≤ 3 cases (au lieu de 15 à mpt=2)', () => {
-    expect(rangeBandModifier(3, 60, 10, cat)).toBe(20); // 30 m ≤ 30
-    expect(rangeBandModifier(4, 60, 10, cat)).toBe(0); // 40 m > 30 → Moyenne
-    expect(rangeBandModifier(15, 60, 2, cat)).toBe(20); // même arme, échelle person-scale : Courte à 15 cases
+    expect(rangeBandId(3, 60, 10, cat)).toBe('courte'); // 30 m ≤ 30
+    expect(rangeBandId(4, 60, 10, cat)).toBe('moyenne'); // 40 m > 30 → Moyenne
+    expect(rangeBandId(15, 60, 2, cat)).toBe('courte'); // même arme, échelle person-scale : Courte à 15 cases
   });
   it('mpt=10 : Bout portant/Moyenne/Longue/Extrême dérivent du MÊME seuil métrique', () => {
-    expect(rangeBandModifier(0, 60, 10, cat)).toBe(40); // 0 m ≤ 6
-    expect(rangeBandModifier(1, 60, 10, cat)).toBe(20); // 10 m > 6 (Bout portant) mais ≤ 30 (Courte)
-    expect(rangeBandModifier(6, 60, 10, cat)).toBe(0); // 60 m ≤ 60
-    expect(rangeBandModifier(12, 60, 10, cat)).toBe(-10); // 120 m ≤ 120
-    expect(rangeBandModifier(18, 60, 10, cat)).toBe(-30); // 180 m ≤ 180
-    expect(rangeBandModifier(19, 60, 10, cat)).toBeNull(); // 190 m > 180
+    expect(rangeBandId(0, 60, 10, cat)).toBe('bout-portant'); // 0 m ≤ 6
+    expect(rangeBandId(1, 60, 10, cat)).toBe('courte'); // 10 m > 6 (Bout portant) mais ≤ 30 (Courte)
+    expect(rangeBandId(6, 60, 10, cat)).toBe('moyenne'); // 60 m ≤ 60
+    expect(rangeBandId(12, 60, 10, cat)).toBe('longue'); // 120 m ≤ 120
+    expect(rangeBandId(18, 60, 10, cat)).toBe('extreme'); // 180 m ≤ 180
+    expect(rangeBandId(19, 60, 10, cat)).toBeNull(); // 190 m > 180
   });
   it('attackModifiers propage metresPerTile jusqu’au mod de portée affiché', () => {
-    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 3, metresPerTile: 10, resolveTrapping: objetDuTest }, cat);
+    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 3, metresPerTile: 10, resolveTrapping: objetDuTest }, cat).mods;
     expect(mods).toContainEqual(ligneDeRegle('portee-d-une-arme', 'courte', undefined, cat));
   });
   it('à 2 m par case (LDB 15 l.12) : même distanceTiles=3 reste Bout Portant/hors-Courte', () => {
-    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 3, metresPerTile: 2, resolveTrapping: objetDuTest }, cat);
+    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 3, metresPerTile: 2, resolveTrapping: objetDuTest }, cat).mods;
     expect(mods).toContainEqual(ligneDeRegle('portee-d-une-arme', 'bout-portant', undefined, cat)); // 6 m ≤ 6
   });
 });
 
 describe('attackModifiers — modificateurs étiquetés (source unique)', () => {
   it('tir à courte portée → mod « Courte portée » +20', () => {
-    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 10, metresPerTile: 2, resolveTrapping: objetDuTest }, cat);
+    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 10, metresPerTile: 2, resolveTrapping: objetDuTest }, cat).mods;
     expect(mods).toContainEqual(ligneDeRegle('portee-d-une-arme', 'courte', undefined, cat));
   });
   it('tireur qui a Visé → mod « Viser » +20 (action Viser, l.90)', () => {
-    const mods = attackModifiers(mk({ label: 'A', aiming: true }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, resolveTrapping: objetDuTest }, cat);
+    const mods = attackModifiers(mk({ label: 'A', aiming: true }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, resolveTrapping: objetDuTest }, cat).mods;
     // La ligne porte SA règle : la chip du breakdown ouvre `regles/viser` (#1078).
     expect(mods).toContainEqual(ligneDeRegle('viser', 'viser', undefined, cat));
   });
   it('viser une localisation → mod « Localisation visée » −20 (« Une attaque ou un tir qui cherche à atteindre une Localisation particulière », LDB 14 l.73)', () => {
-    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, location: 'tete', resolveTrapping: objetDuTest }, cat);
+    const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, location: 'tete', resolveTrapping: objetDuTest }, cat).mods;
     expect(mods).toContainEqual(ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat));
   });
   it('mêlée vs cible À Terre → la ligne NOMME l’État qui expose la cible (+20 À Terre, lié au Codex)', () => {
     const downed = mk({ label: 'B', conditions: [{ id: 'a-terre', value: 1 }] });
-    const mods = attackModifiers(mk({ label: 'A' }), downed, sword, { kind: 'melee' }, cat);
+    const mods = attackModifiers(mk({ label: 'A' }), downed, sword, { kind: 'melee' }, cat).mods;
     expect(mods).toContainEqual({ label: refLabel('etats', { id: 'a-terre' }, undefined, cat), value: 20, famille: 'circonstance', ref: { category: 'etats', id: 'a-terre' } });
   });
 
   it('bonus de flanc/dos ADDITIF : DEUX lignes nommées (À Terre +20, Assourdi +10), jamais fondues', () => {
     const target = mk({ label: 'B', conditions: [{ id: 'a-terre', value: 1 }, { id: 'assourdi', value: 1 }] });
-    const mods = attackModifiers(mk({ label: 'A' }), target, sword, { kind: 'melee', flankRear: true }, cat);
+    const mods = attackModifiers(mk({ label: 'A' }), target, sword, { kind: 'melee', flankRear: true }, cat).mods;
     expect(mods).toContainEqual({ label: refLabel('etats', { id: 'a-terre' }, undefined, cat), value: 20, famille: 'circonstance', ref: { category: 'etats', id: 'a-terre' } });
     expect(mods).toContainEqual({ label: refLabel('etats', { id: 'assourdi' }, undefined, cat), value: 10, famille: 'circonstance', ref: { category: 'etats', id: 'assourdi' } });
   });

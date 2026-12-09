@@ -10,7 +10,7 @@ import {
   forcedPaceBeastCheck,
   ligneAllureForcee,
 } from './vehicle';
-import { modDeRegle, refDeRegle } from './reglesChiffrees';
+import { ligneDeValeur, refDeRegle } from './reglesChiffrees';
 import { desEnSuite } from './dice.testkit';
 import { adresseDeTest, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -126,7 +126,7 @@ describe('réparation terrestre d’un véhicule (EDOC 07 l.349-353)', () => {
 
 describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
   it('pénalité cumulative par kilomètre DÉJÀ couru, lue à sa fiche ; réussite → aucune bête éprouvée', () => {
-    const parKm = modDeRegle('allure-forcee-attelage', 'par-km', cat);
+    const parKm = ligneDeValeur('allure-forcee-attelage', 'par-km', undefined, cat)!.value;
     const r = forcedPaceCheck({ jetConduite: JET_DE_TEST, valeurConduite: 45, kmDejaCourus: 2, animaux: [{ valeurResistance: 40 }], rng: script(20) }, cat);
     expect(r.ligne?.value).toBe(2 * parKm);
     expect(r.conduite.target).toBe(45 + 2 * parKm);
@@ -160,7 +160,7 @@ describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
 
   it('le modificateur de l.229 est une SOURCE UNIQUE (le 1ᵉʳ km ne nomme aucune ligne)', () => {
     expect(ligneAllureForcee(0, cat)).toBeNull();
-    expect(ligneAllureForcee(3, cat)).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), value: 3 * modDeRegle('allure-forcee-attelage', 'par-km', cat) });
+    expect(ligneAllureForcee(3, cat)).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), value: 3 * ligneDeValeur('allure-forcee-attelage', 'par-km', undefined, cat)!.value });
     // Le composeur ne recalcule rien : il délègue au même résolveur.
     expect(forcedPaceCheck({ jetConduite: JET_DE_TEST, valeurConduite: 45, kmDejaCourus: 3, animaux: [], rng: script(20) }, cat).ligne).toEqual(ligneAllureForcee(3, cat));
   });

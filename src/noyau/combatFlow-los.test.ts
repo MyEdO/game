@@ -9,7 +9,6 @@ import { Combatant } from '../engine/types';
 import type { ModLine, RollBreakdown } from '../engine/combat';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { RULE_REF } from '../engine/ruleRefs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -73,7 +72,7 @@ describe('resolveAttack — gate Ligne de Vue + Couvert (LDB 13 l.114 / 14)', ()
     const a = shooter();
     const b = target({ pos: { x: 6, y: 0 } });
     const r = resolveAttack(mkGet(s, [a, b]), a, b, firedWeapon(findTrappingById, s, a, b, undefined, [a, b]));
-    expect(ligneDe(nomme(r!.res.attackerDetail!), RULE_REF['cible-sous-couverture'])).toBeDefined();
+    expect(ligneDe(nomme(r!.res.attackerDetail!), refDeRegle('cible-sous-couverture'))).toBeDefined();
   });
 
   it('tir en bougeant (Mouvement dépensé ce tour) → -10 (LDB 14 l.70)', () => {

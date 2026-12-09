@@ -304,7 +304,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     const a = combatant({ id: 'A', weapons: [gauchere] as never });
     const b = foe();
     const p = previewAttack(mkGet([a, b]), a, b, 'tete');
-    const mods = attackModifiers(a, b, p.weapon, { kind: 'melee', location: 'tete' });
+    const mods = attackModifiers(a, b, p.weapon, { kind: 'melee', location: 'tete' }).mods;
     const somme = mods.reduce((s, m) => s + m.value, 0);
     const combine = combineMods(mods);
     expect(somme, 'la fixture doit VRAIMENT franchir le plafond des malus').toBe(-40);
@@ -405,7 +405,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     const off = a.weapons[1];
     seedBattleRng(7);
     const res = resolveDualSecond(mkGet([a, b]), a, b, off, 30).res;
-    const avant = cibleNonEcretee(a, 'melee', off, attackModifiers(a, b, off, { kind: 'melee' }));
+    const avant = cibleNonEcretee(a, 'melee', off, attackModifiers(a, b, off, { kind: 'melee' }).mods);
     expect(avant, 'la fixture franchit la borne').toBe(110);
     expect(res.attackerDetail!.target, 'la 2ᵉ frappe est bornée comme les autres jets').toBe(99);
   });
@@ -419,7 +419,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     ] as never } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
-    const mods = attackModifiers(a, b, off, { kind: 'melee' });
+    const mods = attackModifiers(a, b, off, { kind: 'melee' }).mods;
     const somme = mods.reduce((s, m) => s + m.value, 0);
     expect(somme, 'les deux sources somment −40 brut').toBe(-40);
     expect(mods.every((m) => m.famille === 'jet'), 'aucune entrée de la table ici').toBe(true);

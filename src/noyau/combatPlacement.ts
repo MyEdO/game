@@ -13,6 +13,7 @@ import { footprintTiles, footprintN, occupiesTile } from './monde/footprint';
 import { actorIn } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
+import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
@@ -75,7 +76,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.id === mover.riderId || isOutOfAction(c) || !c.pos) continue; // jamais éjecter SON propre cavalier (il chevauche)
-    if (sizeGap(c.size, mover.size) >= 0) continue; // pas strictement plus petit → non dégagé
+    if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover);

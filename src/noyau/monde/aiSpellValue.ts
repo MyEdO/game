@@ -54,7 +54,7 @@ export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ?
  */
 export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts): number {
   const val = combatValue(attacker, opts.kind, weapon);
-  const mods = combineMods(attackModifiers(attacker, target, weapon, opts));
+  const mods = combineMods(attackModifiers(attacker, target, weapon, opts).mods);
   const targetVal = finite(val + mods, NaN);
   if (!Number.isFinite(targetVal)) return NaN;
   return probabiliteDeReussite(cibleDuTest(targetVal));

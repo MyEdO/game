@@ -14,7 +14,7 @@ import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeValeur } from '../engine/reglesChiffrees';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
 import type { ModLine } from '../engine/combat';
 import { bourseOf } from '../engine/bourse';
@@ -324,11 +324,11 @@ function etatDEntretien(get: Get): EtatDEntretien | PlayerText {
     const port = currentPort(get);
     if (refusAQuai(s) || port?.placeId !== pending.escale) return t('port.pasAQuai');
     if (port.ref && entreeDe('navalPorts', port.ref, s.catalogue)?.chantierNavalSpecialise) {
-      mod = [ligneDeRegle('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue)];
+      mod = [ligneDeValeur('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue)].filter((l) => l !== null);
     }
   } else {
     if (!s.travelPlan?.sea || !coqueDuNavireDeCampagne(s.travelPlan, vessel)) return t('sact.entretienSansNavire');
-    mod = [ligneDeRegle('lieu-de-l-entretien-du-navire', 'en-mer', undefined, get().catalogue)];
+    mod = [ligneDeValeur('lieu-de-l-entretien-du-navire', 'en-mer', undefined, get().catalogue)].filter((l) => l !== null);
   }
 
   const { current: courant, max: maximum, missing: manquantes } = blessuresDeCoqueARestaurer(vessel, get().catalogue);

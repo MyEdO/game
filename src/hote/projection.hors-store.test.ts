@@ -1,10 +1,10 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE, terrainEnVue, type EtatPourLaProjection } from './projection';
 import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { placeCombatant } from '../noyau/monde/spawn';
-import { RULE_REF } from '../engine/ruleRefs';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { CLIC_DU_CHAMP } from '../noyau/index';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
@@ -438,7 +438,7 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
       placeCombatant(cible!, abritee, { x: 8, y: 8 });
       banc.setState({ scene: abritee, battle: { ...b, turn: b.order.indexOf(tireur.id), action: null, movementUsed: 0, acted: false, preview: { kind: 'attaque', targetId: cible!.id } } });
       const apercu = () => projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
-      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: RULE_REF['cible-sous-couverture'] });
+      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: refDeRegle('cible-sous-couverture') });
       banc.setState({ scene: { ...abritee, walls: [] } });
       expect(apercu().couvert).toBeNull();
     } finally {

@@ -344,7 +344,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { stepInteraction } from './cascade';
-export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
+export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, LigneDeDR, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
   combatBaseValue,

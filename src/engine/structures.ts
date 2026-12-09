@@ -114,7 +114,7 @@ export function structureEnduranceMult(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   if (!isStructure(target) || weaponHasCap(weapon, 'siege', cat)) return 1;
-  return 1 + Math.max(0, sizeGap(structureTaille(target, cat), attackerSize));
+  return 1 + Math.max(0, sizeGap(structureTaille(target, cat), attackerSize, cat));
 }
 
 /** Les DEUX cases bordant l'arête d'une structure (ses deux FACES) — calque `parapetTilesAbove` au sol

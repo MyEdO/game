@@ -36,7 +36,7 @@ import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../m
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
-import { rangeBandModifier, canFireWhileEngaged, type AttackModOpts } from '../../engine/combat';
+import { rangeBandId, canFireWhileEngaged, type AttackModOpts } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { structureImmune } from '../../engine/structures';
@@ -651,15 +651,15 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const visible = (h: Combatant): boolean => cibleDegagee(scene, pos, h, los.clear);
   const shootableHeroes = heroes.filter(visible);
   // PORTÉE (parité avec le gate pré-clic du héros) : un tireur ne vise pas au-delà de la bande
-  // Extrême (Portée ×3 — rangeBandModifier null), un lanceur pas au-delà de la portée du sort.
+  // Extrême (Portée ×3 — rangeBandId null), un lanceur pas au-delà de la portée du sort.
   // Sans portée chiffrée (arme sans `range`, sort spécial) : pas de gate (stubs/exotiques).
   const fpDist = (h: Combatant) => footprintChebyshev(pos, footprintN(corps), h.pos!, footprintN(h));
   const maxWeaponRange = enemy.weapons.reduce((m, w) => { const r = w.type === 'distance' ? porteeDeTir(resolveTrapping, enemy, w) : null; return r != null ? Math.max(m, r) : m; }, 0);
-  const shootPool = maxWeaponRange > 0 ? shootableHeroes.filter((h) => rangeBandModifier(fpDist(h), maxWeaponRange, mpt) != null) : shootableHeroes;
+  const shootPool = maxWeaponRange > 0 ? shootableHeroes.filter((h) => rangeBandId(fpDist(h), maxWeaponRange, mpt) != null) : shootableHeroes;
   // Cible dans une bande de portée de CETTE arme (sans portée chiffrée : pas de gate).
   const aPorteeDe = (w: Weapon, cible: Combatant): boolean => {
     const portee = porteeDeTir(resolveTrapping, enemy, w);
-    return portee == null || portee <= 0 || rangeBandModifier(fpDist(cible), portee, mpt) != null;
+    return portee == null || portee <= 0 || rangeBandId(fpDist(cible), portee, mpt) != null;
   };
   // Frénésie (LDB 21 l.33) : la seule Action est un Test de Capacité de Combat / Athlétisme — ni tir ni sort.
   const frenzied = isFrenzied(enemy);
@@ -694,7 +694,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     ? (input.structures ?? []).filter((st) => st.pos
       && cibleDegagee(scene, pos, st, los.clear)
       && armesDeTir.some((w) => !structureImmune(w, st))
-      && (maxWeaponRange <= 0 || rangeBandModifier(fpDist(st), maxWeaponRange, mpt) != null))
+      && (maxWeaponRange <= 0 || rangeBandId(fpDist(st), maxWeaponRange, mpt) != null))
     : [];
 
   const posteUid = enemy.mannedPoste?.item.uid;
@@ -999,7 +999,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     if (isShooterOrCaster) {
       const inShootRange = canCast
         ? (castRange == null || d <= castRange)
-        : (maxWeaponRange === 0 || rangeBandModifier(d, maxWeaponRange, mpt) != null);
+        : (maxWeaponRange === 0 || rangeBandId(d, maxWeaponRange, mpt) != null);
       if (d > mr && seesFrom && inShootRange) v += Weff.preferredRange; // garde la distance ET la ligne de tir
     } else if (withinMelee(to, target)) {
       v += Weff.preferredRange; // mêlée : au contact

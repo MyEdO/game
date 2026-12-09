@@ -16,7 +16,7 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
-import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
+import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, LigneDeDR, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -113,7 +113,7 @@ export interface CompositionDeJet {
 }
 
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: ModLine[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage que porte la cible. CRB 024 l.144 ; CRB 037 l.13 */ sources?: readonly SourceDeCible[] }
+  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage que porte la cible. CRB 024 l.144 ; CRB 037 l.13 */ sources?: readonly SourceDeCible[] }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
@@ -471,7 +471,7 @@ export interface JetEnVue {
   lignes: LigneDeJet[];
   /** Comparaison attestée. Un Test peut avoir été forcé sans marge d'opposition calculée. */
   oppose: OppositionEnVue | null;
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
   /** Comparaisons d'un même jet figé avec plusieurs réponses, indexées par rangée de réponse. */
   comparaisons?: { reponse: number; gagnante: 'fige' | 'reponse' | null; drNet: number }[];
 }
@@ -602,7 +602,7 @@ type ReglagesDeLigne = {
   composition?: CompositionDeJet;
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
   sources?: readonly SourceDeCible[];
   forcee?: boolean;
   puissance?: true;
@@ -666,7 +666,7 @@ function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | nu
   return lignes.length > 1 ? 'multiple' : 'simple';
 }
 
-const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null = null, modsDR?: ModLine[], sorte = sorteDe(flux, lignes, oppose)): JetLuEnVue =>
+const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null = null, modsDR?: LigneDeDR[], sorte = sorteDe(flux, lignes, oppose)): JetLuEnVue =>
   ({ flux, sorte, lignes, oppose, ...(modsDR?.length ? { modsDR } : {}) });
 
 const oppositionEnVue = (o: Pick<OpposedResult, 'winner' | 'netSL'>): OppositionEnVue =>

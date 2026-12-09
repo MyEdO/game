@@ -17,7 +17,7 @@ import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 const CAT = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', rangedMod: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', cranCRB: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'reglesOptionnelles.json': [
     ...LIVRE_D_INCANTATION['reglesOptionnelles.json'],
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',

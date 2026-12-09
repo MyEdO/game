@@ -24,7 +24,7 @@ import { mountedDodgeMods } from './mount';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
-import { LOCALISATIONS_DE_COUP, type Combatant, type Difficulty, type HitLocation, type ModLine, type Weapon } from '../engine/types';
+import { LOCALISATIONS_DE_COUP, montantAffiche, type Combatant, type Difficulty, type HitLocation, type LigneDeDR, type ModLine, type Weapon } from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
 import {
   crowdMod,
@@ -73,7 +73,7 @@ interface AttaqueAJeter {
   base: number;
   target: number;
   mods: ModLine[];
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
   difficulty: Difficulty;
   difficulte: string;
   difficultyCombined?: number;
@@ -234,7 +234,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     choixDArme: !res && auxArmes.length >= 2 && !pa.dualMode
       ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => ({
           valeur: w.uid!,
-          libelle: w.hand === 'secondaire' && penaliteSecondaire ? t('attaque.armeSecondaire', { arme: w.label, penalite: penaliteSecondaire }) : w.label,
+          libelle: w.hand === 'secondaire' && penaliteSecondaire ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penaliteSecondaire) }) : w.label,
         })))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
@@ -248,7 +248,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           armee: !!pa.dansLeTas,
           sansObjet: tasSansObjet,
           etat: pa.dansLeTas
-            ? (bonusDuTas ? t('attaque.tas.armeeBonus', { bonus: bonusDuTas.value }) : t('attaque.tas.armee'))
+            ? (bonusDuTas ? t('attaque.tas.armeeBonus', { bonus: montantAffiche(bonusDuTas) }) : t('attaque.tas.armee'))
             : t(tasSansObjet ? 'attaque.tas.sansObjet' : 'attaque.tas.nonArmee'),
           note: pa.dansLeTas
             ? t('attaque.tas.noteArmee', { n: auContact.length })

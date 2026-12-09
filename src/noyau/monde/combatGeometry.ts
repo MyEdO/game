@@ -30,11 +30,11 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * ex. pose d'une invocation dans `summonFlow.ts`) : aucun filtrage de Taille, toutes les
  * empreintes bloquent.
  */
-export function occupied(battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string): Set<string> {
+export function occupied(battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   const exceptId = typeof mover === 'string' ? mover : mover.id;
   const moverSize = typeof mover === 'string' ? undefined : mover.size;
   // Plus petit → dégagé du chemin (85 l.373-374).
-  const s = casesTenues(battle.combatants, (c) => c.id !== exceptId && !(moverSize !== undefined && sizeGap(c.size, moverSize) < 0));
+  const s = casesTenues(battle.combatants, (c) => c.id !== exceptId && !(moverSize !== undefined && sizeGap(c.size, moverSize, cat) < 0));
   // BARRIÈRES (zones authorées/sorts) : leurs cases sont infranchissables pour le mover gaté — point
   // d'injection UNIQUE → tout déplacement (reachable joueur, IA, poussée, téléport) les respecte.
   // Clé z-aware (même convention que les bloqueurs ci-dessus) : suit le `z` PROPRE à chaque tuile de
@@ -58,10 +58,10 @@ export function occupied(battle: Pick<BattleState, 'combatants' | 'zones'>, move
  * (`displaceSmaller`) et peut donc finir en les chevauchant (« se déplaçant où il veut »). Un mover 1×1
  * ne déplace personne → il ne peut finir sur AUCUNE autre créature (les ≥ via `occupied`, les < via ici).
  */
-export function cannotStopOn(battle: BattleState, mover: Combatant): Set<string> {
+export function cannotStopOn(battle: BattleState, mover: Combatant, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   if (footprintN(mover) > 1) return new Set();
   // Taille ≥ → déjà dans `occupied` (transit-bloqué).
-  return casesTenues(battle.combatants, (c) => c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size) < 0);
+  return casesTenues(battle.combatants, (c) => c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0);
 }
 
 /**
