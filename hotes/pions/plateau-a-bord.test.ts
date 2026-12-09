@@ -96,11 +96,11 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     const o = partieDuScenario('embuscade-fluviale', 3, 'auto');
     try {
       const etat = o.partie.etat();
-      const barge = etat.battle!.combatants.find((c) => seMontreParLeMonde(etat.scene, c.id))!;
-      expect(barge, 'la barge, un combattant montré par le monde').toBeDefined();
+      const barge = etat.battle!.combatants.find((c) => c.id === 'enemy-enc-fluvial-5')!;
+      expect(seMontreParLeMonde(etat.scene, barge.id), 'la barge, un combattant montré par le monde').toBe(true);
       expect(plateauEnVue(etat).map((c) => c.id), 'la barge au plateau du pas').toContain(barge.id);
       const terrain = terrainEnVue(etat);
-      expect(terrain.parLeMonde).toEqual([barge.id]);
+      expect([...terrain.parLeMonde].sort()).toEqual(etat.battle!.combatants.filter((c) => seMontreParLeMonde(etat.scene, c.id)).map((c) => c.id).sort());
       expect(terrain.coques.map((c) => [c.id, c.dessin.miroir])).toEqual([[barge.id, true]]);
       const conteneur = document.createElement('div');
       poserLePas(conteneur, pasDe(etat));

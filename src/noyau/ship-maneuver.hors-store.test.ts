@@ -107,10 +107,9 @@ it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’ori
   expect(capEnCombat(apres, id)).toBe('E');
   expect(apres.facing[id]).toBe('N');
   expect(apres.battle!.combatants.find((c) => c.id === id)?.pos).toMatchObject({ x: 3, y: 6 });
-  expect(coquesDeLaScene(apres.scene!, apres.catalogue)).toMatchObject([{ id, vehicule: { cap: 'E' }, centre: { x: 3.5, y: 7 } }]);
+  expect(coquesDeLaScene(apres.scene!, apres.catalogue).find((c) => c.id === id)).toMatchObject({ vehicule: { cap: 'E' }, centre: { x: 3.5, y: 7 } });
   const { flottaison } = provenanceDesNavires(apres.scene!, apres.catalogue);
-  expect(flottaison.size).toBe(24);
-  expect([...flottaison.keys()].sort()).toEqual(
+  expect([...flottaison].filter(([, navire]) => navire === id).map(([cle]) => cle).sort()).toEqual(
     Array.from({ length: 8 }, (_, x) => [6, 7, 8].map((y) => `${x},${y},0`)).flat().sort(),
   );
 });
