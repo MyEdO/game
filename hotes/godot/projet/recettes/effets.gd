@@ -38,7 +38,7 @@ const EFFETS := [
 	{quoi = Noyau.Effet.GESTE, de = "furieux", entite = {kind = "psychologie", id = "frenesie"}, couleur = "#c0392b",
 		rendu = {visuel = "fureur", son = null}, libelle = "Frénésie"},
 	{quoi = Noyau.Effet.DEPLACEMENT, qui = "coureur", cases = [{x = 5, y = 0, z = 0, metres = 0.0}, {x = 6, y = 0, z = 0, metres = 2.0}],
-		allure = "course", trainee = {visuel = "poussiere-de-course", son = null, couleur = "#c8b48a"}},
+		allure = "course", trainee = {visuel = "poussiere-de-course", son = null, couleur = "#c8b48a"}, emportePar = null},
 ]
 const LIEUX := {"canonnier": Vector3(0.0, 0.0, 0.0), "sorciere": Vector3(0.0, 0.0, 3.0), "cible": Vector3(6.0, 0.0, 0.0), "dragon": Vector3(0.0, 0.0, -3.0), "furieux": Vector3(3.0, 0.0, 6.0),
 	"5,0,0": Vector3(5.0, 0.0, 0.0), "6,0,0": Vector3(6.0, 0.0, 0.0), "7,0,0": Vector3(7.0, 0.0, 0.0)}

@@ -6,7 +6,7 @@
  * Après le report d'une victoire, un Effet de scène vise le groupe engagé, jamais la réserve (#5649).
  */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { placeDuHeros } from './compagnies';
@@ -376,7 +376,7 @@ describe('#5649 — après le report, un Effet de scène vise le groupe engagé,
     const banc = apresLaVictoire();
     expect(effectTargets(banc.getState(), 'groupe').map((h) => h.id)).toEqual(['a', 'b', 'c']);
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, EMPTY_FLOW, EMPTY_FLOW), 'Test');
-    const candidats = banc.getState().pendingTest?.candidates?.map((c) => c.id);
+    const candidats = candidatsDuTest(banc.getState()).map((c) => c.id);
     expect(candidats).toEqual(['a', 'b', 'c']);
   });
 

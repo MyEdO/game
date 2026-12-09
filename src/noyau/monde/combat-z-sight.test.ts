@@ -133,6 +133,16 @@ describe('siège de l’enceinte — tir du chemin de ronde', () => {
     expect(lineOfSightCover(enceinte, tireur, cible, [])).toEqual({ blocked: true, cover: 'totale' });
   });
 
+  it.each([
+    { cour: { x: 13, y: 44 }, rempart: { x: 25, y: 37, z: 1 } },
+    { cour: { x: 13, y: 44 }, rempart: { x: 2, y: 37, z: 1 } },
+  ])('la cour en $cour et le fond du chemin de ronde en $rempart se voient et se tirent l’une l’autre (#6527)', ({ cour, rempart }) => {
+    const deLaCour = computeVisible(enceinte, [{ pos: cour, radiusTiles: 32, darkTiles: 0 }], BRIGHT);
+    const duRempart = computeVisible(enceinte, [{ pos: rempart, z: rempart.z, radiusTiles: 32, darkTiles: 0 }], BRIGHT);
+    expect([deLaCour.has(`${rempart.x},${rempart.y},1`), duRempart.has(`${cour.x},${cour.y},0`)]).toEqual([true, true]);
+    expect([lineOfSightCover(enceinte, cour, rempart, []).blocked, lineOfSightCover(enceinte, rempart, cour, []).blocked]).toEqual([false, false]);
+  });
+
   it('le terrain mort au pied extérieur du rempart masque la cible au tireur', () => {
     const tireur = { x: 20, y: 37, z: 1 };
     const pied = { x: 20, y: 36 };
@@ -149,6 +159,14 @@ describe('opéra — diagonales près des coins des masses opaques', () => {
     const visibles = computeVisible(theatre, [{ pos: tireur, z: tireur.z, radiusTiles: 3, darkTiles: 0 }], BRIGHT);
     expect(visibles.has('3,3,0')).toBe(true);
     expect(lineOfSightCover(theatre, tireur, cible, []).blocked).toBe(false);
+  });
+
+  it('le pied vu d’une masse n’en montre pas le balcon que la vue et le tir ne passent pas (#6527)', () => {
+    const tireur = { x: 5, y: 15 };
+    const balcon = { x: 3, y: 5, z: 1 };
+    const visibles = computeVisible(theatre, [{ pos: tireur, radiusTiles: 12, darkTiles: 0 }], BRIGHT);
+    expect(visibles.has('3,5,1')).toBe(false);
+    expect(lineOfSightCover(theatre, tireur, balcon, [])).toEqual({ blocked: true, cover: 'totale' });
   });
 
   it('la masse masque la cible en vision et au tir même si le rayon la traverse près du coin', () => {
@@ -206,8 +224,9 @@ describe('computeVisible — vision inter-couche', () => {
 
 describe('computeStateVisible — brouillard PARTY-ONLY : un PNJ allié-IA ne dévoile PAS la carte', () => {
   // 1 rangée, un MUR opaque en (5,0) coupe la LdV → le héros de gauche ne voit pas au-delà ; le combattant
-  // de droite (derrière le mur) ne révèle SA case QUE s'il compte comme viewer. Décision : fog PARTY-ONLY →
-  // un PNJ allié piloté par l'IA (`aiControlled`) n'est PAS viewer ; un vrai héros (coop, sans drapeau) l'est.
+  // de droite (derrière le mur) ne révèle les cases voisines de la sienne QUE s'il compte comme viewer. Décision : fog
+  // PARTY-ONLY → un PNJ allié piloté par l'IA (`aiControlled`) n'est PAS viewer ; un vrai héros (coop, sans drapeau)
+  // l'est. Sa propre case est connue du groupe dans tous les cas (#6527).
   const w = 12, h = 1;
   const z0 = new Array(w * h).fill('herbe') as Terrain[]; z0[5] = 'mur';
   const sc = {
@@ -223,17 +242,17 @@ describe('computeStateVisible — brouillard PARTY-ONLY : un PNJ allié-IA ne d�
   it('le PNJ allié-IA (aiControlled) ne révèle PAS sa zone, derrière le mur ; le héros manuel voit la sienne', () => {
     const vis = visWith(mkHero('ally', 10, { aiControlled: true }));
     expect(vis.has('0,0,0')).toBe(true);   // le héros manuel voit sa propre case
-    expect(vis.has('10,0,0')).toBe(false); // la case du PNJ allié-IA reste dans le brouillard (au-delà du mur)
+    expect(['9,0,0', '10,0,0', '11,0,0'].map((k) => vis.has(k))).toEqual([false, true, false]); // le PNJ allié-IA se tient sur une case connue, sa zone reste dans le brouillard
   });
 
   it('une PIÈCE INERTE alliée (affût baliste/canon, kind:hero mais inert) ne révèle PAS sa zone', () => {
     const vis = visWith(mkHero('affut', 10, { inert: true })); // objet sans yeux → pas viewer
-    expect(vis.has('10,0,0')).toBe(false); // l'affût ne dévoile pas le champ derrière le mur
+    expect(['9,0,0', '10,0,0', '11,0,0'].map((k) => vis.has(k))).toEqual([false, true, false]); // l'affût ne dévoile pas le champ derrière le mur
   });
 
   it('CONTRÔLE : le même combattant SANS aiControlled (héros coop) redevient viewer et révèle sa zone', () => {
     const vis = visWith(mkHero('ally', 10)); // pas de drapeau → vrai héros = viewer
-    expect(vis.has('10,0,0')).toBe(true);
+    expect(['9,0,0', '11,0,0'].map((k) => vis.has(k))).toEqual([true, true]);
   });
 });
 

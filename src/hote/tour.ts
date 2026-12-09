@@ -8,7 +8,7 @@
  */
 import {
   desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLaRencontre, plateauDeLaRencontre, rapportDeLaRencontre, refusDeLaRencontreDistante,
-  rencontreAuxDesDuMonde, sceneDuRegistre, snapshotSave,
+  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, snapshotSave,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { jouerLeCombat, type IssueDuCombat } from './combat';
@@ -63,7 +63,7 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
     const s = derivee.partie.etat();
     const { camps } = s.tourDeCampagne!.rencontres[0];
     const plateau = plateauDeLaRencontre(s, s.tourDeCampagne!.rencontres[0]);
-    const scene = sceneDuRegistre(plateau.scene);
+    const scene = sceneAuteurDuRegistre(plateau.scene);
     valider(scene, `aucune scène ${plateau.scene}`);
     const lancement = derivee.partie.entrer({ scene: scene!, combat: { rencontre: plateau.rencontre, camps: { groupe: engagees(s, camps[0]), adverses: engagees(s, camps[1]) } } });
     return { ...derivee, lancement };

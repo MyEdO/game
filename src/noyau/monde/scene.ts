@@ -13,7 +13,7 @@ import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
-// Les FORMES de la scène : le schéma zod (`data/schemas/defs-scenes/scene.ts`) les DÉCLARE — champs,
+// Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
@@ -31,11 +31,12 @@ import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHer
 import type {
   ambianceSchema, architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
-  dialogueSchema, encounterDefSchema, encounterMemberSchema, entityKindSchema, facadeFeatureSchema,
+  dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
   facadeSectionSchema, layerSchema, marchandDeSceneSchema, offreDeTaverneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
-  victoryConditionSchema, wallClimbSchema, faceDAreteSchema, wallSecretSchema, wallSegSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
-import type { wallSideSchema } from '../../data/schemas/defs-scenes/communs';
+import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
+import type { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
@@ -891,6 +892,9 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
   return `__struct_down_${x}_${y}_${side}_${z}`;
 }
 
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
+export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [doorKey, secretKey, secretTenteKey, structureDownKey];
+
 /** La structure de cette arête est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
  *  structure abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
 export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
@@ -972,6 +976,18 @@ export function canonEdge(x: number, y: number, side: CellSide): { x: number; y:
   if (side === 'O') return { x: x - 1, y, side: 'E' };
   return { x, y, side };
 }
+
+/** Le pas vers la case voisine à travers chaque côté d'une case. */
+const PAS_DU_COTE: Readonly<Record<CellSide, Pt>> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, O: { x: -1, y: 0 } };
+
+/** Les deux cases que sépare l'arête (case, side N/E/S/O) : sa case, puis la voisine à travers `side`. */
+export function casesDeLArete(x: number, y: number, side: CellSide): [Pt, Pt] {
+  return [{ x, y }, { x: x + PAS_DU_COTE[side].x, y: y + PAS_DU_COTE[side].y }];
+}
+
+/** Le côté de la case `a` à travers lequel est sa voisine cardinale `b`, `undefined` si elles ne se touchent pas. */
+export const coteVers = (a: Pt, b: Pt): CellSide | undefined =>
+  (Object.keys(PAS_DU_COTE) as CellSide[]).find((c) => a.x + PAS_DU_COTE[c].x === b.x && a.y + PAS_DU_COTE[c].y === b.y);
 
 /** Arête CANONIQUE (cellule + side N/E) séparant deux cases ADJACENTES en cardinal — null si non
  *  adjacentes. L'arête entre (x,y) et (x,y+1) est le `N` de (x,y+1) ; entre (x,y) et (x+1,y) le `E` de (x,y). */

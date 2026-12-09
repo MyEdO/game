@@ -39,6 +39,10 @@ var _tombe := false
 ## Couché par une marque de ses États (`coucher`).
 var _couche := false
 var _deplacement: Tween
+## Le glissement d'une coque qui l'emporte (`suivre`), tant qu'il le suit, et le porteur qui l'y tient
+## (`MontageDesModeles.porter`).
+var _suivi: Tween = null
+var _porteur: RemoteTransform3D = null
 ## Le lieu où la vue le pose en dernier (`montrer`), qu'il gagne ou a gagné.
 var _destination := Vector3.ZERO
 ## Le dernier corps reçu, `null` sans corps, et son empreinte.
@@ -66,9 +70,10 @@ func _ready() -> void:
 
 
 ## Sorti de l'arbre, il n'y revient pas (`Plateau._retirer_hors_de`, `SceneTree.change_scene_to_file`, #4195) : ses
-## chargements en vol sont abandonnés (`_en_vol`).
+## chargements en vol sont abandonnés (`_en_vol`) et sa coque, s'il en suit une, le lâche.
 func _exit_tree() -> void:
 	_en_vol.clear()
+	_lacher()
 
 
 ## `c` : un combattant projeté (`voisins`) ; `lieu` : le centre de sa case ; `corps` : son corps (`null` : aucun) ;
@@ -141,12 +146,55 @@ static func tourner_vers(modele: Node3D, cible: Vector3) -> void:
 ## la vitesse au sol de sa base (`MontageDeComposition.duree_du_pas`), en `DUREE_DEPLACEMENT_S` sans base posée ; puis le
 ## repos. Un parcours neuf remplace celui en cours, comme son glissement.
 func parcourir(lieux: Array, metres: Array) -> void:
-	if _deplacement != null:
-		_deplacement.kill()
+	_interrompre()
 	_jouer(EtatsDuCorps.MARCHE)
 	_deplacement = create_tween()
 	parcourir_les_lieux(_deplacement, self, _montage, lieux, metres.map(_duree_du_pas))
 	_deplacement.tween_callback(_reposer)
+
+
+## Emporté par la coque de scène `coque` qui glisse par le tween `glissement` (`MontageDesModeles.glissement`), il la
+## suit de là où il est, porté par elle (`MontageDesModeles.porter`), son modèle tourné avec elle, et se déplace le temps
+## qui reste au glissement (`MiseEnPage.duree_restante`) ; au bout du glissement, il gagne le lieu où la vue le pose
+## (`montrer`, `_debarquer`), sans marcher. Suivre encore le glissement qu'il suit ne relance rien. Un parcours ou un
+## glissement neuf le remplace.
+func suivre(coque: Node3D, glissement: Tween) -> void:
+	if glissement == _suivi:
+		return
+	_interrompre()
+	_suivi = glissement
+	_porteur = MontageDesModeles.porter(coque, self)
+	glissement.finished.connect(_debarquer.bind(glissement), CONNECT_ONE_SHOT)
+	_deplacement = create_tween()
+	_deplacement.tween_interval(MiseEnPage.duree_restante(DUREE_DEPLACEMENT_S, glissement.get_total_elapsed_time()))
+	_deplacement.tween_callback(_reposer)
+
+
+## Au bout du glissement `glissement`, s'il le suit encore : à la dernière place où sa coque le porte, prise au porteur
+## dont la poussée de la dernière image n'est pas partie, puis lâché, posé au lieu où la vue le pose (`_destination`),
+## sans le tour que la coque lui a donné, que garde son modèle.
+func _debarquer(glissement: Tween) -> void:
+	if glissement != _suivi:
+		return
+	global_transform = _porteur.global_transform
+	var tenue := _montage.global_basis
+	_lacher()
+	transform = Transform3D(Basis.IDENTITY, _destination)
+	_montage.global_basis = tenue
+
+
+## Son déplacement en cours arrêté là où il est, et sa coque, s'il en suit une, le lâche.
+func _interrompre() -> void:
+	if _deplacement != null:
+		_deplacement.kill()
+	_lacher()
+
+
+## Lâché par la coque qui le porte, s'il en suit une.
+func _lacher() -> void:
+	_suivi = null
+	MontageDesModeles.lacher(_porteur)
+	_porteur = null
 
 
 ## Porte la traînée `trace` (`Effets.trainee`) le long du parcours en cours, puis l'éteint à son arrivée
@@ -364,8 +412,7 @@ func _jouer(role: String) -> void:
 ## Le glissement d'un déplacement sans chemin, en ligne droite jusqu'à `lieu`, en `DUREE_DEPLACEMENT_S`, à l'état de marche.
 func _aller(lieu: Vector3) -> void:
 	tourner_vers(_montage, lieu)
-	if _deplacement != null:
-		_deplacement.kill()
+	_interrompre()
 	_jouer(EtatsDuCorps.MARCHE)
 	_deplacement = create_tween()
 	_deplacement.tween_property(self, "position", lieu, DUREE_DEPLACEMENT_S)

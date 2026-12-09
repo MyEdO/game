@@ -28,6 +28,12 @@ describe('la caraque posée dans la scène À bord de la caraque', () => {
     expect(coques.caraque.corps.ameliorations.map((a) => a.element)).toEqual(expect.arrayContaining(['amelioration--embarcation-de-bord', 'amelioration--nid-de-pie']));
   });
 
+  it('chaque décor servi, tous des ponts de la caraque, porte le navire qui l’emporte, celui posé hors de ses cases compris (#6523)', () => {
+    const poses = Object.values(vueDe(appel('vue')).corps.decors).flatMap((d) => d.poses);
+    expect(poses.length).toBeGreaterThan(0);
+    expect(poses.filter((p) => p.navire !== 'caraque').map((p) => p.cle)).toEqual([]);
+  });
+
   it('le monde garde le sol des ponts pour le pointage, sans le peindre ; le plateau ne dessine aucune de leurs arêtes', () => {
     const monde = mondeDe(appel).monde!;
     expect(monde.hauteurs.map((h) => h.z)).toEqual([0, 1, 2, 3]);

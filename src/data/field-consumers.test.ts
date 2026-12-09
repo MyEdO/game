@@ -459,7 +459,7 @@ describe('DÉTERMINISME cross-OS — le rapport ne dépend pas du système de fi
  */
 const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['DetailRecipe', 'tintVar', 'src/noyau/monde/volume/matieres.ts @tv'],
-  ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatbloc'],
+  ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatblocPortee'],
   ['CritEscalation', 'onRepeat', 'src/engine/critical.ts @repeat'],
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
@@ -482,6 +482,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ActivityDef: ['rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur'],
+  CreatureData: ['provenanceDeLAjustement'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],
   EtatData: ['severity'],

@@ -45,6 +45,7 @@ import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './fait
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
+import type { GroupeEnRoute } from './travelStages';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
@@ -131,14 +132,16 @@ const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
 export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues' | 'sortsConnus';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef;
+ *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`),
+ *  la valeur d'une Compétence (`ActorView.competence`) ou l'Indice d'un Trait (`ActorView.indicesDesTraits`). */
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef
+  | { who: ActorRef; skill: { id: string } } | { who: ActorRef; trait: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -157,6 +160,15 @@ export interface ActorView {
   blessuresRecues?: number;
   /** Caractéristiques EFFECTIVES (toutes), lues par la Condition `compare` via `{who, characteristic}` (+ `bonus`). */
   chars: Record<CharKey, number>;
+  /** La valeur d'une Compétence par son id, la meilleure sur ses spécialisations (`skillBaseValue`) : sa Caractéristique
+   *  pour une Compétence de Base sans instance, 0 pour une Compétence Avancée non possédée (`possesses`) ; lue par la
+   *  Condition `compare` via `{who, skill}`. LDB 09 l.25, l.30 */
+  competence: (id: string) => number;
+  /** Indice de chaque Trait porté, le plus haut de ses instances (`indiceDuTrait`), lu par la Condition `compare` via
+   *  `{who, trait}` : 0 pour un Trait que l'acteur ne porte pas. */
+  indicesDesTraits: Record<string, number>;
+  /** Nombre de sorts connus (`Combatant.spells`), lu par la Condition `compare` via `{who, field:'sortsConnus'}`. */
+  sortsConnus: number;
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`
    *  (Cœur vaillant `braveheart`…). Absent → toute capacité vaut 0. */
   capabilities?: Record<string, number>;
@@ -213,6 +225,9 @@ export interface ConditionCtx {
    *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle` et `faveurDue`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
+  /** Le groupe en route (`GroupeEnRoute`), lu par les Conditions `mouvementDuGroupe` et `groupeEnSelle`. Absent → elles
+   *  sont fausses. EDOC 08 l.25 ; MyEdO/game#6498 */
+  enRoute?: GroupeEnRoute;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -381,6 +396,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.mecenes[lieu.id] !== undefined;
     }
+    case 'mouvementDuGroupe': return !!ctx.enRoute && applyCompareOp(ctx.enRoute.mouvementMin, cond.op, cond.value);
+    case 'groupeEnSelle': return ctx.enRoute?.enSelle === true;
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
@@ -405,6 +422,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         if (!a) return undefined;
         if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
         if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
+        if ('skill' in sel) return a.competence(sel.skill.id);
+        if ('trait' in sel) return a.indicesDesTraits[sel.trait.id] ?? 0;
         return a[sel.field];
       };
       const lhs = read(cond.subject);

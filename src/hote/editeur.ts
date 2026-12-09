@@ -124,6 +124,9 @@ import {
   type SorteDePorteur,
   formulaireDe,
   refusDeLaValeur,
+  refusDuRenommage,
+  editer,
+  memoByRef,
   allMusicDefs,
   apparencesDeLOuverture,
   ciblesDAncreDeBataille,
@@ -203,6 +206,8 @@ import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, typ
 import { planDeLaCarte } from './ecran';
 import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 import { tableTotale } from '../lib/tableTotale';
+import { ErreurDeGeste, valider } from './partie';
+import { terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /**
  * L'éditeur de carte (#3508) est un état du pont, qu'aucune partie ne touche : la session d'édition du noyau
@@ -1617,7 +1622,7 @@ const surLArete = (patch: PatchDArete | null, brouillon?: BrouillonDArete | null
 
 /** L'inspecteur de l'arête sélectionnée de la session `s` (vide sans elle) : cloison ou porte ; d'une porte, fermée au
  *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre ; d'une cloison, fenêtre, volets
- *  clos, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
+ *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
  *  paroi : difficulté, Grimpeur requis) ; la supprimer. Ce que le schéma exige sans valeur par défaut (la difficulté et
  *  la face d'une porte secrète, l'allège d'une croisée franchissable) attend au brouillon de la session, dit en alerte. */
 function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
@@ -1655,11 +1660,11 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
       );
     }
   } else {
-    elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, sans('crossable')) : surLArete({ window: true })));
-    if (seg.window) {
+    elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, seg.structure ? undefined : sans('crossable')) : surLArete({ window: true })));
+    if (seg.window) elements.push(bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })));
+    if (seg.window || seg.structure) {
       const franchissable = !!(seg.crossable || brouillon.crossable);
       elements.push(
-        bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })),
         bascule('franchissable', franchissable, franchissable ? surLArete(seg.crossable ? { crossable: null } : null, sans('crossable')) : surLArete(null, { ...brouillon, crossable: true })),
       );
       if (franchissable) {
@@ -2530,8 +2535,9 @@ function defautSuivi(s: SessionDEdition): ZoneDeLEdition[] {
  *  d'abord ; `undefined` si aucun ne le joue. */
 export function boutonDeLEdition(z: Partial<ZonesDeLEditeur>, edition: unknown): Bouton | undefined {
   const cle = jsonCanonique({ edition });
+  const geste = estObjet(edition) ? edition.geste : undefined;
   const jouant = Object.values(z).flat().flatMap((e: Ligne | Choix | Bouton | Formulaire | Plan) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))
-    .filter((b) => jsonCanonique(b.jeu) === cle);
+    .filter((b) => 'edition' in b.jeu && b.jeu.edition.geste === geste && jsonCanonique(b.jeu) === cle);
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 
@@ -2586,12 +2592,12 @@ export function gesteDuFormulaire(z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>
 
 /** Le refus du formulaire de verbe `verbe` de l'inspecteur que portent les zones `z` qui se refuse (`Formulaire.refus`,
  *  le nom d'un porteur que désigne la carte du monde) ; `null` sans lui. */
-export const refusDuFormulaire = (z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>, verbe: unknown): string | null =>
+const refusDuFormulaire = (z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>, verbe: unknown): string | null =>
   z['editeur.inspecteur'].find((e): e is Formulaire => e.type === 'formulaire' && e.verbe === verbe && e.refus !== null)?.refus ?? null;
 
 /** Pourquoi la session `s` n'écrit pas la valeur du geste `g` (`refusDeLaValeur`), dit à l'auteur (`refusDeValeurDit`) ;
  *  `null` si elle l'écrit. */
-export function refusDeLaValeurDit(s: SessionDEdition, g: Extract<GesteDEdition, { geste: 'valeur' }>): string | null {
+function refusDeLaValeurDit(s: SessionDEdition, g: Extract<GesteDEdition, { geste: 'valeur' }>): string | null {
   const refus = refusDeLaValeur(s, g);
   return refus === null ? null : refusDeValeurDit(refus, g.chemin);
 }
@@ -2600,13 +2606,13 @@ export function refusDeLaValeurDit(s: SessionDEdition, g: Extract<GesteDEdition,
 const VERBES_DE_FORMULAIRE: readonly string[] = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe'];
 
 /** Si `g` est l'issue de l'écriture d'un enregistrement au dépôt : `{ geste: 'enregistrement', reussi }`, rien de plus. */
-export function estLIssueDUnEnregistrement(g: unknown): g is Extract<GesteDEdition, { geste: 'enregistrement' }> {
+function estLIssueDUnEnregistrement(g: unknown): g is Extract<GesteDEdition, { geste: 'enregistrement' }> {
   return estObjet(g) && g.geste === 'enregistrement' && typeof g.reussi === 'boolean' && Object.keys(g).length === 2;
 }
 
 /** Si `g` est l'issue du chargement d'une planche : `{ geste: 'chargement', image }`, `image` nulle ou
  *  `{ largeur, hauteur }` en pixels entiers positifs, rien de plus. */
-export function estLIssueDUnChargement(g: unknown): g is Extract<GesteDEdition, { geste: 'chargement' }> {
+function estLIssueDUnChargement(g: unknown): g is Extract<GesteDEdition, { geste: 'chargement' }> {
   if (!estObjet(g) || g.geste !== 'chargement' || Object.keys(g).length !== 2 || !('image' in g)) return false;
   const { image } = g;
   return image === null || (estObjet(image) && Object.keys(image).length === 2 && [image.largeur, image.hauteur].every((n) => estEntier(n) && n > 0));
@@ -2621,10 +2627,57 @@ export function estLIssueDUnChapitre(g: unknown): g is Extract<GesteDEdition, { 
 
 /** Si `g` est un geste du pointeur : `{ geste: 'appui' | 'glisse' | 'relache', point: { case: { x, y }, f: { x, y } } }`,
  *  la case en entiers, le point fractionnaire en nombres finis, rien de plus. */
-export function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: unknown }> {
+function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: unknown }> {
   if (!estObjet(g) || !['appui', 'glisse', 'relache'].includes(g.geste as string) || Object.keys(g).length !== 2 || !estObjet(g.point)) return false;
   const { point } = g;
   if (Object.keys(point).length !== 2 || !estObjet(point.case) || !estObjet(point.f)) return false;
   const { case: c, f } = point;
   return Object.keys(c).length === 2 && estEntier(c.x) && estEntier(c.y) && Object.keys(f).length === 2 && estNombre(f.x) && estNombre(f.y);
 }
+
+/** Le geste d'édition que joue `jeu` sur la session `s`, le même pour tous les hôtes : `{ type, args }`, le formulaire de
+ *  l'inspecteur (`gesteDuFormulaire`), refusé en `validation` s'il n'est pas celui des zones, en `regle` de son refus
+ *  (`refusDuFormulaire`) ; ou `{ edition }` : l'issue d'un enregistrement, d'un chargement de planche ou du chapitre
+ *  attendu, refusée en `validation` hors de leur attente, un geste du pointeur, ou le geste d'un bouton des zones
+ *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
+ *  (`refusDeLaValeurDit`) ou un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) se refuse en `regle`. Les
+ *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
+export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
+  let geste: GesteDEdition;
+  if ('type' in jeu) {
+    const zones = zonesDeLEditeur(s);
+    const nomme = gesteDuFormulaire(zones, jeu);
+    valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
+    const refuse = refusDuFormulaire(zones, jeu.type);
+    if (refuse) throw new ErreurDeGeste('regle', refuse);
+    geste = nomme!;
+  } else {
+    const edition = 'edition' in jeu ? jeu.edition : undefined;
+    if (estLIssueDUnEnregistrement(edition)) valider(s.depot?.enCours, 'editer : aucun enregistrement en cours');
+    else if (estLIssueDUnChargement(edition)) valider(s.chargement, 'editer : aucun chargement de planche en cours');
+    else if (estLIssueDUnChapitre(edition)) {
+      const { book, ch } = edition;
+      valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `editer : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
+    }
+    else if (!estUnGesteDuPointeur(edition)) {
+      const b = boutonDeLEdition(zonesDeLEditeur(s), edition);
+      valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
+      if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
+    }
+    geste = edition as GesteDEdition;
+  }
+  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : null;
+  if (refus) throw new ErreurDeGeste('regle', refus);
+  return geste;
+}
+
+/** La session `s` après le jeu `jeu` (`gesteDuJeuDeLEdition`, puis `editer`) : ce que joue un hôte sans effet propre à
+ *  `enregistrer` ni à `tester`. #6548 */
+export const jouerDansLEdition = (s: SessionDEdition, jeu: object): SessionDEdition => editer(s, gesteDuJeuDeLEdition(s, jeu));
+
+/** Le terrain de la scène en jeu d'une session (`terrainDeLaScene`), une fois par scène. */
+const terrainDeLaVue = memoByRef(terrainDeLaScene);
+
+/** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue : le même objet
+ *  tant que la scène ne change pas. #6548 */
+export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => terrainDeLaVue(vueDeLaScene(s));

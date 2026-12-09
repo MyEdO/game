@@ -1089,9 +1089,12 @@ describe('le navire de la scène éditée (#3772)', () => {
 
   it('le duplicata sur l’eau réserve les ponts du véhicule sous le catalogue de la session', () => {
     const fiche = navireDuLivreDeTest();
+    const banc = catalogueDuBanc();
     const catA = catalogueDeTest({
-      'terrains.json': [eauDuBassin],
-      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
+      // Les ponts du navire se posent dans la vue de l'éditeur : les documents qu'une pose lit sont ceux du banc.
+      ...livreDe(banc),
+      'terrains.json': [eauDuBassin, ...banc['terrains.json'].filter((t) => t.id !== eauDuBassin.id)],
+      'books.json': [...banc['books.json'], { id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
       'vehicles.json': [fiche],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });

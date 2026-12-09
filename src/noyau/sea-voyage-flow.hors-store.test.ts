@@ -2893,21 +2893,28 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   beforeEach(freshState);
 
   const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
+  const PORT = { taille: 4, richesse: 1, production: [] };
 
   function moodMinus1() {
     set({ vessel: { ...get().vessel!, manann: { score: -1, applied: [] } } }); // mod −1 → roll min 1 atteignable (Embrigadement)
   }
 
+  it('sans Port en fonction, l’arrivée ne tire aucun événement de port (MDG 15 l.127)', () => {
+    moodMinus1();
+    resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), true);
+    expect([get().journal.some((l) => texteDe(l).includes('Événement de port')), get().pendingCascade]).toEqual([false, null]);
+  });
+
   it('relâche REFUSÉE : Embrigadement (2d10 → 1) n\'a pas lieu — aucune perte d\'équipage, journal explicite', () => {
     moodMinus1();
-    resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), false);
+    resolvePortArrival(get, set, PORT, seq(1, 1, 1, 1), false);
     expect(get().vessel!.crewLost ?? 0).toBe(0);
     expect(get().journal.some((l) => texteDe(l).includes('n\'a pas lieu'))).toBe(true);
   });
 
   it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.245)', () => {
     moodMinus1();
-    resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), true);
+    resolvePortArrival(get, set, PORT, seq(1, 1, 1, 1), true);
     const enleves = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect([enleves.kind, enleves.de?.spec], 'les 2d10 enlevés tombent à la porte').toEqual(['valeurLieeDe', { n: 2, sides: 10 }]);
     get().jetImposerLeResultat('cascadeTirage', 7, enleves.id);
@@ -2918,14 +2925,14 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   it('relâche REFUSÉE : Fête de Manann (2d10 → 18) perd son bonus d\'Humeur (MDG 15 l.260)', () => {
     // Humeur neutre (mod 0) : 2d10 = 9+9 = 18 → « Fête de Manann » (min 18 max 18, sea-events.json).
     const drapeaux = get().flags;
-    resolvePortArrival(get, set, undefined, seq(9, 9, 1, 1), false);
+    resolvePortArrival(get, set, PORT, seq(9, 9, 1, 1), false);
     expect(get().journal.some((l) => texteDe(l).includes('« Fête de Manann » n\'a pas lieu'))).toBe(true);
     expect(get().vessel!.manann?.score ?? 0).toBe(0);
     expect(get().flags, 'la relâche se lit sur la rangée, aucun drapeau de monde').toEqual(drapeaux);
   });
 
   it('relâche ACCORDÉE : Fête de Manann applique bien son bonus d\'Humeur (2d10)', () => {
-    resolvePortArrival(get, set, undefined, seq(9, 9, 1, 1), true);
+    resolvePortArrival(get, set, PORT, seq(9, 9, 1, 1), true);
     expect(get().vessel!.manann!.score).toBeGreaterThanOrEqual(2);
     expect(get().vessel!.manann!.score).toBeLessThanOrEqual(20);
   });

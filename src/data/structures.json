@@ -502,5 +502,64 @@
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : contrefort de terre empilée sur toute une ligne de défense — une masse à l’échelle du rempart de l’exemple RAW, Énorme.",
     "desc": "Les terrassements sont des contreforts de terre volontairement empilée pour servir de fortifications."
+  },
+  {
+    "id": "plat-bord",
+    "type": "structures",
+    "label": "Plat-bord",
+    "kind": "mur",
+    "char": {
+      "BE": 4,
+      "B": 10
+    },
+    "traits": [],
+    "couvertPenalty": "difficile",
+    "occulte": false,
+    "taille": "moyenne",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 66
+    },
+    "maison": "Bonus d’Endurance et Blessures maison (MSRC 12 l.111 n’en donne aucun) : l’Endurance de la Barge moyenne (AA 10 l.37), les Blessures d’une Clôture en clayonnage (AA 10 l.41), pour une section de bordage. Opacité maison : la coque est « surélevée au-dessus du pont, environ à hauteur de taille » (MSRC 12 l.111), on voit et on frappe par-dessus avec son couvert (arbitrage #4105 du 2026-11-13). Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un bordage à hauteur de taille, Moyenne."
+  },
+  {
+    "id": "sabord",
+    "type": "structures",
+    "label": "Sabord",
+    "kind": "mur",
+    "char": {
+      "BE": 5,
+      "B": 10
+    },
+    "traits": [],
+    "couvertPenalty": "tresDifficile",
+    "taille": "moyenne",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 97
+    },
+    "maison": "Bonus d’Endurance et Blessures maison (MDG 12 l.362-364 n’en donne aucun) : ceux d’une Solide porte en bois (AA 10 l.50), une trappe refermable de bordé. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : une trappe de bordé, Moyenne."
+  },
+  {
+    "id": "murs-blindes",
+    "type": "structures",
+    "label": "Murs blindés",
+    "kind": "mur",
+    "char": {
+      "BE": 5,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "resistant"
+      }
+    ],
+    "couvertPenalty": "tresDifficile",
+    "taille": "grande",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 66
+    },
+    "maison": "Bonus d’Endurance, Blessures et Trait maison (MSRC 12 l.85 n’en donne aucun) : ceux d’une Porte blindée (ADE II 08 l.285), un mur de superstructure bardé de plaques de fer. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un mur de cabine à hauteur d’homme, Grande."
   }
 ]

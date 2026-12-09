@@ -1,0 +1,28 @@
+/**
+ * Le MODIFICATEUR D'ÉTAPES d'un profil de voyage (`profils-de-voyage.json`) : `quand` sur le groupe en route, il
+ * `ajoute` une quantité au nombre d'Étapes ou `divise` le total (arrondi inférieur, maison), dans l'ordre du profil
+ * (`stageCount`). EDOC 08 l.25 ; Lustria 83 l.15
+ *
+ * Structures du domaine (`structureDuDomaine`) : le modificateur et ses deux effets, que seul le profil de voyage compose.
+ */
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { conditionAuxKinds } from './campagne';
+import { formuleSansActeurSchema } from './valeurs';
+import { structureDuDomaine } from './interne/domaine';
+import type { Condition } from '../../../engine/flowCore';
+
+const DU_PROFIL = { raison: 'le modificateur d’Étapes, que seul le profil de voyage compose', ticket: 6498 } as const;
+
+/** Les kinds que nourrit le contexte d'un modificateur d'Étapes (`ConditionCtx.enRoute`, `stageCount`). */
+const KINDS_DU_GROUPE_EN_ROUTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['mouvementDuGroupe', 'groupeEnSelle', 'all', 'any', 'not']);
+
+export const modificateurDEtapesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  quand: conditionAuxKinds(KINDS_DU_GROUPE_EN_ROUTE, (hors) =>
+    `modificateur d'Étapes : « ${hors.join(' », « ')} » n'est pas évaluable sur le groupe en route (« enRoute », stageCount) : ` +
+    `la Condition serait FAUSSE en silence. Kinds admis : ${[...KINDS_DU_GROUPE_EN_ROUTE].join(', ')}.`),
+  effet: z.union([
+    structureDuDomaine(nommerChamps(z.strictObject({ ajoute: formuleSansActeurSchema }), { ajoute: { label: 'Étapes ajoutées' } }), DU_PROFIL),
+    structureDuDomaine(nommerChamps(z.strictObject({ divise: z.int().positive() }), { divise: { label: 'diviseur' } }), DU_PROFIL),
+  ]),
+}), { quand: { label: 'quand' }, effet: { label: 'effet' } }), DU_PROFIL);

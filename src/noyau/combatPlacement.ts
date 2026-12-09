@@ -29,6 +29,9 @@ import { placeCombatant } from './monde/spawn';
 import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
+import { estEntiteDeNavire } from './planDeNavire';
+import { sceneAuxNavires } from './monde/sceneInstance';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
@@ -93,7 +96,8 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
 }
 
 /** Retrait par lot d'entités de scène (un seul `set` + un seul SCENE_DIRTY). No-op si rien à retirer.
- *  FUNNEL PARTAGÉ de toute suppression d'entité, qui la retire de ses rencontres (`sansLesEntites`) : l'assise (`Scene.seatAssignments`) et les appuis
+ *  FUNNEL PARTAGÉ de toute suppression d'entité, qui la retire de ses rencontres (`sansLesEntites`) ; un navire posé qui
+ *  part emporte ses ponts (`sceneAuxNavires`, #6523). L'assise (`Scene.seatAssignments`) et les appuis
  *  (`normaliserLesAppuis`) y sont renormalisés DANS LA MÊME écriture de scène — un meuble ou un PNJ qui disparaît ne
  *  laisse pas sa place derrière lui, ce qui était posé dessus retombe au sol, et aucun appelant n'a à s'en souvenir.
  *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
@@ -102,7 +106,10 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const { scene, catalogue } = get();
   if (!scene || !ids.length) return;
   const drop = new Set(ids);
-  const sans = sansLesEntites(scene, drop);
+  const navires = scene.entities.filter((e) => estEntiteDeNavire(e, catalogue));
+  const sans = sansLesEntites(navires.some((e) => drop.has(e.id))
+    ? sceneAuxNavires(scene, garanti(sceneAuteurDuRegistre(scene.id), scene.id, 'scène auteur'), navires.filter((e) => !drop.has(e.id)), catalogue)
+    : scene, drop);
   if (sans.entities.length === scene.entities.length) return; // aucun id présent → rien à faire
   const elague: Scene = normaliserLesAppuis(sans, catalogue);
   const seatAssignments = pruneSeatAssignments(elague, get().party.length, catalogue);

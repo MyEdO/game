@@ -267,7 +267,7 @@ import {
   rechargeDuTour,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
-import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew } from './shipManeuver';
+import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
 import {
   crewTestContributors,
   navigationDuNavire,
@@ -303,9 +303,9 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { structureCombatant } from '../engine/structures';
+import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
-import { capEnCombat, estPoseParSesPonts } from './planDeNavire';
+import { capEnCombat } from './planDeNavire';
 import { facingToward } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
@@ -357,6 +357,7 @@ import {
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
+  designerLeTesteur,
   suspendActiveCascade,
   reprendreLaPile,
   sortirDeLHote,
@@ -1379,7 +1380,6 @@ export function createCombatSlice(get: Get, set: Set) {
       // un héros-équipage prend la barre (`id` = le héros, navire dérivé via `shipOfCrew`).
       const ship = estNavire(active, get().catalogue) ? active : shipOfCrew(battle.combatants, id);
       if (!ship) return;
-      if (estPoseParSesPonts(get().scene, ship.id, get().catalogue)) return void refuserGeste(get, set, t('agate.navireAncre'));
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
       set({
@@ -1949,7 +1949,7 @@ export function createCombatSlice(get: Get, set: Set) {
         .map((w) => {
           const data = entreeDe('structures', w.structure, cat);
           if (!data) return null;
-          const c = structureCombatant(data, `structure-${w.x}-${w.y}-${w.side}-${w.z ?? 0}`, cat);
+          const c = structureCombatant(data, idDeLaStructure(w), cat);
           c.pos = { x: w.x, y: w.y };
           c.structureEdge = { x: w.x, y: w.y, side: w.side, z: w.z ?? 0 };
           return c;
@@ -2706,6 +2706,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       choix: (cle, pid) => setCascadeChoice(get, set, garanti(pid, 'cascade', 'étape du choix'), cle),
       quantite: (n, pid) => setCascadeAmount(get, set, garanti(pid, 'cascade', 'étape de la quantité'), n),
+      testeur: (id, pid) => designerLeTesteur(get, set, id, garanti(pid, 'cascade', 'étape du Test de groupe')),
     },
     /** Sans rangée, « contrer seul » ou la valeur dite pour chaque rangée encore vierge de CE siège (le drive
      *  d'auto-cadence, `FENETRE_DU_JET`) ; les rangées TÉMOIN sont déjà déclarées à l'ouverture
@@ -2880,7 +2881,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     manoeuvreDuNavire: {
       virage: (steps) => {
         const p = get().pendingShipManeuver;
-        if (p) set({ pendingShipManeuver: { ...p, turnSteps: steps } });
+        if (p && viragesAdmis(get().scene, p.shipId, get().catalogue).includes(steps)) set({ pendingShipManeuver: { ...p, turnSteps: steps } });
       },
     },
     chansonDeMarin: {

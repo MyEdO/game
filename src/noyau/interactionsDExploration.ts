@@ -164,11 +164,17 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): string | null {
-  const cc = conditionCtxDe(s);
   const cat = catalogueDu(s);
-  return refusDAcces(offre, preneur ? ccDuTesteur(cc, preneur, cat) : cc)
+  return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
-    ?? refusDOuvrirLeFlow(s, flow) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix)) : null);
+    ?? refusDOuvrirLeFlow(s, flow) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+}
+
+/** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné
+ *  (`ccDuTesteur`). PUR. */
+export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): string | null {
+  const cc = conditionCtxDe(s);
+  return refusDAcces(acces, preneur ? ccDuTesteur(cc, preneur, catalogueDu(s)) : cc);
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
@@ -211,7 +217,7 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
-  const refus = offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix)) : null;
+  const refus = offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId)) : null;
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
   const minutes = minutesDeLOffre(get(), offre, compagnie);

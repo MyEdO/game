@@ -5,6 +5,7 @@
  */
 import { CHAR_KEYS, type Characteristics } from './types';
 import { makeRNG, hashSeed, type RNG } from './dice';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Le PORTEUR DE FICHE d'un combattant spawné (#1882, `LDB 77 l.7`) : exactement UN, jamais aucun —
  *  l'absence est irreprésentable. `ref` est une créature du Bestiaire, `vehicule` une coque, `engin` un engin de
@@ -24,6 +25,11 @@ type SansPorteur<K extends string> = { [C in Exclude<'ref' | 'parcours' | 'vehic
 
 /** Le statbloc personnalisé, forme de sortie de son schéma (`customStatblockSchema`). */
 export type CustomStatblock = import('zod').z.output<typeof import('../data/schemas/defs-scenes/communs').customStatblockSchema>;
+
+/** Le profil dont le porteur `p` est l'instance : son statbloc, la créature de son preset ou sa créature du Bestiaire ;
+ *  aucun pour un véhicule, un engin ou une fiche de héros. */
+export const profilDuPorteur = (p: PorteurDeFiche | undefined, cat: Catalogue): import('../data').CreatureData | CustomStatblock | undefined =>
+  p && (p.statblock ?? p.presetCreature ?? entreeDe('creatures', p.ref, cat));
 
 /** Caractéristiques aléatoires (LDB 77 l.108 : « soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30
  *  se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 ») — graine STABLE

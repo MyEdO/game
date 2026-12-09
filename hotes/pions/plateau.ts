@@ -287,13 +287,14 @@ function normaleVersLeCiel(poly: readonly Sommet[], metresParCase: number): [num
 }
 
 /** Les nappes de toit `toits` (`TerrainEnVue.toits`) en morceaux à trier avec ce qui se dresse sur le plateau, chacun
- *  à sa profondeur : un pan découpé par case (`decoupeParLaCase`), trié après ce que porte sa case ; une face debout
+ *  à sa profondeur : un pan découpé par case (`decoupeParLaCase`), trié après ce que porte sa case, sauf le pan que le
+ *  regard voit par-dessous, que les pans tournés vers lui couvrent (MyEdO/game#6515) ; une face debout
  *  (rive, pignon) entière, à la profondeur de son milieu. Un pan porte la tuile de couverture de sa nappe, le faîtage
  *  vers le haut de la pente, un motif (`<pattern>`, `defs`) par pan qui la pose sur son plan ; teinte de sa matière,
  *  plus claire tourné vers le regard. Une face debout prend le ton de son flanc (`TONS`). Chaque morceau est voilé
  *  s'il n'est qu'exploré et perdu dans la pénombre hors de la zone jouable (`voile`). */
 function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: number, hM: number) => [number, number], metresParCase: number, profondeur: (x: number, y: number) => number,
-  tuileDe: (svg: string) => string, voile: (x: number, y: number, vue: 1 | 2) => string, defs: string[]): [number, number, string][] {
+  tuileDe: (svg: string) => string, voile: (x: number, y: number, vue: 1 | 2) => string, defs: string[], dessins: Map<string, string>): [number, number, string][] {
   const morceaux: [number, number, string][] = [];
   for (const { cle, faces, tuile, vue } of toits) faces.forEach((face, f) => {
     const [nx, ny, nz] = normaleVersLeCiel(face.sommets, metresParCase);
@@ -303,9 +304,12 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
     if (nz / longueur < 0.3) {
       const [cx, cy] = [0, 1].map((k) => face.sommets.reduce((s, p) => s + p[k], 0) / face.sommets.length);
       const ton: Ton = Math.abs(ny) >= Math.abs(nx) ? 'clair' : 'ombre';
-      morceaux.push([profondeur(cx + 0.375, cy + 0.375), hauteur(face.sommets), `<path class="toit" data-cle="${cle}" d="${chemin(face.sommets)}" fill="${TONS[ton](face.couleur)}" ${TRAIT}${voile(cx, cy, vue)}/>`]);
+      const remplissage = face.mur ? `url(#${appareilDeLaFace(face.sommets, face.mur, cle, f, projete, dessins, defs)})` : TONS[ton](face.couleur);
+      const ombre = face.mur && ton === 'ombre' ? ` filter="url(#${OMBRE})"` : '';
+      morceaux.push([profondeur(cx + 0.375, cy + 0.375), hauteur(face.sommets), `<path class="toit" data-cle="${cle}" d="${chemin(face.sommets)}" fill="${remplissage}"${ombre} ${TRAIT}${voile(cx, cy, vue)}/>`]);
       return;
     }
+    if (nx + ny + (nz * TH) / HAUTEUR_D_ARETE <= 0) return;
     const teinte = melange(face.couleur, '#000000', Math.max(0, Math.min(0.45, 0.22 - (0.3 * (nx + ny)) / longueur)));
     let remplissage = teinte;
     if (tuile) {
@@ -328,6 +332,22 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
     }
   });
   return morceaux.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+}
+
+/** Le motif (`<pattern>`, `defs`) qui pose le dessin `mur` d'une face dressée (un pignon) sur son plan, comme sur les
+ *  arêtes du mur qu'elle prolonge (`dessinPoseSurLArete`) : le pan d'un étage du repère `arete` (d'un bout à l'autre de
+ *  l'arête, haut de 57,5) répété d'une case le long de la face, vers les coordonnées croissantes de la grille, et d'un
+ *  étage (`HAUTEUR_D_ARETE`) en hauteur, calé sur le bord de case et l'égout de son sommet le plus bas. Son id. */
+function appareilDeLaFace(sommets: readonly Sommet[], mur: NonNullable<FaceEnVue['mur']>, cle: string, f: number,
+  projete: (x: number, y: number, hM: number) => [number, number], dessins: Map<string, string>, defs: string[]): string {
+  const [x0, y0, h0] = sommets.reduce((a, b) => (b[2] < a[2] - 1e-6 || (Math.abs(b[2] - a[2]) <= 1e-6 && b[0] + b[1] < a[0] + a[1]) ? b : a));
+  const [x1, y1] = sommets.reduce((a, b) => (Math.hypot(b[0] - x0, b[1] - y0) > Math.hypot(a[0] - x0, a[1] - y0) ? b : a));
+  const long = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const [dx, dy] = [(x1 - x0) / long, (y1 - y0) / long].map((v) => v * Math.sign((x1 - x0) + (y1 - y0) || 1));
+  const o = projete(x0, y0, h0), a = projete(x0 + dx, y0 + dy, h0);
+  const id = `plateau-mur-${hash32('mur', cle, f).toString(36)}`;
+  defs.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" width="1" height="1" patternTransform="matrix(${[a[0] - o[0], a[1] - o[1], 0, -HAUTEUR_D_ARETE, o[0], o[1]].map((n) => +n.toFixed(4)).join(' ')})"><g${variables(mur.palette)} transform="matrix(${+(1 / 46).toFixed(6)} ${+(1 / 115).toFixed(6)} 0 ${+(-1 / 57.5).toFixed(6)} 0.5 0)">${renvoiAuDessin(mur.svg, dessins)}</g></pattern>`);
+  return id;
 }
 
 /** Le signe de l'aire à l'écran (repère y vers le bas) d'une face tournée vers le regard. */
@@ -385,12 +405,16 @@ const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boole
 
 /** La coque `c` (`TerrainEnVue.coques`) posée à sa hauteur sous le centre de ses ponts ou de son empreinte, à
  *  l'échelle des figurines, retournée si son cap le demande : un renvoi à son dessin (`renvoiAuDessin`), dans le cadre
- *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDuVehicule`, `src/data/schemas/grammaire/svg.ts`). */
+ *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDeLEmpreinte`, `src/data/schemas/grammaire/svg.ts`). */
 const dessinDeLaCoque = ({ id, centre: [x, y], hM, dessin: { svg, miroir } }: TerrainEnVue['coques'][number], projete: (x: number, y: number, hM: number) => [number, number], dessins: Map<string, string>) => {
   const [cx, cy] = projete(x, y, hM);
   const k = +ECHELLE_DES_FIGURINES.toFixed(4);
   return `<g class="coque" data-cle="${id}" transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${renvoiAuDessin(svg, dessins)}</g>`;
 };
+
+/** `dessin` enveloppé, s'il est d'un navire `navire` (`TerrainEnVue`), dans le groupe qui le désigne (`data-navire`) :
+ *  ce que l'écran fait glisser quand le navire se déplace (`poserLePas`). */
+const aBord = (navire: string | undefined, dessin: string): string => (navire ? `<g data-navire="${navire}">${dessin}</g>` : dessin);
 
 /** Le rayon du voile de l'ambiance, en part de la somme des côtés de la zone jouable fois la largeur d'une case : le
  *  demi-empan de la zone à l'écran, doublé. */
@@ -535,13 +559,13 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const cle = cleDeLaCase(x, y, c.z);
     const sol = solDeLaCase(c, x, y, ...point(x, y), ECHELLE_DES_FIGURINES, diamondPath(x, y, dims), ` class="${genre}" data-cle="${cle}"`, voile, motifs.dessus(c.terrain));
     if (c.hauteurM <= 0) {
-      s += sol.sol;
+      s += aBord(c.navire, sol.sol);
       brins += sol.brins;
       return;
     }
     const [haut, pied] = [c.hauteurM * pixelsParMetre, Math.max(0, c.piedM) * pixelsParMetre];
     const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile} transform="translate(0,${-pied})">${flancs(point, x, y, haut - pied, c.teintes[0], c.bati, tuilesDuFlanc(motifs.tuile, c.terrain), tonsDuMotif(c.teintes, c.teintes[0]))}</g>` : '';
-    blocs.push([depth(x, y, dims), `${dresse}<g class="levee" transform="translate(0,${-haut})">${sol.sol}${sol.brins}</g>`]);
+    blocs.push([depth(x, y, dims), aBord(c.navire, `${dresse}<g class="levee" transform="translate(0,${-haut})">${sol.sol}${sol.brins}</g>`)]);
   });
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
   const dessins = new Map<string, string>();
@@ -553,8 +577,9 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const opacite = (vue === 1 ? VOILE_DE_L_EXPLORE : 1) * (1 - perdueHorsDeLaZone(terrain, x, y));
     return opacite < 1 ? ` opacity="${+opacite.toFixed(3)}"` : '';
   };
+  const navires = new Set(terrain.cases.flatMap((c) => (c?.navire ? [c.navire] : [])));
   const debout: [number, string][] = [
-    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, projete, dessins)]),
+    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, aBord(navires.has(c.id) ? c.id : undefined, dessinDeLaCoque(c, projete, dessins))]),
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
@@ -562,14 +587,14 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
         const [di, fi]: [number, number][] = [[d[0], d[1] - i * HAUTEUR_D_ARETE], [f[0], f[1] - i * HAUTEUR_D_ARETE]];
         return a.dessin ? dessinPoseSurLArete(i === 0 ? a.dessin.piece : a.dessin.mur, a.palette, di, fi, dessins) : dessinDeLArete(a.piece, a.palette, di, fi);
       }).join('');
-      return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}"${poseeA(Math.max(0, a.pied) * pixelsParMetre, a.milieu.x, a.milieu.y)}>${pans}</g>`];
+      return [depth(a.milieu.x, a.milieu.y, dims), aBord(a.navire, `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}"${poseeA(Math.max(0, a.pied) * pixelsParMetre, a.milieu.x, a.milieu.y)}>${pans}</g>`)];
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
       const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
-      return [depth(ax, ay, dims), `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`];
+      return [depth(ax, ay, dims), aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`)];
     }),
-    ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuToit, pans).map(([d, , dessin]): [number, string] => [d, dessin]),
+    ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuToit, pans, dessins).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;
   s += voileDeLAmbiance(terrain, point(zone.x + (zone.w - 1) / 2, zone.y + (zone.h - 1) / 2), (zone.w + zone.h) * TW * RAYON_DE_L_AMBIANCE, boite);
