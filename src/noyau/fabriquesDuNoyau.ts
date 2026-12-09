@@ -239,7 +239,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'motivation' | 'mouvement' | 'multiplie' | 'munition' | 'mur' | 'mutation' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
   | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'objet' | 'obliges' | 'obstacle'
   | 'octroi' | 'offert' | 'offerte' | 'offre' | 'op' | 'operations' | 'oppose' | 'opposition' | 'option' | 'optionnel' | 'options' | 'or' | 'orientation' | 'oter' | 'oui' | 'ouvert' | 'ouverture'
-  | 'ouvrage' | 'p' | 'pa' | 'paie' | 'panier' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'part' | 'pas' | 'passer'
+  | 'ouvrage' | 'p' | 'pa' | 'paie' | 'panier' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'part' | 'participants' | 'pas' | 'passer'
   | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'perception' | 'perd' | 'perdants' | 'perdu'
   | 'perdue' | 'perdus' | 'peril' | 'permanente' | 'persistance' | 'persistante' | 'personne' | 'personnelle' | 'perte'
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'

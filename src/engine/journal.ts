@@ -183,6 +183,19 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'cloture' }
 );
 
+/** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
+export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'collision';
+
+/** Un fait des lignes de grappin d'un abordage (`noyau/grappins.ts`), noms tels que le groupe les connaît à sa naissance
+ *  (`nomDe`) : l'ennemi qui `tient` sa ligne, la `coque` halée de `rangees` ou `retenue` par `refus`, les coques `reunies`,
+ *  la corde `rompue`, l'`echappee` du groupe. MSRC 14 l.159-161 ; EDO 11 l.95 */
+export type FaitDuGrappin =
+  | { genre: 'tient' | 'rompue'; nom: PlayerText }
+  | { genre: 'halage'; coque: PlayerText; rangees: number }
+  | { genre: 'retenue'; coque: PlayerText; refus: RaisonDuRefusDePose }
+  | { genre: 'reunies'; coque: PlayerText }
+  | { genre: 'echappee' };
+
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, ce qui applique son
@@ -215,6 +228,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }
   | { sorte: 'critiqueDeStructure'; critique: CritiqueDeStructure }
   | { sorte: 'tour'; fait: FaitDuTour }
+  | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
   | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }

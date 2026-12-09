@@ -346,7 +346,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const etape = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(etape()).toMatchObject({ actorId: a.id, difficulty: 'intermediaire' });
     expect(etape().candidats!.map((c) => [c.id, c.difficulty])).toEqual([[a.id, 'intermediaire'], [b.id, 'accessible']]);
-    get().jetRegler('cascade', 'testeur', b.id, etape().id);
+    get().jetRegler('cascade', 'participants', [b.id], etape().id);
     expect(etape()).toMatchObject({ actorId: b.id, difficulty: 'accessible' });
   });
 

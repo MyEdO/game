@@ -31,6 +31,7 @@ import type {
   Perte,
   PertesDuMembre,
   CandidatDuTest,
+  JetDuGroupe,
 } from './pendings';
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
@@ -241,7 +242,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
+import { composerLeJet, stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -1206,11 +1207,11 @@ const CIBLES_DU_MARCHEUR_DE_SCENE = [
   { on: 'membreAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'membreAuHasard') },
   { on: 'volontaires', label: 'Les héros volontaires' },
 ] as const;
-/** Le testeur se résout par cuisson (`avecLeTesteur`) dans la branche d'un Test de scène, à son placement prouvé
- *  par `sceneFlowSchema` (#4834). */
+/** Les participants se résolvent par cuisson (`avecLesParticipants`) dans la branche d'un Test de scène, à son placement
+ *  prouvé par `sceneFlowSchema` (#4834). */
 export const CIBLES_D_EFFET_DE_SCENE = [
   ...CIBLES_DU_MARCHEUR_DE_SCENE,
-  { on: 'testeur', label: libelleDeValeur(cibleDeFeuilleSchema, 'testeur') },
+  { on: 'participants', label: libelleDeValeur(cibleDeFeuilleSchema, 'participants') },
 ] as const;
 export type CibleDEffetDeScene = (typeof CIBLES_D_EFFET_DE_SCENE)[number]['on'];
 
@@ -1236,12 +1237,12 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`etapeRencontre`, `travelPostes.ts`), `tables.json` et les Événements d'une sorte d'Entreprise de `lieux-services.json`
  *    (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au départ
  *    d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`) — le marcheur de
- *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
+ *    scène, donc sa table, sans les participants : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
  *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interludeFlow.ts`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
  *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue — le marcheur de scène sous son porteur
- *    (`makeEffectEnv`), dont la grammaire (`sceneFlowSchema`) prouve le placement du testeur.
+ *    (`makeEffectEnv`), dont la grammaire (`sceneFlowSchema`) prouve le placement des participants.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -1370,11 +1371,11 @@ const MALADIE_DE_L_EQUIPAGE = 'maladieDeLEquipage';
 export function messageCibleHorsScene(e: { label?: string; on?: EffectOp['on'] }, on: string): string {
   return `Effet ${e.label ? `« ${e.label} » ` : ''}à « on: ${on} » : ce vocabulaire est celui d'un effet DÉCLENCHÉ `
     + '(cible et lanceur résolus par sa porte, `routeTriggeredTest`), que le marcheur de scène ne connaît pas. '
-    + 'Une scène vise `party`, `hero` (+ `heroId`), `navire`, `membreAuHasard`, le `testeur` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
+    + 'Une scène vise `party`, `hero` (+ `heroId`), `navire`, `membreAuHasard`, les `participants` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
 }
 
-/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (le testeur y est cuit en héros). */
-const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'testeur'] satisfies CibleDEffetDeScene[];
+/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants y sont cuits en héros). */
+const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants'] satisfies CibleDEffetDeScene[];
 
 /** Le refus d'une op du monde jouée sur les héros visés (`seJoueSurLesHerosVises`) posée sur une autre cible : elle se
  *  jouerait sur tout le groupe. */
@@ -1452,8 +1453,8 @@ function preparerLeTestDeScene(
     membres,
     ...(imposed ? { impose: imposed } : {}),
     // LDB 12 l.187-197
-    soutiens: (testeur) => soutiensPossibles(s, testeur),
-    eligible: (aidant, testeur) => adjacentAuMeneur(s, testeur, cat)?.(aidant) ?? true,
+    soutiens: (jeteur) => soutiensPossibles(s, jeteur),
+    eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
   }, spec, {
@@ -1466,7 +1467,7 @@ function preparerLeTestDeScene(
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
   const cause = proposeDecision.allegePar;
   const easedBy = cause ? ('skill' in cause ? refLabel('skills', cause.skill, undefined, cat) : refLabel('talents', { id: cause.talent }, undefined, cat)) : undefined;
-  const habiller = (c: CandidatDuTest): CandidatDuTest => {
+  const habiller = <C extends { id: string }>(c: C): C => {
     const acteur = acteurDe(c.id);
     const psychMod = lignesPsy(acteur).reduce((total, ligne) => total + ligne.value, 0);
     const psychLabel = groupes && socialPsychLabel(acteur, groupes, cat);
@@ -1479,15 +1480,13 @@ function preparerLeTestDeScene(
       ...(tool ? { itemUid: tool.uid } : {}),
     };
   };
-  const candidats = groupe.candidats.map(habiller);
-  const propose = garanti(candidats.find((c) => c.id === groupe.propose.id), groupe.propose.id, 'proposé du Test de scène');
-  return { candidats, propose, easedBy };
+  return { candidats: groupe.candidats.map(habiller), propose: habiller(groupe.propose), easedBy };
 }
 
-/** La ligne du candidat et la probabilité (0 à 1) de réussite de son d100 naturel.
- *  `undefined` si aucune ligne certaine ne peut être préparée pour ce candidat. */
+/** La ligne du jet que composent les `participants` (`composerLeJet`) et la probabilité (0 à 1) de réussite de son d100
+ *  naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
 export function previsualiserLeTest(
-  s: EtatDeJeu & Partial<CatalogueDeLaPartie>, acteurId: string, noeud: { test: FlowTest },
+  s: EtatDeJeu & Partial<CatalogueDeLaPartie>, participants: readonly string[], noeud: { test: FlowTest },
 ): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
@@ -1495,8 +1494,8 @@ export function previsualiserLeTest(
   const cc = conditionCtxDe(s);
   const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc, cat), cat);
   if (!candidats) return undefined;
-  const candidat = candidats.candidats.find(({ id }) => id === acteurId);
-  if (!candidat) return undefined;
+  const candidat = composerLeJet(candidats.candidats, participants, (id) => groupeEnJeu(s).find((c) => c.id === id), cat);
+  if ('refus' in candidat) return undefined;
   const { base, mods, difficulty } = candidat;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
   return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)) };
@@ -2099,13 +2098,13 @@ function soutiensPossibles(s: EtatDeJeu, a: Combatant): Combatant[] {
 /** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
  *  Difficulté, et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
  *  ferme au proposé (`resoudreFlowTest`). LDB 12 l.170-200 ; PUR. */
-function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: CandidatDuTest; candidats: CandidatDuTest[] } | { refus: string } {
+function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: string } {
   const cat = catalogueDu(s);
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const groupe = candidatsDuTest({
     membres: groupeEnJeu(s),
-    soutiens: (testeur) => soutiensPossibles(s, testeur),
-    eligible: (aidant, testeur) => adjacentAuMeneur(s, testeur, cat)?.(aidant) ?? true,
+    soutiens: (jeteur) => soutiensPossibles(s, jeteur),
+    eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
@@ -2508,7 +2507,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!e) return;
       if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l)); return; }
       if (typeof on === 'object' && 'volontaires' in on) throw new Error(t('eff.volontairesHorsFlow', { question: on.volontaires }));
-      if (on === 'testeur') throw new Error(t('eff.testeurHorsDuTest'));
+      if (on === 'participants') throw new Error(t('eff.participantsHorsDuTest'));
       let targets: Combatant[];
       if (on === 'membreAuHasard') {
         const tire = membreDuBordAuHasard(env.get, env.set, base.rng);
@@ -3180,7 +3179,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}),
         ...cibleMesuree(propose), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat),
         ...(propose.aidants ? { aidants: propose.aidants } : propose.support ? { support: propose.support } : {}),
-        ...(candidats.length > 1 ? { candidats } : {}),
+        candidats,
       });
     },
   },

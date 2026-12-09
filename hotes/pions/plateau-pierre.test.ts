@@ -2,16 +2,14 @@
 /**
  * La pierre bâtie du plateau des pions (MyEdO/game#6518) : la projection sert les crêtes crénelées de la scène
  * (`cretesDePerimetre`) et l'appareil des flancs de chaque case, celui de l'apparence de sa crénelure ou celui que
- * nomme son terrain ; le plateau dresse les merlons sur le seul périmètre d'un bloc crénelé, à l'échelle d'un rempart,
+ * nomme son terrain ; le plateau dresse les merlons sur le seul périmètre d'un bloc crénelé, en volumes fermés (MyEdO/game#6528),
  * couvre ses flancs des assises de sa pierre et son dessus de son dallage, garde la maçonnerie au-dessus d'un passage
  * et assombrit sans transparence ce qui se dresse hors de la zone jouable.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
-import { cleDeLaCase, terrainDeLaScene, type AppareilEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, terrainDeLaScene, type AppareilEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { capsSolid, emptyScene, type Scene } from '../../src/noyau';
-import { wallPartDepthM } from '../../src/noyau/monde/volume/structures';
-import { wallMatterM } from '../../src/noyau/monde/volume/montants';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
 
@@ -62,19 +60,27 @@ describe('la crénelure d’un bloc (#6518)', () => {
     expect(cotes(dessine(scene(apparence.id, plein().id)))).toEqual(perimetre);
   });
 
-  it('donne à chaque crête les merlons de son apparence, un sur `merlonStep` des `merlonCount` tronçons de son arête', () => {
-    const { merlonCount, merlonStep } = apparence.parapet!;
-    for (const crete of el.querySelectorAll('.crete')) expect(crete.querySelectorAll('.merlon')).toHaveLength(Math.ceil(merlonCount / merlonStep));
-  });
-
-  it('donne à chaque face de la couronne l’épaisseur de sa pièce dans son apparence, et la dessine centrée sur l’arête', () => {
+  it('sert à chaque crête les faces fermées de sa couronne, côté case, sans épaisseur à redresser', () => {
     const vue = terrainDeLaScene(scene(apparence.id));
     const crete = vue.cretes.find((c) => c.case[0] === 2 && c.case[1] === 2 && c.cote === 'S')!;
-    for (const f of crete.faces) expect(f.epaisseurM).toBe(wallPartDepthM(apparence, f.piece, wallMatterM(apparence)));
-    const parapet = crete.faces.find((f) => f.piece === 'parapet')!;
-    const dessus = el.querySelector(`.crete[data-cle="${cleDeLaCase(2, 2, 0)}"][data-cote="S"] > .parapet > .dessus`)!;
-    const ys = [...dessus.getAttribute('d')!.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1]));
-    expect(ys[3] - ys[0], 'seize pixels par case en profondeur').toBeCloseTo((parapet.epaisseurM / vue.metresParCase) * 16, 1);
+    expect(new Set(crete.faces.map((f) => f.piece))).toEqual(new Set(['parapet', 'bande', 'arase', 'merlon']));
+    const ys = crete.faces.filter((f) => f.piece !== 'bande').flatMap((f) => f.sommets.map(([, y]) => y));
+    expect(Math.max(...ys), 'affleure le bord sud de la case').toBeCloseTo(2.5, 9);
+    expect(Math.min(...ys), 'épaisse du parapet, vers la case').toBeCloseTo(2.5 - apparence.parapet!.epaisseurM / vue.metresParCase, 9);
+  });
+
+  it('cerne l’appui d’un créneau coupé par une limite de case comme un seul appui, sans trait à la coupe', () => {
+    const appui = (x0: number, x1: number): TerrainEnVue['cretes'][number]['faces'][number] => ({ piece: 'arase', couleur: '#808080', mur: null, sommets: [[x0, 0.3, 4.5], [x0, 0.5, 4.5], [x1, 0.5, 4.5], [x1, 0.3, 4.5]] });
+    const plateau = document.createElement('div');
+    plateau.innerHTML = dessinerLePlateau(terrainDeTest({
+      w: 3, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], aretes: [], decors: [],
+      cases: [0, 1, 2].map(() => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 4, vue: 2 as const })),
+      cretes: [{ case: [0, 0, 0], cote: 'S', appareil: null, faces: [appui(0.2, 0.5)] }, { case: [1, 0, 0], cote: 'S', appareil: null, faces: [appui(0.5, 0.8)] }, { case: [2, 0, 0], cote: 'S', appareil: null, faces: [appui(1.7, 2.3)] }],
+    })).svg;
+    const cotesCernes = (x: number) => [...plateau.querySelectorAll(`.crete[data-cle="${cleDeLaCase(x, 0, 0)}"] > .arase[data-ton="dessus"] > .cerne`)].map((c) => c.getAttribute('d')!.split('M').length - 1);
+    expect(cotesCernes(0), 'la moitié de l’appui, cernée de trois côtés').toEqual([3]);
+    expect(cotesCernes(1)).toEqual([3]);
+    expect(cotesCernes(2), 'un appui entier dans sa case, cerné de ses quatre côtés').toEqual([4]);
   });
 
   it('garde sa crête à la tour qui dépasse la courtine crénelée voisine, n’en dresse aucune de la courtine contre la tour', () => {
@@ -239,7 +245,7 @@ describe('ce qui se dresse hors de la zone jouable (#6518)', () => {
     el.innerHTML = dessinerLePlateau(terrainDeTest({
       w: 6, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#0a0b0c' }, lueurs: [], aretes: [], decors: [],
       cases: Array.from({ length: 6 }, (_, x) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: x === 1 || x === 4 ? 4 : 0, vue: 2 as const })),
-      cretes: [1, 4].map((x) => ({ case: [x, 0, 0] as [number, number, number], cote: 'S' as const, appareil: null, faces: [{ sommets: [[x - 0.5, 0.5, 5], [x + 0.5, 0.5, 5], [x + 0.5, 0.5, 4], [x - 0.5, 0.5, 4]] as [number, number, number][], couleur: '#777777', mur: null, piece: 'parapet' as const, epaisseurM: 0.2 }] })),
+      cretes: [1, 4].map((x) => ({ case: [x, 0, 0] as [number, number, number], cote: 'S' as const, appareil: null, faces: [{ sommets: [[x - 0.5, 0.5, 5], [x + 0.5, 0.5, 5], [x + 0.5, 0.5, 4], [x - 0.5, 0.5, 4]] as [number, number, number][], couleur: '#777777', mur: null, piece: 'parapet' as const }] })),
     })).svg;
     const dresses = (x: number) => [`.bloc[data-cle="${cleDeLaCase(x, 0, 0)}"]`, `.crete[data-cle="${cleDeLaCase(x, 0, 0)}"]`].map((q) => el.querySelector(q)!).concat(el.querySelector(`.hors-zone[data-cle="${cleDeLaCase(x, 0, 0)}"], .case[data-cle="${cleDeLaCase(x, 0, 0)}"]`)!.closest('.levee')!);
     for (const e of dresses(1)) expect([e.hasAttribute('filter'), e.hasAttribute('opacity')]).toEqual([false, false]);

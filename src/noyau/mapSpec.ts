@@ -94,6 +94,7 @@ import {
   bodyFootCellsByZ,
   bodyFootCells,
   adoptableOpeningsAt,
+  appentisDeCourSansCour,
 } from './sceneEdit';
 import { edgeWallState } from './sceneEditLecture';
 import { HORS_PROJET } from './monde/idsDEntites';
@@ -184,6 +185,10 @@ export interface EncounterSpec {
   adversaire?: EncounterDef['adversaire'];
   /** Cf. `EncounterDef.butinDesVaincus`. */
   butinDesVaincus?: true;
+  /** Cf. `EncounterDef.grappins`. */
+  grappins?: EncounterDef['grappins'];
+  /** Cf. `EncounterDef.deroute`. */
+  deroute?: EncounterDef['deroute'];
 }
 
 /** RECETTE par LETTRE d'une CASE COMPLÈTE (sol + AU PLUS un rôle/structure dessus) — l'authoring unifié
@@ -513,7 +518,9 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
           throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : emprise carrée (${bw}×${bh}) — l'axe de faîtage (\`ridge\`) est ambigu, déclare-le ('x' ou 'y')`);
       }
       if (mass.profile === 'shed' && !mass.eaveSide)
-        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : profil \`shed\` sans \`eaveSide\` déclaré — précise le côté d'égout bas ('N'|'E'|'S'|'O')`);
+        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : profil \`shed\` sans \`eaveSide\` déclaré — précise le côté d'égout bas ('N'|'E'|'S'|'O'|'cour')`);
+      if (appentisDeCourSansCour(mass))
+        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : égout \`cour\` sans cour — l'emprise n'enclôt aucun vide ; ferme l'anneau ou déclare un côté ('N'|'E'|'S'|'O')`);
       if (mass.z !== 0 && !layerZs.has(mass.z))
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : étage ${mass.z} inexistant — ajoute la couche ou corrige \`z\``);
     }
@@ -975,7 +982,10 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     });
     encEntities.push(...built.entities);
     const bound = boundMembers.filter((b) => b.enc === e.id).map((b) => b.member);
-    encDefs.push({ ...built.encounter, members: [...(built.encounter.members ?? []), ...(e.members ?? []), ...bound] });
+    encDefs.push({
+      ...built.encounter, members: [...(built.encounter.members ?? []), ...(e.members ?? []), ...bound],
+      ...(e.grappins ? { grappins: e.grappins } : {}), ...(e.deroute ? { deroute: e.deroute } : {}),
+    });
   }
   // Marqueurs bind vers une rencontre NON déclarée dans `encounters` → on la crée (roster = ces membres).
   const declared = new Set(encDefs.map((e) => e.id));

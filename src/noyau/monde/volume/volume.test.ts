@@ -10,6 +10,7 @@ import {
   volumeDepuis,
   volumeDuMonde,
   type MorceauDuMonde,
+  type NappeDuMonde,
   type RetraitDuMonde,
   type VolumeDuMonde,
   blocDeLaCase,
@@ -17,6 +18,7 @@ import {
 import { clearedSpace, nappeKey, shelterField } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
 import { emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { decorDuTerrain, terrainAbsent } from '../terrain';
 import { paintTiles, setEdgeWall } from '../../sceneEdit';
@@ -520,6 +522,56 @@ describe('la crénelure du volume (#3476)', () => {
     expect(couronne.surfaces.map((x) => x.matiere)).toEqual(['structure--mur-en-pierre']);
     expect(couronne.cases).toHaveLength(couronne.positions.length / 3);
     expect(Math.min(...hauteurs(couronne.positions))).toBeCloseTo(METRES_PER_LEVEL, 3);
+    const mur = CAT['structureAppearance.json'].find((a) => a.id === 'mur-en-pierre')!;
+    const travers = couronne.positions.filter((_, i) => i % 3 === 2).map((z) => z - 0.5 * sceneMetresPerTile(s));
+    expect(Math.min(...travers), 'centrée sur le mur, à son épaisseur et à la saillie de son cordon, sans boîte de cloison autour').toBeCloseTo(-wallMatterM(mur) / 2 - mur.parapet!.cordonSaillieM, 6);
+    expect(Math.max(...travers)).toBeCloseTo(wallMatterM(mur) / 2 + mur.parapet!.cordonSaillieM, 6);
+  });
+
+  describe('la couronne suit l’état du monde (#6528)', () => {
+    const remparts = [1, 2].map((x) => ({ x, y: 1, side: 'N' as const, structure: 'mur-en-pierre' }));
+    const s: Scene = { ...emptyScene('breche', 4, 3, CAT), metresPerTile: 3, walls: remparts };
+    const mpt = sceneMetresPerTile(s);
+    const sommet = (ts: { ys: number[] }[]) => Math.max(...ts.flatMap((t) => t.ys));
+    const couronnes = (scene: Scene) => new Map(couronnesDuMonde(scene, CAT).map((c) => [c.cle, c]));
+    /** Les triangles de la couronne `c` dans le plan qui coupe le parcours à l'abscisse `x` (en cases) : un bout fermé. */
+    const auBout = (c: NappeDuMonde, x: number) => triangles(c).filter((t) => t.xs.every((v) => Math.abs(v - x * mpt) < 1e-6));
+
+    it('un parcours de remparts abattables, tous debout, reste continu : un merlon passe la limite de case, aucun demi-créneau n’y finit', () => {
+      const [ouest, est] = remparts.map((r) => couronnes(s).get(edgeKey(r))!);
+      for (const c of [ouest, est]) {
+        expect(sommet(auBout(c, 1.5)), 'le merlon coupé à la limite').toBeCloseTo(sommet(triangles(c)), 6);
+        expect(sommet(auBout(c, c === ouest ? 0.5 : 2.5)), 'un demi-créneau au bout libre du parcours').toBeLessThan(sommet(triangles(c)) - 0.1);
+      }
+      expect(ouest.positions, 'pas la couronne d’un rempart seul').not.toEqual(couronnes({ ...s, walls: [remparts[0]] }).get(edgeKey(remparts[0]))!.positions);
+    });
+
+    it('la part de chaque rempart se ferme à sa coupe : le dégagement qui en cache un seul ne laisse pas l’autre ouvert, merlon coupé compris', () => {
+      const [ouest, est] = remparts.map((r) => couronnes(s).get(edgeKey(r))!);
+      const fermeture = (c: NappeDuMonde, vers: number) => auBout(c, 1.5).filter((t) => Math.sign(t.normale[0]) === vers);
+      expect(fermeture(ouest, 1).length, 'la part ouest, fermée vers l’est').toBe(auBout(ouest, 1.5).length);
+      expect(fermeture(est, -1).length, 'la part est, fermée vers l’ouest').toBe(auBout(est, 1.5).length);
+      const hauteurs = (c: NappeDuMonde) => auBout(c, 1.5).flatMap((t) => t.ys);
+      for (const c of [ouest, est]) expect([Math.min(...hauteurs(c)), Math.max(...hauteurs(c))].map((v) => +v.toFixed(6)), 'du pied du parapet au sommet du merlon').toEqual([Math.min(...triangles(c).flatMap((t) => t.ys)), sommet(triangles(c))].map((v) => +v.toFixed(6)));
+      expect(auBout(ouest, 1.5).length).toBe(auBout(est, 1.5).length);
+    });
+
+    it('un rempart abattu n’a plus de couronne et ne laisse pas ouverte celle de son voisin, la même que s’il était seul', () => {
+      const abattu = couronnes(setStructureDown(s, 1, 1, 'N', 0, true));
+      expect([...abattu.keys()]).toEqual([edgeKey(remparts[1])]);
+      const debout = abattu.get(edgeKey(remparts[1]))!;
+      expect(auBout(debout, 1.5).length, 'fermée vers la brèche').toBe(auBout(debout, 2.5).length);
+      expect(auBout(debout, 1.5).length).toBeGreaterThan(0);
+      expect(debout.positions).toEqual(couronnes({ ...s, walls: [remparts[1]] }).get(edgeKey(remparts[1]))!.positions);
+      expect(debout.empreinte, 'son empreinte change : l’hôte la redemande').not.toBe(couronnes(s).get(edgeKey(remparts[1]))!.empreinte);
+    });
+
+    it('relevé, le rempart retrouve sa couronne et son parcours ; un corps de garde en brèche garde la sienne', () => {
+      const releve = setStructureDown(setStructureDown(s, 1, 1, 'N', 0, true), 1, 1, 'N', 0, false);
+      expect(couronnesDuMonde(releve, CAT).map((c) => [c.cle, c.empreinte])).toEqual(couronnesDuMonde(s, CAT).map((c) => [c.cle, c.empreinte]));
+      const portail: Scene = { ...s, walls: [{ x: 1, y: 1, side: 'N', structure: 'porte-de-ville' }] };
+      expect([...couronnes(setStructureDown(portail, 1, 1, 'N', 0, true)).keys()]).toEqual(['1,1,N,0']);
+    });
   });
 
   it('la couronne d’un rempart de l’étage, au sommet du mur dressé du plancher de l’étage', () => {
@@ -575,10 +627,17 @@ const porteOuverte = (scene: Scene): Scene => {
 };
 
 /** Les scènes du #4044, chacune avec la famille qu'elle porte (0 : nappes, 1 : couronnes) et ses écritures de
- *  drapeaux : le relais à étage porte des nappes et des portes, breche-au-canon une couronne sur sa porte de ville. */
+ *  drapeaux : le relais à étage porte des nappes et des portes, breche-au-canon une couronne sur sa porte de ville.
+ *  Chaque écriture dit ce qu'elle fait des couronnes : `retenues`, le même tableau ; `recalculees`, un tableau neuf
+ *  aux mêmes clés et empreintes, la structure tombée n'en portant pas ou étant un corps de garde. */
 const SCENES_RETENUES = [
-  ['relais à étage', () => relaisCouvert(CAT), 0, (s: Scene) => [murAbattu(s, RELAIS_COUVERT.facadeEst), porteOuverte(s)]],
-  ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest, CAT).scene, 1, (s: Scene) => [murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 })]],
+  ['relais à étage', () => relaisCouvert(CAT), 0, (s: Scene) => [
+    { quoi: 'une façade sans structure à abattre, sa passerelle effondrée', ecrite: murAbattu(s, RELAIS_COUVERT.facadeEst), couronnes: 'retenues' },
+    { quoi: 'une porte ouverte', ecrite: porteOuverte(s), couronnes: 'retenues' },
+  ]],
+  ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest, CAT).scene, 1, (s: Scene) => [
+    { quoi: 'la porte de ville abattue', ecrite: murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 }), couronnes: 'recalculees' },
+  ]],
 ] as const;
 
 describe.each(SCENES_RETENUES)('toits et couronnes retenus sur ce qu’ils lisent (#4044) — %s', (
@@ -591,11 +650,14 @@ describe.each(SCENES_RETENUES)('toits et couronnes retenus sur ce qu’ils lisen
     expect(retenus(scene, CAT)[fam].length).toBeGreaterThan(0);
   });
 
-  it('un mur abattu, sa passerelle effondrée, une porte ouverte : les mêmes tableaux', () => {
+  it('une écriture de ses flags garde ses toits ; ses couronnes restent retenues tant qu’aucune structure ne tombe, recalculées à l’identique sinon', () => {
     const avant = retenus(scene, CAT);
-    for (const ecrite of ecrit(scene)) {
-      expect(ecrite.flags).not.toBe(scene.flags);
-      retenus(ecrite, CAT).forEach((t, i) => expect(t).toBe(avant[i]));
+    for (const { quoi, ecrite, couronnes: attendu } of ecrit(scene)) {
+      expect(ecrite.flags, quoi).not.toBe(scene.flags);
+      const [toits, couronnes] = retenus(ecrite, CAT);
+      expect(toits, quoi).toBe(avant[0]);
+      expect(couronnes === avant[1] ? 'retenues' : 'recalculees', quoi).toBe(attendu);
+      expect(couronnes.map((c) => [c.cle, c.empreinte]), quoi).toEqual(avant[1].map((c) => [c.cle, c.empreinte]));
     }
   });
 

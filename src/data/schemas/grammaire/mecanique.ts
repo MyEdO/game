@@ -65,7 +65,7 @@ import {
   flowHasOpADe,
   isEffectOp,
   isFlowNode,
-  testeursHorsDeLeurTest,
+  participantsHorsDeLeurTest,
   walkFlow,
   type EffectOp,
   type Flow,
@@ -2036,7 +2036,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', testeur: 'Le héros qui a jeté le Test', ...LIBELLES_D_ACTEUR });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', ...LIBELLES_D_ACTEUR });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
  *  Resserré depuis `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) : les 9 JSON ne
@@ -2664,20 +2664,20 @@ export function noeudTestFixe<B extends z.ZodType>(branche: B, options: Pick<Opt
   return porteurDeTestFixe(noeudDeTest(testFixeSchema, branche, options), 'difficulty');
 }
 
-export const TESTEUR_HORS_DU_TEST = 'cible « testeur » hors de la branche d’un Test : elle vise le héros qui a jeté le Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
+export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
 
-/** Refuse toute feuille `on:'testeur'` des branches d'un Test que chaque héros fait (`chacun`) : aucun testeur unique ne
- *  la porte (`testeursHorsDeLeurTest`). */
-function refuserLeTesteurSousChacun(valeur: unknown, ctx: z.RefinementCtx): void {
+/** Refuse toute feuille `on:'participants'` des branches d'un Test que chaque héros fait (`chacun`) : aucun jet unique ne
+ *  la porte (`participantsHorsDeLeurTest`). */
+function refuserLesParticipantsSousChacun(valeur: unknown, ctx: z.RefinementCtx): void {
   // La branche est GÉNÉRIQUE : seule la FORME du nœud de Flow est inspectée, celle que `flowCore.ts` déclare.
   const v = valeur as FlowTestNode<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>;
   if (!v.test.chacun) return;
-  for (const chemin of testeursHorsDeLeurTest(v)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: TESTEUR_HORS_DU_TEST });
+  for (const chemin of participantsHorsDeLeurTest(v)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 }
 
 /** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène. */
 function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche: B, options: OptionsNoeudTest) {
-  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche }).superRefine(refuserLeTesteurSousChacun), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} } }), 'noeudTest', 'test');
+  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche }).superRefine(refuserLesParticipantsSousChacun), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} } }), 'noeudTest', 'test');
   const noeud = options.difficulteRequise ? marque.superRefine(exigerDuTest('difficulty')) : marque;
   if (!options.echecSeulServi) return noeud;
   return noeud.superRefine((valeur, ctx) => {
@@ -3437,7 +3437,7 @@ function effetDOperations<S extends z.ZodType>(operations: S, regimes: Regimes) 
     label: z.string().optional(),
     pendantJours: formulaSchema.optional(),
   }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' })
-    .refine((v) => v.on !== 'testeur' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « testeur » vise le héros qui a jeté le Test, sans « heroId ».' })
+    .refine((v) => v.on !== 'participants' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « participants » vise les héros qui ont participé au Test, sans « heroId ».' })
     .superRefine(controlerLaCibleDeLaFeuille(regimes)), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, portee: { label: "Membres hors scène" }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
 }
 

@@ -1000,14 +1000,14 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.rollLabel).toBe(libelleDuTeste(VOILE, get().catalogue));
   });
 
-  it('aux avirons, le meilleur rameur tient la barre : aucun candidat à désigner', () => {
+  it('aux avirons, le meilleur rameur tient la barre : seul candidat à jeter, l’autre marin ne peut que le soutenir', () => {
     launch(false, 45, { modes: ['barque-fluviale'] });
     skill(get().party[1], 'ramer', 70);
     const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barque-fluviale'), 'r-reik', 'plan');
     set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
     const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
     expect(nav.actorId).toBe('r-otto');
-    expect(nav.candidats).toBeUndefined();
+    expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
   it('le Savoir (Voies fluviales) se lit sur le héros qui jette', () => {

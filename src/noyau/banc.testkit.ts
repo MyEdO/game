@@ -210,7 +210,7 @@ export function partieDuBanc(banc: Banc): Pick<Partie, 'etat' | 'recomposer' | '
 /** Le document d'auteur remis (`DocumentDAuteur`) ; `null` sans document, ou pour un document de naufrage. */
 export const documentDAuteur = (s: Pick<Jeu, 'document'>): DocumentDAuteur | null => (s.document?.genre === 'auteur' ? s.document : null);
 
-/** Les candidats du Test de groupe de l'étape courante (`CascadeStep.candidats`) : aucun quand un seul héros peut le jeter. */
+/** Les candidats du Test de groupe de l'étape courante (`CascadeStep.candidats`) : aucun quand un seul membre peut y participer. */
 export const candidatsDuTest = (s: Pick<Jeu, 'pendingCascade'>): readonly CandidatDuTest[] =>
   s.pendingCascade?.participants[s.pendingCascade.cursor]?.candidats ?? [];
 

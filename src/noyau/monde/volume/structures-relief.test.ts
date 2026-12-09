@@ -31,13 +31,13 @@ const CALIBRAGE: Record<WallPart, WallPartRelief> = {
   poteau: { famille: 'matiere' },
   couronnement: { famille: 'matiere' },
   parapet: { famille: 'matiere' },
+  bande: { famille: 'matiere' },
   arase: { famille: 'matiere' },
   merlon: { famille: 'matiere' },
   jambage: { famille: 'matiere' },
   joint: { famille: 'matiere' },
   panneau: { famille: 'saillie', jutM: 0.26 },
   plinthe: { famille: 'saillie', jutM: 0.26 },
-  bande: { famille: 'saillie', jutM: 0.26 },
   moulure: { famille: 'saillie', jutM: 0.28 },
   chambranle: { famille: 'saillie', jutM: 0.28 },
   vantail: { famille: 'traversant', thickM: 0.17 },
@@ -123,7 +123,7 @@ describe('SCHÉMA de `structureAppearance.json` — les clés de relief sont CON
   it('les clés de `relief` sont EXACTEMENT les parties non-`matiere` — le schéma ne promet rien d’inerte', () => {
     const surchargeables = WALL_PARTS.filter((p) => wallPartRelief(p).famille !== 'matiere');
     expect([...RELIEF_PART_KEYS]).toEqual([...surchargeables]);
-    expect(RELIEF_PART_KEYS.length).toBe(16);
+    expect(RELIEF_PART_KEYS.length).toBe(15);
     // Une partie de la famille `matiere` authorée en surcharge échoue au CHARGEMENT : `wallPartDepthM`
     // rend l'épaisseur du MUR pour ces parties-là, la surcharge n'agirait sur rien.
     for (const inerte of WALL_PARTS.filter((p) => wallPartRelief(p).famille === 'matiere')) {

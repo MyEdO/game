@@ -190,9 +190,9 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
       }, { graine, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
       try {
         const etat = partie.etat();
-        const apercu = avecApercu ? previsualiserLeTest(etat, meneur.id, noeud) : undefined;
+        const apercu = avecApercu ? previsualiserLeTest(etat, [meneur.id, soutien.id], noeud) : undefined;
         if (avecApercu) {
-          const seul = previsualiserLeTest({ ...etat, party: [etat.party[0]] }, meneur.id, noeud);
+          const seul = previsualiserLeTest(etat, [meneur.id], noeud);
           expect(seul).toMatchObject({ ligne: { target: 25 }, chances: 0.25 });
           expect(apercu).toMatchObject({ ligne: { base: 45, target: 35, difficulty: 'intermediaire' }, chances: 0.35 });
         }
@@ -287,7 +287,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     }
   });
 
-  it('la Détermination garde le Statut et l’immunité suit le testeur', () => {
+  it('la Détermination garde le Statut, et ferme le réglage des participants : la dépense vaut pour son jeteur (#6561)', () => {
     const h = noble('h1', {
       psychTraits: [{ type: 'prejuge', cible: ciblePsy.groupe('elfe') }],
       resolve: 2,
@@ -311,15 +311,11 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     expect(apres).toMatchObject({ base: 50, skillValue: 60, target: 60, psychMod: 0 });
     expect(apres.mods).toEqual([ligneDe(avant.mods, RULE_REF.statut)]);
 
-    banc.getState().jetRegler('test', 'testeur', autre.id);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: autre.id, target: 45 });
-    banc.getState().jetRegler('test', 'testeur', h.id);
-    expect(banc.getState().pendingTest).toMatchObject({
-      actorId: h.id, skillValue: 60, target: 60, psychMod: 0, mods: apres.mods,
-    });
+    banc.getState().jetRegler('test', 'participants', [autre.id]);
+    expect(banc.getState().pendingTest).toMatchObject({ actorId: h.id, skillValue: 60, target: 60, psychMod: 0, mods: apres.mods });
   });
 
-  it('MULTI-candidats : chaque candidat porte SA ligne, et réglage `test.testeur` la fait suivre', () => {
+  it('MULTI-candidats : le jet suit les participants retenus (réglage `test.participants`), leur ligne montée par la porte', () => {
     const h1 = hero('h1', {
       characteristics: { ...CHARS, agilite: 55 },
       skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }],
@@ -332,17 +328,12 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     banc.setState({ party: [h1, h2] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
-    const candidats = candidatsDuTest(banc.getState());
-    expect(candidats).toHaveLength(2);
-    const c1 = candidats.find((c) => c.id === 'h1')!;
-    const c2 = candidats.find((c) => c.id === 'h2')!;
-    expect(c1.base).toBe(60); // Ag 55 + 5 avances, NU (l'État est une ligne)
-    expect(c1.mods!.map((m) => [m.ref, m.value])).toEqual([[RULE_REF.soutien, 10], [{ category: 'etats', id: 'extenue' }, -10]]);
-    expect(c2.mods, 'h1, plus fort, ne soutient pas h2 (LDB 12 l.189)').toBeUndefined();
+    expect(candidatsDuTest(banc.getState()).map((c) => c.id)).toEqual(['h1', 'h2']);
     expect(pt.actorId).toBe('h1');
-    expect(pt.mods).toEqual(c1.mods);
-    banc.getState().jetRegler('test', 'testeur', 'h2');
+    expect(pt.base).toBe(60); // Ag 55 + 5 avances, NU (l'État est une ligne)
+    expect(pt.mods!.map((m) => [m.ref, m.value])).toEqual([[RULE_REF.soutien, 10], [{ category: 'etats', id: 'extenue' }, -10]]);
+    banc.getState().jetRegler('test', 'participants', ['h2']);
     const apres = banc.getState().pendingTest!;
-    expect([apres.base, apres.mods]).toEqual([c2.base, c2.mods]);
+    expect([apres.actorId, apres.base, apres.mods, apres.support]).toEqual(['h2', 42, undefined, undefined]);
   });
 });

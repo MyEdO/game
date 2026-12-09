@@ -93,10 +93,10 @@ export type WallPartRelief =
 
 export function wallPartRelief(part: WallPart): WallPartRelief {
   switch (part) {
-    case 'face': case 'parapet': case 'arase': case 'merlon': case 'couronnement':
+    case 'face': case 'parapet': case 'bande': case 'arase': case 'merlon': case 'couronnement':
     case 'poteau': case 'jambage': case 'joint':
       return { famille: 'matiere' };
-    case 'panneau': case 'plinthe': case 'bande':
+    case 'panneau': case 'plinthe':
       return { famille: 'saillie', jutM: 0.26 };
     case 'moulure': case 'chambranle':
       return { famille: 'saillie', jutM: 0.28 };
