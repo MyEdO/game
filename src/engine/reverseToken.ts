@@ -64,12 +64,13 @@ function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined)
 }
 
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
- *  « pendant votre prochaine aventure »). Contexte d'abord (un jeton à contexte ne vaut que dans ce
+ *  « pendant votre prochaine aventure »). Activité, puis sort (Lustria 88 l.27), puis contexte (un jeton à contexte ne vaut que dans ce
  *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.218) ; sinon
  *  match STRUCTURÉ par id (comme `talentReverseFailed`). */
 function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: Catalogue): boolean {
   if (tok.entreDeuxAventures ? !q.horsAventure : q.horsAventure) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
+  if (tok.sort != null && tok.sort !== q.sort) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
   if (tok.skill == null) return true;

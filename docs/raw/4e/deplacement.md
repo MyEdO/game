@@ -487,9 +487,15 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 - Déterminé par le MJ (l.23) ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = divisés (l.40).
   Le jeu lit la base sur la route (`MapRoute.etapes`, valeur de scénario) ; sans elle, une Étape par tranche de
   `voyage-etapes-km-par-etape` km (maison, défaut 50), entre 1 et 4.
+- Ces modificateurs vivent sur le **profil de voyage** (`profils-de-voyage.json`, profil `parDefaut` ; une région
+  désigne le sien par `Region.profilDeVoyage`, hérité par la lignée), appliqués dans l'ordre sur le total courant
+  sous les Conditions `mouvementDuGroupe` et `groupeEnSelle`.
 - **M ≤ 3** du plus lent, à pied, à cheval ou dans un véhicule → +1-2 Étapes (l.25 ; 1 en maison,
-  `voyage-etapes-groupe-lent`).
+  `voyage-etapes-groupe-lent`, que le profil lit).
 - **M ≥ 6** de toutes les **montures** → ÷2 Étapes (min 1) (l.25) ; le Mouvement d'un véhicule ne divise pas.
+  **Arrondi à l'inférieur : valeur maison**, lacune du RAW (EDOC 08 l.25, et la VO « halved to a minimum of 1 », ne
+  tranchent pas), tranchée par les règles voisines : la moitié des PX arrondie à l'inférieur (LDB 75 l.11,
+  `docs/raw/4e/avancement.md`) ; la Course divisée par 10, arrondie à l'inférieur, minimum 1 (`docs/raw/4e/combat.md`).
 - Expérience de voyage plus complexe → +2 Étapes ou plus (l.40) : règle `voyage-etapes-supplementaires`, au nombre
   `voyage-etapes-supplementaires-nombre` (2 à 4, plafond maison), ajouté avant la moitié.
 - Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1).
@@ -825,7 +831,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 |---|---|
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `forcedMarchTest`/`applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), cascade de sur-endurance (+Exténué, Test de Résistance, effondrement/mort, l.146) et Incidents de monte (l.148-174, `resolveMountIncident`/`resolveMountedDay`). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; moitié pour les seules montures), météo (`weatherRanges`), `stageExposureDifficulty`, `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions`) : `WeatherCondition`, `weatherRangedMod`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `stageExposureDifficulty`, `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions`) : `WeatherCondition`, `weatherRangedMod`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |

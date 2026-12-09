@@ -10,6 +10,7 @@ import { document } from '../grammaire/document';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts } from '../grammaire/carte-ascii';
 import { cadreDeLaCoque, refusDeSvg } from '../grammaire/svg';
+import { capDuDessin, champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
 
 export const file = 'vehicles.json';
 export const famille = 'entite';
@@ -20,10 +21,6 @@ export const rigSchema = enumNomme({ avirons: 'Avirons', voile: 'Voile', mixte: 
 
 /** BORD du pont où siège un poste d'équipage (MDG 12) — affiché par la fiche de navire. */
 export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
-
-/** Le cap auquel se dessine la coque d'un navire à ponts : `S`, la proue vers le spectateur, retourné au cap E ; `N`, la
- *  proue au loin, retourné au cap O. */
-const capDuDessinDeCoque = enumNomme({ S: 'Proue vers le spectateur (cap S, retourné au cap E)', N: 'Proue au loin (cap N, retourné au cap O)' });
 
 const vehicleTravelClassSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -101,9 +98,10 @@ const doc = document(
         for (const defaut of defautsDesPonts(cartes, hauteurs)) ctx.addIssue({ code: 'custom', path: [0], message: defaut });
       })
       .optional(),
-    /** Le dessin de la coque d'un navire à `ponts`, par cap (`capDuDessinDeCoque`), dans le cadre de son plan
+    /** Le dessin de la coque d'un navire à `ponts`, par cap (`capDuDessin`), dans le cadre de son plan
      *  (`cadreDeLaCoque`), que l'hôte 2D pose sous ses ponts. */
-    dessins: z.partialRecord(capDuDessinDeCoque, z.string()).optional(),
+    dessins: z.partialRecord(capDuDessin, z.string()).optional(),
+    ...champsDesVues,
   },
   {
     enc: { label: 'Encombrement (objet)', hint: 'Encombrement de l’objet véhicule — vide = ne se porte pas' },
@@ -123,6 +121,7 @@ const doc = document(
       label: 'Dessins de la coque',
       hint: 'Le dessin vectoriel de la seule coque, de la flottaison au pont le plus bas au-dessus de la cale, vu de trois quarts, nu (sans métadonnées, sans nom posé sur ses formes), sur fond transparent, symétrique bord à bord : au cap S (proue vers le spectateur, retourné au cap E) et au cap N (proue au loin, retourné au cap O). Son cadre exact (viewBox) se calcule du plan des ponts : l’origine au centre du plan, à la flottaison, une case de 92 de large sur 46 de haut ; la galerie des décors le donne pour chaque navire. Ponts, rouf et décors de bord se dessinent par le plateau.',
     },
+    ...metaDesVues,
   },
   {
     codex: { keys: ['vehicles'] },
@@ -133,19 +132,20 @@ const doc = document(
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const { id, ship: navire, ponts, dessins } = v as { id: string; ship?: {
+        const { id, ship: navire, ponts, dessins, vues, sommetDesVues, hull } = v as { id: string; ship?: {
           sail?: unknown; oars?: unknown;
           fluvialLengthM?: number; fluvialMovement?: number; fluvialEnc?: number;
-        }; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>> };
+        }; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number } };
         if (dessins) {
           const coque = ponts && coqueDesPonts(ponts);
           if (!coque) ctx.addIssue({ code: 'custom', path: ['dessins'], message: `${id} : des dessins de coque sans ponts au-dessus de la cale` });
-          else for (const cap of capDuDessinDeCoque.options) {
+          else for (const cap of capDuDessin.options) {
             const svg = dessins[cap];
             const refus = svg === undefined ? 'manque' : refusDeSvg(svg, cadreDeLaCoque(coque));
             if (refus) ctx.addIssue({ code: 'custom', path: ['dessins', cap], message: `${id} : le dessin de la coque au cap ${cap} ${refus}` });
           }
         }
+        refuserLesVues({ id, vues, sommetDesVues }, hull?.footprint ?? 1, ctx);
         if (!navire) return;
         if (!navire.sail && !navire.oars) {
           ctx.addIssue({ code: 'custom', path: ['ship', 'sail'], message: `${id} : navire sans propulsion — Voiles ou Avirons requis` });

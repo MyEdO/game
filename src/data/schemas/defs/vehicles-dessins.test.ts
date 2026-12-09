@@ -1,9 +1,9 @@
-// MyEdO/game#6461
+// MyEdO/game#6461, MyEdO/game#6491
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { jugerSousCatalogue } from '../catalogue/references';
 import { coqueDesPonts } from '../grammaire/carte-ascii';
-import { cadreDeLaCoque } from '../grammaire/svg';
+import { cadreDeLaCoque, cadreDeLEmpreinte } from '../grammaire/svg';
 import { schema } from './vehicles';
 
 /** Un plan d'épreuve de 2 × 1 cases : une cale à 0,5 m sous la flottaison, un pont à 0,8 m au-dessus. */
@@ -24,5 +24,22 @@ describe('le dessin de la coque d’un navire à ponts (`vehicles.json › dessi
     expect(juge({ ponts: PONTS, dessins: { S: bon, N: dessin('-90 -200 180 220') } })).toThrow(/cap N porte le viewBox « -90 -200 180 220 », « -69 -57.5 138 92 » attendu/);
     expect(juge({ ponts: PONTS, dessins: { S: bon } })).toThrow(/dessins/);
     expect(juge({ dessins: { S: bon, N: bon } })).toThrow(/sans ponts/);
+  });
+});
+
+describe('le dessin du véhicule entier (`vehicles.json › vues`)', () => {
+  it('a pour cadre celui d’un décor multiplié par l’empreinte, origine au centre de l’empreinte', () => {
+    expect(cadreDeLEmpreinte(1)).toEqual({ x: -90, y: -200, largeur: 180, hauteur: 220 });
+    expect(cadreDeLEmpreinte(3)).toEqual({ x: -270, y: -600, largeur: 540, hauteur: 660 });
+  });
+
+  it('accepte les dessins S et N au cadre de son empreinte avec leur sommet, refuse un dessin hors de ce cadre, un cap ou un sommet manquant', () => {
+    const [une, deux] = [dessin('-90 -200 180 220'), dessin('-180 -400 360 440')];
+    expect(juge({ vues: { S: une, N: une }, sommetDesVues: -120 }), 'sans empreinte déclarée, une case').not.toThrow();
+    expect(juge({ hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 }, vues: { S: deux, N: deux }, sommetDesVues: -300 })).not.toThrow();
+    expect(juge({ hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 }, vues: { S: deux, N: une }, sommetDesVues: -300 })).toThrow(/cap N porte le viewBox « -90 -200 180 220 », « -180 -400 360 440 » attendu/);
+    expect(juge({ vues: { N: une }, sommetDesVues: -120 })).toThrow(/vues/);
+    expect(juge({ vues: { S: une, N: une } })).toThrow(/sommet/);
+    expect(juge({ sommetDesVues: -120 })).toThrow(/sommet/);
   });
 });

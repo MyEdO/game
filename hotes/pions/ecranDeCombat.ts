@@ -44,7 +44,7 @@ import {
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau } from './plateau';
-import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
+import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -81,8 +81,8 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
-function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
-  const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
+  const dessin = parLeMonde ? jeton(c) : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
   if (sourcesDesFigurines.get(el) === dessin) return;
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
@@ -92,9 +92,9 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus, aucun pour un navire que le plateau montre par ses ponts
- *  (`TerrainEnVue.parLeursPonts`), avec son nom en bulle, sa jauge de Blessures et sa marque
- *  d'actif ; rend le plateau posé. */
+ *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
+ *  montre lui-même (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus) ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
@@ -105,7 +105,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
-  const pions = pionsDu(pas).filter((c) => !pas.terrain.parLeursPonts.includes(c.id));
+  const pions = pionsDu(pas);
   for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
   for (const c of pions) {
     let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
@@ -115,7 +115,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
       el.className = `pion camp-${c.camp}`;
       calque.append(el);
     }
-    poserLaFigurine(el, c);
+    poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
     const [x, y, z] = c.pos!;
     const place = placeDuPion(plateau, x, y, c.empreinte, z);
     el.dataset.px = String(place.px);
@@ -123,11 +123,12 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     el.style.left = `${place.gauche}px`;
     el.style.top = `${place.haut}px`;
     el.style.zIndex = String(place.rang);
-    el.style.setProperty('--s', String(place.echelle));
+    el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
+    el.classList.toggle('sans-blessures', c.pb[1] === 0);
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
@@ -203,7 +204,7 @@ const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
  *  (`gisant`). */
-interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
+interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
   id: string;
   label: string;
   camp: 'heros' | 'ennemi';
@@ -221,7 +222,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
     id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme,
+    x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
 

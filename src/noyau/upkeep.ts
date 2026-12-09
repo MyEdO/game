@@ -248,7 +248,9 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   for (const h of get().party) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
-    for (const e of fx) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
+    const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
+    if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
+    for (const e of [...fx, ...contrecoups]) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
     expiredLog.push(...porte);
   }
   if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog); }

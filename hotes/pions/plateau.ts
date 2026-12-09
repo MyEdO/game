@@ -358,7 +358,7 @@ const echelleDuDecor = (id: string) => ECHELLE_DES_FIGURINES * (1 + VARIATION_DU
 
 /** Le cadre (`viewBox` : x, y, largeur, hauteur) du document SVG `svg`, dans son repère (`REPERES`,
  *  `src/data/schemas/grammaire/svg.ts`). */
-const cadreDuDessin = (svg: string): [number, number, number, number] => {
+export const cadreDuDessin = (svg: string): [number, number, number, number] => {
   const [x, y, largeur, hauteur] = /\sviewBox\s*=\s*["']([^"']+)["']/.exec(svg)![1].trim().split(/[\s,]+/).map(Number);
   return [x, y, largeur, hauteur];
 };
@@ -383,11 +383,11 @@ const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boole
   return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins)}</g>`;
 };
 
-/** La coque `c` (`TerrainEnVue.coques`) posée à la flottaison sous le centre de ses ponts, à l'échelle des figurines,
- *  retournée si son cap le demande : un renvoi à son dessin (`renvoiAuDessin`), dans le cadre de son plan
- *  (`cadreDeLaCoque`, `src/data/schemas/grammaire/svg.ts`). */
-const dessinDeLaCoque = ({ id, centre: [x, y], dessin: { svg, miroir } }: TerrainEnVue['coques'][number], point: (x: number, y: number) => [number, number], dessins: Map<string, string>) => {
-  const [cx, cy] = point(x, y);
+/** La coque `c` (`TerrainEnVue.coques`) posée à sa hauteur sous le centre de ses ponts ou de son empreinte, à
+ *  l'échelle des figurines, retournée si son cap le demande : un renvoi à son dessin (`renvoiAuDessin`), dans le cadre
+ *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDeLEmpreinte`, `src/data/schemas/grammaire/svg.ts`). */
+const dessinDeLaCoque = ({ id, centre: [x, y], hM, dessin: { svg, miroir } }: TerrainEnVue['coques'][number], projete: (x: number, y: number, hM: number) => [number, number], dessins: Map<string, string>) => {
+  const [cx, cy] = projete(x, y, hM);
   const k = +ECHELLE_DES_FIGURINES.toFixed(4);
   return `<g class="coque" data-cle="${id}" transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${renvoiAuDessin(svg, dessins)}</g>`;
 };
@@ -554,7 +554,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     return opacite < 1 ? ` opacity="${+opacite.toFixed(3)}"` : '';
   };
   const debout: [number, string][] = [
-    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, point, dessins)]),
+    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, projete, dessins)]),
     ...blocs,
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];

@@ -54,7 +54,7 @@ import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
+import { apportAtteint, croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -368,11 +368,12 @@ function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'riches
   }, ecrite);
 }
 
-/** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de sa croissance
- *  (`croissanceDuLieu`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint. Lustria 86 l.74 */
+/** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de la croissance qu'il déclare
+ *  (`MapPlace.croissance`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint, ni la croissance qu'il reçoit
+ *  d'une règle (`partoutSous`). Lustria 86 l.5, l.74 */
 export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   const monde = ctx.monde;
-  const commerce = monde && croissanceDuLieu(place, monde.cat)?.commerce;
+  const commerce = monde && place.croissance && croissanceDuLieu(place, monde.cat)?.commerce;
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }
 
@@ -459,6 +460,15 @@ export function dansLaRegion(carte: Pick<WorldMap, 'regions'> | null | undefined
  *  sans. EDOC 08 l.62-66 */
 export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string): number {
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
+}
+
+/** Le profil de voyage de la route `route` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
+ *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
+export function profilDeVoyageDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> {
+  const id = lignee(carte, regionDe(carte, { route })).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
+  return id === undefined
+    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), route, 'profil de voyage par défaut')
+    : garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage');
 }
 
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
@@ -648,7 +658,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest?.quality ?? q, s.rest?.quality);
+    const qualite = apportAtteint(def?.niveaux, niveau, 'rest')?.quality ?? s.rest?.quality;
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });
@@ -792,7 +802,7 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467
