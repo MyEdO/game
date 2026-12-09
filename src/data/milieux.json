@@ -150,5 +150,95 @@
       "page": 162,
       "note": "VDM 12 l.458"
     }
+  },
+  {
+    "id": "village",
+    "type": "milieux",
+    "label": "Villages",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 71,
+      "note": "MSRC 13 l.48"
+    }
+  },
+  {
+    "id": "ville",
+    "type": "milieux",
+    "label": "Villes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 71,
+      "note": "MSRC 13 l.49"
+    }
+  },
+  {
+    "id": "route",
+    "type": "milieux",
+    "label": "Routes",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 32,
+      "note": "EDOC 08 l.44"
+    }
+  },
+  {
+    "id": "riviere",
+    "type": "milieux",
+    "label": "Rivières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 88,
+      "note": "MSRC 15 l.70"
+    }
+  },
+  {
+    "id": "mer",
+    "type": "milieux",
+    "label": "Mers",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 140,
+      "note": "MDG 16 l.7"
+    }
+  },
+  {
+    "id": "souterrain",
+    "type": "milieux",
+    "label": "Souterrains",
+    "source": {
+      "book": "livre-de-base",
+      "page": 323,
+      "note": "LDB 79 l.199"
+    }
+  },
+  {
+    "id": "egouts",
+    "type": "milieux",
+    "label": "Égouts",
+    "source": {
+      "book": "livre-de-base",
+      "page": 336,
+      "note": "LDB 84 l.63"
+    }
+  },
+  {
+    "id": "ruines",
+    "type": "milieux",
+    "label": "Ruines",
+    "source": {
+      "book": "livre-de-base",
+      "page": 320,
+      "note": "LDB 79 l.76"
+    }
+  },
+  {
+    "id": "jungle",
+    "type": "milieux",
+    "label": "Jungles",
+    "source": {
+      "book": "lustria",
+      "page": 191,
+      "note": "Lustria 82 l.5"
+    }
   }
 ]

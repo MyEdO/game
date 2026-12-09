@@ -1944,7 +1944,7 @@ const CODEX_SPECS = {
   },
   milieux: {
     label: 'codex.fiche.milieux', group: 'monde',
-    // Les milieux fils, les herbes, les potions et les régions qui nomment le milieu, en références inverses. MyEdO/game#5491
+    // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550
     build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
   },
   profilsDeVoyage: {

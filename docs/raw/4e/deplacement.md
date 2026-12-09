@@ -163,6 +163,16 @@ Ces règles s'appliquent en et hors combat.
 
 - Les quatre essences des forêts du Reikland : chêne, pin, orme, hêtre.
 
+## Vorbergland (couleur locale)
+
+**Source :** LDB 52 l.26
+
+> « Plus au sud, les arbres se dispersent sur les plaines et les collines exposées du fertile
+> Vorbergland qui s'étend entre la forêt de Reikwald et les dangereuses Montagnes Grises »
+
+- Les milieux du Vorbergland : plaines (`prairie`) et collines (`colline`), lus par les créatures que le
+  livre y place (basilic, LDB 79 l.11 ; peau-de-loup, ZI 07 l.81). MyEdO/game#6550
+
 ---
 
 ## Transports payants
