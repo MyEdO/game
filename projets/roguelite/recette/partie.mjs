@@ -49,8 +49,8 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
     const x = contenu(e).expedition;
     x.salles[x.index] = { type: 'tresor', ennemis: [], faite: false, ouverte: true };
     const h = e.data.party[0];
-    h.skills = [...h.skills.filter((c) => c.id !== 'piegeage' && c.id !== 'crochetage'),
-      { id: 'piegeage', characteristic: 'dexterite', advances: 20 }, { id: 'crochetage', characteristic: 'dexterite', advances: 5 }];
+    const lesDeuxVoies = [{ id: 'piegeage', characteristic: 'dexterite', advances: 20 }, { id: 'crochetage', characteristic: 'dexterite', advances: 5 }];
+    h.skills = [...h.skills.filter((c) => !lesDeuxVoies.some((v) => v.id === c.id)), ...lesDeuxVoies];
   }, '.carton [data-a="action"][data-k="desarmer"]');
   const lePolyvalent = (await sauvegarde(v)).data.party[0].id;
   await v.click('.carton [data-a="action"][data-k="desarmer"]');
