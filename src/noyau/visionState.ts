@@ -25,6 +25,10 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { meneurDuMonde } from './monde/combatants';
 import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
+import { campOf } from '../engine/relations';
+import { isStructure } from '../engine/structures';
+import { combatGeomOfList } from './mount';
+import { footprintN, footprintTiles } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -98,6 +102,24 @@ const FLAT_LIGHT = Object.freeze({ at: () => 1 }); // #2097
 
 type StateLight = ReturnType<typeof sceneLightField>['light'];
 
+/** `c` est-il du camp du groupe : lui, ou l'autre corps de son couple monté. */
+export function duCampDuGroupe(s: Pick<VisionInput, 'battle'>, c: Combatant): boolean {
+  const partenaire = c.mountId ?? c.riderId;
+  const couple = partenaire ? [c, ...(s.battle?.combatants ?? []).filter((x) => x.id === partenaire)] : [c];
+  return couple.some((x) => campOf(x) === 'groupe');
+}
+
+/** Les cases (`x,y,z`) sous le corps (`combatGeomOfList`) de chaque combattant posé du camp du groupe (`duCampDuGroupe`),
+ *  hors structure : le groupe sait où se tiennent les siens et ce qu'ils foulent. */
+function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
+  const combattants = s.battle?.combatants ?? [];
+  return combattants.filter((c) => !isStructure(c) && duCampDuGroupe(s, c)).flatMap((c) => {
+    const corps = combatGeomOfList(combattants, c);
+    const pos = corps.pos;
+    return pos ? footprintTiles(pos, footprintN(corps, cat)).map((p) => `${p.x},${p.y},${pos.z ?? 0}`) : [];
+  });
+}
+
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
 function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   const baseR = baseSightTiles(scene, s.gameTime, cat);
@@ -145,8 +167,9 @@ type VueEtLumiere = { visible: Set<string>; light: StateLight; smoke: Pt[] };
  *  jeu et le rendu lisent le MÊME calcul. */
 const vueDeLaScene = memoByRefDeps<Scene, VueEtLumiere>();
 
-/** La vue d'une scène, mémoïsée sur les entrées de ses deux calculs (`computeLightField`, `computeVisible`) écrites en
- *  JSON et le catalogue : un pas qui ne change ni lumière, ni fumée, ni regard du groupe la retrouve. */
+/** La vue d'une scène, mémoïsée sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
+ *  et les cases du camp du groupe, `casesDuCampDuGroupe`) et le catalogue : un pas qui ne change ni lumière, ni fumée,
+ *  ni regard ni case du groupe la retrouve. */
 const vueDesEntrees = memoByRefDeps<Scene, VueEtLumiere>();
 
 /** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
@@ -160,10 +183,13 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
     if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT, smoke: [] };
     const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
     const viewers = regardsDuGroupe(scene, s, cat);
-    return vueDesEntrees(scene, [JSON.stringify([ambient, sources, smoke, viewers]), cat], () => {
+    const siens = casesDuCampDuGroupe(s, cat);
+    return vueDesEntrees(scene, [JSON.stringify([ambient, sources, smoke, viewers, siens]), cat], () => {
       const occ = buildOpaque(scene, cat);
       const light = computeLightField(scene, ambient, sources, smoke, occ, cat);
-      return { visible: computeVisible(scene, viewers, light, smoke, occ, cat), light, smoke };
+      const visible = computeVisible(scene, viewers, light, smoke, occ, cat);
+      for (const k of siens) visible.add(k);
+      return { visible, light, smoke };
     });
   });
 }

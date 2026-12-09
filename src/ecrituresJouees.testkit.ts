@@ -420,7 +420,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
-    if (sorte === 'effect') out.push(...jouerLesChargesEnContexte(zone, 'valeur/onCross/'));
+    if (sorte === 'effect') jouerLesChargesEnContexte(zone, 'valeur/onCross/', out);
     s = jouerLInspecteur(zone, out);
   }
   tracerLaZoneJouable(s, out);
@@ -454,8 +454,8 @@ export function ecrituresJouees(): EcritureJouee[] {
   jouerLesVariantes(action, FLUX_DU_DECOR, out);
   const effet = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effet, EFFET_DU_DECOR, out);
-  out.push(...jouerLesChargesDuNavire(effet));
-  out.push(...jouerLesChargesDeLaFeuille(effet, EFFET_DU_DECOR.slice(0, -'type'.length)));
+  jouerLesChargesDuNavire(effet, out);
+  jouerLesChargesDeLaFeuille(effet, EFFET_DU_DECOR.slice(0, -'type'.length), out);
   composerLAdresse(jouerLInspecteur(jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === PROSE_DU_DECOR.effet)), out, [PROSE_DU_DECOR.adresse]), PROSE_DU_DECOR.adresse, out);
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
@@ -581,9 +581,9 @@ const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identi
 /** La péripétie ajoutée à une route, et le préfixe d'id de son premier Effet. */
 const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effects/ajouter', effet: 'valeur/perils/0/effects/0/' } as const;
 
-/** Des écritures qui exigent un porteur déjà renseigné ou deux branches incompatibles de son formulaire. */
-function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+/** Des écritures qui exigent un porteur déjà renseigné ou deux branches incompatibles de son formulaire, jouées dans
+ *  la partie `out`. */
+function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: EcritureJouee[]): void {
   const op = `${ops}0/`;
   const avecOp = presser(s, premierBouton(s, `${ops}ajouter`));
   const choisir = (nom: string) => jouer(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === nom));
@@ -605,14 +605,13 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJou
   const effetDArme = `${auToucher}0/`;
   jouerLInspecteur(arme, out, ['trigger', 'on/', 'condition', 'attackType', 'coupCritique', 'optional'].map((champ) => effetDArme + champ));
   const flux = ecrire(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'effet'), 'saisieChoix', out, 'kind');
-  return [...out, ...ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`)];
+  ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`, out);
 }
 
 /** Les charges que seule une feuille de scène `ops` joue à ses champs (#5676) : l'op différée, que `applyLeafOps`
  *  programme, et le dieu tiré, op jouée pour le groupe ; chacune jouée à son inspecteur dans la feuille de préfixe
- *  d'id `feuille` (`…/effet/`, ou l'Effet d'une péripétie). */
-function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+ *  d'id `feuille` (`…/effet/`, ou l'Effet d'une péripétie), dans la partie `out`. */
+function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string, out: EcritureJouee[]): void {
   const ops = jouer(effet, gesteDuChoix(effet, `${feuille}type`, (v) => estObjet(v) && v.type === 'ops'));
   const avecOp = presser(ops, premierBouton(ops, `${feuille}ops/ajouter`));
   const op = `${feuille}ops/0/`;
@@ -620,13 +619,11 @@ function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string): Ec
     const choisie = ecrire(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === charge), 'saisieChoix', out, 'op');
     jouerLInspecteur(choisie, out, [op]);
   }
-  return out;
 }
 
 /** Les charges qu'une feuille de scène n'admet qu'à `on: 'navire'` (#5663), jouées dans la branche `effet` du flux de
- *  l'action du décor (`EFFET_DU_DECOR`) : l'adversaire d'un combat en mer. */
-function jouerLesChargesDuNavire(effet: SessionDEdition): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+ *  l'action du décor (`EFFET_DU_DECOR`) : l'adversaire d'un combat en mer, dans la partie `out`. */
+function jouerLesChargesDuNavire(effet: SessionDEdition, out: EcritureJouee[]): void {
   const feuille = EFFET_DU_DECOR.slice(0, -'type'.length);
   const ops = jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === 'ops'));
   const designee = jouer(ops, gesteDuChoix(ops, `${feuille}on/forme`, (v) => typeof v === 'string'));
@@ -636,19 +633,17 @@ function jouerLesChargesDuNavire(effet: SessionDEdition): EcritureJouee[] {
   const combat = ecrire(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === 'combatEnMer'), 'saisieChoix', out, 'op');
   const adversaire = gesteDuChoix(combat, `${op}adversaire/id`, (v) => typeof v === 'string' && v !== '');
   jouerLInspecteur(ecrire(combat, adversaire, 'saisieChoix', out), out, [`${op}adversaire`]);
-  return out;
 }
 
-/** La cible de chaque branche et les deux formes d'échéance d'une feuille d'opérations déjà ouverte. */
-function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+/** La cible de chaque branche et les deux formes d'échéance d'une feuille d'opérations déjà ouverte, jouées dans la
+ *  partie `out`. */
+function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string, out: EcritureJouee[]): void {
   // L'échéance absolue et la durée sont exclusives. Chacune part de la même feuille sans échéance.
   for (const champ of ['heroId', 'label', 'untilTime', 'pendantJours']) jouerLInspecteur(flux, out, [charge + champ]);
   for (const champ of ['role', 'volontaires']) {
     const cible = gesteDuChoix(flux, `${charge}on/forme`, (v) => estObjet(v) && champ in v);
     jouerLInspecteur(ecrire(flux, cible, 'saisieChoix', out), out, [`${charge}on/${champ}`]);
   }
-  return out;
 }
 
 /** Une sorte d'établissement à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de
@@ -728,11 +723,12 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   jouerLesVariantes(offre, OFFRE.flux, out);
   const effetDOffre = jouer(offre, gesteDuChoix(offre, OFFRE.flux, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effetDOffre, OFFRE.effet, out);
-  out.push(...jouerLesChargesDeLaFeuille(effetDOffre, OFFRE.effet.slice(0, -'type'.length)));
+  jouerLesChargesDeLaFeuille(effetDOffre, OFFRE.effet.slice(0, -'type'.length), out);
   const souffleDOffre = jouer(effetDOffre, gesteDuChoix(effetDOffre, OFFRE.effet, (v) => estObjet(v) && v.type === 'zoneBlast'));
   const opsDuSouffle: EcritureJouee[] = [];
   jouerLInspecteur(souffleDOffre, opsDuSouffle, [`${OFFRE.effet.slice(0, -'type'.length)}ops/`]);
-  out.push(...opsDuSouffle, ...jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`));
+  out.push(...opsDuSouffle);
+  jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`, out);
   identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
   const tiree = jouer(jouer(jouer(presser(s, 'outil/chemin'), { geste: 'appui', point: point(depart.pos.x, depart.pos.y) }), { geste: 'glisse', point: point(70, 20) }), { geste: 'relache', point: point(85, 15) });
@@ -743,9 +739,9 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const effet = presser(peril, premierBouton(peril, PERIL.effets));
   const souffle = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'zoneBlast'));
   jouerLInspecteur(souffle, out, [`${PERIL.effet}ops/`]);
-  out.push(...jouerLesChargesEnContexte(souffle, `${PERIL.effet}ops/`));
+  jouerLesChargesEnContexte(souffle, `${PERIL.effet}ops/`, out);
   jouerLesVariantes(effet, `${PERIL.effet}type`, out);
-  out.push(...jouerLesChargesDeLaFeuille(effet, PERIL.effet));
+  jouerLesChargesDeLaFeuille(effet, PERIL.effet, out);
   const etendu = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'extendedTest'));
   jouerLesVariantes(etendu, `${PERIL.effet}stake/forme`, out);
   const journal = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'journal'));
@@ -901,8 +897,8 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   for (const { boutons, choix } of UNIONS_DE_L_OBJET) jouerLesVariantes((boutons as readonly string[]).reduce(presser, objet), choix, out);
   const auToucher = presser(objet, 'valeur/onHitEffects/ajouter');
   const flux = jouer(auToucher, gesteDuChoix(auToucher, 'valeur/onHitEffects/0/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));
-  out.push(...ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/'));
-  out.push(...jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/'));
+  ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/', out);
+  jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/', out);
   jouerLInspecteur(presser(objet, 'valeur/derivedWeapon/ajouter'), out, ['valeur/derivedWeapon/']);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);

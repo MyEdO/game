@@ -64,7 +64,7 @@
     "id": "coque-sous-pont",
     "type": "terrains",
     "label": "Coque sous les ponts",
-    "maison": "le volume de la coque d’un navire posé, sous ses ponts, où l’on ne se tient ni à pied ni à la nage ; non opaque, car opaque il fermerait les tirs tirés depuis les ponts au-dessus de lui (`masseOcculte` juge la colonne à la hauteur du pied du tireur) (#5854) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "maison": "le volume de la coque d’un navire posé, sous ses ponts, où l’on ne se tient ni à pied ni à la nage ; non opaque, car opaque il fermerait les tirs tirés depuis les ponts au-dessus de lui (`masseOcculte` juge la colonne au plus haut des sols du tireur et de la cible, `solDuRegard`) (#5854) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": false,
     "priority": 0,
     "coqueDeNavire": true,

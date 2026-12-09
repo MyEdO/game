@@ -66,6 +66,9 @@ const EPS = 1e-9;
 export interface EaveSpec {
   overhang: number;
   fasciaDrop: number;
+  /** La case `(x, y)` que couvre le toit d'un voisin du même niveau, assez haut pour que le débord le perce : l'égout
+   *  qui la borde ne déborde pas, aucun débord ne s'y prolonge (le toit bute sur son mitoyen). MyEdO/game#6515 */
+  mitoyen?: (x: number, y: number) => boolean;
 }
 
 /** Forme RÉSOLUE (jamais l'authoring brut) : `ridge` toujours tranché (défaut = long axe appliqué par
@@ -595,41 +598,62 @@ export function roofPans(
   //    rampant sur une rive de pignon, dont le débord reste ainsi dans le plan de son pan) : aux angles
   //    convexes, deux soffites/fascias voisins se RECOUVRENT (même ton) au lieu de laisser un trou — coin
   //    fermé, net à toute vue. Un bout que continue un autre égout de la même droite (le sommet d'un
-  //    pignon, où ses deux rampants se rejoignent en chevron) ne se prolonge pas.
+  //    pignon, où ses deux rampants se rejoignent en chevron) ne se prolonge pas. Le long d'un mitoyen
+  //    (`EaveSpec.mitoyen`), l'égout ne déborde pas et aucun bout ne s'y prolonge.
   if (eave && eave.overhang > EPS) {
     const e = eave.overhang;
     const continue_ = (s: { a: GP; b: GP }, p: GP): boolean => egouts.some((o) => o !== s
       && ((o.a.x === p.x && o.a.y === p.y) || (o.b.x === p.x && o.b.y === p.y))
       && Math.abs((o.b.x - o.a.x) * (s.b.y - s.a.y) - (o.b.y - o.a.y) * (s.b.x - s.a.x)) < EPS);
+    const mitoyen = (x: number, y: number): boolean => eave.mitoyen?.(Math.round(x), Math.round(y)) ?? false;
     for (const s of egouts) {
-      const { a, b } = s;
-      const dx = b.x - a.x, dy = b.y - a.y;
+      const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y;
       const len = Math.hypot(dx, dy);
       if (len < EPS) continue;
       const ux = dx / len, uy = dy / len; // le long de l'égout
       let nx = -uy, ny = ux; // normale
       // Orientée vers l'EXTÉRIEUR : la case qu'elle désigne au milieu de l'égout (repère GP : centre de case entier) est
       // hors du domaine ; une case du domaine la retourne, quelle que soit la forme de l'emprise (L, U, cour).
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const mx = (s.a.x + s.b.x) / 2, my = (s.a.y + s.b.y) / 2;
       if (fld.domain.has(vk(Math.round(mx + nx * 0.5), Math.round(my + ny * 0.5)))) { nx = -nx; ny = -ny; }
-      const plane = pieces.find((piece) => {
-        const p0 = piece.pts[0];
-        const onPlane = (point: GP) =>
-          Math.abs(hV(p0) + piece.gx * (point.x + 0.5 - p0.x) + piece.gy * (point.y + 0.5 - p0.y) - point.h) < EPS;
-        return onPlane(a) && onPlane(b);
-      });
-      const lift = e * ((plane?.gx ?? 0) * nx + (plane?.gy ?? 0) * ny);
-      const pente = (b.h - a.h) / len;
-      const ea = continue_(s, a) ? 0 : e, eb = continue_(s, b) ? 0 : e;
-      const a2: GP = { x: a.x - ux * ea, y: a.y - uy * ea, h: a.h - pente * ea }; // bord intérieur, prolongé aux angles
-      const b2: GP = { x: b.x + ux * eb, y: b.y + uy * eb, h: b.h + pente * eb };
-      const aO: GP = { x: a2.x + nx * e, y: a2.y + ny * e, h: a2.h + lift };
-      const bO: GP = { x: b2.x + nx * e, y: b2.y + ny * e, h: b2.h + lift };
-      faces.push({ poly: [a2, b2, bO, aO], material: { domain: 'roof', id: matId, part: 'soffite' }, oriented: false });
-      if (eave.fasciaDrop > EPS) {
-        const aF: GP = { x: aO.x, y: aO.y, h: aO.h - eave.fasciaDrop };
-        const bF: GP = { x: bO.x, y: bO.y, h: bO.h - eave.fasciaDrop };
-        faces.push({ poly: [aO, bO, bF, aF], material: { domain: 'roof', id: matId, part: 'fascia' }, oriented: false });
+      // Les tronçons de l'égout qui ne bordent aucun mitoyen, coupé aux bords de case ; un bout coupé par un mitoyen ne
+      // se prolonge pas.
+      const auPas = (t: number): GP => ({ x: s.a.x + ux * t, y: s.a.y + uy * t, h: s.a.h + ((s.b.h - s.a.h) * t) / len });
+      const [depart, sens] = Math.abs(ux) > EPS ? [s.a.x, ux] : [s.a.y, uy];
+      const premier = Math.abs((sens > 0 ? Math.floor(depart + 0.5 + EPS) + 0.5 : Math.ceil(depart - 0.5 - EPS) - 0.5) - depart);
+      const coupes = [0];
+      for (let t = premier; t < len - EPS; t++) coupes.push(t);
+      coupes.push(len);
+      const troncons: { a: GP; b: GP; libreA: boolean; libreB: boolean }[] = [];
+      for (let k = 0; k + 1 < coupes.length; k++) {
+        const [t0, t1] = [coupes[k], coupes[k + 1]];
+        if (mitoyen(s.a.x + ux * ((t0 + t1) / 2) + nx * 0.5, s.a.y + uy * ((t0 + t1) / 2) + ny * 0.5)) continue;
+        const dernier = troncons[troncons.length - 1];
+        const fin = k + 2 === coupes.length;
+        if (dernier && Math.hypot(dernier.b.x - auPas(t0).x, dernier.b.y - auPas(t0).y) < EPS) Object.assign(dernier, { b: auPas(t1), libreB: fin });
+        else troncons.push({ a: auPas(t0), b: auPas(t1), libreA: k === 0, libreB: fin });
+      }
+      for (const { a, b, libreA, libreB } of troncons) {
+        const plane = pieces.find((piece) => {
+          const p0 = piece.pts[0];
+          const onPlane = (point: GP) =>
+            Math.abs(hV(p0) + piece.gx * (point.x + 0.5 - p0.x) + piece.gy * (point.y + 0.5 - p0.y) - point.h) < EPS;
+          return onPlane(a) && onPlane(b);
+        });
+        const lift = e * ((plane?.gx ?? 0) * nx + (plane?.gy ?? 0) * ny);
+        const pente = (s.b.h - s.a.h) / len;
+        const ea = !libreA || continue_(s, a) || mitoyen(a.x - (ux + nx) * 0.5, a.y - (uy + ny) * 0.5) ? 0 : e;
+        const eb = !libreB || continue_(s, b) || mitoyen(b.x + (ux - nx) * 0.5, b.y + (uy - ny) * 0.5) ? 0 : e;
+        const a2: GP = { x: a.x - ux * ea, y: a.y - uy * ea, h: a.h - pente * ea }; // bord intérieur, prolongé aux angles
+        const b2: GP = { x: b.x + ux * eb, y: b.y + uy * eb, h: b.h + pente * eb };
+        const aO: GP = { x: a2.x + nx * e, y: a2.y + ny * e, h: a2.h + lift };
+        const bO: GP = { x: b2.x + nx * e, y: b2.y + ny * e, h: b2.h + lift };
+        faces.push({ poly: [a2, b2, bO, aO], material: { domain: 'roof', id: matId, part: 'soffite' }, oriented: false });
+        if (eave.fasciaDrop > EPS) {
+          const aF: GP = { x: aO.x, y: aO.y, h: aO.h - eave.fasciaDrop };
+          const bF: GP = { x: bO.x, y: bO.y, h: bO.h - eave.fasciaDrop };
+          faces.push({ poly: [aO, bO, bF, aF], material: { domain: 'roof', id: matId, part: 'fascia' }, oriented: false });
+        }
       }
     }
   }
@@ -680,9 +704,10 @@ export function roofPans(
  *  une extrémité dont quelques cases sont déjà couvertes par une autre nappe ferme TOUT le reste, en
  *  autant de fermetures qu'elle compte de tronçons ouverts contigus.
  *
- *  Une case couverte par une masse du MÊME groupe (`voisine` rend son champ) n'est pas un joint muet : quand la
- *  nappe y monte plus haut que sa voisine (une masse qui garde son profil en enveloppe, `RoofField.propre`), la
- *  MARCHE entre les deux se ferme par un pignon ÉMERGENT, limité à l'écart — de la nappe voisine à la sienne. */
+ *  Une case couverte par une autre nappe (`voisine` rend son champ) n'est pas un joint muet : quand la nappe y monte
+ *  plus haut que sa voisine (une masse qui garde son profil en enveloppe, `RoofField.propre`, ou le toit plus haut
+ *  d'un bâtiment mitoyen), la MARCHE entre les deux se ferme par un pignon ÉMERGENT, limité à l'écart — de la nappe
+ *  voisine à la sienne. */
 export interface GableEnd {
   /** Polygone de fermeture (ordre monde : profil haut de gauche à droite, puis retour par la base). */
   poly: GP[];
@@ -745,9 +770,8 @@ export function gableEnds(
     const edgeOf = (c: number): { x: number; y: number; side: WallSide } =>
       (shape.ridge === 'x' ? { x: along - 1, y: c, side: 'E' } : { x: c, y: along, side: 'N' });
 
-    // Tronçons contigus : OUVERTS (rien au-delà), ou JOINTIFS d'une même masse du groupe (`voisine`). Une
-    // case couverte par toute autre nappe est une JOINTURE muette (le toit continue, aucun mur entre deux
-    // volumes).
+    // Tronçons contigus : OUVERTS (rien au-delà), ou JOINTIFS d'une nappe voisine (`voisine`). Une case couverte
+    // par un volume sans nappe est une JOINTURE muette (aucun mur entre deux volumes).
     const runs: { cols: number[]; bas?: RoofField }[] = [];
     for (const c of cols) {
       const o = outsideOf(c);
@@ -1238,23 +1262,44 @@ const pansRetenus = memoByRefDeps<SceneDesToits, ReadonlyMap<string, RoofPanGeom
 
 function calculerLesPans(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<string, RoofPanGeometry[]> {
   const out = new Map<string, RoofPanGeometry[]>();
-  for (const [cle, { cells, mass, field }] of resolveNappes(scene, cat)) {
+  const nappes = resolveNappes(scene, cat);
+  const parCase = nappesParCase(nappes);
+  for (const [cle, { cells, mass, field, shape }] of nappes) {
     const def = roofMaterial(mass.material.id, cat);
-    const eave = { overhang: (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene), fasciaDrop: def.fasciaDropM ?? 0 };
+    const eave = {
+      overhang: (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene),
+      fasciaDrop: def.fasciaDropM ?? 0,
+      // Le toit voisin qui naît à son égout ou plus haut : son débord le percerait.
+      mitoyen: (x: number, y: number) => {
+        const voisine = parCase.get(mass.z)?.get(vk(x, y));
+        return !!voisine && voisine.mass !== mass && voisine.shape.eaveHeightM >= shape.eaveHeightM - EPS;
+      },
+    };
     out.set(cle, roofPans(cells, mass.material.id, eave, field.shape, field).pans);
   }
   return out;
 }
 
 /** Les pignons de chaque nappe de `scene`, par `nappeKey` : `gableEnds` de ses cellules sur le champ de son groupe, une
- *  extrémité jointive à un volume contigu de son niveau ou au bout de faîtage d'une nappe voisine de son groupe ne se
- *  fermant pas. SOURCE UNIQUE des pignons que dressent `buildRoofs` et que coiffent les ornements de faîte
+ *  extrémité jointive à un volume contigu de son niveau ne se fermant pas, celle qui bute sur une nappe voisine, de son
+ *  groupe ou d'un autre bâtiment, ne fermant que la marche qui dépasse sa voisine (MyEdO/game#6515). SOURCE UNIQUE des pignons que dressent `buildRoofs` et que coiffent les ornements de faîte
  *  (`sommetDuPignon`). Mémoïsés par scène et catalogue. */
 export function pignonsDesNappes(scene: SceneDesToits, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, GableEnd[]> {
   return pignonsRetenus(scene, [cat], () => calculerLesPignons(scene, cat));
 }
 
 const pignonsRetenus = memoByRefDeps<SceneDesToits, ReadonlyMap<string, GableEnd[]>>();
+
+/** La nappe qui pave chaque case, par niveau : la voisine d'un bout de faîtage jointif (`gableEnds(…, voisine)`) ou
+ *  d'un égout mitoyen (`EaveSpec.mitoyen`). */
+function nappesParCase(nappes: ReadonlyMap<string, MassNappe>): Map<number, Map<string, MassNappe>> {
+  const parNiveau = new Map<number, Map<string, MassNappe>>();
+  for (const nappe of nappes.values()) {
+    const parCase = parNiveau.get(nappe.mass.z) ?? parNiveau.set(nappe.mass.z, new Map()).get(nappe.mass.z)!;
+    for (const key of nappe.cells) if (!parCase.has(key)) parCase.set(key, nappe);
+  }
+  return parNiveau;
+}
 
 function calculerLesPignons(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<string, GableEnd[]> {
   const nappes = resolveNappes(scene, cat);
@@ -1266,17 +1311,12 @@ function calculerLesPignons(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<s
       const set = roofedAtZ.get(mass.z) ?? roofedAtZ.set(mass.z, new Set<string>()).get(mass.z)!;
       for (const key of massFootprintCells(mass.footprint)) set.add(key);
     }
-  // Nappe qui PAVE chaque case, par niveau — la voisine d'un bout de faîtage jointif (`gableEnds(…, voisine)`).
-  const nappeAtZ = new Map<number, Map<string, MassNappe>>();
-  for (const nappe of nappes.values()) {
-    const parCase = nappeAtZ.get(nappe.mass.z) ?? nappeAtZ.set(nappe.mass.z, new Map()).get(nappe.mass.z)!;
-    for (const key of nappe.cells) if (!parCase.has(key)) parCase.set(key, nappe);
-  }
+  const nappeAtZ = nappesParCase(nappes);
   const out = new Map<string, GableEnd[]>();
-  for (const [cle, { mass, cells, shape, field, groupId }] of nappes) {
+  for (const [cle, { mass, cells, shape, field }] of nappes) {
     const voisine = (x: number, y: number): RoofField | undefined => {
       const n = nappeAtZ.get(mass.z)?.get(vk(x, y));
-      return n && n.groupId === groupId && n.mass.id !== mass.id ? n.field : undefined;
+      return n && n.mass !== mass ? n.field : undefined;
     };
     out.set(cle, gableEnds(cells, shape, (x, y) => roofedAtZ.get(mass.z)?.has(vk(x, y)) ?? false, field, voisine));
   }

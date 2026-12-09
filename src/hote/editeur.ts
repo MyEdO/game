@@ -2535,8 +2535,9 @@ function defautSuivi(s: SessionDEdition): ZoneDeLEdition[] {
  *  d'abord ; `undefined` si aucun ne le joue. */
 export function boutonDeLEdition(z: Partial<ZonesDeLEditeur>, edition: unknown): Bouton | undefined {
   const cle = jsonCanonique({ edition });
+  const geste = estObjet(edition) ? edition.geste : undefined;
   const jouant = Object.values(z).flat().flatMap((e: Ligne | Choix | Bouton | Formulaire | Plan) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))
-    .filter((b) => jsonCanonique(b.jeu) === cle);
+    .filter((b) => 'edition' in b.jeu && b.jeu.edition.geste === geste && jsonCanonique(b.jeu) === cle);
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 

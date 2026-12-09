@@ -3,7 +3,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { propFootTiles } from './footprint';
 import type { Pt } from './path';
 import { METRES_PER_LEVEL } from './relief';
-import { heightAt, plafondDe, plancherPresent, tileAt, type Scene } from './scene';
+import { hauteurDe, heightAt, plafondDe, plancherPresent, tileAt, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';
@@ -52,6 +52,10 @@ const grilleRetenue = memoByRefDeps<Scene, GrilleDesMasses>();
 export function grilleDesMasses(scene: Scene, cat: Catalogue = catalogueDuProcessus()): GrilleDesMasses {
   return grilleRetenue(scene, [cat], () => calculerGrilleDesMasses(scene, cat));
 }
+
+/** La hauteur (m) à laquelle une masse opaque (`masseOcculte`) juge le regard entre `de` et `vers`, au tir comme à la
+ *  vue : le plus haut de leurs sols (`hauteurDe`), si bien que deux cases se voient l'une l'autre ou pas du tout. */
+export const solDuRegard = (scene: Scene, de: Pt, vers: Pt): number => Math.max(hauteurDe(scene, de), hauteurDe(scene, vers));
 
 export function masseOcculte(grille: GrilleDesMasses, index: number, hauteur: number): boolean {
   return !!grille.g[index] && hauteur < grille.topH[index];
