@@ -768,7 +768,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     const etages = [...new Set(bande.map((c) => c.z))];
     const corps: ArchitectureBody = {
       id: type.id,
-      style: type,
+      style: { id: type.id },
       storeys: etages.flatMap((z) => {
         const ici = bande.filter((c) => c.z === z);
         return [
