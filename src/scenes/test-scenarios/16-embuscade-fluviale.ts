@@ -24,14 +24,15 @@ const pirate = (id: string, x: number, y: number, corps: Partial<SceneEntity>): 
 
 // MSRC 14 l.155, l.159-165 ; EDO 11 l.91. Valeurs d'adaptation (#6523) : 4 rangées d'eau entre les ponts ; « axé sur le
 // combat » lu comme la classe Guerriers (soldat, tueur) ; aucun grappin coincé ; Vieth lanceur ; deux arcs et une
-// arbalète aux tireurs ; les pirates sur le pont à ciel ouvert de leur barge, les tireurs à la proue et à la poupe.
+// arbalète aux tireurs ; les pirates sur le pont à ciel ouvert de leur barge, les tireurs à la proue et à la poupe ; le groupe
+// sur le pont supérieur de la sienne, le pont principal libre pour les cordes.
 const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-embuscade-fluviale',
   label: 'Embuscade fluviale',
   size: [12, 14],
   terrain: 'eau',
   terrainRects: [{ rect: [0, 0, 12, 1], terrain: 'herbe' }, { rect: [0, 13, 12, 1], terrain: 'herbe' }],
-  heroStart: { x: 3, y: 10, z: PONT },
+  heroStart: { x: 4, y: 10, z: PONT + 1 },
   startMessage: {
     texte: 'La barge à la dérive n’était pas abandonnée : son équipage se dresse d’un bond sur le pont, des grappins tournoient au-dessus des têtes et des arcs se bandent. '
       + 'Les cordes mordent votre bordage et les pirates halent leur barge vers la vôtre. Coupez les lignes avant qu’ils ne vous abordent !',
@@ -70,7 +71,7 @@ export const scenario: TestScenario = {
     'Une attaque pirate sur le fleuve : deux barges posées par leurs ponts sur la rivière, six pirates sur la leur ; trois lignes '
     + 'de grappin sur la barge du groupe, qui se coupent (BE 3, 8 Blessures) ; la barge pirate halée au contact en 4 Rounds ; '
     + 'toutes les lignes coupées avant, le groupe s’échappe ; au contact, l’abordage à pied et la déroute des pirates.',
-  partyNote: 'Groupe d’arène sur le pont de sa barge ; 2 héros sont l’équipage exposé de la barge.',
+  partyNote: 'Groupe d’arène sur le pont supérieur de sa barge ; 2 héros sont l’équipage exposé de la barge.',
   construire: (idNeuf, cat) => ({ party: groupe(idNeuf), scene: construireScene(cat) }),
   autoCombat: 'enc-fluvial',
 };

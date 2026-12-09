@@ -192,7 +192,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const terrain = terrainEnVue(etat);
       const montrees = new Set(terrain.cases.flatMap((c, i) => (c ? [cleDeLaCase(i % terrain.w, Math.floor(i / terrain.w), c.z)] : [])));
       const atteignables = casesAtteignables(etat).map((c) => cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0)).filter((cle) => montrees.has(cle));
-      expect(atteignables.some((cle) => tileFromKey(cle).z === 1), 'une case atteignable sur le pont').toBe(true);
+      expect(atteignables.some((cle) => tileFromKey(cle).z > 0), 'une case atteignable sur un pont').toBe(true);
       const jouables = [...racine.querySelectorAll<SVGElement>('.plateau .case.jouable')];
       expect(jouables.map((el) => el.dataset.cle).sort()).toEqual([...new Set(atteignables)].sort());
       for (const el of jouables) {

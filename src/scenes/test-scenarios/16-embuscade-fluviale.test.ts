@@ -9,9 +9,10 @@ import { ouvrirLeBanc } from '../../noyau/banc.testkit';
 import { lancerLeScenario } from '../../noyau/lancementDeScenario';
 import { lancementDuScenario } from './_shared';
 import { provenanceDesNavires } from '../../noyau/planDeNavire';
-import { tileAt } from '../../noyau/monde/scene';
+import { plafondDe, tileAt } from '../../noyau/monde/scene';
 import { sceneAuteurDuRegistre } from '../../noyau/monde/registreDesScenes';
 import { isObjet } from '../../engine/structures';
+import { lineOfSightCover } from '../../noyau/monde/lineOfSight';
 
 const scenario = testScenarios.find((s) => s.id === 'embuscade-fluviale')!;
 
@@ -33,6 +34,9 @@ describe('Embuscade fluviale', () => {
     expect(pirates.map(bordDe)).toEqual(pirates.map(() => 'barge-pirate'));
     const cordes = battle!.combatants.filter(isObjet);
     expect(cordes.map((c) => [bordDe(c.id), c.wounds.max, c.characteristics.endurance, c.kind])).toEqual(cordes.map(() => ['barge-du-groupe', 8, 30, 'pnj']));
+    const posDe = (id: string) => battle!.combatants.find((c) => c.id === id)!.pos!;
+    expect(battle!.amarrages!.flatMap((a) => a.cordes).map(({ corde, lanceur }) => [plafondDe(scene!, posDe(corde), cat), lineOfSightCover(scene!, posDe(lanceur), posDe(corde), [], [], cat).blocked]),
+      'chaque corde à ciel ouvert, en vue de son lanceur').toEqual([[Infinity, false], [Infinity, false], [Infinity, false]]);
     expect(battle!.amarrages).toEqual([{ coque: 'barge-pirate', cible: 'barge-du-groupe', reunies: false, cordes: [
       { corde: 'corde-vieth', lanceur: 'vieth' }, { corde: 'corde-pirate-1', lanceur: 'pirate-1' }, { corde: 'corde-pirate-2', lanceur: 'pirate-2' },
     ] }]);

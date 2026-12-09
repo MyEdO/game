@@ -19,8 +19,9 @@ import type { Amarrage, BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
 import { casesTenues, tientDebout } from './monde/combatGeometry';
+import { lineOfSightCover } from './monde/lineOfSight';
 import { pointDeCase, tileKey, type Pt } from './monde/path';
-import type { EncounterDef, Scene } from './monde/scene';
+import { plafondDe, type EncounterDef, type Scene } from './monde/scene';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { manoeuvrerLeNavirePose, RAISON_DU_REFUS } from './shipManeuver';
 import type { FragmentDeTables } from './tablesPosees';
@@ -57,8 +58,9 @@ const casesDe = (table: ReadonlyMap<string, string>, navire: string): Required<P
   });
 
 /** Les cordes des lignes de grappin `grappins` de la rencontre, posées sur des cases distinctes du pont de la coque visée,
- *  à l'étage de leur lanceur, les plus proches de la coque des lanceurs, et les amarrages qu'elles tiennent. Un lanceur
- *  absent de `combatants` ou sans case libre ne pose rien. PUR. MSRC 14 l.159-161 ; EDO 11 l.91 */
+ *  à l'étage de leur lanceur, à ciel ouvert (`plafondDe`) et en vue de lui (`lineOfSightCover`), les plus proches de la coque des lanceurs, et les
+ *  amarrages qu'elles tiennent. Un lanceur absent de `combatants` ou sans case libre ne pose rien. PUR.
+ *  MSRC 14 l.159-161 ; EDO 11 l.91 ; LDB 13 l.114 */
 export function poserLesGrappins(grappins: EncounterDef['grappins'], scene: Scene, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): { cordes: Combatant[]; amarrages: Amarrage[] } {
   const { cases, flottaison } = provenanceDesNavires(scene, cat);
   const cordes: Combatant[] = [];
@@ -74,7 +76,8 @@ export function poserLesGrappins(grappins: EncounterDef['grappins'], scene: Scen
         .sort((a, b) => distance(a) - distance(b) || a.y - b.y || a.x - b.x);
       const tenues = casesTenues([...combatants, ...cordes], () => true);
       const debout = pont.length ? tientDebout(scene, pont[0], tenues, cat) : () => false;
-      const ou = pont.find((p) => !tenues.has(tileKey(p.x, p.y, z)) && debout(p.x, p.y));
+      const atteinte = (p: Required<Pt>) => plafondDe(scene, p, cat) === Infinity && !lineOfSightCover(scene, lanceur.pos!, p, [], [], cat).blocked;
+      const ou = pont.find((p) => !tenues.has(tileKey(p.x, p.y, z)) && debout(p.x, p.y) && atteinte(p));
       if (!ou) continue;
       const corde = inanimateCombatant({
         id: `corde-${id}`, label: t('grappins.corde', { lanceur: nomDe(lanceur) }), refId: 'grappin', bodyShape: 'objet',
