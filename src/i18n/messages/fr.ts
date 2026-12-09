@@ -257,6 +257,7 @@ export const fr = {
   'jet.refus.gesteAbsent': 'Ce jet n’a pas ce geste.',
   'jet.refus.rangee': 'Ce geste ne vise pas la bonne rangée du jet.',
   'jet.refus.reglageAbsent': 'Ce jet n’a pas ce réglage.',
+  'jet.refus.pasCandidat': '{name} ne peut pas jeter ce Test.',
   // Le libellé d'un réglage de jet (`libelleDuReglage`, `noyau/libelles.ts`) : `reglage.<flux>.<reglage>`, sinon
   // `reglage.<reglage>`. Lu par les fenêtres de jet et par tout hôte.
   'reglage.adversaire': 'Adversaire',
@@ -298,7 +299,7 @@ export const fr = {
   'reglage.empoignade.issue': 'Issue',
   'reglage.chute.tenter': 'Tenter le Test',
   'reglage.chute.suspendre': 'Se suspendre',
-  'reglage.test.testeur': 'Testeur',
+  'reglage.testeur': 'Testeur',
   'reglage.manoeuvre.avantage': 'Avantage dépensé',
   'reglage.soins.mode': 'Soin',
   'reglage.soins.test': 'Test',
