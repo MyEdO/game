@@ -817,6 +817,9 @@ export interface ActiveEffect {
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
    *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures?: true;
+  /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (op `penalitesDeStatutIgnorees`), lue par `ligneStatut`
+   *  (noyau/combatEffects). ADE3 17 l.33 */
+  penalitesDeStatutIgnorees?: true;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
    *  ensemble », MDG 09 l.224 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;
@@ -1312,6 +1315,10 @@ export type RaisonDuRetrait =
   /** MSRC 14 l.163-165 ; LDB 13 l.19 */
   | 'fuite';
 
+/** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
+ *  payé sur sa richesse de départ, en sous de cuivre, et le créancier qui prête le reste du coût. ADE3 06 l.20, l.24 */
+export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']; apport: number; creancier?: string }
+
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
 
@@ -1603,6 +1610,9 @@ export interface Combatant {
   motivation?: string;
   /** Les mentions de ses dotations (`DotationDeMention`), posées par `doterLePorteur` ; absent si aucune. #4053 */
   mentions?: MentionDuPorteur[];
+  /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte
+   *  (`poserLEntrepriseDeDepart`). ADE3 06 l.20 */
+  entrepriseDeDepart?: EntrepriseDeDepart;
   /** Signe astral (« Naissance sous les Étoiles », ADE II) — `id` STABLE du signe (≠ libellé —
    *  multilangue-safe) ; résolu à l'affichage par `findStarById`. */
   star?: string;

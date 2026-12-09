@@ -68,14 +68,20 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
 
 /** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
  *  parmi les options du Talent de carrière (`careerTalentOptions`) dont ses Talents d'espèce n'atteignent pas le Maxi
- *  (`talentMaxReached`). LDB 05 l.535 ; LDB 10 l.18 ; CRB 016 l.5 */
+ *  (`talentMaxReached`) ; un joker que le plan nomme sans spécialisation est rendu sans elle, la levée la tire
+ *  (`withDefaultCareerTalent`). LDB 05 l.535 ; LDB 10 l.18 ; CRB 016 l.5 */
 function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
   const especeSeule = probeHero(d, false, false, cat);
-  const options = careerTalentOptions(d, cat)
-    .flatMap((o) => o.choices ?? (o.selected ? [o.selected] : []))
-    .filter((o) => !talentMaxReached(especeSeule, o.id, o.spec, cat));
+  const libre = (o: RefDesignee) => !talentMaxReached(especeSeule, o.id, o.spec, cat);
   const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
-  return vises.flatMap((v) => options.filter((o) => refCouvre(v, o)))[0];
+  const options = careerTalentOptions(d, cat);
+  for (const v of vises) {
+    for (const o of options) {
+      const couvertes = (o.choices ?? (o.selected ? [o.selected] : [])).filter((c) => refCouvre(v, c) && libre(c));
+      if (couvertes.length) return o.choices && !v.spec ? { id: o.ref.id } : couvertes[0];
+    }
+  }
+  return undefined;
 }
 
 /** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie

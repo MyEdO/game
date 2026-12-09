@@ -59,7 +59,7 @@ const PORTEURS = [
 
 describe('#2968 L17 — archétype de marchand et service de lieu désignés par `ref(type)`', () => {
   it('les documents livrés parsent', () => {
-    expect(parserSousCatalogue(schemaServices, lieuxServicesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaServices, versDisque(lieuxServicesJson), catalogueDuProcessus()).success).toBe(true);
     for (const lu of [paquetDeTest]) expect(parserSousCatalogue(projetSchema, versDisque(lu), catalogueDuProcessus()).success).toBe(true);
   });
 

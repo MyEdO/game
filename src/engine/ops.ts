@@ -195,6 +195,8 @@ export {
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBete,
+  estOpDeLEntreprise,
+  estOpDePeriodeDeLEntreprise,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -216,6 +218,7 @@ export {
   type DemandeDe,
   type OpDeDeplacement,
   type OpDeLaBete,
+  type OpDeLEntreprise,
   type OpDeLaTenue,
   type OpDesLieux,
   type OpDIntermede,
@@ -2333,6 +2336,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'failliteBancaire':
       case 'coutDActivite':
       case 'activiteOfferte':
+      case 'revenusObliges':
+      case 'financementInterdit':
+      case 'niveauProvisoire':
+      case 'interetOffert':
       case 'modificateurDActivite':
       case 'depotsRestreints':
       case 'activitesDuGroupe':
@@ -2350,6 +2357,22 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'inversionDuJet':
       case 'devoirsDuPouvoirLeves':
       case 'financerUneExpedition':
+      case 'rembourser':
+      case 'interetMajore':
+      case 'entrepriseSaisie':
+      case 'faveurAuCreancier':
+      case 'interetMultiplie':
+      case 'niveauPerdu':
+      case 'detteReduite':
+      case 'entrepriseRachetee':
+      case 'creancierChange':
+      case 'evenementDeLaSorte':
+      case 'statutDeSource':
+      case 'sourceInventee':
+      case 'modDeGain':
+      case 'suiteDEvenement':
+      case 'suiteLevee':
+      case 'faveurRabaissee':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
@@ -2554,6 +2577,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, vivresAssures: true });
+        appliquer(o, duree);
+        break;
+      }
+      // ADE3 17 l.33
+      case 'penalitesDeStatutIgnorees': {
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, penalitesDeStatutIgnorees: true });
         appliquer(o, duree);
         break;
       }

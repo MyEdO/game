@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { effectTables, findEffectTableById } from './index';
-import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { estObjet } from '../lib/objet.mjs';
 import { TOUTES_LES_OPS } from './schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -30,12 +29,12 @@ function collectOps(op: string): Record<string, unknown>[] {
 }
 
 describe('tables.json — tables d’effets référençables', () => {
-  it('chaque table : id unique, die valide, rangées non vides, source citée', () => {
+  it('chaque table : id unique, die valide d’une table tirée, rangées non vides, source citée', () => {
     const seen = new Set<string>();
     for (const t of effectTables) {
       expect(seen.has(t.id), `id dupliqué : ${t.id}`).toBe(false);
       seen.add(t.id);
-      expect([{ n: 1, sides: 10 }, { n: 1, sides: 100 }]).toContainEqual(t.die);
+      if (t.kind === 'tiree') expect([{ n: 1, sides: 10 }, { n: 1, sides: 100 }]).toContainEqual(t.die);
       expect(t.entries.length).toBeGreaterThan(0);
       expect(t.source?.book, `${t.id} sans source`).toBeTruthy();
       for (const r of findEffectTableById(t.id).entries) expect(r.min).toBeLessThanOrEqual(r.max);
@@ -45,8 +44,8 @@ describe('tables.json — tables d’effets référençables', () => {
   it('les 4 colonnes du Tableau des aspects démoniaques (EDOC 13) existent, une rangée par face de leur dé', () => {
     for (const dom of ['nurgle', 'slaanesh', 'tzeentch', 'indivisible']) {
       const t = findEffectTableById(`allure-demoniaque-${dom}`);
-      expect(t.entries).toHaveLength(facesDuDe(deDeLaTableTiree(t)));
       expect(t.die).toEqual({ n: 1, sides: 10 });
+      expect(t.entries).toHaveLength(10);
     }
   });
 

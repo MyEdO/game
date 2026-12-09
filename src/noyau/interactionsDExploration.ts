@@ -20,12 +20,13 @@ import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { referentDeScene } from './navireOps';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeHeros } from './designations';
+import { fromBrass } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { ccDuTesteur, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
-import { condCtx, conditionCtxDe, payerLePrix, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { refusDAcces } from './worldMap';
 import type { OffreDEtablissement, TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -197,6 +198,9 @@ export interface PriseDOffre {
   /** La compagnie hors du groupe qui prend l'offre (délégation). */
   compagnie?: IdDeCompagnie;
   preneur?: PorteurDuFlow;
+  /** Les apports, en sous de cuivre par héros, que leurs bourses paient à la prise à la place d'un prix
+   *  (`payWithAllocation`), tout ou rien. ADE3 06 l.24 */
+  debits?: Readonly<Record<IdDeHeros, number>>;
 }
 
 /** Les minutes d'horloge de l'offre `offre` : sa formule `temps.minutes` lue (`valeurSansTirage`, sous le catalogue de la
@@ -210,14 +214,17 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
 }
 
 /** CONCLUT la prise `prise`, que `refusDeLOffre` a laissée passer, à la variation `pct` de son Marchandage (`0` : sans
- *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`), dont le refus se dit
+ *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`), ou ses apports
+ *  (`payWithAllocation`), dont le refus se dit
  *  (`refuserGeste`) et arrête la prise, la ligne de journal, le Flow joué (`runFlow`), porté par le `preneur` quand il
  *  est donné, puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de
  *  `jouerAction`, de `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
-  const refus = offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId)) : null;
+  const refus = prise.debits
+    ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
+    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId)) : null;
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
   const minutes = minutesDeLOffre(get(), offre, compagnie);

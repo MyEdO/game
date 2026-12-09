@@ -150,9 +150,10 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
       const joints = motif.querySelector('.joints')!;
       expect(joints.getAttribute('stroke')).toBe(appareil.joint);
       expect(Number(joints.getAttribute('stroke-width'))).toBeCloseTo(appareil.jointW * 100, 3);
-      const assises = new Set([...motif.querySelectorAll('rect:not(.face)')].map((r) => r.getAttribute('y')));
+      expect(motif.querySelector('.ombre')!.getAttribute('opacity'), 'à l’ombre de son axe (#6531)').toBe(motif.getAttribute('data-axe') === 'x' ? '0.28' : '0.56');
+      const assises = new Set([...motif.querySelectorAll('rect:not(.face):not(.ombre)')].map((r) => r.getAttribute('y')));
       expect(assises.size).toBe(Number(motif.getAttribute('height')) / (appareil.hM * 100));
-      for (const bloc of motif.querySelectorAll('rect:not(.face)')) expect(Number(bloc.getAttribute('height'))).toBeCloseTo(appareil.hM * 100, 3);
+      for (const bloc of motif.querySelectorAll('rect:not(.face):not(.ombre)')) expect(Number(bloc.getAttribute('height'))).toBeCloseTo(appareil.hM * 100, 3);
     }
   });
 
