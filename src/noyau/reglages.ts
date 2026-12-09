@@ -14,7 +14,7 @@ import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
 /** Une valeur qu'un argument prend : celle que le verbe reçoit, son libellé, et la raison qui la ferme (`null` :
  *  ouverte). */
-export interface ValeurDuReglage { valeur: string | number | boolean | null; libelle: SansMarqueNonAffichable; refus: string | null }
+export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: string | null }
 
 /** Un choix d'une fenêtre : le geste qui le règle (`GesteDuJeu`), le paramètre qu'il règle (absent : le premier argument
  *  libre du verbe), son libellé, la valeur retenue et les valeurs offertes, chacune avec la raison qui la ferme
@@ -25,6 +25,15 @@ export interface ChoixNomme<V extends string | number | boolean = string> {
   libelle: string;
   choisie: V | null;
   options: { valeur: V | null; libelle: SansMarqueNonAffichable; refus?: string | null }[];
+}
+
+/** Une sélection d'une fenêtre : le geste qui la règle, son libellé, les valeurs retenues et les options offertes, chacune
+ *  avec la liste que son clic pose (le réglage reçoit une liste absolue) et la raison qui la ferme (`null` : ouverte). */
+export interface SelectionNommee<V extends string = string> {
+  geste: GesteDuJeu;
+  libelle: string;
+  choisies: V[];
+  options: { valeur: V[]; libelle: SansMarqueNonAffichable; refus: string | null }[];
 }
 
 /** Une bascule d'une fenêtre : le geste qui la règle, son libellé, son état, et la note qui en dit l'effet (`null` :
@@ -38,7 +47,7 @@ export interface Reglage {
   geste: GesteDuJeu;
   parametre?: string;
   libelle: string | null;
-  courant: string | number | boolean | null;
+  courant: string | number | boolean | readonly string[] | null;
   valeurs: ValeurDuReglage[] | null;
   bornes: { min: number; max: number; pas: number | null } | null;
   note: string | null;
@@ -52,14 +61,17 @@ export const effetDuGeste = (g: GesteDuJeu): EffetDuChoix | null =>
 /** Le geste qui règle le réglage `reglage` du jet du flux `flux` (`jetRegler`). */
 export const gesteDuReglage = (flux: FluxRegle, reglage: ReglageDuJet): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux, reglage });
 
-const estNomme = (e: unknown): e is ChoixNomme<string | number | boolean> | BasculeNommee => typeof e === 'object' && e !== null && 'geste' in e;
+const estNomme = (e: unknown): e is ChoixNomme<string | number | boolean> | SelectionNommee | BasculeNommee => typeof e === 'object' && e !== null && 'geste' in e;
 
 /** Les réglages des éléments nommés d'une fenêtre lue (`fenetreDAttaque`, `fenetreDeDefense`) : chaque champ qui
  *  nomme son geste, ou chaque élément nommé d'un champ qui en liste (`FenetreDIncantation.crans`). */
 export function reglagesDesElements(fenetre: object | null): Reglage[] {
-  return Object.values(fenetre ?? {}).flatMap((v: unknown) => (Array.isArray(v) ? v : [v])).filter(estNomme).map((e) => ('options' in e
-    ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null })), bornes: null, note: null }
-    : { geste: e.geste, libelle: e.libelle, courant: e.active, valeurs: null, bornes: null, note: e.note }));
+  return Object.values(fenetre ?? {}).flatMap((v: unknown) => (Array.isArray(v) ? v : [v])).filter(estNomme).map((e): Reglage => {
+    if ('choisies' in e) return { geste: e.geste, libelle: e.libelle, courant: e.choisies, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus })), bornes: null, note: null };
+    return 'options' in e
+      ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null })), bornes: null, note: null }
+      : { geste: e.geste, libelle: e.libelle, courant: e.active, valeurs: null, bornes: null, note: e.note };
+  });
 }
 
 /** Le réglage d'un choix d'étape de cascade (`options`, `chosen`) par le geste `geste`. */

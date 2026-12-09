@@ -273,7 +273,7 @@ export function viseeDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJe
   if (!valide(h)) return undefined;
   const ep = epreuveTentable(h.c, ACTIONS_A_JET[action].epreuves);
   if (!ep) return undefined;
-  const apercu = previsualiserLeTest(e.etat, h.c.id, { test: { ...ep.flux.test, testeur: h.c.id, noSupport: true } });
+  const apercu = previsualiserLeTest(e.etat, [h.c.id], { test: { ...ep.flux.test, testeur: h.c.id, noSupport: true } });
   if (!apercu) return undefined;
   return {
     competence: partiesDuTest(ep.flux).competence,

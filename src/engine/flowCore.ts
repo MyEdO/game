@@ -86,12 +86,12 @@ export interface TemporalCondition {
  *  Corruption/buffs… — vocabulaire PARTAGÉ avec les sorts, `engine/ops`) à une cible. C'est le DÉFAUT de
  *  la feuille générique `Flow<E>` ; la couche `state` élargit `E` à son union `Effect` (transition/
  *  dialogue/combat…). `on` = qui : `party`/`hero`/`navire` (scène, défaut `party` ; `navire` = le navire de
- *  campagne, `noyau/navireOps.ts`), `testeur` (scène, branche d'un Test : cuit par `avecLeTesteur`) ou
+ *  campagne, `noyau/navireOps.ts`), `participants` (scène, branche d'un Test : cuit par `avecLesParticipants`) ou
  *  `caster`/`target` (contexte d'incantation, résolu par le flux de sort). */
 export interface EffectOp {
   type: 'ops';
   ops: GameOp[];
-  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
+  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'participants' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
   /** Cible de scène explicite portant sur les membres hors scène. */
   portee?: 'compagnie';
@@ -913,37 +913,43 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   listeDe(sc.encounters).forEach((e, i) => pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e))));
   return out;
 }
-/** La branche `flow` d'un Test jeté par `heroId`, chaque feuille `on:'testeur'` cuite sur lui (`on:'heros'`, `heroId`) ;
- *  les branches d'un `test` imbriqué cuisent à leur propre résolution, sur leur testeur. Immuable. #4834 */
-export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId: string): ArbreDeFlow<E, T, C, D> {
+/** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une
+ *  `sequence` d'une feuille `on:'heros'` par participant ; les branches d'un `test` imbriqué cuisent à leur propre
+ *  résolution, sur leurs participants. Immuable. LDB 12 l.189, l.199 ; #4834 ; #6561 */
+export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, participants: readonly string[]): ArbreDeFlow<E, T, C, D> {
   switch (flow.kind) {
-    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLeTesteur(s, heroId)) };
-    case 'si': return { ...flow, alors: avecLeTesteur(flow.alors, heroId), ...(flow.sinon ? { sinon: avecLeTesteur(flow.sinon, heroId) } : {}) };
-    case 'choix': return { ...flow, oui: avecLeTesteur(flow.oui, heroId), ...(flow.non ? { non: avecLeTesteur(flow.non, heroId) } : {}) };
+    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
+    case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
+    case 'choix': return { ...flow, oui: avecLesParticipants(flow.oui, participants), ...(flow.non ? { non: avecLesParticipants(flow.non, participants) } : {}) };
     case 'test': return flow;
-    case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? { ...flow, effet: { ...flow.effet, on: 'heros', heroId } } : flow;
+    case 'effet': {
+      const { effet } = flow;
+      return isEffectOp(effet) && effet.on === 'participants'
+        ? { kind: 'sequence', etapes: participants.map((heroId) => ({ ...flow, effet: { ...effet, on: 'heros', heroId } })) }
+        : flow;
+    }
   }
 }
 
-/** Les chemins des feuilles `on:'testeur'` de `flow` qu'aucun Test à testeur unique ne porte : le nœud `test` le plus
- *  proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque héros
- *  fait (`chacun`, N héros). #4834 ; EDOC 08 l.227 */
-export function testeursHorsDeLeurTest<E, T extends { crewTestType?: unknown; chacun?: unknown }, C, D>(
+/** Les chemins des feuilles `on:'participants'` de `flow` qu'aucun Test à jeteur unique ne porte : le nœud `test` le
+ *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque
+ *  héros fait (`chacun`, N héros). #4834 ; EDOC 08 l.227 */
+export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown; chacun?: unknown }, C, D>(
   flow: ArbreDeFlow<E, T, C, D>,
   chemin: CheminDeFlow = [],
   sousSonTest = false,
 ): CheminDeFlow[] {
   const dans = (f: ArbreDeFlow<E, T, C, D> | undefined, cle: string, sous = sousSonTest): CheminDeFlow[] =>
-    f ? testeursHorsDeLeurTest(f, [...chemin, cle], sous) : [];
+    f ? participantsHorsDeLeurTest(f, [...chemin, cle], sous) : [];
   switch (flow.kind) {
-    case 'sequence': return flow.etapes.flatMap((s, i) => testeursHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
+    case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return [...dans(flow.oui, 'oui'), ...dans(flow.non, 'non')];
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
     }
-    case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? [chemin] : [];
+    case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'participants' ? [chemin] : [];
   }
 }
 

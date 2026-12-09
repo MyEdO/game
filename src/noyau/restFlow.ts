@@ -1145,16 +1145,18 @@ export const TABLES = {
       addCondition(hero, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue); // LDB 21 l.95
       return { applique: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))] };
     }),
-    'abri-de-fortune': bandeDeNuit((get, _set, _band, row, hero) => {
-      const sheltered = row.result!.success; // Survie en extérieur réussie → abri qui tient (ch.09 l.559)
-      const severity = (row.meta?.severity ?? 'difficile') as ExposureSeverity;
-      const camperIds = String(row.meta?.campers ?? '').split(',').filter(Boolean);
+    'abri-de-fortune': (get, _set, step, hero, ctx) => {
+      if (!step.result || !hero) return;
+      const sheltered = step.result.success; // Survie en extérieur réussie → abri qui tient (ch.09 l.559)
+      const severity = (step.meta?.severity ?? 'difficile') as ExposureSeverity;
+      const camperIds = String(step.meta?.campers ?? '').split(',').filter(Boolean);
       const count = exposureTestCount(severity, sheltered);
+      const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
       return {
         applique: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))],
-        insert: count > 0 ? buildExposureBand(get().party, camperIds, count, get().catalogue) : [],
+        insert: count > 0 ? nightBands(buildExposureBand(get().party, camperIds, count, get().catalogue), bandeEnCours ? get : undefined) : [],
       };
-    }),
+    },
     'exposition-delestage': (get, _set, step, hero, ctx) => {
       if (!hero || step.chosen == null) return;
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);

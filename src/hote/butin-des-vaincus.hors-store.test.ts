@@ -210,9 +210,9 @@ describe('#5204 — après le report, le groupe d’un Test de scène est le gro
   /** L'état `e`, chaque membre du groupe mort. */
   const groupeMort = (e: Jeu): Jeu => ({ ...e, party: e.party.map((h) => ({ ...h, dead: true })) });
 
-  it('un Test de scène : le réserviste n’est pas un testeur, le groupe l’est', () => {
+  it('un Test de scène : le réserviste ne le jette pas, le groupe le jette', () => {
     const test = { characteristic: 'intelligence', difficulty: 'facile' } as const;
-    expect(aLaVictoire((e) => [!!previsualiserLeTest(e, RESERVISTE, { test }), !!previsualiserLeTest(e, e.party.find((h) => !h.dead)!.id, { test })])).toEqual([false, true]);
+    expect(aLaVictoire((e) => [!!previsualiserLeTest(e, [RESERVISTE], { test }), !!previsualiserLeTest(e, [e.party.find((h) => !h.dead)!.id], { test })])).toEqual([false, true]);
   }, 60_000);
 
   it('un Test étendu, le groupe mort : personne ne le mène, pas le réserviste', () => {
@@ -242,8 +242,8 @@ describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le g
     }
   }
   const test = { characteristic: 'intelligence', difficulty: 'facile' } as const;
-  /** Les soutiens du Test de scène mené par `b1`. */
-  const soutiensDuTest = (s: Jeu) => previsualiserLeTest(s, 'b1', { test })?.ligne.mods?.flatMap((m) => ('by' in m && m.by ? m.by.map((r) => r.id) : [])) ?? [];
+  /** Les soutiens du Test de scène que `b1` et `allie` jettent ensemble, aucun quand `allie` ne peut pas soutenir `b1`. */
+  const soutiensDuTest = (s: Jeu) => previsualiserLeTest(s, ['b1', 'allie'], { test })?.ligne.mods?.flatMap((m) => ('by' in m && m.by ? m.by.map((r) => r.id) : [])) ?? [];
   /** Les soutiens du Test étendu, mené par `b1`. */
   const soutiensDuTestEtendu = (s: Jeu) => {
     let ids: readonly string[] = [];
