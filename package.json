@@ -117,6 +117,7 @@
     "ops:worktrees": "node scripts/ops/worktrees.mjs",
     "ops:publier": "node scripts/ops/publier.mjs",
     "ops:ci": "node scripts/ops/ci.mjs",
+    "ops:chevauchements": "node scripts/ops/chevauchements.mjs",
     "ops:board": "node scripts/ops/board.mjs",
     "ops:suivi": "node scripts/ops/suivi.mjs",
     "ops:synchroniser": "node scripts/ops/synchroniser.mjs",
