@@ -30,9 +30,11 @@ import {
   recrueDeLaCarriere,
   withCareer,
   withCareerTalent,
+  withPettySpellToggled,
   withSpecies,
   type CreatorDraft,
 } from './creation/brouillon';
+import { magieMineureOuverte } from '../engine/grimoire';
 import { talentMaxReached } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -82,11 +84,19 @@ function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogu
   return undefined;
 }
 
+/** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie
+ *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
+function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): CreatorDraft {
+  const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
+  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
+  return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
+}
+
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
- *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), levé jusqu'à sa
- *  présentation, sous le plan et le budget
+ *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
+ *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
  *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que
  *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
@@ -97,7 +107,7 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
   const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), r.carriere) : recrueDeLaCarriere(vierge, r.carriere), 'skills');
   if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
-  const brouillon = lire().leverLeBrouillon(vise, 'presentation');
+  const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }

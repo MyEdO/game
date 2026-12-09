@@ -341,7 +341,7 @@ export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalog
 
 /** La sélection qui ne retient, des Talents de Prière (`estUnTalentDePriere`), que ceux du dieu `dieu`. */
 export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDuProcessus()): SelectionDuJeu =>
-  (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || a.ref.spec === dieu;
+  (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || memeSpecialisation(a.ref.spec, dieu);
 
 /** L'offre de Talent que le plan de `c` prend parmi `offres` au pas de clé `cle` : parmi celles que `selection` retient,
  *  le Talent de Prière du culte de `c` (`priestCult`) s'il y en a, puis une tirée à la graine stable du héros et du pas ;
@@ -349,7 +349,7 @@ export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDu
 function choixDuPlan(c: Combatant, cle: string, offres: readonly OffreDeTalent[], selection: SelectionDuJeu, cat: Catalogue): OffreDeTalent | undefined {
   const retenues = offres.filter((o) => selection({ genre: 'talent', ref: o.ref }));
   const culte = priestCult(c, cat);
-  const duCulte = culte === undefined ? [] : retenues.filter((o) => estUnTalentDePriere(o.ref.id, cat) && o.ref.spec === culte);
+  const duCulte = culte === undefined ? [] : retenues.filter((o) => estUnTalentDePriere(o.ref.id, cat) && memeSpecialisation(o.ref.spec, culte));
   return tirerUn(duCulte.length ? duCulte : retenues, makeRNG(hashSeed(`plan:${c.id}:${cle}`)));
 }
 
