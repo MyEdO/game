@@ -24,7 +24,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import type { Scene, SceneEntity } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Get } from './flowTypes';
@@ -156,7 +156,7 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
     const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 3 }, qualities: [] } as unknown as Weapon;
     const tireur = combattantDeTest({ id: 'tireur', kind: 'ennemi', pos: { x: 7, y: 2, z: PONT } });
     const get = (() => ({ ...banc.getState(), scene: sceneEnJeu(rade(), CAT), battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, tireur] } })) as unknown as Get;
-    expect(ligneDe(attackEnv(get, tireur, h, arc).env, RULE_REF['cible-sous-couverture'])).toBeUndefined();
+    expect(ligneDe(attackEnv(get, tireur, h, arc).env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
 });
 
