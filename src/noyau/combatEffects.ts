@@ -116,8 +116,8 @@ import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFl
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
-import { courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
-import { leverAuLieu } from './fretDesLieux';
+import { reporterALaProchaineAventure } from './opsDIntermede';
+import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -719,7 +719,8 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
 }
 
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
- *  scène `ops`, `runCombatFlow`, runner de consommable) : les `delayed` sont PROGRAMMÉES
+ *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
+ *  partent à la clôture (`reporterALaProchaineAventure`), les `delayed` sont PROGRAMMÉES
  *  (`scheduleDelayedOps`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
  *  untilTime/label bakés priment, sinon le contexte appelant). Renvoie le journal, ou `MAIN_RENDUE`
  *  si les dés de la feuille sont partis à la porte (l'appelant confie alors SA SUITE à l'étape ouverte,
@@ -740,8 +741,9 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
-  for (const o of e.ops) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, catalogue });
-  const rest = e.ops.filter((o) => o.op !== 'delayed');
+  const maintenant = reporterALaProchaineAventure(get, set, c.id, e.ops, ctx);
+  for (const o of maintenant) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, catalogue });
+  const rest = maintenant.filter((o) => o.op !== 'delayed');
   if (!rest.length) return [];
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
   // avant que quoi que ce soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol,
@@ -2444,16 +2446,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     },
   },
 
-  courtiserUnMecene: {
-    group: 'Récompenses', label: libelleEffet('courtiserUnMecene'), icon: 'interface/balance',
-    make: () => ({ type: 'courtiserUnMecene', level: 'importante' }),
-    refusDOuverture: (_e, s) => refusSansCible(effectTargets(s, 'heros', undefined)) ?? refusDeCourtiserUnMecene(s),
-    apply: (e, env) => {
-      const hero = env.targets('heros', undefined)[0];
-      if (hero) courtiserUnMecene(env.get, env.set, hero.id, e.level);
-    },
-  },
-
   leverLaRuine: {
     group: 'Navigation', label: libelleEffet('leverLaRuine'), icon: 'scenario/siege',
     make: () => ({ type: 'leverLaRuine', lieu: { id: LIEU_NEUF } }),
@@ -3039,7 +3031,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
     // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
     refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
-    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id)) env.get().ecrireAuJournal(entree); },
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, e.benediction?.id)) env.get().ecrireAuJournal(entree); },
   },
   recolter: {
     group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',

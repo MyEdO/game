@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // MyEdO/game#6457
 import { describe, expect, it } from 'vitest';
-import { props, structureAppearances, terrains, vehicles } from '../../src/data';
+import { props, siegeEngines, structureAppearances, terrains, vehicles } from '../../src/data';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
-import { cadreDeLaCoque } from '../../src/data/schemas/grammaire/svg';
+import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sectionsDesDecors } from '../../src/hote/galerieDesDecors';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import { monterLaGalerie } from './galerieDesDecors';
@@ -27,8 +27,8 @@ describe('la galerie des décors', () => {
     }
   });
 
-  it('montre les deux états de chaque porte, et le mur, la croisée et la brèche de chaque autre apparence, chacun dessiné sur son arête', () => {
-    const pieces = (a: (typeof structureAppearances)[number]) => (a.door ? ['porte-fermee', 'porte-ouverte'] : ['mur', ...(a.window ? ['fenetre', 'fenetre-close'] : []), 'breche']);
+  it('montre les deux états de chaque porte, le mur, la croisée et la brèche de chaque autre apparence, et l’échelle de celle qui en dessine une, chacun dessiné sur son arête', () => {
+    const pieces = (a: (typeof structureAppearances)[number]) => [...(a.door ? ['porte-fermee', 'porte-ouverte'] : ['mur', ...(a.window ? ['fenetre', 'fenetre-close'] : []), 'breche']), ...(a.dessins?.echelle ? ['echelle'] : [])];
     const attendus = structureAppearances.flatMap((a) => pieces(a).flatMap((p) => [`${a.id}--${p}`, ...(a.dessins?.[`${p}--milieu` as 'mur'] ? [`${a.id}--${p}--large`] : [])]));
     expect(ids('aretes')).toEqual(attendus);
     expect(sansDessin('aretes')).toEqual(attendus.filter((cle) => { const [a, p] = cle.split('--'); return !structureAppearances.find((x) => x.id === a)!.dessins?.[p as 'mur']; }));
@@ -75,6 +75,24 @@ describe('la galerie des décors', () => {
         expect(gabarit.cases.some((c) => c && c.z > 0 && c.hauteurM > 0 && c.piedM === 0), `${v.id} : ses ponts en blocs`).toBe(true);
       }
       expect(auSud.cases.map((c) => c?.z ?? null), `${v.id} : un quart de tour du cap S au cap N`).not.toEqual(auNord.cases.map((c) => c?.z ?? null));
+    }
+  });
+
+  const corps = [
+    { section: 'vehicules', fiches: vehicles.map((v) => ({ ...v, empreinte: v.hull?.footprint ?? 1 })) },
+    { section: 'engins', fiches: siegeEngines().map((e) => ({ ...e, empreinte: e.siegeFootprint ?? 1 })) },
+  ];
+  it.each(corps)('montre chaque corps de la section $section entier dessiné aux caps S, E, N et O, retourné aux caps E et O, posé sur le plateau, le cadre de son empreinte à son libellé (MyEdO/game#6491, MyEdO/game#6522)', ({ section, fiches }) => {
+    expect(ids(section).sort()).toEqual(fiches.map((v) => v.id).sort());
+    expect(sansDessin(section).sort()).toEqual(fiches.filter((v) => !v.vues).map((v) => v.id).sort());
+    for (const v of fiches.filter((x) => x.vues)) {
+      const vignette = sections.find((s) => s.id === section)!.groupes.flatMap((g) => g.vignettes).find((x) => x.id === v.id)!;
+      const { x, y, largeur, hauteur } = cadreDeLEmpreinte(v.empreinte);
+      expect(vignette.libelle, v.id).toContain(`« ${x} ${y} ${largeur} ${hauteur} »`);
+      expect(vignette.plateaux.map((p) => p.coques.map((c) => [c.dessin.svg, c.dessin.miroir])), v.id)
+        .toEqual([[[v.vues!.S, false]], [[v.vues!.S, true]], [[v.vues!.N, false]], [[v.vues!.N, true]]]);
+      const figure = [...racine.querySelectorAll(`[data-section="${section}"] .decor-de-galerie`)].find((f) => f.querySelector('code')!.textContent === v.id);
+      expect(figure?.querySelectorAll('svg.plateau-sol .coque').length, v.id).toBe(4);
     }
   });
 

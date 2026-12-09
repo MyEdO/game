@@ -165,6 +165,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'apporterDuFret': return { op: 'apporterDuFret', cargo: { id: marchandiseSemee(cat) ?? '' }, enc: 1 };
     case 'echangerDuRavitaillement': return { op: 'echangerDuRavitaillement', n: 1 };
     case 'detruireDesStructures': return { op: 'detruireDesStructures', n: 1, sortes: [sorteSemee(cat) ?? ''] };
+    case 'ravitaillementEnPlus': return { op: 'ravitaillementEnPlus', sortes: [sorteSemee(cat) ?? ''] };
     case 'sinistreDesCoques': return { op: 'sinistreDesCoques', chance: 50 };
     case 'annoncerLaRuine': return { op: 'annoncerLaRuine' };
     case 'bloquerLePort': return { op: 'bloquerLePort' };
@@ -283,7 +284,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
     case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
     case 'tirageDeDivinite': return { op: 'tirageDeDivinite', dieux: [''], ops: [] };
+    case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
+    case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };
     case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };
     case 'rationsDEscale': return { op: 'rationsDEscale', montant: { brass: 3 } };
     case 'infestation': {

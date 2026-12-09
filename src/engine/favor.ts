@@ -4,7 +4,12 @@
  * `noyau/favorFlow.ts` ; l'authoring de scène la pose par l'Effet `grantFavor`.
  */
 
+import type { IdDeLieu } from '../lib/idDeLieu';
+
 export type FavorLevel = 'mineure' | 'majeure' | 'importante';
+
+/** Les niveaux de Faveur, du moindre au plus haut. LDB 23 l.145-151 */
+export const NIVEAUX_DE_FAVEUR: readonly FavorLevel[] = ['mineure', 'majeure', 'importante'];
 
 /** Sens d'une Faveur : `due` PAR le héros (LDB 23 l.141), `acquise`, due AU héros (LDB 22 l.12 ; CRB 047 l.85). */
 export type SensDeFaveur = 'due' | 'acquise';
@@ -20,6 +25,8 @@ export interface Favor {
   owedTo: string;
   /** Nature de la Faveur (texte libre d'auteur/résolveur). */
   desc: string;
+  /** Le lieu où elle a été contractée : celui où se tenait le groupe. Lustria 87 l.83 */
+  lieu?: IdDeLieu;
   /** Activités CONSÉCUTIVES déjà consacrées à l'acquittement (Majeure : « deux Activités
    *  consécutives ou plus », l.149) — fenêtre retenue et remise à 0 par
    *  `resetInterruptedFavorProgress` (`noyau/favorFlow.ts`). */
@@ -32,4 +39,28 @@ export function favorRequiredActivities(level: FavorLevel): number | null {
   if (level === 'mineure') return 1; // l.147 : « vous pouvez entreprendre une Activité »
   if (level === 'majeure') return 2; // l.149 : « deux Activités consécutives ou plus »
   return null; // l.151
+}
+
+/** Une Faveur due telle que la lit une Condition (`MondeEnLecture.faveursDues`) : son id, son héros, son niveau et le
+ *  lieu où elle a été contractée. */
+export type FaveurDueEnLecture = Pick<Favor, 'id' | 'heroId' | 'level' | 'lieu'>;
+
+/** Ce que lit la recherche des Faveurs dues : les Faveurs dues de la partie, dans l'ordre où elles ont été contractées, le
+ *  lieu évalué et le continent d'un lieu (sa région racine). */
+export interface VueDesFaveurs {
+  readonly faveursDues: readonly FaveurDueEnLecture[];
+  readonly lieuEvalue?: IdDeLieu;
+  readonly continentDe: (lieu: IdDeLieu) => string | undefined;
+}
+
+/** Les Faveurs que doivent les héros `heroIds`, aux niveaux `niveaux`, de la plus haute à la moindre, ex aequo la plus
+ *  ancienne d'abord (tri stable) ; sous `continent`, celles contractées sur le continent du lieu évalué : la région racine de leur
+ *  lieu est la sienne, définie des deux côtés. Une Faveur sans lieu, ou un lieu sans région, n'est sur aucun continent.
+ *  Lustria 87 l.83 */
+export function faveursDuesDe(vue: VueDesFaveurs, heroIds: readonly string[], niveaux: readonly FavorLevel[], continent?: true): FaveurDueEnLecture[] {
+  const ici = continent && vue.lieuEvalue !== undefined ? vue.continentDe(vue.lieuEvalue) : undefined;
+  const surLeContinent = (f: FaveurDueEnLecture) => ici !== undefined && f.lieu !== undefined && vue.continentDe(f.lieu) === ici;
+  return vue.faveursDues
+    .filter((f) => heroIds.includes(f.heroId) && niveaux.includes(f.level) && (!continent || surLeContinent(f)))
+    .sort((a, b) => NIVEAUX_DE_FAVEUR.indexOf(b.level) - NIVEAUX_DE_FAVEUR.indexOf(a.level));
 }

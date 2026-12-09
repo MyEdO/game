@@ -49,7 +49,8 @@ import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './mon
 // PLAGE de pente : la source UNIQUE est le schéma de scène, qui en borne DÉJÀ le parse
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
-import { PENTE_TOIT_DEG, sceneSchema, wallSegSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
+import { PENTE_TOIT_DEG, sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
+import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

@@ -3,9 +3,11 @@
  * Les toits du plateau des pions (MyEdO/game#6476) : la projection sert chaque nappe de toit montrée avec ses faces et
  * la tuile de couverture de sa matière, et dresse jusqu'à sa hauteur le mur qu'un toit couvre ; le plateau découpe
  * chaque pan par case, trié après ce que la case porte, couvert de sa tuile posée sur son plan, et empile les pans d'une
- * arête couverte, le mur porteur au-dessus de sa pièce.
+ * arête couverte, le mur porteur au-dessus de sa pièce ; un décor qu'un toit gardé couvre ne se montre pas.
  */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { terrainDeLaScene } from '../../src/hote/projection';
 import { buildRoofs, emptyScene, roofMaterial, type Scene } from '../../src/noyau';
 import { dessinerLePlateau } from './plateau';
@@ -45,7 +47,7 @@ describe('le dessin des toits (#6476)', () => {
   el.innerHTML = dessinerLePlateau(terrainDeTest({
     w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], aretes: [],
     cases: [sol, sol],
-    decors: [{ id: 'dessous', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null, dessin: null, piedM: 0, sousLesToits: ['nappe'] }],
+    decors: [{ id: 'dessous', genre: 'prop', nom: null, pos: [0, 0, 0], faces: null, dessin: null, piedM: 0 }],
     toits: [{ cle: 'nappe', tuile, vue: 2, faces: [
       { sommets: [[-0.5, -0.5, 4], [1.5, -0.5, 4], [1.5, 0.5, 2], [-0.5, 0.5, 2]], couleur: '#6b4a3a' },
       { sommets: [[-0.5, -0.5, 4], [-0.5, 0.5, 2], [-0.5, 0.5, 0], [-0.5, -0.5, 0]], couleur: '#c9b28a' },
@@ -99,21 +101,17 @@ describe('une arête couverte (#6476)', () => {
   });
 });
 
-describe('un décor sous une nappe (#6518)', () => {
-  it('pose après lui chaque morceau de la nappe qui le couvre et que son dessin recouvre à l’écran, même celui d’une case plus au fond', () => {
-    const sol = { terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 2 as const };
-    const dessin = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -300 40 300"><path class="colonne-d-epreuve" d="M0,0L0,-300"/></svg>';
-    const ordre = (sousLesToits: string[]) => {
-      const el = document.createElement('div');
-      el.innerHTML = dessinerLePlateau(terrainDeTest({
-        w: 1, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 2 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], aretes: [],
-        cases: [sol, sol],
-        decors: [{ id: 'colonne', genre: 'prop', nom: null, pos: [0, 1, 0], faces: null, dessin: { svg: dessin, miroir: false, ancre: [0, 1] }, piedM: 0, sousLesToits }],
-        toits: [{ cle: 'nappe', tuile: null, vue: 2, faces: [{ sommets: [[-0.5, -0.5, 4], [0.5, -0.5, 4], [0.5, 1.5, 4], [-0.5, 1.5, 4]], couleur: '#6b4a3a' }] }],
-      })).svg;
-      return [...el.querySelectorAll('.decor, .toit')].map((e) => e.getAttribute('class'));
-    };
-    expect(ordre(['nappe'])).toEqual(['decor', 'toit', 'toit']);
-    expect(ordre([]), 'hors de la nappe, à la seule profondeur des cases').toEqual(['toit', 'decor', 'toit']);
+describe('ce qu’un toit gardé couvre (MyEdO/game#6522)', () => {
+  const decor = collectionDuCatalogue('props', catalogueDuProcessus())[0].id;
+  const avecDecors = (): Scene => ({
+    ...scene(),
+    entities: [
+      { id: 'sous-le-toit', kind: 'prop', decor: { id: decor }, pos: { x: 3, y: 2 } },
+      { id: 'a-ciel-ouvert', kind: 'prop', decor: { id: decor }, pos: { x: 0, y: 0 } },
+    ],
+  });
+
+  it('ne montre pas le décor posé sous un toit que le regard ne lève pas : le toit le cache', () => {
+    expect(terrainDeLaScene(avecDecors()).decors.map((d) => d.id)).toEqual(['a-ciel-ouvert']);
   });
 });

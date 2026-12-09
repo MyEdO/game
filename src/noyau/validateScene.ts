@@ -430,7 +430,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         // Zones évaluées SEULEMENT depuis un départ praticable : depuis une case murée, la marche ne
         // rejoint rien et TOUTES les pièces se signaleraient — un seul défaut, pas N faux.
         // La marche se lit sur la vue ; seules les pièces écrites se jugent : celles des ponts d'un navire viennent de son
-        // plan, qui les relie par ses échelles (`planDeLaCaraque.test.ts`).
+        // plan, qui les relie par ses échelles (`vehicles.json › amenagement`).
         const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
         for (const zone of unreachableDescriptiveZones(vue, start, cat).filter((zone) => ecrites.has(zone.id)))
           add('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${start.x},${start.y}, étage ${start.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);

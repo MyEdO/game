@@ -79,7 +79,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, ''
 const SRC_DIR = join(ROOT, 'src')
 const OUT = 'docs/consommateurs-de-champs.md'
 /** Mesure du rapport complet sur ce dépôt (Program, dérivation et scan de toutes les cibles). */
-const COUT_MESURE = '~26 s et ~2,2 Go de pic (mesure 2026-11-05)'
+const COUT_MESURE = '~39 s et ~3,1 Go de pic, `tsc --api` compris (mesure 2026-12-08)'
 
 /** Une cible du rapport : le type nommé, son module de déclaration (l'identité), ses champs, et les
  *  catalogues dont il type l'entrée (vide pour une cible de grammaire seule). */
@@ -197,6 +197,8 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
   out += `reliée au dataset, par le type d'une grammaire partagée, ou par une lecture reliée à ce dataset. `
   out += `La présence dans le JSON inféré et la validation du schéma ne comptent pas. Les imports JSON, `
   out += `les chargements synchrones à chemin statique, leurs alias et les projections de variantes sont suivis. `
+  out += `La descente visite chaque état une fois (clé, nœuds de schéma, preuves et lectures au chemin) : `
+  out += `un champ absent se nomme au premier chemin qui atteint son état. `
   out += `La mesure de ce cliquet est exécutée dans \`src/data/field-consumers.test.ts\`, qui la compare `
   out += `exactement à un stock nominatif motivé : chaque chemin est déclaré individuellement, sans exemption `
   out += `de classe ; un diagnostic nouveau ou disparu impose de réviser ce stock. Le stock des champs typés `

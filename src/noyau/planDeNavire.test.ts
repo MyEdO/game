@@ -13,7 +13,6 @@ import {
   seMontreParLeMonde,
   stationsDuNavire,
 } from './planDeNavire';
-import { planDeLaCaraque } from './planDeLaCaraque';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { heightAt, isWalkable, plafondDe, tileAt, wallBetween, type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -48,7 +47,7 @@ import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
 
 const CAT = catalogueDuBanc();
-const pontsDeCaraque = planDeLaCaraque(CAT).ponts;
+const pontsDeCaraque = pontsDuNavire('caraque', [], CAT);
 const plan = buildScene(pontsDeCaraque, CAT);
 
 /** Un bassin sans ses ponts : la caraque `c1` depuis (10, 2), au cap `facing`, à l'échelle `metresPerTile`. */
@@ -74,7 +73,6 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
     const poses = [CAT, catB, CAT].map((cat) => poserLesNavires(source, cat));
     expect(poses.map((pose) => heightAt(pose, 11, 4, 2))).toEqual([23.9, 24.025, 23.9]);
     expect(poses[1].entities.filter((e) => e.kind === 'prop')).toEqual(poses[0].entities.filter((e) => e.kind === 'prop'));
-    expect(typesDeNavire(catB).map(({ id }) => id)).toEqual(['caraque', 'barge-fluviale']);
   });
 
   it('à l’échelle de son plan, la caraque garde son entité et ses ponts s’en dérivent ; les dériver de nouveau rend la même scène', () => {
@@ -458,11 +456,6 @@ describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', 
     }
     return vus;
   };
-
-  it('chaque véhicule dont la fiche porte des ponts a son plan', () => {
-    expect(navires.length).toBeGreaterThan(1);
-    expect(navires.filter((id) => !typesDeNavire(CAT).some((p) => p.id === id))).toEqual([]);
-  });
 
   it.each(typesDeNavire(CAT).map(({ id }) => pontsDuNavire(id, [], CAT)))('$id : aucun décor ne monte au-dessus du sol du pont qui le couvre (#4040)', (ponts) => {
     const scene = buildScene(ponts);
