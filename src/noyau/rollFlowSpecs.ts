@@ -220,7 +220,8 @@ import {
   sortirDeLHote,
 } from './cascade';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
-import { armeDEnfoncement, degatsDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
+import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
+import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
 import { testValue, effectiveSkillCharKey, skillBaseValue, cibleSoutenue, type TestDesigne } from '../engine/skills';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';

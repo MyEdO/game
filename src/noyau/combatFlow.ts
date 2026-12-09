@@ -696,6 +696,7 @@ import type { RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
+import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
@@ -1333,8 +1334,9 @@ export function attackEnv(
   const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
+    // Les corps des autres combattants couvrent ; un objet inanimé n'est pas un corps (MSRC 14 l.161).
     const occupants = battle.combatants
-      .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && c.pos)
+      .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c) && c.pos)
       .map((c) => c.pos!);
     const losTo = viseeDe(attacker.pos!);
     const los = lineOfSightCover(scene, attacker.pos!, losTo, occupants, smokeOf(battle), cat);
@@ -8324,6 +8326,12 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     set({ battle: { ...battle, log: [...battle.log, ...evLines(surrendered, 'detail')] } });
     bus.emit(EVT.SCENE_DIRTY);
   }
+  // Les lignes de grappin rompues, et l'échappée, AVANT le calcul de victoire. MSRC 14 l.161
+  const grappins = balayerLesGrappins(battle);
+  if (grappins.journal.length) {
+    set({ battle: { ...battle, log: [...battle.log, ...evLines(grappins.journal, 'detail')] } });
+    bus.emit(EVT.SCENE_DIRTY);
+  }
   // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 14 l.163-165 ; AU1 10 l.387
   const enFuite = peserLesBandes(get, set, battle);
   if (enFuite.length) {
@@ -8360,7 +8368,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (équivalent à `!enemiesAlive`,
   // comportement historique inchangé) — un autre type NE termine PAS le combat à la mort du dernier
   // ennemi tant que sa propre condition n'est pas remplie (ex. porte intacte, bélier-porte).
-  if (victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
+  if (grappins.echappee || victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
     // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de victoire (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
     // la victoire — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`/`finishVictory`.
@@ -9806,6 +9814,7 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   if (bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) {
     return endShipTurn(get, set, ship, TEMPO.aimTelegraph);
   }
+  if (estAmarree(battle, ship.id)) return endShipTurn(get, set, ship); // MSRC 14 l.161
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(ship);
   const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
@@ -9839,6 +9848,10 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // Couche MER (navire-unité) : une coque IA agit en UNITÉ via des Tests d'équipage (manœuvre/bordée), pas comme
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
   if (isVehicle(enemy)) return estNavire(enemy, get().catalogue) ? runShipAI(get, set, enemy) : endShipTurn(get, set, enemy);
+  if (tientSaLigne(battle, enemy.id)) { // MSRC 14 l.159
+    get().ecrireAuJournal(ligneDeTexte(tr('grappins.tientSaLigne', { name: nomDe(enemy) })));
+    return advanceTurn(get, set);
+  }
   // Cible = camp opposé à l'acteur : un ennemi vise les héros, un héros en Auto-combat les ennemis.
   const foeKind = enemy.kind === 'ennemi' ? 'heros' : 'ennemi';
   const heroes = battle.combatants.filter((c) => c.kind === foeKind && !isOutOfAction(c, get().catalogue));

@@ -1,82 +1,40 @@
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { describe, it, expect } from 'vitest';
-import { testScenarios } from './index';
-import { ficheDEntite } from '../../noyau/monde/sceneNpc';
-import { applyCriticalToTarget } from '../../noyau/combatFlow';
-import { seedBattleRng } from '../../noyau/battleRng';
-import { layerTiles } from '../../noyau/monde/scene';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import type { Combatant } from '../../engine/types';
-import { presetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
-import { catalogueDuBanc } from '../../noyau/banc.testkit';
-
-const CAT = catalogueDuBanc();
-
-const scen = testScenarios.find((s) => s.id === 'embuscade-fluviale')!;
-const scenConstruit = scen.construire(idsDeTest, CAT);
-/** Aucun narratif chargé : aucun preset ne se résout. */
-const presetPnjById = presetDuNarratif(null);
-
-/** Reconstruit le roster d'entités du scénario (ids déterministes `enemy-enc-fluvial-<i>`) par la
- *  fiche que `combatSlice` spawne au démarrage (`ficheDEntite`). */
-function spawnRoster(): Combatant[] {
-  return scenConstruit.scene.entities
-    .filter((e) => e.id.startsWith('enemy-enc-fluvial-'))
-    .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
-    .map((e) => ficheDEntite(e, presetPnjById));
-}
-
-describe('Embuscade fluviale — scène compilée + roster', () => {
-  it('scène 18×12 terrain planches ; barque pirate (0) + équipage, pirates 1-3, anguille (4), barge amie (5)', () => {
-    expect(scenConstruit.scene.dimensions).toEqual({ w: 18, h: 12 });
-    expect(layerTiles(scenConstruit.scene, 0).every((t) => t === 'planches')).toBe(true);
-    const byId = (id: string) => scenConstruit.scene.entities.find((e) => e.id === id)!;
-    expect(byId('enemy-enc-fluvial-0').vehicule?.id).toBe('barque-fluviale');
-    expect(byId('enemy-enc-fluvial-0').crewIds).toEqual(['enemy-enc-fluvial-1', 'enemy-enc-fluvial-2', 'enemy-enc-fluvial-3']);
-    expect(byId('enemy-enc-fluvial-1').creature?.id).toBe('humain');
-    expect(byId('enemy-enc-fluvial-3').creature?.id).toBe('jaego-roth');
-    expect(byId('enemy-enc-fluvial-4').creature?.id).toBe('anguille-du-reik');
-    expect(byId('enemy-enc-fluvial-5').vehicule?.id).toBe('barge-fluviale');
-  });
-
-  it('les coques fluviales portent les tables MSRC data-driven (navire-fluvial + river-criticals)', () => {
-    for (const id of ['barque-fluviale', 'barge-fluviale']) {
-      const hull = entreeDe('vehicles', id, CAT)!.hull!;
-      expect(hull.propulsion).toBe('fluvial');
-      expect(hull.locationTable).toBe('navire-fluvial');
-      expect(hull.criticalTable).toBe('river-criticals');
-    }
-  });
-});
-
 /**
- * Vérification BOUT-EN-BOUT (sans navigateur) : la barge SPAWN comme coque-véhicule, et un Coup Critique
- * encaissé se résout sur les tables du BATEAU FLUVIAL (MSRC 7) — un État propre au fleuve (Dérive /
- * Gouvernail brisé / Voie d'eau) apparaît sur la coque, JAMAIS un effet exclusivement MARITIME (En flammes
- * navire, table Cargaison MDG absente de `navire-fluvial`). C'est la preuve que le routage par données
- * (`hull.locationTable`/`criticalTable`) traverse toute la chaîne de combat.
+ * L'embuscade fluviale (#6523) : deux barges posées par leurs ponts sur la rivière, six pirates sur la leur, trois lignes
+ * de grappin sur celle du groupe à l'ouverture du combat. MSRC 14 l.159-161
  */
-describe('Embuscade fluviale — la coque encaisse un Critique MSRC (pas de mer)', () => {
-  it('la barge amie spawn comme coque-véhicule fluviale (B60)', () => {
-    const barge = spawnRoster().find((c) => c.id === 'enemy-enc-fluvial-5')!;
-    expect(barge.bodyShape).toBe('vehicule');
-    expect(barge.creatureId).toBe('barge-fluviale');
-    expect(barge.wounds.max).toBe(60);
-  });
+import { describe, it, expect } from 'vitest';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { testScenarios } from './index';
+import { ouvrirLeBanc } from '../../noyau/banc.testkit';
+import { lancerLeScenario } from '../../noyau/lancementDeScenario';
+import { lancementDuScenario } from './_shared';
+import { provenanceDesNavires } from '../../noyau/planDeNavire';
+import { tileAt } from '../../noyau/monde/scene';
+import { sceneAuteurDuRegistre } from '../../noyau/monde/registreDesScenes';
+import { isObjet } from '../../engine/structures';
 
-  it('frapper la coque fluviale pose un État MSRC (Dérive/Gouvernail brisé/Voie d’eau) et JAMAIS En flammes navire', () => {
-    let riverEffect = false;
-    for (let seed = 1; seed <= 80; seed++) {
-      seedBattleRng(seed);
-      const roster = spawnRoster();
-      const barge = roster.find((c) => c.id === 'enemy-enc-fluvial-5')!; // gréement mixte → Gréement/Gouvernail/Coque/Superstructure
-      const get = (() => ({ battle: { combatants: roster } })) as never;
-      applyCriticalToTarget(barge, 'corps', 0, [], (() => {}) as never, { get });
-      const cond = JSON.stringify(barge.conditions);
-      // La table Cargaison (En flammes navire) est MDG-only : `navire-fluvial` ne la produit JAMAIS.
-      expect(cond).not.toMatch(/en-flammes-navire/);
-      if (/derive|gouvernail-brise|voie-d-eau/.test(cond)) riverEffect = true;
-    }
-    expect(riverEffect).toBe(true); // au moins un seed a posé un État FLUVIAL sur la coque
+const scenario = testScenarios.find((s) => s.id === 'embuscade-fluviale')!;
+
+describe('Embuscade fluviale', () => {
+  it('deux barges sur l’eau par leurs ponts, six pirates sur la leur, trois cordes à BE 3 et 8 Blessures sur celle du groupe', () => {
+    const banc = ouvrirLeBanc();
+    const cat = banc.getState().catalogue;
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, cat));
+    const { scene, battle } = banc.getState();
+    const { cases, flottaison } = provenanceDesNavires(scene!, cat);
+    const bords = new Set(flottaison.values());
+    expect([...bords].sort()).toEqual(['barge-du-groupe', 'barge-pirate']);
+    expect([...flottaison.keys()].every((k) => tileAt(sceneAuteurDuRegistre(scene!.id)!, ...(k.split(',').map(Number) as [number, number, number]), cat) === 'eau')).toBe(true);
+    const bordDe = (id: string) => {
+      const p = battle!.combatants.find((c) => c.id === id)!.pos!;
+      return cases.get(`${p.x},${p.y},${p.z ?? 0}`);
+    };
+    const pirates = ['vieth', 'pirate-1', 'pirate-2', 'pirate-3', 'pirate-4', 'pirate-5'];
+    expect(pirates.map(bordDe)).toEqual(pirates.map(() => 'barge-pirate'));
+    const cordes = battle!.combatants.filter(isObjet);
+    expect(cordes.map((c) => [bordDe(c.id), c.wounds.max, c.characteristics.endurance, c.kind])).toEqual(cordes.map(() => ['barge-du-groupe', 8, 30, 'pnj']));
+    expect(battle!.amarrages).toEqual([{ coque: 'barge-pirate', cible: 'barge-du-groupe', reunies: false, cordes: [
+      { corde: 'corde-vieth', lanceur: 'vieth' }, { corde: 'corde-pirate-1', lanceur: 'pirate-1' }, { corde: 'corde-pirate-2', lanceur: 'pirate-2' },
+    ] }]);
   });
 });

@@ -330,6 +330,17 @@ export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = ca
   return { cases, aretes, flottaison, entites };
 }
 
+/** Les navires posés `a` et `b` de `scene` se touchent-ils : une case de la flottaison de l'un orthogonalement voisine
+ *  d'une case de la flottaison de l'autre, au même étage (`provenanceDesNavires`) ? PUR. MSRC 14 l.161, l.165 */
+export function pontsAuContact(scene: SceneDesNavires, a: string, b: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const { flottaison } = provenanceDesNavires(scene, cat);
+  return [...flottaison].some(([cle, id]) => {
+    if (id !== a) return false;
+    const [x, y, z] = cle.split(',').map(Number);
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => flottaison.get(`${x + dx},${y + dy},${z}`) === b);
+  });
+}
+
 /** Les arêtes de `scene` hors de celles des ponts de ses navires (`provenanceDesNavires`) : celles qu'un hôte dessine. */
 export function aretesHorsDesNavires(scene: SceneDesNavires & Pick<Scene, 'walls'>, cat: Catalogue = catalogueDuProcessus()): WallSeg[] {
   const { aretes } = provenanceDesNavires(scene, cat);

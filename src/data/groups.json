@@ -1027,5 +1027,15 @@
       "page": 98,
       "note": "CRB 018 l.3331"
     }
+  },
+  {
+    "id": "marins-d-eau-douce",
+    "type": "groups",
+    "label": "Marins d'eau douce",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 82,
+      "note": "MSRC 14 l.124"
+    }
   }
 ]

@@ -184,6 +184,10 @@ export interface EncounterSpec {
   adversaire?: EncounterDef['adversaire'];
   /** Cf. `EncounterDef.butinDesVaincus`. */
   butinDesVaincus?: true;
+  /** Cf. `EncounterDef.grappins`. */
+  grappins?: EncounterDef['grappins'];
+  /** Cf. `EncounterDef.deroute`. */
+  deroute?: EncounterDef['deroute'];
 }
 
 /** RECETTE par LETTRE d'une CASE COMPLÈTE (sol + AU PLUS un rôle/structure dessus) — l'authoring unifié
@@ -975,7 +979,10 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     });
     encEntities.push(...built.entities);
     const bound = boundMembers.filter((b) => b.enc === e.id).map((b) => b.member);
-    encDefs.push({ ...built.encounter, members: [...(built.encounter.members ?? []), ...(e.members ?? []), ...bound] });
+    encDefs.push({
+      ...built.encounter, members: [...(built.encounter.members ?? []), ...(e.members ?? []), ...bound],
+      ...(e.grappins ? { grappins: e.grappins } : {}), ...(e.deroute ? { deroute: e.deroute } : {}),
+    });
   }
   // Marqueurs bind vers une rencontre NON déclarée dans `encounters` → on la crée (roster = ces membres).
   const declared = new Set(encDefs.map((e) => e.id));

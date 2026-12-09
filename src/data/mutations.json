@@ -2317,5 +2317,16 @@
       "book": "zoo-imperial",
       "page": 19
     }
+  },
+  {
+    "id": "aileron-de-requin",
+    "type": "mutations",
+    "label": "Aileron de requin",
+    "desc": "un aileron de requin et des branchies qui ont poussé dans son cou et son dos",
+    "kind": "physique",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 83
+    }
   }
 ]

@@ -58,6 +58,7 @@ import { cappedHealAmount } from './healing';
 // cycle runtime (structures→capabilities→disease→conditions) : appelés à la lecture d'un combattant, jamais à l'init
 import {
   isInanimate,
+  isObjet,
 } from './structures';
 import { hasTalent } from './magic';
  // cycle runtime (magic→combat→conditions) : appelé à la lecture de la Mort subite, jamais à l'init
@@ -1261,18 +1262,19 @@ export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En
  *  `ldb`, la sortie passe par le dépassement (LDB 18 l.46), qui pose l'Inconscient. */
-function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue): boolean {
+export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!c.wounds && c.wounds.current <= 0 && regle('combat-aa-blessures', cat) === 'aa' && usesSuddenDeath(c, cat);
 }
 
-/** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée. Un héros
- *  à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une Structure ou une coque à 0 reste
- *  en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
+/** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B
+ *  brisé à 0 Blessure (EDO 11 l.89-95). Un héros à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une
+ *  Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
 export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Un OBJET INERTE servi (affût d'artillerie) n'est jamais une PERTE par Blessures (il en a 0, immune) :
   // « hors de combat » seulement s'il est explicitement retiré (détruit hors-combat / éjecté de la rencontre).
   if (c.inert) return c.dead === true || c.outOfRencontre === true;
   if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
+  if (isObjet(c)) return c.dead === true || c.outOfRencontre === true || c.wounds.current <= 0;
   return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
 }
 

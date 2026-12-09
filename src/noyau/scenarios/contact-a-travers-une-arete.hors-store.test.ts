@@ -12,6 +12,7 @@ import {
   porteEnJeu,
   setDoorOpen,
   setStructureDown,
+  tileAt,
   wallBetween,
   wallOnSight,
   type Scene,
@@ -69,11 +70,11 @@ function contournementsOccultants(s: Scene, a: Case, b: Case): number {
 }
 
 describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
-  it('cale (3,6,0) et dehors (3,5,0) : ni contact, ni mêlée, ni Charge, ni Engagement, ni Surnombre', () => {
+  it('cale (4,9,0) et nageur dehors (4,8,0) : ni contact, ni mêlée, ni Charge, ni Engagement, ni Surnombre', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
-    poser(H, { x: 3, y: 6, z: 0 });
-    poser(E, { x: 3, y: 5, z: 0 });
-    expect(wallBetween(banc.getState().scene!, 3, 6, 3, 5, 0), 'la coque sépare les deux cases').toBe(true);
+    poser(H, { x: 4, y: 9, z: 0 });
+    poser(E, { x: 4, y: 8, z: 0 });
+    expect(wallBetween(banc.getState().scene!, 4, 9, 4, 8, 0), 'la coque sépare les deux cases').toBe(true);
     expect(contact(H, E)).toBe(Infinity);
     expect(attackPlan(banc.getState, H, E).kind).toBe('bloque');
     expect(attackPlan(banc.getState, E, H).kind).toBe('bloque');
@@ -91,30 +92,30 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     H.skills = [...H.skills, { id: 'guerison', characteristic: 'intelligence', advances: 5 }];
     H.wounds = { ...H.wounds, current: 1 };
     H2.wounds = { ...H2.wounds, current: 1 };
-    poser(H, { x: 3, y: 6, z: 0 });
-    poser(H2, { x: 3, y: 5, z: 0 });
-    expect(wallBetween(banc.getState().scene!, 3, 6, 3, 5, 0), 'la coque sépare les deux cases').toBe(true);
+    poser(H, { x: 4, y: 9, z: 0 });
+    poser(H2, { x: 4, y: 8, z: 0 });
+    expect(wallBetween(banc.getState().scene!, 4, 9, 4, 8, 0), 'la coque sépare les deux cases').toBe(true);
     banc.jouerLaCase('soins');
     expect(banc.getState().battle!.action, 'le Soin armé par sa case').toBe('soins');
     banc.getState().ouvrirLaGuerison(H2.id);
     expect(banc.getState().pendingHeal).toBeFalsy();
     expect(banc.getState().refus?.texte).toBe(t('cf.horsDePortee'));
     expect(banc.getState().battle!.action, 'le refus laisse le Soin armé').toBe('soins');
-    poser(H2, { x: 4, y: 6, z: 0 });
+    poser(H2, { x: 5, y: 9, z: 0 });
     expect(contact(H, H2), 'la case voisine de la cale est au contact').toBe(1);
     banc.getState().ouvrirLaGuerison(H2.id);
     expect(banc.getState().pendingHeal?.targetId).toBe(H2.id);
   });
 
-  it('pont (6,7,1) et dehors voisin (6,6,0) : l’arête se lit à la couche la plus haute, le contact tient', () => {
+  it('pont (7,10,1) et nageur voisin (7,9,0) : l’arête se lit à la couche la plus haute, le contact tient', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
-    poser(H, { x: 6, y: 7, z: 1 });
-    poser(E, { x: 6, y: 6, z: 0 });
-    expect(wallOnSight(banc.getState().scene!, { x: 6, y: 6 }, { x: 6, y: 7 }, 0), 'une arête à la couche basse').toBe(true);
+    poser(H, { x: 7, y: 10, z: 1 });
+    poser(E, { x: 7, y: 9, z: 0 });
+    expect(wallOnSight(banc.getState().scene!, { x: 7, y: 9 }, { x: 7, y: 10 }, 0), 'une arête à la couche basse').toBe(true);
     expect(contact(H, E)).toBe(1);
   });
 
-  it('le navire posé sur ses ponts reste au contact des cases du dehors que sa coque borde', () => {
+  it('le navire posé sur ses ponts reste au contact des cases d’eau du dehors que sa coque borde', () => {
     duel('embuscade-fluviale', 'enc-fluvial');
     const scene = banc.getState().scene!;
     const navire = banc.getState().battle!.combatants.find((c) => c.surSesPonts)!;
@@ -123,11 +124,11 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     const dehors: Combatant[] = [];
     for (const c of coque) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const p = { x: c.x + dx, y: c.y + dy };
-      if (coque.some((t) => t.x === p.x && t.y === p.y) || !isWalkable(scene, p.x, p.y, z)) continue;
+      if (coque.some((t) => t.x === p.x && t.y === p.y) || tileAt(scene, p.x, p.y, z) !== 'eau') continue;
       if (!coque.every((t) => chebyshev(t, p) > 1 || wallOnSight(scene, p, t, z))) continue;
       dehors.push({ ...navire, id: `dehors-${p.x}-${p.y}`, surSesPonts: undefined, footprint: undefined, size: undefined, pos: { x: p.x, y: p.y, z } } as Combatant);
     }
-    expect(dehors.length, 'des cases du dehors que la coque sépare de chaque case du navire').toBeGreaterThan(0);
+    expect(dehors.length, 'des cases d’eau du dehors que la coque sépare de chaque case du navire').toBeGreaterThan(0);
     for (const d of dehors) expect(contact(d, navire), d.id).toBe(1);
   });
 });
