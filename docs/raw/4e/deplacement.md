@@ -512,7 +512,8 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
   d'Orientation ou de Savoir du lieu que porte le profil (`orientation`, voies `ou`), tenté au départ par le groupe, qui
   désigne son testeur, avant la Météo de la première Étape ; sa réussite joue l'op `etapes` (−1, min 1). Le Savoir du
   lieu est celui que déclare une région de la lignée de la route (`Region.savoir`, « en rapport avec le lieu, comme
-  Savoir (Reikland) ») : une voie par Savoir déclaré, à la même Difficulté, et chaque candidat jette sa meilleure voie.
+  Savoir (Reikland) ») : une voie par Savoir déclaré, à la même Difficulté. Le Test se jette sur une seule voie (LDB 12
+  l.193), que le groupe retient (réglage `voie`), celle du meilleur candidat présélectionnée.
   En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
 - Carte appropriée d'une région → Test **Accessible (+20)** (l.163). Joué : la Difficulté du Test du profil passe à
   Accessible quand un membre du groupe porte une carte dont le sujet est la route du trajet ou une région de sa lignée

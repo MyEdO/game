@@ -35,7 +35,7 @@ import {
   settlementSchema,
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
-import { conditionSchema, executeesDe, porteeDeCotisationSchema, prixSchema, testDeSceneSchema, variante } from '../grammaire/mecanique';
+import { conditionSchema, executeesDe, porteeDeCotisationSchema, prixSchema, testDeSceneSansVoiesSchema, variante } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
   navalTraitRefSchema,
@@ -839,7 +839,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   /** Payload `GameOp[]` — vocabulaire UNIQUE partagé avec les zones de Sort (`applyOps`). */
   onCross: executeesDe().optional(),
   perRound: executeesDe().optional(),
-  crossTest: testDeSceneSchema.optional(),
+  crossTest: testDeSceneSansVoiesSchema.optional(),
   /** BARRIÈRE : `blockGroups` vide/absent = bloque tout le monde ; sinon ids de Groupes. */
   barrier: nommerChamps(z.strictObject({ blockGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { blockGroups: { label: "groupes bloqués" , texte: { regime: "technique"} } }).optional(),
   z: z.number().optional(),

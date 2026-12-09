@@ -308,6 +308,7 @@ export const fr = {
   'reglage.chute.tenter': 'Tenter le Test',
   'reglage.chute.suspendre': 'Se suspendre',
   'reglage.participants': 'Participants',
+  'reglage.voie': 'Test tenté',
   'reglage.manoeuvre.avantage': 'Avantage dépensé',
   'reglage.soins.mode': 'Soin',
   'reglage.soins.test': 'Test',

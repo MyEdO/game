@@ -5,7 +5,7 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDa
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
-import { cibleDeFeuilleSchema, type PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { EtatDeJeu, Jeu, Objective } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -68,6 +68,7 @@ import {
   testValue,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
+  type TestDesigne,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET } from '../engine/tests';
@@ -1418,6 +1419,15 @@ function statutDuTest(spec: FlowTest) {
 const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>, cat: Catalogue): boolean =>
   statut !== undefined && regle('social-reaction-au-statut', cat);
 
+/** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
+ *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` du trajet (`TrajetEnLecture.savoirs`), chacune
+ *  le sujet complet de son jet. EDOC 08 l.27, l.163 */
+export function voiesDuTestDeScene(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): SujetDuJet[] {
+  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic }) => (duTrajet
+    ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
+    : [{ skill, characteristic }]))];
+}
+
 function preparerLeTestDeScene(
   s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
@@ -1445,10 +1455,7 @@ function preparerLeTestDeScene(
   const membres = groupeEnJeu(s).filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 08 l.27, l.163
-  const savoirsDuTrajet = cc.monde?.trajet?.savoirs ?? [];
-  const voies = [spec, ...(spec.ou ?? []).flatMap(({ duTrajet, ...sujet }) => (duTrajet
-    ? savoirsDuTrajet.map((savoir) => ({ skill: { id: garanti(sujet.skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir } }))
-    : [sujet]))].map((test) => ({ test }));
+  const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet } }));
   const groupe = candidatsDuTest({
     membres,
     ...(imposed ? { impose: imposed } : {}),
@@ -1480,14 +1487,17 @@ function preparerLeTestDeScene(
       ...(tool ? { itemUid: tool.uid } : {}),
     };
   };
-  return { candidats: groupe.candidats.map(habiller), propose: habiller(groupe.propose), easedBy };
+  const voie = groupe.voies && groupe.voie !== undefined
+    ? { voie: groupe.voie, voies: Object.fromEntries(Object.entries(groupe.voies).map(([cle, candidats]) => [cle, candidats.map(habiller)])) }
+    : {};
+  return { candidats: groupe.candidats.map(habiller), ...voie, propose: habiller(groupe.propose), easedBy };
 }
 
 /** La ligne du jet que composent les `participants` (`composerLeJet`) et la probabilité (0 à 1) de réussite de son d100
  *  naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
 export function previsualiserLeTest(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, participants: readonly string[], noeud: { test: FlowTest },
-): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number } | undefined {
+): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne | undefined } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
   if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
@@ -1496,9 +1506,9 @@ export function previsualiserLeTest(
   if (!candidats) return undefined;
   const candidat = composerLeJet(candidats.candidats, participants, (id) => groupeEnJeu(s).find((c) => c.id === id), cat);
   if ('refus' in candidat) return undefined;
-  const { base, mods, difficulty } = candidat;
+  const { base, mods, difficulty, teste } = candidat;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)) };
+  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)), teste };
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
@@ -1534,13 +1544,14 @@ export function openSkillTest(
   if (opts?.actorId && !impose) return false;
   const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
   if (!preparation) return false;
-  const { candidats, propose: def, easedBy } = preparation;
+  const { candidats, voie, voies, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
   // Compétence/Caractéristique RÉELLE (cadre de jet) ≠ intitulé de situation (titre). Char → libellé long.
   const skill = def.teste ? libelleDuTeste(def.teste, cat) : testSkillLabel(spec, cat);
-  const label = spec.label || skill || 'Test';
+  // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 08 l.27
+  const label = spec.label || testSkillLabel(spec, cat) || 'Test';
   set({
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
@@ -1568,7 +1579,7 @@ export function openSkillTest(
   // lui, tout Flow joué par `runFlow` (Escalade, Saut, Récolte…) porterait un enjeu que rien n'affiche.
   const jet = hostStep(get, {
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: 'jetDeTestDeScene', jet: 'test', actorId: def.id,
-    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}), candidats,
+    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}), candidats, voie, voies,
   });
   if (!jet) return false; // le mint ne refuse QUE si `pendingTest` manque — rien à défaire, il vient d'être posé
   openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [jet] });

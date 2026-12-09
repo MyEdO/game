@@ -21,6 +21,8 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
 import { parseRefKey, refKey } from '../engine/careerSlots';
+import { testeDeLaCle } from '../engine/skills';
+import { libelleDuTeste } from './rollSeam';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
@@ -175,6 +177,9 @@ export type IdDeCompetenceOuDeTalent = string;
 /** Une Compétence ou une Caractéristique qu'un héros du groupe peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
+/** Une voie du Test de groupe d'une étape de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
+ *  LDB 12 l.193 ; EDOC 08 l.27 */
+export type IdDeVoie = string;
 /** Une offre nommée d'une entité de la scène courante (`ActionOfferte.id`, `actionsDe`). */
 export type IdDActionDEntite = string;
 /** Une échoppe du lieu où se tient une compagnie (`echoppesDuLieu`), par son `id`. MyEdO/game#5214 */
@@ -490,6 +495,14 @@ export const DESIGNATIONS = {
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+    },
+  },
+  IdDeVoie: {
+    mot: 'id de voie de Test',
+    lire: (s) => sansDoublon((s.pendingCascade?.participants ?? []).flatMap((st) => Object.keys(st.voies ?? {}))),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);
     },
   },
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },

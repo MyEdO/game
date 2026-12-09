@@ -8,7 +8,10 @@ import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
-import { tableStepDef } from './cascade';
+import {
+  tableStepDef,
+  fenetreDesParticipants,
+} from './cascade';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
@@ -464,7 +467,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   });
 });
 
-describe('le Test au départ est d’Orientation ou du Savoir du lieu, chacun sur sa meilleure voie ; EDOC 08 l.27, l.163', () => {
+describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 08 l.27, l.163 ; LDB 12 l.193', () => {
   /** Hilda reconvertie : `orientation` avancée de `orientation`, Savoir (Reikland) avancé de `reikland`. */
   const voyageur = (id: string, avances: { orientation?: number; reikland?: number }): Combatant => ({
     ...hilda(), id, label: id, travelRole: undefined,
@@ -473,54 +476,96 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, chacun su
       ...(avances.reikland ? [{ id: 'savoir', spec: 'reikland', advances: avances.reikland }] : []),
     ] as never,
   });
-  /** Le savant (Savoir (Reikland) 70, Orientation 30) et le guide (Orientation 60, aucun Savoir). */
-  const partirAvecLeSavantEtLeGuide = (savoir: string | undefined): void => {
+  const ORIENTATION = 'orientation';
+  const SAVOIR = 'savoir|reikland';
+  /** Le savant (Savoir (Reikland) 70, Orientation 35) et le guide (Orientation 60, aucun Savoir), ou le savant seul. */
+  const partirAvec = (savoir: string | undefined, seul = false): void => {
     poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, savoir);
-    banc.setState({ party: [voyageur('savant', { reikland: 40 }), voyageur('guide', { orientation: 30 })] });
+    banc.setState({ party: [voyageur('savant', { reikland: 40, orientation: 5 }), ...(seul ? [] : [voyageur('guide', { orientation: 30 })])] });
     partir();
   };
-  const voies = () => candidatsDuTest(get()).map((c) => [c.id, c.teste, c.difficulty]);
-  const jetDuTest = () => { const p = garanti(get().pendingTest, 'test', 'Test au départ'); return [p.actorId, p.sujet, p.skill, p.difficulty]; };
+  const etape = () => garanti(get().pendingCascade?.participants[get().pendingCascade!.cursor], 'test', 'étape du Test au départ');
+  const laVoie = () => [etape().voie, Object.keys(etape().voies ?? {})];
+  const candidats = () => candidatsDuTest(get()).map((c) => [c.id, c.teste, c.difficulty]);
+  const jetDuTest = () => { const p = garanti(get().pendingTest, 'test', 'Test au départ'); return [p.actorId, p.sujet, p.skill, p.support?.ids ?? []]; };
+  /** Le titre de la fenêtre : celui de la séquence, et l'intitulé du Test. */
+  const titre = () => [get().pendingCascade?.title, get().pendingTest?.label];
+  const LE_TEST_ENTIER = ['Orientation ou Savoir du lieu', 'Orientation ou Savoir du lieu'];
 
-  it('la région mère déclare Savoir (Reikland) : le savant jette Savoir (Reikland), le guide Orientation, à la même Difficulté', () => {
-    partirAvecLeSavantEtLeGuide('reikland');
+  it('la région mère déclare Savoir (Reikland) : le savant, de plus forte chance, est présélectionné sur Savoir (Reikland), que lui seul peut tenter', () => {
+    partirAvec('reikland');
     jusquAuTestDOrientation();
-    expect(voies()).toEqual([
-      ['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'intermediaire'],
-      ['guide', { skill: { id: 'orientation' } }, 'intermediaire'],
-    ]);
-    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', 'intermediaire']);
+    expect(laVoie()).toEqual([SAVOIR, [ORIENTATION, SAVOIR]]);
+    expect(candidats()).toEqual([['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'intermediaire']]);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', []]);
+    expect(titre(), 'le titre nomme le Test entier').toEqual(LE_TEST_ENTIER);
   });
 
-  it('les joueurs retiennent le guide : le jet bascule sur sa voie, l’Orientation', () => {
-    partirAvecLeSavantEtLeGuide('reikland');
+  it('le groupe retient l’Orientation : le guide la jette, soutenu par le savant ; le titre ne change pas', () => {
+    partirAvec('reikland');
+    jusquAuTestDOrientation();
+    get().jetRegler('test', 'voie', ORIENTATION);
+    expect(laVoie()).toEqual([ORIENTATION, [ORIENTATION, SAVOIR]]);
+    expect(candidats()).toEqual([['savant', { skill: { id: 'orientation' } }, 'intermediaire'], ['guide', { skill: { id: 'orientation' } }, 'intermediaire']]);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, 'Orientation', ['savant']]);
+    expect(titre()).toEqual(LE_TEST_ENTIER);
+    get().jetRegler('test', 'voie', SAVOIR);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', []]);
+    expect(titre()).toEqual(LE_TEST_ENTIER);
+  });
+
+  it('sur Savoir (Reikland), le guide, sans Augmentation, n’est ni jeteur ni aidant : le réglage des participants ne s’offre pas', () => {
+    partirAvec('reikland');
     jusquAuTestDOrientation();
     get().jetRegler('test', 'participants', ['guide']);
-    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, 'Orientation', 'intermediaire']);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', []]);
+    expect(fenetreDesParticipants(get())?.participants).toBeUndefined();
+  });
+
+  it('participants réglés puis voie changée : la voie remet l’équipe à son proposé, Soutien recalculé', () => {
+    partirAvec('reikland');
+    jusquAuTestDOrientation();
+    get().jetRegler('test', 'voie', ORIENTATION);
     get().jetRegler('test', 'participants', ['savant']);
-    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', 'intermediaire']);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'orientation' } }, 'Orientation', []]);
+    get().jetRegler('test', 'voie', SAVOIR);
+    get().jetRegler('test', 'voie', ORIENTATION);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, 'Orientation', ['savant']]);
+  });
+
+  it('le savant seul peut tenter les deux voies : le réglage de la voie s’offre et se lit, celui des participants non', () => {
+    partirAvec('reikland', true);
+    jusquAuTestDOrientation();
+    const fenetre = fenetreDesParticipants(get());
+    expect([fenetre?.participants, fenetre?.voie?.choisie, fenetre?.voie?.options]).toEqual([
+      undefined, SAVOIR, [{ valeur: ORIENTATION, libelle: 'Orientation' }, { valeur: SAVOIR, libelle: 'Savoir (Reikland)' }],
+    ]);
+    get().jetRegler('test', 'voie', ORIENTATION);
+    expect([jetDuTest(), fenetreDesParticipants(get())?.voie?.choisie]).toEqual([['savant', { skill: { id: 'orientation' } }, 'Orientation', []], ORIENTATION]);
   });
 
   it('la carte du trajet rend Accessible le Test de chaque voie', () => {
     poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
-    const savant = voyageur('savant', { reikland: 40 });
+    const savant = voyageur('savant', { reikland: 40, orientation: 5 });
     applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: 'r1' });
     banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
     partir();
     jusquAuTestDOrientation();
-    expect(voies()).toEqual([
-      ['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'accessible'],
-      ['guide', { skill: { id: 'orientation' } }, 'accessible'],
+    expect(Object.entries(etape().voies ?? {}).map(([voie, cs]) => [voie, cs.map((c) => [c.id, c.difficulty])])).toEqual([
+      [ORIENTATION, [['savant', 'accessible'], ['guide', 'accessible']]],
+      [SAVOIR, [['savant', 'accessible']]],
     ]);
   });
 
-  it('aucune région du trajet ne déclare de Savoir : seule l’Orientation se jette', () => {
-    partirAvecLeSavantEtLeGuide(undefined);
+  it('aucune région du trajet ne déclare de Savoir : seule l’Orientation se jette, et la voie ne se règle pas', () => {
+    partirAvec(undefined);
     jusquAuTestDOrientation();
-    expect(voies()).toEqual([
+    expect(laVoie()).toEqual([undefined, []]);
+    expect(candidats()).toEqual([
       ['savant', { skill: { id: 'orientation' } }, 'intermediaire'],
       ['guide', { skill: { id: 'orientation' } }, 'intermediaire'],
     ]);
+    expect(fenetreDesParticipants(get())?.voie).toBeUndefined();
   });
 });
 

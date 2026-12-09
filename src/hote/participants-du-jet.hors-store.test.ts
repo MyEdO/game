@@ -1,6 +1,8 @@
 /**
  * Le réglage des participants d'un Test de groupe, à la fenêtre de l'hôte : une rangée de valeurs, chacune la liste
  * qu'un clic pose ; pressées, celles qui ôtent un participant retenu. LDB 12 l.189 ; #6561
+ * Le réglage de la voie d'un Test « de X ou de Y » : chaque voie que le groupe peut tenter, nommée, la retenue pour valeur.
+ * LDB 12 l.193 ; EDOC 08 l.27
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
@@ -41,5 +43,30 @@ describe('réglage des participants à la fenêtre', () => {
     (banc.getState().jetRegler as (...a: unknown[]) => void)(...(h1.jeu as Appel).args);
     expect(banc.getState().pendingTest!.actorId).toBe('h2');
     expect(lue().map(([libelle, , presse]) => [libelle, presse])).toEqual([['h1', false], ['h2', true]]);
+  });
+});
+
+describe('réglage de la voie à la fenêtre', () => {
+  const savant = combattantDeTest({ id: 'savant', label: 'savant', kind: 'heros', skills: [{ id: 'savoir', spec: 'reikland', advances: 40 }] as never });
+  const guide = combattantDeTest({ id: 'guide', label: 'guide', kind: 'heros', skills: [{ id: 'orientation', advances: 30 }] as never });
+  /** L'argument `valeur` du réglage de la voie : la voie retenue, et chaque voie offerte, nommée. */
+  const laVoie = () => {
+    const geste = (fenetreADessiner(banc.getState())?.gestes ?? []).find((g) => g.cle === 'jetRegler@test#voie');
+    const valeur = geste?.arguments.find((a) => a.nom === 'valeur');
+    return [geste?.ouvert, valeur?.valeur, valeur?.valeurs?.map((v) => [v.valeur, v.libelle, v.refus])];
+  };
+
+  beforeEach(() => {
+    banc.setState({ battle: null, pendingTest: null, party: [savant, guide] });
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir', spec: 'reikland' } }], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+  });
+
+  it('chaque voie que le groupe peut tenter, nommée ; la voie du meilleur, retenue', () => {
+    expect(laVoie()).toEqual([true, 'savoir|reikland', [['orientation', 'Orientation', null], ['savoir|reikland', 'Savoir (Reikland)', null]]]);
+  });
+
+  it('la voie réglée est la valeur courante, et le jeteur de cette voie jette', () => {
+    banc.getState().jetRegler('test', 'voie', 'orientation');
+    expect([laVoie()[1], banc.getState().pendingTest?.actorId]).toEqual(['orientation', 'guide']);
   });
 });

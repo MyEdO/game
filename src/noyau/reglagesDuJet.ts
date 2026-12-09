@@ -31,11 +31,13 @@ import type {
   IdDeRangee,
   IdDObjet,
   IdDOptionDEtape,
+  IdDeVoie,
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
 import { testsDuDistraireEnAttente } from './combatManeuvers';
 import { feinteDuCoupEnAttente } from './combatFlow';
+import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -108,6 +110,8 @@ export interface ReglagesDuJet {
     quantite: number;
     /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
+    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.193 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
   };
   contreSort: {
     /** LDB 46 l.162 ; #1042, #1059 */
@@ -171,6 +175,8 @@ export interface ReglagesDuJet {
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
+    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.193 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
   };
   testEtendu: {
     /** Les participants du Test étendu (`CascadeStep.candidats`). LDB 12 l.170-200 ; #6561 */
@@ -228,11 +234,19 @@ const horsDuJet = { phase: 'horsDuJet', portee: 'fenetre', effet: 'reprenable' }
 const offertDuSort = (d: Omit<DeclarationDuReglage, 'offre'>, reglage: ReglageOffertDeLIncantation): DeclarationDuReglage =>
   ({ ...d, offre: (s) => offreDeLIncantation(s, reglage) });
 
-/** Les participants ne se règlent que là où l'étape courante en offre plus d'un (`CascadeStep.candidats`, posés par
- *  `plusieursParticipants`). #6561 */
+/** Les participants ne se règlent que là où l'étape courante en offre plus d'un parmi les candidats de sa voie retenue
+ *  (`candidatsDeLEtape`, `plusieursParticipants`). #6561 */
 const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
   const pc = s.pendingCascade;
-  return pc?.participants[pc.cursor]?.candidats ? null : 'nonOffert';
+  const candidats = candidatsDeLEtape(pc?.participants[pc.cursor]);
+  return candidats && plusieursParticipants(candidats) ? null : 'nonOffert';
+};
+
+/** La voie ne se règle que là où l'étape courante porte plusieurs voies que le groupe peut tenter (`CascadeStep.voies`).
+ *  LDB 12 l.193 */
+const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';
 };
 
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
@@ -253,6 +267,7 @@ export const REGLAGES_DU_JET = {
     choix: { ...horsDuJet, portee: 'rangee' },
     quantite: { ...horsDuJet, portee: 'rangee' },
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
+    voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
   },
   contreSort: {
     declaration: { ...horsDuJet, portee: 'rangee', effet: 'fige', toutes: (s) => (s.pendingCounterspell?.participants ?? []).filter((x) => !x.declared && x.interactive).map((x) => x.id) },
@@ -282,7 +297,7 @@ export const REGLAGES_DU_JET = {
   manoeuvre: { avantage: avant },
   battement: { adversaire: avant },
   distraire: { adversaire: avant, test: { ...avant, offre: (s) => (testsDuDistraireEnAttente(s).length > 1 ? null : 'nonOffert') } },
-  test: { participants: { ...avant, offre: offreDesParticipants } },
+  test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },

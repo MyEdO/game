@@ -13,10 +13,12 @@ import {
   jetSchema,
   mecaniqueDe,
   REGIMES_DE_SCENE,
+  testDeSceneSansVoiesSchema,
   testDeSceneSchema,
   testFixeDEquipageSchema,
   testFixeSchema,
 } from './mecanique';
+import { sceneEffectZoneSchema } from '../defs-scenes/scene';
 import { coDescendre, enfantsDe } from './descente';
 import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCore';
 import { DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, validateDataset } from '../validate';
@@ -173,7 +175,13 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
   });
 
   it('seuls le Test de flux de scène et le Test de scène portent `ou`', () => {
-    expect([flowTestDeSceneSchema, testDeSceneSchema, flowTestSchema, testFixeSchema].map((s) => champ(s, 'ou') !== undefined)).toEqual([true, true, false, false]);
+    expect([flowTestDeSceneSchema, testDeSceneSchema, flowTestSchema, testFixeSchema, testDeSceneSansVoiesSchema].map((s) => champ(s, 'ou') !== undefined)).toEqual([true, true, false, false, false]);
+  });
+
+  it('le Test de traversée d’une zone d’effet (`crossTest`), que le combat joue sans lire `ou`, refuse `ou` au parse', () => {
+    const zone = { id: 'z', label: 'Ronces', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 } };
+    expect(messages(sceneEffectZoneSchema, { ...zone, crossTest: { skill: { id: 'orientation' }, difficulty: 'intermediaire' } })).toEqual([]);
+    expect(messages(sceneEffectZoneSchema, { ...zone, crossTest: OU })).toEqual(['Clé non reconnue : "ou"']);
   });
 
   it.each([

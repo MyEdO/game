@@ -64,6 +64,7 @@ import type {
   IdDeLigneDeButin,
   IdDePlaieDeLOperation,
   IdDIntention,
+  IdDeVoie,
 } from './designations';
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
@@ -2361,8 +2362,15 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
-   *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. #6561 */
+   *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. Absent d'un Test à
+   *  `voies`, dont les candidats sont ceux de sa voie retenue (`candidatsDeLEtape`). #6561 */
   candidats?: CandidatDuTest[];
+  /** La voie retenue du Test de groupe à `voies` de l'étape : les joueurs la règlent (réglage `voie`). LDB 12 l.193 ;
+   *  EDOC 08 l.27 */
+  voie?: IdDeVoie;
+  /** Les candidats de chaque voie du Test de groupe de l'étape qu'au moins un membre peut tenter, quand plus d'une le
+   *  peut, chacun sur cette seule voie (`candidatsDuTest`). LDB 12 l.193 ; EDOC 08 l.27 */
+  voies?: Record<IdDeVoie, CandidatDuTest[]>;
   /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : les participants retenus le remplacent avec la ligne.
    *  LDB 12 l.187-200 ; #6561 */
   support?: SupportDetail;

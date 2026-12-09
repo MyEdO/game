@@ -16,7 +16,8 @@ import { maneuverShip } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { buildRiverPlan, buildRiverDayCascade } from './riverVoyageFlow';
-import { applierDe, poserLeDeDEtape } from './cascade';
+import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
+import { garanti } from '../lib/garanti';
 import { draineCascade, membresHorsDifficulte, lignesDeLApplier } from './cascade.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { creditBourse, totalDesBourses } from './bourseFlow';
@@ -488,6 +489,18 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
     const metier = (spec: string, i: number) => testValue(get().party[i], { skill: { id: 'metier', spec } });
     expect(metier('construction-de-bateaux', 0)).toBeLessThan(metier('charpentier', 1));
     expect(reparation().actorId).toBe('r-ch');
+  });
+
+  it('les deux Métiers au groupe : la réparation se jette sur la voie que le groupe retient (réglage `cascade.voie`), chacune par qui la tente (LDB 12 l.193 ; MSRC 7 l.115)', () => {
+    set({ party: [reparateur('r-cb', 21, 'construction-de-bateaux', 10), reparateur('r-ch', 22, 'charpentier', 60)] });
+    const st = reparation();
+    expect([st.actorId, st.voie, Object.keys(st.voies ?? {})]).toEqual(['r-ch', 'metier|charpentier', ['metier|construction-de-bateaux', 'metier|charpentier']]);
+    startCascade(get, set, { title: fixtureText('Réparation'), purpose: 'test', steps: [st] });
+    get().jetRegler('cascade', 'voie', 'metier|construction-de-bateaux', st.id);
+    const retenue = garanti(get().pendingCascade?.participants[0], st.id, 'étape de la réparation');
+    const constructeur = { skill: { id: 'metier', spec: 'construction-de-bateaux' } };
+    expect([retenue.actorId, retenue.voie, retenue.teste, retenue.rollLabel, retenue.target])
+      .toEqual(['r-cb', 'metier|construction-de-bateaux', constructeur, 'Métier (Construction de bateaux)', testValue(get().party[0], constructeur) + modificateurDeDifficulte(retenue.difficulty!, '4e')]);
   });
 
   it('le Charpentier jette la réparation temporaire sans malus, à la Difficulté de la règle maison', () => {

@@ -497,13 +497,14 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(soutienDe(etape(get))).toBeGreaterThan(0);
   });
 
-  it('désigner le Charpentier là où le Constructeur est proposé : l’étape prend son Test, son malus et sa cible (LDB 12 l.187-200 ; MDG 13 l.641)', () => {
+  it('retenir la voie du Charpentier là où le Constructeur est proposé : le Charpentier, seul à la tenter, jette son Test, son malus et sa cible (LDB 12 l.193 ; MDG 13 l.641)', () => {
     const constructeur = reparateur({ [CONSTRUCTEUR]: 30 }, 10, 0), charpentier = reparateur({ [CHARPENTIER]: 20 }, 0, 1);
     const { getState: get } = bancDe([constructeur, charpentier]);
     get().reparerParLeGroupe();
-    expect([etape(get).actorId, etape(get).teste?.skill?.spec]).toEqual([constructeur.id, CONSTRUCTEUR]);
-    get().jetRegler('cascade', 'participants', [charpentier.id], etape(get).id);
-    expect([etape(get).actorId, etape(get).teste?.skill?.spec]).toEqual([charpentier.id, CHARPENTIER]);
+    expect([etape(get).actorId, etape(get).teste?.skill?.spec, etape(get).voie, Object.keys(etape(get).voies ?? {})])
+      .toEqual([constructeur.id, CONSTRUCTEUR, `metier|${CONSTRUCTEUR}`, [`metier|${CONSTRUCTEUR}`, `metier|${CHARPENTIER}`]]);
+    get().jetRegler('cascade', 'voie', `metier|${CHARPENTIER}`, etape(get).id);
+    expect([etape(get).actorId, etape(get).teste?.skill?.spec, etape(get).voie]).toEqual([charpentier.id, CHARPENTIER, `metier|${CHARPENTIER}`]);
     expect(puces(get).map((m) => m.value)).toEqual([reparationMaritime(get().catalogue).charpentierMalus]);
     expect(etape(get).target).toBe(testValue(charpentier, { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue) + reparationMaritime(get().catalogue).charpentierMalus);
     expect(inexplique(etape(get))).toBe(0);

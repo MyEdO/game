@@ -66,7 +66,9 @@ import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCasc
 import { campDuJet, type EntreeDuJournal } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import type { IdDeVoie } from './designations';
 import {
+  cleDuTeste,
   cranDuSoutien,
   testValue,
   soutienDe,
@@ -624,10 +626,26 @@ export interface LigneDuGroupe {
 
 /** LA PORTE du Test de groupe (#6561) : les membres qui peuvent jeter `test`, chacun avec sa ligne montée et son
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
- *  Test du groupe en part. LDB 12 l.187-200 */
+ *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
+ *  un membre peut tenter (`voies`, par `cleDuTeste`), et la voie retenue (`voie`), celle du proposé de plus forte
+ *  chance, dont sont le proposé et les candidats. LDB 12 l.187-200 ; LDB 12 l.193 ; EDOC 08 l.27 */
 export function candidatsDuTest(
   groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[], ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
-): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } | null {
+): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[]; voie?: IdDeVoie; voies?: Record<IdDeVoie, CandidatDuTest[]> } | null {
+  if (Array.isArray(voies) && voies.length > 1) {
+    const parVoie = new Map<IdDeVoie, NonNullable<ReturnType<typeof candidatsDuTest>>>();
+    for (const v of voies as readonly VoieDuTest[]) {
+      const jeu = candidatsDuTest(groupe, [v], ligne, cat);
+      const cle = jeu && cleDuTeste(garanti(jeu.propose.teste, 'voie', 'sujet de la voie du Test'));
+      if (jeu && cle !== null && !parVoie.has(cle)) parVoie.set(cle, jeu);
+    }
+    const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
+      garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
+    const retenue = maxBy([...parVoie], ([, jeu]) => chanceDuPropose(jeu))?.item;
+    if (!retenue) return null;
+    const [voie, jeu] = retenue;
+    return parVoie.size > 1 ? { ...jeu, voie, voies: Object.fromEntries([...parVoie].map(([cle, j]) => [cle, j.candidats])) } : jeu;
+  }
   const { membres, dansLaValeur, etendu, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
   const resultat = candidatsDuGroupe(membres, voies, {
@@ -674,9 +692,23 @@ export function candidatsDuTest(
   };
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
-  const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined), cat);
+  const porteur = (id: string) => (id === acteur.id ? acteur : undefined);
+  const proposeLeJet = composerLeJet(candidats, equipeProposee(candidats, porteur, cat), porteur, cat);
   if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${proposeLeJet.refus})`);
   return { propose: proposeLeJet, acteur, candidats };
+}
+
+/** L'équipe que la porte propose parmi les `candidats` d'un Test de groupe : le candidat de plus forte chance (le premier
+ *  dans l'ordre du groupe à égalité), et les aidants éligibles qui ne le dépassent pas, sous le plafond de son Soutien
+ *  (`soutienDe`). `porteur` lit la fiche du jeteur. LDB 12 l.189, l.198 */
+export function equipeProposee(
+  candidats: readonly CandidatDuTest[], porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+): string[] {
+  const jeteur = garanti(maxBy(candidats, (c) => c.chance)?.item, 'candidats', 'jeteur proposé du Test de groupe');
+  const leader = garanti(porteur(jeteur.id), jeteur.id, 'jeteur du Test de groupe');
+  // LDB 12 l.189
+  const retenables = jeteur.eligibles.filter((a) => a.valeur <= jeteur.valeur).map((a) => a.id);
+  return [jeteur.id, ...soutienDe(leader, jeteur.teste ?? {}, retenables, cat).ids];
 }
 
 /** Le jet que composent les `participants` d'un Test de groupe parmi ses `candidats` : le jeteur est le participant de
@@ -717,6 +749,18 @@ export const participantsDuJet = (porteur: { actorId?: string; support?: Support
 /** Plus d'un membre peut-il participer à ce Test de groupe : plusieurs candidats, ou un candidat qu'un aidant peut
  *  soutenir ? Les participants ne se règlent que là. LDB 12 l.189 ; #6561 */
 export const plusieursParticipants = (candidats: readonly CandidatDuTest[]): boolean => candidats.length > 1 || candidats.some((c) => c.lignes.length > 1);
+
+/** Les candidats du Test de groupe de l'étape `etape` : ceux de sa voie retenue quand elle porte des `voies`, sinon ceux
+ *  qu'elle porte. LDB 12 l.193 ; #6561 */
+export const candidatsDeLEtape = (etape: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> | undefined): CandidatDuTest[] | undefined =>
+  (etape?.voies && etape.voie !== undefined ? etape.voies[etape.voie] : etape?.candidats);
+
+/** Ce que l'étape d'un Test de groupe porte de son jeu (`candidatsDuTest`) : sa voie retenue et les candidats de chaque
+ *  voie, sinon ses candidats là où plus d'un membre peut y participer (`plusieursParticipants`). LDB 12 l.193 ; #6561 */
+const champsDuJeuDeGroupe = (jeu: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'>): Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> => {
+  if (jeu.voies && jeu.voie !== undefined) return { voie: jeu.voie, voies: jeu.voies };
+  return jeu.candidats && plusieursParticipants(jeu.candidats) ? { candidats: jeu.candidats } : {};
+};
 
 /** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
  *  tient la fenêtre (`sansSiege`), le jet vit hors de l'hôte unique (`horsHote`), il porte la décision qui ouvre le Test
@@ -1366,7 +1410,7 @@ function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: C
   const teste = g.propose.teste;
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...(plusieursParticipants(g.candidats) ? { candidats: g.candidats } : {}) };
+  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...champsDuJeuDeGroupe(g) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
@@ -1807,6 +1851,10 @@ interface HostBase {
   meta?: CascadeStepMeta;
   /** Les candidats du Test de groupe que l'étape héberge (`candidatsDuTest`). #6561 */
   candidats?: CandidatDuTest[];
+  /** La voie retenue et les candidats de chaque voie du Test de groupe à voies que l'étape héberge (`candidatsDuTest`).
+   *  LDB 12 l.193 */
+  voie?: IdDeVoie;
+  voies?: Record<IdDeVoie, CandidatDuTest[]>;
 }
 
 /**
@@ -1860,7 +1908,7 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
     ...(spec.jet === 'maladresse' ? { maladresse: spec.maladresse } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
-    ...(spec.candidats && plusieursParticipants(spec.candidats) ? { candidats: spec.candidats } : {}),
+    ...champsDuJeuDeGroupe(spec),
   // eslint-disable-next-line murs/marques -- #1262 : porte `hostStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

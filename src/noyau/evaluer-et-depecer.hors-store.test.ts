@@ -220,17 +220,18 @@ describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat je
     expect(recolter('griffon', 99, 30)).toEqual([]);
   });
 
-  it('une créature venimeuse : chaque candidat jette sa meilleure Compétence admise, et le jet suit le candidat que les joueurs retiennent', () => {
+  it('une créature venimeuse : le Test se jette sur la seule Compétence admise que les joueurs retiennent, celle du meilleur présélectionnée ; LDB 12 l.193', () => {
     const empoisonneur = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 5 }, { id: 'metier', spec: 'empoisonneur', characteristic: 'dexterite', advances: 30 }] as never });
     const naturaliste = heros('b', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 20 }] as never });
     banc.setState({ party: [empoisonneur, naturaliste], pendingVictory: victoire({ defeated: [{ nom: fixtureText('Vouivre'), count: 1, creatureId: 'vouivre', enVue: true }] }) } as never);
     g().fenetreChoisir('victoire', 'depecer', 'vouivre');
     const METIER = { skill: { id: 'metier', spec: 'empoisonneur' } };
     const SAVOIR = { skill: { id: 'savoir', spec: 'betes-sauvages' } };
-    expect(candidatsDuTest(g()).map((c) => [c.id, c.teste])).toEqual([['a', METIER], ['b', SAVOIR]]);
+    expect(candidatsDuTest(g()).map((c) => [c.id, c.teste]), 'le naturaliste, sans Métier (Empoisonneur), ne le tente pas').toEqual([['a', METIER]]);
     expect([g().pendingTest?.actorId, g().pendingTest?.sujet]).toEqual(['a', METIER]);
-    g().jetRegler('test', 'participants', ['b']);
-    expect([g().pendingTest?.actorId, g().pendingTest?.sujet]).toEqual(['b', SAVOIR]);
+    g().jetRegler('test', 'voie', 'savoir|betes-sauvages');
+    expect(candidatsDuTest(g()).map((c) => [c.id, c.teste])).toEqual([['a', SAVOIR], ['b', SAVOIR]]);
+    expect([g().pendingTest?.actorId, g().pendingTest?.sujet, g().pendingTest?.support?.ids]).toEqual(['b', SAVOIR, ['a']]);
   });
 });
 

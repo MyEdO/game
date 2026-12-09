@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { previsualiserLeTest, runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -41,5 +41,15 @@ describe('openSkillTest — candidats', () => {
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('a');
     expect(candidatsDuTest(banc.getState()).map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
+  });
+});
+
+describe('previsualiserLeTest — la voie visée ; LDB 12 l.193 ; EDOC 08 l.27', () => {
+  it('la visée nomme ce que jette son jeteur : la voie retenue d’un Test « de X ou de Y », ou la seule', () => {
+    banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [hero('a', 50)] });
+    const test = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' as const, requireSL: 0 };
+    const visee = (t: typeof test & { ou?: { skill: { id: string } }[] }) => previsualiserLeTest(banc.getState(), ['a'], { test: t })?.teste;
+    expect([visee({ ...test, ou: [{ skill: { id: 'esquive' } }] }), visee({ ...test, skill: { id: 'esquive' } })])
+      .toEqual([{ skill: { id: 'athletisme' } }, { skill: { id: 'esquive' } }]);
   });
 });

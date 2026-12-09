@@ -2367,8 +2367,9 @@ const voieDuTestSchema = nommerChamps(z.strictObject({
     ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
 }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
 
-/** Les voies au choix du Test de flux de scène et du Test de scène : chaque candidat jette la meilleure des siennes
- *  (`candidatsDuTest`). EDOC 08 l.27 ; ZI 13 l.316 */
+/** Les voies au choix du Test de flux de scène et du Test de scène : le Test se jette sur l'une, que les joueurs
+ *  retiennent (réglage `voie`), celle du meilleur candidat présélectionnée (`candidatsDuTest`). EDOC 08 l.27 ;
+ *  ZI 13 l.316 ; LDB 12 l.193 */
 const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
 
@@ -2415,12 +2416,21 @@ export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
   difficulty: metaDuTestFixe.difficulty,
 });
 
+/** Ce que le Test d'un document de scène ajoute au Test de donnée : sa décision, ses modificateurs de situation et le
+ *  héros choisi. */
+const ajoutDuTestDeScene = { ...decisionDuTestSchema.shape, ...champsDeSituation, testeur: z.string().min(1).optional() };
+const metaDeLAjoutDuTestDeScene: MetaDesChamps<typeof ajoutDuTestDeScene> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } };
+
+/** Le Test d'un document de SCÈNE sans voies au choix : celui que le combat joue (`crossTest` d'une zone d'effet), qui
+ *  ne lit pas `ou` (`resolveFlowTest`). */
+export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajoutDuTestDeScene, metaDeLAjoutDuTestDeScene);
+
 /** Le Test d'un document de SCÈNE : son enjeu est la phrase que le document écrit (`authoredStakeSchema`,
- *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur. */
+ *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur ; ses voies au choix (`champsDesVoies`). */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...decisionDuTestSchema.shape, ...champsDeSituation, ...champsDesVoies, testeur: z.string().min(1).optional() },
-  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, ...metaDesVoies, testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } },
+  { ...ajoutDuTestDeScene, ...champsDesVoies },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDesVoies },
 );
 
 
