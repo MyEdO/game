@@ -74,6 +74,41 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "trait": {
+                "id": "armure"
+              }
+            },
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "trait": {
+                "id": "arme"
+              }
+            },
+            "op": "<=",
+            "value": 4
+          }
+        ]
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.38"
+        },
+        "maison": "Les seuils sont ceux de la table ; les lire sur les Traits Armure et Arme du profil nu, l’équipement en objets se comptant en couronnes, est une lecture maison (#6552). Le ET entre Armure et Arme est une lecture, qui rend Mal équipée et Bien équipée exclusives. Les Armes improvisées ne se lisent pas à part : l’Indice du Trait Arme inclut le BF (LDB 85 l.35), ce qui range l’arme improvisée à +4 ou moins."
       }
     },
     {
@@ -85,6 +120,41 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "trait": {
+                "id": "armure"
+              }
+            },
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "trait": {
+                "id": "arme"
+              }
+            },
+            "op": ">=",
+            "value": 10
+          }
+        ]
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.39"
+        },
+        "maison": "Les seuils sont ceux de la table ; les lire sur les Traits Armure et Arme du profil nu, l’équipement en objets se comptant en couronnes, est une lecture maison (#6552). Le OU entre Armure et Arme est une lecture ; « Armure 3 » se lit 3 ou plus ; les Armes à Poudre noire ne se lisent pas ; la peau épaisse compte (LDB 85 l.39). L’exemple de l.48 ne fait des orcs que des Vétérans (Puissance 40) : notre lecture les fait aussi Bien équipés, pour le même total."
       }
     },
     {
@@ -96,6 +166,60 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "lanceur-de-sorts"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "beni"
+            }
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "sortsConnus"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "beni"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "invocation"
+            }
+          }
+        ]
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.40"
+        },
+        "maison": "Trait ou Talent Béni, Talent Invocation ; sort ou prière au profil (#6552)."
       }
     },
     {
@@ -107,6 +231,63 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "skill": {
+                "id": "corps-a-corps"
+              }
+            },
+            "op": ">=",
+            "value": 45
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "skill": {
+                "id": "projectiles"
+              }
+            },
+            "op": ">=",
+            "value": 45
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "a-distance"
+                }
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "characteristic": "capacite-de-tir"
+                },
+                "op": ">=",
+                "value": 45
+              }
+            ]
+          }
+        ]
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.41"
+        },
+        "maison": "Le tireur à Trait À distance sans Compétence Projectiles se lit par sa CT (#6552)."
       }
     },
     {
@@ -118,6 +299,63 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "skill": {
+                "id": "corps-a-corps"
+              }
+            },
+            "op": ">=",
+            "value": 60
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "skill": {
+                "id": "projectiles"
+              }
+            },
+            "op": ">=",
+            "value": 60
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "a-distance"
+                }
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "characteristic": "capacite-de-tir"
+                },
+                "op": ">=",
+                "value": 60
+              }
+            ]
+          }
+        ]
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.42 ; cumul avec Vétéran : l.34"
+        },
+        "maison": "Le tireur à Trait À distance sans Compétence Projectiles se lit par sa CT (#6552)."
       }
     },
     {
@@ -129,6 +367,23 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "<=",
+        "value": 2
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.43"
+        },
+        "maison": "La table ne chiffre que la Taille Petite ; les Tailles Très petite et Minuscule y sont rangées (#6552)."
       }
     },
     {
@@ -140,6 +395,23 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 4
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.44"
+        },
+        "maison": "La cavalerie à cheval se lit sur la monture, combattant à part (#6552)."
       }
     },
     {
@@ -151,6 +423,22 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 5
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.45"
+        }
       }
     },
     {
@@ -162,6 +450,22 @@
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
+      },
+      "si": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 6
+      },
+      "provenanceDuSi": {
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 82,
+          "note": "ADE II 08 l.46"
+        }
       }
     }
   ],

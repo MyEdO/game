@@ -50,6 +50,7 @@ import {
   quotasDesGabarits,
   refusDesGabarits,
   valeursDeLEmplacement,
+  valeurDuCombattant,
   type ChoixDeDotation,
   newDraft,
   nomDEntite,
@@ -736,6 +737,12 @@ export function sousTitreDOffice(ent: SceneEntity): string {
 export function bonusDEndurance(ent: SceneEntity): number | undefined {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   return c ? bonusDe(c, 'endurance', undefined, catalogue()) : undefined;
+}
+
+/** La valeur du PNJ `ent` (`valeurDuCombattant`), `undefined` s'il est refusé ou sans valeur. MyEdO/game#6552 */
+export function valeurDuPersonnage(ent: SceneEntity): number | undefined {
+  const c = ficheEditee(ent, NARRATIF, catalogue());
+  return c && valeurDuCombattant(c, catalogue());
 }
 
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */

@@ -868,3 +868,4 @@ export type { TraitPose } from '../data/schemas/grammaire/reference';
 export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
+export { valeurDuCombattant } from './valeurDuCombattant';

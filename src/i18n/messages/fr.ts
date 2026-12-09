@@ -5099,6 +5099,8 @@ export const fr = {
   'codex.sujet.car': 'la {car} de {qui}',
   'codex.sujet.bonus': 'la {car} (Bonus) de {qui}',
   'codex.sujet.champ': '{champ} de {qui}',
+  'codex.sujet.competence': 'la valeur de {competence} de {qui}',
+  'codex.sujet.trait': "l'Indice du Trait {trait} de {qui}",
   'codex.cmp.porte': '{qui} porte {etat}',
   'codex.cmp.nePortePas': '{qui} ne porte pas {etat}',
   'codex.heure.entre': 'entre {a} et {b}',
