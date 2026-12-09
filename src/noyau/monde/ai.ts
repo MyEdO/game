@@ -415,10 +415,10 @@ function bestAreaCenter(
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) : au plus un franchissement, compté du Mouvement qu'il coûte. */
 function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, cat?: Catalogue): DistancesDeMarche {
-  const marche = distancesDeMarcheVers(scene, buts, env);
+  const marche = distancesDeMarcheVers(scene, buts, env, cat);
   const relais = franchissementsDeLaScene(scene, cat).flatMap((f) => {
     const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
-    return apres === undefined ? [] : [{ avant: distancesDeMarcheVers(scene, [f.de], env), cout: f.mouvement + apres }];
+    return apres === undefined ? [] : [{ avant: distancesDeMarcheVers(scene, [f.de], env, cat), cout: f.mouvement + apres }];
   });
   return {
     vers(k) {
@@ -717,7 +717,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Cases atteignables ce tour (inclut la case de départ à distance 0). Vol (LDB 85 l.433) :
   // ligne directe, seules les cases d'atterrissage doivent être praticables et libres.
-  const reach = (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche);
+  const reach = (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
   if (input.deplacementRetenu) for (const k of reach.keys()) if (k !== hereKey && input.deplacementRetenu(tileFromKey(k))) reach.delete(k);
 
