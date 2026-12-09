@@ -224,6 +224,9 @@ function casesSousLesPonts(scene: Scene, cases: readonly (Pt & { z: number; haut
   }));
 }
 
+/** L'id, dans la scène, de la pièce ou du décor `id` des ponts du navire posé `navire`. */
+const idSurLaScene = (navire: string, id: string): string => `${navire}-${id}`;
+
 /** `hote` avec les ponts de `navire` (la scène compilée de `pontsDuNavire`) posés selon `pose`, et sa coque
  *  (`terrainDeCoque`) sous ses ponts (`casesSousLesPonts`) ; une pièce ou un décor
  *  déjà posé sous le même id est remplacé : poser deux fois la même pose rend la même scène. */
@@ -244,7 +247,7 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
     const [x, y] = [Math.min(...xs), Math.min(...ys)];
     return {
       ...zone,
-      id: `${pose.id}-${zone.id}`,
+      id: idSurLaScene(pose.id, zone.id),
       area: { kind: 'rect', x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 },
       tiles,
       z: z0 + (zone.z ?? 0),
@@ -253,9 +256,9 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
   // Un décor est porté par la pose (`porterLEntite`) ; son appui prend le préfixe de la pose.
   const decors: SceneEntity[] = (navire.entities ?? []).map((e) => ({
     ...porterLEntite(e, (c) => vers(c.x, c.y), QUARTS[pose.cap], sceneMetresPerTile(navire), cat),
-    id: `${pose.id}-${e.id}`,
+    id: idSurLaScene(pose.id, e.id),
     z: z0 + (e.z ?? 0),
-    ...(e.sur ? { sur: `${pose.id}-${e.sur}` } : {}),
+    ...(e.sur ? { sur: idSurLaScene(pose.id, e.sur) } : {}),
   }));
   const remplaces = (ids: { id: string }[]) => new Set(ids.map((e) => e.id));
   const [idsDesPieces, idsDesDecors] = [remplaces(pieces), remplaces(decors)];
@@ -304,19 +307,27 @@ export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: 
 
 /** Ce que les ponts des navires de `scene` y posent, par l'id de leur entité : leurs cases (clés `x,y,z`) et leurs arêtes
  *  (`edgeKey`), qu'un hôte garde pour la marche et le pointage, le navire se montrant par son modèle 3D
- *  (`coquesDeLaScene`) ; et sa flottaison : les cases (clés `x,y,z`) du rectangle de ses ponts à l'étage de son pont le
- *  plus bas, la mer qui borde sa coque, sa flottaison étant à la hauteur 0 de la scène. */
-export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string> } {
+ *  (`coquesDeLaScene`) ; sa flottaison : les cases (clés `x,y,z`) du rectangle de ses ponts à l'étage de son pont le
+ *  plus bas, la mer qui borde sa coque, sa flottaison étant à la hauteur 0 de la scène ; et les entités qu'il emporte
+ *  quand il se déplace (`deplacerLeNavire`), par leur id : celles de ses ponts (`poserLeNavire`) et toute autre posée
+ *  sur l'une de ses cases. */
+export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string>; entites: ReadonlyMap<string, string> } {
   const cases = new Map<string, string>();
   const aretes = new Map<string, string>();
   const flottaison = new Map<string, string>();
+  const entites = new Map<string, string>();
   for (const { pose, navire } of naviresPoses(scene, cat)) {
     const e = emprise(navire, pose, cat);
     for (const c of e.cases) cases.set(`${c.x},${c.y},${c.z}`, pose.id);
     for (const { place } of e.aretes) aretes.set(edgeKey(place), pose.id);
     for (const c of casesDeFlottaison(pose, pose.z)) flottaison.set(`${c.x},${c.y},${c.z}`, pose.id);
+    for (const d of navire.entities ?? []) entites.set(idSurLaScene(pose.id, d.id), pose.id);
   }
-  return { cases, aretes, flottaison };
+  for (const e of scene.entities) {
+    const navire = cases.get(`${e.pos.x},${e.pos.y},${e.z ?? 0}`);
+    if (navire && navire !== e.id && !entites.has(e.id)) entites.set(e.id, navire);
+  }
+  return { cases, aretes, flottaison, entites };
 }
 
 /** Les arêtes de `scene` hors de celles des ponts de ses navires (`provenanceDesNavires`) : celles qu'un hôte dessine. */

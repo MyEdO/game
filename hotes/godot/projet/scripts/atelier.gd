@@ -1402,7 +1402,7 @@ func _parcourt() -> bool:
 ## du plateau (`Combattant.parcourir_les_lieux`) : à l'état de marche (`_jouer_l_action`), chaque pas de `metres` (au
 ## même rang) à sa vitesse au sol (`MontageDeComposition.duree_du_pas`) ; puis l'état de repos. Un parcours neuf remplace
 ## celui en cours.
-func _parcourir(_qui: String, lieux: Array, metres: Array) -> void:
+func _parcourir(_qui: String, lieux: Array, metres: Array, _emporte_par: String) -> void:
 	if _parcours != null:
 		_parcours.kill()
 	var racine := _montage.modele
