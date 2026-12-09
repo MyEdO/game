@@ -405,7 +405,9 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { capsSolid } from './monde/volume/floors';
+export { cretesDePerimetre } from './monde/volume/creneaux';
+export { faceDepthM } from './monde/volume/profondeur';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';

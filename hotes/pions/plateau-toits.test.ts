@@ -69,14 +69,21 @@ describe('le dessin des toits (#6476)', () => {
     toits: [{ cle: 'nappe', tuile, vue: 2, faces: [
       { sommets: [[-0.5, -0.5, 4], [1.5, -0.5, 4], [1.5, 0.5, 2], [-0.5, 0.5, 2]], couleur: '#6b4a3a', mur: null },
       { sommets: [[-0.5, -0.5, 4], [-0.5, 0.5, 2], [-0.5, 0.5, 0], [-0.5, -0.5, 0]], couleur: '#c9b28a', mur: null },
+      { sommets: [[-0.5, 0.5, 2], [1.5, 0.5, 2], [1.5, 0.5, 1.8], [-0.5, 0.5, 1.8]], couleur: '#3a2a20', mur: null },
     ] }],
   })).svg;
   const morceaux = [...el.querySelectorAll('.toit')];
 
-  it('découpe le pan par case, couvert de sa tuile, et dessine le pignon debout entier, sous les pans', () => {
-    expect(morceaux).toHaveLength(3);
-    const [pignon, ...pans] = morceaux;
-    expect(pignon.getAttribute('fill')).toMatch(/^#/);
+  it('découpe le pan par case, couvert de sa tuile, et les faces debout case par case le long de leur côté : le pignon d’une case en un morceau, la rive de deux cases en deux, chacun à la profondeur de sa case', () => {
+    expect(morceaux).toHaveLength(5);
+    const debout = morceaux.filter((m) => /^#/.test(m.getAttribute('fill')!));
+    expect(debout).toHaveLength(3);
+    const pans = morceaux.filter((m) => !debout.includes(m));
+    const [pignon, ...rive] = debout;
+    expect(morceaux.indexOf(pignon)).toBe(0);
+    const xs = (m: Element) => [...m.getAttribute('d')!.matchAll(/(-?[\d.]+),-?[\d.]+/g)].map((c) => Number(c[1]));
+    expect(Math.max(...xs(rive[0]))).toBeCloseTo(Math.min(...xs(rive[1])), 3);
+    expect(morceaux.indexOf(rive[0])).toBeLessThan(morceaux.indexOf(rive[1]));
     const motif = new Set(pans.map((p) => p.getAttribute('fill')));
     expect(motif.size).toBe(1);
     const pattern = el.querySelector([...motif][0]!.slice(4, -1))!;
@@ -86,11 +93,11 @@ describe('le dessin des toits (#6476)', () => {
 
   it('pose le pan de la case après ce qu’elle porte', () => {
     const ordre = [...el.querySelectorAll('.decor, .toit')];
-    expect(ordre.indexOf(el.querySelector('.decor')!)).toBeLessThan(ordre.indexOf(morceaux[1]));
+    expect(ordre.indexOf(el.querySelector('.decor')!)).toBeLessThan(ordre.indexOf(morceaux.find((m) => m.getAttribute('fill')!.startsWith('url'))!));
   });
 
   it('pose la tuile faîtage en haut : le bord gauche de la tuile descend la pente vers l’égout, plus bas à l’écran', () => {
-    const pattern = el.querySelector(morceaux[1].getAttribute('fill')!.slice(4, -1))!;
+    const pattern = el.querySelector(morceaux.find((m) => m.getAttribute('fill')!.startsWith('url'))!.getAttribute('fill')!.slice(4, -1))!;
     const [, , , vy] = /matrix\(([^)]+)\)/.exec(pattern.getAttribute('patternTransform')!)![1].split(' ').map(Number);
     expect(vy).toBeGreaterThan(0);
   });
@@ -139,21 +146,24 @@ describe('les pans que le regard voit (MyEdO/game#6515)', () => {
 describe('le pignon porte le dessin du mur qu’il prolonge (MyEdO/game#6515)', () => {
   const pierre = '<svg viewBox="-40 -120 80 140"><rect class="pierre-d-epreuve" x="-23" y="-69" width="46" height="80" fill="var(--corps)"/></svg>';
   const sol = { terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 2 as const };
-  const el = document.createElement('div');
-  el.innerHTML = dessinerLePlateau(terrainDeTest({
-    w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], aretes: [], decors: [],
-    cases: [sol, sol],
-    toits: [{ cle: 'nappe', tuile: null, vue: 2, faces: [
-      { sommets: [[-0.5, -0.5, 4], [-0.5, 0.5, 2], [-0.5, 0.5, 0], [-0.5, -0.5, 0]], couleur: '#c9b28a', mur: { svg: pierre, palette: { corps: '#8a8478' } } },
-      { sommets: [[-0.5, 0.5, 0], [1.5, 0.5, 0], [1.5, 0.5, 2], [-0.5, 0.5, 2]], couleur: '#c9b28a', mur: { svg: pierre, palette: { corps: '#8a8478' } } },
-    ] }],
-  })).svg;
-  const [lePlongY, lePlongX] = [...el.querySelectorAll('.toit')].sort((a, b) => (a.hasAttribute('filter') ? -1 : 1) - (b.hasAttribute('filter') ? -1 : 1));
-  const motif = (face: Element) => el.querySelector(face.getAttribute('fill')!.slice(4, -1))!;
+  const mur = { svg: pierre, palette: { corps: '#8a8478' } };
+  const lePlongY = { sommets: [[-0.5, -0.5, 4], [-0.5, 0.5, 2], [-0.5, 0.5, 0], [-0.5, -0.5, 0]] as [number, number, number][], couleur: '#c9b28a', mur };
+  const lePlongX = { sommets: [[-0.5, 0.5, 0], [1.5, 0.5, 0], [1.5, 0.5, 2], [-0.5, 0.5, 2]] as [number, number, number][], couleur: '#c9b28a', mur };
+  const plateauDe = (...faces: (typeof lePlongY)[]) => {
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau(terrainDeTest({
+      w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], aretes: [], decors: [],
+      cases: [sol, sol],
+      toits: [{ cle: 'nappe', tuile: null, vue: 2, faces }],
+    })).svg;
+    return { el, morceaux: [...el.querySelectorAll('.toit')] };
+  };
 
   it('le peint du dessin, teint de la palette de son apparence, un étage d’arête par rangée', () => {
-    for (const face of [lePlongY, lePlongX]) {
-      const pattern = motif(face);
+    const { el, morceaux } = plateauDe(lePlongY, lePlongX);
+    expect(morceaux.length).toBeGreaterThanOrEqual(2);
+    for (const morceau of morceaux) {
+      const pattern = el.querySelector(morceau.getAttribute('fill')!.slice(4, -1))!;
       expect(pattern.tagName).toBe('pattern');
       expect(pattern.querySelector('g')!.getAttribute('style')).toBe('--corps:#8a8478');
       expect(el.querySelector(`${pattern.querySelector('use')!.getAttribute('href')} .pierre-d-epreuve`)).not.toBeNull();
@@ -163,7 +173,11 @@ describe('le pignon porte le dessin du mur qu’il prolonge (MyEdO/game#6515)', 
   });
 
   it('à l’ombre le long de l’axe y de la grille, éclairé le long de l’axe x, comme les arêtes de son mur', () => {
-    expect(lePlongY.getAttribute('filter')).toBe('url(#plateau-ombre)');
-    expect(lePlongX.hasAttribute('filter')).toBe(false);
+    const filtres = (face: typeof lePlongY) => {
+      const { el, morceaux } = plateauDe(face);
+      return new Set(morceaux.map((m) => el.querySelector(`${m.getAttribute('fill')!.slice(4, -1)} > g`)!.getAttribute('filter')));
+    };
+    expect(filtres(lePlongY)).toEqual(new Set(['url(#plateau-ombre)']));
+    expect(filtres(lePlongX)).toEqual(new Set([null]));
   });
 });
