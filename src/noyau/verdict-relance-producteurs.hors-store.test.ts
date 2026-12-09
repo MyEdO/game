@@ -8,6 +8,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { tirDOrigine } from '../engine/tests.testkit';
+import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,7 +38,7 @@ function combat(current: number): { H: Combatant; cible: Combatant } {
 }
 
 const producteurs: readonly (readonly [string, (H: Combatant, cible: Combatant) => AttackResult, Weapon])[] = [
-  ['tir dévié (resolveStrayRangedHit)', (H, cible) => resolveStrayRangedHit(H, cible, arc, 37, 90, { rng: battleRng() }, tirDOrigine(37, 90)), arc],
+  ['tir dévié (resolveStrayRangedHit)', (H, cible) => resolveStrayRangedHit(H, cible, arc, evaluateTest(37, cibleDuJetDeCombat(90)), { rng: battleRng() }, tirDOrigine(37, 90)), arc],
   ['Riposte (toucheDuTestDeDefense)', (H, cible) => toucheDuTestDeDefense(H, cible, epee, jet, 1, { rng: battleRng() }), epee],
   ['jet posé, bordée et marin (toucheAuJetPose)', (H, cible) => toucheAuJetPose(H, cible, epee, jet, 1, { rng: battleRng() }), epee],
 ];

@@ -3,7 +3,7 @@ import { RANGEES_DE_REGLE, TESTS_DE_REGLE, type RegleChiffree, type RegleATest }
 import { rangeesEnVigueur, testDeRegle, type RangeeEnVigueur } from './reglesChiffrees';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import type { Difficulty } from './types';
+import type { Difficulty, SensDuJeton } from './types';
 import { findTraitById, findQualityById, findTalentById, findSpellById } from '../data';
 import { oupsTable } from '../data/oups';
 
@@ -13,7 +13,7 @@ import { oupsTable } from '../data/oups';
  * rangées sous le cœur 4e, `CRB` celles des règles que le CRB republie, sous le cœur 5e ; ensemble, elles couvrent
  * EXACTEMENT le vocabulaire `RANGEES_DE_REGLE` : une rangée neuve y entre avec sa valeur du livre.
  */
-type Attendu = { mod: number; echelle?: 'dr'; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
+type Attendu = { mod: number; echelle?: 'dr' | 'source'; sens?: SensDuJeton; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
 type TableDuCoeur = { [R in RegleChiffree]?: Partial<Record<(typeof RANGEES_DE_REGLE)[R][number], Attendu>> };
 
 const CAT_4E: Catalogue = composer(BIBLIOTHEQUE, { regles: {} });
@@ -87,6 +87,7 @@ const LIVRE: Required<TableDuCoeur> = {
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 07 l.229' } },
+  soutien: {},
 };
 
 const CRB: TableDuCoeur = {
@@ -116,10 +117,11 @@ const CRB: TableDuCoeur = {
   },
   'tir-sous-la-pluie': { pluie: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.160' } },
   'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.160' } },
+  soutien: { aide: { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 024 l.144' } },
 };
 
 const lue = (r: RangeeEnVigueur): Omit<Attendu, 'ref'> => ({
-  mod: r.mod, echelle: r.echelle === 'dr' ? 'dr' : undefined, seuil: r.rangee.seuil, plafond: r.rangee.plafond, plafondMetres: r.rangee.plafondMetres,
+  mod: r.mod, echelle: r.echelle === 'valeur' ? undefined : r.echelle, sens: r.rangee.sens, seuil: r.rangee.seuil, plafond: r.rangee.plafond, plafondMetres: r.rangee.plafondMetres,
 });
 
 function confronter(table: TableDuCoeur, cat: Catalogue): void {
@@ -130,7 +132,7 @@ function confronter(table: TableDuCoeur, cat: Catalogue): void {
       expect(lues.map((r) => r.id)).toEqual(Object.keys(attendues));
       for (const r of lues) {
         const { ref, ...a } = attendues[r.id];
-        expect(lue(r), `${regle}/${r.id} — ${ref}`).toEqual({ echelle: undefined, seuil: undefined, plafond: undefined, plafondMetres: undefined, ...a });
+        expect(lue(r), `${regle}/${r.id} — ${ref}`).toEqual({ echelle: undefined, sens: undefined, seuil: undefined, plafond: undefined, plafondMetres: undefined, ...a });
       }
     });
   }

@@ -25,6 +25,7 @@ import type {
   Difficulty,
   HitLocation,
   LigneDeDR,
+  LigneDeSource,
   ModLine,
   RaisonDuRetrait,
   Weapon,
@@ -50,7 +51,6 @@ import {
   cibleBrute,
   cibleMesuree,
   type CibleMesuree,
-  type SourceDeCible,
   verdictNaturel,
   type VerdictDuJet,
 } from '../engine/tests';
@@ -126,7 +126,7 @@ export interface CompositionDeJet {
 }
 
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage que porte la cible. CRB 024 l.144 ; CRB 037 l.13 */ sources?: readonly SourceDeCible[] }
+  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
@@ -616,7 +616,7 @@ type ReglagesDeLigne = {
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
   modsDR?: LigneDeDR[];
-  sources?: readonly SourceDeCible[];
+  sources?: readonly LigneDeSource[];
   forcee?: boolean;
   puissance?: true;
 };
@@ -630,7 +630,8 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, sources, forcee, puissance } = options;
+  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, forcee, puissance } = options;
+  const sources = options.sources ?? r?.sources;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
@@ -754,7 +755,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!annonce?.jet || !('pending' in annonce.jet)) return null;
     const attaque = annonce.jet.pending;
     const lignes = [ligne(pa.attackerId, attaque.label, null, attaque.target, {
-      id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR,
+      id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
       composition: compositionDuJet(attaque),
     }, cat)];
     const defense = annonce.defense;

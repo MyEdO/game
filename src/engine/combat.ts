@@ -67,6 +67,7 @@ import {
   type Difficulty,
   type LigneDeDR,
   type LigneDeModificateur,
+  type LigneDeSource,
   type ModificateursDuTest,
   type ModLine,
   type Main,
@@ -259,7 +260,7 @@ interface ContexteDuTest { readonly cat: Catalogue; readonly enOpposition?: bool
 function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteDuTest): number {
   if (!ctx.enOpposition || weapon.hand !== 'secondaire') return 0;
   const l = penaliteDeParadeSecondaire(c, ctx.cat);
-  return l ? -(estLigneDeDR(l) ? l.dr * 10 : l.value) : 0;
+  return l ? -(estLigneDeDR(l) ? l.dr * 10 : montantDe(l)) : 0;
 }
 
 /** LDB 09 l.156, l.423. LDB 62 l.180, l.184-192. AA 08 l.188, l.343 */
@@ -938,7 +939,7 @@ export function attackModifiers(
   opts: AttackModOpts,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
-  const out: ModificateursDuTest = { mods: [], modsDR: [] };
+  const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(attacker, cat));
   out.mods.push(...conditionModLines(attacker, { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind) }, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
@@ -1011,6 +1012,7 @@ export function attackModifiers(
   // mouvement / tir-mêlée), calculés côté state (combatFlow) et injectés ici — la table de
   // Difficultés de Combat n'est pas exhaustive.
   if (opts.env) verser(out, ...opts.env);
+  if (opts.kind === 'melee' && target && effetActif(target, EFFET_BATTU)) verser(out, { label: t('ecran.jet.battue'), famille: 'circonstance', ref: RULE_REF.battement, sens: 'avantage', cause: 'talents/battement' }); // CRB 021 l.63
   return out;
 }
 
@@ -1067,7 +1069,7 @@ export function defenseModifiers(
   weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
-  const out: ModificateursDuTest = { mods: [], modsDR: [] };
+  const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(defender, cat));
   out.mods.push(...conditionModLines(defender, { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined }, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
@@ -1208,15 +1210,16 @@ export function rollMeleeAttacker(
 ): TestResult {
   const atkVal = combatValue(attacker, 'melee', weapon, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'melee', { cat }) };
-  const cible = cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(attackModifiers(attacker, defender, weapon, { kind: 'melee', location, env, flankRear }, cat).mods, cat));
-  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', cat); // LDB 12 l.160
+  const m = attackModifiers(attacker, defender, weapon, { kind: 'melee', location, env, flankRear }, cat);
+  const cible = cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat));
+  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat); // LDB 12 l.160
 }
 
-/** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois ; contre une cible
- *  `isHelplessTarget`, par `forcedTR`. Une Melee Attack contre un adversaire battu a l'Advantage.
- *  LDB 12 l.160, LDB 16 l.113 ; CRB 021 l.63 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const cible = kind === 'melee' && effetActif(defender, EFFET_BATTU) ? avecSource(cibleNue, 'battue') : cibleNue;
+/** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
+ *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, par `forcedTR`.
+ *  LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 */
+export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+  const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
   const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (kind === 'distance' ? 6 : 0);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
@@ -1233,6 +1236,7 @@ export function rollMeleeDefender(
   vsWeapon: Weapon | undefined = undefined, // LDB 62 l.298-302
   sub: SubstitutionJetee | undefined = undefined, // substitution sociale (mode 'social') : base = Test de la Compétence substituée
   cat: Catalogue = catalogueDuProcessus(),
+  sources: readonly LigneDeSource[] = [], // CRB 024 l.50-54
 ): TestResult {
   const defVal = defenseValue(defender, mode, parryWeapon, sub?.base, cat);
   const teste = mode !== 'social' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && { skill: { id: sub.skillId } };
@@ -1240,7 +1244,7 @@ export function rollMeleeDefender(
   const mods = combineMods(defenseTargetMods(defender, mode, dodgeMods, parryWeapon, vsWeapon, cat).mods, cat);
   // La Parade est un Test de Corps à corps fait en combat, l'Esquive non. CRB 036 l.72-74
   const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods) : cibleDuTest(defVal, 'intermediaire', mods);
-  return { ...jeterLeTest({ porteur: defender.id, teste }, cible, rng), base: defenseBaseValue(defender, mode, parryWeapon, sub?.base, cat) }; // LDB 12 l.160
+  return { ...jeterLeTest({ porteur: defender.id, teste }, sources.reduce(avecSource, cible), rng), base: defenseBaseValue(defender, mode, parryWeapon, sub?.base, cat) }; // LDB 12 l.160
 }
 
 /** Jet de Corps à corps « brut » d'un combattant pour le Test opposé de Désengagement
@@ -1309,7 +1313,7 @@ export function resolveBackstabAttack(foe: Combatant, target: Combatant, rng: RN
   // Les lignes qui composent la cible, NOMMÉES : celles du Test de combat brut (`baseTestModLines`,
   // source unique du jet) + le dos tourné (`LDB 15 l.63-66`). Sans cette ligne, le bonus s'imputait à la
   // première circonstance venue. Classement `circonstance` : l'entrée `LDB 14 l.62` (cf. `LDB 13 l.171`).
-  const lignes: ModificateursDuTest = { mods: baseTestModLines(foe, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat), modsDR: [] };
+  const lignes: ModificateursDuTest = { mods: baseTestModLines(foe, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat), modsDR: [], sources: [] };
   verser(lignes, ligneDeRegle('fuite', 'dos-tourne', undefined, cat));
   const atk = rollTest({ porteur: foe.id, teste: attackTestOf(foe, weapon, 'melee', { cat }) }, combatValue(foe, 'melee', weapon, cat), 'intermediaire', rng, lignes.mods.reduce((s, m) => s + m.value, 0));
   return resolveMeleePassive(foe, target, weapon, atk, { rng, catalogue: cat }, undefined, [], undefined, false, composeAttack(lignes, cat));
@@ -1636,7 +1640,7 @@ export function resolveRanged(
     return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
-  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', cat); // LDB 12 l.160 ; LDB 16 l.113
+  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(avecDR(m, modsDR ?? []), cat), cat);
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
@@ -1661,10 +1665,10 @@ export function rollRangedAttacker(
   metresPerTile: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  const { mods } = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
+  const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
-  const t = rollTest(jet, combatValue(attacker, 'distance', weapon, cat), 'intermediaire', rng, combineMods(mods, cat));
-  return { ...t, base: combatBaseValue(attacker, 'distance', weapon, { cat }) }; // LDB 12 l.160
+  const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
+  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', m.sources, cat); // LDB 12 l.160
 }
 
 /** Test OPPOSÉ d'un TIR DÉFENDU (RAW Protectrice 2+/Bout Portant/tireur Engagé) à partir des jets
@@ -1695,30 +1699,28 @@ export function finishRanged(
 }
 
 /**
- * Touche « accidentelle » de Projectiles sur un allié intercalé (Tir dans la mêlée, LDB 14 l.116) : un
- * tir qui aurait touché sans la pénalité de la règle dévie et frappe un allié de la cible. Reconstruit la
- * touche depuis le jet d'origine `roll` et la valeur cible SANS cette pénalité (`effTarget`) — sans
- * relancer (la touche était acquise) ; dégâts recalculés sur la victime.
+ * Touche « accidentelle » de Projectiles sur une autre victime que la cible (Tir dans la mêlée, LDB 14 l.116 ; Tirer
+ * dans le tas, LDB 14 l.106) : la touche `atk` que le jet d'origine aurait eue (`rejeuSansLaLigne`), sans le DR des
+ * lignes de DR de son origine, que son détail compte — sans relancer (la touche était acquise) ; dégâts recalculés sur
+ * la victime.
  */
 export function resolveStrayRangedHit(
   attacker: Combatant,
   victim: Combatant,
   weapon: Weapon,
-  roll: number,
-  effTarget: number,
+  atk: TestResult,
   tirage: TirageDeLocalisation,
   /** Ligne du tir d'ORIGINE : sa Difficulté est TRANSPORTÉE (c'est le même jet), et ce qui sépare
-   *  `effTarget` de la cible d'origine devient une ligne NOMMÉE — sans quoi la touche déviée
+   *  la cible de `atk` de la cible d'origine devient une ligne NOMMÉE — sans quoi la touche déviée
    *  afficherait une cible chargée sans rien pour l'expliquer (#1153 L4). */
   origine: RollBreakdown,
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
 ): AttackResult {
   const cat = catalogueDu(tirage);
-  const atk = evaluateTest(roll, cibleDuJetDeCombat(effTarget));
   const base = combatValue(attacker, 'distance', weapon, cat);
   const src = frozenDifficulty(origine);
   const porte = src.circCombined + src.mods.reduce((s, m) => s + m.value, 0);
-  const devie = effTarget - base - porte;
+  const devie = atk.target - (atk.clamped ?? 0) - base - porte;
   const compo: AttackComposition = {
     ...src,
     mods: devie ? [...src.mods, { label: 'Tir dévié', value: devie, famille: 'jet', ref: refDeRegle('tir-dans-un-combat-au-corps-a-corps') }] : src.mods,

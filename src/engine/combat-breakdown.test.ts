@@ -22,7 +22,7 @@ import {
   type ModLine,
   type RollBreakdown,
 } from './combat';
-import { evaluateTest, hydrateTR, bumpSL, cibleDuTest } from './tests';
+import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import { makeRNG } from './dice';
 import { desEnSuite } from './dice.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -216,17 +216,17 @@ describe('Atouts Dévastatrice / Percutante (LDB 62 l.244/266)', () => {
   // Sans Atout : dégâts = 8 + 2 = 10 → woundsLost 7. Dévastatrice : 8 + max(2,4)=12 → 9. Percutante : 8+2+4=14 → 11.
   const ranged = (qualities: QualityInstance[]) => ({ label: 'X', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities });
   it('Dévastatrice : dégâts utilisent max(DR, dé des unités)', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([]), 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7);
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }]), 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('De plaies atroces (qualité magique ADE II 4 l.239) = Dévastatrice : max(DR, dé des unités)', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'de-plaies-atroces' }]), 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'de-plaies-atroces' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('Percutante : +dé des unités sur les dégâts', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'percutante' }]), 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(11);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'percutante' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(11);
   });
   it('Inoffensive annule Dévastatrice et Percutante', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }, { id: 'percutante' }, { id: 'inoffensive' }]), 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }, { id: 'percutante' }, { id: 'inoffensive' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7);
   });
 });
 
@@ -272,13 +272,13 @@ describe('Taille — défense −2 DR/catégorie en parade (LDB 85 l.370)', () =
 describe('Taille — Dégâts ×N + Atouts conférés (LDB 85 l.360-361)', () => {
   const ranged = { label: 'Arc', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities: [] };
   it('attaquant Énorme (+2 cat) vs Moyen : ×2 + Dévastatrice + Percutante, AVANT soak', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged, 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7); // 8+2 −3
+    expect(resolveStrayRangedHit(mk(), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7); // 8+2 −3
     // (8 + max(2,4) + 4)×2 − 3 = 32 − 3 = 29
-    expect(resolveStrayRangedHit(mk({ size: 'enorme' }), mk(), ranged, 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(29);
+    expect(resolveStrayRangedHit(mk({ size: 'enorme' }), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(29);
   });
   it('+1 cat (Grande vs Moyen) : Dévastatrice mais pas de ×N', () => {
     // 8 + max(2,4)=12, ×1 → 12 − 3 = 9
-    expect(resolveStrayRangedHit(mk({ size: 'grande' }), mk(), ranged, 34, 52, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk({ size: 'grande' }), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
 });
 
@@ -286,7 +286,7 @@ describe('resolveStrayRangedHit — tir dévié sur un allié (LDB 14 l.116)', (
   it('touche automatiquement la victime depuis le jet d’origine (sans relancer)', () => {
     const att = mk({ label: 'Tireur' });
     const ally = mk({ label: 'Allié', wounds: blessuresDeBase(10) });
-    const res = resolveStrayRangedHit(att, ally, bow, 30, 55, { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(30, 55)); // roll 30 ≤ cible 55 → touche
+    const res = resolveStrayRangedHit(att, ally, bow, evaluateTest(30, cibleDuJetDeCombat(55)), { catalogue: cat, rng: makeRNG(1595) }, tirDOrigine(30, 55)); // roll 30 ≤ cible 55 → touche
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBeGreaterThan(0); // dégâts recalculés sur l'allié
     expect(res.location).toBeTruthy();
@@ -572,7 +572,7 @@ describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)',
     const a = mk({ id: 'a', weapons: [bow] });
     const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat).attackerDetail!; // bande Extrême (−30)
     // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.116).
-    const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, origine.roll, origine.target + 20, { catalogue: cat, rng: makeRNG(1595) }, origine).attackerDetail!;
+    const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat, rng: makeRNG(1595) }, origine).attackerDetail!;
     expect(d.difficulty, 'même jet, même Difficulté').toBe(origine.difficulty);
     expect(ligneDe(d.mods, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))?.value).toBe(20);
     expect(inexplique(d)).toBe(0);

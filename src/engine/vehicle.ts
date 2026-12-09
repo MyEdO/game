@@ -215,7 +215,7 @@ export function forcedPaceCheck(p: {
 }, cat: Catalogue = catalogueDuProcessus()): ForcedPaceResult {
   const rng = p.rng;
   const ligne = ligneAllureForcee(p.kmDejaCourus, cat);
-  const m: ModificateursDuTest = { mods: [], modsDR: [] };
+  const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(m, ligne);
   const conduite = bumpSL(
     rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, m.mods.reduce((n, l) => n + l.value, 0), undefined, cat, p.soutienConduite?.avantage),

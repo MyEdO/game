@@ -79,7 +79,8 @@ import {
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
@@ -703,7 +704,7 @@ export function composerLeJet(
   if (support.ids.length < aidants.length) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: support.ids.length }) };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, ...fiche } = jeteur;
   const { support: soutienDuCran, ...auCran } = garanti(lignes[cranDuSoutien(support)], jeteur.id, 'ligne du cran de Soutien');
-  const mods = auCran.mods?.map((m) => (m.ref?.category === RULE_REF.soutien.category && m.ref.id === RULE_REF.soutien.id ? { ...m, by: support.ids.map((id) => ({ id })) } : m));
+  const mods = auCran.mods?.map((m) => (memeSource(m.ref, refDeRegle('soutien')) ? { ...m, by: support.ids.map((id) => ({ id })) } : m));
   // CRB 076 l.115
   const avec = etendus && aidants.length ? { aidants: etendus.filter((a) => retenus.has(a.id)) } : soutienDuCran ? { support } : {};
   return { ...fiche, ...auCran, ...(mods ? { mods } : {}), ...avec };
@@ -742,7 +743,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */

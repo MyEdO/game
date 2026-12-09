@@ -637,26 +637,46 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
   dr: number;
 }
 
-/** Un modificateur de Test, de valeur ou de DR selon la rangée qui l'émet. */
-export type LigneDeModificateur = ModLine | LigneDeDR;
+/** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
+ *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
+ *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 */
+export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
+  sens: SensDuJeton;
+  cause: string;
+}
+
+/** Un modificateur de Test, de valeur, de DR ou de source selon la rangée qui l'émet. */
+export type LigneDeModificateur = ModLine | LigneDeDR | LigneDeSource;
 
 export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in l;
 
-/** Le nombre que porte une ligne, dans sa colonne. */
-export const montantDe = (l: LigneDeModificateur): number => (estLigneDeDR(l) ? l.dr : l.value);
+/** Le nombre que porte une ligne, dans sa colonne ; une source n'en porte aucun, et LÈVE. */
+export function montantDe(l: LigneDeModificateur): number {
+  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source d'${l.sens} ne porte aucun montant.`);
+  if ('dr' in l) return l.dr;
+  if ('value' in l) return l.value;
+  const jamais: never = l;
+  return jamais;
+}
 
-/** Le nombre d'une ligne tel qu'il s'affiche, signé, suivi de « DR » dans la colonne du DR. */
-export const montantAffiche = (l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'>): string =>
-  ('dr' in l ? t('difficulty.montantDR', { mod: avecSigne(l.dr) }) : avecSigne(l.value));
+/** Le montant d'une ligne tel qu'il s'affiche : signé, suivi de « DR » dans la colonne du DR, le sens d'une source. */
+export function montantAffiche(l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'> | Pick<LigneDeSource, 'sens'>): string {
+  if ('sens' in l) return t(`ecran.jet.${l.sens}`);
+  if ('dr' in l) return t('difficulty.montantDR', { mod: avecSigne(l.dr) });
+  if ('value' in l) return avecSigne(l.value);
+  const jamais: never = l;
+  return jamais;
+}
 
-/** Les modificateurs d'un Test rangés par colonne : la valeur (`mods`) et le DR (`modsDR`). */
+/** Les modificateurs d'un Test rangés par colonne : la valeur (`mods`), le DR (`modsDR`) et les sources (`sources`). */
 export interface ModificateursDuTest {
   mods: ModLine[];
   modsDR: LigneDeDR[];
+  sources: LigneDeSource[];
 }
 
 /** `m` augmenté des lignes de DR `dr`. */
-export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr] });
+export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr], sources: m.sources });
 
 /** La somme des modificateurs de DR `mods`. CRB 024 l.58-63 */
 export function sommeDesModificateursDR(mods: readonly LigneDeDR[] | undefined): number {
@@ -667,8 +687,10 @@ export function sommeDesModificateursDR(mods: readonly LigneDeDR[] | undefined):
 export function verser(m: ModificateursDuTest, ...lignes: (LigneDeModificateur | null | undefined)[]): void {
   for (const l of lignes) {
     if (!l) continue;
-    if (estLigneDeDR(l)) m.modsDR.push(l);
-    else m.mods.push(l);
+    if ('sens' in l) m.sources.push(l);
+    else if ('dr' in l) m.modsDR.push(l);
+    else if ('value' in l) m.mods.push(l);
+    else { const jamais: never = l; return jamais; }
   }
 }
 

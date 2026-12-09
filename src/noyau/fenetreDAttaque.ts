@@ -35,6 +35,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
+import type { CibleMesuree } from '../engine/tests';
 import {
   crowdMod,
   bestRangedDefense,
@@ -77,7 +78,7 @@ interface PostureDeTir { armee: boolean; sansObjet: boolean; etat: string; note:
 
 /** La ligne de l'attaquant avant le dé : le Test, sa fiche Codex, la valeur et la cible, la Difficulté composée et son
  *  texte (`difficultyText`). */
-interface AttaqueAJeter {
+interface AttaqueAJeter extends Pick<CibleMesuree, 'sources'> {
   label: string;
   labelRef: RollLabelRef;
   base: number;
@@ -301,6 +302,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
               target: Math.max(0, Math.min(100, apercu.target)),
               mods: apercu.mods,
               ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
+              ...(apercu.sources ? { sources: apercu.sources } : {}),
               difficulty: apercu.difficulty, // LDB 13 l.118 ; palier composé LDB 14 l.91-96
               difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined),
               ...(apercu.difficultyCombined != null ? { difficultyCombined: apercu.difficultyCombined } : {}),

@@ -1293,7 +1293,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       animaux: draftAnimals(veh.draft!.count, draft.e),
       rng: battleRng(),
     }, get().catalogue);
-    const gallopMods: ModificateursDuTest = { mods: [...driverLine.mods], modsDR: [] };
+    const gallopMods: ModificateursDuTest = { mods: [...driverLine.mods], modsDR: [], sources: [] };
     verser(gallopMods, res.ligne);
     const roll = res.conduite;
     if (roll.success) {
@@ -1410,7 +1410,7 @@ function forcedPaceDriver(get: Get, conducteur?: Combatant) {
 /** L'étape du km `galloped` de l'allure forcée : le `conducteur` qui tient les rênes (`forcedPaceDriver`), sinon le groupe
  *  désigne qui conduit (régime de groupe de `monoStep`). EDOC 07 l.229 ; LDB 12 l.189 */
 function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefined, kmLeft: number, galloped: number, km: number, hours: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
-  const penalite: ModificateursDuTest = { mods: [], modsDR: [] };
+  const penalite: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(penalite, ligneAllureForcee(galloped, catalogue)); // l.229, SOURCE UNIQUE avec le résolveur pur
   const modificateurDR = sommeDesModificateursDR(penalite.modsDR);
   return monoStep({

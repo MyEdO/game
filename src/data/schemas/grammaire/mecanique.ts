@@ -257,6 +257,9 @@ export const champsDAura = <P extends z.ZodType>(passive: P) => ({
 });
 export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
 
+/** Polarité d'une source d'un Test (`SensDuJeton`) : un jeton `grantReverseToken` ou une rangée de règle. CRB 024 l.50-54 */
+export const sensDuJetonSchema = enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' });
+
 /** SENS engagé par un Test (`FlowTest.sense` — Perception : vue ou ouïe), ou que touche une séquelle (op `senseLoss`). */
 export const senseSchema = enumNomme({ vue: 'la vue', ouie: "l'ouïe" });
 
@@ -1344,7 +1347,7 @@ const DECLARATIONS_D_OPS = {
    *  Désavantage appliquée d'office par la porte des jets (CRB 024 l.50-54). */
   grantReverseToken: nommerChamps(z.strictObject({
     op: z.literal('grantReverseToken'), ...sujetDuJetSchema.shape, contexte: contexteDeTestSchema.optional(), illimite: z.literal(true).optional(),
-    sens: enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' }).optional(),
+    sens: sensDuJetonSchema.optional(),
     activite: ref('activity').optional(),
     entreDeuxAventures: z.literal(true).optional(),
     sort: ref('spell').optional(),

@@ -4,7 +4,7 @@
  */
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { Combatant, CharKey } from './types';
+import { Combatant, CharKey, type LigneDeSource } from './types';
 import { avecSigne } from '../lib/avecSigne';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -32,6 +32,7 @@ import { buildActorView } from './actorView';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
+import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
@@ -374,8 +375,9 @@ export interface SupportDetail {
   /** Les SOUTIENS eux-mêmes, par id de Combattant — la provenance du bonus est une STRUCTURE, jamais
    *  un libellé composé. Rendue en micro-chips (`ModLine.by`). */
   ids: string[];
-  /** L'aide donne une source d'Avantage au Test du meneur, absent sans aidant ou au `4e`. CRB 024 l.144 */
-  avantage?: true;
+  /** La source d'Avantage que l'aide donne au Test du meneur (rangée `aide` de `soutien`), absente sans aidant ou sans
+   *  rangée en vigueur. CRB 024 l.144 */
+  avantage?: readonly [LigneDeSource];
 }
 
 /** Ligne de mod « Soutien » (LDB 12) — SOURCE UNIQUE : le bonus d'un jet de GROUPE soutenu s'affiche
@@ -387,10 +389,10 @@ export interface SupportDetail {
 export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
   if (!support || support.bonus <= 0) return undefined;
   return {
-    label: refLabel('regles', RULE_REF.soutien, undefined, cat),
+    label: refLabel('regles', refDeRegle('soutien'), undefined, cat),
     value: support.bonus,
     famille: 'jet',
-    ref: RULE_REF.soutien,
+    ref: refDeRegle('soutien'),
     by: (support.ids ?? []).map((id) => ({ id })),
   };
 }
@@ -398,7 +400,7 @@ export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = 
 /** La `cible` d'un Test que `support` soutient : aidée quand le soutien est un Avantage, intacte sinon (le bonus du `4e`
  *  est déjà fondu dans sa valeur). SOURCE UNIQUE du passage d'un soutien à l'aide d'une cible. CRB 024 l.144 */
 export function cibleSoutenue(cible: Cible, support: SupportDetail | undefined): Cible {
-  return support?.avantage ? avecSource(cible, 'aide') : cible;
+  return (support?.avantage ?? []).reduce(avecSource, cible);
 }
 
 /** Le soutien d'un Test étendu tel qu'il entre dans le Test du meneur : le bonus du `4e` ; au `5e`, aucun, l'aide d'un
@@ -470,12 +472,13 @@ export function aidantsEligibles(
     && (eligible ? eligible(c) : true));
 }
 
-/** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : au `4e`, le
- *  bonus des premiers sous le plafond (`ids.length === count`) ; au `5e`, l'Avantage de tous. LDB 12 l.198 ;
- *  CRB 024 l.144-146 */
+/** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
+ *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des premiers sous le
+ *  plafond (`ids.length === count`). LDB 12 l.198 ; CRB 024 l.144-146 */
 export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
-  // CRB 024 l.144
-  if (coeurDeLaPartie(cat) === '5e') return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: true as const } : {}) };
+  const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
+  if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
+  if (aide) return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: [aide] as const } : {}) };
   const b = assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujet, undefined, cat), undefined, cat));
   return { count: b / 10, bonus: b, ids: aidants.slice(0, b / 10) };
 }

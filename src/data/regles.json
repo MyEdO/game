@@ -47,7 +47,41 @@
       "book": "livre-de-base",
       "page": 155,
       "note": "LDB 12 « Soutien » / « Limites du Soutien »"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "024",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "getting-help",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "55ec9cddb5c78c70"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 132,
+          "note": "CRB 024 l.144"
+        },
+        "rangees": [
+          {
+            "id": "aide",
+            "label": "Aide",
+            "sens": "avantage",
+            "famille": "jet"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sombre-pacte",

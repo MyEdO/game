@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeBruteDe, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/mecanique';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { estLigneDeDR, modificateurDeDifficulte, type LigneDeModificateur, type ModLine } from './types';
+import { modificateurDeDifficulte, type LigneDeModificateur, type ModLine } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { findTierEntry } from './tables';
 import {
@@ -58,17 +58,19 @@ const ECHELLE_DU_PALIER: Record<Coeur, 'valeur' | 'dr'> = { '4e': 'valeur', '5e'
 /** Le cœur des livres qui n'en déclarent aucun, les suppléments, que l'Appendice I convertit. CRB 116 l.3-19 */
 const COEUR_DES_SUPPLEMENTS: Coeur = '4e';
 
-/** Une rangée en vigueur sous un catalogue : la rangée de la fiche effective, son échelle et son modificateur. */
+/** Une rangée en vigueur sous un catalogue : la rangée de la fiche effective, son échelle et son modificateur, nul pour
+ *  une source (`sens`), qui n'en porte aucun. */
 export interface RangeeEnVigueur {
   readonly id: string;
   readonly rangee: RangeeDeRegleData;
-  readonly echelle: 'valeur' | 'dr';
+  readonly echelle: 'valeur' | 'dr' | 'source';
   readonly mod: number;
 }
 
 /** Le modificateur de la rangée `r` sous `coeur`, converti par l'Appendice I quand son livre est d'un autre cœur.
  *  LDB 12 l.92-94 ; CRB 024 l.67-75 ; CRB 116 l.17-19 */
 function lecture(r: RangeeDeRegleData, coeur: Coeur, converti: boolean): Pick<RangeeEnVigueur, 'echelle' | 'mod'> {
+  if (r.sens !== undefined) return { echelle: 'source', mod: 0 };
   if (r.dr !== undefined) return { echelle: 'dr', mod: r.dr };
   if (r.palier !== undefined) return { echelle: ECHELLE_DU_PALIER[coeur], mod: modificateurDeDifficulte(r.palier, coeur) };
   return converti ? { echelle: 'dr', mod: r.valeur! / 10 } : { echelle: 'valeur', mod: r.valeur! };
@@ -110,17 +112,20 @@ export interface LectureDeRangee {
   canal?: Exclude<PorteeDAssaut, 'all'>;
 }
 
-const ligne = (id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur =>
-  (echelle === 'dr'
-    ? { label: r.label, famille: r.famille, ref: refDeRegle(id), dr: mod }
-    : { label: r.label, famille: r.famille, ref: refDeRegle(id), value: mod });
+function ligne(id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur {
+  switch (echelle) {
+    case 'source': return { label: r.label, famille: r.famille, ref: refDeRegle(id), sens: r.sens!, cause: `regles/${id}/${r.id}` };
+    case 'dr': return { label: r.label, famille: r.famille, ref: refDeRegle(id), dr: mod };
+    case 'valeur': return { label: r.label, famille: r.famille, ref: refDeRegle(id), value: mod };
+  }
+}
 
 const vise = (r: RangeeEnVigueur, canal: LectureDeRangee['canal']): boolean =>
   canal === undefined || r.rangee.canal === undefined || r.rangee.canal === 'all' || r.rangee.canal === canal;
 
 /**
- * La ligne de la rangée `cle` de la règle `id` : libellé, famille et renvoi de la fiche, de valeur ou de DR selon la
- * rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré)
+ * La ligne de la rangée `cle` de la règle `id` : libellé, famille et renvoi de la fiche, de valeur, de DR ou de source
+ * selon la rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré)
  * ou ne vise pas le `canal` lu.
  */
 export function ligneDeRegle<R extends RegleChiffree>(
@@ -130,13 +135,13 @@ export function ligneDeRegle<R extends RegleChiffree>(
   return r && vise(r, opts.canal) ? ligne(id, r, opts.ajuste ? opts.ajuste(r.mod) : r.mod) : null;
 }
 
-/** `ligneDeRegle` d'un lecteur dont le Test n'a pas de colonne de DR : une rangée en vigueur de DR y est une donnée que ce
- *  lecteur ne sait pas compter, et LÈVE. */
+/** `ligneDeRegle` d'un lecteur dont le Test n'a que la colonne de valeur : une rangée en vigueur de DR ou de source y est
+ *  une donnée que ce lecteur ne sait pas compter, et LÈVE. */
 export function ligneDeValeur<R extends RegleChiffree>(
   id: R, cle: RangeeDe<R>, opts: LectureDeRangee = {}, cat: Catalogue = catalogueDuProcessus(),
 ): ModLine | null {
   const l = ligneDeRegle(id, cle, opts, cat);
-  if (l && estLigneDeDR(l)) throw new Error(`Règle « ${id} » : la rangée « ${cle} » est de DR sous ce catalogue, et son lecteur n'a pas de colonne de DR.`);
+  if (l && !('value' in l)) throw new Error(`Règle « ${id} » : la rangée « ${cle} » n'est pas de valeur sous ce catalogue, et son lecteur n'a que la colonne de valeur.`);
   return l;
 }
 

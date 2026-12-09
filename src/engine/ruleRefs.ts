@@ -78,6 +78,8 @@ export type RuleId =
   | 'tests-opposes'
   | 'rapide'
   | 'commandant-d-equipe'
+  /** CRB 021 l.63 */
+  | 'battement'
   | 'exposition'
   | 'faim-et-soif'
   | 'encombrement'
@@ -134,6 +136,7 @@ export const RANGEES_DE_REGLE = {
   'allonge-longueur-d-arme': ['arme-plus-longue'],
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
   avantage: ['par-point'],
+  soutien: ['aide'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;
@@ -173,7 +176,6 @@ export type TestDe<R extends RegleATest> = (typeof TESTS_DE_REGLE)[R][number];
 export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gelerLaConstante({
   'combat-deux-armes': { category: 'regles', id: 'combat-deux-armes' },
   charger: { category: 'regles', id: 'charger' },
-  soutien: { category: 'regles', id: 'soutien' },
   'sombre-pacte': { category: 'regles', id: 'sombre-pacte' },
   chance: { category: 'characteristics', id: 'chance' },
   'benediction-de-chance': { category: 'spells', id: 'benediction-de-chance' },
@@ -183,6 +185,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'tests-opposes': { category: 'regles', id: 'tests-opposes' },
   rapide: { category: 'qualities', id: 'rapide' },
   'commandant-d-equipe': { category: 'talents', id: 'commandant-d-equipe' },
+  battement: { category: 'talents', id: 'battement' },
   exposition: { category: 'regles', id: 'exposition' },
   'faim-et-soif': { category: 'regles', id: 'faim-et-soif' },
   encombrement: { category: 'regles', id: 'encombrement' },

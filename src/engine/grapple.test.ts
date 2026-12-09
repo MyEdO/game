@@ -121,7 +121,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
       { label: 'À Terre', value: 20, famille: 'circonstance' },
     ];
     expect(combineMods(satures, cat)).toBe(60);
-    const avecLeTiers: ModificateursDuTest = { mods: [...satures], modsDR: [] };
+    const avecLeTiers: ModificateursDuTest = { mods: [...satures], modsDR: [], sources: [] };
     verser(avecLeTiers, m);
     expect(combineMods(avecLeTiers.mods, cat), 'absorbé : +60 (en famille `jet` : +85)').toBe(60);
     // Hors saturation, le classement ne déplace aucun chiffre.

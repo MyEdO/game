@@ -3086,11 +3086,14 @@ const CODEX_SPECS = {
       const sections: CodexSection[] = [
         ...(enVigueur.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
-          rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => ({
-            t: 'kv', k: rangee.label,
-            v: rangee.palier !== undefined ? libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat))
-              : montantAffiche(echelle === 'dr' ? { dr: mod } : { value: mod }),
-          })),
+          rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => {
+            if (rangee.palier !== undefined) return { t: 'kv', k: rangee.label, v: libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat)) };
+            switch (echelle) {
+              case 'source': return { t: 'kv', k: rangee.label, v: montantAffiche({ sens: rangee.sens! }) };
+              case 'dr': return { t: 'kv', k: rangee.label, v: montantAffiche({ dr: mod }) };
+              case 'valeur': return { t: 'kv', k: rangee.label, v: montantAffiche({ value: mod }) };
+            }
+          }),
         }] : []),
         ...(r.tests?.length ? [{
           title: tr('codex.fiche.testsNommes'), layout: 'list' as const,

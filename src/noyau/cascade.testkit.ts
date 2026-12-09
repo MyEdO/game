@@ -13,7 +13,7 @@ import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
 import { modificateurDeDifficulte, type Difficulty } from '../engine/types';
 import type { ModLine } from '../engine/combat';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import { texteDe } from '../engine/journal.testkit';
@@ -70,7 +70,7 @@ export function jetDe(st: CascadeStep, heroId?: string): LigneJugeable & { label
 /** Le Soutien (LDB 12) porté par une ligne, tel qu'il s'AFFICHE : la ou les lignes de mod identifiées
  *  par leur RÈGLE (`soutienMod` — `ref`), jamais par leur libellé. `0` si la ligne n'en porte pas. */
 export function soutienDe(st: LigneJugeable): number {
-  return lignesDe(st.mods, RULE_REF.soutien).reduce((sum, m) => sum + m.value, 0);
+  return lignesDe(st.mods, refDeRegle('soutien')).reduce((sum, m) => sum + m.value, 0);
 }
 
 /** Dé NATUREL que le banc POSE sur une rangée de Test (étape mono, ou `rangee` d'une bande), sur la TABLE

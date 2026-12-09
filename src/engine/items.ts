@@ -28,6 +28,7 @@ import {
   type PerteSansEquipe,
   type ActiveEffect,
   estLigneDeDR,
+  montantDe,
 } from './types';
 import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
@@ -1042,13 +1043,13 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
   const ligne = garanti(ligneDeRegle(RETENUE, 'retenue', undefined, cat), RETENUE, 'rangée en vigueur de la retenue');
   const retenue: ActiveEffect = {
     label: gantelet.label, bonus: 0, duration: { scale: 'rounds', left: ROUNDS_DE_RETENUE },
-    ...(estLigneDeDR(ligne) ? { testModDR: ligne.dr } : { testMod: ligne.value }),
+    ...(estLigneDeDR(ligne) ? { testModDR: ligne.dr } : { testMod: montantDe(ligne) }),
     testModChar, testModHand: main, source,
   };
   applyActiveEffect(c, retenue, a, cat);
   const op: OpAppliquee = estLigneDeDR(ligne)
     ? { op: 'charDRBonus', characteristic: testModChar, bonus: ligne.dr }
-    : { op: 'testMod', amount: ligne.value, characteristic: testModChar, weaponHand: main };
+    : { op: 'testMod', amount: montantDe(ligne), characteristic: testModChar, weaponHand: main };
   a.push(entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 }, { entite: source }));
   return true;
 }

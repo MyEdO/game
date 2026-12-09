@@ -15,16 +15,17 @@ import { document } from '../grammaire/document';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { porteeDAssautSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { porteeDAssautSchema, sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
 
 /** Une rangée chiffrée : le PALIER que le livre nomme (« Accessible (+20) »), la VALEUR nue qu'il
- *  donne (« bonus de +20 ») ou le DR qu'il donne (« +1 SL »), un seul des trois. `famille` est celle de la ligne
+ *  donne (« bonus de +20 »), le DR qu'il donne (« +1 SL ») ou le SENS d'une source d'Avantage ou de
+ *  Désavantage, sans montant, un seul des quatre. `famille` est celle de la ligne
  *  émise (`LDB 14 l.48`) ; `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne
  *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
- *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes. CRB 024 l.67-75 ;
+ *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes. CRB 024 l.50-54, l.67-75 ;
  *  CRB 086 l.126 ; CRB 036 l.153-171 */
 const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -32,6 +33,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   palier: difficultySchema.optional(),
   valeur: z.number().optional(),
   dr: z.number().int().optional(),
+  sens: sensDuJetonSchema.optional(),
   famille: enumNomme(
     { circonstance: 'Circonstance', jet: 'Jet' },
     { circonstance: 'Comptée dans le plafond des Difficultés (`LDB 14 l.48`)', jet: 'Hors plafond (`LDB 14 l.48`)' },
@@ -41,8 +43,8 @@ const rangeeSchema = nommerChamps(z.strictObject({
   plafondMetres: z.number().optional(),
   canal: porteeDAssautSchema.optional(),
 }).superRefine((r, ctx) => {
-  if ([r.palier, r.valeur, r.dr].filter((x) => x !== undefined).length !== 1)
-    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\` ou \`dr\`.` });
+  if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
+    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
   if (r.plafond !== undefined && r.plafondMetres !== undefined)
     ctx.addIssue({ code: 'custom', path: ['plafondMetres'], message: `rangée « ${r.id} » : \`plafond\` ou \`plafondMetres\`, pas les deux.` });
 }), {
@@ -51,6 +53,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   palier: { label: 'Palier de Difficulté', hint: 'Le palier nommé par le livre ; le modificateur en dérive' },
   valeur: { label: 'Modificateur', hint: 'Le nombre nu donné par le livre, quand il ne nomme aucun palier' },
   dr: { label: 'DR', hint: 'Le modificateur de DR donné par le livre' },
+  sens: { label: 'Source', hint: 'Une source d’Avantage ou de Désavantage, sans montant' },
   famille: { label: 'Famille' },
   seuil: { label: 'Seuil', hint: 'Plancher de la grandeur qui sélectionne la rangée' },
   plafond: { label: 'Plafond', hint: 'Plafond de la grandeur qui sélectionne la rangée' },

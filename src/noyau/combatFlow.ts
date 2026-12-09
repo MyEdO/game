@@ -58,7 +58,6 @@ import {
   type LigneDeModificateur,
   type ModificateursDuTest,
   avecDR,
-  estLigneDeDR,
 } from '../engine/types';
 import { brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
@@ -386,7 +385,8 @@ import {
   seuilsDesPaliers,
   type VainqueurOppose,
   type TestResult,
-  avecModificateur,
+  type CibleMesuree,
+  rejeuSansLaLigne,
   cibleDuJetDeCombat,
   ISSUE_AVANT_LE_JET,
 } from '../engine/tests';
@@ -1132,7 +1132,7 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
 export function strayShotVictim(res: AttackResult, attacker: Combatant, target: Combatant, battle: BattleState, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant | null {
   const penalite = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', undefined, cat);
   if (res.hit || !res.attackerDetail || !penalite) return null;
-  if (!evaluateTest(res.attackerRoll, avecModificateur(cibleBrute(res.attackerDetail), -penalite.value), undefined, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
+  if (!rejeuSansLaLigne(res.attackerDetail, penalite, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
   const allies = engagesDe(target, battle.combatants).filter((c) => c.kind === attacker.kind);
   return allies.length ? allies[rng.int(0, allies.length - 1)] : null;
 }
@@ -1503,8 +1503,9 @@ export function resolveAttack(
       if (res.hit && crowd.length) {
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
-        const rescued = !evaluateTest(res.attackerRoll, avecModificateur(cibleBrute(ad), -(cm && !estLigneDeDR(cm) ? cm.value : 0)), undefined, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
-        const stray = resolveStrayRangedHit(attacker, victim, weapon, res.attackerRoll, rescued ? res.attackerRoll : ad.target, { rng: battleRng(), catalogue: cat }, ad, withhold);
+        const rescued = !!cm && !('sens' in cm) && !rejeuSansLaLigne(ad, cm, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
+        const atk = evaluateTest(res.attackerRoll, cibleDuJetDeCombat(rescued ? res.attackerRoll : ad.target), undefined, getTestPolicy(cat));
+        const stray = resolveStrayRangedHit(attacker, victim, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim };
       }
@@ -1530,10 +1531,11 @@ function tirDevieDansLaMelee(
   inMelee: boolean, withhold: boolean | undefined, cat: Catalogue,
 ): { res: AttackResult; victim?: Combatant } {
   const ally = inMelee ? strayShotVictim(res, attacker, target, grille, battleRng(), cat) : null;
-  if (!ally) return { res };
+  const penalite = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', undefined, cat);
+  if (!ally || !penalite) return { res };
   const ad = res.attackerDetail!;
-  const cible = ad.target - (ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', undefined, cat)?.value ?? 0);
-  const stray = resolveStrayRangedHit(attacker, ally, weapon, res.attackerRoll, cible, { rng: battleRng(), catalogue: cat }, ad, withhold);
+  const atk = rejeuSansLaLigne(hydrateAttackTR(ad, cat), penalite, getTestPolicy(cat));
+  const stray = resolveStrayRangedHit(attacker, ally, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
   stray.incidents = [{ id: 'tirDevieDansLaMelee' }];
   return { res: stray, victim: ally };
 }
@@ -1583,7 +1585,7 @@ export function resolveDualSecond(
     actor: attacker, difficulty: 'intermediaire', combat: { kind: 'melee', weapon: arme },
     surLaCible: m.mods, plafond: 'difficultes',
   }, cat).target;
-  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, cibleDuJetDeCombat(toHit), valeur, target, 'melee', cat);
+  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat);
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(m, cat);
@@ -1621,7 +1623,7 @@ export function ciblesDeLaDoubleFrappe(s: Jeu): Combatant[] {
 /** Aperçu d'attaque (R4) : la valeur de toucher (cible du d100) et sa décomposition de modificateurs, SANS
  *  tirer le dé. Rejoue le MÊME `attackEnv` + `attackModifiers` que la résolution → l'aperçu ne ment jamais.
  *  `inRange` = cible atteignable (mêlée : Allonge ; tir : dans une bande de portée) ; `blocked` = tir sans LdV. */
-export interface AttackPreview {
+export interface AttackPreview extends Pick<CibleMesuree, 'sources'> {
   weapon: Weapon; kind: 'melee' | 'distance'; inRange: boolean; blocked: boolean; target: number; mods: ModLine[];
   modsDR?: LigneDeDR[];
   /** Difficulté du jet d'attaque, POSÉE À LA SOURCE — LDB 13 l.118 : « Lors d'un Combat, les Difficultés
@@ -1677,7 +1679,7 @@ export function previewAttack(
   // (`clampTarget`). La Difficulté RENDUE est celle du monteur, jamais celle déclarée à l'entrée.
   const line = rollLine({
     actor: attacker, difficulty: 'intermediaire', combat: { kind, weapon },
-    surLaCible: m.mods, plafond: 'difficultes',
+    surLaCible: m.mods, plafond: 'difficultes', sources: m.sources,
   }, catalogueDu(get()));
   const modsDR = [...m.modsDR, ...visibiliteDeLAttaque(get, weapon, dist * mpt, opts?.tirIndirect)];
   return {

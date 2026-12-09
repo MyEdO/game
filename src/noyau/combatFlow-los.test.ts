@@ -141,7 +141,7 @@ describe('strayShotVictim — tir dévié vers un allié (LDB 14 l.116)', () => 
   const ally = { id: 'ALLY', kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant;
   const tgt = target({ pos: { x: 6, y: 0 }, engagedWith: ['ALLY'] });
   const battle = { combatants: [att, tgt, ally] } as any;
-  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { target: t } }) as any;
+  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t } }) as any;
 
   it('le -20 a fait rater (jet ≤ cible+20) + allié Engagé → redirige vers l’allié', () => {
     expect(strayShotVictim(miss(40, 30), att, tgt, battle, makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20

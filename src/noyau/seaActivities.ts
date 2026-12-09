@@ -318,7 +318,7 @@ function etatDEntretien(get: Get): EtatDEntretien | PlayerText {
   const pending = s.pendingSeaActivities;
   if (!pending) return t('sact.entretienIndisponible');
 
-  const mod: ModificateursDuTest = { mods: [], modsDR: [] };
+  const mod: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (pending.escale !== undefined) {
     const port = currentPort(get);
     if (refusAQuai(s) || port?.placeId !== pending.escale) return t('port.pasAQuai');
