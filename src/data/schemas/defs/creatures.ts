@@ -28,6 +28,7 @@ import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { estObjet } from '../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../engine/statEntry';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 
 export const file = 'creatures.json';
 export const famille = 'entite';
@@ -112,6 +113,15 @@ const champs = {
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
+    /** PX ajoutés à la valeur du profil (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). MyEdO/game#6552 */
+    ajustement: z.number().int().optional(),
+    provenanceDeLAjustement: provenanceDeValeurSchema.optional(),
+};
+
+/** Refuse un `ajustement` sans sa provenance. MyEdO/game#6552 */
+const ajustementProuve = (e: Record<string, unknown>, ctx: z.RefinementCtx): void => {
+  if (e.ajustement !== undefined && e.provenanceDeLAjustement === undefined)
+    ctx.addIssue({ code: 'custom', path: ['provenanceDeLAjustement'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de l’ajustement de la valeur.' });
 };
 
 const doc = document(
@@ -154,6 +164,8 @@ const doc = document(
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
+    ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
+    provenanceDeLAjustement: { label: 'Provenance de l’ajustement' },
     competenceDuCavalier: {
       label: 'Compétence exigée du cavalier',
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',
@@ -170,7 +182,7 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }).superRefine(sansTraitAussiFacultatif), (lire) => {
+      }).superRefine(sansTraitAussiFacultatif).superRefine(ajustementProuve), (lire) => {
         const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
         return (e, ctx) => {
           const decritArmure = Array.isArray(e.trappings) && e.trappings.some((p: unknown) => estObjet(p) && p.decritLeTraitArmure === true);

@@ -6,6 +6,10 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
 import { buildWeapon, emptyArmour } from '../../engine/items';
+import type { MatiereDArmure } from '../../data/schemas/grammaire/valeurs';
+import { spawnEnemy } from '../monde/spawn';
+import type { PorteurDeFiche } from '../../engine/statblock';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
 import { formeDuCombattant, porteeDuCombattant, vehiculeDuCombattant } from './combattant';
 
@@ -36,6 +40,7 @@ const PIECE_GANTS = 'combattant-piece-gants' as Id<'gardeRobe', 'piece'>;
 const PIECE_CHEMISE = 'combattant-chemise' as Id<'gardeRobe', 'piece'>;
 const FORME = 'combattant-forme' as Id<'apparence', typeof RACINE_D_APPARENCE>;
 const OBJET_GANTS = 'combattant-objet-gants' as Id<'trapping'>;
+const OBJET_PLASTRON = 'combattant-objet-plastron' as Id<'trapping'>;
 const ARME = 'combattant-arme' as Id<'trapping'>;
 const ARME_RANGEE = 'combattant-arme-rangee' as Id<'trapping'>;
 const RANGEMENT = 'combattant-rangement' as Id<'gardeRobe', 'emplacement'>;
@@ -64,6 +69,8 @@ const gardeRobe = { type: 'garde-robe' } as const;
 const trappings = { type: 'trappings', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
 const groupes = { type: 'weaponGroups', kind: 'armour', source: SOURCE } as const;
 const traitNaval = { type: 'naval-traits', desc: 'Trait de fixture.' } as const;
+const groupeCuir = { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', matiere: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } } as const;
+const groupeMetal = { ...groupes, id: GROUPE_METAL, label: 'Métal de test', matiere: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } } as const;
 const mutation = { id: 'combattant-mutation', type: 'mutations', label: 'Mutation de test', kind: 'physique', desc: 'Mutation de fixture.' } as const;
 
 const cat = catalogueDeTest({
@@ -119,6 +126,7 @@ const cat = catalogueDeTest({
     { ...trappings, id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
     { ...trappings, id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
     { ...trappings, id: OBJET_CASQUE, label: 'Casque de test', categorie: 'armor', loc: 'Tête' },
+    { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, loc: 'Corps' },
   ],
   'talents.json': [
     { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
@@ -128,8 +136,8 @@ const cat = catalogueDeTest({
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'weaponGroups.json': [
-    { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', matiere: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } },
-    { ...groupes, id: GROUPE_METAL, label: 'Métal de test', matiere: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } },
+    groupeCuir,
+    groupeMetal,
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
   'materials.json': [
@@ -163,6 +171,11 @@ const objet = (id: string, etat: Partial<ItemInstance> = {}): ItemInstance => ({
 const armureDeCuir = objet('combattant-armure-cuir', { kind: 'armor', subType: GROUPE_CUIR, locs: ['corps', 'brasG'] });
 const armureDeMetal = objet('combattant-armure-metal', { kind: 'armor', subType: GROUPE_METAL, locs: ['corps'] });
 const gants = objet(OBJET_GANTS);
+
+const traitArmure = {
+  id: 'combattant-trait-armure', type: 'traits', label: 'Armure de test', desc: 'Trait de fixture.',
+  source: SOURCE, parLocalisation: true, indice: { label: 'Indice' },
+} as const;
 
 const pieces = (c: Combatant, catalogue: Catalogue) =>
   porteeDuCombattant(c, catalogue)!.portees.flatMap((p) => p.cle.champ === 'piece'
@@ -292,7 +305,7 @@ describe('porteeDuCombattant', () => {
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), masquee).map((p) => [p.piece, p.par])).toEqual([[PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
-  it('porte la pièce d’un objet et celle de la tenue de sa carrière sous la variante qu’en porte la tenue de sa race, après celle de sa carrière (#6464)', () => {
+  it('porte la pièce d’un objet et celle de la tenue de sa carrière sous la variante qu’en porte la tenue de sa carrière, jamais sous celle de la tenue de sa race (#6485)', () => {
     const MORION = 'combattant-morion' as Id<'gardeRobe', 'variante'>;
     const BOURGUIGNOTE = 'combattant-bourguignote' as Id<'gardeRobe', 'variante'>;
     const TENUE_DE_RACE = 'combattant-tenue-de-race' as Id<'gardeRobe', 'tenue'>;
@@ -307,9 +320,9 @@ describe('porteeDuCombattant', () => {
         { ...gardeRobe, id: BOURGUIGNOTE, kind: 'variante', label: 'Bourguignote de test', piece: { id: PIECE_CASQUE } },
       ] });
     const casque = objet(OBJET_CASQUE, { kind: 'armor' });
-    expect(pieces(heros({ items: [casque] }), varie).map((p) => [p.piece, p.par])).toEqual([[MORION, OBJET_CASQUE]]);
+    expect(pieces(heros({ items: [casque] }), varie).map((p) => [p.piece, p.par])).toEqual([[PIECE_CASQUE, OBJET_CASQUE]]);
     expect(pieces(heros({ career: CARRIERE, items: [casque] }), varie).map((p) => [p.piece, p.par]))
-      .toEqual([[MORION, OBJET_CASQUE], [CHEMISE_DE_RACE, TENUE], [PIECE_GANTS, TENUE]]);
+      .toEqual([[BOURGUIGNOTE, OBJET_CASQUE], [PIECE_CHEMISE, TENUE], [PIECE_GANTS, TENUE]]);
   });
 
   it('ne porte pas la pièce d’un objet que masque la tenue de sa carrière, et porte les autres (#6455)', () => {
@@ -335,8 +348,6 @@ describe('porteeDuCombattant', () => {
     const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
     const equipe = heros({ items: [armureDeCuir] });
     expect(pieces(equipe, cat)).toEqual(attendues);
-    expect(porteeDuCombattant(equipe, cat)!.portees.filter((p) => p.cle.champ === 'piece').map((p) => p.groupeDArmure))
-      .toEqual([GROUPE_CUIR, GROUPE_CUIR]);
     expect(pieces(heros({ items: [{ ...armureDeCuir, teinte: 'teinte-personnelle' }] }), cat))
       .toEqual(attendues.map((p) => ({ ...p, teinte: 'teinte-personnelle' })));
   });
@@ -348,20 +359,39 @@ describe('porteeDuCombattant', () => {
     ]);
   });
 
+  describe('les variantes de pièces du Groupe d’armure (#6485)', () => {
+    const VESTE_DE_METAL = 'combattant-veste-de-metal' as Id<'gardeRobe', 'variante'>;
+    const VESTE_DE_TENUE = 'combattant-veste-de-tenue' as Id<'gardeRobe', 'variante'>;
+    const varie = catalogueDeTest({ ...livreDe(cat),
+      'weaponGroups.json': [groupeCuir, { ...groupeMetal, variantesPieces: { [PIECE_VESTE]: { id: VESTE_DE_METAL } } }],
+      'garde-robe.json': [
+        ...cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, variantesPieces: { [PIECE_VESTE]: { id: VESTE_DE_TENUE } } } : e)),
+        { ...gardeRobe, id: VESTE_DE_METAL, kind: 'variante', label: 'Veste de métal de test', piece: { id: PIECE_VESTE } },
+        { ...gardeRobe, id: VESTE_DE_TENUE, kind: 'variante', label: 'Veste de tenue de test', piece: { id: PIECE_VESTE } },
+      ] });
+    const nu = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
+
+    it('une armure porte chaque pièce sous la variante qu’en nomme son Groupe, armure de statbloc comprise, et la pièce elle-même sans elle', () => {
+      expect(pieces(heros({ items: [armureDeMetal] }), varie).map((p) => p.piece)).toEqual([VESTE_DE_METAL]);
+      expect(pieces({ ...nu, armour: { ...nu.armour, corps: 3 } }, varie).map((p) => p.piece)).toEqual([VESTE_DE_METAL]);
+      expect(pieces(heros({ items: [armureDeCuir] }), varie).map((p) => p.piece)).toEqual([PIECE_VESTE, PIECE_MANCHE]);
+    });
+
+    it('la variante qu’en porte la tenue de sa carrière l’emporte sur celle du Groupe', () => {
+      expect(pieces(heros({ career: CARRIERE, items: [armureDeMetal] }), varie).filter((p) => p.par === armureDeMetal.trappingId).map((p) => p.piece)).toEqual([VESTE_DE_TENUE]);
+    });
+  });
+
   it('montre l’armure de statbloc déclarée portée au palier atteint, à défaut d’armure équipée', () => {
     const nu = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
     const c = { ...nu, armour: { ...nu.armour, corps: 3 } };
     expect(pieces(c, cat)).toEqual([{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }]);
-    expect(porteeDuCombattant(c, cat)!.portees.find((p) => p.cle.id === PIECE_VESTE)?.groupeDArmure).toBe(GROUPE_METAL);
     expect(pieces({ ...c, appearanceOverride: { armurePortee: false } }, cat)).toEqual([]);
     expect(pieces({ ...c, items: [armureDeCuir] }, cat).map((p) => p.teinte)).toEqual([TEINTE_CUIR, TEINTE_CUIR]);
   });
 
   it('projette l’armure de trait et l’emblème de la créature sous le catalogue qui les définit', () => {
-    const trait = {
-      id: 'combattant-trait-armure', type: 'traits', label: 'Armure de test', desc: 'Trait de fixture.',
-      source: SOURCE, parLocalisation: true, indice: { label: 'Indice' },
-    } as const;
+    const trait = traitArmure;
     const creature = cat['creatures.json'][0];
     const prive = catalogueDeTest({
       ...livreDe(cat),
@@ -375,6 +405,66 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant(c, prive)!.embleme).toEqual({ id: EMBLEME });
     expect(pieces(c, cat)).toEqual([]);
     expect(porteeDuCombattant(c, cat)!.embleme).toBeUndefined();
+  });
+
+  describe('l’armure que décrit le Trait Armure (#6487)', () => {
+    const SANS_DECLARATION = 'combattant-creature-sans-declaration';
+    const creature = cat['creatures.json'][0];
+    const decrit = catalogueDeTest({
+      ...livreDe(cat),
+      'traits.json': [traitArmure],
+      'creatures.json': [creature, { ...creature, id: SANS_DECLARATION, appearance: { species: ESPECE_DE_RENDU } }],
+    });
+    const cuirasse = (matiere?: MatiereDArmure) => combattantDeTest({
+      creatureId: SANS_DECLARATION, species: ESPECE_DE_RENDU,
+      traits: [{ id: traitArmure.id, parLocalisation: { ...emptyArmour(), corps: 3 }, ...(matiere ? { matiere } : {}) }],
+    });
+    const statbloc = [{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }];
+    const VESTE_DE_METAL = 'combattant-veste-de-metal-decrite' as Id<'gardeRobe', 'variante'>;
+    const decritVarie = catalogueDeTest({
+      ...livreDe(decrit),
+      'weaponGroups.json': [groupeCuir, { ...groupeMetal, variantesPieces: { [PIECE_VESTE]: { id: VESTE_DE_METAL } } }],
+      'garde-robe.json': [...decrit['garde-robe.json'], { ...gardeRobe, id: VESTE_DE_METAL, kind: 'variante', label: 'Veste de métal décrite de test', piece: { id: PIECE_VESTE } }],
+    });
+
+    it('sans déclaration, porte l’armure de statbloc d’un Trait Armure dont la matière lue n’est pas la peau', () => {
+      expect(pieces(cuirasse('metal'), decrit)).toEqual(statbloc);
+      expect(pieces(cuirasse('peau'), decrit)).toEqual([]);
+      expect(pieces(cuirasse(), decrit)).toEqual([]);
+    });
+
+    it('un refus déclaré (`armurePortee: false`) l’emporte sur la matière lue', () => {
+      expect(pieces({ ...cuirasse('metal'), appearanceOverride: { armurePortee: false } }, decrit)).toEqual([]);
+    });
+
+    it('porte les pièces que le profil de son porteur décrit par le Trait, au Groupe de leur trapping, sauf devant une armure équipée', () => {
+      const porteurDeFiche: PorteurDeFiche = { statblock: { type: 'statblock', label: 'Statbloc de test', char: {}, trappings: [{ id: OBJET_PLASTRON, decritLeTraitArmure: true }] } };
+      const c = { ...cuirasse('metal'), porteurDeFiche };
+      expect(pieces(c, decrit)).toEqual([{ piece: PIECE_VESTE, par: OBJET_PLASTRON, teinte: TEINTE_METAL }]);
+      expect(pieces(c, decritVarie).map((p) => p.piece), 'la pièce prend la variante que nomme le Groupe de son trapping').toEqual([VESTE_DE_METAL]);
+      expect(pieces({ ...c, items: [armureDeCuir] }, decrit).map((p) => p.par)).toEqual([armureDeCuir.trappingId, armureDeCuir.trappingId]);
+    });
+  });
+
+  describe('les créatures du Bestiaire cuirassées par leur Trait Armure (#6487)', () => {
+    const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }))!.portees.filter((p) => p.cle.champ === 'piece');
+
+    it('le chef de guerre du Chaos porte les pièces de chacun des trappings que décrit son Trait, au Groupe de chacun', () => {
+      const decrits = entreeDe('creatures', 'guerrier-du-chaos-chef-de-guerre', catalogueDuProcessus())!.trappings.flatMap((r) => ('decritLeTraitArmure' in r ? [r.id] : []));
+      const portees = piecesDe('guerrier-du-chaos-chef-de-guerre');
+      expect(decrits).toHaveLength(3);
+      expect(portees.map((p) => p.par?.id)).toEqual(decrits);
+      const variantesDuGroupe = (id: string): Readonly<Record<string, { id: string } | undefined>> => entreeDe('weaponGroups', entreeDe('trappings', id, catalogueDuProcessus())!.subType?.id, catalogueDuProcessus())?.variantesPieces ?? {};
+      expect(portees.map((p) => p.cle.id), 'chaque pièce sous la variante qu’en nomme le Groupe de son trapping')
+        .toEqual(portees.map((p) => variantesDuGroupe(p.par!.id)[('racine' in p.cle && p.cle.racine) || p.cle.id]?.id ?? p.cle.id));
+    });
+
+    it('les seigneurs de guerre portent l’armure de statbloc de leur Trait Armure de métal', () => {
+      const portees = piecesDe('seigneurs-de-guerre');
+      expect(portees.length).toBeGreaterThan(0);
+      expect(portees.every((p) => p.par === undefined)).toBe(true);
+      expect(portees.some((p) => 'racine' in p.cle && p.cle.racine !== undefined), 'au moins une pièce sous la variante du Groupe de son palier').toBe(true);
+    });
   });
 
   it('résout en palette les couleurs de la race, de la créature puis de l’auteur, et suit la priorité des sexes (#5411)', () => {

@@ -53,6 +53,7 @@ import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import { apportAtteint, croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
@@ -354,6 +355,20 @@ export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
   return libelleOuAbsence(map ? placeById(map, id) : undefined, 'lieu', id);
 }
 
+/** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
+export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {
+  return t('carte.route', { depart: nomDuLieu(map, route.a.id), arrivee: nomDuLieu(map, route.b.id) });
+}
+
+/** Le nom du lieu `id` de la carte `map` que désigne le sujet d'un objet (`SourceDeLieux`) : une route (`nomDeLaRoute`)
+ *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.290 */
+export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string) {
+  const route = map?.routes.find((r) => r.id === id);
+  if (route) return nomDeLaRoute(map, route);
+  const region = map?.regions?.find((r) => r.id === id);
+  return region ? dataLabel(region.label) : null;
+}
+
 /** La valeur EN JEU `cle` du lieu `place` sous `ctx` : la plus haute de sa valeur écrite `ecrite` et des paliers atteints de
  *  sa croissance (`croissanceDuLieu`), chaque prérequis évalué au lieu (`MondeEnLecture.lieuEvalue`) ; `undefined` sans
  *  valeur écrite. Lustria 86 l.64 */
@@ -462,6 +477,20 @@ export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
 }
 
+/** La région `region` est-elle au Nouveau Monde : l'une de sa lignée le déclare. Lustria 88 l.9 */
+export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): boolean {
+  return lignee(carte, region).some((r) => r.nouveauMonde);
+}
+
+/** Le profil de voyage de la route `route` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
+ *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
+export function profilDeVoyageDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> {
+  const id = lignee(carte, regionDe(carte, { route })).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
+  return id === undefined
+    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), route, 'profil de voyage par défaut')
+    : garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage');
+}
+
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
 export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
   return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);
@@ -492,10 +521,11 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat:
   return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
 }
 
-/** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
+/** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
+ *  pour un bateau fluvial. MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (lieu.port || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
+  return lieu && (portDuLieu(lieu, ctx) || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
@@ -793,7 +823,7 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467

@@ -1947,6 +1947,11 @@ const CODEX_SPECS = {
     // Les milieux fils, les herbes, les potions et les régions qui nomment le milieu, en références inverses. MyEdO/game#5491
     build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
   },
+  profilsDeVoyage: {
+    label: 'codex.fiche.profilsDeVoyage', group: 'monde',
+    // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
+    build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
+  },
   lisieres: {
     label: 'codex.fiche.lisieres', group: 'monde',
     // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459

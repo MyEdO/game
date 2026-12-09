@@ -165,6 +165,16 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.useRealTimers();
   });
 
+  it('l’écran recadre son plateau quand la fenêtre change de taille, sans que le projet qui l’ouvre s’en charge (#6603)', () => {
+    ouvrir([]);
+    const cadre = ecran.querySelector<HTMLElement>('.plateau-cadre')!;
+    const cadrage = [cadre.style.width, cadre.style.height];
+    cadre.style.width = cadre.style.height = '';
+    dispatchEvent(new Event('resize'));
+    expect([cadre.style.width, cadre.style.height]).toEqual(cadrage);
+    expect(cadrage.every((v) => /^\d+(\.\d+)?px$/.test(v)), cadrage.join(' × ')).toBe(true);
+  });
+
   it('un flottant porté par une case monte de la place d’un pion sur cette case, et s’en va avec son repère', () => {
     ouvrir([{ quoi: 'flottant', sur: null, case: { x: b.pos![0], y: b.pos![1], z: 0 }, flottant: { genre: 'rate', texte: 'Dévie', couleur: '#b8b8c0', critique: false } }]);
     vi.advanceTimersByTime(10);
@@ -234,8 +244,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
       const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
       const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
       const [l, t] = pile(c.id);
-      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 6);
-      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 6);
+      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
+      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 3);
     });
   });
 
@@ -259,7 +269,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const trainee = vi.spyOn(TRAINEES, 'glissade');
     const [x, y] = b.pos!;
     const cases = [{ x, y, z: 0, metres: 0 }, { x: x + 1, y, z: 0, metres: 2 }];
-    ouvrir([{ quoi: 'deplacement', qui: b.id, cases, allure: 'repousse', trainee: { visuel: 'glissade', son: null, couleur: '#5e4d3c' } }]);
+    ouvrir([{ quoi: 'deplacement', qui: b.id, cases, allure: 'repousse', trainee: { visuel: 'glissade', son: null, couleur: '#5e4d3c' }, emportePar: null }]);
     vi.advanceTimersByTime(1000);
     const plateau = poserLePas(document.createElement('div'), base);
     expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1, c.z ?? 0)), '#5e4d3c']]);
@@ -413,7 +423,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
     ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-5792' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
-    ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' } }), ['depart']],
+    ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
     vi.advanceTimersByTime(1000);

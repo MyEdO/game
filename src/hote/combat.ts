@@ -14,12 +14,14 @@ import {
   coupApplique,
   effetsDeLAppel,
   EVT,
+  isOutOfAction,
   porteurEnVue,
   type AuthoredEnemy,
   type ChargeDAttaque,
   type Effet,
   type FlowDeScene,
   type Lisiere,
+  type Catalogue,
   type Combatant,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -223,4 +225,26 @@ export function releveDuCombat(o: PartieAuGroupe): {
 export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
   const releve = releveDuCombat(o);
   return releve.issue(jouerLaRencontre(o, recus, { ...ecoute, ecouter: releve.relever }));
+}
+
+/** Ce qu'un camp a perdu sur N combats : ses combattants engagés, ceux mis hors de combat vivants (`isOutOfAction`), ses morts. */
+export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number }
+/** Le bilan de N combats : leurs issues comptées, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
+export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['kind'], PertesDuCamp>> }
+
+/** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
+ *  catalogue `cat`. MyEdO/game#6546 */
+export function bilanDesCombats(issues: readonly IssueDuCombat[], cat?: Catalogue): BilanDesCombats {
+  const bilan: BilanDesCombats = { combats: issues.length, victoires: 0, defaites: 0, impasses: 0, parCamp: {} };
+  const compte = { victoire: 'victoires', defaite: 'defaites', impasse: 'impasses' } as const;
+  for (const issue of issues) {
+    bilan[compte[issue.issue]] += 1;
+    for (const c of issue.combattants) {
+      const camp = (bilan.parCamp[c.kind] ??= { engages: 0, horsDeCombat: 0, morts: 0 });
+      camp.engages += 1;
+      if (c.dead) camp.morts += 1;
+      else if (isOutOfAction(c, cat)) camp.horsDeCombat += 1;
+    }
+  }
+  return bilan;
 }

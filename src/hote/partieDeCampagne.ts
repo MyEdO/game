@@ -2,7 +2,16 @@
  *  le temps ne passe que par le tour de campagne (`jouerLeTourDeCampagne`), expose à sa page : l'ouverture, la sauvegarde
  *  (`SaveGame`), seul état durable, le rechargement, la projection et le tour ; et ce que sa page dit d'un tour joué, la
  *  chronique de ses faits et le lieu et les camps de chacune de ses rencontres. */
-import { paquetDuJeu, placeById, snapshotSave, type BuiltinCampaign, type EntreeDuJournal, type FaitApplique, type SaveGame } from '../noyau/index';
+import {
+  nomDeLaRoute,
+  paquetDuJeu,
+  placeById,
+  snapshotSave,
+  type BuiltinCampaign,
+  type EntreeDuJournal,
+  type FaitApplique,
+  type SaveGame,
+} from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { ContenuDUnJeu } from './contenu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type PartieAuGroupe } from './partie';
@@ -54,7 +63,7 @@ export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou
   const carte = o.partie.etat().worldMap!;
   if ('lieu' in r) return { ou: { lieu: r.lieu.lieu }, nom: placeById(carte, r.lieu.lieu)!.label };
   const route = carte.routes.find((x) => x.id === r.route)!;
-  return { ou: { entre: [route.a.id, route.b.id] }, nom: `${placeById(carte, route.a.id)!.label} – ${placeById(carte, route.b.id)!.label}` };
+  return { ou: { entre: [route.a.id, route.b.id] }, nom: nomDeLaRoute(carte, route) };
 }
 
 /** Les noms `noms` en liste : « A », « A et B », « A, B et C ». */

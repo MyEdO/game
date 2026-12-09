@@ -684,18 +684,23 @@ export function extendedTestStep(
   return { total, done: total >= drCible, repart: brut < 0, echoue: false, sl };
 }
 
-/** Les Rounds `jets` d'un Test étendu, dans l'ordre, depuis `prev` : le Test s'arrête à la cible ou à l'échec.
- *  LDB 12 l.170-185 ; CRB 076 l.111-113 */
+/** Les Rounds `jets` d'un Test étendu, dans l'ordre, depuis `prev` : le Test s'arrête à la cible ou à l'échec ; `cloture`,
+ *  l'indice dans `jets` du jet qui atteint la cible, absent quand aucun ne l'atteint. LDB 12 l.170-185 ; CRB 076 l.111-113 */
 export function extendedTestSteps(
   prev: number,
   jets: readonly { success: boolean; sl: number }[],
   drCible: number,
   coeur: Coeur,
   cat: Catalogue = catalogueDuProcessus(),
-): { total: number; done: boolean; echoue: boolean } {
+): { total: number; done: boolean; echoue: boolean; cloture?: number } {
   let cur = { total: prev, done: prev >= drCible, echoue: false };
-  for (const r of jets) if (!cur.done && !cur.echoue) cur = extendedTestStep(cur.total, r, drCible, coeur, cat);
-  return { total: cur.total, done: cur.done, echoue: cur.echoue };
+  let cloture: number | undefined;
+  jets.forEach((r, i) => {
+    if (cur.done || cur.echoue) return;
+    cur = extendedTestStep(cur.total, r, drCible, coeur, cat);
+    if (cur.done) cloture = i;
+  });
+  return { total: cur.total, done: cur.done, echoue: cur.echoue, ...(cloture === undefined ? {} : { cloture }) };
 }
 
 // Tableau des Résultats. LDB 12 l.104-114 ; CRB 024 l.97-108

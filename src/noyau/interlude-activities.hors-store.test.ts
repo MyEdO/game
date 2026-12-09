@@ -325,7 +325,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const exotic = findTrappingById('long-fusil-d-hochland'); // l'exemple du LDB (Exotique)
     if (!exotic || exotic.availability !== 'exotique') return; // garde : données absentes → couvert par le refus ci-dessus
     banc.getState().commanderLObjet(h.id, exotic.id);
-    expect(banc.getState().pendingOrders).toEqual([{ heroId: h.id, trappingId: exotic.id }]);
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, trappingId: exotic.id }]);
     expect(st().left).toBe(2);
     // Clôture + nouvel interlude : la commande est livrée.
     banc.getState().fenetreValider('interlude');
@@ -346,7 +346,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante');
-    expect(banc.getState().pendingOrders).toEqual([{ heroId: h.id, trappingId: 'baton-enchante' }]);
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, trappingId: 'baton-enchante' }]);
     expect(before - toBrass(partyMoneyTotal(banc.getState))).toBe(15 * PA_PER_CO);
     expect(st().left).toBe(2);
     for (const id of ['licence-de-guilde', 'arme-improvisee', 'mains-nues']) {
