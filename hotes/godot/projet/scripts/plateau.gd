@@ -182,9 +182,16 @@ func _subir(vers: String, touche: bool) -> void:
 		_modeles[vers].subir()
 
 
-## Le combattant `qui`, s'il est dessiné, parcourt `lieux`, chaque case à `metres` de la précédente (`Combattant.parcourir`).
-func _parcourir(qui: String, lieux: Array, metres: Array) -> void:
-	if _modeles.has(qui):
+## Le combattant `qui`, s'il est dessiné : emporté par une coque qui glisse (`emporte_par`, `MontageDesModeles.glissement`),
+## il suit son glissement (`Combattant.suivre`) ; sinon il parcourt `lieux`, chaque case à `metres` de la précédente
+## (`Combattant.parcourir`).
+func _parcourir(qui: String, lieux: Array, metres: Array, emporte_par: String) -> void:
+	if not _modeles.has(qui):
+		return
+	var glissement := _modeles_poses.glissement(emporte_par)
+	if glissement != null:
+		_modeles[qui].suivre(_modeles_poses.coque(emporte_par), glissement)
+	else:
 		_modeles[qui].parcourir(lieux, metres)
 
 

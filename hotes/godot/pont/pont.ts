@@ -97,6 +97,7 @@ import {
   echantillonDessine,
   famillesDEchantillons,
   posesDesDecors,
+  provenanceDesNavires,
   sceneDEchantillon,
   currentSeason,
   seasonLabel,
@@ -320,7 +321,7 @@ export interface DecorServi {
   /** l'id de son élément `decor` (`ModelesDeLAtelier.decors`). */
   element: string;
   /** chaque pose de ce décor dans la scène (`posesDesDecors`, section « Monde »), dans l'ordre du volume. */
-  poses: PoseDeDecor[];
+  poses: PoseDeDecorServie[];
   /**
    * par emplacement de palette, la couleur de la saison du décor
    * (`selon.<saison>.palette` de son manifeste, `paletteSelon`) ; `{}` sans saison.
@@ -331,6 +332,18 @@ export interface DecorServi {
    * `selon` de son manifeste, `sans-<saison>` si c'est la sienne, `avec-<saison>` sinon.
    */
   caches: string[];
+}
+
+/**
+ * @contrat Corps d'un combattant
+ * Une pose d'un décor servi (`PoseDeDecor`, section « Monde »), et le navire qui la porte.
+ */
+export interface PoseDeDecorServie extends PoseDeDecor {
+  /**
+   * l'id de l'entité du navire posé par ses ponts qui emporte son entité (`provenanceDesNavires`), absent pour un décor
+   * qu'aucun navire n'emporte : elle suit le glissement de sa coque (`MontageDesModeles`).
+   */
+  navire?: string;
 }
 
 /**
@@ -1107,11 +1120,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   const decorsServis = (scene: Scene, { index, servies }: SelectionDeDecors, saison: Saison | null, cat: Catalogue): Record<string, DecorServi> => {
     const servis: Record<string, DecorServi> = Object.create(null);
     if (!index || !servies.size) return servis;
+    const { entites } = provenanceDesNavires(scene, cat);
     for (const pose of posesDesDecors(scene, cat)) {
       if (!servies.has(pose.prop)) continue;
       const element = index.modeles.decors[pose.prop];
       const manifeste = index.manifestes[element];
-      (servis[pose.prop] ??= { element, poses: [], palette: paletteSelon(manifeste, saison), caches: noeudsCaches(manifeste, saison ? [saison] : [], [], {}) }).poses.push(pose);
+      const navire = pose.entId === undefined ? undefined : entites.get(pose.entId);
+      (servis[pose.prop] ??= { element, poses: [], palette: paletteSelon(manifeste, saison), caches: noeudsCaches(manifeste, saison ? [saison] : [], [], {}) }).poses.push(navire ? { ...pose, navire } : pose);
     }
     return servis;
   };

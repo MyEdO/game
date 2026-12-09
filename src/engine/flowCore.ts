@@ -54,7 +54,17 @@ import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
-import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import {
+  attitudeEnvers,
+  factionsPresentes,
+  memeTenant,
+  tenantDe,
+  tenuParLeGroupe,
+  tenantDesigne,
+  type CarteTenue,
+  type MondeEnLecture,
+  type TrajetEnLecture,
+} from './factions';
 import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
@@ -196,7 +206,7 @@ export type { Condition } from '../data/schemas/grammaire/mecanique';
 export interface ConditionCtx {
   flags: Record<string, boolean>;
   gameTime: number;
-  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number }[];
+  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number; spec?: string }[];
     /** Compétences possédées (#711 `skill`) — instances brutes, comme `Combatant.skills`. */
     skills?: { id: string; spec?: string; advances?: number }[];
     /** Talents possédés (`talent`) — instances brutes, comme `Combatant.talents`. */
@@ -315,6 +325,14 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 
+/** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) est la route du trajet `trajet` ou une
+ *  région de sa lignée ; aucun hors trajet. EDOC 08 l.163 ; MDG 15 l.290 */
+function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
+  if (!trajet) return [];
+  const sujets = [trajet.route, ...trajet.regions];
+  return porteurs.map((p) => ({ items: (p.items ?? []).filter((i) => i.spec !== undefined && sujets.includes(i.spec)) }));
+}
+
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
     case 'always': return true;
@@ -332,7 +350,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet.id;
       const porteurs = cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(porteurs ?? [], id) >= need;
+      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;

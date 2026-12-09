@@ -4,6 +4,7 @@
  * ou du convoi sans « Conclure » validé ; seul le pilote immédiat conclut d'office. MSRC 13 l.158 ; MDG 15 l.385
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { testeurDOffice } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
@@ -22,7 +23,7 @@ import { sellOfferPct } from '../engine/landCargo';
 import { offerPricePct } from '../engine/seaVoyage';
 import { formatMoney, fromBrass, PA_PER_CO, toBrass } from '../engine/money';
 import { t } from '../i18n';
-import { partyAssisted } from '../engine/skills';
+
 import { garanti } from '../lib/garanti';
 import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
@@ -145,7 +146,7 @@ for (const lieu of LIEUX) {
 
   it(`${lieu.nom}, coop : l’étape de conclusion appartient au siège du marchandeur, pas au meneur`, () => {
     lieu.poser(tousLesHerosDeScenario(idsDeTest));
-    const best = garanti(partyAssisted(get().party, { skill: { id: 'marchandage' } }), lieu.nom, 'marchandeur du groupe').actor;
+    const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'horsHote'), lieu.nom, 'marchandeur du groupe').actor;
     const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
     set({ meneurChoisi: meneur.id });
     const { marchandeur: acteur } = jusquALaConclusion(lieu, true);

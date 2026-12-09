@@ -30,7 +30,8 @@ extends Node3D
 ## personne ne s'anime à son départ. Un geste pose au-dessus de son auteur la vignette de son `libelle`, en lettres
 ## d'encre cernées de sa teinte (`vignette_de`), puis joue la phase de son `rendu` sur lui. La recette
 ## `projet/recettes/effets.gd` les vérifie,
-## `projet/recettes/chemin-du-groupe.gd` le parcours d'un déplacement, et `projet/recettes/vision-du-combat.gd` l'effet
+## `projet/recettes/chemin-du-groupe.gd` le parcours d'un déplacement, `projet/recettes/navire-en-route.gd` celui d'un
+## combattant emporté (`emportePar`) qui suit le glissement de sa coque (`Combattant.suivre`), et `projet/recettes/vision-du-combat.gd` l'effet
 ## sans auteur.
 
 ## Un coup, une incantation ou une zone part de son auteur `de` (son id), vers le point au sol `vers`.
@@ -38,8 +39,8 @@ signal depart(de: String, vers: Vector3)
 ## La phase d'arrivée d'un coup ou d'une incantation joue sur `vers` ; `touche` : un coup qui touche.
 signal arrivee(vers: String, touche: bool)
 ## Le combattant `qui` parcourt `lieux`, le lieu de chaque case de son chemin, chacune à `metres` (au même rang) de la
-## précédente.
-signal deplacement(qui: String, lieux: Array, metres: Array)
+## précédente, emporté par le combattant `emporte_par` (`""` : par aucun).
+signal deplacement(qui: String, lieux: Array, metres: Array, emporte_par: String)
 ## Le combattant `qui`, qui vient de partir sur son chemin (`deplacement`), porte la traînée `trace` (une scène de
 ## `FAMILLE_DES_TRAINEES`, teinte et à l'échelle du plateau) le long de ce chemin, puis l'éteint à son arrivée
 ## (`eteindre`) ; sans combattant pour la porter, elle se libère.
@@ -113,7 +114,7 @@ func jouer(effets: Array, lieux: Dictionary, metres_par_case: float) -> void:
 	for effet: Dictionary in effets:
 		if effet.quoi == Noyau.Effet.DEPLACEMENT:
 			var chemin: Array = effet.cases.map(func(case: Dictionary) -> Vector3: return lieux[cle_de_case(case)])
-			deplacement.emit(effet.qui, chemin, effet.cases.map(func(case: Dictionary) -> float: return case.metres))
+			deplacement.emit(effet.qui, chemin, effet.cases.map(func(case: Dictionary) -> float: return case.metres), "" if effet.emportePar == null else effet.emportePar)
 			_trainer(effet.qui, effet.trainee, chemin[0])
 	var premier := true
 	for effet: Dictionary in effets.filter(func(e: Dictionary) -> bool: return e.quoi != Noyau.Effet.DEPLACEMENT):

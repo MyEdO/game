@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -39,6 +39,6 @@ describe('openSkillTest — candidats', () => {
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('a');
-    expect(pt.candidates?.map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
+    expect(candidatsDuTest(banc.getState()).map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
   });
 });

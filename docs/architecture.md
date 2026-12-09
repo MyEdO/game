@@ -418,7 +418,8 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
                               Dur à cuire/Chanceux/Obstiné/Véloce)
   advancement.ts              coûts PX, complétion de Niveau, changement de carrière (validé)
   items.ts                    inventaire/équipement : itemFromTrapping, recomputeLoadout, encombrement
-  skills.ts                   valeur d'un test de compétence (partyBest) hors combat
+  skills.ts                   valeur d'un test de compétence hors combat
+  testDeGroupe.ts             candidats d'un Test de groupe, voies et Soutien
   conditions.ts               États (+ durées d'États de sort, États récurrents)
   ops.ts                      **`GameOp` = LA langue UNIQUE de tout EFFET mécanique** (soin, retrait/pose
                               d'État, octroi de trait/talent/arme, dégâts, modificateurs, corruption…),

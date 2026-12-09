@@ -923,7 +923,9 @@ export interface EtatDeJeu {
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
   bank: BankDeposit[];
-  pendingOrders: { heroId: string; trappingId: string }[];
+  /** Ce qui attend l'interlude suivant : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
+   *  (Lustria 88 l.76-78). */
+  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];

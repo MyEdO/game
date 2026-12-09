@@ -20,6 +20,6 @@ if (import.meta.main) {
     // La feuille du kit dans une page, celle des pions (le plateau, l'écran de combat et la bande), puis celle de chaque module de
     // l'interface, à côté de lui, dans l'ordre de la cascade, la feuille du gabarit et de la fiche du kit avant celle
     // du module qui les habille.
-    feuilles: ['../../hotes/kit/page.css', '../../hotes/pions/pions.css', 'src/ui/base.css', '../../hotes/kit/ecran.css', 'src/ui/ecran.css', 'src/ui/pieces.css', '../../hotes/kit/fiche.css', ...['fiche', 'services', 'lieux', 'combat'].map((f) => `src/ui/${f}.css`)],
+    feuilles: ['../../hotes/kit/page.css', '../../hotes/pions/pions.css', 'src/ui/base.css', '../../hotes/kit/ecran.css', 'src/ui/ecran.css', 'src/ui/pieces.css', '../../hotes/kit/fiche.css', ...['fiche', 'services', 'lieux'].map((f) => `src/ui/${f}.css`)],
   });
 }

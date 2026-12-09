@@ -557,6 +557,10 @@ const dessinDeLaCoque = ({ id, centre: [x, y], hM, dessin: { svg, miroir } }: Te
   return `<g class="coque" data-cle="${id}" transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${renvoiAuDessin(svg, dessins)}</g>`;
 };
 
+/** `dessin` enveloppé, s'il est d'un navire `navire` (`TerrainEnVue`), dans le groupe qui le désigne (`data-navire`) :
+ *  ce que l'écran fait glisser quand le navire se déplace (`poserLePas`). */
+const aBord = (navire: string | undefined, dessin: string): string => (navire ? `<g data-navire="${navire}">${dessin}</g>` : dessin);
+
 /** Le rayon du voile de l'ambiance, en part de la somme des côtés de la zone jouable fois la largeur d'une case : le
  *  demi-empan de la zone à l'écran, doublé. */
 const RAYON_DE_L_AMBIANCE = 0.5;
@@ -719,7 +723,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     if (c.hauteurM <= 0) {
       const opacite = (c.vue === 1 ? VOILE_DE_L_EXPLORE : 1) * (1 - perdueHorsDeLaZone(terrain, x, y));
       const sol = solDeLaCase(c, x, y, cx, cy, ECHELLE_DES_FIGURINES, losange, attributs, opacite < 1 ? ` opacity="${+opacite.toFixed(3)}"` : '', motifs.dessus(c.terrain));
-      s += sol.sol;
+      s += aBord(c.navire, sol.sol);
       brins += sol.brins;
       return;
     }
@@ -729,7 +733,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const [haut, pied] = [c.hauteurM * pixelsParMetre, Math.max(0, c.piedM) * pixelsParMetre];
     const ombre = c.sous && c.piedM > c.sous.hauteurM ? `<path class="ombre-du-surplomb" d="${losange}" transform="translate(0,${-Math.max(0, c.sous.hauteurM) * pixelsParMetre})" fill="#000" opacity=".5" pointer-events="none"/>` : '';
     const dresse = haut > pied ? `<g class="bloc" data-cle="${cle}"${voile}>${flancs(point, x, y, pied, haut - pied, c.teintes[0], c.bati, tuilesDuFlanc(motifs.tuile, c.terrain), tonsDuMotif(c.teintes, c.teintes[0]), (axe) => appareils.motif(c.appareil, axe))}</g>` : '';
-    blocs.push([depth(x, y, dims), `${ombre}${dresse}<g class="levee" transform="translate(0,${-haut})"${voile}>${sol.sol}${sol.brins}</g>`]);
+    blocs.push([depth(x, y, dims), aBord(c.navire, `${ombre}${dresse}<g class="levee" transform="translate(0,${-haut})"${voile}>${sol.sol}${sol.brins}</g>`)]);
   };
   terrain.cases.forEach((c, i) => { if (c) dessinerLaCase(c, i % w, Math.floor(i / w)); });
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
@@ -741,8 +745,9 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const cretes = terrain.cretes.map((crete) => ({ crete, vues: facesVuesDeLaCrete(crete, projete, terrain.metresParCase) }));
   const cotesDesCretes = new Map<string, number>();
   for (const { vues } of cretes) for (const cote of vues.flatMap(cotesDeLaFace)) cotesDesCretes.set(cote, (cotesDesCretes.get(cote) ?? 0) + 1);
+  const navires = new Set(terrain.cases.flatMap((c) => (c?.navire ? [c.navire] : [])));
   const debout: [number, string][] = [
-    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, projete, dessins)]),
+    ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, aBord(navires.has(c.id) ? c.id : undefined, dessinDeLaCoque(c, projete, dessins))]),
     ...blocs,
     ...cretes.map(({ crete, vues }): [number, string] => {
       const [x, y, z] = crete.case;
@@ -755,12 +760,12 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
         const [di, fi]: [number, number][] = [[d[0], d[1] - i * HAUTEUR_D_ARETE], [f[0], f[1] - i * HAUTEUR_D_ARETE]];
         return a.dessin ? dessinPoseSurLArete(i === 0 ? a.dessin.piece : a.dessin.mur, a.palette, di, fi, dessins) : dessinDeLArete(a.piece, a.palette, di, fi);
       }).join('');
-      return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}"${poseeA(Math.max(0, a.pied) * pixelsParMetre, a.milieu.x, a.milieu.y)}>${pans}</g>`];
+      return [depth(a.milieu.x, a.milieu.y, dims), aBord(a.navire, `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}"${poseeA(Math.max(0, a.pied) * pixelsParMetre, a.milieu.x, a.milieu.y)}>${pans}</g>`)];
     }),
     ...terrain.decors.map((e): [number, string] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
       const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
-      return [depth(ax, ay, dims), `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`];
+      return [depth(ax, ay, dims), aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`)];
     }),
     ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];

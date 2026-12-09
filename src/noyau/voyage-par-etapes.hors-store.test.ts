@@ -5,7 +5,7 @@
  * leurs péripéties (LDB 51 l.208).
  */
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
 import { avecLesTables } from './noyau.testkit';
@@ -28,7 +28,19 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
-import { LIVRE_DES_PROFILS, ORIENTATION_DIFFICILE, ORIENTATION_INTERMEDIAIRE, TEST_AVANCE_AU_DEPART } from '../engine/profilsDeVoyageDeTest.testkit';
+import {
+  CARTE_DE_FIXTURE,
+  LIVRE_DE_LA_CARTE,
+  LIVRE_DES_PROFILS,
+  ORIENTATION_A_LA_CARTE,
+  ORIENTATION_DIFFICILE,
+  ORIENTATION_INTERMEDIAIRE,
+  TEST_AVANCE_AU_DEPART,
+} from '../engine/profilsDeVoyageDeTest.testkit';
+import { applyOps } from '../engine/ops';
+import { itemLabel } from '../engine/items';
+import { evalCondition } from '../engine/flowCore';
+import { conditionCtxDe } from './bourseFlow';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 
@@ -58,6 +70,8 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     ...LIVRE_DES_PROFILS,
+    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil],
+    'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
     'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
@@ -85,8 +99,10 @@ const hilda = (): Combatant => (blessuresSurLeProfil({
   items: [], movement: 4, travelRole: { activityId: 'approvisionnement' },
 }) as Combatant);
 
-/** La région de la route quand elle déclare un profil de voyage (`poser`). */
+/** La région de la route quand elle déclare un profil de voyage (`poser`), sa région mère, et une région disjointe. */
 const REGION = regionDeTest('region-des-etapes');
+const REGION_MERE = regionDeTest('region-mere-des-etapes');
+const REGION_DISJOINTE = regionDeTest('region-disjointe-des-etapes');
 
 /** Pose le trajet `route` de A à B sous le catalogue des Étapes et sa `variante`, Hilda au départ ; sous `profil`, la
  *  route traverse une région qui déclare ce profil de voyage, sinon elle lit le profil par défaut. */
@@ -95,7 +111,11 @@ function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: 
   seedBattleRng(7);
   const scene = (id: string) => { const s = emptyScene('scene-test', 10, 10); s.id = id; s.label = id; return s; };
   const worldMap: WorldMap = { id: 'c', label: 'c',
-    ...(profil ? { regions: [{ id: REGION, label: 'Région', profilDeVoyage: { id: profil }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes.' } }] } : {}),
+    ...(profil ? { regions: [
+      { id: REGION_MERE, label: 'Reikland' },
+      { id: REGION, label: 'Région', parent: { id: REGION_MERE }, profilDeVoyage: { id: profil }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes.' } },
+      { id: REGION_DISJOINTE, label: 'Kislev' },
+    ] } : {}),
     places: [
     { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a' } },
     { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b' } },
@@ -308,10 +328,10 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     banc.setState({ party: [hilda(), otto()] });
     partir();
     const test = jusquAuTestDOrientation();
-    expect([test.actorId, test.candidates?.map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
+    expect([test.actorId, candidatsDuTest(get()).map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
     get().jetRegler('test', 'testeur', 'h');
     expect(get().pendingTest?.actorId).toBe('h');
-    // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30, soutenue par Otto) échoue.
+    // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30) échoue. LDB 12 l.189
     jeterLeTest(50);
     expect(get().travelPlan?.etapes).toBe(3);
   });
@@ -341,6 +361,50 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     // L'Étape k s'ouvre le jour dont la marche passe ses k × 60 km.
     const ouvertures = jouees.filter((j) => j.kind === 'etape-meteo');
     expect(ouvertures.map((j, k) => j.kmFrom <= k * 60 && (k === 0 || k * 60 < j.kmTo))).toEqual([true, true]);
+  });
+});
+
+describe('une carte du trajet rend le Test d’Orientation au départ Accessible ; EDOC 08 l.163', () => {
+  /** Donne à Hilda la carte de fixture par l'op `giveTrapping` : née sur la route `trajet`, ou du sujet `spec`. */
+  function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
+    const h = garanti(get().party[0], 'h', 'Hilda');
+    applyOps(h, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE, ...(naissance.spec ? { spec: naissance.spec } : {}) } }], {
+      rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: naissance.trajet } : {}),
+    });
+    banc.setState({ party: [...get().party] });
+  }
+
+  const CAS = [
+    ['la carte de la route', { trajet: 'r1' }, 'accessible'],
+    ['la carte de la région de la route', { spec: REGION }, 'accessible'],
+    ['la carte d’une région qui l’englobe', { spec: REGION_MERE }, 'accessible'],
+    ['la carte d’une autre route', { trajet: 'r2' }, 'intermediaire'],
+    ['la carte d’une région disjointe', { spec: REGION_DISJOINTE }, 'intermediaire'],
+    ['une carte sans sujet', {}, 'intermediaire'],
+  ] as const;
+  for (const [cas, naissance, difficulty] of CAS) {
+    it(`${cas} : ${difficulty}`, () => {
+      poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE);
+      donnerLaCarte(naissance);
+      partir();
+      expect(jusquAuTestDOrientation().difficulty).toBe(difficulty);
+    });
+  }
+
+  it('le sujet se nomme sur la carte du monde : la région, la route « Départ – Arrivée », la précision imprimée telle quelle quand la carte ne la porte pas', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE);
+    for (const naissance of [{ spec: REGION_MERE }, { trajet: 'r1' }, { spec: 'de la région' }]) donnerLaCarte(naissance);
+    const noms = (get().party[0].items ?? []).filter((i) => i.trappingId === CARTE_DE_FIXTURE).map((i) => itemLabel(i, get().catalogue));
+    expect(noms).toEqual(['Carte de fixture (Reikland)', 'Carte de fixture (A – B)', 'Carte de fixture (de la région)']);
+  });
+
+  it('hors trajet, la carte de la route n’est celle d’aucun trajet', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE);
+    donnerLaCarte({ trajet: 'r1' });
+    const cond = { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true } as const;
+    const avant = evalCondition(cond, conditionCtxDe(get()), get().catalogue);
+    partir();
+    expect([avant, evalCondition(cond, conditionCtxDe(get()), get().catalogue)]).toEqual([false, true]);
   });
 });
 

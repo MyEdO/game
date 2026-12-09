@@ -200,7 +200,7 @@ describe('engager un brouillon de création (#3059)', () => {
       party: [a, b],
       possessions: [{ uid: 'pos-a', nature: 'bete', ownerId: a.id, location: { kind: 'avec-son-proprietaire' }, items: [], beastId: 'cheval-de-selle', label: 'Cheval' } as never],
       etats: { sosie: a.id },
-      pendingOrders: [{ heroId: a.id, trappingId: 'corde' }],
+      pendingOrders: [{ genre: 'commande', heroId: a.id, trappingId: 'corde' }],
     } });
     for (const label of ['Édité', 'Rééditée']) expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(label), rosterDeTest(label), a.id)).toBeNull();
     const etat = banc.getState();

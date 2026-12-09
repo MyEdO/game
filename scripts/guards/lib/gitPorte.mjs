@@ -1023,24 +1023,34 @@ function fusionAutomatique(depot, parents, nom) {
 
 /**
  * Les FUSIONS AUTOMATIQUES de chacune des `fusions` (`fusionAutomatique`), dans leur ordre, en UN lot
- * (`merge-tree --stdin`, une ligne par fusion ; sous `-z --no-messages`, chaque fusion rend
- * `<propre>\0<arbre>\0`, ses entrées en conflit, puis un champ vide : git help merge-tree, « INPUT
- * FORMAT », « OUTPUT »). Une fusion que git ne sait pas rejouer (un objet d'un côté manque) fait
- * échouer TOUT le lot (code 128) : le lot LÈVE en nommant ses fusions (`lireLeLotOuLever`), jamais
- * une fusion « sans apport ».
+ * (`conflitsDesFusions`) : leurs arbres.
  * @param {Depot} depot @param {readonly { parents: string[], nom: string }[]} fusions
  * @returns {string[]}
+ * @throws {GitIndisponible|Error} propagées de `conflitsDesFusions`.
+ */
+const fusionsAutomatiques = (depot, fusions) => conflitsDesFusions(depot, fusions).map((f) => f.arbre)
+
+/**
+ * Les CONFLITS de chacune des `fusions`, telles que git les fusionne TOUT SEUL (`baseDe`), sans pilote ni attribut :
+ * son arbre, conflits compris, si elle est propre, et ses chemins en conflit. C'est la fusion que rejoue
+ * GitHub, qui ne connaît pas les pilotes locaux (`.gitattributes`, `merge=imports`). En UN lot (`merge-tree
+ * --stdin`, une ligne par fusion ; sous `-z --no-messages --name-only`, chaque fusion rend `<propre>\0<arbre>\0`, ses
+ * chemins en conflit, une fois chacun, puis un champ vide : git help merge-tree, « INPUT FORMAT », « OUTPUT »). Une
+ * fusion que git ne sait pas rejouer (un objet d'un côté manque) fait échouer TOUT le lot (code 128) : le lot LÈVE en
+ * nommant ses fusions (`lireLeLotOuLever`), jamais une fusion « sans apport ».
+ * @param {Depot} depot @param {readonly { parents: string[], nom: string }[]} fusions
+ * @returns {{ arbre: string, propre: boolean, conflits: string[] }[]}
  * @throws {GitIndisponible} une fusion à plus de deux parents, git plus ancien que `GIT_MERGE_TREE`,
  *   arbre vide non rendu, ou lot illisible. {Error} une sortie de `merge-tree` hors de sa forme.
  */
-function fusionsAutomatiques(depot, fusions) {
+export function conflitsDesFusions(depot, fusions) {
   const octopus = fusions.find((f) => f.parents.length > 2)
   if (octopus) throw new GitIndisponible(`${octopus.nom} à ${octopus.parents.length} parents : aucune fusion automatique ne rejoue sa base`)
   if (!fusions.length) return []
   exigerMergeTree(depot)
   const noms = fusions.map((f) => f.nom).join(', ')
   const vide = arbreVide(depot)
-  const brut = lireLeLotOuLever(depot, ['merge-tree', '--write-tree', '--no-messages', '--allow-unrelated-histories', '-z', '--stdin'],
+  const brut = lireLeLotOuLever(depot, ['merge-tree', '--write-tree', '--no-messages', '--name-only', '--allow-unrelated-histories', '-z', '--stdin'],
     { entree: fusions.map((f) => `${revisionsDe(f.parents).join(' ')}\n`).join(''), options: [...OPTIONS_DE_L_HOTE, `--attr-source=${vide}`] },
     `fusion automatique de ${noms}`)
   const champs = brut.split('\0')
@@ -1048,9 +1058,13 @@ function fusionsAutomatiques(depot, fusions) {
   return fusions.map((f) => {
     const [propre, arbre] = [champs[i], champs[i + 1]]
     if (!/^[01]$/.test(propre ?? '') || !/^[0-9a-f]+$/.test(arbre ?? '')) throw new Error(`git merge-tree --stdin illisible à ${f.nom} : « ${propre} », « ${arbre} »`)
-    for (i += 2; champs[i] !== ''; i += 1) if (champs[i] === undefined) throw new Error(`git merge-tree --stdin illisible : ${f.nom} sans fin de conflits`)
+    const conflits = []
+    for (i += 2; champs[i] !== ''; i += 1) {
+      if (champs[i] === undefined) throw new Error(`git merge-tree --stdin illisible : ${f.nom} sans fin de conflits`)
+      conflits.push(champs[i])
+    }
     i += 1
-    return arbre
+    return { arbre, propre: propre === '1', conflits }
   })
 }
 

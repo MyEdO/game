@@ -301,6 +301,7 @@ export const ECRIT_LU = {
     ecrit: [],
     lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'oxlint.config.mjs', '.claude/workflows/', '.claude/agents/', '.claude/skills/harnais/', '.claude/settings.json', '.claude/credo.md', '.codex/hooks.json', '.github/workflows/', 'knip.json', 'knip-exports-baseline.json'],
     raison: RETRAIT_WORKTREE_FERME +
+      'chevauchements.test.mjs (#6602) prend un dépôt instanceDeDepot sous os.tmpdir() et y écrit ses objets git (ecrireBlob, poserDansIndex sur un index jetable d’un mkdtempSync d’os.tmpdir(), ecrireArbre, commitSansRef), les deux retirés en finally ; ' +
       'session-start.test.mjs copie les configurations réelles .claude/settings.json et .codex/hooks.json, le credo .claude/credo.md et les scripts des hooks dans ses fixtures mkdtempSync sous os.tmpdir(), retirées par t.after ; ses mutations de configuration, hooks, credo et reçus restent dans ces fixtures ; ' +
       'les bancs des workflows (scripts/test/lib/bancWorkflows.mjs) atteignent livreForge.testkit.mjs (#5573) : avecLivresForges pose ses livres sous un mkdtempSync d’os.tmpdir(), retiré par rmSync en finally ; ' +
       'session-start.mjs importe compat-cli.mjs ; le préflight charge registre.mjs dynamiquement via chargerRegistres, jamais runCompat ni atomicWrite ; session-start.test.mjs importe directement bootstrap-conteneur.mjs ; ' +

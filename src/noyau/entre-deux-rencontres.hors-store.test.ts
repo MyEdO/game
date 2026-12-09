@@ -113,15 +113,24 @@ describe('l’infirmerie dit toujours pourquoi elle ne soigne pas', () => {
 });
 
 describe('le soigneur de l’infirmerie se choisit (réglage `soins.soigneur`)', () => {
-  it('le soigneur choisi jette, soutenu par l’autre (LDB 12)', () => {
-    surLArene([heros('fort', { skills: guerison(30) }), heros('faible', { skills: guerison(5) }), blesse('p')]);
+  it('le soigneur choisi jette, soutenu par les moins forts que lui (LDB 12 l.189)', () => {
+    surLArene([heros('fort', { skills: guerison(30) }), heros('moyen', { skills: guerison(15) }), heros('faible', { skills: guerison(5) }), blesse('p')]);
     g().ouvrirLeMedecin('p');
-    expect(g().pendingHeal?.healerId, 'le meilleur par défaut').toBe('fort');
-    g().jetRegler('soins', 'soigneur', 'faible');
-    expect(g().pendingHeal).toMatchObject({ healerId: 'faible', support: { ids: ['fort'] } });
-    expect(fenetreDuSoin(g())?.soigneur?.choisie).toBe('faible');
+    expect(g().pendingHeal, 'le meilleur par défaut, soutenu par les deux autres').toMatchObject({ healerId: 'fort', support: { ids: ['moyen', 'faible'] } });
+    g().jetRegler('soins', 'soigneur', 'moyen');
+    expect(g().pendingHeal).toMatchObject({ healerId: 'moyen', support: { ids: ['faible'] } });
+    expect(fenetreDuSoin(g())?.soigneur?.choisie).toBe('moyen');
     g().fenetreChoisir('infirmerie', 'patient', 'fort');
-    expect(g().pendingHeal?.healerId, 'le choix tient d’un patient à l’autre').toBe('faible');
+    expect(g().pendingHeal?.healerId, 'le choix tient d’un patient à l’autre').toBe('moyen');
+  });
+
+  it('un soigneur Inconscient ne prend pas le soin : refusé, le soin reste au soigneur (LDB 16 l.113)', () => {
+    surLArene([heros('doc', { skills: guerison(30) }), heros('ko', { skills: guerison(40), conditions: [{ id: 'inconscient', value: 1 }] }), blesse('p')]);
+    g().ouvrirLeMedecin('p');
+    expect(g().pendingHeal?.healerId).toBe('doc');
+    g().jetRegler('soins', 'soigneur', 'ko');
+    expect(g().pendingHeal?.healerId).toBe('doc');
+    expect(fenetreDuSoin(g())?.soigneur?.options.map((o) => o.valeur)).toEqual(['doc']);
   });
 
   it('un héros sans Guérison ne prend pas le soin : refusé, le soin reste au soigneur', () => {
