@@ -1,7 +1,7 @@
 /** La chronique de Chroniques montre la vie des villes (MyEdO/game#5906) : sur deux tours à la graine 1, elle garde
  *  (`dansLaChronique`), à côté des faits du tour, le logement qu'un membre paie ou quitte, les vivres qu'il reçoit, ce
  *  qu'il achète et la faim dont il sort, chacun rédigé (`redigerLEntree`), et le départ d'une compagnie embarquée, rédigé
- *  avec son mode (MyEdO/game#5894) ; la page la rend telle (`page.test.ts`). */
+ *  avec son mode (MyEdO/game#5894) ; la page la rend telle (`page.test.ts`). Un test joue un tour. */
 import { afterAll, describe, expect, it } from 'vitest';
 import { redigerLEntree } from '../../../src/hote/journal';
 import { t } from '../../../src/i18n';
@@ -20,9 +20,17 @@ const achatRecu = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libell
 const privation = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'privation';
 const departEmbarque = (e: EntreeDuJournal) => e.sorte === 'tour' && e.fait.genre === 'depart' && e.fait.mode.id !== 'pied' && e.fait.mode.id !== 'monture';
 
+/** Les entrées de la chronique des tours joués, un tour par test. */
+const chronique: EntreeDuJournal[] = [];
+
 describe('la chronique des deux premiers tours de Chroniques montre la vie des villes (MyEdO/game#5906)', () => {
-  it('elle garde et rédige des logements payés et quittés, des vivres reçus, des achats payés et reçus, la faim et les départs embarqués avec leur mode', () => {
-    const chronique = Array.from({ length: 2 }, () => jouerLeTour(o).journal).flat().filter(dansLaChronique);
+  it('le premier tour écrit sa chronique', () => {
+    chronique.push(...jouerLeTour(o).journal.filter(dansLaChronique));
+    expect(chronique.length, 'la chronique du tour 1').toBeGreaterThan(0);
+  }, 60_000);
+
+  it('au deuxième tour, elle garde et rédige des logements payés et quittés, des vivres reçus, des achats payés et reçus, la faim et les départs embarqués avec leur mode', () => {
+    chronique.push(...jouerLeTour(o).journal.filter(dansLaChronique));
     for (const [nom, genre] of [
       ['logement payé', logementPaye], ['logement quitté', logementQuitte], ['vivres reçus', vivresRecus], ['achat payé', achatPaye], ['achat reçu', achatRecu],
       ['privation', privation], ['départ embarqué', departEmbarque],
