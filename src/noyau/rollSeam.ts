@@ -867,7 +867,7 @@ export function openPartyTest(
   const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
-    id: kind, kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
+    id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
     groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense },
   }, cat);

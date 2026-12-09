@@ -1679,8 +1679,8 @@ export interface OpposedFreeze {
   difficulty?: Difficulty;
   /** Le DÉFENSEUR (le jeteur de CE Test) est le camp que le RAW nomme « vous », celui qui doit
    *  REMPORTER pour que la conséquence tombe (Piège-lame, LDB 62 l.280) — `FlowTest.opposed.
-   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu au SEUL cas d'égalité
-   *  parfaite (`opposedBranchSuccess`, LDB 12 l.160). */
+   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu aux SEULS cas d'égalité :
+   *  parfaite (`opposedBranchSuccess`, LDB 12 l.160), et d'issues au `5e`, où il est l'initiateur (CRB 024 l.83). */
   defenderMustWin?: boolean;
 }
 

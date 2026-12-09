@@ -1,12 +1,16 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
-  acheterAuMarche, deDuMarchandeur, etapeCourante, marchander, marchanderChezLeMarchand, marchanderEtLire, ouvrirLeMarchandageDeVente, validerLeMarchandage,
+  acheterAuMarche, deDuMarchandeur, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, marchanderEtLire, ouvrirLeMarchandageDeVente, validerLeMarchandage,
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { lesDesA } from './battleRng.testkit';
 import { ouvrirMarchandage } from './merchantFlow';
 import { fixtureText } from '../i18n/fixtureText';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { oppositionDeLEtape } from './cascade';
+import { estJete } from '../engine/tests';
+import { garanti } from '../lib/garanti';
+import type { CascadeStep } from './pendings';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
@@ -207,6 +211,42 @@ describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.
     const etape = marchanderChezLeMarchand(get, 'achat', 20);
     expect(validerLeMarchandage(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(etape))).not.toContainEqual(expect.objectContaining({ sorte: 'fait' }));
     expect(get().merchant!.bargainBuy).toMatchObject({ won: false });
+  });
+});
+
+/** Au `5e`, à DR égaux et même issue, l'égalité va à qui a lancé le jet : le groupe qui marchande, jamais le jet figé du
+ *  marchand (`OpposedFreeze.defenderMustWin`). CRB 024 l.83 ; LDB 59 l.43 */
+describe('Marchandage AMBULANT au cœur 5e : l’égalité d’issues revient au groupe (CRB 024 l.83)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); setRule('test-bandes-auto', 'off'); });
+
+  /** Le Marchandage d'achat ouvert chez l'armurier (Marchandage 45, jet figé au 20 : DR +2, réussi), meneur à 40 aidé. */
+  function marchandageAu5e(): void {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    marchanderChezLeMarchand(get, 'achat', 20);
+  }
+  const opposition = (etape: CascadeStep) => oppositionDeLEtape(etape, garanti(estJete(etape.result) ? etape.result : undefined, etape.id, 'jet du Marchandage'));
+
+  it('DR égaux, deux réussites : le groupe l’emporte par l’initiative, la visite porte la remise', () => {
+    marchandageAu5e();
+    const opp = garanti(opposition(jeterLeMarchandage(get, 25)), 'marchandage', 'opposition');
+    expect([opp.attacker.sl, opp.attacker.success]).toEqual([opp.defender.sl, opp.defender.success]);
+    expect(opp).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur' });
+    validerLeMarchandage(get, () => banc.reprendreLesEnAttente());
+    expect(get().merchant!.bargainBuy).toMatchObject({ won: true });
+  });
+
+  it('la Chance amène l’égalité : le verdict de l’étape et le prix donnent tous deux le groupe vainqueur', () => {
+    marchandageAu5e();
+    const avant = jeterLeMarchandage(get, 34);
+    expect(opposition(avant)).toMatchObject({ winner: 'attaquant', decidedBy: 'dr' });
+    get().party.forEach((h) => { h.fortune = 1; });
+    get().jetAjouterUnDR('cascade', avant.id);
+    const apres = etapeCourante(get);
+    expect(opposition(apres)).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur' });
+    expect(apres.result).toMatchObject({ success: true });
+    validerLeMarchandage(get, () => banc.reprendreLesEnAttente());
+    expect(get().merchant!.bargainBuy).toMatchObject({ won: true });
   });
 });
 

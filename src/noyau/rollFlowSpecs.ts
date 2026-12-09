@@ -1699,16 +1699,7 @@ export const FLOWS = paresseux({
         // `sl` reporté, qui reste le DR propre +1).
         if (opp) {
           const def2 = bumpSL(hydrateTR({ ...st.result, base: st.base }));
-          const o = resolveOpposed(opp.aT, bumpSL(def2, opp.bonusSL ?? 0));
-          // La BRANCHE et le statu quo se lisent au socle (`opposedBranchSuccess`, LDB 12 l.160) : la Chance
-          // peut amener à l'ÉGALITÉ, qui n'est une victoire pour personne.
-          return {
-            result: {
-              roll: def2.roll, target: st.target!, sl: def2.sl,
-              success: opposedBranchSuccess(o, opp.defenderMustWin),
-              ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}),
-            },
-          };
+          return { result: opposedCascadeRoll(def2, opp, st.target!, st.base) };
         }
         return bumpResultSL(st);
       },

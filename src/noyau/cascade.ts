@@ -624,7 +624,7 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
  * grandeurs distinctes. PURE.
  */
 export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number) {
-  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase });
+  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, opp.defenderMustWin ? 'defenseur' : 'attaquant');
 }
 
 /** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;

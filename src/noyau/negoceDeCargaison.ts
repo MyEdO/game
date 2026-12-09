@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { oppositionDeLEtape } from './cascade';
+import { compteurDeSequence, oppositionDeLEtape } from './cascade';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
@@ -45,7 +45,7 @@ export function etapeDeMarchandage(
   cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep {
   return garanti(monoStep({
-    id: kind,
+    id: `${kind}-${compteurDeSequence(s, 'test')}`,
     kind,
     label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
     groupe: { membres: marchandeurs, soutiens: () => s.party },
@@ -65,6 +65,7 @@ export function oppositionDuMarchand(aT: TestResult, nom: PlayerText, drDuGroupe
     attackerName: nom,
     test: MARCHANDAGE,
     difficulty: 'intermediaire',
+    defenderMustWin: true,
     ...(drDuGroupe ? { bonusSL: drDuGroupe } : {}),
   };
 }
