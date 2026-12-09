@@ -632,7 +632,7 @@ import { isVehicle, profilNavalDe, estNavire } from '../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
-import { capEnCombat } from './planDeNavire';
+import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { maneuverShip, viragesAdmis } from './shipManeuver';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
@@ -1350,12 +1350,14 @@ export function attackEnv(
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     const tcMod = teamCommandMod(scene, attacker, weapon, battle.combatants);
     if (tcMod) env.push(tcMod);
-    // Couvert de PONT du défenseur (#248) : un servant à un poste couvert (Sabord/Plat-bord/Murs blindés,
-    // MDG 12 l.364, MSRC f.66 l.111) reçoit sa classe par le MÊME chemin que le couvert de terrain — le plus
-    // protecteur des deux (`DeckCoverClass ⊂ CoverClass`). `crewPosteOf` couvre tout l'équipage (chef ET support).
+    // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
+    // une case des ponts d'une coque posée (`provenanceDesNavires`) reçoit le couvert de la coque (`couvertDuPoste`),
+    // le plus protecteur avec celui du terrain. MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.22.
     const servi = crewPosteOf(target.id, battle.combatants);
+    const bord = target.pos && provenanceDesNavires(scene, cat).cases.get(`${target.pos.x},${target.pos.y},${target.pos.z ?? 0}`);
+    const coque = servi?.hull ?? (bord === undefined || bord === target.id ? undefined : inBattleId(battle, bord));
     const cover = couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
-    couvrir(servi ? couvertLePlusProtecteur(cover, couvertDuPoste(servi.hull, servi.poste, cat)) : cover);
+    couvrir(coque ? couvertLePlusProtecteur(cover, couvertDuPoste(coque, servi?.poste, cat)) : cover);
     // Vision nocturne / Infravision (LDB 85) ou Talent Vision nocturne : annule la pénalité d'obscurité.
     // Cible dissimulée par l'obscurité (LDB 14 l.75) et temps (l.76) : sommés sous le plafond de `combineMods` (LDB 14 l.95).
     if (sceneIsDark(scene, s.gameTime) && !seesInDark(attacker)) env.push(ligneDeRegle('cible-dissimulee', 'obscurite', undefined, cat));
@@ -9720,6 +9722,7 @@ function describeAiAction(a: EnemyAction): string {
     case 'melee': return `melee ${a.targetId}${a.deuxArmes ? ' des deux armes' : ''}`;
     case 'poussee': return `poussee→${a.targetId}@${a.to.x},${a.to.y}`;
     case 'deplacement': return `deplacement→${a.thenTargetId}@${a.to.x},${a.to.y}`;
+    case 'franchir': return `franchir→${a.thenTargetId}@${a.vers.x},${a.vers.y}`;
     case 'rechargement': return 'rechargement';
     case 'liberation': return `liberation ${a.state}`;
     case 'depenseDeRessource': return `depenseDeRessource ${a.resource}→${a.id}`;
@@ -10002,6 +10005,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       batailleCourante.log.push(evDAction('detail', 'service-poste', ligneDeTexte(tr('cs.manPoste', { name: nomDe(enemy), weapon: poste.item.label })), enemy.id));
       set({ battle: { ...batailleCourante } });
       bus.emit(EVT.SCENE_DIRTY);
+    } else if (action.kind === 'franchir') {
+      // Le geste d'arête du joueur (`franchirLArete`), puis l'IA re-décide sur le Mouvement qui reste.
+      const { vers } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.franchirLArete(vers));
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) break;
     } else if ((gratuite = manoeuvreGratuiteVoulue(get, enemy, input, action))) {
       // Manœuvre sur soi gratuite (arbitrage du 2026-11-26), par le geste du joueur, puis l'IA re-décide.
       const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
@@ -10052,6 +10062,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     case 'poussee':
     case 'servirLePoste':
     case 'depenseDeRessource':
+    case 'franchir':
       // La boucle de dépense ci-dessus n'a PAS pu déverrouiller (dépense inopérante — l'acteur reste
       // verrouillé) : il n'a aucune autre action légale ce tour → il passe la main (terminal anti-boucle).
       return advanceTurn(get, set);

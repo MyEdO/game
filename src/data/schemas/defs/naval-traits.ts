@@ -3,8 +3,8 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
-import { refs } from '../grammaire/ref';
-import { deckCoverSchema, dureeEnJoursSchema, enumNomme, maisonSchema } from '../grammaire/valeurs';
+import { ref, refs } from '../grammaire/ref';
+import { dureeEnJoursSchema, enumNomme, maisonSchema } from '../grammaire/valeurs';
 import { MOTS_DES_PONTS } from '../grammaire/carte-ascii';
 
 export const file = 'naval-traits.json';
@@ -75,8 +75,10 @@ const doc = document(
     passive: passifsDe().optional(),
     /** MDG 12 l.221 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
-    /** Couvert de pont GRADUÉ (`DeckCoverClass`) : `totale` (Sabord/Murs blindés) ou `moyenne` (Plat-bord). */
-    deckCover: deckCoverSchema.optional(),
+    /** MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.22 */
+    structure: ref('structure').optional(),
+    /** MSRC 12 l.111 ; LDB 15 l.55 */
+    allegeDuPourtour: z.number().min(0).optional(),
     /** MSRC 12 l.66 */
     navTestMod: z.number().optional(),
     /** MDG 12 l.364 */
@@ -91,7 +93,14 @@ const doc = document(
       hint: 'Effets mécaniques permanents tant que le Trait/l’Amélioration équipe le navire',
     },
     ram: { label: 'Bélier', hint: 'Bonus de collision (IC + PA), sous-système collision hors vocabulaire combattant' },
-    deckCover: { label: 'Couvert de pont', hint: 'Couvert gradué offert à l’équipage (imparfaite/moyenne/totale)' },
+    structure: {
+      label: 'Structure de pont',
+      hint: 'La Structure que l’Amélioration installe ; sa Pénalité de Couvert est le couvert de qui se tient sur le pont',
+    },
+    allegeDuPourtour: {
+      label: 'Allège du pourtour (m)',
+      hint: 'Posée, la Structure borde le pont principal, franchissable par cette hauteur d’allège',
+    },
     navTestMod: {
       label: 'Modificateur de manœuvre',
       hint: 'Points au Test de Navigation pour DIRIGER le navire (ex. Bouteur +20, Gréement de course −10)',
@@ -105,7 +114,15 @@ const doc = document(
     codex: { keys: ['navalTraits'] },
     edit: { dataset: 'navalTraits' },
   },
-  { exiges: ['desc'] },
+  {
+    exiges: ['desc'],
+    affinerEntree: (entree) =>
+      entree.superRefine((v, ctx) => {
+        const e = v as { id: string; allegeDuPourtour?: number; structure?: unknown };
+        if (e.allegeDuPourtour !== undefined && !e.structure)
+          ctx.addIssue({ code: 'custom', path: ['allegeDuPourtour'], message: `${e.id} : allège du pourtour sans \`structure\` — le pourtour pose la Structure de l’Amélioration` });
+      }),
+  },
 );
 
 export const schema = doc.schema;

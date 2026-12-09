@@ -390,7 +390,8 @@ export interface PoseDemandee {
 /** Le déplacement d'un navire posé : `carte` porte chaque case de la scène comme le navire porte ses ponts, de
  *  `quarts` quarts de tour horaires ; `bord`, les cases de ses ponts au départ (clés `x,y,z`) ; `cles`, chaque clé
  *  de flag d'une case ou d'une arête de ses ponts au départ (`collapsedTileKey`, `FABRIQUES_DE_CLE_D_ARETE`) vers
- *  celle de sa place à l'arrivée. */
+ *  celle de sa place à l'arrivée. Une arête que deux navires au contact partagent porte le segment du dernier posé
+ *  (`provenanceDesNavires`) : sa clé suit ce navire seul. */
 export interface DeplacementDuNavire {
   carte: CarteDeCases;
   quarts: number;
@@ -413,12 +414,14 @@ export function deplacementDuNavire(scene: SceneDesNavires, id: string, vers: Po
     return { x: b.x + v.x, y: b.y + v.y };
   };
   const { cases, aretes } = emprise(navire, pose, cat);
+  const posees = provenanceDesNavires(scene, cat).aretes;
   const cles = new Map<string, string>();
   for (const c of cases) {
     const p = carte(c);
     cles.set(collapsedTileKey(c.x, c.y, c.z), collapsedTileKey(p.x, p.y, c.z));
   }
   for (const { place } of aretes) {
+    if (posees.get(edgeKey(place)) !== id) continue;
     const [p, q] = casesDeLArete(place.x, place.y, place.side).map(carte);
     const arete = garanti(edgeOf(p.x, p.y, q.x, q.y), id, 'arête portée');
     for (const cle of FABRIQUES_DE_CLE_D_ARETE) cles.set(cle(place.x, place.y, place.side, place.z), cle(arete.x, arete.y, arete.side, place.z));

@@ -5,6 +5,7 @@
  */
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { SceneEntity } from './monde/scene';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 
 export const NAVIRE = 'navire-a-ponts-du-livre-de-test';
 
@@ -35,4 +36,38 @@ export const navireAPorteDuLivreDeTest = (): Vehicule => ({
   ...vehiculeDuLivreDeTest(NAVIRE_A_PORTE),
   ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] },
   ponts: [[['+ + + + + +', ' c c:c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +'].join('\n')], { c: 0 }],
+});
+
+export const BARGE = 'barge-du-livre-de-test';
+export const PLAT_BORD = 'plat-bord-du-livre-de-test';
+
+/** Une carte de pont de 5 × 3 cases, `rangs` ses trois rangées de cases, sans arête. */
+const pontDeBarge = (rangs: readonly [string, string, string]): string =>
+  ['+ + + + + +', ...rangs.flatMap((rang) => [rang, '+ + + + + +'])].join('\n');
+
+/** L'entrée de la barge `BARGE` : une cale de trois cases sous un pont principal de 5 × 3 cases, un toit de cabine de deux
+ *  cases au-dessus, sur une coque maritime d'empreinte 3 qui avance aux avirons. */
+export const bargeDuLivreDeTest = (): Vehicule => ({
+  ...vehiculeDuLivreDeTest(BARGE),
+  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] },
+  ponts: [[
+    pontDeBarge(['           ', '   c c c   ', '           ']),
+    pontDeBarge([' p p p p p ', ' p p p p p ', ' p p p p p ']),
+    pontDeBarge(['           ', '   r r     ', '           ']),
+  ], { c: -0.6, p: 0.8, r: 2.2 }],
+});
+
+type LivreDuPlatBord = Pick<LivreDeTest, 'structures.json' | 'naval-traits.json'>;
+
+/** La Structure et l'Amélioration `PLAT_BORD` : une Pénalité de Couvert Difficile, posée au pourtour du pont principal,
+ *  franchissable par une allège d'un mètre. */
+export const platBordDuLivreDeTest = (): Required<{ [F in keyof LivreDuPlatBord]: NonNullable<LivreDuPlatBord[F]> }> => ({
+  'structures.json': [{
+    id: PLAT_BORD, type: 'structures', label: 'Plat-bord de test', kind: 'mur', char: { BE: 4, B: 10 }, traits: [], couvertPenalty: 'difficile',
+    occulte: false, taille: 'moyenne', source: { book: 'livre-du-navire-de-test', page: 1 }, maison: 'Opacité et Taille de test.',
+  }],
+  'naval-traits.json': [{
+    id: PLAT_BORD, type: 'naval-traits', label: 'Plat-bord de test', kind: 'amelioration', structure: { id: idDeFixture('structure', PLAT_BORD) }, allegeDuPourtour: 1,
+    source: { book: 'livre-du-navire-de-test', page: 1 }, desc: 'Amélioration de test.',
+  }],
 });
