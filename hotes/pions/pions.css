@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal et les héros (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : sa scène, qui couvre la fenêtre quel que soit le projet qui la donne, le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal et les héros (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 /* La flamme d'un décor dessiné (`PropData.svg`, sa classe `flamme`) vacille. */
@@ -7,9 +7,12 @@
 .pions { position: absolute; left: 0; top: 0; }
 .pion, .repere { position: absolute; width: 100px; height: 150px; transform: scale(var(--s, 1)); transform-origin: 50px 130px; } /* `PIED_DU_PION`, `plateau.ts` */
 .pion { transition: left .45s ease, top .45s ease; }
+.plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
 .repere { pointer-events: none; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
+:has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); gap: 8px; position: relative;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background: #0b0b12; }
 .combat-ecran:has(> .main) { grid-template-columns: minmax(0, 1fr) min(400px, 34vw); }
 .combat-ecran > :is(.combat-tete, .tour, .combat-pied) { grid-column: 1 / -1; }
@@ -83,7 +86,7 @@
 .journal li.fort { color: var(--encre); font-family: "Grenze Gotisch", serif; font-size: 18px; }
 .rang-heros.vivant { display: flex; gap: 8px; overflow-x: auto; padding: 4px; }
 .rang-heros.vivant > .rang { flex: 1 0 200px; max-width: 260px; }
-@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
 @media (max-width: 900px) {
   .combat-pied { grid-template-columns: 1fr; }
   .ordre { order: 3; flex-basis: 100%; justify-content: flex-start; }

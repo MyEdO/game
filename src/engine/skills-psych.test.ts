@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { socialPsychMod, socialPsychLabel, isSocialTest, partyBest, socialPsychLines } from './skills';
+import { socialPsychMod, socialPsychLabel, isSocialTest, socialPsychLines } from './skills';
+import { candidatsDuGroupe } from './testDeGroupe';
 import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -74,14 +75,14 @@ describe('isSocialTest — un Test est-il de Sociabilité ? (LDB 21)', () => {
   });
 });
 
-describe('partyBest — modificateur par acteur (sélection avec malus psy intégré)', () => {
+describe('candidatsDuGroupe — modificateur par acteur (sélection avec malus psy intégré)', () => {
   it('choisit le membre dont la valeur EFFECTIVE (avec malus) est la meilleure', () => {
     const a = mk({ id: 'a', label: 'A', characteristics: { sociabilite: 50 } as never, psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }); // 50 − 20 = 30
     const b = mk({ id: 'b', label: 'B', characteristics: { sociabilite: 40 } as never }); // 40, pas de malus
     const mod = (c: Combatant) => socialPsychMod(c, ['elfe'], cat);
-    const best = partyBest([a, b], { characteristic: 'sociabilite' }, mod, undefined, cat);
+    const best = candidatsDuGroupe([a, b], { characteristic: 'sociabilite' }, { extraMod: mod }, cat)?.propose;
     expect(best?.actor.id).toBe('b'); // B (40) > A (30 après malus) malgré la Soc brute plus basse
-    expect(best?.value).toBe(40);
+    expect(best?.valeur).toBe(40);
   });
 });
 

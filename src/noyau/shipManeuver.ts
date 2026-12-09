@@ -25,14 +25,14 @@ import {
   bumpSL,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
-import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { testValue, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
-import { placementPenalty, translaterFormation } from './monde/shipPostes';
+import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { deplacerLeNavire } from './monde/sceneInstance';
@@ -75,6 +75,7 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { testeurDOffice } from './rollSeam';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
@@ -166,13 +167,10 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, milie
   return { ...out, success: crewTestSuccess(out.dr, cat), navDR: crewTotal, advanced: 0 };
 }
 
-/** Le barreur : parmi l'équipage présent (`exposedCrew` : vivant, Blessures > 0) qui peut tenter le Test
- *  (`peutTenter`, lu par `partyBest` — un Inconscient ne tient pas la barre, LDB 16 l.113), celui qui a la
- *  MEILLEURE valeur de Test de `competence` (Voile/Ramer). */
+/** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`exposedCrew`).
+ *  LDB 16 l.113 */
 function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
-  // Argmax sur l'axe ACTEUR (`partyBest` = maxBy sur `testValue`) : first-max strict, identique au tri desc stable
-  // qui rendait le PREMIER max en `[0]`.
-  return partyBest(exposedCrew(crew), { skill: competence }, undefined, undefined, cat)?.actor;
+  return testeurDOffice({ membres: exposedCrew(crew), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
 }
 
 export interface ManeuverResult extends ShipManeuverOutcome {
@@ -369,7 +367,7 @@ export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemande
     deplaces.unshift({ mobile: hull, depart: { ...hull.pos! } });
     placeCombatant(hull, arrivee, hull.pos!, cat);
   }
-  for (const { mobile, depart } of deplaces) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
+  emettreLaFormation(deplaces, id);
   return true;
 }
 
@@ -469,7 +467,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           moved--;
           victim = undefined;
         }
-        for (const { mobile, depart } of deplaces ?? []) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
+        emettreLaFormation(deplaces ?? [], hull.id);
         if (moved === 0 && voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
       }
       if (moved > 0) get().ecrireAuJournal(ligneDeTexte(t('store.avancerLeNavire', { ship: nomDe(hull), n: moved, s: moved > 1 ? 's' : '', dir })));

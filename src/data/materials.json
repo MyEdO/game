@@ -1013,6 +1013,13 @@
     "color": "#9aa0a6"
   },
   {
+    "id": "acier-poli",
+    "type": "materials",
+    "label": "Acier poli",
+    "domain": "couleur",
+    "color": "#b4b8c0"
+  },
+  {
     "id": "fer-sombre",
     "type": "materials",
     "label": "Fer sombre",

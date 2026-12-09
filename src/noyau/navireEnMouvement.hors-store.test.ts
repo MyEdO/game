@@ -14,7 +14,10 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { viragesAdmis } from './shipManeuver';
+import { applyShipManeuver, viragesAdmis, type ManeuverResult } from './shipManeuver';
+import { bus, EVT } from './bus';
+import { effetsDeLAppel } from './effetsDeLAppel';
+import type { Evenement } from './partie';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 import { poserEtatAAuteur, sortirDeLaRencontre } from '../engine/conditions';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
@@ -67,6 +70,14 @@ describe('deplacerLeNavire : la scène en jeu du navire déplacé est celle de s
       expect(apres.entities.find((e) => e.id === 'bouee')!.pos).toEqual({ x: 14, y: 5 });
       expect(deplacerLeNavire(apres, auteur, 'n', { pos: { x: 8, y: 4 }, facing: 'O' }, CAT)).toEqual(depart);
     }
+  });
+
+  it('le navire emporte les décors de ses cases, aucun posé sur l’eau, avant comme après son déplacement', () => {
+    const auteur = rade([navire('n', 8, 4), decor('caisse', 10, 5), decor('bouee', 14, 5)]);
+    const emportes = (s: Scene) => Object.fromEntries([...provenanceDesNavires(s, CAT).entites].filter(([id]) => id === 'caisse' || id === 'bouee'));
+    const depart = sceneEnJeu(auteur, CAT);
+    expect(emportes(depart)).toEqual({ caisse: 'n' });
+    expect(emportes(deplacerLeNavire(structuredClone(depart), auteur, 'n', { pos: { x: 6, y: 4 }, facing: 'O' }, CAT)!)).toEqual({ caisse: 'n' });
   });
 
   it('une scène en jeu ne s’enregistre pas comme auteur', () => {
@@ -133,6 +144,16 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     relu.recomposer(CAT);
     expect(relu.getState().scene).toEqual(scene);
     expect(relu.getState().battle!.combatants.map((c) => [c.id, c.pos])).toEqual(battle!.combatants.map((c) => [c.id, c.pos]));
+  });
+
+  it('une manœuvre qui vire puis avance : chaque mobile emporté rend deux déplacements, chacun emporté par la coque ; la coque, aucun', () => {
+    const { heros } = auCombat({ x: 15, y: 9 });
+    const evenements: Evenement[] = [];
+    const off = bus.on(EVT.ANIM_MOVE, (payload) => void evenements.push({ type: 'emis', evt: EVT.ANIM_MOVE, payload }));
+    applyShipManeuver(banc.getState, banc.setState, 'n', { success: true, movement: 2, dr: 1 } as ManeuverResult, 2);
+    off();
+    const deplacements = effetsDeLAppel(banc.getState(), evenements).flatMap((e) => (e.quoi === 'deplacement' ? [[e.qui, e.emportePar]] : []));
+    expect(deplacements).toEqual([['n', null], [heros().id, 'n'], ['n', null], [heros().id, 'n']]);
   });
 
   it('fin de combat : la coque prise reste à flot avec ses ponts et le héros dessus, la coque qui sombre quitte la scène avec les siens', () => {

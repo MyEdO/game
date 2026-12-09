@@ -34,7 +34,7 @@ import { pionsRetirables, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { appliquerIssueActivite } from './activityIssue';
+import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
 import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
@@ -71,7 +71,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import {
   stepDetail,
 } from './rollSeam';
-import { postingTenu } from '../engine/activities';
+import { postingTenu, type JetDEtendu } from '../engine/activities';
 import { refuserGesteDuSiege } from './refusVisible';
 import { ecrireActeur } from './monde/combatants';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -483,8 +483,24 @@ function bilanDeLEtape(s: Jeu, stages: number, depuis: number) {
     fourrages: [...fourrages],
     camps: aggregateActivityOutcomes(tous).aRepartir.campCare ?? [],
     premierCamp: aggregateActivityOutcomes(tous.slice(0, depuis)).aRepartir.campCare?.length ?? 0,
-    carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible, getTestPolicy().coeur) } : null,
+    carte: jetsDeCarte.length ? carteDeLEtape(jetsDeCarte, plan.extendedProgress ?? 0, cible) : null,
   };
+}
+
+/** La progression des `jets` de carte depuis `prev` vers `cible`, et le jet qui l'achève (`acheveur`). EDOC 8 l.161 ;
+ *  LDB 12 l.170-185 */
+function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number) {
+  const { cloture, ...progres } = extendedTestSteps(prev, jets, cible, getTestPolicy().coeur);
+  return { cible, ...progres, acheveur: cloture === undefined ? undefined : jets[cloture] };
+}
+
+/** Applique à l'auteur du jet `acheveur`, qui achève un Test étendu, ce que son Activité déclare à l'achèvement
+ *  (`extended.acheve`). EDOC 8 l.161 */
+function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
+  const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
+  const ops = def.extended?.acheve;
+  const auteur = get().party.find((h) => h.id === acheveur.actorId);
+  return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops) : [];
 }
 
 /** Les lignes du bilan `b` : les cartes. */
@@ -501,10 +517,11 @@ function solderLeBilan(get: Get, set: Set, stages: number, depuis: number): { ap
   const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, get().forgerUnId, get().catalogue, { entite: { kind: 'activite', id } }));
   // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
   if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.echoue ? 0 : bilan.carte.total } }); // CRB 076 l.113
+  const acheve = bilan.carte?.acheveur ? appliquerLAchevement(get, bilan.carte.acheveur) : [];
   set({ party: [...get().party] });
   const insert: BuiltCascadeStep[] = [];
   pousseSi(insert, choixDuCamp(get(), bilan.camps, bilan.premierCamp));
-  return { applique: [...rations, ...lignesDuBilan(bilan).map((x) => ligneDeTexte(x))], insert };
+  return { applique: [...rations, ...lignesDuBilan(bilan).map((x) => ligneDeTexte(x)), ...acheve], insert };
 }
 
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {

@@ -39,6 +39,8 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   provenanceDuDecalage: provenanceDeValeurSchema.optional(),
   /** MDG 13 l.166 */
   merChaude: z.literal(true).optional(),
+  /** Lustria 88 l.9 */
+  nouveauMonde: z.literal(true).optional(),
   /** VDM 12 l.147 ; MSRC 04 l.17 */
   milieux: refs('milieu', { min: 1 }).optional(),
   provenanceDesMilieux: provenanceDeValeurSchema.optional(),
@@ -51,4 +53,4 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   for (const [valeur, provenance, objet] of VALEURS_A_PROVENANCE)
     if (region[valeur] !== undefined && region[provenance] === undefined)
       ctx.addIssue({ code: 'custom', path: [provenance], message: `provenance manquante : cite le livre et la page, ou dis la raison maison ${objet}.` });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, contour: { label: 'contour' } }), DE_LA_CARTE);
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, contour: { label: 'contour' } }), DE_LA_CARTE);

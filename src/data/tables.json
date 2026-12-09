@@ -8426,5 +8426,83 @@
         "maison": "Favour of the Heavens : « Characters gain » vaut pour chaque héros du groupe ; les Bénédictions « provided by Monuments » sont celles qu’un séjour ouvre (effet `sortOuvert`)"
       }
     ]
+  },
+  {
+    "id": "expedition-lustrienne",
+    "type": "tables",
+    "label": "Issue de l’expédition",
+    "source": {
+      "book": "lustria",
+      "page": 217,
+      "note": "Lustria 88 l.78-87"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "expedition-lustrienne"
+      }
+    },
+    "entries": [
+      {
+        "id": "echec-abject",
+        "min": 1,
+        "max": 55,
+        "label": "Abject Failure",
+        "ops": []
+      },
+      {
+        "id": "echec",
+        "min": 56,
+        "max": 80,
+        "label": "Failure",
+        "ops": []
+      },
+      {
+        "id": "succes-modeste",
+        "min": 81,
+        "max": 95,
+        "label": "Modest Success",
+        "ops": [
+          {
+            "op": "money",
+            "montant": {
+              "brass": {
+                "times": {
+                  "of": {
+                    "tire": "mise"
+                  },
+                  "factor": 480
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "jackpot",
+        "min": 96,
+        "max": 100,
+        "label": "Jackpot",
+        "ops": [
+          {
+            "op": "money",
+            "montant": {
+              "brass": {
+                "times": {
+                  "of": {
+                    "tire": "mise"
+                  },
+                  "factor": 2400
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

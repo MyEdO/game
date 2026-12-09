@@ -255,11 +255,7 @@ export function rollRequestsWithoutStake(src: string): number[] {
  *  DE SURFACE (`RollRequest` de convenance pour router des étapes DÉJÀ mintées) : la surface se dérive
  *  des PORTEURS des étapes elles-mêmes (#1479, ancre `side`), et la semaine de `seaActivities.ts` est
  *  POUSSÉE à `openSequence` d'un bloc, sans sonde ni tri au call-site. */
-const BASELINE_REQ: Record<string, number> = {
-  // La PORTE elle-même : la `RollRequest` GÉNÉRIQUE d'`openPartyTest`, dont le `stake` est TRANSMIS
-  // en RACCOURCI (`{ stake }`, forme que le scan ne lit pas comme une déclaration d'enjeu).
-  'noyau/rollSeam.ts': 1,
-};
+const BASELINE_REQ: Record<string, number> = {};
 
 /**
  * TROISIÈME forme qui lance : un `FlowTest` passé à `testFlow(…)` et joué par `runCombatFlow` —

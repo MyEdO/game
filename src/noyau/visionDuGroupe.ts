@@ -10,7 +10,6 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
-import { campOf } from '../engine/relations';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
@@ -30,7 +29,7 @@ import { resolveNappes } from './monde/volume/toits';
 import { visibilityOf } from './visibility';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
-import { computeStateVisible, type VisionInput } from './visionState';
+import { computeStateVisible, duCampDuGroupe, type VisionInput } from './visionState';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -80,13 +79,10 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
- *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16) ; sinon du camp du groupe, d'un couple
- *  monté dont l'un des corps l'est, ou son corps (`corpsEnVue`). */
+ *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16) ; sinon du camp du groupe
+ *  (`duCampDuGroupe`), ou son corps (`corpsEnVue`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
-  if (etat.party?.length === 0) return true;
-  const partenaire = c.mountId ?? c.riderId;
-  const couple = partenaire ? [c, ...(etat.battle?.combatants ?? []).filter((x) => x.id === partenaire)] : [c];
-  return couple.some((x) => campOf(x) === 'groupe') || corpsEnVue(etat, c);
+  return etat.party?.length === 0 || duCampDuGroupe(etat, c) || corpsEnVue(etat, c);
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre

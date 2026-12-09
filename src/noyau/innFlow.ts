@@ -30,7 +30,7 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): string | null {
 /** Ouvre le Test de Ragot de l'auberge (activité `recueillir-informations`, contexte `auberge`) à son établissement
  *  d'hébergement `hebergementId`, refusé par `refusDesRumeurs` : l'écran `rumeurs` de l'effet `ouvrirLEtablissement`, que
  *  l'offre `informations` joue et dont elle porte le temps (#5477). Silence attendu si aucun
- *  héros n'a la Compétence (`openRoll` : garde `partyBest` sans candidat, D3). */
+ *  héros n'a la Compétence (`openRoll` : garde de la porte sans candidat, D3). */
 export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string): void {
   const refus = refusDesRumeurs(get(), hebergementId);
   if (refus) return void refuserGeste(get, set, refus);
@@ -39,7 +39,7 @@ export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string):
   const test = def?.tests?.[0];
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
-    skill: test.skill, assisted: false,
+    skill: test.skill, sansSoutien: true,
     actionLabel: def.label,
     difficulty: test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),

@@ -18,6 +18,7 @@ import { estAbsent } from './terrain';
 import { casesTenues, findFreeTile } from './combatGeometry';
 import { placeCombatant } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
+import { bus, EVT } from '../bus';
 import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
 
 
@@ -90,6 +91,14 @@ export function translaterFormation(combatants: Combatant[], scene: Scene | null
     placeCombatant(mobile, scene, arrivee);
     return { mobile, depart };
   }) ?? null;
+}
+
+/** Émet le parcours (`ANIM_MOVE`) de chaque mobile de la formation `deplaces` (`translaterFormation`), de sa case de
+ *  départ à sa case posée, chacun autre que `porteur` emporté par lui (`emportePar`). */
+export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[], porteur: string): void {
+  for (const { mobile, depart } of deplaces) {
+    bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }], ...(mobile.id === porteur ? {} : { emportePar: porteur }) });
+  }
 }
 
 /** Le Combattant-coque dont l'équipage (`crewIds`) inclut `crewId`, parmi `combatants` — le SUPPORT naval du

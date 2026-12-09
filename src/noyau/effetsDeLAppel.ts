@@ -111,9 +111,12 @@ export type Effet =
    * la fin que le groupe voit case à case. Son `allure` est l'action (`actions.json`) que résout le déplacement (une
    * Course, une Charge, un recul), `null` quand aucune ne le nomme ; sa `trainee`, celle du rendu de cette action
    * (`actions.json › rendu`), que l'hôte dessine le long de ses cases pendant le parcours, `null` sans allure ou sans
-   * traînée.
+   * traînée. Son `emportePar` est l'id du combattant qui emporte `qui` dans sa formation (`emettreLaFormation`), une
+   * coque et ce qu'elle porte à bord, `null` pour un mobile qui marche : Godot fait suivre au combattant emporté le
+   * glissement du modèle de ce porteur, si ce modèle glisse (section « Corps d'un combattant », `MontageDesModeles`),
+   * au lieu de son chemin, et le pose à sa case à l'arrivée ; sinon, son chemin en ligne droite.
    */
-  | { quoi: 'deplacement'; qui: string; cases: CaseDuChemin[]; allure: ActionId | null; trainee: TraineeRendue | null }
+  | { quoi: 'deplacement'; qui: string; cases: CaseDuChemin[]; allure: ActionId | null; trainee: TraineeRendue | null; emportePar: string | null }
   /**
    * Un `geste` (#5876) est ce qu'un combattant a joué ou subi d'une règle qui le gouverne, tel que le journal de combat
    * l'écrit : une action, une manœuvre, une Psychologie, un trait ou un talent dont un effet a écrit sa ligne. L'hôte en
@@ -211,8 +214,8 @@ const PAS_MAX = 4;
 const ECART_DES_PAS_S = 0.22;
 
 /** Le déplacement de `qui` sur `chemin`, sur des cases de `metresParCase` mètres dont `sol` rend la hauteur (m), à
- *  l'`allure` de l'action qui le résout et sa `trainee`. */
-const deplacement = (qui: string, chemin: readonly CaseDEffet[], metresParCase: number, sol: (c: CaseDEffet) => number, allure: ActionId | null, trainee: TraineeRendue | null): EffetEmis => ({
+ *  l'`allure` de l'action qui le résout et sa `trainee`, emporté par `emportePar`. */
+const deplacement = (qui: string, chemin: readonly CaseDEffet[], metresParCase: number, sol: (c: CaseDEffet) => number, allure: ActionId | null, trainee: TraineeRendue | null, emportePar: string | null): EffetEmis => ({
   quoi: 'deplacement',
   qui,
   cases: chemin.map((c, i) => ({
@@ -221,6 +224,7 @@ const deplacement = (qui: string, chemin: readonly CaseDEffet[], metresParCase: 
   })),
   allure,
   trainee,
+  emportePar,
 });
 
 /** Le son d'id `id` (`SONS_DE_LA_PARTIE`) joué `fois` fois, `ecartS` secondes l'un après l'autre. */
@@ -516,7 +520,7 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.evt === 'anim_move') {
       const { scene } = etat;
       const allure = e.payload.allure ?? null;
-      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => hauteurDe(scene, c), allure, traineeDeLAllure(allure, cat))] : [];
+      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => hauteurDe(scene, c), allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
     if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];
@@ -789,13 +793,13 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   ];
   const allures = actionsRendues.flatMap(({ action }): EffetDeVitrine[] => {
     const trainee = traineeDeLAllure(action.id, cat);
-    return trainee ? [{ id: action.id, label: action.label, effet: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, action.id, trainee) }] : [];
+    return trainee ? [{ id: action.id, label: action.label, effet: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, action.id, trainee, null) }] : [];
   });
   const nu = aGeste.find((g) => g.rendu === null);
   const gestes = [...(nu ? [nu] : []), ...[...new Set(aGeste.flatMap((g) => (g.rendu ? [g.rendu] : [])))].map((id) => aGeste.find((g) => g.rendu === id)!)]
     .flatMap(({ entite, rendu }): EffetDeVitrine[] => geste(de, entite, cat).map((effet) => ({ id: rendu ?? 'geste', label: rendu ? renduParId(rendu, cat).label : tr('fx.gesteSansRendu'), effet })));
   return {
     de, vers, distanceM, metresParCase, armes, sorts, manoeuvres, souffles, sons, lumieres, attaques, flottants, musiques, zonesQuiDurent: zones, marques, meteos,
-    deplacement: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, null, null), allures, gestes,
+    deplacement: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, null, null, null), allures, gestes,
   };
 }

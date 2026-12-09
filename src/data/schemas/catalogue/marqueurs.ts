@@ -6,6 +6,7 @@ import { entreeDe, type Catalogue, type CleDeListe } from './catalogue';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { IdsParEspace } from '../_ids.generated';
 import { porteLeChampMarqueur } from '../grammaire/cle-d-espace';
+import { sourceDeLieux } from '../grammaire/sourcesDeSpecs';
 import { espaceDe, type TYPES, type TypeEntite } from '../grammaire/ref';
 
 /** Un marqueur que le def de `T` déclare : une clé `<espace>?<marqueur>` de l'index généré (`IdsParEspace`). */
@@ -39,6 +40,10 @@ export function porteLeMarqueur<T extends TypeEntite>(type: T, marqueur: Marqueu
 /** L'entrée `id` de `type` sous `cat` admet-elle une spécialisation en TEXTE LIBRE hors de son catalogue : porte-t-elle
  *  le marqueur `specsOpen` ? `LDB 09 l.40` */
 export const entreeOuverte = (type: TypeEntite, id: string, cat: Catalogue): boolean => porteLeChamp(type, 'specsOpen', id, cat);
+
+/** L'entrée `id` de `type` sous `cat` tire-t-elle sa spécialisation d'une source de lieux de la carte du monde, que le jeu
+ *  pose à la naissance de l'objet (`SourceDeLieux`, `grammaire/sourcesDeSpecs.ts`) ? EDOC 08 l.161 ; MDG 15 l.290 */
+export const specPoseeEnJeu = (type: TypeEntite, id: string, cat: Catalogue): boolean => sourceDeLieux(entreeDuType(type, id, cat)?.specsSource);
 
 /**
  * Ce que la valeur d'un champ que la def d'une entrée DÉCLARE par un marqueur a pour FORME : un Indice s'écrit en

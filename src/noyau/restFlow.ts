@@ -35,7 +35,7 @@ import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/comba
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
-import { partyAssisted, partyBest, peutTenter, testValue } from '../engine/skills';
+import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, hasCondition, loseWounds } from '../engine/conditions';
@@ -69,7 +69,7 @@ import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { monoStep, choiceStep, displayStep, pousseSi, tableStep } from './rollSeam';
+import { monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -461,11 +461,11 @@ const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
  *  `testes`. */
 interface ChaineDuCamp { day: number; campeurs: string[]; pourvus: string[]; testes: string[] }
 
-/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`partyBest`), à la
+/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`testeurDOffice`), à la
  *  Difficulté maison `campement-difficulte`, portant la chaîne `chaine` ; aucune sans candidat qui peut tenter.
  *  LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
 function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
-  const best = partyBest(candidats, SURVIE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: candidats, sansSoutien: true }, SURVIE, 'ordre', cat);
   if (!best) return undefined;
   return monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
     rollLabel: refLabel('skills', SURVIE.skill, undefined, cat), difficulty: regle('campement-difficulte', cat),
@@ -588,17 +588,13 @@ function construireLesEtapesDeLaNuitReglee(
       const count = exposureTestCount(severity, true); // tente : extrême → rythme difficile, difficile → 0
       if (count > 0) steps.push(...buildExposureBand(party, camperIds, count, catalogue));
     } else {
-      const best = partyAssisted(party, { skill: { id: 'survie-en-exterieur' } }, undefined, undefined, catalogue); // Soutien (LDB 12)
-      if (best) {
-        const st = monoStep({ id: 'abri', kind: 'abri-de-fortune', actor: best.actor, label: t('step.abriDeFortune'), icon: 'repos/campement',
-          rollLabel: refLabel('skills', { id: 'survie-en-exterieur' }, undefined, catalogue), difficulty: 'intermediaire',
-          stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
-          // `best.value` porte le Soutien FONDU : le monteur le ressort en ligne NOMMÉE (LDB 12 l.187-200),
-          // et décompose le reste en Niveau de Compétence nu + composantes.
-          ligne: { test: { skill: { id: 'survie-en-exterieur' } }, valeur: best.value, soutien: best.support },
-          meta: { severity, campers: camperIds.join(',') } }, catalogue);
-        pousseSi(steps, st);
-      } else {
+      // LDB 12 l.187-200
+      const st = monoStep({ id: 'abri', kind: 'abri-de-fortune', label: t('step.abriDeFortune'), icon: 'repos/campement', difficulty: 'intermediaire',
+        stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
+        groupe: { membres: party }, test: { skill: { id: 'survie-en-exterieur' } },
+        meta: { severity, campers: camperIds.join(',') } }, catalogue);
+      if (st) steps.push(st);
+      else {
         const count = exposureTestCount(severity, false);
         if (count > 0) steps.push(...buildExposureBand(party, camperIds, count, catalogue));
       }
