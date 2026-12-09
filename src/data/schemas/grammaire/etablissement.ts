@@ -4,8 +4,17 @@
  * porte le niveau atteint (`PlaceService.niveau`) ; `placeServices` (`src/noyau/worldMap.ts`) en compose les apports.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
-import { champsDeSourceNeuve, executeesDe, mecaniqueDe, prixSchema, REGIMES_DU_MONDE } from './mecanique';
+import { metaDesChamps, nommerChamps } from './meta';
+import {
+  champsDeSourceNeuve,
+  erreurDeLaFormeACle,
+  executeesDe,
+  mecaniqueDe,
+  prixSchema,
+  REGIMES_DU_MONDE,
+  sourceNeuveSchema,
+  variante,
+} from './mecanique';
 import { conditionCondCtxSchema } from './campagne';
 import { maisonSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { listeCle } from './collection-cle';
@@ -25,18 +34,16 @@ const sejourSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Une Source de revenu qu'apporte un niveau : neuve, son nom, les Tests de gain qu'elle suggère, sans Difficulté (celle
  *  des Revenus vaut), son Statut, et si elle ne sert qu'un interlude sur deux (`alterne`) ; ou, d'un `id` qu'un niveau
- *  inférieur ouvre, le Statut auquel ce niveau la relève (`statut` seul). Le validateur des niveaux juge l'une ou
- *  l'autre forme (`niveauxDEtablissementSchema`). ADE3 06 l.40, l.46 ; ADE3 18 l.27 ; ADE3 19 l.25 */
-const sourceDeRevenuSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  id: champsDeSourceNeuve.id,
-  label: champsDeSourceNeuve.label.optional(),
-  tests: champsDeSourceNeuve.tests.optional(),
-  statut: champsDeSourceNeuve.statut,
-  alterne: z.literal(true).optional(),
-}).superRefine((source, ctx) => {
-  if (source.tests && source.label === undefined) ctx.addIssue({ code: 'custom', path: ['label'], message: 'une Source neuve porte son nom' });
-  if (!source.tests && (source.label !== undefined || source.alterne)) ctx.addIssue({ code: 'custom', path: ['tests'], message: 'un relevé ne porte que son Statut ; une Source neuve porte ses Tests' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'nom', texte: { regime: 'designation' } }, tests: { label: 'Tests de gain' }, statut: { label: 'Statut' }, alterne: { label: 'un interlude sur deux' } }), ADMISSION);
+ *  inférieur ouvre, le Statut auquel ce niveau la relève (`statut` seul). Le validateur des niveaux juge qu'une Source
+ *  neuve n'est pas déjà ouverte et qu'un relevé l'est (`niveauxDEtablissementSchema`) ; une Source refusée l'est par le
+ *  message de la forme que désigne la présence de `tests`. ADE3 06 l.40, l.46 ; ADE3 18 l.27 ; ADE3 19 l.25 */
+const metaDeSourceNeuve = metaDesChamps(sourceNeuveSchema, { exigees: true });
+const sourceDeRevenuSchema = z.union([
+  variante('Source neuve', structureDuDomaine(nommerChamps(z.strictObject({ ...champsDeSourceNeuve, alterne: z.literal(true).optional() }),
+    { ...metaDeSourceNeuve, alterne: { label: 'un interlude sur deux' } }), ADMISSION)),
+  variante('Statut relevé', structureDuDomaine(nommerChamps(z.strictObject({ id: champsDeSourceNeuve.id, statut: champsDeSourceNeuve.statut }),
+    { id: metaDeSourceNeuve.id, statut: metaDeSourceNeuve.statut }), ADMISSION)),
+], { error: erreurDeLaFormeACle('tests', 0) });
 export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
 
 /** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, son apport au ravitaillement du
@@ -86,8 +93,8 @@ export const niveauxDEtablissementSchema = z.array(niveauDEtablissementSchema).m
   niveaux.forEach((niveau, k) => {
     const sources = niveau.apporte?.sources ?? [];
     sources.forEach((source, i) => {
-      if ((source.tests !== undefined) === ouvertes.has(source.id)) {
-        ctx.addIssue({ code: 'custom', path: [k, 'apporte', 'sources', i, 'id'], message: source.tests ? `Source ${source.id} : déjà ouverte à un niveau inférieur` : `relevé ${source.id} : aucune Source de ce nom à un niveau inférieur` });
+      if (('tests' in source) === ouvertes.has(source.id)) {
+        ctx.addIssue({ code: 'custom', path: [k, 'apporte', 'sources', i, 'id'], message: 'tests' in source ? `Source ${source.id} : déjà ouverte à un niveau inférieur` : `relevé ${source.id} : aucune Source de ce nom à un niveau inférieur` });
       }
     });
     for (const source of sources) ouvertes.add(source.id);

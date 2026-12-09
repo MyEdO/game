@@ -29,7 +29,7 @@ import { bourseOf } from '../engine/bourse';
 import { testScene } from '../scenes/test-fixture';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { pratiquer } from './interlude.testkit';
@@ -172,10 +172,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(banc.getState().pendingCascade!.purpose).toBe('interlude');
     expect(steps().map((s) => s.kind), 'l’étape du héros suivant attend le dénouement de la précédente (ADE3 09 l.5)').toEqual(['evenementDInterlude', 'bourseDInterlude']);
     party.forEach((h, i) => {
-      if (i > 0) {
-        banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[i - 1].id);
-        banc.getState().jetValider('cascade');
-      }
+      if (i > 0) avanceEtapeCascade(banc.getState, () => AVERTI);
       expect(steps()[i].actorId).toBe(h.id); // chaque héros SON étape (en coop, chaque siège pose pour les siens)
       expect(steps()[i].label, 'l’étape se nomme ; son héros, l’acteur, ne s’y redit pas').toBe('Événement');
       expect(stepInteraction(steps()[i])).toBe('table'); // dé À POSER → les deux affordances de la modale

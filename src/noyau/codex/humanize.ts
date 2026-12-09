@@ -1026,7 +1026,7 @@ function prixLisible(prix: PrixDuChoix, cat: Catalogue): string {
 
 /** Le libellé de la Source `id` d'une sorte d'Entreprise (`apporte.sources`). PURE. ADE3 15 l.27 ; ADE3 19 l.29 */
 const sourceNommee = (id: string, cat: Catalogue): string =>
-  sourcesDuCatalogue(cat).find((src) => src.id === id && src.label !== undefined)?.label ?? id;
+  sourcesDuCatalogue(cat).find((src) => src.id === id)?.label ?? id;
 
 /** La levée de l'effet que l'op `o` a posé : un Trait accordé retiré, un effet durable levé, une Maladresse ignorée
  *  consommée. */

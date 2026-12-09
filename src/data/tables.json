@@ -9874,6 +9874,20 @@
         "min": 2,
         "max": 2,
         "label": "Se faire oublier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5354f1640d29f0d"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "revenusInterdits",
@@ -9919,6 +9933,20 @@
         "min": 4,
         "max": 4,
         "label": "La demande accumulée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "1c42645164305e36"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "revenusDIntermede",
@@ -9933,6 +9961,20 @@
         "min": 5,
         "max": 5,
         "label": "Le mécène de la Troupe",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "tirageCommun",
@@ -9948,6 +9990,20 @@
         "min": 6,
         "max": 6,
         "label": "La réimpression",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d8ad22f578419d2e"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "revenusDIntermede",
@@ -9978,6 +10034,20 @@
         "min": 1,
         "max": 2,
         "label": "Le mécène se lasse",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "suiteLevee"
@@ -9989,6 +10059,20 @@
         "min": 3,
         "max": 7,
         "label": "Le mécène reste attentif",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
         "ops": []
       },
       {

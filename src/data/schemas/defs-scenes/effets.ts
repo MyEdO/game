@@ -297,7 +297,7 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
 const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
   apports: z.record(z.string().min(1), z.number().int().min(0)),
   creancier: z.string().min(1).optional(),
-}), { apports: { label: "apports" }, creancier: { label: "créancier" } });
+}), { apports: { label: "apports", texte: { regime: "technique" } }, creancier: { label: "créancier", texte: { regime: "designation" } } });
 
 /** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
  *  le développe en a payé le coût (`placeServices`). L'Activité qui développe une Entreprise l'écrit sans `cible`, que sa

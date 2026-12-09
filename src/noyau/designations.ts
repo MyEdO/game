@@ -314,9 +314,8 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
-/** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue, par id, nommées. ADE3 06 l.40 */
-const lesSources = (s: JeuDesDesignations): Map<string, string> =>
-  new Map(sourcesDuCatalogue(catalogueDu(s)).flatMap((x) => (x.label === undefined ? [] : [[x.id, x.label] as const])));
+/** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue. ADE3 06 l.40 */
+const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -456,7 +455,7 @@ export const DESIGNATIONS = {
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
-  IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => [...lesSources(s).keys()], nom: (s) => { const sources = lesSources(s); return (id) => sources.get(id) ?? null; } },
+  IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => sansDoublon(ids(lesSources(s))), nom: (s) => parLabel(lesSources(s)) },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',
     lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),
