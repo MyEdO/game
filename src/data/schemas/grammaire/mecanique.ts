@@ -2355,16 +2355,16 @@ function designeUneVoie(v: { skill?: unknown; characteristic?: unknown }, ctx: z
   if (v.skill && v.characteristic) ctx.addIssue({ code: 'custom', path: ['characteristic'], message: 'Test « de X ou de Y » : chaque voie nomme sa Compétence OU sa Caractéristique, jamais les deux.' });
 }
 
-/** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, ou (`duTrajet`) le Savoir nu que le
- *  Test déplie en un Savoir par spécialisation de la lignée du trajet (`TrajetEnLecture.savoirs`). EDOC 08 l.27, l.163 */
+/** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, ou (`duTrajet`) une Compétence nue que
+ *  le Test déplie en une voie par spécialisation de la lignée du trajet (`TrajetEnLecture.savoirs`). EDOC 08 l.27, l.163 */
 const voieDuTestSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   duTrajet: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
   nommerCeQueTesteLeJet(v, ctx);
   designeUneVoie(v, ctx);
-  if (v.duTrajet && (v.skill?.id !== 'savoir' || v.skill.spec !== undefined || v.characteristic !== undefined))
-    ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est le Savoir nu (`skill: { id: "savoir" }`, sans `spec` ni `characteristic`), que le trajet spécialise.' });
+  if (v.duTrajet && (v.skill === undefined || v.skill.spec !== undefined || v.characteristic !== undefined))
+    ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
 }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
 
 /** Les voies au choix du Test de flux de scène et du Test de scène : chaque candidat jette la meilleure des siennes

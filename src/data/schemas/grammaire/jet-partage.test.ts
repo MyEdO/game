@@ -188,9 +188,9 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
 
   it.each([
     ['une Compétence spécialisée', { skill: { id: 'savoir', spec: 'reikland' }, duTrajet: true }],
-    ['une autre Compétence', { skill: { id: 'orientation' }, duTrajet: true }],
+    ['une voie sans Compétence', { duTrajet: true }],
     ['une Caractéristique', { skill: { id: 'savoir' }, characteristic: 'intelligence', duTrajet: true }],
-  ])('`duTrajet` sur %s est refusé : le gabarit est le Savoir nu', (_, voie) => {
+  ])('`duTrajet` sur %s est refusé : le gabarit est une Compétence nue', (_, voie) => {
     expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duTrajet`'))).toBe(true);
   });
 });

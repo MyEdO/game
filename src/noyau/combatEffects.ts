@@ -1447,7 +1447,7 @@ function preparerLeTestDeScene(
   // EDOC 08 l.27, l.163
   const savoirsDuTrajet = cc.monde?.trajet?.savoirs ?? [];
   const voies = [spec, ...(spec.ou ?? []).flatMap(({ duTrajet, ...sujet }) => (duTrajet
-    ? savoirsDuTrajet.map((savoir) => ({ skill: { id: 'savoir', spec: savoir } }))
+    ? savoirsDuTrajet.map((savoir) => ({ skill: { id: garanti(sujet.skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir } }))
     : [sujet]))].map((test) => ({ test }));
   const groupe = candidatsDuTest({
     membres,

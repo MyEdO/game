@@ -681,7 +681,7 @@ const worldMap = {
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
   // MDG 15 l.452, l.461 ; EDOC 08 l.27
   regions: [
-    { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31, note: 'EDOC 8 l.27' } } },
+    { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } } },
     { id: 'kislev', label: 'Kislev' },
   ],
   places: [
