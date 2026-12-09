@@ -8,7 +8,7 @@
 import type { Combatant } from '../engine/types';
 import { inanimateCombatant } from '../engine/inanimate';
 import { isOutOfAction } from '../engine/conditions';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { chebyshev } from '../engine/grid';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -23,7 +23,7 @@ import { lineOfSightCover } from './monde/lineOfSight';
 import { pointDeCase, tileKey, type Pt } from './monde/path';
 import { plafondDe, type EncounterDef, type Scene } from './monde/scene';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
-import { manoeuvrerLeNavirePose, RAISON_DU_REFUS } from './shipManeuver';
+import { manoeuvrerLeNavirePose } from './shipManeuver';
 import type { FragmentDeTables } from './tablesPosees';
 
 /** MSRC 14 l.161 */
@@ -121,13 +121,11 @@ function halerLesCoques(get: Get, set: Set, battle: BattleState, sink: (e: Entre
     if (ecart.rangs > 0) {
       const pas = Math.ceil(ecart.rangs / Math.max(1, ROUNDS_DU_RAPPROCHEMENT + 1 - battle.round));
       const refus = manoeuvrerLeNavirePose(get, set, coque, { pos: { x: ent.pos.x + ecart.dx * pas, y: ent.pos.y + ecart.dy * pas }, facing: ent.facing });
-      sink(ligneDeTexte(refus
-        ? t('grappins.halageRetenu', { ship: nomDe(coque), raison: t(RAISON_DU_REFUS[refus.kind], { ship: nomDe(coque) }) })
-        : t('grappins.halage', { ship: nomDe(coque), n: pas })));
+      sink({ sorte: 'grappin', fait: refus ? { genre: 'retenue', coque: nomDe(coque), refus: refus.kind } : { genre: 'halage', coque: nomDe(coque), rangees: pas } });
     }
     if (pontsAuContact(get().scene!, a.coque, a.cible, cat)) {
       a.reunies = true;
-      sink(ligneDeTexte(t('grappins.reunies', { ship: nomDe(coque) })));
+      sink({ sorte: 'grappin', fait: { genre: 'reunies', coque: nomDe(coque) } });
     }
   }
 }
@@ -142,13 +140,13 @@ export function balayerLesGrappins(battle: BattleState): { journal: EntreeDuJour
       const c = inBattleId(battle, corde);
       if (c && isOutOfAction(c)) {
         rompues.add(corde);
-        journal.push(ligneDeTexte(t('grappins.rompue', { name: nomDe(c) })));
+        journal.push({ sorte: 'grappin', fait: { genre: 'rompue', nom: nomDe(c) } });
       }
     }
   }
   if (rompues.size) battle.combatants = battle.combatants.filter((c) => !rompues.has(c.id));
   const echappee = (battle.amarrages ?? []).some((a) => !a.reunies && a.cordes.length > 0 && !tientSesCoques(battle, a));
-  if (echappee) journal.push(ligneDeTexte(t('grappins.echappee')));
+  if (echappee) journal.push({ sorte: 'grappin', fait: { genre: 'echappee' } });
   return { journal, echappee };
 }
 

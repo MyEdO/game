@@ -13,6 +13,7 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { Combatant, NavalTraitRef } from '../engine/types';
+import type { RaisonDuRefusDePose } from '../engine/journal';
 import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -456,7 +457,7 @@ export function deplacementDuNavire(scene: SceneDesNavires, id: string, vers: Po
  *  case `contact`), une case de la scène auteur `auteur` d'un autre terrain que celui sous sa flottaison courante
  *  (`echouage`), ou la case d'un combattant ou d'un décor qui ne sont pas à son bord (`occupee`). */
 export type RefusDePose =
-  | { kind: 'horsDeLaZone' | 'echouage' | 'occupee' }
+  | { kind: Exclude<RaisonDuRefusDePose, 'collision'> }
   | { kind: 'collision'; victime: string; contact: Pt };
 
 /** Le refus de la pose `vers` du navire posé `id` de `courante` parmi `combatants` (`RefusDePose`), `null` si elle

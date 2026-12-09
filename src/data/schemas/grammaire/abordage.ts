@@ -5,6 +5,7 @@
  * Structures du domaine (`structureDuDomaine`) : la rencontre de la scène seule les compose.
  */
 import { z } from 'zod';
+import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
 import { ref, type PorteeLocale } from './ref';
 import { difficultySchema } from './valeurs';
@@ -23,7 +24,7 @@ const pourcentageSchema = z.number().min(0).max(100);
 export const grappinsDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   coque: ref(MEMBRES_DE_LA_RENCONTRE),
   cible: ref(MEMBRES_DE_LA_RENCONTRE),
-  lanceurs: z.array(ref(MEMBRES_DE_LA_RENCONTRE)).min(1),
+  lanceurs: listeCle(ref(MEMBRES_DE_LA_RENCONTRE), 'id', { min: { taille: 1, message: 'une ligne de grappin a au moins un lanceur' } }),
   BE: z.number().int().nonnegative(),
   B: z.number().int().min(1),
 }), { coque: { label: 'coque des lanceurs', texte: { regime: 'technique' } }, cible: { label: 'coque visée', texte: { regime: 'technique' } }, lanceurs: { label: 'lanceurs', texte: { regime: 'technique' } }, BE: { label: 'Bonus d’Endurance de la corde' }, B: { label: 'Blessures de la corde' } }), DE_LA_RENCONTRE);

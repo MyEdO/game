@@ -8294,42 +8294,28 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   for (const s of get().battle!.combatants.filter((c) => c.effondree)) collapseStructure(get, set, s);
   const battle = get().battle;
   if (!battle || battle.over) return true;
-  // Combat monté (AA 9 l.124) : une monture mise hors de combat désarçonne son cavalier (strict
-  // RAW : à pied, pas de chute). Balayage centralisé ici car checkBattleOver suit chaque résolution de combat.
+  // Les balayages de la résolution, AVANT le calcul de victoire : chacun mute `battle` et verse son journal en place, dans
+  // l'ordre de la passe, et la passe se publie une fois.
   const scene = get().scene;
-  if (scene) {
-    const dismounted = sweepDismountDeaths(battle, scene);
-    if (dismounted.length) {
-      set({ battle: { ...battle, log: [...battle.log, ...evLines(dismounted, 'detail')] } });
-      bus.emit(EVT.SCENE_DIRTY);
-    }
-  }
-  // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque
-  // sans équipage en état est PRISE et sort du combat — les deux voies de victoire navale (naufrage OU
-  // abordage) convergent ici (kind-agnostique, sweep centralisé comme le désarçonnement ci-dessus).
-  // Vagues d'abordage (MDG 15 l.150, l.171) : la réserve d'une coque monte AVANT que la coque soit déclarée prise.
-  const vagues = scene ? monterLesVagues(battle, scene, get().catalogue) : [];
-  if (vagues.length) {
-    battle.log = [...battle.log, ...evLines(vagues, 'detail')]; // en place : les journaux de cette passe la suivent
-    set({ battle: { ...battle } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
-  const navalResolved = resolveShipUnits(battle.combatants, get().catalogue);
-  if (navalResolved.length) {
-    set({ battle: { ...battle, log: [...battle.log, ...evLines(navalResolved, 'detail')] } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
-  // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold`
-  // sort du combat AVANT le calcul de victoire (même sweep que le naufrage/l'abordage ci-dessus).
-  const surrendered = resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue);
-  if (surrendered.length) {
-    set({ battle: { ...battle, log: [...battle.log, ...evLines(surrendered, 'detail')] } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
-  // Les lignes de grappin rompues, et l'échappée, AVANT le calcul de victoire. MSRC 14 l.161
+  let balaye = false;
+  const verser = (entrees: readonly EntreeDuJournal[]): void => {
+    if (!entrees.length) return;
+    battle.log = [...battle.log, ...evLines([...entrees], 'detail')];
+    balaye = true;
+  };
+  // Combat monté (AA 9 l.124) : une monture mise hors de combat désarçonne son cavalier, à pied, sans chute.
+  if (scene) verser(sweepDismountDeaths(battle, scene));
+  // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
+  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171
+  if (scene) verser(monterLesVagues(battle, scene, get().catalogue));
+  verser(resolveShipUnits(battle.combatants, get().catalogue));
+  // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
+  verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
+  // Les lignes de grappin rompues, et l'échappée. MSRC 14 l.161
   const grappins = balayerLesGrappins(battle);
-  if (grappins.journal.length) {
-    set({ battle: { ...battle, log: [...battle.log, ...evLines(grappins.journal, 'detail')] } });
+  verser(grappins.journal);
+  if (balaye) {
+    set({ battle: { ...battle } });
     bus.emit(EVT.SCENE_DIRTY);
   }
   // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 14 l.163-165 ; AU1 10 l.387
@@ -9849,7 +9835,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
   if (isVehicle(enemy)) return estNavire(enemy, get().catalogue) ? runShipAI(get, set, enemy) : endShipTurn(get, set, enemy);
   if (tientSaLigne(battle, enemy.id)) { // MSRC 14 l.159
-    get().ecrireAuJournal(ligneDeTexte(tr('grappins.tientSaLigne', { name: nomDe(enemy) })));
+    get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);
   }
   // Cible = camp opposé à l'acteur : un ennemi vise les héros, un héros en Auto-combat les ennemis.

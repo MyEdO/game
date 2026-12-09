@@ -73,6 +73,7 @@ export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
+export { RAISON_DU_REFUS } from './shipManeuver';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
@@ -80,6 +81,7 @@ export {
   type ContexteDuJet,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type FaitDuGrappin,
   type FaitDuTour,
   type RecapTone,
   type SourceDuFait,

@@ -13,7 +13,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 // `BASELINE` = la mesure de `runSetScan` (`scripts/guards/lib/setScan.mjs`) sur l'arbre : `totalCalls` compte les `set()`
 // littéraux du périmètre, `totalAdHocResets` ceux qui remettent un champ `STATE_FIELDS` hors `resetFields`. Elle se
 // tient à la mesure exacte, sans mou : un cliquet qui garde du mou ne borne rien.
-const BASELINE = { totalCalls: 753, totalAdHocResets: 261 };
+const BASELINE = { totalCalls: 750, totalAdHocResets: 261 };
 
 describe('garde-fou set() bruts des flows (agrégat)', () => {
   it("le nombre total de set() littéraux détectés dans src/state/*.ts et src/noyau/** ne dépasse pas la baseline", () => {

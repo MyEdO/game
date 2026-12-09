@@ -2322,7 +2322,20 @@
     "id": "aileron-de-requin",
     "type": "mutations",
     "label": "Aileron de requin",
-    "desc": "un aileron de requin et des branchies qui ont poussé dans son cou et son dos",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reginhard-vieth-capitaine-pirate-humain-maitre-abordeur-or-1",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "31d27d2662228933"
+        }
+      ]
+    },
     "kind": "physique",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
