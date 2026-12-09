@@ -75,33 +75,6 @@ export function jumpNeedsTest(movement: number, tiles: number, metresPerTile: nu
 }
 
 /**
- * Escalade — échelle ou surface facile (LDB 15 l.55). « Le fait de grimper à une échelle,
- * ou sur une autre surface tout aussi facile, ne nécessite pas de Test mais va simplement vous ralentir.
- * Sur de telles surfaces, vous vous déplacez à la moitié de votre vitesse. » La Marche = 2×M mètres/Round →
- * la montée passive (½ vitesse) atteint `M` mètres avec le Mouvement d'un Round (ex. 4 m de Mouvement pour
- * gravir 2 m d'échelle : ½ vitesse). Pur.
- */
-export function ladderClimbReach(movement: number): number {
-  return Math.max(0, movement);
-}
-
-/**
- * Escalade RAPIDE d'une échelle/surface facile (LDB 15 l.55) : « utilisez votre Action pour effectuer un
- * Test d'Escalade Accessible (+20). Vous escaladerez alors une distance supplémentaire équivalent à votre
- * Mouvement + DR mètres » (ex. M4, DR+2 → 6 m de plus). Le bonus s'applique même sur DR négatif (clampé ≥ 0).
- */
-export function resolveLadderClimb(
-  jet: JetDeTest,
-  escalade: number,
-  movement: number,
-  rng: RNG,
-  cat: Catalogue = catalogueDuProcessus(),
-): { success: boolean; roll: number; target: number; dr: number; metres: number } {
-  const t = rollTest(jet, escalade, 'accessible', rng, 0, getTestPolicy(cat));
-  return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: Math.max(0, movement + t.sl) };
-}
-
-/**
  * Surface d'escalade trop difficile pour qui ne possède pas le Talent Grimpeur (LDB 15 l.57) : gate PUR,
  * partagé par `resolveSurfaceClimb` (moteur) et la résolution de scène (`noyau/monde/climbMove`).
  */

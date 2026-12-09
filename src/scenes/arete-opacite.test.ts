@@ -9,6 +9,8 @@
  * Ce banc verrouille les trois choses qu'une régression casserait sans bruit : QUI voit à travers
  * (liste nominative), que le PASSAGE n'a pas bougé pour autant, et que les DEUX lecteurs de l'opacité
  * (combat et vision) rendent le même verdict sur la même arête.
+ *
+ * Hors des Structures, laissent voir : la croisée sans volets (#1712) et une arête d'escalade seule (#6523).
  */
 import { describe, it, expect } from 'vitest';
 import { emptyScene, areteOcculte, wallBetween, wallIsOpen, setDoorOpen, setStructureDown, wallOnSight, type Scene, type WallSeg } from '../noyau/monde/scene';
@@ -65,6 +67,7 @@ describe('areteOcculte — les défauts OCCULTENT, seul un arbitrage déclaré l
     ['clôture en clayonnage (`occulte: false`)', { structure: 'cloture-en-clayonnage' }, false],
     ['herse (`occulte: false`)', { structure: 'herse' }, false],
     ['mur en pierres sèches (`occulte: false`)', { structure: 'mur-en-pierres-seches' }, false],
+    ['une arête d’escalade seule (`climb`, la falaise se voit par le relief)', { climb: { kind: 'ladder' } }, false],
   ])('%s → occulte = %s', (_nom, seg, attendu) => {
     const s = sceneAvec(seg as Partial<WallSeg>);
     expect(areteOcculte(s, ARETE(s))).toBe(attendu);

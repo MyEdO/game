@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
-import { ladderClimbReach, resolveLadderClimb, resolveSurfaceClimb, resolveDeliberateFall } from './movement';
+import { resolveSurfaceClimb, resolveDeliberateFall } from './movement';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
   PURSUIT_ESCAPE_DISTANCE, type PursuitRunner,
@@ -15,14 +15,6 @@ const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
 const fixed = deFixe;
 
 describe('Escalade (LDB 15 l.53-57)', () => {
-  it('échelle sans Test : ½ vitesse → M mètres avec le Mouvement du Round', () => {
-    expect(ladderClimbReach(4)).toBe(4);
-  });
-  it('échelle rapide (Action + Escalade Accessible) : M + DR mètres (M4, réussite ample)', () => {
-    const r = resolveLadderClimb(JET_DE_TEST, 80, 4, fixed(1), cat); // 01 → réussite, DR élevé
-    expect(r.success).toBe(true);
-    expect(r.metres).toBeGreaterThanOrEqual(4); // au moins M
-  });
   it('surface à prises : (½M + DR) mètres sur réussite, 0 sur échec', () => {
     const ok = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1), undefined, cat); // réussite
     expect(ok.metres).toBeGreaterThanOrEqual(2); // ½M(=2) + DR
