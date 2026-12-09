@@ -86,6 +86,21 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
   });
 
+  it('façon PJ, la troupe aux profils variés : chaque membre la fiche d’un brouillon neuf tiré sur sa graine, portée au Niveau du parcours (#6606)', () => {
+    let graine = 10;
+    const racine = page(undefined, () => graine++);
+    presser(racine, 'mode', 'heros');
+    choisir(racine, 'espece', especeDuProfil.id);
+    choisir(racine, 'carriere', premiere.id);
+    choisir(racine, 'niveau', '2');
+    const premiereGraine = graine;
+    garderEnTroupe(racine, 3);
+    const graines = [premiereGraine, premiereGraine + 1, premiereGraine + 2];
+    const fiches = graines.map((g) => ficheDeHerosDuBrouillon(brouillonDuPJ(especeDuProfil.id, premiere.id, g), { [premiere.id]: 2 }, cat));
+    expect(new Set(fiches.map((f) => JSON.stringify(f))).size, 'trois graines, trois fiches').toBe(3);
+    expect(gardes().map((p) => [p.entite.heros, p.brouillon?.seed])).toEqual(fiches.map((f, k) => [f, graines[k]]));
+  });
+
   it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, le gardé intact', () => {
     const racine = page();
     presser(racine, 'mode', 'heros');
