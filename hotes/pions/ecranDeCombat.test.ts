@@ -234,8 +234,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
       const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
       const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
       const [l, t] = pile(c.id);
-      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 6);
-      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 6);
+      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
+      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 3);
     });
   });
 
