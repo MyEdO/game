@@ -62,7 +62,15 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les peuples du Reikland vivent dans ses communautés et voyagent sur ses routes ; le livre ne les place pas."
+    }
   },
   {
     "id": "nain",
@@ -136,7 +144,15 @@
     },
     "grantGroups": [
       "nain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les peuples du Reikland vivent dans ses communautés et voyagent sur ses routes ; le livre ne les place pas."
+    }
   },
   {
     "id": "halfling",
@@ -199,7 +215,15 @@
     },
     "grantGroups": [
       "halfling"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les peuples du Reikland vivent dans ses communautés et voyagent sur ses routes ; le livre ne les place pas."
+    }
   },
   {
     "id": "elfe-haut-et-sylvain",
@@ -282,7 +306,15 @@
     },
     "grantGroups": [
       "elfe"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les peuples du Reikland vivent dans ses communautés et voyagent sur ses routes ; le livre ne les place pas."
+    }
   },
   {
     "id": "ogre",
@@ -361,7 +393,17 @@
     },
     "grantGroups": [
       "ogre"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 312,
+        "note": "LDB 77 l.60"
+      }
+    }
   },
   {
     "id": "bella-la-noire",
@@ -815,7 +857,18 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 314,
+        "note": "LDB 78 l.9"
+      }
+    }
   },
   {
     "id": "cheval",
@@ -896,7 +949,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "chien",
@@ -1005,7 +1065,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "loup",
@@ -1104,7 +1171,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le loup ; les loups vivent cachés dans les bois (ZI 01 l.202)."
+    }
   },
   {
     "id": "ours",
@@ -1201,7 +1274,20 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 315,
+        "note": "LDB 78 l.52"
+      },
+      "maison": "La ligne nomme les villages et les voyageurs ; les étendues sauvages du Reikland lues aussi en forêt."
+    }
   },
   {
     "id": "pigeon",
@@ -1280,7 +1366,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "rat-geant",
@@ -1367,7 +1460,18 @@
     "grantGroups": [
       "bete",
       "rats"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 316,
+        "note": "LDB 78 l.75"
+      }
+    }
   },
   {
     "id": "sanglier",
@@ -1469,6 +1573,16 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "sanglier"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 316,
+        "note": "LDB 78 l.85"
+      }
     }
   },
   {
@@ -1572,7 +1686,17 @@
       "bete",
       "serpent",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 317,
+        "note": "LDB 78 l.98"
+      }
+    }
   },
   {
     "id": "basilic",
@@ -1665,7 +1789,20 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "colline",
+      "prairie",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 317,
+        "note": "LDB 79 l.11"
+      },
+      "maison": "Les espaces sauvages du Vorbergland, collines et prairies (LDB 52 l.22) ; la montagne d’après les hautes vallées (ZI 05 l.267)."
+    }
   },
   {
     "id": "bete-des-marais",
@@ -1757,7 +1894,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 318,
+        "note": "LDB 79 l.16"
+      }
+    }
   },
   {
     "id": "demigriffon",
@@ -1841,7 +1988,18 @@
       "bete",
       "monstres",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 318,
+        "note": "LDB 79 l.30"
+      }
+    }
   },
   {
     "id": "dragon",
@@ -1960,7 +2118,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le dragon ; les derniers dragons dorment dans les cavernes des montagnes (ZI 03 l.9)."
+    }
   },
   {
     "id": "fimir",
@@ -2034,7 +2198,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 319,
+        "note": "LDB 79 l.61"
+      }
+    }
   },
   {
     "id": "geant",
@@ -2127,7 +2301,20 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "colline",
+      "souterrain",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 320,
+        "note": "LDB 79 l.76"
+      }
+    }
   },
   {
     "id": "griffon",
@@ -2220,6 +2407,16 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "griffon"
+    },
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 320,
+        "note": "LDB 79 l.86"
+      }
     }
   },
   {
@@ -2317,6 +2514,16 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "griffon"
+    },
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 321,
+        "note": "LDB 79 l.105"
+      }
     }
   },
   {
@@ -2407,7 +2614,13 @@
       "bete",
       "monstres",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas l’hydre ; les hydres errent dans les marais de l’Empire (ZI 05 l.229)."
+    }
   },
   {
     "id": "jabberslythe",
@@ -2501,7 +2714,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 322,
+        "note": "LDB 79 l.136"
+      }
+    }
   },
   {
     "id": "manticore",
@@ -2593,7 +2816,13 @@
       "bete",
       "monstres",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas la manticore ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.86)."
+    }
   },
   {
     "id": "pegase",
@@ -2667,7 +2896,17 @@
       "bete",
       "monstres",
       "sujets-de-dressage"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 323,
+        "note": "LDB 79 l.169"
+      }
+    }
   },
   {
     "id": "pieuvre-des-tourbieres",
@@ -2744,7 +2983,17 @@
       "bete",
       "monstres",
       "pieuvre-des-tourbieres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 323,
+        "note": "LDB 79 l.185"
+      }
+    }
   },
   {
     "id": "squig-des-cavernes",
@@ -2849,7 +3098,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 323,
+        "note": "LDB 79 l.199"
+      }
+    }
   },
   {
     "id": "troll",
@@ -2961,7 +3220,20 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain",
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 324,
+        "note": "LDB 79 l.240-242"
+      }
+    }
   },
   {
     "id": "vouivre",
@@ -3057,7 +3329,17 @@
       "bete",
       "monstres",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 325,
+        "note": "LDB 81 l.5"
+      }
+    }
   },
   {
     "id": "orc",
@@ -3140,7 +3422,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas l’orc ; les orcs ne tiennent que les régions montagneuses (TT 03 l.172)."
+    }
   },
   {
     "id": "gobelin",
@@ -3226,7 +3514,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le gobelin ; gobelins des forêts (ZI 01 l.140) et de la nuit, des tunnels et grottes des montagnes (TT 03 l.122)."
+    }
   },
   {
     "id": "snotling",
@@ -3302,7 +3598,14 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le snotling ; il suit les gobelins et les orcs (LDB 80 l.41)."
+    }
   },
   {
     "id": "orc-noir",
@@ -3364,7 +3667,14 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "colline"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les Terres Sombres et les Désolations (TT 03 l.218), sans milieu au catalogue, lues au plus proche en montagne et colline."
+    }
   },
   {
     "id": "hobgobelin",
@@ -3422,7 +3732,18 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "prairie",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "tribes-and-tribulations",
+        "page": 12,
+        "note": "TT 03 l.238"
+      }
+    }
   },
   {
     "id": "gnoblar",
@@ -3483,7 +3804,18 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "colline",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "tribes-and-tribulations",
+        "page": 8,
+        "note": "TT 03 l.104-106"
+      }
+    }
   },
   {
     "id": "banshee",
@@ -3561,7 +3893,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas la banshee ; esprit mort-vivant, rangé aux cimetières et aux ruines."
+    }
   },
   {
     "id": "chauve-souris-vampire-varghulf",
@@ -3667,7 +4006,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "ruines",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le varghulf ; vampire qui embrasse la bête (LDB 82 l.23), rangé aux ruines et aux forêts."
+    }
   },
   {
     "id": "fantome",
@@ -3742,7 +4088,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le fantôme ; esprit mort-vivant, rangé aux cimetières et aux ruines."
+    }
   },
   {
     "id": "goule-de-crypte",
@@ -3809,7 +4162,17 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 328,
+        "note": "LDB 82 l.48"
+      }
+    }
   },
   {
     "id": "loup-funeste",
@@ -3905,7 +4268,17 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 328,
+        "note": "LDB 82 l.58"
+      }
+    }
   },
   {
     "id": "spectre-de-cairn",
@@ -3980,7 +4353,18 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 329,
+        "note": "LDB 82 l.71"
+      },
+      "maison": "Les cairns, sans milieu au catalogue, lus au plus proche en cimetière."
+    }
   },
   {
     "id": "squelette",
@@ -4062,7 +4446,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le squelette ; mort sans repos, rangé aux cimetières et aux ruines."
+    }
   },
   {
     "id": "vampire",
@@ -4181,7 +4572,19 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 330,
+        "note": "LDB 82 l.112"
+      },
+      "maison": "Opérer parmi les vivants, lu au village et en ville."
+    }
   },
   {
     "id": "zombie",
@@ -4270,7 +4673,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le zombie ; mort sans repos, rangé aux cimetières et aux ruines."
+    }
   },
   {
     "id": "chamane-brey",
@@ -4355,7 +4765,17 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 331,
+        "note": "LDB 83 l.11"
+      }
+    }
   },
   {
     "id": "gor",
@@ -4451,7 +4871,17 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 332,
+        "note": "LDB 83 l.28"
+      }
+    }
   },
   {
     "id": "minotaure",
@@ -4541,7 +4971,17 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 331,
+        "note": "LDB 83 l.11"
+      }
+    }
   },
   {
     "id": "ungor",
@@ -4627,7 +5067,17 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 331,
+        "note": "LDB 83 l.11"
+      }
+    }
   },
   {
     "id": "cultiste",
@@ -4693,7 +5143,17 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 333,
+        "note": "LDB 83 l.61"
+      }
+    }
   },
   {
     "id": "mutant",
@@ -4760,7 +5220,17 @@
         "page": 4,
         "quote": "MUTANTS DU CHAOS"
       }
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 333,
+        "note": "LDB 83 l.83"
+      }
+    }
   },
   {
     "id": "guerrier-du-chaos",
@@ -4844,7 +5314,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le LDB ne place pas le guerrier du Chaos dans l’Empire ; rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "sanguinaire-de-khorne",
@@ -4928,7 +5404,14 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 335,
+        "note": "LDB 84 l.16"
+      }
+    }
   },
   {
     "id": "demonette-de-slaanesh",
@@ -5003,7 +5486,14 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 335,
+        "note": "LDB 84 l.16"
+      }
+    }
   },
   {
     "id": "furie-du-chaos",
@@ -5118,7 +5608,14 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 84,
+        "note": "EDOC 13 l.583"
+      }
+    }
   },
   {
     "id": "horreur-rose",
@@ -5216,7 +5713,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "horreur-bleue",
@@ -5307,7 +5807,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "slenderthigh-whiptongue",
@@ -5574,7 +6077,18 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 336,
+        "note": "LDB 84 l.63"
+      }
+    }
   },
   {
     "id": "rat-ogre",
@@ -5674,7 +6188,17 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 337,
+        "note": "LDB 84 l.88"
+      }
+    }
   },
   {
     "id": "vermine-de-choc",
@@ -5744,7 +6268,18 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 336,
+        "note": "LDB 84 l.63"
+      }
+    }
   },
   {
     "id": "destrier-cheval-de-guerre-lourd",
@@ -5838,6 +6373,9 @@
     },
     "appearance": {
       "species": "cheval"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
   },
   {
@@ -5930,6 +6468,9 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "demigriffon"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
   },
   {
@@ -6019,7 +6560,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 10,
+        "note": "ZI 01 l.40"
+      }
+    }
   },
   {
     "id": "l-ombre-du-fleuve",
@@ -6208,7 +6759,17 @@
       "bete",
       "predateur",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 12,
+        "note": "ZI 01 l.84"
+      }
+    }
   },
   {
     "id": "mangeuse-d-hommes-de-la-drakwald-araignee-geante",
@@ -6315,6 +6876,16 @@
       "rarity": "limitee",
       "danger": "menacante",
       "uses": "Ses glandes venimeuses produisent un poison indétectable"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 12,
+        "note": "ZI 01 l.90"
+      }
     }
   },
   {
@@ -6390,6 +6961,16 @@
     },
     "appearance": {
       "species": "gobelin"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 14,
+        "note": "ZI 01 l.140"
+      }
     }
   },
   {
@@ -6471,6 +7052,16 @@
     },
     "appearance": {
       "species": "gobelin"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 14,
+        "note": "ZI 01 l.140"
+      }
     }
   },
   {
@@ -6550,6 +7141,17 @@
       "rarity": "limitee",
       "danger": "inquietante",
       "uses": "Une amulette confectionnée avec ses griffes permet d'éloigner les animaux plus faibles"
+    },
+    "milieux": [
+      "foret",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 16,
+        "note": "ZI 01 l.206"
+      }
     }
   },
   {
@@ -6731,7 +7333,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 18,
+        "note": "ZI 01 l.266"
+      }
+    }
   },
   {
     "id": "le-vieux-dos-de-pus",
@@ -6933,7 +7545,10 @@
       "bete",
       "predateur",
       "monstres"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Né des désolations des Terres Sombres (ZI 02 l.31), qu’aucun milieu du catalogue ne décrit : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "rhinox",
@@ -7036,6 +7651,16 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "rhinox"
+    },
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 24,
+        "note": "ZI 02 l.77"
+      }
     }
   },
   {
@@ -7179,6 +7804,16 @@
     },
     "genre": {
       "id": "squig-des-cavernes"
+    },
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 26,
+        "note": "ZI 02 l.127"
+      }
     }
   },
   {
@@ -7268,6 +7903,17 @@
     },
     "appearance": {
       "species": "gobelin"
+    },
+    "milieux": [
+      "souterrain",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 28,
+        "note": "ZI 02 l.145"
+      }
     }
   },
   {
@@ -7383,6 +8029,16 @@
       "rarity": "exotique",
       "danger": "mortelle",
       "uses": "Ses écailles permettent de fabriquer une cape qui rend son porteur impossible à pister"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 30,
+        "note": "ZI 03 l.9"
+      }
     }
   },
   {
@@ -7780,7 +8436,17 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 36,
+        "note": "ZI 04 l.65"
+      }
+    }
   },
   {
     "id": "brochet-du-stir-fluvial",
@@ -7878,6 +8544,16 @@
     },
     "genre": {
       "id": "brochet-du-stir"
+    },
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 88,
+        "note": "MSRC 15 l.94"
+      }
     }
   },
   {
@@ -7996,6 +8672,16 @@
     },
     "appearance": {
       "species": "choses-du-bois-mort"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 37,
+        "note": "ZI 04 l.96"
+      }
     }
   },
   {
@@ -8073,7 +8759,18 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 336,
+        "note": "LDB 84 l.63"
+      }
+    }
   },
   {
     "id": "rat-ogre-briseur-d-os",
@@ -8170,6 +8867,16 @@
     },
     "genre": {
       "id": "rat-ogre"
+    },
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 337,
+        "note": "LDB 84 l.88"
+      }
     }
   },
   {
@@ -8269,7 +8976,18 @@
     "grantGroups": [
       "bete",
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 336,
+        "note": "LDB 84 l.63"
+      }
+    }
   },
   {
     "id": "experience-unique-du-clan-moulder",
@@ -8423,7 +9141,18 @@
     "grantGroups": [
       "skaven",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 336,
+        "note": "LDB 84 l.63"
+      }
+    }
   },
   {
     "id": "amibe",
@@ -8503,6 +9232,17 @@
     },
     "appearance": {
       "species": "amibe"
+    },
+    "milieux": [
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 44,
+        "note": "ZI 05 l.7"
+      }
     }
   },
   {
@@ -8729,6 +9469,16 @@
     },
     "genre": {
       "id": "serpent"
+    },
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 46,
+        "note": "ZI 05 l.65"
+      }
     }
   },
   {
@@ -8840,6 +9590,17 @@
       "rarity": "rare",
       "danger": "inquietante",
       "uses": "Consommer sa chair permet de régénérer un membre"
+    },
+    "milieux": [
+      "riviere",
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 48,
+        "note": "ZI 05 l.105"
+      }
     }
   },
   {
@@ -8962,6 +9723,16 @@
       "rarity": "rare",
       "danger": "menacante",
       "uses": "Le filet d'une sorcière peut capturer et dissiper n'importe quelle malédiction"
+    },
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 48,
+        "note": "ZI 05 l.107"
+      }
     }
   },
   {
@@ -9034,6 +9805,16 @@
     },
     "genre": {
       "id": "sangsue-geante"
+    },
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 50,
+        "note": "ZI 05 l.153"
+      }
     }
   },
   {
@@ -9224,6 +10005,12 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "pegase"
+    },
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "L’espèce chassée outre-mer ; la rumeur de cavernes dans les montagnes (ZI 05 l.275) lue en montagne."
     }
   },
   {
@@ -9312,7 +10099,18 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 59,
+        "note": "ZI 05 l.308"
+      }
+    }
   },
   {
     "id": "preyton",
@@ -9409,7 +10207,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 60,
+        "note": "ZI 05 l.321"
+      }
+    }
   },
   {
     "id": "grand-aigle",
@@ -9496,7 +10304,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 63,
+        "note": "ZI 05 l.354"
+      }
+    }
   },
   {
     "id": "faucon-des-montagnes-grises",
@@ -9585,7 +10403,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 63,
+        "note": "ZI 05 l.354"
+      }
+    }
   },
   {
     "id": "heomreth-hibou-geant",
@@ -9688,7 +10516,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 63,
+        "note": "ZI 05 l.383"
+      }
+    }
   },
   {
     "id": "cockatrice",
@@ -9797,7 +10635,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 64,
+        "note": "ZI 06 l.13"
+      }
+    }
   },
   {
     "id": "chimere",
@@ -9931,7 +10779,13 @@
       "predateur",
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le Zoo impérial ne place pas la chimère ; rangée avec les monstres ailés des montagnes, comme le griffon (LDB 79 l.86)."
+    }
   },
   {
     "id": "la-bete-de-l-oblast",
@@ -10209,7 +11063,13 @@
     "grantGroups": [
       "cultiste",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le Zoo impérial ne place pas ce culte ; il suit le cultiste, des villes (LDB 83 l.61)."
+    }
   },
   {
     "id": "peau-de-loup",
@@ -10308,7 +11168,21 @@
     },
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "route",
+      "colline",
+      "prairie",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 68,
+        "note": "ZI 07 l.81-84"
+      },
+      "maison": "Le Vorbergland lu en collines et prairies (LDB 52 l.22) ; le village : maudit sous une apparence humaine (ZI 07 l.99)."
+    }
   },
   {
     "id": "grand-taurus",
@@ -10411,7 +11285,10 @@
       "bete",
       "monstres",
       "feu"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Jamais rencontré ailleurs que dans les Terres Sombres (ZI 08 l.13), qu’aucun milieu du catalogue ne décrit : jamais rencontré au hasard."
+    }
   },
   {
     "id": "tregara",
@@ -10496,7 +11373,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 76,
+        "note": "ZI 09 l.15"
+      }
+    }
   },
   {
     "id": "macareux-a-bec-tranchant",
@@ -10577,7 +11464,18 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 77,
+        "note": "ZI 10 l.9"
+      }
+    }
   },
   {
     "id": "ver-des-marais",
@@ -10676,6 +11574,16 @@
     },
     "genre": {
       "id": "serpent"
+    },
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 52,
+        "note": "ZI 05 l.193"
+      }
     }
   },
   {
@@ -10788,7 +11696,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.53), lue en jungle."
+    }
   },
   {
     "id": "cornu",
@@ -10893,6 +11807,17 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "cornu"
+    },
+    "milieux": [
+      "jungle",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 175,
+        "note": "Lustria 74 l.33"
+      }
     }
   },
   {
@@ -11007,6 +11932,12 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "carnosaure"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.53), lue en jungle."
     }
   },
   {
@@ -11109,7 +12040,18 @@
     "grantGroups": [
       "predateur",
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 82,
+        "note": "ZI 11 l.13"
+      }
+    }
   },
   {
     "id": "lion-de-guerre-de-chrace",
@@ -11214,7 +12156,14 @@
     "grantGroups": [
       "predateur",
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le Zoo impérial ne place pas le lion de Chrace ; rangé avec le chat sauvage (ZI 11 l.13)."
+    }
   },
   {
     "id": "griffon-zoo-imperial",
@@ -11329,6 +12278,17 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "griffon"
+    },
+    "milieux": [
+      "montagne",
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 20,
+        "note": "ZI 02 l.15"
+      }
     }
   },
   {
@@ -11463,6 +12423,18 @@
       "rarity": "rare",
       "danger": "menacante",
       "uses": "Le venin de sa queue serait capable de tuer n'importe quelle créature"
+    },
+    "milieux": [
+      "montagne",
+      "colline",
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 32,
+        "note": "ZI 03 l.61-63"
+      }
     }
   },
   {
@@ -11545,7 +12517,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 84,
+        "note": "ZI 12 l.11"
+      }
+    }
   },
   {
     "id": "il-potente-granchio",
@@ -11717,7 +12699,18 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 86,
+        "note": "ZI 13 l.9"
+      }
+    }
   },
   {
     "id": "wyrm-des-mers",
@@ -11827,7 +12820,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 88,
+        "note": "ZI 13 l.49"
+      }
+    }
   },
   {
     "id": "dragon-barbele",
@@ -11922,6 +12925,16 @@
       "rarity": "exotique",
       "danger": "mortelle",
       "uses": "Les plaies provoquées par ses écailles ne guérissent jamais"
+    },
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 90,
+        "note": "ZI 13 l.75"
+      }
     }
   },
   {
@@ -12139,6 +13152,17 @@
       "rarity": "rare",
       "danger": "inquietante",
       "uses": "Les os broyés de revenant permettent de ranimer temporairement n'importe quel cadavre"
+    },
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "zoo-imperial",
+        "page": 93,
+        "note": "ZI 13 l.180"
+      },
+      "maison": "La tombe lue en cimetière."
     }
   },
   {
@@ -12215,7 +13239,18 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 336,
+        "note": "LDB 84 l.63"
+      }
+    }
   },
   {
     "id": "prototype-du-clan-skryre",
@@ -12395,6 +13430,13 @@
     ],
     "appearance": {
       "species": "predateur-sanglant"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "middenheim",
+        "page": 115,
+        "note": "MCLB 04 l.7"
+      }
     }
   },
   {
@@ -12515,7 +13557,18 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "middenheim",
+        "page": 116,
+        "note": "MCLB 04 l.20"
+      }
+    }
   },
   {
     "id": "enfant-d-ulric-humain",
@@ -12558,7 +13611,18 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "middenheim",
+        "page": 116,
+        "note": "MCLB 04 l.20"
+      }
+    }
   },
   {
     "id": "spectre-middenheim",
@@ -12613,6 +13677,13 @@
     },
     "appearance": {
       "species": "spectre-middenheim"
+    },
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Middenheim ne place pas le spectre ; esprit mort-vivant, rangé comme le fantôme."
     }
   },
   {
@@ -12707,6 +13778,12 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "grand-loup"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Middenheim ne place pas le loup blanc ; il suit le loup, des bois (ZI 01 l.202)."
     }
   },
   {
@@ -17450,7 +18527,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Joueur de Middenball, sport des villes (MCLB 08 l.95)."
+    }
   },
   {
     "id": "athlete",
@@ -17513,7 +18596,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Joueur de Middenball, sport des villes (MCLB 08 l.95)."
+    }
   },
   {
     "id": "gerdon-salzwed",
@@ -18167,7 +19256,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 140,
+        "note": "MDG 16 l.23"
+      }
+    }
   },
   {
     "id": "crabe-boxeur",
@@ -18248,7 +19347,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 141,
+        "note": "MDG 16 l.41"
+      }
+    }
   },
   {
     "id": "anguille-macheprise",
@@ -18325,7 +19434,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 141,
+        "note": "MDG 16 l.63"
+      }
+    }
   },
   {
     "id": "stylet",
@@ -18400,7 +19519,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 141,
+        "note": "MDG 16 l.75"
+      }
+    }
   },
   {
     "id": "elementaire-de-mer",
@@ -18480,6 +19609,16 @@
     },
     "appearance": {
       "species": "amibe"
+    },
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 142,
+        "note": "MDG 16 l.97"
+      }
     }
   },
   {
@@ -18663,7 +19802,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 144,
+        "note": "MDG 16 l.156"
+      }
+    }
   },
   {
     "id": "syrene-bleue",
@@ -18730,6 +19879,16 @@
     },
     "appearance": {
       "species": "banshee"
+    },
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 145,
+        "note": "MDG 16 l.197"
+      }
     }
   },
   {
@@ -18824,7 +19983,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 146,
+        "note": "MDG 16 l.217"
+      }
+    }
   },
   {
     "id": "sangsue-des-abysses",
@@ -18915,7 +20084,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 146,
+        "note": "MDG 16 l.230"
+      }
+    }
   },
   {
     "id": "leviathan-phare",
@@ -18989,7 +20168,17 @@
       "bete",
       "predateur",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 147,
+        "note": "MDG 16 l.250"
+      }
+    }
   },
   {
     "id": "leviathan-noir",
@@ -19068,7 +20257,17 @@
       "bete",
       "predateur",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 147,
+        "note": "MDG 16 l.252"
+      }
+    }
   },
   {
     "id": "triton",
@@ -21063,7 +22262,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+    }
   },
   {
     "id": "mousse",
@@ -21213,7 +22418,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+    }
   },
   {
     "id": "mercenaire-experimente",
@@ -21441,7 +22652,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+    }
   },
   {
     "id": "officier-mer-des-griffes",
@@ -21629,7 +22846,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+    }
   },
   {
     "id": "nautonier-mer-des-griffes",
@@ -21809,7 +23032,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+    }
   },
   {
     "id": "medecin-de-bord",
@@ -22002,7 +23231,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+    }
   },
   {
     "id": "anguille-du-reik",
@@ -22081,7 +23316,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 86,
+        "note": "MSRC 15 l.16"
+      }
+    }
   },
   {
     "id": "sangsue-geante",
@@ -22184,7 +23429,18 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 86,
+        "note": "MSRC 15 l.31"
+      }
+    }
   },
   {
     "id": "sangsue-des-arbres",
@@ -22289,6 +23545,16 @@
     },
     "genre": {
       "id": "sangsue-geante"
+    },
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 86,
+        "note": "MSRC 15 l.50"
+      }
     }
   },
   {
@@ -22352,6 +23618,16 @@
     },
     "appearance": {
       "species": "humain"
+    },
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 88,
+        "note": "MSRC 15 l.70"
+      }
     }
   },
   {
@@ -22418,7 +23694,20 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "cheval-de-trait",
@@ -22490,7 +23779,20 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "cheval-de-trait-lourd",
@@ -22566,7 +23868,20 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "boeuf",
@@ -22633,7 +23948,20 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "cheval-de-monte",
@@ -22702,7 +24030,20 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "cheval-de-guerre-leger",
@@ -22793,7 +24134,10 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "mule",
@@ -22861,7 +24205,20 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "ane",
@@ -22928,7 +24285,20 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "poney",
@@ -22993,7 +24363,20 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 22,
+        "note": "EDOC 07 l.9"
+      },
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
+    }
   },
   {
     "id": "blaireau",
@@ -23077,6 +24460,12 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "blaireau"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal sauvage des bois ; l’ADE III ne le place pas."
     }
   },
   {
@@ -23110,6 +24499,13 @@
     ],
     "appearance": {
       "species": "mouton"
+    },
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
     }
   },
   {
@@ -23143,6 +24539,13 @@
     ],
     "appearance": {
       "species": "cochon"
+    },
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
     }
   },
   {
@@ -23181,7 +24584,14 @@
     "grantGroups": [
       "animaux-domestiques",
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "singe",
@@ -23219,7 +24629,13 @@
     "grantGroups": [
       "animaux-domestiques",
       "bete"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal rare vendu au marchand (LDB 70 l.26) : rencontré en ville."
+    }
   },
   {
     "id": "vers",
@@ -23245,6 +24661,9 @@
     },
     "appearance": {
       "species": "vers"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Appât vendu au marchand (LDB 70 l.27), pas une bête qu’on rencontre : jamais rencontré au hasard."
     }
   },
   {
@@ -23334,6 +24753,13 @@
     ],
     "appearance": {
       "species": "elementaire-incarne-du-feu"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 173,
+        "note": "VDM 13 l.13"
+      }
     }
   },
   {
@@ -23412,6 +24838,13 @@
     },
     "appearance": {
       "species": "elementaire-incarne-de-la-mort"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 173,
+        "note": "VDM 13 l.13"
+      }
     }
   },
   {
@@ -23535,6 +24968,9 @@
     },
     "appearance": {
       "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Créature fabriquée par un rituel de son lanceur de sorts : jamais rencontrée au hasard."
     }
   },
   {
@@ -23667,6 +25103,13 @@
     },
     "appearance": {
       "species": "familier-de-combat"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 180,
+        "note": "VDM 13 l.189"
+      }
     }
   },
   {
@@ -23780,6 +25223,13 @@
     },
     "appearance": {
       "species": "familier-de-pouvoir"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 180,
+        "note": "VDM 13 l.189"
+      }
     }
   },
   {
@@ -23892,6 +25342,13 @@
     },
     "appearance": {
       "species": "familier-de-sorts"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 180,
+        "note": "VDM 13 l.189"
+      }
     }
   },
   {
@@ -24219,7 +25676,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Guet des villes, que nomme son dossier."
+    }
   },
   {
     "id": "homme-du-guet",
@@ -24391,7 +25854,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Guet des villes, que nomme son dossier."
+    }
   },
   {
     "id": "sergent-du-guet",
@@ -24588,7 +26057,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Guet des villes, que nomme son dossier."
+    }
   },
   {
     "id": "capitaine-du-guet",
@@ -24811,7 +26286,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Guet des villes, que nomme son dossier."
+    }
   },
   {
     "id": "jeune-recrue-de-la-garde-du-village",
@@ -24964,7 +26445,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Garde des villages, que nomme son dossier."
+    }
   },
   {
     "id": "garde-du-village",
@@ -25154,7 +26641,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Garde des villages, que nomme son dossier."
+    }
   },
   {
     "id": "chef-de-la-garde-du-village",
@@ -25378,7 +26871,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Garde des villages, que nomme son dossier."
+    }
   },
   {
     "id": "chef-veteran-de-la-garde-du-village",
@@ -25618,7 +27117,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Garde des villages, que nomme son dossier."
+    }
   },
   {
     "id": "jeune-recrue-patrouilleurs-ruraux",
@@ -25789,7 +27294,13 @@
     "grantGroups": [
       "patrouilleurs-routiers",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Patrouilleurs des routes de campagne, que nomme son dossier."
+    }
   },
   {
     "id": "patrouilleur-rural",
@@ -25979,7 +27490,13 @@
     "grantGroups": [
       "patrouilleurs-routiers",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Patrouilleurs des routes de campagne, que nomme son dossier."
+    }
   },
   {
     "id": "sergent-patrouilleurs-ruraux",
@@ -26195,7 +27712,13 @@
     "grantGroups": [
       "patrouilleurs-routiers",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Patrouilleurs des routes de campagne, que nomme son dossier."
+    }
   },
   {
     "id": "capitaine-patrouilleurs-ruraux",
@@ -26433,7 +27956,13 @@
     "grantGroups": [
       "patrouilleurs-routiers",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Patrouilleurs des routes de campagne, que nomme son dossier."
+    }
   },
   {
     "id": "jeune-recrue-embarcation-de-patrouilleurs-fluviaux",
@@ -26595,7 +28124,13 @@
     "grantGroups": [
       "patrouilleurs-fluviaux",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Équipage d’une patrouille fluviale, rencontré sur les rivières."
+    }
   },
   {
     "id": "patrouilleur-fluvial",
@@ -26788,7 +28323,13 @@
     "grantGroups": [
       "patrouilleurs-fluviaux",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Équipage d’une patrouille fluviale, rencontré sur les rivières."
+    }
   },
   {
     "id": "sergent-embarcation-de-patrouilleurs-fluviaux",
@@ -27006,7 +28547,13 @@
     "grantGroups": [
       "patrouilleurs-fluviaux",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Équipage d’une patrouille fluviale, rencontré sur les rivières."
+    }
   },
   {
     "id": "capitaine-embarcation-de-patrouilleurs-fluviaux",
@@ -27236,7 +28783,13 @@
     "grantGroups": [
       "patrouilleurs-fluviaux",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Équipage d’une patrouille fluviale, rencontré sur les rivières."
+    }
   },
   {
     "id": "jeune-interrogateur",
@@ -27374,7 +28927,15 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les répurgateurs traquent le Chaos dans les communautés et sur les routes."
+    }
   },
   {
     "id": "repurgateur",
@@ -27561,7 +29122,15 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les répurgateurs traquent le Chaos dans les communautés et sur les routes."
+    }
   },
   {
     "id": "inquisiteur",
@@ -27770,7 +29339,15 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les répurgateurs traquent le Chaos dans les communautés et sur les routes."
+    }
   },
   {
     "id": "grand-inquisiteur",
@@ -28009,7 +29586,15 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les répurgateurs traquent le Chaos dans les communautés et sur les routes."
+    }
   },
   {
     "id": "juge",
@@ -28134,7 +29719,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "haut-juge",
@@ -28281,7 +29872,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "avocat",
@@ -28405,7 +30002,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "batonnier",
@@ -28551,7 +30154,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "jeune-recrue-soldats-mercenaires",
@@ -28723,7 +30332,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    }
   },
   {
     "id": "soldat-mercenaire-aguerri",
@@ -28937,7 +30553,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    }
   },
   {
     "id": "sous-officier",
@@ -29159,7 +30782,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    }
   },
   {
     "id": "officier",
@@ -29392,7 +31022,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    }
   },
   {
     "id": "jeune-citadin",
@@ -29539,7 +31176,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Citadins, que nomme son dossier."
+    }
   },
   {
     "id": "citadin",
@@ -29717,7 +31360,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Citadins, que nomme son dossier."
+    }
   },
   {
     "id": "notable",
@@ -29919,7 +31568,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Citadins, que nomme son dossier."
+    }
   },
   {
     "id": "bourgmestre",
@@ -30141,7 +31796,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Citadins, que nomme son dossier."
+    }
   },
   {
     "id": "apothicaire",
@@ -30295,7 +31956,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "maistre-apothicaire",
@@ -30475,7 +32142,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "medecin",
@@ -30626,7 +32299,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "doktor",
@@ -30796,7 +32475,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "religieuse-de-shallya",
@@ -30912,7 +32597,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des communautés."
+    }
   },
   {
     "id": "pretresse-de-shallya",
@@ -31064,7 +32756,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des communautés."
+    }
   },
   {
     "id": "artisan",
@@ -31242,7 +32941,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des communautés."
+    }
   },
   {
     "id": "maistre-artisan",
@@ -31440,7 +33146,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des communautés."
+    }
   },
   {
     "id": "marchand-habitants-des-villes",
@@ -31611,7 +33324,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Marchand des villes, que nomme son profil."
+    }
   },
   {
     "id": "maistre-marchand-habitants-des-villes",
@@ -31798,7 +33517,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Marchand des villes, que nomme son profil."
+    }
   },
   {
     "id": "erudit",
@@ -31927,7 +33652,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "erudit-de-renom",
@@ -32083,7 +33814,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "detective",
@@ -32230,7 +33967,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "enqueteur-chevronne",
@@ -32401,7 +34144,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des villes."
+    }
   },
   {
     "id": "moine-de-sigmar",
@@ -32541,7 +34290,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des communautés."
+    }
   },
   {
     "id": "pretre-de-sigmar",
@@ -32733,7 +34489,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des communautés."
+    }
   },
   {
     "id": "moine-d-ulric",
@@ -32873,7 +34636,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des communautés."
+    }
   },
   {
     "id": "pretre-d-ulric",
@@ -33069,7 +34839,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des communautés."
+    }
   },
   {
     "id": "religieuse-de-verena",
@@ -33209,7 +34986,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des villes."
+    }
   },
   {
     "id": "pretresse-de-verena",
@@ -33407,7 +35190,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé des temples des villes."
+    }
   },
   {
     "id": "jeune-delinquant",
@@ -33519,7 +35308,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "fourgue",
@@ -33656,7 +35451,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "receleur",
@@ -33820,7 +35621,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "racoleur",
@@ -33971,7 +35778,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "guide-racoleur",
@@ -34148,7 +35961,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "protagoniste",
@@ -34313,7 +36132,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "tueur-a-gages",
@@ -34507,7 +36332,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "voyou",
@@ -34675,7 +36506,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "racketteur",
@@ -34872,7 +36709,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "charlatan",
@@ -35019,7 +36862,14 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Escroc des communautés."
+    }
   },
   {
     "id": "escroc",
@@ -35196,7 +37046,14 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Escroc des communautés."
+    }
   },
   {
     "id": "faussaire",
@@ -35347,7 +37204,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "maistre-faussaire",
@@ -35528,7 +37391,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "voleur",
@@ -35677,7 +37546,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "voleur-aguerri",
@@ -35852,7 +37727,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes."
+    }
   },
   {
     "id": "pilleur-de-tombes",
@@ -36006,7 +37887,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pilleur des tombes et des cryptes, que nomme son dossier."
+    }
   },
   {
     "id": "pilleur-de-cryptes",
@@ -36188,7 +38075,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pilleur des tombes et des cryptes, que nomme son dossier."
+    }
   },
   {
     "id": "pretre-voleur-de-ranald-niveau-2",
@@ -36350,7 +38243,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé de Ranald, des villes."
+    }
   },
   {
     "id": "pretre-voleur-de-ranald-niveau-3",
@@ -36531,7 +38430,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé de Ranald, des villes."
+    }
   },
   {
     "id": "jeune-villageois",
@@ -36697,7 +38602,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Villageois, que nomme son dossier."
+    }
   },
   {
     "id": "villageois",
@@ -36883,7 +38794,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Villageois, que nomme son dossier."
+    }
   },
   {
     "id": "ancien",
@@ -37084,7 +39001,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Villageois, que nomme son dossier."
+    }
   },
   {
     "id": "venerable",
@@ -37306,7 +39229,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Villageois, que nomme son dossier."
+    }
   },
   {
     "id": "marchand-habitants-des-champs",
@@ -37495,7 +39424,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Marchand des campagnes, que nomme son profil."
+    }
   },
   {
     "id": "maistre-marchand-habitants-des-champs",
@@ -37700,7 +39635,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Marchand des campagnes, que nomme son profil."
+    }
   },
   {
     "id": "batelier",
@@ -37865,7 +39806,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des rivières."
+    }
   },
   {
     "id": "nautonier",
@@ -38060,7 +40007,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des rivières."
+    }
   },
   {
     "id": "riverain",
@@ -38268,7 +40221,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Riverains, que nomme son dossier."
+    }
   },
   {
     "id": "riverain-respecte",
@@ -38486,7 +40445,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Riverains, que nomme son dossier."
+    }
   },
   {
     "id": "herboriste",
@@ -38656,7 +40621,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Cueilleur d’herbes des villages et des bois."
+    }
   },
   {
     "id": "maistre-herboriste",
@@ -38849,7 +40821,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Cueilleur d’herbes des villages et des bois."
+    }
   },
   {
     "id": "rebouteux",
@@ -39038,7 +41017,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Soigneur des villages."
+    }
   },
   {
     "id": "maitre-des-taillis",
@@ -39256,7 +41241,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Soigneur des villages."
+    }
   },
   {
     "id": "sorciere",
@@ -39417,7 +41408,14 @@
     "grantGroups": [
       "sorcieres",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Sorcière de village, retirée dans les bois."
+    }
   },
   {
     "id": "envouteuse",
@@ -39605,7 +41603,14 @@
     "grantGroups": [
       "sorcieres",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Sorcière de village, retirée dans les bois."
+    }
   },
   {
     "id": "druide-de-la-foi-antique",
@@ -39765,7 +41770,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Gardien des cercles de la Foi antique, dans les bois."
+    }
   },
   {
     "id": "haut-druide-de-la-foi-antique",
@@ -39950,7 +41961,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Gardien des cercles de la Foi antique, dans les bois."
+    }
   },
   {
     "id": "religieuse-novice-de-rhya",
@@ -40089,7 +42106,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé rural de Rhya."
+    }
   },
   {
     "id": "religieuse-de-rhya",
@@ -40255,7 +42278,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé rural de Rhya."
+    }
   },
   {
     "id": "pretresse-de-rhya",
@@ -40420,7 +42449,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé rural de Rhya."
+    }
   },
   {
     "id": "grande-pretresse-de-rhya",
@@ -40618,7 +42653,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé rural de Rhya."
+    }
   },
   {
     "id": "moine-novice-de-taal",
@@ -40786,7 +42827,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé de Taal, des campagnes et des bois."
+    }
   },
   {
     "id": "moine-de-taal",
@@ -40971,7 +43019,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Clergé de Taal, des campagnes et des bois."
+    }
   },
   {
     "id": "pretre-rodeur-de-taal",
@@ -41158,7 +43213,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Prêtre-rôdeur de Taal, des étendues sauvages, lues en forêt."
+    }
   },
   {
     "id": "haut-pretre-rodeur-de-taal",
@@ -41380,7 +43441,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Prêtre-rôdeur de Taal, des étendues sauvages, lues en forêt."
+    }
   },
   {
     "id": "jeune-brigand",
@@ -41509,7 +43576,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Hors-la-loi des routes et des bois."
+    }
   },
   {
     "id": "brigand",
@@ -41683,7 +43757,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Hors-la-loi des routes et des bois."
+    }
   },
   {
     "id": "chef-de-bande",
@@ -41885,7 +43966,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Hors-la-loi des routes et des bois."
+    }
   },
   {
     "id": "seigneur-brigand",
@@ -42111,7 +44199,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "route",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Hors-la-loi des routes et des bois."
+    }
   },
   {
     "id": "jeune-contrebandier",
@@ -42244,7 +44339,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Contrebande des rivières et des routes."
+    }
   },
   {
     "id": "contrebandier",
@@ -42413,7 +44515,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Contrebande des rivières et des routes."
+    }
   },
   {
     "id": "chef-contrebandier",
@@ -42605,7 +44714,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Contrebande des rivières et des routes."
+    }
   },
   {
     "id": "roi-du-trafic",
@@ -42823,7 +44939,14 @@
     "grantGroups": [
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Contrebande des rivières et des routes."
+    }
   },
   {
     "id": "jeune-naufrageur",
@@ -42966,7 +45089,13 @@
       "naufrageurs",
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pirates des rivières, que nomme son dossier."
+    }
   },
   {
     "id": "pirate-fluvial",
@@ -43139,7 +45268,13 @@
       "naufrageurs",
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pirates des rivières, que nomme son dossier."
+    }
   },
   {
     "id": "chef-pirate",
@@ -43340,7 +45475,13 @@
       "naufrageurs",
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pirates des rivières, que nomme son dossier."
+    }
   },
   {
     "id": "seigneur-pirate",
@@ -43561,7 +45702,13 @@
       "naufrageurs",
       "hors-la-loi",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pirates des rivières, que nomme son dossier."
+    }
   },
   {
     "id": "chien-de-compagnie",
@@ -43678,7 +45825,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "chien-de-garde",
@@ -43818,7 +45972,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "chien-de-chasse",
@@ -43976,7 +46137,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "chien-de-ratier",
@@ -44116,7 +46284,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "poulain",
@@ -44220,7 +46395,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "palefroi",
@@ -44356,7 +46538,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "coursier",
@@ -44494,7 +46683,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "sommier",
@@ -44627,7 +46823,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "destrier",
@@ -44798,7 +47001,10 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "jeune-loup",
@@ -44924,7 +47130,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+    }
   },
   {
     "id": "loup-adulte",
@@ -45066,7 +47278,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+    }
   },
   {
     "id": "chef-de-meute",
@@ -45227,7 +47445,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+    }
   },
   {
     "id": "traqueur-impitoyable",
@@ -45412,7 +47636,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.202)."
+    }
   },
   {
     "id": "jeune-ours",
@@ -45553,7 +47783,15 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’ours du LDB (LDB 78 l.52)."
+    }
   },
   {
     "id": "ours-adulte",
@@ -45709,7 +47947,15 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’ours du LDB (LDB 78 l.52)."
+    }
   },
   {
     "id": "vieil-ours-mal-leche",
@@ -45876,7 +48122,15 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "village",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’ours du LDB (LDB 78 l.52)."
+    }
   },
   {
     "id": "terreur-des-cavernes",
@@ -46065,7 +48319,16 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "village",
+      "route",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’ours du LDB (LDB 78 l.52) ; créature des cavernes, que nomme son libellé, aussi sous terre."
+    }
   },
   {
     "id": "nuee-de-marcassins",
@@ -46124,7 +48387,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le sanglier du LDB (LDB 78 l.85)."
+    }
   },
   {
     "id": "jeune-sanglier",
@@ -46241,7 +48510,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le sanglier du LDB (LDB 78 l.85)."
+    }
   },
   {
     "id": "sanglier-adulte",
@@ -46371,7 +48646,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le sanglier du LDB (LDB 78 l.85)."
+    }
   },
   {
     "id": "sanglier-feroce",
@@ -46520,6 +48801,12 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "sanglier"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le sanglier du LDB (LDB 78 l.85)."
     }
   },
   {
@@ -46706,6 +48993,12 @@
     "competenceDuCavalier": {
       "id": "chevaucher",
       "spec": "sanglier"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le sanglier du LDB (LDB 78 l.85)."
     }
   },
   {
@@ -46772,7 +49065,14 @@
     "grantGroups": [
       "bete",
       "rats"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le rat géant du LDB (LDB 78 l.75)."
+    }
   },
   {
     "id": "jeune-rat-geant",
@@ -46894,7 +49194,14 @@
     "grantGroups": [
       "bete",
       "rats"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le rat géant du LDB (LDB 78 l.75)."
+    }
   },
   {
     "id": "rat-geant-hcvm",
@@ -47029,7 +49336,14 @@
     "grantGroups": [
       "bete",
       "rats"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le rat géant du LDB (LDB 78 l.75)."
+    }
   },
   {
     "id": "maitre-des-egouts",
@@ -47176,7 +49490,14 @@
     "grantGroups": [
       "bete",
       "rats"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le rat géant du LDB (LDB 78 l.75)."
+    }
   },
   {
     "id": "horreur-des-profondeurs",
@@ -47365,7 +49686,14 @@
     "grantGroups": [
       "bete",
       "rats"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le rat géant du LDB (LDB 78 l.75)."
+    }
   },
   {
     "id": "nuee-d-araignees-infantiles",
@@ -47431,7 +49759,14 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
+    }
   },
   {
     "id": "jeune-araignee-geante",
@@ -47577,7 +49912,14 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
+    }
   },
   {
     "id": "araignee-geante-adulte",
@@ -47726,7 +50068,14 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
+    }
   },
   {
     "id": "araignee-geante-impitoyable",
@@ -47901,7 +50250,14 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
+    }
   },
   {
     "id": "chasseresse-des-ombres",
@@ -48096,7 +50452,14 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
+    }
   },
   {
     "id": "jeune-ungor",
@@ -48217,7 +50580,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "ungor-adulte",
@@ -48379,7 +50748,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "jeune-gor",
@@ -48526,7 +50901,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "gor-eclaireur",
@@ -48699,7 +51080,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "gor-chasseur",
@@ -48866,7 +51253,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "gor-combattant",
@@ -49039,7 +51432,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "bestigor-combattant",
@@ -49223,7 +51622,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "gor-chef-de-harde",
@@ -49406,7 +51811,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "bestigor-chef-de-harde",
@@ -49600,7 +52011,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "gor-chef-de-guerre",
@@ -49841,7 +52258,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "bestigor-chef-de-guerre",
@@ -50089,7 +52512,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "shaman-gor",
@@ -50270,7 +52699,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "patre-de-la-nuit",
@@ -50466,7 +52901,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "bouc-maudit",
@@ -50696,7 +53137,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "maraudeur-du-chaos",
@@ -50879,7 +53326,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "maraudeur-du-chaos-chef-de-bande",
@@ -51078,7 +53531,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "maraudeur-du-chaos-chef-de-guerre",
@@ -51301,7 +53760,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "guerrier-du-chaos-hcvm",
@@ -51498,7 +53963,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le guerrier du Chaos du LDB, rangé avec les hordes des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "guerrier-du-chaos-chef-de-bande",
@@ -51718,7 +54189,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le guerrier du Chaos du LDB, rangé avec les hordes des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "guerrier-du-chaos-chef-de-guerre",
@@ -51956,7 +54433,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le guerrier du Chaos du LDB, rangé avec les hordes des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "sorcier-du-chaos",
@@ -52119,7 +54602,13 @@
     "grantGroups": [
       "cultiste",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "sorcier-du-chaos-terrifiant",
@@ -52299,7 +54788,13 @@
     "grantGroups": [
       "cultiste",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "sorcier-du-chaos-effroyable",
@@ -52504,7 +54999,13 @@
     "grantGroups": [
       "cultiste",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Rangé avec les hordes du Chaos des forêts (LDB 83 l.11)."
+    }
   },
   {
     "id": "furie-du-chaos-hcvm",
@@ -52613,7 +55114,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "furie-exaltee-du-chaos",
@@ -52731,7 +55235,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "sanguinaire-de-khorne-hcvm",
@@ -52860,7 +55367,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-de-khorne",
@@ -52993,7 +55503,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-exalte-de-khorne",
@@ -53129,7 +55642,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "buveur-de-sang-de-khorne",
@@ -53274,7 +55790,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "buveur-de-sang-exalte-de-khorne",
@@ -53422,7 +55941,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "daemonette-de-slaanesh",
@@ -53558,7 +56080,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-de-slaanesh",
@@ -53712,7 +56237,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-exalte-de-slaanesh",
@@ -53874,7 +56402,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "gardien-des-secrets-de-slaanesh",
@@ -54045,7 +56576,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "gardien-des-secrets-exalte-de-slaanesh",
@@ -54216,7 +56750,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "nurglings",
@@ -54317,7 +56854,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "nuee-de-nurglings",
@@ -54417,7 +56957,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "porte-peste-de-nurgle",
@@ -54536,7 +57079,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-de-nurgle",
@@ -54680,7 +57226,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-exalte-de-nurgle",
@@ -54833,7 +57382,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "grand-immonde-de-nurgle",
@@ -54997,7 +57549,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "grand-immonde-exalte-de-nurgle",
@@ -55161,7 +57716,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "incendiaire-de-tzeentch",
@@ -55270,7 +57828,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "grand-incendiaire-de-tzeentch",
@@ -55383,7 +57944,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "horreur-rose-de-tzeentch",
@@ -55518,7 +58082,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "horreur-bleue-de-tzeentch",
@@ -55650,7 +58217,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-de-tzeentch",
@@ -55799,7 +58369,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "heraut-exalte-de-tzeentch",
@@ -55960,7 +58533,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "seigneur-du-changement-de-tzeentch",
@@ -56118,7 +58694,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "seigneur-du-changement-exalte-de-tzeentch",
@@ -56277,7 +58856,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "esclave-faible",
@@ -56434,7 +59016,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "esclave",
@@ -56598,7 +59187,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "kapo",
@@ -56778,7 +59374,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "garde-chiourme",
@@ -56974,7 +59577,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "jeune-skaven",
@@ -57128,7 +59738,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "skaven",
@@ -57314,7 +59931,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "chef-de-portee",
@@ -57535,7 +60159,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "chef-de-clan",
@@ -57767,7 +60398,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "jeune-recrue-vermines-de-choc",
@@ -57927,7 +60565,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "vermine-de-choc-hcvm",
@@ -58111,7 +60756,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "chef-de-section",
@@ -58320,7 +60972,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "chef-d-escadron",
@@ -58549,7 +61208,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "apprenti-technomage",
@@ -58743,7 +61409,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "technomage",
@@ -58961,7 +61634,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "technomage-experimente",
@@ -59192,7 +61872,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "architechnomage",
@@ -59451,7 +62138,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "coureur-nocturne",
@@ -59619,7 +62313,14 @@
     "grantGroups": [
       "skaven",
       "clan-eshin"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "coureur-d-egouts",
@@ -59833,7 +62534,14 @@
     "grantGroups": [
       "skaven",
       "clan-eshin"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "assassin",
@@ -60091,7 +62799,14 @@
     "grantGroups": [
       "skaven",
       "clan-eshin"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "maitre-assassin",
@@ -60378,7 +63093,14 @@
     "grantGroups": [
       "skaven",
       "clan-eshin"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "jeune-moine-de-la-peste",
@@ -60532,7 +63254,14 @@
     "grantGroups": [
       "skaven",
       "nurgle"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "moine-de-la-peste",
@@ -60714,7 +63443,14 @@
     "grantGroups": [
       "skaven",
       "nurgle"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "grand-moine-de-la-peste",
@@ -60919,7 +63655,14 @@
     "grantGroups": [
       "skaven",
       "nurgle"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "predicateur-de-la-peste",
@@ -61142,7 +63885,14 @@
     "grantGroups": [
       "skaven",
       "nurgle"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "jeune-contremaitre",
@@ -61309,7 +64059,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "contremaitre",
@@ -61519,7 +64276,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "maitre-des-hybridation",
@@ -61762,7 +64526,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "grand-maitre-des-hybridations",
@@ -62025,7 +64796,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "cobaye-mutile",
@@ -62155,7 +64933,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "rat-ogre-fonctionnel",
@@ -62322,7 +65107,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "rat-ogre-augmente",
@@ -62512,7 +65304,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "horreur-du-clan-moulder",
@@ -62723,7 +65522,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "prophete-gris",
@@ -62978,7 +65784,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "prophete-gris-ancien",
@@ -63258,7 +66071,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "jeune-gobelin",
@@ -63418,7 +66238,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "gobelin-hcvm",
@@ -63590,7 +66418,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "eclaireur-gobelin",
@@ -63763,7 +66599,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "archer-gobelin",
@@ -63939,7 +66783,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "guerrier-gobelin",
@@ -64114,7 +66966,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "quadrilleur-gobelin",
@@ -64316,7 +67176,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "plongeur-de-la-mort",
@@ -64449,7 +67317,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "fanatique-gobelin",
@@ -64578,7 +67454,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "chef-de-clan-gobelin",
@@ -64801,7 +67685,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "chef-de-guerre-gobelin",
@@ -65068,7 +67960,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "shaman-gobelin",
@@ -65248,7 +68148,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "grand-shaman-gobelin",
@@ -65469,7 +68377,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "fongus-de-mork",
@@ -65709,7 +68625,15 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
   },
   {
     "id": "nuee-de-snotlings",
@@ -65759,7 +68683,14 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le snotling du LDB."
+    }
   },
   {
     "id": "snotling-hcvm",
@@ -65936,7 +68867,14 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le snotling du LDB."
+    }
   },
   {
     "id": "jeune-orc",
@@ -66093,7 +69031,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "eclaireur-orc",
@@ -66273,7 +69217,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "archer-orc",
@@ -66458,7 +69408,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "guerrier-orc",
@@ -66630,7 +69586,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "chef-de-clan-orc",
@@ -66860,7 +69822,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "chef-de-guerre-orc",
@@ -67129,7 +70097,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "shaman-orc",
@@ -67323,7 +70297,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "grand-shaman-orc",
@@ -67537,7 +70517,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "fongus-de-gork",
@@ -67775,7 +70761,13 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit l’orc du LDB."
+    }
   },
   {
     "id": "jeune-troll",
@@ -67926,7 +70918,16 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain",
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+    }
   },
   {
     "id": "troll-hcvm",
@@ -68101,7 +71102,16 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain",
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+    }
   },
   {
     "id": "troll-veteran",
@@ -68310,7 +71320,16 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain",
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+    }
   },
   {
     "id": "grand-troll-sanguinaire",
@@ -68534,7 +71553,16 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain",
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le troll du LDB (LDB 79 l.240-242)."
+    }
   },
   {
     "id": "sorciere-troll-des-marais",
@@ -68755,7 +71783,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 05 l.107)."
+    }
   },
   {
     "id": "vieille-sorciere-troll-des-marais",
@@ -69005,7 +72039,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 05 l.107)."
+    }
   },
   {
     "id": "affreuse-vieille-sorciere-troll-des-marais",
@@ -69282,7 +72322,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 05 l.107)."
+    }
   },
   {
     "id": "jeune-squig",
@@ -69394,7 +72440,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+    }
   },
   {
     "id": "nuee-de-jeunes-squigs",
@@ -69454,7 +72506,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+    }
   },
   {
     "id": "squig",
@@ -69586,7 +72644,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+    }
   },
   {
     "id": "grand-squig",
@@ -69740,7 +72804,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+    }
   },
   {
     "id": "squig-monstrueux",
@@ -69915,7 +72985,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
+    }
   },
   {
     "id": "necromancien",
@@ -70098,7 +73174,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Nécromancien, rangé avec ses morts sans repos aux cimetières et aux ruines."
+    }
   },
   {
     "id": "necromancien-puissant",
@@ -70305,7 +73388,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Nécromancien, rangé avec ses morts sans repos aux cimetières et aux ruines."
+    }
   },
   {
     "id": "magister-mortis",
@@ -70541,7 +73631,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Nécromancien, rangé avec ses morts sans repos aux cimetières et aux ruines."
+    }
   },
   {
     "id": "jeune-goule",
@@ -70658,7 +73755,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit la goule de crypte du LDB (LDB 82 l.48)."
+    }
   },
   {
     "id": "goule",
@@ -70798,7 +73901,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit la goule de crypte du LDB (LDB 82 l.48)."
+    }
   },
   {
     "id": "necrophage",
@@ -70967,7 +74076,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit la goule de crypte du LDB (LDB 82 l.48)."
+    }
   },
   {
     "id": "reine-des-cryptes",
@@ -71173,7 +74288,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit la goule de crypte du LDB (LDB 82 l.48)."
+    }
   },
   {
     "id": "zombie-faible",
@@ -71288,7 +74409,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le zombie du LDB."
+    }
   },
   {
     "id": "zombie-hcvm",
@@ -71410,7 +74538,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le zombie du LDB."
+    }
   },
   {
     "id": "horde-de-zombies",
@@ -71543,7 +74678,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le zombie du LDB."
+    }
   },
   {
     "id": "zombie-gardien",
@@ -71673,7 +74815,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le zombie du LDB."
+    }
   },
   {
     "id": "squelette-hcvm",
@@ -71861,7 +75010,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squelette du LDB."
+    }
   },
   {
     "id": "squelette-vigoureux",
@@ -72063,7 +75219,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squelette du LDB."
+    }
   },
   {
     "id": "chevalier-des-tombes",
@@ -72263,7 +75426,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le squelette du LDB."
+    }
   },
   {
     "id": "esprit-faible",
@@ -72394,7 +75564,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le fantôme du LDB."
+    }
   },
   {
     "id": "fantome-hcvm",
@@ -72559,7 +75736,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le fantôme du LDB."
+    }
   },
   {
     "id": "spectre",
@@ -72754,7 +75938,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le fantôme du LDB."
+    }
   },
   {
     "id": "banshee-hcvm",
@@ -72922,7 +76113,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le fantôme du LDB."
+    }
   },
   {
     "id": "ombre-vengeresse",
@@ -73138,7 +76336,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere",
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le fantôme du LDB."
+    }
   },
   {
     "id": "monture-decharne",
@@ -73263,7 +76468,10 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "destrier-squelettique",
@@ -73438,7 +76646,10 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "charognard",
@@ -73565,7 +76776,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Charognard des morts, rangé aux cimetières."
+    }
   },
   {
     "id": "colosse-necrofex",
@@ -73687,7 +76904,10 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Colosse de guerre animé par un nécromancien : jamais rencontré au hasard."
+    }
   },
   {
     "id": "vhargulf",
@@ -73860,7 +77080,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "ruines",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le varghulf du LDB."
+    }
   },
   {
     "id": "vampire-hcvm",
@@ -74117,7 +77344,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le vampire du LDB (LDB 82 l.112)."
+    }
   },
   {
     "id": "comte-vampire",
@@ -74431,7 +77665,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le vampire du LDB (LDB 82 l.112)."
+    }
   },
   {
     "id": "seigneur-vampire",
@@ -74805,7 +78046,14 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le vampire du LDB (LDB 82 l.112)."
+    }
   },
   {
     "id": "coatl",
@@ -74879,7 +78127,13 @@
       "bete",
       "monstres",
       "serpent"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    }
   },
   {
     "id": "troglodytes",
@@ -74968,7 +78222,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le troglodon, des grottes sous la jungle (Lustria 77 l.11)."
+    }
   },
   {
     "id": "molosses-a-sang-froid",
@@ -75047,7 +78307,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    }
   },
   {
     "id": "culchans",
@@ -75115,7 +78381,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête des plaines de Culchan (Lustria 82 l.21-23), lues en prairie."
+    }
   },
   {
     "id": "grenouilles-geantes",
@@ -75197,7 +78469,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    }
   },
   {
     "id": "jaguars",
@@ -75290,7 +78568,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    }
   },
   {
     "id": "kroxigor",
@@ -75359,6 +78643,12 @@
     },
     "appearance": {
       "species": "kroxigor"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
     }
   },
   {
@@ -75435,7 +78725,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    }
   },
   {
     "id": "salamandres",
@@ -75529,7 +78825,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Des mêmes milieux que les razordons (Lustria 74 l.69), des marais."
+    }
   },
   {
     "id": "saurus",
@@ -75601,6 +78903,12 @@
     },
     "appearance": {
       "species": "homme-lezard"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
     }
   },
   {
@@ -75678,6 +78986,12 @@
     },
     "appearance": {
       "species": "skink"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
     }
   },
   {
@@ -75764,6 +79078,12 @@
     },
     "appearance": {
       "species": "skink"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
     }
   },
   {
@@ -75828,6 +79148,12 @@
     },
     "appearance": {
       "species": "slann"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
     }
   },
   {
@@ -75908,7 +79234,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, que nomme son dossier, de la jungle (Lustria 82 l.7)."
+    }
   },
   {
     "id": "horreur-de-la-couvee",
@@ -76008,7 +79340,14 @@
     "grantGroups": [
       "skaven",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "abominations-de-malefosse",
@@ -76107,7 +79446,14 @@
     "grantGroups": [
       "skaven",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "pretres-de-la-peste",
@@ -76185,7 +79531,14 @@
     "grantGroups": [
       "skaven",
       "nurgle"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "meres-rats",
@@ -76243,7 +79596,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "tirailleurs",
@@ -76339,7 +79699,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "demon-mutant-de-choc",
@@ -76426,7 +79793,14 @@
     "grantGroups": [
       "skaven",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "seigneurs-de-guerre",
@@ -76517,7 +79891,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.63)."
+    }
   },
   {
     "id": "chauves-souris-ordinaire",
@@ -76589,7 +79970,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Chauve-souris des grottes et des bois."
+    }
   },
   {
     "id": "chauve-souris-geantes",
@@ -76661,7 +80049,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Chauve-souris des grottes et des bois."
+    }
   },
   {
     "id": "ronce-de-sang",
@@ -76745,7 +80140,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Plante des bois."
+    }
   },
   {
     "id": "vivaneau-carnivore",
@@ -76842,7 +80243,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Poisson de mer."
+    }
   },
   {
     "id": "chats-domestiques",
@@ -76952,7 +80359,14 @@
     "grantGroups": [
       "bete",
       "animaux-domestiques"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "doppelgangers",
@@ -77013,7 +80427,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Imposteur qui se cache parmi les citadins."
+    }
   },
   {
     "id": "tortues-dragon",
@@ -77085,7 +80505,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de mer."
+    }
   },
   {
     "id": "elementaire-monstrueuse",
@@ -77148,6 +80574,9 @@
     },
     "appearance": {
       "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
     }
   },
   {
@@ -77211,6 +80640,9 @@
     },
     "appearance": {
       "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
     }
   },
   {
@@ -77274,6 +80706,9 @@
     },
     "appearance": {
       "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
     }
   },
   {
@@ -77337,6 +80772,9 @@
     },
     "appearance": {
       "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
     }
   },
   {
@@ -77399,6 +80837,9 @@
     },
     "appearance": {
       "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
     }
   },
   {
@@ -77468,7 +80909,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les déserts et tombeaux du Sud, sans milieu au catalogue, lus au plus proche en ruines."
+    }
   },
   {
     "id": "scorpions-geants",
@@ -77549,7 +80996,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les déserts et tombeaux du Sud, sans milieu au catalogue, lus au plus proche en ruines."
+    }
   },
   {
     "id": "harpies",
@@ -77618,7 +81071,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monstre ailé des montagnes."
+    }
   },
   {
     "id": "bison",
@@ -77690,7 +81149,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Herbivore des prairies."
+    }
   },
   {
     "id": "vers-vegetaux",
@@ -77740,7 +81205,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Créature des bois."
+    }
   },
   {
     "id": "hommes-lezards",
@@ -77809,6 +81280,12 @@
     },
     "appearance": {
       "species": "homme-lezard"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Homme-lézard de Lustrie, de la jungle (Lustria 82 l.9)."
     }
   },
   {
@@ -77890,7 +81367,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les tombeaux du Sud, lus au plus proche en ruines."
+    }
   },
   {
     "id": "hiboux-ordinaire",
@@ -77960,7 +81443,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Oiseau des bois."
+    }
   },
   {
     "id": "hiboux-geants",
@@ -78035,7 +81524,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le heomreth, des bois (ZI 05 l.383)."
+    }
   },
   {
     "id": "palourde-des-sables",
@@ -78094,7 +81589,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Coquillage des côtes."
+    }
   },
   {
     "id": "aigle",
@@ -78175,7 +81676,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.354)."
+    }
   },
   {
     "id": "renard",
@@ -78248,7 +81755,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des bois."
+    }
   },
   {
     "id": "grenouille",
@@ -78313,7 +81826,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des marais."
+    }
   },
   {
     "id": "faucon",
@@ -78389,7 +81908,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.354)."
+    }
   },
   {
     "id": "loutre",
@@ -78454,7 +81979,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des rivières."
+    }
   },
   {
     "id": "lapin",
@@ -78523,7 +82054,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des prairies."
+    }
   },
   {
     "id": "corneille",
@@ -78593,7 +82130,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "prairie",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Oiseau des champs et des villages."
+    }
   },
   {
     "id": "ecureuil",
@@ -78673,7 +82217,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des bois."
+    }
   },
   {
     "id": "hermine",
@@ -78746,7 +82296,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des bois."
+    }
   },
   {
     "id": "nuees",
@@ -78847,7 +82403,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Nuée de vermine ou d’insectes, rangée aux bois."
+    }
   },
   {
     "id": "homme-arbre",
@@ -78927,7 +82489,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Esprit des bois."
+    }
   },
   {
     "id": "licornes",
@@ -78996,7 +82564,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête des bois."
+    }
   },
   {
     "id": "zoats",
@@ -79109,7 +82683,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Créature des bois."
+    }
   },
   {
     "id": "chien-du-chaos",
@@ -79212,7 +82792,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "coursiers-demoniaques",
@@ -79299,7 +82882,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "diablotins",
@@ -79396,7 +82982,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "betes-de-nurgle",
@@ -79489,7 +83078,10 @@
     "grantGroups": [
       "demon",
       "nurgle"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "disques-de-tzeentch",
@@ -79570,7 +83162,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "betes-de-slaanesh",
@@ -79666,7 +83261,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "chiens-de-khorne",
@@ -79760,7 +83358,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "juggernautes-de-khorne",
@@ -79858,7 +83459,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "hurleurs-de-tzeentch",
@@ -79947,7 +83551,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "monture-de-slaanesh",
@@ -80028,7 +83635,10 @@
     "grantGroups": [
       "demon",
       "slaanesh"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "demons-mineurs-profil-generique",
@@ -80117,7 +83727,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "les-horreurs-du-soufre",
@@ -80200,7 +83813,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "fiddlespasm-axehacker-khorne",
@@ -80304,7 +83920,10 @@
     "grantGroups": [
       "demon",
       "khorne"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "fleexgore-glutwarp-tzeentch",
@@ -80406,7 +84025,10 @@
     "grantGroups": [
       "demon",
       "tzeentch"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "demons-majeurs-profil-generique",
@@ -80511,7 +84133,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "verminarque-du-rat-cornu",
@@ -80614,7 +84239,10 @@
     "grantGroups": [
       "demon",
       "skaven"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "baalrukhs",
@@ -80710,7 +84338,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "mabrothrax",
@@ -80801,7 +84432,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "mardaggs",
@@ -80894,7 +84528,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "viydaggs",
@@ -80982,7 +84619,10 @@
     },
     "grantGroups": [
       "demon"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
   },
   {
     "id": "acolytes-kairic",
@@ -81060,7 +84700,13 @@
       "cultiste",
       "humain",
       "tzeentch"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le cultiste du LDB, des villes (LDB 83 l.61)."
+    }
   },
   {
     "id": "tzaangors",
@@ -81171,7 +84817,13 @@
     "grantGroups": [
       "homme-bete",
       "tzeentch"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "armure-animee",
@@ -81247,7 +84899,10 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Création magique, présente là où on l’a posée : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "ambull",
@@ -81347,7 +85002,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Fouisseur des profondeurs."
+    }
   },
   {
     "id": "gorilles",
@@ -81441,7 +85102,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête des jungles du Sud."
+    }
   },
   {
     "id": "charogneur",
@@ -81523,7 +85190,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Oiseau charognard des hauteurs, comme les vautours."
+    }
   },
   {
     "id": "taureaux-centaures",
@@ -81589,7 +85262,10 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Des Terres Sombres, qu’aucun milieu du catalogue ne décrit : jamais rencontrés au hasard."
+    }
   },
   {
     "id": "corail-des-cavernes",
@@ -81665,7 +85341,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Que nomme son libellé."
+    }
   },
   {
     "id": "centigors",
@@ -81773,7 +85455,13 @@
     },
     "grantGroups": [
       "homme-bete"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les hommes-bêtes du LDB (LDB 83 l.11)."
+    }
   },
   {
     "id": "crocodiles",
@@ -81887,7 +85575,14 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "riviere",
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête des rivières et des marais."
+    }
   },
   {
     "id": "dryades",
@@ -81958,7 +85653,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Esprit des bois."
+    }
   },
   {
     "id": "dragon-ogres",
@@ -82034,7 +85735,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monstre des hauteurs."
+    }
   },
   {
     "id": "gargouilles",
@@ -82115,7 +85822,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "ruines"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monstre des ruines."
+    }
   },
   {
     "id": "geckomandre",
@@ -82200,7 +85913,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Lézard des jungles du Sud."
+    }
   },
   {
     "id": "castors-geants",
@@ -82278,7 +85997,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal des rivières."
+    }
   },
   {
     "id": "crabes-geants",
@@ -82355,7 +86080,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Crustacé des côtes."
+    }
   },
   {
     "id": "escargots-geants",
@@ -82421,7 +86152,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête des marais."
+    }
   },
   {
     "id": "vers-lanternes",
@@ -82497,7 +86234,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Ver des grottes."
+    }
   },
   {
     "id": "grignoteurs",
@@ -82577,7 +86320,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête amphibie des marais."
+    }
   },
   {
     "id": "cauchemars",
@@ -82681,7 +86430,10 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "ostrix",
@@ -82770,7 +86522,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "prairie"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Grand oiseau coureur des plaines."
+    }
   },
   {
     "id": "crabe-prometheen",
@@ -82850,7 +86608,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Crustacé des côtes."
+    }
   },
   {
     "id": "monstres-de-la-pourriture",
@@ -82940,7 +86704,13 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monstre des marais putrides."
+    }
   },
   {
     "id": "gardiens-runiques",
@@ -83008,7 +86778,10 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Création magique, présente là où on l’a posée : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "serpents-de-mer",
@@ -83094,7 +86867,13 @@
       "bete",
       "monstres",
       "serpent"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de mer."
+    }
   },
   {
     "id": "requins",
@@ -83187,7 +86966,13 @@
     "grantGroups": [
       "bete",
       "predateur"
-    ]
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Poisson de mer."
+    }
   },
   {
     "id": "farfadets",
@@ -83263,7 +87048,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Esprit des bois."
+    }
   },
   {
     "id": "zombie-fongique",
@@ -83340,7 +87131,13 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Mort-vivant des grottes à champignons."
+    }
   },
   {
     "id": "treekin",
@@ -83432,7 +87229,13 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Esprit des bois."
+    }
   },
   {
     "id": "vautours",
@@ -83505,7 +87308,13 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Oiseau des hauteurs."
+    }
   },
   {
     "id": "dragons-zombies",
@@ -83612,7 +87421,10 @@
     },
     "grantGroups": [
       "mort-vivant"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture morte-vivante d’un seigneur vampire : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "nuage-de-spores-avide-de-sang",
@@ -83680,7 +87492,17 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 167,
+        "note": "Lustria 70 l.5"
+      }
+    }
   },
   {
     "id": "liane-vipere",
@@ -83762,7 +87584,17 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 167,
+        "note": "Lustria 70 l.25"
+      }
+    }
   },
   {
     "id": "liane-etrangleuse",
@@ -83855,7 +87687,17 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 167,
+        "note": "Lustria 70 l.5"
+      }
+    }
   },
   {
     "id": "epineuse-empaleuse",
@@ -83944,7 +87786,17 @@
     },
     "grantGroups": [
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 167,
+        "note": "Lustria 70 l.5"
+      }
+    }
   },
   {
     "id": "larve-d-itxi",
@@ -84027,7 +87879,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.5"
+      }
+    }
   },
   {
     "id": "douve-cerebrale",
@@ -84111,7 +87973,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.25"
+      }
+    }
   },
   {
     "id": "sangsue-de-feu",
@@ -84201,7 +88073,18 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "marais",
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.43"
+      }
+    }
   },
   {
     "id": "asticot-sanguin",
@@ -84286,7 +88169,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.5"
+      }
+    }
   },
   {
     "id": "ver-aveugle-blafard",
@@ -84366,7 +88259,19 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 169,
+        "note": "Lustria 71 l.79"
+      },
+      "maison": "La jungle du chapitre (Lustria 71 l.5)."
+    }
   },
   {
     "id": "fourmi-necrophage",
@@ -84453,7 +88358,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.5"
+      }
+    }
   },
   {
     "id": "guepe-sanguine",
@@ -84551,7 +88466,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.5"
+      }
+    }
   },
   {
     "id": "mille-pattes-chasseur",
@@ -84645,7 +88570,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 168,
+        "note": "Lustria 71 l.5"
+      }
+    }
   },
   {
     "id": "crapaud-tache",
@@ -84737,7 +88672,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "rainette-lustrienne",
@@ -84822,7 +88767,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "lezard-piranha",
@@ -84914,7 +88869,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 171,
+        "note": "Lustria 72 l.43"
+      }
+    }
   },
   {
     "id": "reptilion-a-criniere-d-ecailles",
@@ -85013,7 +88978,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "hyenadon",
@@ -85103,7 +89078,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "tiguana",
@@ -85196,7 +89181,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "python-des-marais-d-amaxon",
@@ -85302,7 +89297,18 @@
       "bete",
       "serpent",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais",
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 172,
+        "note": "Lustria 72 l.103-107"
+      }
+    }
   },
   {
     "id": "aspic-a-anneaux-bleus",
@@ -85394,7 +89400,17 @@
     "grantGroups": [
       "bete",
       "serpent"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "serpent-foreur",
@@ -85491,7 +89507,17 @@
     "grantGroups": [
       "bete",
       "serpent"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 170,
+        "note": "Lustria 72 l.5"
+      }
+    }
   },
   {
     "id": "chauve-souris-sanguinaire",
@@ -85581,7 +89607,18 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 173,
+        "note": "Lustria 73 l.25"
+      },
+      "maison": "Toute la Lustrie, lue en jungle, son plus grand biome (Lustria 82 l.7)."
+    }
   },
   {
     "id": "razordon",
@@ -85698,7 +89735,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 175,
+        "note": "Lustria 74 l.51"
+      }
+    }
   },
   {
     "id": "ripperdactyle",
@@ -85795,7 +89842,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 176,
+        "note": "Lustria 75 l.5"
+      }
+    }
   },
   {
     "id": "arcanadon",
@@ -85900,7 +89957,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 178,
+        "note": "Lustria 76 l.33"
+      }
+    }
   },
   {
     "id": "bastiladon",
@@ -86007,7 +90074,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 178,
+        "note": "Lustria 76 l.57"
+      }
+    }
   },
   {
     "id": "pliodon",
@@ -86124,7 +90201,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 179,
+        "note": "Lustria 76 l.89"
+      }
+    }
   },
   {
     "id": "troglodon",
@@ -86247,7 +90334,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 180,
+        "note": "Lustria 77 l.11"
+      }
+    }
   },
   {
     "id": "saurien-de-l-effroi",
@@ -86371,7 +90468,17 @@
     "grantGroups": [
       "bete",
       "monstres"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 181,
+        "note": "Lustria 77 l.49"
+      }
+    }
   },
   {
     "id": "orc-sauvage",
@@ -86477,7 +90584,18 @@
     },
     "grantGroups": [
       "peau-verte"
-    ]
+    ],
+    "milieux": [
+      "jungle",
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 182,
+        "note": "Lustria 78 l.9"
+      }
+    }
   },
   {
     "id": "chef-orc-sauvage",
@@ -86616,6 +90734,17 @@
     ],
     "genre": {
       "id": "orc-sauvage"
+    },
+    "milieux": [
+      "jungle",
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 182,
+        "note": "Lustria 78 l.9"
+      }
     }
   },
   {
@@ -86750,6 +90879,17 @@
     ],
     "genre": {
       "id": "orc-sauvage"
+    },
+    "milieux": [
+      "jungle",
+      "marais"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 182,
+        "note": "Lustria 78 l.9"
+      }
     }
   },
   {
@@ -86848,6 +90988,12 @@
     ],
     "genre": {
       "id": "serpent"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Serpents d’Anomoq, des Skinks hors des cités-temples (Lustria 57 l.47), lus en jungle."
     }
   },
   {
@@ -86948,6 +91094,12 @@
     },
     "appearance": {
       "species": "homme-lezard"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Garde d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
     }
   },
   {
@@ -87071,7 +91223,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "bamse-du-nordland",
@@ -87194,7 +91353,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "chien-des-marais-de-grootsch",
@@ -87317,7 +91483,19 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "marais",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "deft-steps-light-fingers",
+        "page": 133,
+        "note": "DSLF 126 l.11"
+      },
+      "maison": "Chien élevé (LDB 78 l.19) : rencontré aussi au village."
+    }
   },
   {
     "id": "faucon-colombier",
@@ -87414,7 +91592,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "faucon-rouge-d-arabie",
@@ -87511,7 +91696,14 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "village",
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
+    }
   },
   {
     "id": "blaireau-familier",
@@ -87674,7 +91866,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
+    }
   },
   {
     "id": "chat-familier",
@@ -87835,7 +92030,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
+    }
   },
   {
     "id": "corbeau-familier",
@@ -87987,7 +92185,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
+    }
   },
   {
     "id": "renard-familier",
@@ -88156,7 +92357,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
+    }
   },
   {
     "id": "hibou-familier",
@@ -88307,7 +92511,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
+    }
   },
   {
     "id": "hermine-familiere",
@@ -88464,7 +92671,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Familier lié à un lanceur de sorts : jamais rencontré au hasard."
+    }
   },
   {
     "id": "adalbert-knopp-inzel",
@@ -89673,7 +93883,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "cimetiere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Gardien des temples et jardins de Morr des villes ; DSLF ne le place pas autrement."
+    }
   },
   {
     "id": "entremetteur-dslf",
@@ -89846,7 +94063,13 @@
     "grantGroups": [
       "criminel",
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes, que nomme son dossier."
+    }
   },
   {
     "id": "tenancier-de-planque",
@@ -90018,7 +94241,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Pègre des villes, que nomme son dossier."
+    }
   },
   {
     "id": "august-sternwachter",
@@ -90711,7 +94940,14 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Chasseur de primes des villes et des routes, que nomme son dossier."
+    }
   },
   {
     "id": "brunner",
@@ -92276,7 +96512,13 @@
     "grantGroups": [
       "bete",
       "serpent"
-    ]
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Serpents de Sotek, de la jungle lustrienne (Lustria 82 l.7)."
+    }
   },
   {
     "id": "uthl-kritchnaak",
@@ -92497,7 +96739,17 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 89,
+        "note": "Lustria 38 l.7"
+      }
+    }
   },
   {
     "id": "grafina-griselda",
@@ -94595,7 +98847,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "loup-geant",
@@ -94670,7 +98925,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "araignee-geante-tt",
@@ -94752,7 +99010,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "squig-bondissant",
@@ -94816,7 +99077,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "squig-geant",
@@ -94884,7 +99148,10 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   },
   {
     "id": "mournfang",
@@ -94958,6 +99225,16 @@
     },
     "grantGroups": [
       "bete"
-    ]
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "tribes-and-tribulations",
+        "page": 19,
+        "note": "TT 03 l.533"
+      }
+    }
   }
 ]
