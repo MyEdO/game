@@ -475,8 +475,9 @@ describe('quaiDuGroupe', () => {
       worldMap: { ...wm, places: [{ ...place('s1'), id: lieu }] },
     };
     const navire = { vehicleId: fiche.id };
-    expect(quaiDuGroupe(s, navire, fluvial)).toEqual({ escale: lieu });
-    expect(quaiDuGroupe(s, navire, maritime)).toEqual({});
+    const ctx = conditionCtx({ flags: {}, gameTime: 0 });
+    expect(quaiDuGroupe(s, navire, ctx, fluvial)).toEqual({ escale: lieu });
+    expect(quaiDuGroupe(s, navire, ctx, maritime)).toEqual({});
   });
 });
 
