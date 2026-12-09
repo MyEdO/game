@@ -62,7 +62,8 @@ import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
-import { avecLaLigneDe, entreeDOppositionFigee, surfaceDesEtapes, surfaceOf } from './rollSeam';
+import { avecLaCibleDe, avecLaLigneDe, libelleDuTeste, entreeDOppositionFigee, surfaceDesEtapes, surfaceOf } from './rollSeam';
+import { rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -1957,14 +1958,21 @@ export function designerLeTesteur(get: Get, set: Set, id: string, stepId?: strin
     refuserGeste(get, set, t('jet.refus.pasCandidat', { name: nomOuAbsence(porteurParId(get(), id), 'heros', id) }));
     return;
   }
-  const pt = get().pendingTest;
-  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id }, candidat) : { ...etape, actorId: id };
+  const { pendingTest: pt, pendingExtendedTest: pet } = get();
+  const teste = candidat.teste ? { teste: candidat.teste, rollLabel: libelleDuTeste(candidat.teste, get().catalogue) } : {};
+  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, candidat) : { ...etape, actorId: id };
   set({
     pendingCascade: curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === i ? recible : st)) }, pc.cursor),
     ...(etape.jet === 'test' && pt ? {
       pendingTest: {
         ...avecLaLigneDe(pt, candidat), actorId: id, skillValue: candidat.value,
-        psychMod: candidat.psychMod, psychDetail: candidat.psychDetail, itemUid: candidat.itemUid, support: candidat.support,
+        psychMod: candidat.psychMod, psychDetail: candidat.psychDetail, itemUid: candidat.itemUid,
+      },
+    } : {}),
+    ...(etape.jet === 'testEtendu' && pet ? {
+      pendingExtendedTest: {
+        ...avecLaCibleDe(pet, candidat), actorId: id,
+        rounds: rangeesDuRound(candidat, roundsOuverts(pet)),
       },
     } : {}),
   });

@@ -101,7 +101,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
 });
 
 /** Halle FIXÉE : une offre de 20 Enc de métal à 10 CO, une diligence vide, un seul héros sans Négociateur,
- *  qui mène donc le Marchandage du groupe (`partyAssisted`). `mode` : siège local ou invité. */
+ *  qui mène donc le Marchandage du groupe (`testeurDOffice`). `mode` : siège local ou invité. */
 function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits = carte.places[0].market!.produits): Partie {
   const heros = { ...tousLesHerosDeScenario(idsDeTest)[0], talents: [] };
   const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };

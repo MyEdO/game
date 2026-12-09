@@ -12,8 +12,8 @@ import { availabilitySearchBonus } from '../engine/disponibilite';
 import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
-import { partyAssisted } from '../engine/skills';
-import { stepDetail } from './rollSeam';
+
+import { stepDetail, testeurDOffice } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -65,7 +65,7 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     const d100 = des.mock.calls.flatMap((args, i) => (args[0] === 1 && args[1] === 100 ? [des.mock.results[i].value as number] : []));
     des.mockRestore();
     expect(d100, 'un seul d100 : le Ragot').toHaveLength(1);
-    const jet = evaluateTest(d100[0], cibleDuTest(partyAssisted([h], { skill: { id: 'ragot' }, characteristic: 'sociabilite' })!.value));
+    const jet = evaluateTest(d100[0], cibleDuTest(testeurDOffice({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, 'horsHote')!.value));
     const journal = banc.getState().journal;
     const dit = JSON.stringify(journal);
     const de = journal.findIndex((e) => e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'

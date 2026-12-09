@@ -260,6 +260,7 @@ const VERROU_RESOLVEUR_PAR_LIBELLE = [
   ...cles('key', NOMS_RESOLVEURS_PAR_LIBELLE).map((c) => `ObjectPattern > Property${c}`),
 ].map((selector) => ({ selector, message: MSG_RESOLVEUR_PAR_LIBELLE }));
 const MSG_ECHAP_IMPORT = 'Échap (#1476, #2724) : `CODE_ECHAP` ne s’importe que sous `src/state/clavier` et `src/ui/clavier` — une surface qui se ferme à Échap s’empile (`useDismissLayer`/`useModalA11y`) et la porte de la pile la congédie ; le remap d’un raccourci passe par `useRemapDeTouche`.';
+const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/rollSeam.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou se prend par `testeurDOffice` et sa raison.';
 const MSG_POSITIONS = 'Positions de touche (#1687, #2724) : le registre clavier, son lecteur et son remap lisent `e.code` (la POSITION physique), jamais `e.key` (le caractère, qui ment sur un clavier AZERTY). Les touches NOMMÉES des couches (`src/ui/clavier/couches/`) se lisent par `e.key`.';
 const VERROU_POSITIONS = [
   'MemberExpression[computed=false][property.name="key"]',
@@ -682,6 +683,12 @@ const BLOCS_LINT = [
         message: 'le batch générique de cascade (#328) n’importe rien du domaine naval : le flux propriétaire résout la présentation du participant à la construction (`BatchParticipant`).',
       }],
     },
+  },
+  {
+    // #6561
+    files: ['src/**', 'hotes/**', 'projets/**', 'server/**'],
+    excludeFiles: ['src/noyau/rollSeam.ts', '**/*.test.*', '**/*.testkit.*'],
+    rules: { 'murs/porte-du-groupe': ['error', { patterns: [{ regex: '(^|/)testDeGroupe(\\.[cm]?[jt]s)?$', message: MSG_PORTE_DU_GROUPE }] }] },
   },
   {
     // #415, #2724, #2817

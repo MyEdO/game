@@ -21,7 +21,7 @@ import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, typ
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
-import { partyAssisted, partyBest, peutTenter, skillBaseValue, refusPersonneNePeutTenter, type SupportDetail } from '../engine/skills';
+import { peutTenter, skillBaseValue, refusPersonneNePeutTenter, type SupportDetail } from '../engine/skills';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
 import { makeRNG } from '../engine/dice';
@@ -75,7 +75,7 @@ import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { startCascade } from './cascade';
-import { choiceStep, dieStep, monoStep, openPartyTest, stepDetail, worldStep } from './rollSeam';
+import { choiceStep, dieStep, monoStep, openPartyTest, stepDetail, testeurDOffice, worldStep } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { piloteIAAgit } from './netOwnership';
 import { rollLine } from './ligneDeJet';
@@ -362,12 +362,12 @@ export const refusDuPayeur = (hero: Combatant, total: Money): string | null => r
 const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money): string | null =>
   payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(party, montant);
 
-/** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au meilleur négociateur du groupe, en % :
+/** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
  *  négociateur. Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
-  const best = partyAssisted(party, { skill: { id: 'marchandage' } }, undefined, undefined, cat);
-  return best ? bargainPct(true, seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant, hasBargainBonus(best.actor, cat)) : 0;
+  const stupefiant = seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant;
+  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => bargainPct(true, stupefiant, hasBargainBonus(h, cat))));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -457,6 +457,7 @@ const RAGOT_DE_GUILDE = { skill: { id: 'ragot' }, characteristic: 'sociabilite' 
 interface DemandeALaGuilde {
   echec: EchecDeDisponibilite;
   rolledAt: number;
+  /** Le héros qui décide de consulter la Guilde ; le Test de Ragot, lui, se désigne parmi les titulaires. */
   heroId: string;
 }
 
@@ -504,7 +505,7 @@ export function lignesDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalogu
   const lignes = m.stock.map((ligne) => ligneDAchat(m, contexte, totalDuPanier, ligne, cat));
   const persiste = s.merchantStocks[m.entityId];
   if (!persiste?.echecs?.length || s.pendingCascade) return lignes;
-  const hero = partyBest(titulairesPourLeMarche(s, m, cat), RAGOT_DE_GUILDE, undefined, undefined, cat)?.actor;
+  const hero = testeurDOffice({ membres: titulairesPourLeMarche(s, m, cat), sansSoutien: true }, RAGOT_DE_GUILDE, 'decideur', cat)?.actor;
   if (!hero) return lignes;
   const dejaEnStock = new Set(m.stock.map(({ id }) => id));
   for (const echec of persiste.echecs) {
@@ -527,7 +528,7 @@ function ouvrirLeChoixDeGuilde(get: Get, set: Set, m: MerchantState, ligne: Lign
       { key: 'consulter', label: t('mf.guildeConsulter') },
       { key: 'renoncer', label: t('mf.guildeRenoncer') },
     ],
-    meta: { entityId, rolledAt, articleId: echec.id, availability: echec.availability, seuilDeRelance: echec.target, heroId },
+    meta: { entityId, rolledAt, articleId: echec.id, availability: echec.availability, seuilDeRelance: echec.target },
   });
   if (!step) return;
   const stock = get().merchantStocks[entityId];
@@ -557,16 +558,15 @@ function ajouterAuPanier(get: Get, set: Set, id: IdDArticleAAcheter): void {
 
 function lireLeRecoursDeGuilde(s: Jeu, meta: CascadeStepMeta | undefined, cat: Catalogue) {
   if (!meta) return null;
-  const { entityId, rolledAt, articleId, availability, seuilDeRelance, heroId } = meta;
+  const { entityId, rolledAt, articleId, availability, seuilDeRelance } = meta;
   const m = s.merchant;
   if (!m || m.entityId !== entityId) return null;
   if (typeof articleId !== 'string' || typeof seuilDeRelance !== 'number' || !estDisponibiliteTestee(availability)) return null;
   const stock = s.merchantStocks[m.entityId];
   if (!stock || stock.rolledAt !== rolledAt || stock.stock.some(({ id }) => id === articleId)) return null;
-  const hero = titulairesPourLeMarche(s, m, cat).find((h) => h.id === heroId && peutTenter(h, RAGOT_DE_GUILDE, cat));
   const article = catalogEntryOf(articleId, cat);
-  if (!hero || !article) return null;
-  return { m, stock, hero, articleId, article, availability, seuilDeRelance, meta } as const;
+  if (!article) return null;
+  return { m, stock, articleId, article, availability, seuilDeRelance, meta } as const;
 }
 
 function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lireLeRecoursDeGuilde>>, base: number) {
@@ -826,7 +826,7 @@ export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJ
 }
 
 /** Kind d'étape de cascade du Test de Ragot de recherche active (#273) : le jet passe par la porte
- *  canonique `openPartyTest` (side `partyBest`) — la surface se dérive des PORTEURS réels du jet, la
+ *  canonique `openPartyTest` — la surface se dérive des PORTEURS réels du jet, la
  *  fenêtre est influençable (Chance/Résilience) et le siège MJ la voit ; la continuation (avance de la
  *  journée + réassort visible/inline) vit ICI, keyée par `kind`. */
 const MERCHANT_RAGOT_KIND = 'marchand-ragot';
@@ -862,14 +862,13 @@ function chercherLaDisponibilite(get: Get, set: Set): void {
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'recherche de Disponibilité');
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
   // Test de Ragot du groupe (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
-  const best = partyAssisted(party, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, undefined, undefined, cat);
-  if (!best) {
+  if (!party.some((h) => peutTenter(h, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, cat))) {
     get().ecrireAuJournal(ligneDeTexte(t('mf.sansRagot')));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);
     return;
   }
   openPartyTest(get, set, {
-    skill: { id: 'ragot' }, characteristic: 'sociabilite', // Soutien LDB 12 — même valeur que `partyAssisted`
+    skill: { id: 'ragot' }, characteristic: 'sociabilite',
     actionLabel: t('mf.rechercheActive'),
     difficulty: 'intermediaire',
     stake: combatStakeRef(MERCHANT_RAGOT_KIND, undefined, cat),
@@ -1305,7 +1304,7 @@ function reparerLObjet(get: Get, set: Set, uid: string): void {
  *  `contrepartie` — porte UNIQUE des deux contreparties (marchand, billet). */
 export function ouvrirMarchandage(get: Get, set: Set, contrepartie: ContrepartieDeMarchandage, opposant: OpposantDeMarchandage, negociateurs: Combatant[]): void {
   const cat = get().catalogue;
-  const best = partyAssisted(negociateurs, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, undefined, undefined, cat); if (!best) return; // Soutien (LDB 12) : conseillers du groupe
+  const best = testeurDOffice({ membres: negociateurs }, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, 'horsHote', cat); if (!best) return;
   set({ pendingBargain: {
     playerId: best.actor.id, playerName: nomDe(best.actor),
     contrepartie, opposant,
@@ -1329,7 +1328,7 @@ export function refusDeMarchandage(s: Jeu, m: MerchantState, mode: ModeDeMarche,
   if (m.soured) return t('mf.marchandMefiant');
   if (m.bargainLocked) return t('mf.marchandageVerrouille');
   if (mode === 'achat' ? m.bargainBuy : m.bargainSell) return t('mf.dejaMarchande');
-  return partyAssisted(porteursDeLaVisite(s, m), { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, undefined, undefined, cat) ? null : t('mf.sansNegociateur');
+  return porteursDeLaVisite(s, m).some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : t('mf.sansNegociateur');
 }
 
 function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
@@ -1393,12 +1392,9 @@ export type ModeDEvaluation = keyof typeof APPRAISE_SKILL;
 /** Le mode d'`evaluerLObjet` appelé sans mode. */
 export const MODE_D_EVALUATION_PAR_DEFAUT = 'evaluation' satisfies ModeDEvaluation;
 
-/** Meilleur détecteur du groupe : meilleure Intuition PARMI les porteurs du Talent (c'est LUI qui
- *  touche l'objet — pas un partyBest global comme l'Évaluation). null si personne ne l'a. */
+/** Le détecteur du groupe, parmi les porteurs du Talent, qui seuls touchent l'objet. null si personne ne l'a. */
 function bestDetector(party: Combatant[], cat: Catalogue): { actor: Combatant; value: number; support: SupportDetail } | null {
-  const holders = party.filter((h) => hasTalent(h, DETECT_TALENT, cat));
-  const best = partyAssisted(holders, APPRAISE_SKILL.detection, undefined, undefined, cat); // Soutien (LDB 12)
-  return best ? { actor: best.actor, value: best.value, support: best.support } : null;
+  return testeurDOffice({ membres: party.filter((h) => hasTalent(h, DETECT_TALENT, cat)) }, APPRAISE_SKILL.detection, 'horsHote', cat);
 }
 
 /** Les héros sans tentative de la Détection de `cible`. LDB 10 l.336 */
@@ -1407,7 +1403,7 @@ const sansDetection = (party: Combatant[], cible: CibleDeDetection): Combatant[]
 /** Meneur de l'Évaluation (Soutien LDB 12) ou de la Détection de `cible` (`bestDetector`, parmi ceux qui ne l'ont pas
  *  tentée) ; `null` = personne qui puisse tenter. */
 function appraiseLeader(party: Combatant[], mode: ModeDEvaluation, cible: CibleDeDetection, cat: Catalogue): { actor: Combatant; value: number; support: SupportDetail } | null {
-  return mode === 'detection' ? bestDetector(sansDetection(party, cible), cat) : partyAssisted(party, APPRAISE_SKILL.evaluation, undefined, undefined, cat);
+  return mode === 'detection' ? bestDetector(sansDetection(party, cible), cat) : testeurDOffice({ membres: party }, APPRAISE_SKILL.evaluation, 'horsHote', cat);
 }
 
 /** Ce que la Détection lit de sa cible (objet porté ou ligne de butin) : qui l'a déjà tentée. */
@@ -1719,8 +1715,7 @@ export const TABLES = {
         id: `${step.id}:${MERCHANT_GUILD_GOSSIP}`,
         kind: MERCHANT_GUILD_GOSSIP,
         label: stepDetail(t('mf.guildeTitre'), dataLabel(recours.article.label)),
-        actor: recours.hero,
-        ligne: { test: RAGOT_DE_GUILDE },
+        groupe: { membres: titulairesPourLeMarche(s, recours.m, cat), sansSoutien: true }, test: RAGOT_DE_GUILDE,
         difficulty: difficultySchema.parse(regle('marche-ragot-de-guilde-difficulte', cat)),
         stake: combatStakeRef(MERCHANT_GUILD_GOSSIP, undefined, cat),
         meta: recours.meta,

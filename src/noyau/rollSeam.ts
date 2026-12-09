@@ -68,12 +68,14 @@ import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import {
   testValue,
-  candidatsDuGroupe,
+  soutienDuMeneurEtendu,
   type OptionsDuGroupe,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
+  type VoieDuTest,
 } from '../engine/skills';
+import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
@@ -602,14 +604,17 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
 export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'> {
   membres: readonly Combatant[];
   dansLaValeur?: (actor: Combatant) => ModLine[];
+  /** Test étendu : au `5e`, les aidants jettent chacun leur Test au lieu de soutenir (`soutienDuMeneurEtendu`). */
+  etendu?: true;
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
- *  modificateurs du Test et le pont (`RollLineSpec`). */
+ *  modificateurs du Test, ceux posés sur la cible et le pont (`RollLineSpec`). */
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
+  surLaCible?: ModLine[];
   pont?: string;
 }
 
@@ -617,30 +622,41 @@ export interface LigneDuGroupe {
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. LDB 12 l.187-200 */
 export function candidatsDuTest(
-  groupe: GroupeDuTest, test: SujetDuJet, ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
+  groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[], ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
 ): { propose: CandidatDuTest; acteur: Combatant; candidats: CandidatDuTest[] } | null {
-  const { membres, dansLaValeur, ...options } = groupe;
+  const { membres, dansLaValeur, etendu, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
-  const resultat = candidatsDuGroupe(membres, test, {
+  const resultat = candidatsDuGroupe(membres, voies, {
     ...options, sense: ligne.sense, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
   }, cat);
   if (!resultat) return null;
-  const monter = ({ actor, soutenue, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
+  const monter = ({ actor, voie, soutenue, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
     const fondues = lignes(actor);
+    const { test } = voie;
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
+    const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
+    const teste = designeDuSujet(test);
+    const soutien = support && etendu ? soutienDuMeneurEtendu(support) : support;
+    // CRB 076 l.115
+    const aidants = support && !soutien ? support.ids.map((id) => {
+      const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
+      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty }, cat)) };
+    }) : [];
     const montee = rollStep({
       actor,
-      test: { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs },
+      test: sujet,
       difficulty,
       valeur: soutenue,
-      ...(support ? { soutien: support } : {}),
+      ...(soutien ? { soutien } : {}),
       ...(fondues.length ? { dansLaValeur: fondues } : {}),
+      ...(surLaCible.length ? { surLaCible } : {}),
       ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
     }, cat);
     return {
-      id: actor.id, value: soutenue, difficulty,
+      id: actor.id, value: soutenue, difficulty, ...(teste ? { teste } : {}),
       base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...cibleMesuree(montee),
-      ...(support && (support.count > 0 || support.avantage) ? { support } : {}),
+      ...(aidants.length ? { aidants } : support && (support.count > 0 || support.avantage) ? { support } : {}),
     };
   };
   const candidats = resultat.candidats.map(monter);
@@ -648,16 +664,46 @@ export function candidatsDuTest(
   return { propose: garanti(candidats.find((c) => c.id === acteur.id), acteur.id, 'proposé du Test de groupe'), acteur, candidats };
 }
 
-/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté). */
-const CHAMPS_DE_LA_LIGNE = ['base', 'mods', 'target', 'clamped', 'drComptes', 'drDAvantage', 'combat', 'aide', 'forcee', 'difficulty'] as const;
+/** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
+ *  tient la fenêtre (`sansSiege`), le jet vit hors de l'hôte unique (`horsHote`), il porte la décision qui ouvre le Test
+ *  (`decideur`), tient un rôle (`role`), mène la bande (`chef`), choisit la Compétence d'un
+ *  Test que d'autres jettent (`competence`) ou jette le sien à son rang, du plus fort au moins fort (`ordre`). #6561 */
+export type RaisonDOffice = 'sansSiege' | 'horsHote' | 'decideur' | 'role' | 'chef' | 'competence' | 'ordre';
+
+/** Le Soutien de qui n'en reçoit aucun. */
+const SANS_SOUTIEN: SupportDetail = { count: 0, bonus: 0, ids: [] };
+
+/** Le testeur d'office d'un Test du groupe, là où aucune étape ne le fait désigner (`_raison`) : le proposé de la porte,
+ *  sa voie, sa valeur soutenue et son Soutien ; `null` si personne ne peut tenter. LDB 12 l.189 */
+export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
+  groupe: { membres: readonly Combatant[] } & OptionsDuGroupe, voies: SujetDuJet | readonly V[], _raison: RaisonDOffice,
+  cat: Catalogue = catalogueDuProcessus(),
+): { actor: Combatant; voie: V; value: number; support: SupportDetail } | null {
+  const { membres, ...options } = groupe;
+  const c = candidatsDuGroupe(membres, voies, options, cat)?.propose;
+  return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
+}
+
+/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien). */
+const CHAMPS_DE_LA_LIGNE = ['base', 'mods', 'target', 'clamped', 'drComptes', 'drDAvantage', 'combat', 'aide', 'forcee', 'difficulty', 'support', 'aidants'] as const;
 
 /** La ligne montée du candidat `c` : base, lignes et cible mesurée, ses champs absents omis. */
 const ligneDuCandidat = (c: CandidatDuTest): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...cibleMesuree(c) });
 
+/** Le Soutien du candidat `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
+const soutienDuCandidat = (c: CandidatDuTest) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
+
+/** `porteur` sans les champs de sa ligne. */
+const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(porteur).filter(([k]) => !(CHAMPS_DE_LA_LIGNE as readonly string[]).includes(k)));
+
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du candidat `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: CandidatDuTest): T {
-  const reste = Object.fromEntries(Object.entries(porteur).filter(([k]) => !(CHAMPS_DE_LA_LIGNE as readonly string[]).includes(k)));
-  return { ...reste, ...ligneDuCandidat(c), difficulty: c.difficulty } as T;
+  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), difficulty: c.difficulty } as T;
+}
+
+/** `porteur` qui ne tient que la cible mesurée (le Test étendu, sa Difficulté fondue dans `target`), avec celle de `c`. */
+export function avecLaCibleDe<T extends object>(porteur: T, c: CandidatDuTest): T {
+  return { ...sansLaLigne(porteur), ...cibleMesuree(c), ...soutienDuCandidat(c) } as T;
 }
 
 /** Refus de la porte pour un jet qui ne nomme pas ce qu'il teste (#4848) : aucun jet ouvert. */
@@ -754,15 +800,14 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: strin
  *  (réglage `testeur`). `sansSoutien` : LDB 12 l.197. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: Difficulty; stake: StakeRef | undefined },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
   const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
-    id: kind, kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty,
-    rollLabel: testSkillLabel({ skill, characteristic }, cat) ?? actionLabel, stake,
+    id: kind, kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
     groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense },
   }, cat);
@@ -1176,7 +1221,7 @@ interface MonoBase {
  * ne l'est pas. Brander `LigneMontee` reste une option OUVERTE (elle forcerait d'abord les cibles
  * fabriquées hors monteur à s'exprimer en `rollStep`) — instruite hors de ce lot, #1262.
  */
-export type MonoSpec = MonoBase & (
+export type MonoSpec = (MonoBase & (
   | ({ actor: Combatant; monde?: never } & (
     | { ligne: LigneNommee; montee?: never; teste?: never }
     /** `teste` : ce que teste une ligne à valeur POSÉE qui ne nomme pas son `test` (#4848). */
@@ -1185,10 +1230,15 @@ export type MonoSpec = MonoBase & (
     | { montee: LigneMontee; ligne?: never; teste: TestDesigne }
   ))
   | { monde: true; actor?: never; ligne: LigneMonde; montee?: never; teste?: never }
+))
   /** Test de GROUPE (#6561) : le porteur est le proposé de `candidatsDuTest`, et l'étape porte les candidats que les
-   *  joueurs désignent (réglage `testeur`). */
-  | { groupe: GroupeDuTest; test: SujetDuJet; ligne?: Omit<LigneDuGroupe, 'difficulty'>; actor?: never; monde?: never; montee?: never; teste?: never }
-);
+   *  joueurs désignent (réglage `testeur`), chacun à sa Difficulté quand elle dépend de lui. */
+  | (Omit<MonoBase, 'difficulty' | 'rollLabel'> & {
+    difficulty: LigneDuGroupe['difficulty'];
+    /** Le Test, ou les Tests au choix : chaque candidat prend sa voie, et la ligne de jet nomme la sienne. */
+    test: SujetDuJet | readonly VoieDuTest[];
+    groupe: GroupeDuTest; ligne?: Omit<LigneDuGroupe, 'difficulty'>; rollLabel?: never; actor?: never; monde?: never; montee?: never; teste?: never;
+  });
 
 /** LIGNE d'un porteur MONDE (`MonoSpec.monde`) : la valeur est POSÉE, il n'existe aucun acteur dont la
  *  dériver ; elle nomme son `test` (#4848). Sans acteur, la décomposition est exacte par construction (`engine/skills.ts`
@@ -1246,16 +1296,19 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   } as BuiltCascadeStep;
 }
 
+/** Le libellé de la ligne de jet d'un Test de groupe : ce que teste son testeur. */
+export const libelleDuTeste = (teste: TestDesigne, cat: Catalogue): string => garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
+
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
   const { groupe, test, ligne, ...base } = spec;
   const g = candidatsDuTest(groupe, test, { ...ligne, difficulty: spec.difficulty }, cat);
   if (!g) return undefined;
-  const teste = designeDuSujet(test);
+  const teste = g.propose.teste;
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
-  const etape = monoStep({ ...base, rollLabel: spec.rollLabel ?? testSkillLabel(test, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && g.candidats.length > 1 ? { ...etape, candidats: g.candidats } : etape;
+  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
+  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...(g.candidats.length > 1 ? { candidats: g.candidats } : {}) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est

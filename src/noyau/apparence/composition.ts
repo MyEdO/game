@@ -121,7 +121,6 @@ export interface Portee {
   mains?: 1 | 2;
   par?: { type: 'tenue' | 'trapping'; id: string; label: string };
   teinte?: string;
-  groupeDArmure?: string;
 }
 
 /** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
@@ -166,12 +165,12 @@ type VariantesDePieces = Readonly<Partial<Record<string, { id: string }>>> | und
 /** Les pièces de `pieces`, chacune sous sa variante de `variantes` (#3446), à défaut elle-même, avec sa pièce `racine` si
  *  elle en est une variante (`pieceRacine`), à l'emplacement de sa pièce d'accessoire (`emplacementDePiece`), à la
  *  `teinte` de l'objet qui les apporte. */
-const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport: Portee['par'], teinte: string | undefined, cat: Catalogue, groupeDArmure?: string): Portee[] =>
+const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport: Portee['par'], teinte: string | undefined, cat: Catalogue): Portee[] =>
   pieces.map((piece) => {
     const id = variantes?.[piece]?.id ?? piece;
     const racine = pieceRacine(id, cat)?.id ?? id;
     const point = emplacementDePiece(piece, cat);
-    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}), ...(groupeDArmure ? { groupeDArmure } : {}) };
+    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
   });
 
 /** Les pièces de l'ensemble qui habille la tenue `tenue`, chacune sous sa variante de `variantes`, apportées par elle. */
@@ -179,11 +178,6 @@ export function porteesDeLaTenue(tenue: TenueId, variantes: VariantesDePieces = 
   const habille = { id: tenue, type: 'tenue' } as const;
   return portees(piecesDEnsemble(habille, cat), variantes, par(habille, cat), undefined, cat);
 }
-
-/** Par pièce portée, la variante qu'en porte un membre de la race de rendu `race` : celle de `variantes`, puis celle de
- *  la tenue de sa race (`tenue`), qui ajuste la pièce à son allure. MyEdO/game#6464 */
-export const variantesDeLaRace = (race: Pick<EntreeDuDataset<'raceAppearance'>, 'tenue'> | undefined, variantes: VariantesDePieces, cat: Catalogue): VariantesDePieces =>
-  ({ ...variantes, ...ligneDeGardeRobe('tenue', race?.tenue?.id, cat)?.variantesPieces });
 
 /** Les pièces que porte sans tenue de carrière un membre de la race de rendu `race` : celles de la tenue de sa race
  *  (`tenue`), sinon aucune s'il va nu, sinon celles de la tenue `parDefaut` de la garde-robe (`tenueParDefaut`), chacune
@@ -219,8 +213,8 @@ export const teinteDeLObjet = (o: { teinte?: string; subType?: string | null }, 
 
 /** Un objet porté : ce qui le nomme au rapport, son trapping, ses apparences candidates (`apparencesCandidates`, `candidatsDApparenceDObjet` :
  *  la racine en dernière entrée ; vide, aucune), sa prise s'il est tenu, le rangement que sa composition choisit
- *  (`rangementsObjets`) ou que sa forme donne (`emplacementsDeRangement`), les localisations qu'il couvre, à défaut celles de son trapping, et sa teinte
- *  (`teinteDeLObjet`). */
+ *  (`rangementsObjets`) ou que sa forme donne (`emplacementsDeRangement`), les localisations qu'il couvre, à défaut celles de son trapping, sa teinte
+ *  (`teinteDeLObjet`) et son Groupe d'armure. */
 export interface ObjetPorte {
   nom: string;
   trappingId?: string;
@@ -235,13 +229,13 @@ export interface ObjetPorte {
 
 const rangementDuTrapping = (objet: TrappingData | undefined): string | undefined => objet?.rangement?.id;
 
-/** Ce que porte `objet`, à sa teinte : ses pièces (`piecesDeLObjet`), chacune sous sa variante de `variantes`, sinon
- *  son premier candidat, avec sa racine s'il en est une variante, à sa prise s'il est tenu, sinon à son `rangement`, à
+/** Ce que porte `objet`, à sa teinte : ses pièces (`piecesDeLObjet`), chacune sous sa variante de `variantes`, à défaut
+ *  sous celle de son Groupe d'armure (`variantesPieces`, MyEdO/game#6485), sinon son premier candidat, avec sa racine s'il en est une variante, à sa prise s'il est tenu, sinon à son `rangement`, à
  *  défaut celui de son trapping (D1) ; sans candidat ou sans point, sa ligne de rapport. */
 function porteesDeLObjet({ nom, trappingId, candidats, prise, mains, rangement, locs, teinte, groupeDArmure }: ObjetPorte, variantes: VariantesDePieces, cat: Catalogue): { portees: Portee[] } | { rapport: string } {
   const habille = trappingId === undefined ? undefined : { type: 'trapping' as const, id: trappingId };
   const habits = piecesDeLObjet(trappingId, locs, cat);
-  if (habits.length) return { portees: portees(habits, variantes, habille && par(habille, cat), teinte, cat, groupeDArmure) };
+  if (habits.length) return { portees: portees(habits, { ...groupeDArmureDe(groupeDArmure, cat)?.variantesPieces, ...variantes }, habille && par(habille, cat), teinte, cat) };
   const point = prise ?? rangement ?? rangementDuTrapping(entreeDe('trappings', trappingId, cat));
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
@@ -258,7 +252,7 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 /** Ce que porte `composition` : sa tête, sa coiffure, les pièces de l'ensemble de sa tenue puis ses `pieces` (D6(b)), puis
  *  chaque objet, tenu puis porté (`porteesDesObjets`), son apparence choisie (`apparencesObjets`), à défaut sa forme, à son
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
- *  composition, à défaut celle de sa tenue (#6434), puis celle de la tenue de sa race (`variantesDeLaRace`), hors les
+ *  composition, à défaut celle de sa tenue (#6434), hors les
  *  pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les facteurs de son gabarit et les formes de sa tête (#4413).
  *  Sa coiffure vient de la composition ou de sa tenue, sa palette superpose la race de rendu, la tenue et la composition
  *  (`paletteDesCouleurs`). */
@@ -269,7 +263,7 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
   const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
   const coiffure = porteeDeLaCoiffure(composition.coiffure ?? tenue?.coiffure, cat);
   if (coiffure) liste.push(coiffure);
-  const variantesPieces = variantesDeLaRace(race, { ...tenue?.variantesPieces, ...composition.variantesPieces }, cat);
+  const variantesPieces = { ...tenue?.variantesPieces, ...composition.variantesPieces };
   if (tenue) liste.push(...porteesDeLaTenue(tenue.id, variantesPieces, cat));
   liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));
   const objet = (id: Id<'trapping'>, prise?: string): ObjetPorte => {

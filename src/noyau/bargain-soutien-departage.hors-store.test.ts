@@ -201,7 +201,7 @@ describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.
     get().fenetreChoisir('marchand', 'marchander', 'achat');
     const pb = get().pendingBargain!;
     expect(pb.support?.bonus).toBe(10); // 1 soutien éligible (l.189-190)
-    expect(pb.playerSkill).toBe(50); // 40 (Compétence) + 10 (Soutien) — FONDU par `partyAssisted`
+    expect(pb.playerSkill).toBe(50); // 40 (Compétence) + 10 (Soutien) — FONDU par la porte du Test de groupe
     expect(pb.opposant.valeur).toBe(45); // armurier.bargainSkill
   });
 
