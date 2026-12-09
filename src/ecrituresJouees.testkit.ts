@@ -67,13 +67,15 @@ function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
 const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue?: Catalogue): SessionDEdition =>
   ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
 
-/** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres. */
+/** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous
+ *  les préfixes d'id `branches` quand il les rend seuls. */
 type Inspecteur = Pick<ZonesDeLEditeur, 'editeur.inspecteur'>;
-const inspecteur = (s: SessionDEdition, retraitDuPorteurLogique = true): Inspecteur =>
-  ({ 'editeur.inspecteur': inspecteurDeLaSession(s, { retraitDuPorteurLogique }) });
+const inspecteur = (s: SessionDEdition, retraitDuPorteurLogique = true, branches?: readonly string[]): Inspecteur =>
+  ({ 'editeur.inspecteur': inspecteurDeLaSession(s, { retraitDuPorteurLogique, branches }) });
 
-/** Les offres d'une session du banc, dont la lecture ne change pas entre deux gestes. */
-const inspecteursDesSessions = new WeakMap<SessionDEdition, Inspecteur>();
+/** Les offres d'une session du banc, par préfixes d'id rendus (entier : `null`), dont la lecture ne change pas entre deux
+ *  gestes. Un inspecteur entier sert toute branche. */
+const inspecteursDesSessions = new WeakMap<SessionDEdition, Map<string, Inspecteur>>();
 
 /** Les boutons des zones `zones` : chaque bouton, et chaque valeur d'un choix ou d'une liste. */
 const boutonsDesZones = (zones: ZonesDeLEditeur) =>
@@ -112,7 +114,12 @@ const porteurDuJeu = (jeu: Jeu): { sorte: SorteDePorteur; id: string } | undefin
  *  nommé par sa sorte, lu dans son document (`porteurDu`, `documentDu`) ; le schéma du porteur du jeu d'une offre
  *  (`porteurDuJeu`), celui de son formulaire (`FORMULAIRES`), et sa donnée. */
 const BANC: BancDuFormulaire<SessionDEdition, Inspecteur & Partial<ZonesDeLEditeur>, GesteDEdition> = {
-  zones: (s) => inspecteursDesSessions.get(s) ?? inspecteursDesSessions.set(s, inspecteur(s, s.document !== 'narratif')).get(s)!,
+  zones: (s, branches) => {
+    const lus = inspecteursDesSessions.get(s) ?? inspecteursDesSessions.set(s, new Map()).get(s)!;
+    const rendues = branches?.includes('') ? undefined : branches;
+    const cle = JSON.stringify(rendues ?? null);
+    return lus.get(cle) ?? lus.get('null') ?? lus.set(cle, inspecteur(s, s.document !== 'narratif', rendues)).get(cle)!;
+  },
   elements: (z) => z['editeur.inspecteur'],
   deballe: (jeu) => ('edition' in jeu ? jeu.edition : undefined),
   geste: (zones, _s, recu) => ('edition' in recu ? (boutonDeLEdition(zones, recu.edition) ? recu.edition : undefined) : gesteDuFormulaire(zones, recu)),
