@@ -110,10 +110,10 @@ export interface LectureDeRangee {
   canal?: Exclude<PorteeDAssaut, 'all'>;
 }
 
-const ligne = (id: RegleChiffree, r: RangeeEnVigueur, mod: number): LigneDeModificateur => {
-  const commun = { label: r.rangee.label, famille: r.rangee.famille, ref: refDeRegle(id) };
-  return r.echelle === 'dr' ? { ...commun, dr: mod } : { ...commun, value: mod };
-};
+const ligne = (id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur =>
+  (echelle === 'dr'
+    ? { label: r.label, famille: r.famille, ref: refDeRegle(id), dr: mod }
+    : { label: r.label, famille: r.famille, ref: refDeRegle(id), value: mod });
 
 const vise = (r: RangeeEnVigueur, canal: LectureDeRangee['canal']): boolean =>
   canal === undefined || r.rangee.canal === undefined || r.rangee.canal === 'all' || r.rangee.canal === canal;

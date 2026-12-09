@@ -872,10 +872,7 @@ export function defenseTargetMods(
   return mods;
 }
 
-/** Option « Longueur d'Arme » (LDB 62 l.172, règle optionnelle `combat-longueur-arme`) : si l'arme de
- *  mêlée de l'adversaire a une Allonge SUPÉRIEURE à la vôtre, vous subissez −10 pour le toucher. La
- *  comparaison porte sur DEUX longueurs (`meleeReachRank`) : une seule non ordonnable → aucun malus.
- *  Adversaire sans arme de mêlée = Mains nues, « Personnelle » (l.28/l.158) : jamais plus long. Pure. */
+/** LDB 62 l.172 ; LDB 62 l.28, l.158 */
 export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   if (!regle('combat-longueur-arme', cat)) return null;
   const target = meleeReachRank(targetMelee);

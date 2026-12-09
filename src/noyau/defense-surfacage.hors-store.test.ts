@@ -97,7 +97,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     }
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
-    expect(p.atkCompo?.modsDR).toEqual([expect.objectContaining({ label: 'Brouillard', value: -2 })]);
+    expect(p.atkCompo?.modsDR).toEqual([expect.objectContaining({ label: 'Brouillard', dr: -2 })]);
     expect(p.atk.sl).toBe(evaluateTest(p.atk.roll, cibleDuTest(p.atk.target)).sl);
     g().jetLancer('defense');
     const d = g().pendingDefense!.result!.attackerDetail!;

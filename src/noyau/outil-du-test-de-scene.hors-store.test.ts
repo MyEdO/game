@@ -55,7 +55,7 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
       expect(partie.etat().pendingTest).toMatchObject({ roll: de, sl: 1, success: true });
       const [ligne] = jetsEnVue(partie.etat())[0].lignes;
       expect(ligne.jet).toMatchObject({ d100: de, dr: 1, reussi: true, verdict: 'reussite' });
-      expect(ligne).toMatchObject({ modsDR: [{ label: 'Pratique', famille: 'jet', value: 1, ref: { category: 'qualities', id: 'pratique' } }] });
+      expect(ligne).toMatchObject({ modsDR: [{ label: 'Pratique', famille: 'jet', dr: 1, ref: { category: 'qualities', id: 'pratique' } }] });
       partie.envoyer({ type: 'jetValider', args: ['test'] });
       expect(partie.etat().flags).toMatchObject({ reussi: true });
       expect(partie.etat().flags.rate).toBeUndefined();
@@ -107,7 +107,7 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
       expect(evaluateTest(de, cibleDuTest(cible))).toMatchObject({ success: true, sl: 1 });
       partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
       expect(partie.etat().pendingTest).toMatchObject({
-        roll: de, sl: 0, success: false, modsDR: [{ label: 'Peu Fiable', famille: 'jet', value: -1, ref: { category: 'qualities', id: 'peu-fiable' } }],
+        roll: de, sl: 0, success: false, modsDR: [{ label: 'Peu Fiable', famille: 'jet', dr: -1, ref: { category: 'qualities', id: 'peu-fiable' } }],
       });
       partie.envoyer({ type: 'jetAjouterUnDR', args: ['test'] });
       expect(partie.etat().pendingTest).toMatchObject({ roll: de, sl: 2, success: true });
@@ -157,7 +157,7 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
       const pose = partie.etat().pendingTest!;
       expect({ roll: pose.roll, target: pose.target }).toEqual({ roll: 20, target: 27 });
       expect(evaluateTest(20, cibleDuTest(27))).toMatchObject({ success: true, sl: 0 });
-      expect(pose).toMatchObject({ sl: 1, success: true, modsDR: [{ label: 'Pratique', value: 1, ref: { category: 'qualities', id: 'pratique' } }] });
+      expect(pose).toMatchObject({ sl: 1, success: true, modsDR: [{ label: 'Pratique', dr: 1, ref: { category: 'qualities', id: 'pratique' } }] });
       partie.envoyer({ type: 'jetValider', args: ['test'] });
       expect(partie.etat().flags).toMatchObject({ reussi: true });
       expect(partie.etat().flags.rate).toBeUndefined();
@@ -191,7 +191,7 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
     try {
       const cible = partie.etat().pendingTest!.target;
       partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', cible + 21] });
-      expect(partie.etat().pendingTest).toMatchObject({ success: false, modsDR: [{ value: -1, ref: { category: 'qualities', id: 'peu-fiable' } }] });
+      expect(partie.etat().pendingTest).toMatchObject({ success: false, modsDR: [{ dr: -1, ref: { category: 'qualities', id: 'peu-fiable' } }] });
       partie.envoyer({ type: 'jetForcerLaReussite', args: ['test'] });
       expect(partie.etat().pendingTest).toMatchObject({ success: true, forcee: true });
       expect(partie.etat().pendingTest!.modsDR).toBeUndefined();
