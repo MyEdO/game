@@ -20,7 +20,6 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -1973,7 +1972,7 @@ export function poserLesParticipants(get: Get, set: Set, participants: readonly 
     refuserGeste(get, set, t('jet.refus.reglageAbsent'));
     return;
   }
-  const jet = composerLeJet(etape.candidats, participants, (id) => porteurParId(get(), id), get().catalogue);
+  const jet = composerLeJet(etape.candidats, participants, (id) => porteurParId(get(), id));
   if ('refus' in jet) {
     refuserGeste(get, set, jet.refus);
     return;
@@ -2011,7 +2010,7 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     || fermetureDuReglage(() => s, flux, 'participants', etape.jet ? undefined : etape.id)) return null;
   const { candidats } = etape;
   const refus = (ids: readonly string[]): string | null => {
-    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id), catalogueDu(s));
+    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id));
     return 'refus' in jet ? jet.refus : null;
   };
   const choisies = participantsDuJet(porteurDuJetDeGroupe(s, etape));

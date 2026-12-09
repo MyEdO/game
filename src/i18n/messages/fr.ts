@@ -2049,6 +2049,7 @@ export const fr = {
   'cs.refusSansSortDissipable': 'Aucun Sort à dissiper sur cette cible.',
   'cs.refus.dejaDissipe': 'Déjà dissipé par {name}',
   'cs.refus.neLancePas': 'Jet refusé : {name} ne lance pas le Contre-sort.',
+  'cs.refus.sansPartenaire': 'Aucun lanceur du même Domaine à portée.',
   'cs.refusCaseHorsPortee': 'Case hors d’atteinte pour ce Tour.',
   'cs.refusMouvementEpuise': 'Mouvement déjà dépensé ce Tour.',
   'cs.refusAucunChemin': 'Aucun chemin jusqu’à cette case.',

@@ -13,8 +13,8 @@ export const FORMAT = 'atelier-des-pnj';
 export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v2';
 /** La clé du PNJ en cours au stockage du navigateur, repris au rechargement. MyEdO/game#5817 */
 export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v2-en-cours';
-/** Les champs que « PNJ au hasard » ne tire pas, figés par leur cadenas. MyEdO/game#5817 */
-export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre'] as const;
+/** Les champs que « PNJ au hasard » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
+export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre', 'dieu'] as const;
 export type Cadenas = (typeof CADENAS)[number];
 
 /** Un PNJ gardé : son entité, ses notes, la rencontre qui le range ; ce que l'encadré imprime au-dessus de sa fiche, son
