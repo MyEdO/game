@@ -92,6 +92,7 @@ import { libelleDeLElement } from '../data/schemas/grammaire/cle-d-espace';
 import { LIBELLE_AU_LABEL } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { lecteurDesPoints, noeudsAuChemin, ouverts, pasDeDonnee } from '../data/schemas/grammaire/descente';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
 import { idsDe } from '../data/schemas/catalogue/ids';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
@@ -503,9 +504,15 @@ export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undef
   return sel?.type === 'entity' ? scene.entities.find((e) => e.id === sel.id) : undefined;
 }
 
+/** Les fautes retenues par entité et par catalogue (`fautesDeLEntite`, #6574). */
+const fautesRetenues = memoByRefDeps<object, readonly Faute[]>();
+
 /** Les fautes de l'entité `ent` sous son schéma (`sceneEntitySchema`, ids jugés sous `cat`), chacune à son chemin
  *  (`validateDocument`) ; aucune pour une entité admise. */
-export const fautesDeLEntite = (ent: unknown, cat: Catalogue): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+export function fautesDeLEntite(ent: unknown, cat: Catalogue): readonly Faute[] {
+  const fautes = (): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+  return typeof ent === 'object' && ent !== null ? fautesRetenues(ent, [cat], fautes) : fautes();
+}
 
 /** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est sans faute
  *  (`fautesDeLEntite`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à l'enregistrement et à

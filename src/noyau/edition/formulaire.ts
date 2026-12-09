@@ -29,6 +29,7 @@ import { valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { lecteurDesPoints, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
+import { memoByRefDeps } from '../monde/sceneMemo';
 import { adresseRecalee, adresseRescellee, adressesScellees, estCheminDerive, type SourceDeLEdition } from './adresseDeProse';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -84,9 +85,12 @@ function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChem
   const cle = chemin[chemin.length - 1];
   const { noeuds, valeur: record } = lire(chemin.slice(0, -1));
   if (typeof cle !== 'string' || !estObjet(record) || !(cle in record)) return false;
-  const sans = Object.fromEntries(Object.entries(record).filter(([k]) => k !== cle));
-  return noeuds.some((n) => recordDuNoeud(n) !== undefined && fauteNeuve(n, record, sans, cat) !== undefined);
+  return noeuds.some((n) => recordDuNoeud(n) !== undefined && clesExigees(record, [n, cat], () => new Set(Object.keys(record).filter((k) =>
+    fauteNeuve(n, record, Object.fromEntries(Object.entries(record).filter(([c]) => c !== k)), cat) !== undefined))).has(cle));
 }
+
+/** Les clés exigées retenues par record, par nœud et par catalogue (`cleExigeeParSonRecord`, #6574). */
+const clesExigees = memoByRefDeps<Objet, ReadonlySet<string>>();
 
 /** Le formulaire de forme `forme`, de donnée `donnee` : le champ de tête de chacun de ses champs offerts, décrit par
  *  `inferFields` sur son nœud, vidable si aucun porteur ne l'exige, dans son contexte : ce qu'il offre sous lui
