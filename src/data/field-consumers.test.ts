@@ -482,6 +482,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ActivityDef: ['rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur'],
+  CreatureData: ['provenanceDeLAjustement'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],
   EtatData: ['severity'],
