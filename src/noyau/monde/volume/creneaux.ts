@@ -63,6 +63,38 @@ function virage(troncons: readonly Troncon[], fin: boolean, tous: readonly Tronc
   return candidats.includes(1) ? 1 : candidats.includes(-1) ? -1 : 0;
 }
 
+/** L'épaisseur (m) de la couronne que porte `arete` : celle de son mur pour un mur d'arête (`wallMatterM`), sinon celle de
+ *  son parapet. */
+const epaisseurDe = ({ apparence, dedans }: AreteCouronnee): number => (dedans === 0 ? wallMatterM(apparence) : apparence.parapet!.epaisseurM);
+
+/** Une couronne passe-t-elle au-dessus de `autre` à leur jonction : plus haute, ou, à hauteur égale, d'apparence
+ *  première dans l'ordre des ids (un ordre fixe départage deux couronnes distinctes de même hauteur). */
+const couvre = (a: AreteCouronnee, autre: AreteCouronnee) => a.baseH > autre.baseH + 1e-3 || (Math.abs(a.baseH - autre.baseH) < 1e-3 && a.apparence.id < autre.apparence.id);
+
+/** De combien de mètres le bout libre (`virage` nul) du parcours `troncons` à son bout (`fin`) se prolonge (positif) ou
+ *  recule (négatif) le long de son axe, pour joindre la couronne d'équerre qu'il rencontre sans vide ni recouvrement :
+ *  - contre un mur d'arête qu'il butte en son milieu (jonction en T de murs d'arête), il recule jusqu'à sa face, ou la
+ *    traverse jusqu'à sa face opposée s'il le couvre (`couvre`) ;
+ *  - à l'angle d'une autre couronne (de hauteur ou d'apparence autre), du côté de la maçonnerie à l'angle saillant, la
+ *    couronne qui couvre l'autre se prolonge de l'épaisseur de celle-ci et ferme l'angle ; l'autre s'arrête à l'angle.
+ *  0 ailleurs. */
+function prolongement(troncons: readonly Troncon[], fin: boolean, tous: readonly Troncon[]): number {
+  const { axe, ligne, arete } = troncons[0];
+  const bout = fin ? troncons[troncons.length - 1].debut + 1 : troncons[0].debut;
+  const versLeParcours = fin ? -1 : 1;
+  const rencontres = tous.flatMap((t) => {
+    if (t.axe === axe || t.ligne !== bout || (t.arete.dedans === 0) !== (arete.dedans === 0)) return [];
+    const part = t.debut === ligne ? 1 : t.debut + 1 === ligne ? -1 : 0;
+    return part === 0 ? [] : [{ arete: t.arete, part }];
+  });
+  if (arete.dedans === 0) {
+    if (rencontres.length === 2) return (couvre(arete, rencontres[0].arete) ? 1 : -1) * (epaisseurDe(rencontres[0].arete) / 2);
+    return rencontres.length === 1 && !memeCouronne(rencontres[0].arete, arete) && couvre(arete, rencontres[0].arete) ? epaisseurDe(rencontres[0].arete) / 2 : 0;
+  }
+  const angle = rencontres.find(({ arete: autre, part }) => part * arete.dedans === 1 && autre.dedans === versLeParcours && !memeCouronne(autre, arete));
+  return angle && couvre(arete, angle.arete) ? epaisseurDe(angle.arete) : 0;
+}
+
 /** Les merlons d'un parcours de `longueurM` mètres, chacun de son début à sa fin, au rythme de l'apparence (`merlonM`,
  *  `creneauM`) étiré pour tomber juste sur le parcours. Un bout qui fait l'angle (`angles`) porte un merlon entier, le
  *  bras du merlon d'angle ; tout autre bout finit par un demi-créneau, sans merlon collé à ce qu'il rejoint. Un seul
@@ -85,7 +117,8 @@ function merlonsDuParcours(longueurM: number, angles: readonly [boolean, boolean
  *  et affleurant la face de l'arête, ou, pour un mur d'arête, centrés sur lui à sa propre épaisseur (`wallMatterM`) ;
  *  un cordon en saillie au pied du parapet, côté dehors (sur les deux faces d'un mur d'arête) ; ses merlons
  *  (`merlonsDuParcours`) d'un bout à l'autre. À un angle (`virage`), les deux parcours se joignent en onglet ; à
- *  l'angle saillant d'une maçonnerie et au coude d'un mur d'arête, leurs deux merlons entiers font le merlon d'angle. Un
+ *  l'angle saillant d'une maçonnerie et au coude d'un mur d'arête, leurs deux merlons entiers font le merlon d'angle ; à
+ *  la rencontre d'une autre couronne, un bout libre se prolonge ou recule (`prolongement`). Un
  *  volume se coupe à chaque limite de case : chaque face va à son arête. La part d'une crête de maçonnerie n'a aucune
  *  face à la coupe ni à l'onglet ; celle d'un mur d'arête, qu'un hôte cache seule (`aretesDegagees`), s'y ferme,
  *  dos à dos avec sa voisine. Rend les faces de chaque
@@ -124,9 +157,11 @@ function couronneDuParcours(troncons: readonly Troncon[], tous: readonly Troncon
   const sens = dedans || 1;
   const ferme = dedans === 0;
   const enCases = (metres: number): number => metres / mpt;
-  /** Le point du parcours à `s` cases de son début et à la profondeur `d` (m), reculé ou avancé le long de l'onglet à un bout qui tourne. */
+  const prolonges = virages.map((v, i) => (v === 0 ? enCases(prolongement(troncons, i === 1, tous)) : 0));
+  /** Le point du parcours à `s` cases de son début et à la profondeur `d` (m), reculé ou avancé le long de l'onglet à un
+   *  bout qui tourne, ou de son prolongement à un bout libre (`prolongement`). */
   const point = (s: number, d: number, h: number): GP => {
-    const le = debut + s + (s === 0 ? virages[0] : Math.abs(s - n) < 1e-9 ? -virages[1] : 0) * enCases(d);
+    const le = debut + s + (s === 0 ? virages[0] * enCases(d) - prolonges[0] : Math.abs(s - n) < 1e-9 ? prolonges[1] - virages[1] * enCases(d) : 0);
     const travers = ligne + sens * enCases(d);
     return axe === 'x' ? { x: le, y: travers, h } : { x: travers, y: le, h };
   };
