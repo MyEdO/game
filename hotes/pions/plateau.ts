@@ -378,32 +378,21 @@ function normaleVersLeCiel(poly: readonly Sommet[], metresParCase: number): [num
   return n[2] < 0 ? [-n[0], -n[1], -n[2]] : n;
 }
 
-/** Le cadre à l'écran de points : ses x puis ses y, du plus petit au plus grand. */
-type CadreAEcran = [x0: number, x1: number, y0: number, y1: number];
-const cadreAEcran = (points: readonly [number, number][]): CadreAEcran => {
-  const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
-  return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-};
-/** Deux cadres à l'écran se recouvrent-ils ? */
-const recouvre = (a: CadreAEcran, b: CadreAEcran) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
-
 /** Les nappes de toit `toits` (`TerrainEnVue.toits`) en morceaux à trier avec ce qui se dresse sur le plateau, chacun
  *  à sa profondeur : un pan découpé par case (`decoupeParLaCase`), trié après ce que porte sa case ; une face debout
  *  (rive, pignon) découpée case par case le long de son plus grand côté (`decoupeParLaBande`), chaque morceau à la
  *  profondeur de son milieu. Un pan porte la tuile de couverture de sa nappe, le faîtage
  *  vers le haut de la pente, un motif (`<pattern>`, `defs`) par pan qui la pose sur son plan ; teinte de sa matière,
  *  plus claire tourné vers le regard. Une face debout prend le ton de son flanc (`TONS`). Chaque morceau est voilé
- *  s'il n'est qu'exploré et hors de la zone jouable (`voile`, `voilesDuPlateau`), et porte la clé de sa nappe et son
- *  cadre à l'écran (`cadreAEcran`). */
+ *  s'il n'est qu'exploré et hors de la zone jouable (`voile`, `voilesDuPlateau`). */
 function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: number, hM: number) => [number, number], metresParCase: number, profondeur: (x: number, y: number) => number,
-  tuileDe: (svg: string) => string, voile: (x: number, y: number, vue: 1 | 2) => string, defs: string[]): [number, number, string, string, CadreAEcran][] {
-  const morceaux: [number, number, string, string, CadreAEcran][] = [];
+  tuileDe: (svg: string) => string, voile: (x: number, y: number, vue: 1 | 2) => string, defs: string[]): [number, number, string][] {
+  const morceaux: [number, number, string][] = [];
   for (const { cle, faces, tuile, vue } of toits) faces.forEach((face, f) => {
     const [nx, ny, nz] = normaleVersLeCiel(face.sommets, metresParCase);
     const longueur = Math.hypot(nx, ny, nz) || 1;
     const chemin = (poly: readonly Sommet[]) => `M${poly.map(([x, y, h]) => pt(projete(x, y, h))).join('L')}Z`;
     const hauteur = (poly: readonly Sommet[]) => poly.reduce((s, p) => s + p[2], 0) / poly.length;
-    const cadre = (poly: readonly Sommet[]) => cadreAEcran(poly.map(([x, y, h]) => projete(x, y, h)));
     if (nz / longueur < 0.3) {
       const ton: Ton = Math.abs(ny) >= Math.abs(nx) ? 'clair' : 'ombre';
       const etendue = ([0, 1] as const).map((k) => face.sommets.map((p) => p[k])).map((v) => [Math.min(...v), Math.max(...v)]);
@@ -412,7 +401,7 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
         const morceau = decoupeParLaBande(face.sommets, axe, c);
         if (morceau.length < 3 || Math.max(...morceau.map((p) => p[axe])) - Math.min(...morceau.map((p) => p[axe])) < 1e-6) continue;
         const [cx, cy] = [0, 1].map((k) => morceau.reduce((s, p) => s + p[k], 0) / morceau.length);
-        morceaux.push([profondeur(cx + 0.375, cy + 0.375), hauteur(morceau), `<path class="toit" data-cle="${cle}" d="${chemin(morceau)}" fill="${TONS[ton](face.couleur)}" stroke="${TONS[ton](face.couleur)}" stroke-width=".6" stroke-linejoin="round"${voile(Math.round(cx), Math.round(cy), vue)}/>`, cle, cadre(morceau)]);
+        morceaux.push([profondeur(cx + 0.375, cy + 0.375), hauteur(morceau), `<path class="toit" data-cle="${cle}" d="${chemin(morceau)}" fill="${TONS[ton](face.couleur)}" stroke="${TONS[ton](face.couleur)}" stroke-width=".6" stroke-linejoin="round"${voile(Math.round(cx), Math.round(cy), vue)}/>`]);
       }
       return;
     }
@@ -434,7 +423,7 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
     const xs = face.sommets.map(([x]) => x), ys = face.sommets.map(([, y]) => y);
     for (let x = Math.round(Math.min(...xs)); x <= Math.round(Math.max(...xs)); x++) for (let y = Math.round(Math.min(...ys)); y <= Math.round(Math.max(...ys)); y++) {
       const morceau = decoupeParLaCase(face.sommets, x, y);
-      if (morceau.length) morceaux.push([profondeur(x + 0.375, y + 0.375), hauteur(morceau), `<path class="toit" data-cle="${cle}" d="${chemin(morceau)}" fill="${remplissage}" stroke="${remplissage}" stroke-width=".6" stroke-linejoin="round"${voile(x, y, vue)}/>`, cle, cadre(morceau)]);
+      if (morceau.length) morceaux.push([profondeur(x + 0.375, y + 0.375), hauteur(morceau), `<path class="toit" data-cle="${cle}" d="${chemin(morceau)}" fill="${remplissage}" stroke="${remplissage}" stroke-width=".6" stroke-linejoin="round"${voile(x, y, vue)}/>`]);
     }
   });
   return morceaux.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
@@ -468,9 +457,6 @@ function dessinDeLaCrete({ cote, appareil, faces }: Crete, projete: (x: number, 
   }).join('');
 }
 
-/** Ce qui range un morceau de nappe juste après le décor qu'elle couvre et qu'il recouvre à l'écran. */
-const APRES_LE_DECOR = 1e-3;
-
 /** Le signe de l'aire à l'écran (repère y vers le bas) d'une face tournée vers le regard. */
 const SENS_DES_FACES_VUES = -1;
 
@@ -485,13 +471,10 @@ function ombreAuPied(pied: readonly [number, number][]): string {
 /** La teinte du bois d'une caisse sans volume. */
 const BOIS = '#9a7a52';
 
-/** Les demi-largeur et demi-hauteur du losange d'une caisse sans volume, et sa hauteur. */
-const [A_CAISSE, B_CAISSE, H_CAISSE] = [TW * 0.24, TH * 0.24, TH * 0.6];
-
 /** Un décor sans volume posé au centre (cx, cy) d'une case : une caisse isométrique. */
 const volume = (cx: number, cy: number) => {
-  const [a, b] = [A_CAISSE, B_CAISSE];
-  return ombrePortee(cx + a * 0.3, cy + 2, a * 1.2, b * 1.2) + boiteIsometrique(cx, cy, a, b, H_CAISSE, [TONS.dessus(BOIS), TONS.clair(BOIS), TONS.ombre(BOIS)]);
+  const a = TW * 0.24, b = TH * 0.24;
+  return ombrePortee(cx + a * 0.3, cy + 2, a * 1.2, b * 1.2) + boiteIsometrique(cx, cy, a, b, TH * 0.6, [TONS.dessus(BOIS), TONS.clair(BOIS), TONS.ombre(BOIS)]);
 };
 
 /** La part dont la taille d'un dessin de décor varie autour de l'échelle des figurines, d'un décor posé à l'autre. */
@@ -527,18 +510,9 @@ const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boole
   return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins)}</g>`;
 };
 
-/** Le cadre à l'écran du dessin `svg` du décor `id` posé en (cx, cy) (`dessinDuDecor`), que son miroir laisse inchangé
- *  à son repère centré. */
-const cadreDuDecor = (id: string, svg: string, cx: number, cy: number): CadreAEcran => {
-  const [x, y, largeur, hauteur] = cadreDuDessin(svg);
-  const k = echelleDuDecor(id);
-  const demi = Math.max(Math.abs(x), Math.abs(x + largeur)) * k;
-  return [cx - demi, cx + demi, cy + y * k, cy + (y + hauteur) * k];
-};
-
 /** La coque `c` (`TerrainEnVue.coques`) posée à sa hauteur sous le centre de ses ponts ou de son empreinte, à
  *  l'échelle des figurines, retournée si son cap le demande : un renvoi à son dessin (`renvoiAuDessin`), dans le cadre
- *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDuVehicule`, `src/data/schemas/grammaire/svg.ts`). */
+ *  de son plan (`cadreDeLaCoque`) ou de son empreinte (`cadreDeLEmpreinte`, `src/data/schemas/grammaire/svg.ts`). */
 const dessinDeLaCoque = ({ id, centre: [x, y], hM, dessin: { svg, miroir } }: TerrainEnVue['coques'][number], projete: (x: number, y: number, hM: number) => [number, number], dessins: Map<string, string>) => {
   const [cx, cy] = projete(x, y, hM);
   const k = +ECHELLE_DES_FIGURINES.toFixed(4);
@@ -726,17 +700,6 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".22" stroke-width="2"/>`
     + terrain.lueurs.map((l) => lueur(l, point)).join('');
   const pans: string[] = [];
-  const decors = terrain.decors.map((e) => {
-    const [ax, ay] = e.dessin?.ancre ?? e.pos;
-    const [cx, cy] = point(ax, ay);
-    const leve = e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre;
-    const [dessin, cadre]: [string, CadreAEcran] = e.dessin
-      ? [dessinDuDecor(e.id, e.dessin, cx, cy, dessins), cadreDuDecor(e.id, e.dessin.svg, cx, cy - leve)]
-      : e.faces
-        ? [volumeDesFaces(e.faces, projete, terrain.metresParCase), cadreAEcran(e.faces.flatMap((f) => f.sommets.map(([x, y, hM]) => projete(x, y, hM))))]
-        : [volume(cx, cy), [cx - A_CAISSE, cx + A_CAISSE, cy - leve - H_CAISSE - B_CAISSE, cy - leve + B_CAISSE]];
-    return { profondeur: depth(ax, ay, dims), cadre, sousLesToits: e.sousLesToits, dessin: `<g class="decor" data-cle="${e.id}"${poseeA(leve, e.pos[0], e.pos[1])}>${dessin}</g>` };
-  });
   const debout: [number, string][] = [
     ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, projete, dessins)]),
     ...blocs,
@@ -753,11 +716,12 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       }).join('');
       return [depth(a.milieu.x, a.milieu.y, dims), `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}"${poseeA(Math.max(0, a.pied) * pixelsParMetre, a.milieu.x, a.milieu.y)}>${pans}</g>`];
     }),
-    ...decors.map(({ profondeur, dessin }): [number, string] => [profondeur, dessin]),
-    ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans).map(([d, , dessin, cle, cadre]): [number, string] => [
-      Math.max(d, ...decors.filter((e) => e.sousLesToits.includes(cle) && recouvre(e.cadre, cadre)).map((e) => e.profondeur + APRES_LE_DECOR)),
-      dessin,
-    ]),
+    ...terrain.decors.map((e): [number, string] => {
+      const [ax, ay] = e.dessin?.ancre ?? e.pos;
+      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
+      return [depth(ax, ay, dims), `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`];
+    }),
+    ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;
   s += voileDeLAmbiance(terrain, point(zone.x + (zone.w - 1) / 2, zone.y + (zone.h - 1) / 2), (zone.w + zone.h) * TW * RAYON_DE_L_AMBIANCE, boite);

@@ -719,7 +719,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             son terrain (`TerrainEnVue.appareils`, `TerrainDef.appareil`) et son dessus dallé de cette
                             pierre, la crête de merlons au périmètre d'un bloc crénelé, chaque face de sa couronne en
                             volume à l'épaisseur de sa pièce (`TerrainEnVue.cretes`, `crownFaces`, `faceDepthM`), un
-                            décor dessiné avant la nappe qui le couvre (`sousLesToits`), la maçonnerie d'une case qui surplombe un passage
+                            décor caché sous le toit gardé qui le couvre, la maçonnerie d'une case qui surplombe un passage
                             au-dessus du sol montré dessous (`CaseEnVue.sous`, `capsSolid`), ce qui se dresse hors de
                             la zone jouable assombri sans transparence, la coque d'un navire
                             au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier

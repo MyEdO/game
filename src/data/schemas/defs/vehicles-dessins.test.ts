@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { jugerSousCatalogue } from '../catalogue/references';
 import { coqueDesPonts } from '../grammaire/carte-ascii';
-import { cadreDeLaCoque, cadreDuVehicule } from '../grammaire/svg';
+import { cadreDeLaCoque, cadreDeLEmpreinte } from '../grammaire/svg';
 import { schema } from './vehicles';
 
 /** Un plan d'épreuve de 2 × 1 cases : une cale à 0,5 m sous la flottaison, un pont à 0,8 m au-dessus. */
@@ -29,8 +29,8 @@ describe('le dessin de la coque d’un navire à ponts (`vehicles.json › dessi
 
 describe('le dessin du véhicule entier (`vehicles.json › vues`)', () => {
   it('a pour cadre celui d’un décor multiplié par l’empreinte, origine au centre de l’empreinte', () => {
-    expect(cadreDuVehicule(1)).toEqual({ x: -90, y: -200, largeur: 180, hauteur: 220 });
-    expect(cadreDuVehicule(3)).toEqual({ x: -270, y: -600, largeur: 540, hauteur: 660 });
+    expect(cadreDeLEmpreinte(1)).toEqual({ x: -90, y: -200, largeur: 180, hauteur: 220 });
+    expect(cadreDeLEmpreinte(3)).toEqual({ x: -270, y: -600, largeur: 540, hauteur: 660 });
   });
 
   it('accepte les dessins S et N au cadre de son empreinte avec leur sommet, refuse un dessin hors de ce cadre, un cap ou un sommet manquant', () => {

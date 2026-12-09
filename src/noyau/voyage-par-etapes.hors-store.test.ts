@@ -28,6 +28,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { LIVRE_DES_PROFILS } from '../engine/profilsDeVoyageDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,6 +55,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
   const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'Une rencontre', desc: 'La route passe.', ...(variante.consequence ? { consequence: variante.consequence } : {}) });
   return catalogueDeTest({
     ...bibliothequeDe(fond),
+    ...LIVRE_DES_PROFILS,
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
     'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
