@@ -91,6 +91,9 @@ final = données brutes », UN livrable, `npm run test:perimetre` au lieu d'une 
   l'horloge + `TaskStop`, pas le budget écrit.
 - **Socle → les trois sections de `.claude/agents/codeur.md`, sinon le codeur REFUSE** ; `## Design
   jugé :` cite le rendu du `juge`.
+- **Tout brief de codeur porte `## Audit du neuf :`** (`aborder-un-sujet` § 3, étape 4 ; le hook d'`Agent` le
+  refuse sinon) ; une révision qui intègre une trouvaille de juge en faisant naître un mécanisme rejoue l'audit
+  sur ce mécanisme, sans ronde de juge de plus. #6560
 - **Le brief ne prescrit jamais un appel d'outil de plus de 270 s** (#2596), ni un outil dont il n'a pas
   vérifié ce qu'il fait (`ops:publier` ne fusionne pas en local, hors conflit avec la base).
 - **Un brief POSE les questions, il ne les pré-répond pas** : provenance d'une règle, consommateur, état

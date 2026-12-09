@@ -1,5 +1,6 @@
 // Garde PreToolUse des outils qui DÉLÈGUENT (#2537, #2712). `Agent` : un type dont le frontmatter épingle
-// un `model` ne reçoit pas de `model` à l'appel. `Workflow` : tout `agent()` du script porte des options
+// un `model` ne reçoit pas de `model` à l'appel ; un brief de `codeur` porte sa ligne `## Audit du neuf :`
+// (#6560). `Workflow` : tout `agent()` du script porte des options
 // littérales FERMÉES et un `agentType` LITTÉRAL qui nomme un type déclaré sous `.claude/agents/`
 // (`defautsDesSitesDAgent`, couche universelle, scripts/guards/lib/formeDeWorkflow.mjs). Calibrage :
 // `.claude/skills/orchestrer-des-agents/calibrage.md`.
@@ -19,6 +20,8 @@ import { OUTILS_DE_DELEGATION, fichesDAgent, typesDeclares } from '../guards/lib
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url))
 const CONSIGNE = 'chaque `agent(prompt, { … })` porte un objet d’options littéral fermé et `agentType: \'<type>\'`, un type de `.claude/agents/` (table de `.claude/skills/orchestrer-des-agents/calibrage.md`)'
+
+const AUDIT_DU_NEUF = /^## Audit du neuf :/m
 
 const refus = (raison) => ({ decision: 'deny', raison: `⛔ Workflow : ${raison} — ${CONSIGNE}.` })
 
@@ -43,11 +46,13 @@ function scriptDe(input, base, projet, platform) {
   return { nonJugeable: 'ni `script`, ni `scriptPath`, ni `name`' }
 }
 
-/** L'appel de l'outil `Agent` : refusé quand il passe un `model` à un type qui épingle le sien. */
+/** L'appel de l'outil `Agent` : refusé quand il passe un `model` à un type qui épingle le sien, ou qu'un
+ *  brief de `codeur` n'a pas de ligne `## Audit du neuf :`. */
 function evaluerAgent(input) {
   const fiche = fichesDAgent(RACINE).get(String(input.subagent_type ?? ''))
-  if (!fiche?.model || input.model === undefined) return null
-  return { decision: 'deny', raison: `⛔ Agent : le type \`${fiche.name}\` épingle \`model: ${fiche.model}\` ; l'appel ne passe pas \`model\` (lu : \`${input.model}\`, un alias ne sert pas la version épinglée, #2537) — relancer le même appel sans \`model\`.` }
+  if (fiche?.model && input.model !== undefined) return { decision: 'deny', raison: `⛔ Agent : le type \`${fiche.name}\` épingle \`model: ${fiche.model}\` ; l'appel ne passe pas \`model\` (lu : \`${input.model}\`, un alias ne sert pas la version épinglée, #2537) — relancer le même appel sans \`model\`.` }
+  if (input.subagent_type !== 'codeur' || AUDIT_DU_NEUF.test(String(input.prompt ?? ''))) return null
+  return { decision: 'deny', raison: '⛔ Agent : un brief de codeur porte une ligne `## Audit du neuf :` suivie du chemin du rendu de l\'auditeur, ou de « aucun symbole neuf » et de sa raison (`.claude/agents/codeur.md`, `.claude/skills/aborder-un-sujet/SKILL.md` § 3, #6560) — relancer le même appel avec cette section.' }
 }
 
 function evaluer(entree, { baseDeLAppel, env = {}, platform = process.platform }) {

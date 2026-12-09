@@ -14,7 +14,7 @@
  * Le JSON disque de chaque document de `SCHEMA_DEFS` est CO-DESCENDU avec son schéma, sans parse
  * (`collectionsDesDocuments`, `grammaire/collection-cle.ts`) : chaque collection marquée `espace` y
  * nomme sa clé, ses paramètres `discriminant`/`marqueurs` ses espaces filtrés, et une entrée à
- * `specsSource` l'espace de ses `specs` ; chaque VOCABULAIRE (`grammaire/vocabulaires.ts`) qu'une source de
+ * `specsSource` au catalogue l'espace de ses `specs` ; chaque VOCABULAIRE (`grammaire/vocabulaires.ts`) qu'une source de
  * spécialisations prend pour univers ou pool, ou qu'un type de `TYPES` (`grammaire/ref.ts`) prend pour
  * espace (#2968 P-art), a son espace — celui qui ne donne à une source que ses libellés porte exactement les
  * ids de son univers —, la SOUS-LISTE MARQUÉE (`?!champ,…`) qu'une
@@ -49,7 +49,7 @@ import {
   valeurDuDiscriminant,
   type PasResolu,
 } from '../src/data/schemas/grammaire/cle-d-espace';
-import { SOURCES_DE_SPECS, type SourceDeSpecs } from '../src/data/schemas/grammaire/sourcesDeSpecs';
+import { SOURCES_AU_CATALOGUE, sourceDeLieux } from '../src/data/schemas/grammaire/sourcesDeSpecs';
 import { parUnitesDeCode } from './guards/lib/lister.mjs';
 import { litteralJs } from './guards/lib/litteralJs.mjs';
 import type { CibleRendue } from './docs/lib/ecriture-derives.mjs';
@@ -82,7 +82,7 @@ function elementsCles(c: CollectionDeFichier): [Record<string, unknown>, string]
 }
 
 /** Les clés d'espace d'une collection marquée `espace` : la sienne, ses espaces filtrés, et l'espace des
- *  `specs` de chaque élément à `specsSource`. */
+ *  `specs` de chaque élément à `specsSource` au catalogue (une source de lieux n'en a aucun). */
 function clesDe(c: CollectionDeFichier): string[] {
   const espace = c.marque.espace!;
   const cles = [c.cle];
@@ -98,7 +98,7 @@ function clesDe(c: CollectionDeFichier): string[] {
     for (const vaut of valeurs) cles.push(cleFiltree(c.cle, { champ, vaut }));
   }
   for (const champ of espace.marqueurs ?? []) cles.push(cleFiltree(c.cle, { champ }));
-  if (c.marque.forme === 'liste') for (const [el, cle] of elementsCles(c)) if ('specsSource' in el) cles.push(cleDesSpecs(c.cle, cle));
+  if (c.marque.forme === 'liste') for (const [el, cle] of elementsCles(c)) if ('specsSource' in el && !sourceDeLieux(el.specsSource)) cles.push(cleDesSpecs(c.cle, cle));
   return cles;
 }
 
@@ -240,7 +240,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     if (cle.includes('?') && !ids.length) throw new Error(`gen-espaces: ${cle} : filtre qu'aucun élément ne retient.`);
     table.set(cle, ids);
   };
-  const sources = Object.entries(SOURCES_DE_SPECS as Record<string, SourceDeSpecs>);
+  const sources = SOURCES_AU_CATALOGUE;
   const designes = [...sources.flatMap(([, source]) => [source.univers, source.pool ?? source.univers]), ...Object.values(TYPES).map((t) => t.espace)];
   for (const cle of new Set(designes)) if (lectureDuVocabulaire(cle)) poser(cle);
   for (const c of collectionsDesDocuments(SCHEMA_DEFS, brutParNom)) if (c.marque.espace) for (const cle of clesDe(c)) poser(cle);
@@ -313,7 +313,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     if (datasetsDeLEspace.has(espace)) throw new Error(`gen-espaces: l'espace « ${espace} » porte deux clés de dataset, « ${datasetsDeLEspace.get(espace)!.cle} » et « ${cle} ».`);
     datasetsDeLEspace.set(espace, { cle, fichier, chemin: cheminResolu(schemaParNom.get(fichier), brutParNom.get(fichier), suite, atteindre, `« ${cle} » (${espace})`) });
   }
-  for (const [nom, source] of Object.entries(SOURCES_DE_SPECS as Record<string, SourceDeSpecs>)) {
+  for (const [nom, source] of SOURCES_AU_CATALOGUE) {
     if (!('champs' in source.libelle)) continue;
     const lue = lireCleDEspace(source.univers);
     if (lue.niche !== undefined || !datasetsDeLEspace.has(lue.fichier)) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : le libellé se lit aux champs d'une entrée de la collection de RACINE de son univers (« ${source.univers} »), qui n'en a pas.`);

@@ -1,12 +1,12 @@
 /** MDG 15 l.266-272 */
 import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite } from './activityIssue';
+import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../i18n/playerText';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, recevoirLObjet } from '../engine/items';
+import type { Applique } from '../engine/faits';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
 import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
 import { currentPort, encLibreNominale, refusAQuai } from './portFlow';
@@ -150,7 +150,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
     // L'enjeu d'une Activité EST l'Activité choisie : il vit sur SA fiche (`ActivityDef.stake`).
     stake: stakeRef('activite', def.id, undefined, cat),
     ligne: { test },
-    meta: { stashGold: pick.stashGold ?? 0 },
+    meta: { stashGold: pick.stashGold ?? 0, activityId: def.id },
   }, cat);
 }
 
@@ -690,14 +690,13 @@ export const TABLES = {
       if (!step.result || !hero) return;
       const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;
       const j: string[] = [];
+      const carte: Applique = [];
       if (step.result.success) {
-        const it = itemFromTrappingById('carte-marine', get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, get().catalogue), get().catalogue);
-        if (it) {
-          it.price = { gold: Math.max(0, step.result.sl), silver: 0, brass: 0 };
-          recevoirLObjet(hero, it, get().catalogue);
-        }
+        const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
+        const valeur = Math.max(0, step.result.sl);
+        carte.push(...appliquerLesOpsDeLActivite(get, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }]));
         // MDG 15
-        j.push(t('sact.chartOk', { name: nomDe(hero), gold: Math.max(0, step.result.sl) }));
+        j.push(t('sact.chartOk', { name: nomDe(hero), gold: valeur }));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           payWithAllocation(get, set, { debits: soloPayer(hero.id, fromBrass(stashBrass)), motif: 'planque' });
@@ -709,7 +708,7 @@ export const TABLES = {
         j.push(t('sact.chartKo', { name: nomDe(hero) }));
       }
       set({ party: [...get().party] });
-      return { applique: j.map((x) => ligneDeTexte(x)) };
+      return { applique: [...carte, ...j.map((x) => ligneDeTexte(x))] };
     },
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu

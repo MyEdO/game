@@ -12,7 +12,6 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
 import { campOf, type Camp } from '../engine/relations';
-import { partyBest } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import { combatStakeRef } from '../data';
 import { t } from '../i18n';
@@ -20,7 +19,7 @@ import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { inBattleId, meneurDuMonde } from './monde/combatants';
-import { pushMono, type RollRequest } from './rollSeam';
+import { pushMono, testeurDOffice, type RollRequest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const DEROUTE = 'deroute';
@@ -44,7 +43,7 @@ const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
 /** Le chef de la bande parmi ses membres debout : le meneur pour le groupe, sinon le premier au meilleur Commandement. */
 function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
-  return aptes.find((c) => c.id === meneur?.id) ?? partyBest(aptes, COMMANDEMENT)?.actor;
+  return aptes.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres: aptes, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
 }
 
 /** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
