@@ -27,7 +27,8 @@ import { refusAQuai, rolesRecrutables } from './portFlow';
 import { plafondDePlanque } from './seaActivities';
 import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
-import type { CargoLot } from '../engine/cargo';
+import { findCargoById, type CargoLot } from '../engine/cargo';
+import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
@@ -248,7 +249,7 @@ describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pou
       partie.envoyer({ type: 'fenetreChoisir', args: ['port', 'jeter', 'lot-3'] });
       expect(partie.etat().vessel!.cargo).toEqual([lot]);
       expect(bourseDuGroupe(partie)).toBe(avant);
-      expect(partie.etat().journal.some((l) => texteDe(l).includes('Bois : ce port ne rachète pas les cargaisons à brader (ni « commerce » ni Demande).'))).toBe(true);
+      expect(partie.etat().journal.some((l) => texteDe(l).includes(t('port.dumpRefused', { label: garanti(findCargoById('bois-mer', catalogueDuChantier), 'bois-mer', 'cargaison').label })))).toBe(true);
     } finally {
       partie.fermer();
     }
@@ -261,7 +262,7 @@ describe('#3059 — escale : embauche et débarquement jugés au noyau', () => {
     try {
       partie.envoyer({ type: 'renvoyerLEquipage', args: ['timonier', 1] });
       expect(partie.etat().vessel!.crew ?? []).toEqual([]);
-      expect(partie.etat().journal.some((l) => texteDe(l).includes('Aucun Timonier à bord.'))).toBe(true);
+      expect(partie.etat().journal.some((l) => texteDe(l).includes(t('port.aucunABord', { role: garanti(entreeDe('crewRoles', 'timonier', catalogueDuChantier), 'timonier', 'rôle').label })))).toBe(true);
     } finally {
       partie.fermer();
     }
@@ -497,7 +498,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(soutienDe(etape(get))).toBeGreaterThan(0);
   });
 
-  it('retenir la voie du Charpentier là où le Constructeur est proposé : le Charpentier, seul à la tenter, jette son Test, son malus et sa cible (LDB 12 l.193 ; MDG 13 l.641)', () => {
+  it('retenir la voie du Charpentier là où le Constructeur est proposé : le Charpentier, seul à la tenter, jette son Test, son malus et sa cible (LDB 12 l.195 ; MDG 13 l.641)', () => {
     const constructeur = reparateur({ [CONSTRUCTEUR]: 30 }, 10, 0), charpentier = reparateur({ [CHARPENTIER]: 20 }, 0, 1);
     const { getState: get } = bancDe([constructeur, charpentier]);
     get().reparerParLeGroupe();

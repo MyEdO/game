@@ -2369,7 +2369,7 @@ const voieDuTestSchema = nommerChamps(z.strictObject({
 
 /** Les voies au choix du Test de flux de scène et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), celle du meilleur candidat présélectionnée (`candidatsDuTest`). EDOC 08 l.27 ;
- *  ZI 13 l.316 ; LDB 12 l.193 */
+ *  ZI 13 l.316 ; LDB 12 l.195 */
 const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
 

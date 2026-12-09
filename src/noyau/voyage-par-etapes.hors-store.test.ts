@@ -53,6 +53,9 @@ import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
+import { testeDeLaCle } from '../engine/skills';
+import { libelleDuTeste } from './rollSeam';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -467,7 +470,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   });
 });
 
-describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 08 l.27, l.163 ; LDB 12 l.193', () => {
+describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 08 l.27, l.163 ; LDB 12 l.195', () => {
   /** Hilda reconvertie : `orientation` avancée de `orientation`, Savoir (Reikland) avancé de `reikland`. */
   const voyageur = (id: string, avances: { orientation?: number; reikland?: number }): Combatant => ({
     ...hilda(), id, label: id, travelRole: undefined,
@@ -488,37 +491,42 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   const laVoie = () => [etape().voie, Object.keys(etape().voies ?? {})];
   const candidats = () => candidatsDuTest(get()).map((c) => [c.id, c.teste, c.difficulty]);
   const jetDuTest = () => { const p = garanti(get().pendingTest, 'test', 'Test au départ'); return [p.actorId, p.sujet, p.skill, p.support?.ids ?? []]; };
+  /** Le libellé de la voie `cle`, que porte le Test qui s'y jette. */
+  const libelle = (cle: string) => libelleDuTeste(testeDeLaCle(cle), get().catalogue);
   /** Le titre de la fenêtre : celui de la séquence, et l'intitulé du Test. */
   const titre = () => [get().pendingCascade?.title, get().pendingTest?.label];
-  const LE_TEST_ENTIER = ['Orientation ou Savoir du lieu', 'Orientation ou Savoir du lieu'];
+  /** Le titre nomme le Test entier, toutes ses voies. */
+  const leTestEntier = () => { const l = testSkillLabel(LIVRE_DE_LA_CARTE.profil.orientation.test, get().catalogue); return [l, l]; };
 
   it('la région mère déclare Savoir (Reikland) : le savant, de plus forte chance, est présélectionné sur Savoir (Reikland), que lui seul peut tenter', () => {
     partirAvec('reikland');
     jusquAuTestDOrientation();
     expect(laVoie()).toEqual([SAVOIR, [ORIENTATION, SAVOIR]]);
     expect(candidats()).toEqual([['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'intermediaire']]);
-    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', []]);
-    expect(titre(), 'le titre nomme le Test entier').toEqual(LE_TEST_ENTIER);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
+    expect(titre(), 'le titre nomme le Test entier').toEqual(leTestEntier());
   });
 
   it('le groupe retient l’Orientation : le guide la jette, soutenu par le savant ; le titre ne change pas', () => {
     partirAvec('reikland');
     jusquAuTestDOrientation();
+    const avant = titre();
+    expect(avant).toEqual(leTestEntier());
     get().jetRegler('test', 'voie', ORIENTATION);
     expect(laVoie()).toEqual([ORIENTATION, [ORIENTATION, SAVOIR]]);
     expect(candidats()).toEqual([['savant', { skill: { id: 'orientation' } }, 'intermediaire'], ['guide', { skill: { id: 'orientation' } }, 'intermediaire']]);
-    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, 'Orientation', ['savant']]);
-    expect(titre()).toEqual(LE_TEST_ENTIER);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, libelle(ORIENTATION), ['savant']]);
+    expect(titre()).toEqual(avant);
     get().jetRegler('test', 'voie', SAVOIR);
-    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', []]);
-    expect(titre()).toEqual(LE_TEST_ENTIER);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
+    expect(titre()).toEqual(avant);
   });
 
   it('sur Savoir (Reikland), le guide, sans Augmentation, n’est ni jeteur ni aidant : le réglage des participants ne s’offre pas', () => {
     partirAvec('reikland');
     jusquAuTestDOrientation();
     get().jetRegler('test', 'participants', ['guide']);
-    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', []]);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
     expect(fenetreDesParticipants(get())?.participants).toBeUndefined();
   });
 
@@ -527,10 +535,10 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
     jusquAuTestDOrientation();
     get().jetRegler('test', 'voie', ORIENTATION);
     get().jetRegler('test', 'participants', ['savant']);
-    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'orientation' } }, 'Orientation', []]);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'orientation' } }, libelle(ORIENTATION), []]);
     get().jetRegler('test', 'voie', SAVOIR);
     get().jetRegler('test', 'voie', ORIENTATION);
-    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, 'Orientation', ['savant']]);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, libelle(ORIENTATION), ['savant']]);
   });
 
   it('le savant seul peut tenter les deux voies : le réglage de la voie s’offre et se lit, celui des participants non', () => {
@@ -538,10 +546,10 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
     jusquAuTestDOrientation();
     const fenetre = fenetreDesParticipants(get());
     expect([fenetre?.participants, fenetre?.voie?.choisie, fenetre?.voie?.options]).toEqual([
-      undefined, SAVOIR, [{ valeur: ORIENTATION, libelle: 'Orientation' }, { valeur: SAVOIR, libelle: 'Savoir (Reikland)' }],
+      undefined, SAVOIR, [{ valeur: ORIENTATION, libelle: libelle(ORIENTATION) }, { valeur: SAVOIR, libelle: libelle(SAVOIR) }],
     ]);
     get().jetRegler('test', 'voie', ORIENTATION);
-    expect([jetDuTest(), fenetreDesParticipants(get())?.voie?.choisie]).toEqual([['savant', { skill: { id: 'orientation' } }, 'Orientation', []], ORIENTATION]);
+    expect([jetDuTest(), fenetreDesParticipants(get())?.voie?.choisie]).toEqual([['savant', { skill: { id: 'orientation' } }, libelle(ORIENTATION), []], ORIENTATION]);
   });
 
   it('la carte du trajet rend Accessible le Test de chaque voie', () => {

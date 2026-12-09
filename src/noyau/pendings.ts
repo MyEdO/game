@@ -2365,11 +2365,11 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. Absent d'un Test à
    *  `voies`, dont les candidats sont ceux de sa voie retenue (`candidatsDeLEtape`). #6561 */
   candidats?: CandidatDuTest[];
-  /** La voie retenue du Test de groupe à `voies` de l'étape : les joueurs la règlent (réglage `voie`). LDB 12 l.193 ;
+  /** La voie retenue du Test de groupe à `voies` de l'étape : les joueurs la règlent (réglage `voie`). LDB 12 l.195 ;
    *  EDOC 08 l.27 */
   voie?: IdDeVoie;
   /** Les candidats de chaque voie du Test de groupe de l'étape qu'au moins un membre peut tenter, quand plus d'une le
-   *  peut, chacun sur cette seule voie (`candidatsDuTest`). LDB 12 l.193 ; EDOC 08 l.27 */
+   *  peut, chacun sur cette seule voie (`candidatsDuTest`). LDB 12 l.195 ; EDOC 08 l.27 */
   voies?: Record<IdDeVoie, CandidatDuTest[]>;
   /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : les participants retenus le remplacent avec la ligne.
    *  LDB 12 l.187-200 ; #6561 */

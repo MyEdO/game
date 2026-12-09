@@ -110,7 +110,7 @@ export interface ReglagesDuJet {
     quantite: number;
     /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
-    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.193 ; EDOC 08 l.27 */
+    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
     voie: IdDeVoie;
   };
   contreSort: {
@@ -175,7 +175,7 @@ export interface ReglagesDuJet {
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
-    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.193 ; EDOC 08 l.27 */
+    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
     voie: IdDeVoie;
   };
   testEtendu: {
@@ -243,7 +243,7 @@ const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
 };
 
 /** La voie ne se règle que là où l'étape courante porte plusieurs voies que le groupe peut tenter (`CascadeStep.voies`).
- *  LDB 12 l.193 */
+ *  LDB 12 l.195 */
 const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
   const pc = s.pendingCascade;
   return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';

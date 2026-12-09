@@ -536,7 +536,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
-   *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.193 */
+   *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
 }
 

@@ -2,7 +2,7 @@
  * Le réglage des participants d'un Test de groupe, à la fenêtre de l'hôte : une rangée de valeurs, chacune la liste
  * qu'un clic pose ; pressées, celles qui ôtent un participant retenu. LDB 12 l.189 ; #6561
  * Le réglage de la voie d'un Test « de X ou de Y » : chaque voie que le groupe peut tenter, nommée, la retenue pour valeur.
- * LDB 12 l.193 ; EDOC 08 l.27
+ * LDB 12 l.195 ; EDOC 08 l.27
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
@@ -10,7 +10,15 @@ import { runFlow } from '../noyau/combatEffects';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { testeDeLaCle } from '../engine/skills';
+import { libelleDuTeste } from '../noyau/rollSeam';
 import { fenetreADessiner } from './gestes';
+import { gesteDuVerbe, SANS_PISTE } from './geste';
+import { combatStakeRef } from '../data';
+import { startCascade } from '../noyau/cascade';
+import { monoStep } from '../noyau/rollSeam';
+import { cleDeFixture } from '../noyau/noyau.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { elementsDesGestes } from './elements';
 import type { Appel, Bouton, Choix } from './elements';
 
@@ -62,11 +70,49 @@ describe('réglage de la voie à la fenêtre', () => {
   });
 
   it('chaque voie que le groupe peut tenter, nommée ; la voie du meilleur, retenue', () => {
-    expect(laVoie()).toEqual([true, 'savoir|reikland', [['orientation', 'Orientation', null], ['savoir|reikland', 'Savoir (Reikland)', null]]]);
+    const nommee = (cle: string) => [cle, libelleDuTeste(testeDeLaCle(cle), banc.getState().catalogue), null];
+    expect(laVoie()).toEqual([true, 'savoir|reikland', [nommee('orientation'), nommee('savoir|reikland')]]);
   });
 
   it('la voie réglée est la valeur courante, et le jeteur de cette voie jette', () => {
     banc.getState().jetRegler('test', 'voie', 'orientation');
     expect([laVoie()[1], banc.getState().pendingTest?.actorId]).toEqual(['orientation', 'guide']);
+  });
+});
+
+describe('réglage de la voie d’une séquence à deux Tests à voies : chaque étape n’offre et n’admet que les siennes', () => {
+  const porteur = (id: string, skills: unknown[]) => combattantDeTest({ id, label: id, kind: 'heros', skills: skills as never });
+  /** Les valeurs offertes par le réglage de la voie de la séquence. */
+  const offertes = () => {
+    const geste = (fenetreADessiner(banc.getState())?.gestes ?? []).find((g) => g.cle === 'jetRegler@cascade#voie');
+    return geste?.arguments.find((a) => a.nom === 'valeur')?.valeurs?.map((v) => v.valeur);
+  };
+
+  it('la seconde étape, à son tour, n’offre que ses voies, et la première que les siennes', () => {
+    const membres = [
+      porteur('guide', [{ id: 'orientation', advances: 30 }]), porteur('savant', [{ id: 'savoir', spec: 'reikland', advances: 40 }]),
+      porteur('charpentier', [{ id: 'metier', spec: 'charpentier', advances: 30 }]), porteur('constructeur', [{ id: 'metier', spec: 'construction-de-bateaux', advances: 40 }]),
+    ];
+    banc.setState({ party: membres, battle: null, pendingTest: null, pendingCascade: null, suspendedCascades: [], journal: [] });
+    const kind = cleDeFixture('etape-a-voies');
+    const stake = combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } });
+    const etape = (id: string, voies: { test: { skill: { id: string; spec?: string } } }[]) =>
+      monoStep({ id, kind, label: fixtureText(id), difficulty: 'intermediaire', groupe: { membres }, test: voies, stake })!;
+    const route = etape('route', [{ test: { skill: { id: 'orientation' } } }, { test: { skill: { id: 'savoir', spec: 'reikland' } } }]);
+    const coque = etape('coque', [{ test: { skill: { id: 'metier', spec: 'construction-de-bateaux' } } }, { test: { skill: { id: 'metier', spec: 'charpentier' } } }]);
+    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [route, coque] });
+    expect(offertes()?.sort()).toEqual(Object.keys(route.voies!).sort());
+    const refus = () => {
+      try { gesteDuVerbe(banc.getState(), { type: 'jetRegler', args: ['cascade', 'voie', 'metier|charpentier', 'route'] }, SANS_PISTE); } catch (e) { return (e as Error).message; }
+      return null;
+    };
+    const message = refus();
+    // La clé refusée, `metier|charpentier`, est nommée par le refus ; l'autre voie de l'étape suivante ne l'est pas.
+    expect([...Object.keys(route.voies!), 'metier|construction-de-bateaux'].map((cle) => message?.includes(cle)), 'la frontière ne nomme que les voies de l’étape courante')
+      .toEqual([...Object.keys(route.voies!).map(() => true), false]);
+    banc.getState().jetLancer('cascade', 'route');
+    banc.getState().jetValider('cascade');
+    expect(banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor].id).toBe('coque');
+    expect(offertes()?.sort()).toEqual(Object.keys(coque.voies!).sort());
   });
 });

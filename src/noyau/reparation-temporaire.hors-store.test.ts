@@ -24,6 +24,7 @@ import { creditBourse, totalDesBourses } from './bourseFlow';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { effectiveChar } from '../engine/characteristics';
 import { testValue } from '../engine/skills';
+import { libelleDuTeste } from './rollSeam';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -491,7 +492,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
     expect(reparation().actorId).toBe('r-ch');
   });
 
-  it('les deux Métiers au groupe : la réparation se jette sur la voie que le groupe retient (réglage `cascade.voie`), chacune par qui la tente (LDB 12 l.193 ; MSRC 7 l.115)', () => {
+  it('les deux Métiers au groupe : la réparation se jette sur la voie que le groupe retient (réglage `cascade.voie`), chacune par qui la tente (LDB 12 l.195 ; MSRC 7 l.115)', () => {
     set({ party: [reparateur('r-cb', 21, 'construction-de-bateaux', 10), reparateur('r-ch', 22, 'charpentier', 60)] });
     const st = reparation();
     expect([st.actorId, st.voie, Object.keys(st.voies ?? {})]).toEqual(['r-ch', 'metier|charpentier', ['metier|construction-de-bateaux', 'metier|charpentier']]);
@@ -500,7 +501,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
     const retenue = garanti(get().pendingCascade?.participants[0], st.id, 'étape de la réparation');
     const constructeur = { skill: { id: 'metier', spec: 'construction-de-bateaux' } };
     expect([retenue.actorId, retenue.voie, retenue.teste, retenue.rollLabel, retenue.target])
-      .toEqual(['r-cb', 'metier|construction-de-bateaux', constructeur, 'Métier (Construction de bateaux)', testValue(get().party[0], constructeur) + modificateurDeDifficulte(retenue.difficulty!, '4e')]);
+      .toEqual(['r-cb', 'metier|construction-de-bateaux', constructeur, libelleDuTeste(constructeur, get().catalogue), testValue(get().party[0], constructeur) + modificateurDeDifficulte(retenue.difficulty!, '4e')]);
   });
 
   it('le Charpentier jette la réparation temporaire sans malus, à la Difficulté de la règle maison', () => {

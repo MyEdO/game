@@ -177,8 +177,8 @@ export type IdDeCompetenceOuDeTalent = string;
 /** Une Compétence ou une Caractéristique qu'un héros du groupe peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
-/** Une voie du Test de groupe d'une étape de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
- *  LDB 12 l.193 ; EDOC 08 l.27 */
+/** Une voie du Test de groupe de l'étape courante de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
+ *  LDB 12 l.195 ; EDOC 08 l.27 */
 export type IdDeVoie = string;
 /** Une offre nommée d'une entité de la scène courante (`ActionOfferte.id`, `actionsDe`). */
 export type IdDActionDEntite = string;
@@ -499,7 +499,7 @@ export const DESIGNATIONS = {
   },
   IdDeVoie: {
     mot: 'id de voie de Test',
-    lire: (s) => sansDoublon((s.pendingCascade?.participants ?? []).flatMap((st) => Object.keys(st.voies ?? {}))),
+    lire: (s) => Object.keys(s.pendingCascade?.participants[s.pendingCascade.cursor]?.voies ?? {}),
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);

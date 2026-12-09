@@ -1985,7 +1985,7 @@ export function poserLesParticipants(get: Get, set: Set, participants: readonly 
 }
 
 /** Le Test de groupe de l'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, se jette sur la voie
- *  `voie` : l'équipe que la porte y propose (`equipeProposee`) le jette. LDB 12 l.193 ; EDOC 08 l.27 */
+ *  `voie` : l'équipe que la porte y propose (`equipeProposee`) le jette. LDB 12 l.195 ; EDOC 08 l.27 */
 export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string): void {
   const lue = etapeDuReglage(get, stepId);
   const candidats = lue?.etape.voies?.[voie];
@@ -2034,7 +2034,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
  *  `FENETRE_DU_JET`), chacun là où il s'offre (`fermetureDuReglage`) : la sélection de ceux qui le jettent, et pour chaque
  *  membre qui peut y participer, l'équipe que son clic pose — sans lui s'il en est, avec lui sinon, lui seul quand il ne
  *  peut que jeter seul —, refusée avec sa raison ; la voie retenue parmi celles du Test. `null` là où aucun ne s'offre.
- *  PUR. LDB 12 l.187-200 ; LDB 12 l.193 ; #6561 */
+ *  PUR. LDB 12 l.187-200 ; LDB 12 l.195 ; #6561 */
 export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): { participants?: SelectionNommee; voie?: ChoixNomme<IdDeVoie> } | null {
   const pc = s.pendingCascade;
   const etape = pc?.participants[pc.cursor];

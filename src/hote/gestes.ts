@@ -126,7 +126,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   { lire: fenetreDIncantation, regle: duFlux('incantation', ['discret', 'formeConjuree', 'choixDeCibles', 'effetAuChoix', 'directionDePoussee', 'effetCritique', 'ciblesSupplementaires', 'carte', ...Object.values(REGLAGE_DE_L_AXE)]) },
   { lire: fenetreDuSoin },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
-  // retenue parmi celles du Test (LDB 12 l.193).
+  // retenue parmi celles du Test (LDB 12 l.195).
   { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },

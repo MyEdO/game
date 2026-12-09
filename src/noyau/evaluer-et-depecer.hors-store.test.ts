@@ -220,7 +220,7 @@ describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat je
     expect(recolter('griffon', 99, 30)).toEqual([]);
   });
 
-  it('une créature venimeuse : le Test se jette sur la seule Compétence admise que les joueurs retiennent, celle du meilleur présélectionnée ; LDB 12 l.193', () => {
+  it('une créature venimeuse : le Test se jette sur la seule Compétence admise que les joueurs retiennent, celle du meilleur présélectionnée ; LDB 12 l.195', () => {
     const empoisonneur = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 5 }, { id: 'metier', spec: 'empoisonneur', characteristic: 'dexterite', advances: 30 }] as never });
     const naturaliste = heros('b', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 20 }] as never });
     banc.setState({ party: [empoisonneur, naturaliste], pendingVictory: victoire({ defeated: [{ nom: fixtureText('Vouivre'), count: 1, creatureId: 'vouivre', enVue: true }] }) } as never);

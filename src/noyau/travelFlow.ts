@@ -858,10 +858,10 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * sur un même jet — la rangée APPLIQUÉE (`step.table.result`) et la ligne AFFICHÉE (`weatherFromRoll`,
  * qui lit les `min` authorés) divergeraient dès qu'une borne est éditée au Codex.
  * La saison du profil de voyage de la route (`saisonDuProfil`) choisit la TABLE, jamais un modificateur de dé. Le `mod`
- * de l'étape somme le décalage de la région de la route quand ce profil l'admet (`decalageMeteoDeLaRoute`, EDOC 08
- * l.62-66) et celui d'un événement (`TravelPlan.prochaineMeteo`,
- * EDOC 08 l.230), borné à la table (`clamp: 'plage'`, MyEdO/game#5490) ; la dernière rangée de chaque saison, ouverte
- * en haut, lit le résultat au-delà de la dernière face (EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235).
+ * de l'étape somme le décalage de la région de la route quand ce profil l'admet (`decalageMeteoDeLaRoute`,
+ * EDOC 08 l.62-66) et celui d'un événement (`TravelPlan.prochaineMeteo`, EDOC 08 l.230), borné à la table
+ * (`clamp: 'plage'`, MyEdO/game#5490) ; la dernière rangée de chaque saison, ouverte en haut, lit le résultat au-delà de
+ * la dernière face (EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
 

@@ -70,6 +70,7 @@ import type { IdDeVoie } from './designations';
 import {
   cleDuTeste,
   cranDuSoutien,
+  peutTenter,
   testValue,
   soutienDe,
   soutienDuMeneurEtendu,
@@ -627,14 +628,19 @@ export interface LigneDuGroupe {
 /** LA PORTE du Test de groupe (#6561) : les membres qui peuvent jeter `test`, chacun avec sa ligne montée et son
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
- *  un membre peut tenter (`voies`, par `cleDuTeste`), et la voie retenue (`voie`), celle du proposé de plus forte
- *  chance, dont sont le proposé et les candidats. LDB 12 l.187-200 ; LDB 12 l.193 ; EDOC 08 l.27 */
+ *  un membre peut tenter (`voies`, par `cleDuTeste`), celles que l'imposé peut tenter s'il en est, et la voie retenue
+ *  (`voie`), celle du proposé de plus forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
+ *  aucune subit le Test sur la seule voie retenue.
+ *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 08 l.27 */
 export function candidatsDuTest(
   groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[], ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
 ): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[]; voie?: IdDeVoie; voies?: Record<IdDeVoie, CandidatDuTest[]> } | null {
   if (Array.isArray(voies) && voies.length > 1) {
+    const { impose } = groupe;
+    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, v.test, cat)) : voies;
     const parVoie = new Map<IdDeVoie, NonNullable<ReturnType<typeof candidatsDuTest>>>();
-    for (const v of voies as readonly VoieDuTest[]) {
+    // LDB 12 l.195
+    for (const v of tentables.length ? tentables : voies) {
       const jeu = candidatsDuTest(groupe, [v], ligne, cat);
       const cle = jeu && cleDuTeste(garanti(jeu.propose.teste, 'voie', 'sujet de la voie du Test'));
       if (jeu && cle !== null && !parVoie.has(cle)) parVoie.set(cle, jeu);
@@ -644,7 +650,7 @@ export function candidatsDuTest(
     const retenue = maxBy([...parVoie], ([, jeu]) => chanceDuPropose(jeu))?.item;
     if (!retenue) return null;
     const [voie, jeu] = retenue;
-    return parVoie.size > 1 ? { ...jeu, voie, voies: Object.fromEntries([...parVoie].map(([cle, j]) => [cle, j.candidats])) } : jeu;
+    return parVoie.size > 1 && tentables.length ? { ...jeu, voie, voies: Object.fromEntries([...parVoie].map(([cle, j]) => [cle, j.candidats])) } : jeu;
   }
   const { membres, dansLaValeur, etendu, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
@@ -751,12 +757,12 @@ export const participantsDuJet = (porteur: { actorId?: string; support?: Support
 export const plusieursParticipants = (candidats: readonly CandidatDuTest[]): boolean => candidats.length > 1 || candidats.some((c) => c.lignes.length > 1);
 
 /** Les candidats du Test de groupe de l'étape `etape` : ceux de sa voie retenue quand elle porte des `voies`, sinon ceux
- *  qu'elle porte. LDB 12 l.193 ; #6561 */
+ *  qu'elle porte. LDB 12 l.195 ; #6561 */
 export const candidatsDeLEtape = (etape: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> | undefined): CandidatDuTest[] | undefined =>
   (etape?.voies && etape.voie !== undefined ? etape.voies[etape.voie] : etape?.candidats);
 
 /** Ce que l'étape d'un Test de groupe porte de son jeu (`candidatsDuTest`) : sa voie retenue et les candidats de chaque
- *  voie, sinon ses candidats là où plus d'un membre peut y participer (`plusieursParticipants`). LDB 12 l.193 ; #6561 */
+ *  voie, sinon ses candidats là où plus d'un membre peut y participer (`plusieursParticipants`). LDB 12 l.195 ; #6561 */
 const champsDuJeuDeGroupe = (jeu: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'>): Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> => {
   if (jeu.voies && jeu.voie !== undefined) return { voie: jeu.voie, voies: jeu.voies };
   return jeu.candidats && plusieursParticipants(jeu.candidats) ? { candidats: jeu.candidats } : {};
@@ -1852,7 +1858,7 @@ interface HostBase {
   /** Les candidats du Test de groupe que l'étape héberge (`candidatsDuTest`). #6561 */
   candidats?: CandidatDuTest[];
   /** La voie retenue et les candidats de chaque voie du Test de groupe à voies que l'étape héberge (`candidatsDuTest`).
-   *  LDB 12 l.193 */
+   *  LDB 12 l.195 */
   voie?: IdDeVoie;
   voies?: Record<IdDeVoie, CandidatDuTest[]>;
 }
