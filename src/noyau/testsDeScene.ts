@@ -39,12 +39,12 @@ import { recapDe } from './recapLine';
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
-    ouvrirLeTestEtendu: ({ stake, ...donnee }) => {
+    ouvrirLeTestEtendu: ({ stake, candidats, ...donnee }) => {
       set({ pendingExtendedTest: { ...donnee, total: 0, rounds: rangeesDuRound(donnee, 1) } });
       // Par la PORTE (#1262 V2 L4). Le mint vérifie que `pendingExtendedTest` est posé — il vient de
       // l'être, ligne au-dessus. L'enjeu vit sur l'ÉTAPE, que `CascadeModal` lit (`cur.stake`, #1117).
       const steps: BuiltCascadeStep[] = [];
-      pousseSi(steps, hostStep(get, { id: idDansLaSequence(get, 'ext-jet', 'test'), kind: 'jetEtendu', jet: 'testEtendu', actorId: donnee.actorId, meta: { differeLaSuite: true }, ...(stake ? { stake } : {}) }));
+      pousseSi(steps, hostStep(get, { id: idDansLaSequence(get, 'ext-jet', 'test'), kind: 'jetEtendu', jet: 'testEtendu', actorId: donnee.actorId, meta: { differeLaSuite: true }, ...(stake ? { stake } : {}), ...(candidats ? { candidats } : {}) }));
       if (steps.length) openSequence(get, set, { title: donnee.label, icon: 'interface/cle', purpose: 'test', steps });
     },
     // Enfoncer une porte à plusieurs (EDO Appendice 2) : flux multi PARALLÈLE (objet BE/B).
@@ -65,7 +65,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
 }
 
 /** Les réglages des Tests de scène (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase. */
-export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'enfoncerLaPorte' | 'test'> {
+export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'enfoncerLaPorte' | 'test' | 'testEtendu'> {
   return {
     enfoncerLaPorte: {
       /** L'arme de la rangée `heroId`, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 11 l.93 */
@@ -82,6 +82,9 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
       },
     },
     test: {
+      testeur: (id) => designerLeTesteur(get, set, id),
+    },
+    testEtendu: {
       testeur: (id) => designerLeTesteur(get, set, id),
     },
   };

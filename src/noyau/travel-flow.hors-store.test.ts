@@ -52,7 +52,7 @@ import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, tableStepDef } from './cascade';
-import { bandStep, monoStep, rollStep } from './rollSeam';
+import { bandStep, monoStep, rollStep, testeurDOffice } from './rollSeam';
 import {
   inexplique,
   soutienDe,
@@ -64,7 +64,7 @@ import {
   type PoseDe,
   lignesDeLApplier,
 } from './cascade.testkit';
-import { skillBaseValue, testValue, soutienDetail, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue, soutienDetail } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
@@ -878,17 +878,32 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('1ᵉʳ km : base NUE, Soutien NOMMÉ, aucune chip anonyme', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     expect(st.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(st)).toBe(picked.support.bonus);
     expect(st.target).toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(st)).toBe(0);
   });
 
+  it('le conducteur que le groupe désigne au 1ᵉʳ km garde les rênes au km suivant (LDB 12 l.189 ; EDOC 07 l.229)', () => {
+    ouvreJournee();
+    const st = () => get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    expect(st().actorId, 'le plus fort est proposé').toBe('lead');
+    get().jetRegler('cascade', 'testeur', 'aide', st().id);
+    expect(st().actorId).toBe('aide');
+    const designe = st();
+    const reussi = { ...designe, result: { roll: 5, target: designe.target!, sl: 3, success: true } } as typeof designe;
+    const aide = get().party.find((h) => h.id === 'aide')!;
+    const out = applierDe('rythmeForceATerre')!(get, set, reussi, aide, { steps: [reussi], index: 0 });
+    const km2 = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerre')!;
+    expect(km2.actorId).toBe('aide');
+    expect(km2.candidats, 'le conducteur ne se désigne qu’une fois').toBeUndefined();
+  });
+
   it('2ᵉ km : le −10/km est NOMMÉ une seule fois et la cible ne le compte pas deux fois (B1)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     // Le km courant RÉUSSIT → l'applier insère le km suivant (`galloped = 1`, pénalité −10).
     const reussi = { ...st, result: { roll: 5, target: st.target!, sl: 3, success: true } } as typeof st;
     const out = applierDe('rythmeForceATerre')!(get, set, reussi, get().party[0], { steps: [reussi], index: 0 });
@@ -971,7 +986,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     // Échec STUPÉFIANT (−6 DR) : l'applier tire le Tableau des problèmes ; sur « Incontrôlable » il
     // insère la reprise de contrôle. Les autres tirages n'en insèrent pas — on cherche la graine qui
     // produit le cas, sans stub (le d100 vit dans `battleRng`).

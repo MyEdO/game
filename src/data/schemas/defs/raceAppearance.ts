@@ -9,9 +9,12 @@ import { surchargeDeGabaritSchema } from './gabarits';
 export const file = 'raceAppearance.json';
 export const famille = 'entite';
 
-/** Les allures d'un corps humanoïde : debout, voûté, en brute massive ou en os. */
-const LIBELLES_DES_ALLURES = { debout: 'Debout', voute: 'Voûtée', brute: 'Brute', os: 'Os' } as const;
-const allureSchema = enumNomme(LIBELLES_DES_ALLURES);
+/** Les allures d'un corps humanoïde autres que debout : voûté, en brute massive ou en os. */
+const LIBELLES_DES_AUTRES_ALLURES = { voute: 'Voûtée', brute: 'Brute', os: 'Os' } as const;
+/** Une allure autre que debout, celle d'une coupe de pièce (`allures` de `defs/garde-robe.ts`). */
+export const autreAllureSchema = enumNomme(LIBELLES_DES_AUTRES_ALLURES);
+/** Les allures d'un corps humanoïde : debout ou une autre. */
+const allureSchema = enumNomme({ debout: 'Debout', ...LIBELLES_DES_AUTRES_ALLURES });
 /** L'allure d'une race, `debout` si elle n'en déclare pas. */
 export type Allure = z.output<typeof allureSchema>;
 
@@ -38,7 +41,7 @@ const doc = document(
     allure: { label: 'Allure', hint: 'La silhouette du corps : debout, voûtée, brute ou en os ; absente, debout' },
     nu: { label: 'Nu', hint: 'Sans tenue de race, le membre de la race ne porte aucune tenue, pas même la tenue par défaut' },
     coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que tout membre de la race porte en plus de celle de sa tenue, la barbe par exemple' },
-    tenue: { label: 'Tenue', hint: 'La tenue que porte tout membre de la race sans tenue de carrière, et dont les variantes de pièces s’appliquent à toute pièce qu’il porte' },
+    tenue: { label: 'Tenue', hint: 'La tenue que porte tout membre de la race sans tenue de carrière' },
     corps: { label: 'Corps', hint: 'La peau dessinée de la race, partie par partie ; absente, la peau unie de son allure' },
   },
   {

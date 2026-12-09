@@ -327,6 +327,7 @@ function brancherLesClics(ecran: HTMLElement) {
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
   addEventListener('resize', () => {
+    if (scene === ecran) mettreALEchelle();
     if (enCours?.scene === ecran) ajusterLeRecit();
   });
 }

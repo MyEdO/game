@@ -850,7 +850,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
 /**
  * SECOND CLIQUET — l'ANGLE MORT du premier (#1153, déclaré au commit 57860131). Une étape-jet peut
  * être montée à la main SANS jamais écrire d'arithmétique : `base: best.value` + `target = base`, la
- * Difficulté et le Soutien fondus dans un helper de cible (`exposureTarget`) ou dans `partyAssisted`.
+ * Difficulté et le Soutien fondus dans un helper de cible (`exposureTarget`) ou dans la valeur soutenue du testeur.
  * `LIGNE_RX` ne voit rien, et `inexplique` non plus (0 − 0 = 0) : la ligne ment en silence.
  *
  * Ce qu'on mesure ici est STRUCTUREL, pas lexical : un littéral d'objet qui pose `kind:` ET `target:`
@@ -993,7 +993,7 @@ describe('CLIQUET 2 — une étape-JET ne se monte plus à la main, même sans a
 
   it('le scanner VOIT bien la famille qu’il prétend mesurer (les 5 sites de restFlow d’avant migration)', () => {
     // Preuve de couverture sur PIÈCE : le montage à base FONDUE tel qu'il s'écrivait (abri de fortune,
-    // Soutien de `partyAssisted` fondu, cible = base) — invisible au premier cliquet ET à `inexplique`.
+    // Soutien du testeur fondu, cible = base) — invisible au premier cliquet ET à `inexplique`.
     const avant = `
       steps.push({ id: 'abri', kind: 'abri-de-fortune', actorId: best.actor.id, label: 'Abri de fortune',
         rollLabel: 'Survie en extérieur', base: best.value, difficulty: 'intermediaire', target: best.value,

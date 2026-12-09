@@ -843,6 +843,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  nomDeLaRoute,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
   placeById,

@@ -186,20 +186,28 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().pendingSeaActivities).toBeTruthy();
   });
 
-  it('la semaine validée — Cartographie réussie → une Carte marine sur le héros', async () => {
+  it('la semaine validée — Cartographie réussie → la Carte marine de la route sur le héros, valant ses DR en CO (MDG 15 l.290)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     // Un cartographe hors pair : Métier (Cartographe) à 90.
     (heroes[0] as Combatant).skills = [{ id: 'metier', spec: 'cartographe', advances: 60 } as never];
     (heroes[0] as Combatant).characteristics = { ...heroes[0].characteristics, dexterite: 40 };
-    set({ party: [...heroes], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    set({ party: [...heroes], travelPlan: plan, pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
     // Seam de jet (#273 Étape 2) : Cartographie est une étape de CASCADE influençable —
     // La validation de la semaine ouvre `pendingCascade`, à dérouler (`runSeaActivities`).
     jouerLaSemaine(get, { [heroes[0].id]: { activityId: 'cartographie' } });
+    let jet: { success: boolean; sl: number } | undefined;
+    const desabonner = banc.subscribe((etat) => {
+      const etape = etat.pendingCascade?.participants.find((p) => p.meta?.activityId === 'cartographie' && p.result);
+      jet = etape?.result ?? jet;
+    });
     await runSeaActivities();
+    desabonner();
     const owner = get().party[0];
     const chart = (owner.items ?? []).find((it) => it.trappingId === 'carte-marine');
-    expect(chart?.trappingId).toBe('carte-marine');
+    expect(jet?.success, 'prémisse : la Cartographie réussit').toBe(true);
+    expect([chart?.spec, chart?.price]).toEqual(['r1', { gold: Math.max(0, jet!.sl), silver: 0, brass: 0 }]);
     expect(get().pendingRest).toBeTruthy(); // la halte de nuit suit la confirmation
     expect(get().pendingSeaActivities).toBeNull();
   });
