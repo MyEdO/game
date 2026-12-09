@@ -7,9 +7,10 @@
  * du texte `maison` se clôt par « ; équipement : … », chaque objet sous le libellé de sa fiche (`trappings.json`).
  *
  * ENTRÉES : écrite — `src/data/plans-de-carriere.json` ; lue — `src/data/trappings.json` (libellés).
- * FORME D'AVANT SEULE : un niveau qui porte déjà une clé dans `equipement` est laissé tel quel.
- * FAIL-FAST — avant toute écriture, sortie 1 : un fichier hors de son formatage ; un plan ou un objet absent ; un segment
- * « Niveau N » introuvable ou qui nomme déjà un équipement.
+ * FORME D'AVANT SEULE (`scripts/migrations/lib/formeDAvant.mjs`) : un plan absent, un niveau qui porte déjà une clé dans
+ * `equipement`, un niveau dont un objet est absent du catalogue, ou dont le segment « Niveau N » du texte `maison` est
+ * introuvable ou nomme déjà un équipement, est laissé tel quel, sans faute.
+ * FAIL-FAST — avant toute écriture, sortie 1 : un fichier hors de son formatage.
  * IDEMPOTENT : rejouée sur l'état final, aucun geste n'est à faire et rien ne s'écrit.
  */
 import fs from 'node:fs';
@@ -70,13 +71,14 @@ const enumerer = (mots) => (mots.length < 2 ? mots.join('') : `${mots.slice(0, -
 let gestes = 0;
 for (const [id, niveaux] of Object.entries(AJOUTS)) {
   const plan = plans.find((p) => p.id === id);
-  if (!plan) arreter(`${REL} › ${id} absent`);
+  if (!plan) continue;
   for (const [niveau, ids] of Object.entries(niveaux)) {
     if (plan.equipement[niveau] !== undefined) continue;
-    const noms = ids.map((o) => labels.get(o) ?? arreter(`${TRAPPINGS} › ${o} absent`));
+    const noms = ids.map((o) => labels.get(o));
+    if (noms.some((n) => n === undefined)) continue;
     const segment = new RegExp(`(Niveau ${niveau} : (?:(?!Niveau \\d).)*?)(\\. (?:Niveau ${Number(niveau) + 1} :|#))`, 's');
     const trouve = plan.maison.match(segment);
-    if (!trouve || trouve[1].includes('équipement :')) arreter(`${REL} › ${id} : segment « Niveau ${niveau} » introuvable ou déjà équipé`);
+    if (!trouve || trouve[1].includes('équipement :')) continue;
     plan.maison = plan.maison.replace(segment, `$1 ; équipement : ${enumerer(noms)}$2`);
     plan.equipement[niveau] = ids.map((o) => ({ id: o }));
     gestes++;
