@@ -165,7 +165,7 @@ const LIVRE = {
     {
       id: SOURCEE, type: 'lieux-services', label: 'Entreprise à Sources de fixture', creanciers: [PRETEUR], niveaux: [
         { ...niveau(N1), apporte: { sources: [sourceNeuve(S_OR, 'intimidation', 'or', 2), sourceNeuve(S_BRONZE, 'charme', 'bronze', 1), sourceNeuve(S_ALTERNE, 'charme', 'or', 3, true)] } },
-        { ...niveau(N1), apporte: { sources: [{ id: S_BRONZE, statut: statut('argent', 1) }, { id: S_OR, statut: statut('argent', 5) }], releveAuChoix: statut('or', 4) } },
+        { ...niveau(N1), apporte: { releves: [{ id: S_BRONZE, statut: statut('argent', 1) }, { id: S_OR, statut: statut('argent', 5) }], releveAuChoix: statut('or', 4) } },
       ],
     },
   ],
@@ -691,9 +691,9 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
     const neuve = sourceNeuve('neuve-de-fixture', 'charme', 'bronze', 1);
     const { tests: _, ...sansTests } = neuve;
     expect([
-      parse({ ...niveau(N1), apporte: { sources: [neuve] } }, { ...niveau(N1), apporte: { sources: [{ id: neuve.id, statut: statut('argent', 1) }] } }),
+      parse({ ...niveau(N1), apporte: { sources: [neuve] } }, { ...niveau(N1), apporte: { releves: [{ id: neuve.id, statut: statut('argent', 1) }] } }),
       parse({ ...niveau(N1), apporte: { sources: [sansTests] } }),
-      parse({ ...niveau(N1), apporte: { sources: [neuve] } }, { ...niveau(N1), apporte: { sources: [{ id: 'absente-de-fixture', statut: statut('argent', 1) }] } }),
+      parse({ ...niveau(N1), apporte: { sources: [neuve] } }, { ...niveau(N1), apporte: { releves: [{ id: 'absente-de-fixture', statut: statut('argent', 1) }] } }),
     ]).toEqual([true, false, false]);
   });
 

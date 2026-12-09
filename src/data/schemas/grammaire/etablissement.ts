@@ -7,13 +7,11 @@ import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
 import {
   champsDeSourceNeuve,
-  erreurDeLaFormeACle,
   executeesDe,
   mecaniqueDe,
   prixSchema,
   REGIMES_DU_MONDE,
   sourceNeuveSchema,
-  variante,
 } from './mecanique';
 import { conditionCondCtxSchema } from './campagne';
 import { maisonSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
@@ -32,31 +30,29 @@ const sejourSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ops: executeesDe(mecaniqueDe(REGIMES_DU_MONDE).gameOp),
 }), { when: { label: 'condition' }, ops: { label: 'opérations' } }), ADMISSION);
 
-/** Une Source de revenu qu'apporte un niveau : neuve, son nom, les Tests de gain qu'elle suggère, sans Difficulté (celle
- *  des Revenus vaut), son Statut, et si elle ne sert qu'un interlude sur deux (`alterne`) ; ou, d'un `id` qu'un niveau
- *  inférieur ouvre, le Statut auquel ce niveau la relève (`statut` seul). Le validateur des niveaux juge qu'une Source
- *  neuve n'est pas déjà ouverte et qu'un relevé l'est (`niveauxDEtablissementSchema`) ; une Source refusée l'est par le
- *  message de la forme que désigne la présence de `tests`. ADE3 06 l.40, l.46 ; ADE3 18 l.27 ; ADE3 19 l.25 */
+/** Une Source de revenu qu'ouvre un niveau : son nom, les Tests de gain qu'elle suggère, sans Difficulté (celle des
+ *  Revenus vaut), son Statut, et si elle ne sert qu'un interlude sur deux (`alterne`). ADE3 06 l.40 ; ADE3 18 l.27 ;
+ *  ADE3 19 l.25 */
 const metaDeSourceNeuve = metaDesChamps(sourceNeuveSchema, { exigees: true });
-const sourceDeRevenuSchema = z.union([
-  variante('Source neuve', structureDuDomaine(nommerChamps(z.strictObject({ ...champsDeSourceNeuve, alterne: z.literal(true).optional() }),
-    { ...metaDeSourceNeuve, alterne: { label: 'un interlude sur deux' } }), ADMISSION)),
-  variante('Statut relevé', structureDuDomaine(nommerChamps(z.strictObject({ id: champsDeSourceNeuve.id, statut: champsDeSourceNeuve.statut }),
-    { id: metaDeSourceNeuve.id, statut: metaDeSourceNeuve.statut }), ADMISSION)),
-], { error: erreurDeLaFormeACle('tests', 0) });
+const sourceDeRevenuSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...champsDeSourceNeuve, alterne: z.literal(true).optional() }),
+  { ...metaDeSourceNeuve, alterne: { label: 'un interlude sur deux' } }), ADMISSION);
+/** Le Statut auquel un niveau relève la Source `id` qu'un niveau inférieur ouvre. ADE3 06 l.46 */
+const releveDeSourceSchema = structureDuDomaine(nommerChamps(z.strictObject({ id: champsDeSourceNeuve.id, statut: champsDeSourceNeuve.statut }),
+  { id: metaDeSourceNeuve.id, statut: metaDeSourceNeuve.statut }), ADMISSION);
 export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
 
 /** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, son apport au ravitaillement du
  *  lieu (`ravitaillementDuLieu`, positif s'il nourrit, négatif s'il consomme), ce que vaut un séjour au lieu
- *  (`auSejour`), les Sources de revenu qu'il ouvre ou relève (`sources`), et le Statut auquel il relève une Source au
+ *  (`auSejour`), les Sources de revenu qu'il ouvre (`sources`) ou relève (`releves`), et le Statut auquel il relève une Source au
  *  choix de qui le développe (`releveAuChoix`). Lustria 86 l.30, l.82, l.90, l.100 ; ADE3 06 l.40, l.46 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
   ravitaillement: z.number().int().optional(),
   auSejour: sejourSchema.optional(),
   sources: listeCle(sourceDeRevenuSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des Sources en déclare au moins une.' } }).optional(),
+  releves: listeCle(releveDeSourceSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des relevés en déclare au moins un.' } }).optional(),
   releveAuChoix: statutSchema.optional(),
-}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releveAuChoix: { label: 'relève une Source au choix' } }), ADMISSION);
+}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' } }), ADMISSION);
 export type ApportDuNiveau = z.output<typeof apportDuNiveauSchema>;
 
 /** Le crédit d'un niveau, en sous de cuivre : l'apport minimal des héros qui empruntent le reste de son coût à un
@@ -91,13 +87,13 @@ export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
 export const niveauxDEtablissementSchema = z.array(niveauDEtablissementSchema).min(1).superRefine((niveaux, ctx) => {
   const ouvertes = new Set<string>();
   niveaux.forEach((niveau, k) => {
-    const sources = niveau.apporte?.sources ?? [];
-    sources.forEach((source, i) => {
-      if (('tests' in source) === ouvertes.has(source.id)) {
-        ctx.addIssue({ code: 'custom', path: [k, 'apporte', 'sources', i, 'id'], message: 'tests' in source ? `Source ${source.id} : déjà ouverte à un niveau inférieur` : `relevé ${source.id} : aucune Source de ce nom à un niveau inférieur` });
-      }
+    (niveau.apporte?.releves ?? []).forEach((releve, i) => {
+      if (!ouvertes.has(releve.id)) ctx.addIssue({ code: 'custom', path: [k, 'apporte', 'releves', i, 'id'], message: `relevé ${releve.id} : aucune Source de ce nom à un niveau inférieur` });
     });
-    for (const source of sources) ouvertes.add(source.id);
+    (niveau.apporte?.sources ?? []).forEach((source, i) => {
+      if (ouvertes.has(source.id)) ctx.addIssue({ code: 'custom', path: [k, 'apporte', 'sources', i, 'id'], message: `Source ${source.id} : déjà ouverte à un niveau inférieur` });
+    });
+    for (const source of niveau.apporte?.sources ?? []) ouvertes.add(source.id);
   });
 });
 

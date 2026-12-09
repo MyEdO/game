@@ -137,10 +137,6 @@ const REGIMES_DES_LISTES = new WeakMap<object, RegimeDeListe>();
 /** La variante `noeud` d'une union (`Condition`, `Flow`, sélecteur, fenêtre, cible, objectif de victoire), nommée
  *  `label` à l'affichage. */
 export const variante = <T extends z.ZodType>(label: string, noeud: T): T => nommerNoeud(noeud, { label });
-/** L'erreur d'une union de deux formes : le message de la forme d'indice `siPresente` quand l'entrée porte la clé `cle`,
- *  de l'autre sinon. */
-export const erreurDeLaFormeACle = (cle: string, siPresente: 0 | 1) => (iss: { input?: unknown }): string | undefined =>
-  (iss as { errors?: readonly (readonly { message: string }[])[] }).errors?.[estObjet(iss.input) && cle in iss.input ? siPresente : 1 - siPresente]?.[0]?.message;
 
 /** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. */
 export function regimeDeListe(noeud: unknown): RegimeDeListe | undefined {
@@ -576,7 +572,7 @@ const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
  *  ADE3 09 l.39 */
 export const prixDuChoixSchema = nommerChamps(z.strictObject({
   montant: z.union([nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant), montantDeLEntrepriseSchema], {
-    error: erreurDeLaFormeACle('deLEntreprise', 1),
+    error: (iss) => (iss as { errors?: readonly (readonly { message: string }[])[] }).errors?.[estObjet(iss.input) && 'deLEntreprise' in iss.input ? 1 : 0]?.[0]?.message,
   }),
   objets: objetsDuPrixSchema.optional(),
   payeur: payeurSchema,

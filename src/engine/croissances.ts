@@ -70,14 +70,14 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
 
 /** L'apport `cle` du niveau atteint `niveau` d'une sorte aux `niveaux` : celui que fixe le plus haut niveau atteint qui en
  *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau qui ÉCRASE celui des niveaux inférieurs ;
- *  les Sources de revenu (`sources`, `releveAuChoix`), qui se CUMULENT, se lisent par `sourcesAtteintes`. Lustria 86 l.30 */
-export const apportAtteint = <K extends Exclude<keyof ApportDuNiveau, 'sources' | 'releveAuChoix'>>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
+ *  les Sources de revenu (`sources`, `releves`, `releveAuChoix`), qui se CUMULENT, se lisent par `sourcesAtteintes`. Lustria 86 l.30 */
+export const apportAtteint = <K extends Exclude<keyof ApportDuNiveau, 'sources' | 'releves' | 'releveAuChoix'>>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
   (niveaux ?? []).slice(0, niveau ?? 0).reduce<ApportDuNiveau[K] | undefined>((apport, n) => n.apporte?.[cle] ?? apport, undefined);
 
 /** Une Source de revenu d'un établissement au niveau qu'il atteint : son nom, ses Tests de gain, son Statut, si elle ne
  *  sert qu'un interlude sur deux, et le modificateur de ses Tests de gain avec la rangée qui l'a posé (`mod`). ADE3 06 l.40 ;
  *  ADE3 09 l.67 */
-export type SourceAtteinte = Extract<SourceDeRevenu, { tests: unknown }> & { mod?: { mod: number; rangee: string } };
+export type SourceAtteinte = SourceDeRevenu & { mod?: { mod: number; rangee: string } };
 
 /** Les Sources de revenu du niveau atteint `niveau` d'une sorte aux `niveaux`, dont la Source que relève au choix chaque
  *  niveau qui en relève une est `relevesChoisis[k]` (niveau k) : celles que les niveaux 1 à `niveau` ouvrent, dans leur
@@ -93,21 +93,17 @@ export function sourcesAtteintes(
     if (source && statut) parId.set(source.id, { ...source, statut: meilleur(source.statut, statut) });
   };
   (niveaux ?? []).slice(0, niveau ?? 0).forEach((n, k) => {
-    for (const s of n.apporte?.sources ?? []) {
-      if ('tests' in s) parId.set(s.id, { id: s.id, label: s.label, tests: s.tests, statut: s.statut, ...(s.alterne ? { alterne: true } : {}) });
-      else relever(s.id, s.statut);
-    }
+    for (const s of n.apporte?.sources ?? []) parId.set(s.id, { id: s.id, label: s.label, tests: s.tests, statut: s.statut, ...(s.alterne ? { alterne: true } : {}) });
+    for (const r of n.apporte?.releves ?? []) relever(r.id, r.statut);
     relever(relevesChoisis[k + 1], n.apporte?.releveAuChoix);
   });
   return [...parId.values()];
 }
 
-/** Les Sources de revenu neuves que déclarent les niveaux des sortes d'établissement du catalogue `cat`
- *  (`apporte.sources`), dans l'ordre du catalogue ; un relevé n'en nomme aucune. SEULE lecture des Sources du catalogue.
- *  PUR. ADE3 06 l.40 ; ADE3 15 l.27 ; ADE3 19 l.29 */
-export const sourcesDuCatalogue = (cat: Catalogue): Extract<SourceDeRevenu, { tests: unknown }>[] =>
-  collectionDuCatalogue('lieuxServices', cat)
-    .flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => (n.apporte?.sources ?? []).filter((s) => 'tests' in s)));
+/** Les Sources de revenu qu'ouvrent les niveaux des sortes d'établissement du catalogue `cat` (`apporte.sources`), dans
+ *  l'ordre du catalogue. SEULE lecture des Sources du catalogue. PUR. ADE3 06 l.40 ; ADE3 15 l.27 ; ADE3 19 l.29 */
+export const sourcesDuCatalogue = (cat: Catalogue): SourceDeRevenu[] =>
+  collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => n.apporte?.sources ?? []));
 
 /** L'op `o` laisse-t-elle son sort à la Bénédiction d'un établissement (`PlaceService.benediction`) : un `sortOuvert` sans
  *  `spell`, un jeton `deLaBenediction`. Lustria 86 l.82 ; Lustria 88 l.27 */
