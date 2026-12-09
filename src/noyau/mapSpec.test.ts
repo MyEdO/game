@@ -53,7 +53,7 @@ const CAT = catalogueDeTest({
     {
       id: 'mur-en-pierre', type: 'structureAppearance', label: 'Mur crénelé du plan de test', kit: 'moellons',
       face: '#665544', post: '#554433',
-      parapet: { heightLevelFrac: 0.32, merlonCount: 5, merlonStep: 2, merlonHeightPx: 6, bandThickPx: 2.4, parapetBandFrac: 0.72, arasePx: 3 },
+      parapet: { heightLevelFrac: 0.32, epaisseurM: 0.4, merlonM: 1.2, creneauM: 0.8, merlonHeightPx: 6, cordonM: 0.1, cordonSaillieM: 0.06, arasePx: 3 },
     },
   ],
   'structures.json': [

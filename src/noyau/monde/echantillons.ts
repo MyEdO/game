@@ -2,10 +2,9 @@
  * LES ÉCHANTILLONS DU MONDE (#3802) : ce que le jeu dessine en 3D hors des modèles servis, famille par famille (chaque
  * décor, chaque sol, chaque matière de relief et de toit, chaque apparence de mur), chacun posé dans une scène que
  * bâtissent les écrivains de l'éditeur (`sceneEdit`) et dessiné par les lecteurs que le jeu sert à son hôte : le volume
- * (`volumeDuMonde`), les arêtes (`aretesDeLaScene`) et les couronnes tombées du plateau (`plateauDeLaScene`), les nappes de toit
+ * (`volumeDuMonde`), les arêtes (`aretesDeLaScene`), les nappes de toit
  * (`toitsDuMonde`) et les couronnes crénelées (`couronnesDuMonde`).
  */
-import { meteoDuLieu } from '../meteoDuLieu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
@@ -32,7 +31,7 @@ import { memoByDeps, memoParIdentite } from '../../lib/memoParIdentite';
 import { HORS_PROJET } from './idsDEntites';
 import { METRES_PER_LEVEL, STEP_MAX_M } from './relief';
 import { estAbsent, terrainBuilt, terrainKitDEscalier, terrainSolidHeightM } from './terrain';
-import { aretesDeLaScene, plateauDeLaScene, type AreteDessinee } from './aretes';
+import { aretesDeLaScene, type AreteDessinee } from './aretes';
 import { cotesDeMarchesDeLaScene, type CoteDeMarches } from './cotesDeMarches';
 import { piecesDeToitDeLaScene, type PieceDeToitPosee } from './piecesDeToit';
 import { couronnesDuMonde, toitsDuMonde, volumeDuMonde, type NappeDuMonde, type VolumeDuMonde } from './volume/volume';
@@ -51,7 +50,7 @@ export interface FamilleDEchantillons {
 }
 
 /** Un échantillon dessiné : ce que le jeu sert à son hôte pour une scène, son volume, ses arêtes, ses côtés de
- *  marches, ses pièces de toit, ses nappes de toit, ses couronnes crénelées et celles qui tombent avec leur mur. */
+ *  marches, ses pièces de toit, ses nappes de toit et ses couronnes crénelées. */
 export interface EchantillonDessine {
   monde: VolumeDuMonde;
   aretes: AreteDessinee[];
@@ -59,7 +58,6 @@ export interface EchantillonDessine {
   piecesDeToit: PieceDeToitPosee[];
   toits: NappeDuMonde[];
   couronnes: NappeDuMonde[];
-  couronnesAbattues: string[];
 }
 
 /** Le bord, en cases, laissé autour de ce qu'un échantillon montre. */
@@ -215,6 +213,5 @@ export function echantillonDessine(famille: FamilleDEchantillon, id: string, cat
 export function echantillonDessine(familleOuScene: FamilleDEchantillon | Scene, idOuDecors: string | ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EchantillonDessine {
   const scene = typeof familleOuScene === 'string' ? sceneDEchantillon(familleOuScene, idOuDecors as string, cat) : familleOuScene;
   const decorsServis = typeof idOuDecors === 'string' ? undefined : idOuDecors;
-  const { couronnesAbattues } = plateauDeLaScene(scene, meteoDuLieu({ scene, travelPlan: null }), [], 'immersion', cat);
-  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene, cat), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
+  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene, cat), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat) };
 }

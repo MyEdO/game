@@ -140,7 +140,7 @@ func _conforme(ouvert: Node, pont: PontFige, cle: String, reponse: Dictionary, g
 		triangles = _triangles_peints(reponse),
 		aretes = reponse.aretes.size(),
 		toits = reponse.toits.size(),
-		couronnes = reponse.couronnes.size() - reponse.couronnesAbattues.size(),
+		couronnes = reponse.couronnes.size(),
 	}
 	_verifier(publie is Dictionary and attendu.keys().all(func(k: String) -> bool: return int(publie[k]) == attendu[k] if attendu[k] is int else publie[k] == attendu[k]), "%s : échantillon publié %s, attendu %s" % [geste, publie, attendu])
 	var poses := (ouvert.get_node("Echantillon/Scene/Modeles") as MontageDesModeles).poses().size()

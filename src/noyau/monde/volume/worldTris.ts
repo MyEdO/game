@@ -431,7 +431,7 @@ export interface FaceGeom {
  *  extérieure : il n'y a pas de côté à choisir, un
  *  seul volume est visible des deux bords. Profondeur NULLE ⇒ plan unique au médian, et le sens rendu
  *  est celui que la FACE déclare (`Face.oriented`) : une face qui ferme déjà un volume (décor
- *  volumique) porte son dehors dans son parcours, une face qui n'en déclare aucun n'a pas de sens à
+ *  volumique, couronne d'un parcours) porte son dehors dans son parcours, une face qui n'en déclare aucun n'a pas de sens à
  *  propager — il serait arbitraire, et la carte d'ombre le suivrait. */
 export function faceQuadsOriented(face: Face, mpt: number, depthM?: number): { quads: WorldPoly[]; oriented: boolean } {
   const poly = facePoly(face, mpt);

@@ -12,7 +12,7 @@
 ## priorité les plaques des cibles du clic (`case_sous`), et le point de la carte touché, et le point de l'écran d'un lieu ;
 ## il pose les plaques de surbrillance et les
 ## noms que lui passe qui l'instancie, l'arête choisie, les nappes de toit du volume, chacune levée quand le groupe est
-## dessous, ses couronnes crénelées, chacune cachée quand son mur tombe, ses arêtes dégagées, abattues sous le cran de
+## dessous, ses arêtes dégagées, abattues avec leur couronne crénelée sous le cran de
 ## la caméra (`cacher_le_bati`), la météo par son nœud `Meteo` (`poser_la_meteo`) et le calque de référence de l'éditeur ; tout autre chose
 ## posée sur le monde appartient à qui l'instancie.
 class_name Monde
@@ -161,13 +161,11 @@ func son_de_la_meteo() -> AudioStreamPlayer:
 
 
 ## Chaque nappe de toit que `toits_leves` nomme (`plateau.toitsLeves`) cachée à la caméra (`VolumeDeScene.cacher`),
-## chaque couronne que `couronnes_abattues` nomme (`plateau.couronnesAbattues`) retirée
-## (`VolumeDeScene.retirer_les_couronnes`), et chaque arête que le groupe dégage
+## et chaque arête que le groupe dégage
 ## (`aretes_degagees`, `plateau.aretesDegagees`) abattue avec sa couronne sous le regard de la caméra
 ## (`_abattre_les_aretes`) ; montrées sinon.
-func cacher_le_bati(toits_leves: Array, couronnes_abattues: Array, aretes_degagees: Array) -> void:
+func cacher_le_bati(toits_leves: Array, aretes_degagees: Array) -> void:
 	_toits_leves = toits_leves
-	volume.retirer_les_couronnes(couronnes_abattues)
 	_aretes_degagees.clear()
 	for a in aretes_degagees:
 		_aretes_degagees[a.cle] = a.abattueSous.map(func(cran: Variant) -> int: return int(cran))
@@ -620,15 +618,15 @@ func _zoomer(sens: float) -> void:
 ## d'instances, retirées par leur clé (`plateau.aretesDegagees`).
 
 ## @contrat Vue
-## Les nappes retirées (`plateau.toitsLeves`), les arêtes retirées (`plateau.aretesDegagees`) et les couronnes crénelées
-## tombées avec leur mur abattu (`plateau.couronnesAbattues`), `Monde.cacher_le_bati` les cache à la caméra : les
+## Les nappes retirées (`plateau.toitsLeves`) et les arêtes retirées (`plateau.aretesDegagees`), `Monde.cacher_le_bati` les cache à la caméra : les
 ## nappes, et chaque arête retirée sous le cran de la caméra (`MiseEnPage.rotation_iso`) avec sa couronne, revue à
 ## chaque quart de tour ; de chaque nappe et de chaque couronne, l'instance vue cachée, son instance en ombre seule
 ## (`SHADOWS_ONLY`) gardée (`VolumeDeScene._cacher_sous`), chaque arête hors du compte visible des instances vues de son
 ## groupe, les instances en ombre seule du groupe entières (`VolumeDeScene._ecrire_les_instances`). Le regard ne change
 ## que ce que voit la caméra, jamais l'éclairage : sous un toit levé, l'intérieur reste à l'ombre (recette
-## `projet/recettes/ombres-du-regard.gd`) ; une couronne abattue, tombée avec son mur, disparaît
-## (`VolumeDeScene.retirer_les_couronnes`), son ombre avec elle.
+## `projet/recettes/ombres-du-regard.gd`) ; une couronne tombée avec son mur abattu quitte le manifeste du monde
+## (`couronnes`, `plateau.cleDuMonde`), et l'arbre avec lui (`VolumeDeScene.reconcilier`), les couronnes de ses voisins
+## reçues refermées.
 
 ## @contrat Monde
 ## Le volume de la scène (`projet/scenes/VolumeDeScene.tscn`, `VolumeDeScene`, #3802), que le monde
