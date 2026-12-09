@@ -64,26 +64,20 @@ function pilote(o: PartieDeLHote) {
   return { exiger, envoyer, drainer };
 }
 
-/** Un cas de l'après-bataille gagnée : le chef adverse tombé sous le groupe et les PX du solde, un Destin dépensé de la
- *  bataille, une séquelle ; le Destin se retrouve à la fin de la semaine, la séquelle au retour de la sauvegarde. */
+/** Un cas de l'après-bataille gagnée à sa `graine` : le chef adverse tombé sous le groupe et les PX du solde, un Destin
+ *  dépensé de la bataille, une séquelle ; le Destin se retrouve à la fin de la semaine, la séquelle au retour de la sauvegarde. */
 interface ApresLaBataille {
-  chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
+  graine: number; chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
 }
 
-/** Les cas de l'après-bataille, chacun cherché parmi `GRAINES_DE_L_APRES_BATAILLE`. */
+/** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
-  { chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 1, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
+  { graine: 37, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
-/** Les graines où chaque cas de l'après-bataille se cherche. */
-const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 60 }, (_, i) => i + 1);
-/** Le cas de chaque graine déjà jouée de l'après-bataille ; `null` : pas une victoire. */
-const casDesGraines = new Map<number, Omit<ApresLaBataille, 'pxDuSolde'> | null>();
-const memeCas = (a: Omit<ApresLaBataille, 'pxDuSolde'> | null | undefined, b: ApresLaBataille) =>
-  !!a && a.chefTombe === b.chefTombe && a.destinDepense === b.destinDepense && a.sequelle === b.sequelle;
 
 /** La nuit qui suit la bataille de `o`, jouée sur sa sauvegarde relue après la relève des morts, laisse-t-elle un blessé
  *  au groupe : sans lui, la guérison de l'interlude (CRB 044 l.19) ne prouve rien. */
@@ -102,31 +96,34 @@ function blesseApresLaNuit(o: PartieDeLHote): boolean {
   }
 }
 
-/** La première graine de `GRAINES_DE_L_APRES_BATAILLE` dont la bataille est gagnée dans le cas `attendu` et laisse un
- *  blessé après la nuit (`blesseApresLaNuit`), sa partie laissée ouverte après la bataille : la bande adverse, ses
- *  possessions, le Destin de chaque héros à la fin de la bataille, le chef adverse ; le test échoue si aucune. */
+/** La bataille de la graine du cas `attendu`, exigée gagnée dans ce cas, avec un vaincu à butin et un blessé après la nuit
+ *  (`blesseApresLaNuit`), sa partie laissée ouverte après la bataille : la bande adverse, ses possessions, le Destin de
+ *  chaque héros à la fin de la bataille, le chef adverse. */
 function batailleGagneeDuCas(attendu: ApresLaBataille) {
-  for (const graine of GRAINES_DE_L_APRES_BATAILLE) {
-    if (casDesGraines.has(graine) && !memeCas(casDesGraines.get(graine), attendu)) continue;
-    const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
+  const { graine, chefTombe, destinDepense, sequelle } = attendu;
+  const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
+  try {
     const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
     const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
     const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
     const livree = livrerBataille(o, adversaire);
     const { issue, chefAdverse } = livree;
     const party = o.partie.etat().party;
-    const cas = issue === 'victoire' ? {
+    const donne = {
+      issue,
       chefTombe: party.some((h) => h.misHorsDeCombat?.includes(chefAdverse)),
       destinDepense: party.some((h) => (h.fate ?? 0) < destinAvant.get(h.id)!),
       sequelle: party.some((h) => (h.traumas ?? []).length > 0 || (h.criticalWounds ?? 0) > 0),
-    } : null;
-    casDesGraines.set(graine, cas);
-    // Un vaincu hors de combat sans fuite laisse son butin (`butinDesVaincus`) : la graine retenue en a un.
-    const aDuButin = livree.combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, o.partie.etat().catalogue));
-    if (memeCas(cas, attendu) && aDuButin && blesseApresLaNuit(o)) return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
+      // Un vaincu hors de combat sans fuite laisse son butin (`butinDesVaincus`).
+      vaincuAButin: livree.combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, o.partie.etat().catalogue)),
+    };
+    expect(donne, `ce que donne la bataille de la graine ${graine}`).toEqual({ issue: 'victoire', chefTombe, destinDepense, sequelle, vaincuAButin: true });
+    expect(blesseApresLaNuit(o), `la graine ${graine} ne laisse aucun blessé après la nuit`).toBe(true);
+    return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
+  } catch (e) {
     o.partie.fermer();
+    throw e;
   }
-  throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas, un vaincu à butin et un blessé après la nuit`);
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
