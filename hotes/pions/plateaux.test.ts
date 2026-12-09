@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import { plateauxDesProjets } from '../../src/hote/plateauxDesProjets';
 import { monterLesPlateaux } from './plateaux';
-import { lireLesPaquets } from './plateaux/construire.mjs';
+import { lireLesPaquets } from '../../scripts/source/projetLivre.mjs';
 
 /** L'observateur du navigateur, réduit à ce que la page en lit : chaque vue observée paraît aussitôt. */
 class ObservateurImmediat {

@@ -2,10 +2,12 @@
 // git, hors de toute zone), par la construction commune d'une page de projet (`scripts/web/construire-une-page.mjs`) : la
 // façade du noyau (`atelier.ts`), la page et ses feuilles (celle du kit dans une page, `hotes/kit/page.css`, son écran,
 // où se pose le récit de la fin d'une rencontre, `hotes/kit/ecran.css`, celle des pions, où elle se rejoue, puis la
-// sienne). MyEdO/game#5706
+// sienne), et `paquets.json`, les paquets de projet lus sur disque (`lireLesPaquets`). MyEdO/game#5706 MyEdO/game#6549
 // Usage : npm run atelier-pnj:construire
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lireLesPaquets } from '../../scripts/source/projetLivre.mjs';
 import { construireUnePage } from '../../scripts/web/construire-une-page.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -20,4 +22,5 @@ if (import.meta.main) {
     entree: 'page.ts',
     feuilles: ['../../hotes/kit/page.css', '../../hotes/kit/ecran.css', '../../hotes/pions/pions.css', 'atelier.css'],
   });
+  writeFileSync(join(SORTIE, 'paquets.json'), JSON.stringify(lireLesPaquets()));
 }
