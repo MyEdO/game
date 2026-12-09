@@ -19,6 +19,7 @@ import {
   type SceneEntity,
 } from '../../../src/noyau';
 import { brouillonDuPJ, ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import {
@@ -42,10 +43,13 @@ const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
 const [profilDEspece, especeDuProfil] = profils.flatMap((p) => {
   const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
+  const sp = especesOffertes(newDraft(0), cat).find((s) => s.id === cle || s.refChar === cle);
   return sp && careersForSpecies(sp, false, cat).length > 1 ? [[p.id, sp] as const] : [];
 })[0];
 const [premiere, suivante] = careersForSpecies(especeDuProfil, false, cat);
+/** Les espèces que l'atelier offre au-delà de celles qu'offre une composition sans règle maison. */
+const sansRegle = new Set(especesOffertes(newDraft(0), composerLeJeu({ regles: {} })).map((sp) => sp.id));
+const peuplesDuBestiaire = especesOffertes(newDraft(0), cat).filter((sp) => !sansRegle.has(sp.id));
 
 beforeEach(() => localStorage.clear());
 
@@ -100,6 +104,24 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(new Set(fiches.map((f) => JSON.stringify(f))).size, 'trois graines, trois fiches').toBe(3);
     expect(gardes().map((p) => [p.entite.heros, p.brouillon?.seed])).toEqual(fiches.map((f, k) => [f, graines[k]]));
   });
+
+  it('façon PJ, l’atelier offre au-delà des espèces sans règle maison exactement les peuples du bestiaire (#6606)', () => {
+    expect(peuplesDuBestiaire.length).toBeGreaterThan(0);
+    expect(peuplesDuBestiaire.map((sp) => sp.gatedByRule?.id)).toEqual(peuplesDuBestiaire.map(() => 'creation-peuples-du-bestiaire'));
+  });
+
+  it.each(peuplesDuBestiaire.map((sp) => [sp.id]))(
+    'façon PJ, le peuple du bestiaire %s : offert, sa fiche celle de son brouillon au Niveau 1 de sa première carrière (#6606)', (id) => {
+      const racine = page();
+      presser(racine, 'mode', 'heros');
+      expect(cles(racine, 'espece')).toEqual(especesOffertes(newDraft(0), cat).map((sp) => sp.id));
+      choisir(racine, 'espece', id);
+      const carriere = cles(racine, 'carriere')[0];
+      choisir(racine, 'carriere', carriere);
+      const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: ficheDeHerosDuBrouillon(brouillonDuPJ(id, carriere, 0), { [carriere]: 1 }, cat) };
+      montreLaFiche(racine, ent);
+      expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
+    });
 
   it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, le gardé intact', () => {
     const racine = page();
