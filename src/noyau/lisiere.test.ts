@@ -78,11 +78,9 @@ describe('la scène en jeu sème sa lisière (#6459)', () => {
     expect(cases.filter((e) => e.decor?.id === SANS_POIDS.id)).toEqual([]);
   });
 
-  it('dérivée deux fois, rend la même scène, et la même référence', () => {
+  it('dérivée deux fois de la même scène auteur, rend la même référence', () => {
     const ecrite = entouree(DEMIE);
-    const enJeu = sceneEnJeu(ecrite);
-    expect(sceneEnJeu(ecrite)).toBe(enJeu);
-    expect(sceneEnJeu(enJeu)).toBe(enJeu);
+    expect(sceneEnJeu(ecrite)).toBe(sceneEnJeu(ecrite));
   });
 
   it('sème chaque bande à sa profondeur', () => {

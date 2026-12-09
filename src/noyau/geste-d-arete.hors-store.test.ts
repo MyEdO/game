@@ -67,7 +67,7 @@ type CasGeste = { geste: GesteDeplacant; scene: () => Scene; de: Pt; vers: Pt; a
 const CAS: readonly CasGeste[] = [
   { geste: 'escalade', scene: () => falaise({ kind: 'ladder' }), de: foot, vers: top, agir: (vers) => g().franchirLArete(vers) },
   { geste: 'chute', scene: () => falaise(), de: top, vers: foot, agir: (vers) => g().franchirLArete(vers) },
-  { geste: 'fenetre', scene: croisee, de: { x: 1, y: 1 }, vers: { x: 2, y: 1 }, agir: (vers) => g().franchirLArete(vers) },
+  { geste: 'enjamber', scene: croisee, de: { x: 1, y: 1 }, vers: { x: 2, y: 1 }, agir: (vers) => g().franchirLArete(vers) },
 ];
 
 /** La surface où le refus se dit (`refuserGeste`) : la bannière en combat, le journal hors combat. */
