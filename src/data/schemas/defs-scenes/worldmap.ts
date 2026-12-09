@@ -11,7 +11,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
-import { effectSchema, refuserLeTesteurHorsDuTest, waterExposureModeSchema } from './effets';
+import { effectSchema, refuserLesParticipantsHorsDuTest, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
@@ -267,7 +267,7 @@ export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues
   const cat = lire.catalogueLu('trait', 'groupe');
   return (peril, ctx) => {
     refuserLesIndividus(peril.effects, ctx, 'une péripétie de route', cat());
-    refuserLeTesteurHorsDuTest(peril.effects, ctx, 'effects');
+    refuserLesParticipantsHorsDuTest(peril.effects, ctx, 'effects');
   };
 }), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chancePct: { label: "probabilité" }, effects: { label: "effets" } });
 

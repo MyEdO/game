@@ -502,7 +502,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const { getState: get } = bancDe([constructeur, charpentier]);
     get().reparerParLeGroupe();
     expect([etape(get).actorId, etape(get).teste?.skill?.spec]).toEqual([constructeur.id, CONSTRUCTEUR]);
-    get().jetRegler('cascade', 'testeur', charpentier.id, etape(get).id);
+    get().jetRegler('cascade', 'participants', [charpentier.id], etape(get).id);
     expect([etape(get).actorId, etape(get).teste?.skill?.spec]).toEqual([charpentier.id, CHARPENTIER]);
     expect(puces(get).map((m) => m.value)).toEqual([reparationMaritime(get().catalogue).charpentierMalus]);
     expect(etape(get).target).toBe(testValue(charpentier, { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue) + reparationMaritime(get().catalogue).charpentierMalus);
