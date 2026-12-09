@@ -944,7 +944,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   /** Groupes que porte le lieu, source psychologique de la scène (`etiquetteDeScene`). #3045 */
   groups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
 }), (lire) => {
-  const cat = lire.catalogueLu('vehicle');
+  const cat = lire.catalogueLu('vehicle', 'terrain');
   return (scene, ctx) => {
     // CARDINAL de la grille (#1789) : chaque tableau PARALLÈLE d'une couche porte EXACTEMENT `w×h`
     // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand ils sont présents `height`
@@ -960,6 +960,16 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
           code: 'custom',
           path: ['layers', i, champ],
           message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+        });
+      }
+      // Un étage pose ses planchers à leur cote (`heightAt`) : à 0, il se confondrait avec le sol. MyEdO/game#6515
+      if (l.z <= 0) return;
+      const sansCote = l.tiles.flatMap((t, k) => (entreeDe('terrains', t, cat())?.absence || (l.height?.[k] ?? 0) > 0 ? [] : [`(${k % scene.dimensions.w}, ${Math.floor(k / scene.dimensions.w)})`]));
+      if (sansCote.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['layers', i, 'height'],
+          message: `la couche ${l.z} pose ${sansCote.length} plancher(s) sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
         });
       }
     });

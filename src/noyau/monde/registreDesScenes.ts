@@ -1,24 +1,38 @@
 /**
- * Registre des scènes (pour les transitions de campagne) : les scènes d'une campagne y entrent
- * quand elle se lance (`chargerLeProjet`) ou se recharge (`reposerPaquetDeCampagne`), jamais à l'import, avec les ponts
- * de ses navires posés et sa lisière semée (`sceneEnJeu`, #3686, MyEdO/game#6459).
+ * Registre des scènes (pour les transitions de campagne) : les scènes AUTEUR d'une campagne y entrent
+ * quand elle se lance (`chargerLeProjet`) ou se recharge (`reposerPaquetDeCampagne`), jamais à l'import, chacune avec le
+ * catalogue qui la fait entrer en jeu : ponts de ses navires posés et lisière semée (`sceneEnJeu`, #3686,
+ * MyEdO/game#6459), dérivés à la lecture (`sceneDuRegistre`) ; une scène déjà en jeu n'y entre pas (#6523).
  */
 import type { Scene } from './scene';
-import { sceneEnJeu } from '../lisiere';
+import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 
-const sceneRegistry: Record<string, Scene> = {};
-
-/** Enregistre la scène `s` telle qu'elle entre en jeu (`sceneEnJeu`), et la rend. */
-export function registerScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return (sceneRegistry[s.id] = sceneEnJeu(s, cat));
+/** Une scène auteur du registre et le catalogue qui la fait entrer en jeu. */
+export interface SceneDuRegistre {
+  auteur: Scene;
+  cat: Catalogue;
 }
 
-/** Document AUTHORED de la scène `id`, ses navires posés, `undefined` si aucun paquet ne l'a enregistrée. */
-export function sceneDuRegistre(id: string): Scene | undefined {
-  return sceneRegistry[id];
+const sceneRegistry: Record<string, SceneDuRegistre> = {};
+
+/** Enregistre la scène auteur `s` sous le catalogue `cat`, et la rend entrée en jeu (`sceneEnJeu`). */
+export function registerScene(s: Scene & { readonly enJeu?: never }, cat: Catalogue = catalogueDuProcessus()): SceneEnJeu {
+  sceneRegistry[s.id] = { auteur: s, cat };
+  return sceneEnJeu(s, cat);
+}
+
+/** La scène `id` entrée en jeu (`sceneEnJeu`), `undefined` si aucun paquet ne l'a enregistrée. */
+export function sceneDuRegistre(id: string): SceneEnJeu | undefined {
+  const r = sceneRegistry[id];
+  return r && sceneEnJeu(r.auteur, r.cat);
+}
+
+/** La scène AUTEUR `id`, sans rien de ce que son entrée en jeu dérive, `undefined` si aucun paquet ne l'a enregistrée. */
+export function sceneAuteurDuRegistre(id: string): Scene | undefined {
+  return sceneRegistry[id]?.auteur;
 }
 
 /** Vide le `sceneRegistry` : le retrait d'une partie suspendue (`retirerLeRegistre`) ; en test (#777), un « registre
@@ -30,22 +44,22 @@ export function resetSceneRegistry(): void {
 
 /** Retire les scènes du registre et les rend, pour qu'on les repose (`poserLeRegistre`) : le registre d'une partie
  *  suspendue (`ouvrirLeProprietaire`, #4862). */
-export function retirerLeRegistre(): Record<string, Scene> {
+export function retirerLeRegistre(): Record<string, SceneDuRegistre> {
   const scenes = { ...sceneRegistry };
   resetSceneRegistry();
   return scenes;
 }
 
 /** Remplace le registre par les scènes `scenes`, rendues par `retirerLeRegistre` : celles d'une partie qui se rebranche. */
-export function poserLeRegistre(scenes: Readonly<Record<string, Scene>>): void {
+export function poserLeRegistre(scenes: Readonly<Record<string, SceneDuRegistre>>): void {
   resetSceneRegistry();
   Object.assign(sceneRegistry, scenes);
 }
 
 /** Les scènes du registre : celles qu'une transition rejoint (`sceneDuRegistre`), la désignation d'une scène
  *  (`DESIGNATIONS`, `designations.ts`) et la garde de partage (#2097). */
-export function scenesDuRegistre(): Scene[] {
-  return Object.values(sceneRegistry);
+export function scenesDuRegistre(): SceneEnJeu[] {
+  return Object.values(sceneRegistry).map((r) => sceneEnJeu(r.auteur, r.cat));
 }
 
 type PaquetSnapshotte = { scenes: readonly Scene[]; narratif: NarratifBlock } | null | undefined;

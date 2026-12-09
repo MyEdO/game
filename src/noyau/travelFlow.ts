@@ -47,6 +47,7 @@ import {
   type MapRoute,
   type WorldMap,
   decalageMeteoDeLaRoute,
+  profilDeVoyageDeLaRoute,
 } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
@@ -917,17 +918,27 @@ function etapeDeMeteo(get: Get, index: number, kmFin: number): BuiltCascadeStep[
   return steps;
 }
 
+/** Le Test au départ du trajet que porte le profil de voyage de sa route (`etapeOrientation`), aucun sans. EDOC 08 l.27 */
+function etapeDOrientation(get: Get): BuiltCascadeStep[] {
+  const { catalogue, worldMap, travelPlan } = get();
+  const plan = garanti(travelPlan, 'etapeOrientation', 'trajet en cours');
+  return profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue).orientation
+    ? [displayStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), worldOwner: true })]
+    : [];
+}
+
 /** La fin de l'Étape de rang `index` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son applier insère les jets
  *  d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
 const etapeDeFinDEtape = (index: number, kmFin: number): BuiltCascadeStep =>
   displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin } });
 
 /**
- * La première Étape EDOC que le jour terrestre, `kmFin` km parcourus à son soir, ouvre ou clôt (EDOC 08 l.9) : la Météo de
- * la première au départ (l.50), sinon la fin de l'Étape en cours si la suivante s'ouvre ou si l'arrivée la clôt (l.90).
- * La suite se chaîne pas à pas, chaque ouverture construite quand on l'atteint : l'applier de la Météo de k insère la fin
- * de k si elle est due, celui de la fin de k la Météo de k+1. Un jour qui n'en ouvre aucune ne tire ni Météo, ni Activité,
- * ni Rencontre : celle de l'Étape en cours tient (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte.
+ * La première Étape EDOC que le jour terrestre, `kmFin` km parcourus à son soir, ouvre ou clôt (EDOC 08 l.9) : au départ,
+ * le Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si
+ * la suivante s'ouvre ou si l'arrivée la clôt (l.90). La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
+ * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
+ * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte.
  *
  * La Météo est un dé de MONDE sur la table de SA SAISON ; le siège qui possède l'environnement la POSE (« Dés fixés »)
  * ou la voit passer. Ce qui DÉPEND du résultat (Test de Résistance de traversée, postes d'Étape) vit dans son APPLIER.
@@ -936,7 +947,7 @@ function etapesDuJour(get: Get, kmFin: number): BuiltCascadeStep[] {
   const { catalogue, travelPlan: plan } = get();
   if (!plan || plan.etapes === undefined || !regle('voyage-etapes', catalogue)) return [];
   const ouvertes = plan.etapesOuvertes ?? 0;
-  if (ouvertes === 0) return etapeDeMeteo(get, 0, kmFin);
+  if (ouvertes === 0) return [...etapeDOrientation(get), ...etapeDeMeteo(get, 0, kmFin)];
   return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(ouvertes - 1, kmFin)] : [];
 }
 

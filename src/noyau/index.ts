@@ -374,6 +374,7 @@ export {
   aretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  murDeLApparence,
   paletteDeLApparence,
   plateauDeLaScene,
   regardDuJeu,
@@ -810,7 +811,7 @@ export {
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
-export { sceneDuRegistre } from './monde/registreDesScenes';
+export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
@@ -871,3 +872,4 @@ export type { TraitPose } from '../data/schemas/grammaire/reference';
 export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
+export { valeurDuCombattant } from './valeurDuCombattant';
