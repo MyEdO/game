@@ -1,7 +1,7 @@
 /**
- * La galerie des pions (#6435) : chaque race de rendu en homme et en femme sans carrière, chaque carrière sur un humain
- * groupée par classe, et chaque espèce du plan de bestiaire groupée en races de rendu, corps dessinés et omissions, au
- * moyen d'une créature de l'espèce. Chaque pion naît d'une entité de scène (`ficheDEntite`) et se lit par l'apparence
+ * La galerie des pions (#6435) : chaque race de rendu en homme et en femme sans carrière, puis en soldat (#6485), chaque
+ * carrière sur un humain groupée par classe, et chaque espèce du plan de bestiaire groupée en races de rendu, corps
+ * dessinés et omissions, au moyen d'une créature de l'espèce. Chaque pion naît d'une entité de scène (`ficheDEntite`) et se lit par l'apparence
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
@@ -43,11 +43,20 @@ function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]]
   return [...groupes];
 }
 
-/** Chaque race de rendu, en homme et en femme : un statbloc nu sous l'espèce de la race. */
+/** L'inventaire d'auteur du soldat de la galerie (#6485) : une `arme-simple`, que son set d'armes tient avec la `dague` de
+ *  sa dotation, puis le second set (`ensureDefaultLoadout`), rangé : le `pistolet-ogre` à son rangement `dos` et le
+ *  `pistolet` à son rangement `ceinture_d`. */
+const ARMES_DU_SOLDAT = { 'arme-simple': true, 'pistolet-ogre': true, pistolet: true } as const;
+
+/** Chaque race de rendu, en homme et en femme : un statbloc nu sous l'espèce de la race ; puis en homme, en `soldat` au
+ *  Niveau 1 sur la créature `humain`, sa dotation comprise, avec les armes de `ARMES_DU_SOLDAT`. */
 function races(cat: Catalogue): SectionDeLaGalerie {
-  const pions = collectionDuCatalogue('raceAppearance', cat).flatMap((r) => SEXES.map(([sex, mot]) =>
+  const liste = collectionDuCatalogue('raceAppearance', cat);
+  const sansCarriere = liste.flatMap((r) => SEXES.map(([sex, mot]) =>
     pion(`${r.id}-${mot}`, `${r.label} (${mot})`, { statblock: { type: 'statblock', label: r.label, char: {} }, appearance: { species: r.id, sex } }, cat)));
-  return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions }] };
+  const enSoldat = liste.map((r) =>
+    pion(`${r.id}-soldat`, `${r.label} (soldat)`, { creature: { id: 'humain' }, appearance: { species: r.id, sex: 'M' }, carrieres: { soldat: 1 }, inventaire: ARMES_DU_SOLDAT }, cat));
+  return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
 /** Chaque carrière, au Niveau 1, sur la créature `humain`, groupée par classe. */

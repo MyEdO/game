@@ -53,7 +53,6 @@ const KNOWN: Record<string, number> = {
   'src/hote/editeur.ts': 1,
   'src/hote/journal.ts': 5,
   'src/hote/projection.ts': 1,
-  'hotes/pions/figures.ts': 1,
   'projets/atelier-pnj/conversion-v1.ts': 1,
   'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
   'projets/malepierre/partie.ts': 1,

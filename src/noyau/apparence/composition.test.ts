@@ -159,7 +159,7 @@ describe('porteeDeComposition', () => {
     expect(chemise({ ...composition, variantesPieces: { [CHEMISE]: { id: RAPIECEE } } })).toEqual({ champ: 'piece', id: RAPIECEE, racine: CHEMISE });
   });
 
-  it('porte chaque pièce, de sa tenue, de ses pièces ou d’un objet, sous la variante de la tenue de sa race, par-dessus la sienne (#6464)', () => {
+  it('porte chaque pièce, de sa tenue, de ses pièces ou d’un objet, sous la variante de sa composition, jamais sous celle de la tenue de sa race (#6485)', () => {
     const TENUE_DE_RACE = 'composition-tenue-de-race' as Id<'gardeRobe', 'tenue'>;
     const variante = (piece: Id<'gardeRobe', 'piece'>, de: string) => ({ type: 'garde-robe', id: `${piece}-${de}` as Id<'gardeRobe', 'variante'>, kind: 'variante', label: `Variante ${de}`, piece: { id: piece } }) as const;
     const variantes = (de: string) => tableTotale([CHEMISE, CEINTURE, GANTS], (piece) => ({ id: variante(piece, de).id }));
@@ -173,7 +173,7 @@ describe('porteeDeComposition', () => {
     const { portees } = porteeDeComposition({ ...composition, objets: [OBJET_VETU], variantesPieces: variantes('de-composition') }, catalogue);
     const racines = new Set<string>([CHEMISE, CEINTURE, GANTS]);
     expect(portees.flatMap(({ cle }) => (cle.champ === 'piece' && cle.racine && racines.has(cle.racine) ? [cle.id] : [])))
-      .toEqual([`${CHEMISE}-de-race`, `${CEINTURE}-de-race`, `${GANTS}-de-race`]);
+      .toEqual([`${CHEMISE}-de-composition`, `${CEINTURE}-de-composition`, `${GANTS}-de-composition`]);
   });
 
   it('ne porte pas la pièce d’un objet que masque sa tenue, et porte les autres (#6455)', () => {
