@@ -13,7 +13,7 @@ import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
-// Les FORMES de la scène : le schéma zod (`data/schemas/defs-scenes/scene.ts`) les DÉCLARE — champs,
+// Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
@@ -31,11 +31,12 @@ import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHer
 import type {
   ambianceSchema, architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
-  dialogueSchema, encounterDefSchema, encounterMemberSchema, entityKindSchema, facadeFeatureSchema,
+  dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
   facadeSectionSchema, layerSchema, marchandDeSceneSchema, offreDeTaverneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
-  victoryConditionSchema, wallClimbSchema, faceDAreteSchema, wallSecretSchema, wallSegSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
-import type { wallSideSchema } from '../../data/schemas/defs-scenes/communs';
+import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
+import type { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
