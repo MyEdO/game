@@ -168,7 +168,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(long).toContain('<g transform="translate(14.0,-12.5) rotate(-5.0,13.5,-35)"><path d="M13.2,-38.6L16,-37.6');
       expect(figurine(humain([epee]), 'heros')).toContain('cx="19" cy="-50" r="2.5"');
       const auRepos = figurine(humain([], bras(2)), 'heros');
-      expect(auRepos, 'le poing au repos, rond, au bout du bras allongé').toContain('<g transform="translate(10.5,-52.5) scale(1,2) translate(-10.5,52.5)"><path d="M9.6,-54.6C15,-52.6 17,-45 15.8,-37L11.6,-37C11.6,-43 10.6,-48.6 8,-51Z" fill="#d6b596" stroke="#15100c" stroke-width=".8" stroke-linejoin="round"/></g><circle cx="13.6" cy="-17.5" r="2.4"');
+      expect(auRepos, 'le bras au repos, allongé depuis l’épaule').toContain('<g transform="translate(10.5,-52.5) scale(1,2) translate(-10.5,52.5)"><path d="M9.6,-54.6C15,-52.6 17,-45 15.8,-37L11.6,-37C11.6,-43 10.6,-48.6 8,-51Z" fill="#d6b596" stroke="#15100c" stroke-width=".8" stroke-linejoin="round"/></g>');
+      expect(auRepos, 'son poing, rond, au bout du bras allongé').toContain('<circle cx="13.6" cy="-17.5" r="2.4"');
     });
 
     it('tient la hallebarde du troll à sa taille, la hampe à la hauteur que lui donnent des bras sans allonge', () => {
@@ -254,20 +255,22 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(pion(race(allure), [brassards])).toMatch(/(fill|stroke)="#b4b8c0"/);
     });
 
-    it.each(['debout', 'brute'] as const)('l’allure %s porte ses épaulières sous ses deux bras, sa main, son arme et son bouclier', (allure) => {
-      const plate = (id: string): Element => ({ cle: { champ: 'piece', id }, label: 'Armure', groupeDArmure: 'plate' });
-      const tenue = (id: string, point: 'main' | 'secondaire', mains: 1 | 2 = 1, racine?: string): Element =>
-        ({ cle: { champ: 'apparence', id, ...(racine ? { racine } : {}) }, label: 'Objet', point, mains });
-      const epaulieres = 'M-10,-56C-17.6,-57.6', hache = 'M17.6,-67C25,-72.4', rondache = 'rx="10.6" ry="12.6"';
-      const sousLeReste = (portees: Element[], ...dessus: string[]) => {
-        const svg = pion(race(allure), [plate('plastron'), plate('epaulieres'), ...portees]);
-        const i = svg.indexOf(epaulieres), bras = svg.indexOf('="#b4b8c0"'), main = svg.lastIndexOf('fill="#a0c8f0"');
-        return [i >= 0 && i < bras && i < main, ...dessus.map((t) => i >= 0 && i < svg.indexOf(t))];
-      };
-      expect(sousLeReste([tenue('hache_naine', 'main', 1, 'hache')], hache), 'à une main : sous la main, puis l’arme').toEqual([true, true]);
-      expect(sousLeReste([tenue('hache_naine', 'main', 2, 'hache')], hache), 'à deux mains : sous la main, puis l’arme').toEqual([true, true]);
-      expect(sousLeReste([tenue('hache_naine', 'main', 1, 'hache'), tenue('rond', 'secondaire')], hache, rondache), 'armé d’un bouclier').toEqual([true, true, true]);
-      expect(sousLeReste([tenue('rond', 'secondaire')], rondache), 'sans arme, au bouclier : sous la main, puis le bouclier').toEqual([true, true]);
+    const plate = (id: string): Element => ({ cle: { champ: 'piece', id }, label: 'Armure', groupeDArmure: 'plate' });
+    const tenue = (id: string, point: 'main' | 'secondaire', mains: 1 | 2 = 1, racine?: string): Element =>
+      ({ cle: { champ: 'apparence', id, ...(racine ? { racine } : {}) }, label: 'Objet', point, mains });
+    const EPAULIERE = 'M-10,-56C-17.6,-57.6', LAME = 'M17.6,-67C25,-72.4', RONDACHE = 'rx="10.6" ry="12.6"';
+    it.each(ALLURES.flatMap((allure) => [
+      [allure, 'sans arme', [], []],
+      [allure, 'à une main', [tenue('hache_naine', 'main', 1, 'hache')], [LAME]],
+      [allure, 'à deux mains', [tenue('hache_naine', 'main', 2, 'hache')], [LAME]],
+      [allure, 'à une main et au bouclier', [tenue('hache_naine', 'main', 1, 'hache'), tenue('rond', 'secondaire')], [LAME, RONDACHE]],
+    ] as const))('l’allure %s, %s, porte ses épaulières sur ses manches, sous son arme, son bouclier et ses poings (#6492)', (allure, _, portees, dessus) => {
+      const svg = pion(race(allure), [plate('epaulieres'), ...portees]);
+      const epaule = svg.indexOf(EPAULIERE), manche = svg.lastIndexOf('="#b4b8c0"');
+      const poings = [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"/g)].map((m) => m.index);
+      expect(manche >= 0 && manche < epaule, 'chaque manche d’acier sous l’épaulière').toBe(true);
+      expect(poings.length > 0 && poings.every((i) => i > epaule), 'chaque poing sur l’épaulière').toBe(true);
+      expect(dessus.map((t) => svg.indexOf(t) > epaule), 'l’arme et le bouclier sur l’épaulière').toEqual(dessus.map(() => true));
     });
 
     it.each(ALLURES)('l’allure %s prend la peau de chaque partie au corps de sa race, sous les pièces de cette partie, à la place de sa peau unie', (allure) => {
@@ -286,6 +289,15 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     ] as const))('l’allure %s, %s, porte des griffes à chaque main sous un corps de race griffu, et sous lui seul', (allure, _, armes, mains) => {
       expect(mainsGriffues(pion(raceAuCorps(allure, true), [...armes])), 'griffu : chaque main griffue').toEqual(Array(mains).fill(true));
       expect(mainsGriffues(pion(raceAuCorps(allure, false), [...armes])), 'lisse : aucune griffe').toEqual(Array(mains).fill(false));
+    });
+
+    it.each(ALLURES.flatMap((allure) => [[allure, 1], [allure, 2]] as const))('l’allure %s, l’arme à %i main(s) passe devant la manche du bras qui la tient, sous son poing (#6492)', (allure, mains) => {
+      const svg = pion(race(allure), [{ ...hacheADeuxMains, mains }]);
+      const lame = svg.indexOf('M17.6,-67C25,-72.4');
+      const poings = [...svg.matchAll(/<circle [^>]*fill="#a0c8f0" stroke="#15100c"/g)].map((m) => m.index);
+      expect(lame, 'la lame dessinée').toBeGreaterThan(0);
+      expect(svg.lastIndexOf('stroke="#15100c" stroke-width="6"') < lame, 'chaque manche sous la lame').toBe(true);
+      expect(poings.filter((i) => i > lame).length, 'le poing de chaque main qui la tient, sur elle').toBe(mains);
     });
 
     it('sans tenue de carrière, porte la tenue de sa race, sinon rien s’il va nu, sinon la tenue par défaut', () => {
@@ -391,5 +403,22 @@ describe('figurines depuis l’apparence de l’hôte', () => {
         expect(pretre.split(trace)).toHaveLength(3);
       });
     });
+  });
+});
+
+describe('la figurine d’un véhicule entier (MyEdO/game#6491)', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -400 360 440"><path class="caisse-temoin" d="M0,0"/></svg>';
+  const vehicule = (miroir: boolean): Apparence & Pick<CombattantProjete, 'vue'> => ({ portee: null, forme: null, vue: { svg, miroir, sommet: -150 } });
+
+  it('montre son dessin au cap dans le cadre de son empreinte, retourné s’il le demande, haut jusqu’à son sommet', () => {
+    expect(figurine(vehicule(false), 'heros')).toContain(imbriquee(svg, -180, -400, 360, 440));
+    expect(figurine(vehicule(false), 'heros')).toContain('scale(1,1)');
+    expect(figurine(vehicule(true), 'ennemi')).toContain('scale(-1,1)');
+    expect(hauteurDeLaFigurine(vehicule(false))).toBe(150);
+    expect(teteDeLaFigurine(vehicule(false), 'heros')).toEqual([0, -150]);
+  });
+
+  it('se cadre en buste de son sommet au bas de son cadre', () => {
+    expect(buste(vehicule(false), 'heros')).toMatch(/viewBox="-180 -150 360 190"[^>]*>.*caisse-temoin/);
   });
 });

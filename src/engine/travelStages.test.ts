@@ -3,9 +3,12 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { t } from '../i18n';
 import {
   seasonOfMonth, isColdSeason, weatherFromRoll, weatherRanges, weatherDie,
-  stageCount, stageExposureDifficulty, forageYield, type Weather,
+  stageCount, stageExposureDifficulty, forageYield, type GroupeEnRoute, type Weather,
 } from './travelStages';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
+import { evalCondition, type Condition } from './flowCore';
+import { EMPIRE, JUNGLE, LIVRE_DES_PROFILS, MOITIE_D_ABORD, AJOUT_D_ABORD, profilDe } from './profilsDeVoyageDeTest.testkit';
 
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
@@ -50,14 +53,16 @@ const meteoB = {
   physicalTestChars: ['agilite'],
   conditions: [{ id: 'pluie', label: 'Bruine B', physicalTestMod: -7 }],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
-const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json': regles });
+const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json': regles, ...LIVRE_DES_PROFILS });
 const catB = catalogueDeTest({
+  ...LIVRE_DES_PROFILS,
   'weather.json': meteoB,
   'reglesOptionnelles.json': regles,
   regles: { 'voyage-etapes-supplementaires': true, 'voyage-etapes-supplementaires-nombre': 2, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
 });
 /** Le catalogue B, ses Étapes supplémentaires au nombre `nombre` mais éteintes ou actives. */
 const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
+  ...LIVRE_DES_PROFILS,
   'weather.json': meteoB,
   'reglesOptionnelles.json': regles,
   regles: { 'voyage-etapes-supplementaires': actives, 'voyage-etapes-supplementaires-nombre': nombre, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
@@ -124,55 +129,84 @@ describe('Tables et modificateurs sous le catalogue', () => {
   });
 });
 
+/** Le nombre d'Étapes du `trajet` pour le `groupe` sous le profil de fixture `profil`, lu dans `cat`. */
+const etapes = (trajet: { km: number; etapes?: number }, groupe: GroupeEnRoute | undefined, cat: Catalogue, profil: string = EMPIRE) =>
+  stageCount(trajet, groupe, profilDe(profil, cat), cat);
+
 describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
   it('la route fixe sa base, quelle que soit sa distance', () => {
-    expect(stageCount({ km: 10, etapes: 3 }, undefined, catA)).toBe(3);
-    expect(stageCount({ km: 900, etapes: 2 }, undefined, catA)).toBe(2);
+    expect(etapes({ km: 10, etapes: 3 }, undefined, catA)).toBe(3);
+    expect(etapes({ km: 900, etapes: 2 }, undefined, catA)).toBe(2);
   });
   it('sans base de route : une Étape par tranche de `voyage-etapes-km-par-etape` km, au moins 1', () => {
-    expect(stageCount({ km: 0 }, undefined, catA)).toBe(1);
-    expect(stageCount({ km: 50 }, undefined, catA)).toBe(1);
-    expect(stageCount({ km: 51 }, undefined, catA)).toBe(2);
-    expect(stageCount({ km: 150 }, undefined, catA)).toBe(3);
+    expect(etapes({ km: 0 }, undefined, catA)).toBe(1);
+    expect(etapes({ km: 50 }, undefined, catA)).toBe(1);
+    expect(etapes({ km: 51 }, undefined, catA)).toBe(2);
+    expect(etapes({ km: 150 }, undefined, catA)).toBe(3);
   });
   it('sans base de route : au plus 4 Étapes, quelle que soit la distance (EDOC 8 l.40 « entre 2 et 4 étapes »)', () => {
-    expect(stageCount({ km: 151 }, undefined, catA)).toBe(4);
-    expect(stageCount({ km: 1000 }, undefined, catA)).toBe(4);
+    expect(etapes({ km: 151 }, undefined, catA)).toBe(4);
+    expect(etapes({ km: 1000 }, undefined, catA)).toBe(4);
   });
   it('le catalogue règle la tranche de km et les Étapes supplémentaires', () => {
-    expect(stageCount({ km: 41 }, undefined, catA)).toBe(1);
-    expect(stageCount({ km: 41 }, undefined, catB)).toBe(5); // ceil(41 / 20) = 3, + 2
-    expect(stageCount({ km: 10, etapes: 1 }, undefined, catB)).toBe(3);
+    expect(etapes({ km: 41 }, undefined, catA)).toBe(1);
+    expect(etapes({ km: 41 }, undefined, catB)).toBe(5); // ceil(41 / 20) = 3, + 2
+    expect(etapes({ km: 10, etapes: 1 }, undefined, catB)).toBe(3);
   });
   it('les Étapes supplémentaires ne s’ajoutent qu’actives, à leur nombre (EDOC 8 l.40 « de 2 ou plus »)', () => {
-    expect(stageCount({ km: 10, etapes: 1 }, undefined, catBAvec(false, 3))).toBe(1);
-    expect(stageCount({ km: 10, etapes: 1 }, undefined, catBAvec(true, 3))).toBe(4);
+    expect(etapes({ km: 10, etapes: 1 }, undefined, catBAvec(false, 3))).toBe(1);
+    expect(etapes({ km: 10, etapes: 1 }, undefined, catBAvec(true, 3))).toBe(4);
   });
 });
 
-describe('stageCount : le Mouvement le plus faible du groupe (EDOC 8 l.25)', () => {
-  const aPied = (mouvementMin: number) => ({ mouvementMin, enSelle: false });
-  const enSelle = (mouvementMin: number) => ({ mouvementMin, enSelle: true });
-  it('Mouvement ≤ 3, à pied, en selle ou en véhicule : + `voyage-etapes-groupe-lent` Étapes', () => {
-    expect(stageCount({ km: 0, etapes: 3 }, aPied(3), catA)).toBe(4);
-    expect(stageCount({ km: 0, etapes: 3 }, enSelle(3), catA)).toBe(4);
-    expect(stageCount({ km: 0, etapes: 3 }, aPied(3), catB)).toBe(7); // 3 + 2 supplémentaires + 2 groupe lent
+const aPied = (mouvementMin: number): GroupeEnRoute => ({ mouvementMin, enSelle: false });
+const enSelle = (mouvementMin: number): GroupeEnRoute => ({ mouvementMin, enSelle: true });
+
+describe('stageCount : les modificateurs du profil de voyage (EDOC 8 l.25 ; Lustria 83 l.15)', () => {
+  it('Mouvement ≤ 3, à pied ou en selle : le profil ajoute la règle `voyage-etapes-groupe-lent`, et la règle changée change le total', () => {
+    expect(etapes({ km: 0, etapes: 3 }, aPied(3), catA)).toBe(4);
+    expect(etapes({ km: 0, etapes: 3 }, enSelle(3), catA)).toBe(4);
+    expect(etapes({ km: 0, etapes: 3 }, aPied(3), catBAvec(false, 2))).toBe(5); // règle à 2
   });
   it('Mouvement entre 4 et 5 : aucun modificateur', () => {
-    expect(stageCount({ km: 0, etapes: 3 }, enSelle(4), catA)).toBe(3);
-    expect(stageCount({ km: 0, etapes: 3 }, aPied(5), catA)).toBe(3);
+    expect(etapes({ km: 0, etapes: 3 }, enSelle(4), catA)).toBe(3);
+    expect(etapes({ km: 0, etapes: 3 }, aPied(5), catA)).toBe(3);
   });
-  it('tous en selle à Mouvement ≥ 6 : moitié, minimum 1', () => {
-    expect(stageCount({ km: 0, etapes: 4 }, enSelle(6), catA)).toBe(2);
-    expect(stageCount({ km: 0, etapes: 3 }, enSelle(8), catA)).toBe(1);
-    expect(stageCount({ km: 0, etapes: 1 }, enSelle(6), catA)).toBe(1);
+  it('tous en selle à Mouvement ≥ 6 : moitié arrondie à l’inférieur (maison), minimum 1', () => {
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catA)).toBe(2);
+    expect(etapes({ km: 0, etapes: 3 }, enSelle(8), catA)).toBe(1);
+    expect(etapes({ km: 0, etapes: 1 }, enSelle(6), catA)).toBe(1);
   });
   it('un véhicule à Mouvement ≥ 6 ne divise pas : la moitié ne vaut que pour des montures', () => {
-    expect(stageCount({ km: 0, etapes: 4 }, aPied(8), catA)).toBe(4);
+    expect(etapes({ km: 0, etapes: 4 }, aPied(8), catA)).toBe(4);
   });
-  it('les Étapes supplémentaires entrent avant la moitié', () => {
-    expect(stageCount({ km: 0, etapes: 1 }, enSelle(6), catB)).toBe(1); // (1 + 2) / 2
-    expect(stageCount({ km: 0, etapes: 4 }, enSelle(6), catB)).toBe(3); // (4 + 2) / 2
+  it('les Étapes supplémentaires entrent avant les modificateurs', () => {
+    expect(etapes({ km: 0, etapes: 1 }, enSelle(6), catB)).toBe(1); // (1 + 2) / 2
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catB)).toBe(3); // (4 + 2) / 2
+  });
+  it('les modificateurs s’appliquent dans l’ordre du profil, sur le total courant', () => {
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catA, AJOUT_D_ABORD)).toBe(2); // (4 + 1) / 2
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catA, MOITIE_D_ABORD)).toBe(3); // 4 / 2 + 1
+  });
+  it('un ajout négatif retire des Étapes, minimum 1 (la forme de Lustria 83 l.15)', () => {
+    expect(etapes({ km: 0, etapes: 3 }, aPied(6), catA, JUNGLE)).toBe(2);
+    expect(etapes({ km: 0, etapes: 1 }, enSelle(8), catA, JUNGLE)).toBe(1);
+    expect(etapes({ km: 0, etapes: 3 }, aPied(3), catA, JUNGLE)).toBe(4);
+  });
+  it('sans groupe en route déterminé, aucun modificateur ne joue', () => {
+    expect(etapes({ km: 0, etapes: 4 }, undefined, catA)).toBe(4);
+  });
+});
+
+describe('les Conditions du groupe en route (EDOC 8 l.25 ; contrat de `ConditionCtx.enRoute`)', () => {
+  const lent: Condition = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
+  const selle: Condition = { kind: 'groupeEnSelle' };
+  const sous = (c: Condition, enRoute?: GroupeEnRoute) => evalCondition(c, { flags: {}, gameTime: 0, ...(enRoute ? { enRoute } : {}) }, catA);
+  it('vraies sur le groupe qui les remplit, fausses sur un autre', () => {
+    expect([sous(lent, aPied(3)), sous(lent, aPied(4)), sous(selle, enSelle(4)), sous(selle, aPied(4))]).toEqual([true, false, true, false]);
+  });
+  it('fausses hors voyage (`enRoute` absent)', () => {
+    expect([sous(lent), sous(selle)]).toEqual([false, false]);
   });
 });
 

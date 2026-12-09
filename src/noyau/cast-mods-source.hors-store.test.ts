@@ -242,8 +242,8 @@ describe('castTestDRMods — gates par composante (#948)', () => {
   it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {
     const augure = NU();
     applyOps(augure, [
-      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
-      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
+      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
+      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
     ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
       expect(castTestDRMods(augure, kind, { spell: SORT('cieux') }) - castTestDRMods(NU(), kind, { spell: SORT('cieux') }), `${kind} d’un sort des Cieux`).toBe(1);

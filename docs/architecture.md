@@ -719,11 +719,12 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             son terrain (`TerrainEnVue.appareils`, `TerrainDef.appareil`) et son dessus dallé de cette
                             pierre, la crête de merlons au périmètre d'un bloc crénelé, dessinée des faces fermées que sert
                             la couronne de son parcours (`TerrainEnVue.cretes`, `couronnesDesParcours`), un
-                            décor dessiné avant la nappe qui le couvre (`sousLesToits`), la maçonnerie d'une case qui surplombe un passage
+                            décor caché sous le toit gardé qui le couvre, la maçonnerie d'une case qui surplombe un passage
                             au-dessus du sol montré dessous (`CaseEnVue.sous`, `capsSolid`), ce qui se dresse hors de
                             la zone jouable assombri sans transparence, la coque d'un navire
-                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, sans pion pour un navire montré
-                            par ses ponts (`TerrainEnVue.parLeursPonts`), arêtes par leur pièce, décors, sur le
+                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier
+                            (`VehicleData.vues`), sans pion pour ce que le plateau montre ainsi (`TerrainEnVue.parLeMonde`),
+                            un véhicule en combat par son dessin entier (`CombattantProjete.vue`), arêtes par leur pièce, décors, sur le
                             hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
                             `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
                             `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`
