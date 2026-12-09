@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addCondition, COND } from '../../../../src/engine/conditions';
-import { epreuveTentable, poserLesReglesDuRoguelite, probabiliteDeReussite } from '../noyau';
+import { poserLesReglesDuRoguelite, probabiliteDeReussite } from '../noyau';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDuSoigneur } from './index';
@@ -21,7 +21,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const e = devant('rencontre', 7);
     const groupe = herosDuGroupe(e);
     addCondition(groupe[1].c, COND.extenue, 2);
-    const { epreuves } = ACTIONS_A_JET.intimider;
+    const { epreuve } = ACTIONS_A_JET.intimider;
     const html = ecranDeLExpedition(e, '', null, '', { action: 'intimider' });
     expect(html).toContain('Qui intimide ?');
     let tentables = 0;
@@ -30,7 +30,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
       const refus = refusDAction(h, 'intimider');
       if (refus) { expect(c).toContain(' disabled'); expect(c).toContain(refus); continue; }
       tentables++;
-      const issue = jouerLEpreuve([h.c], epreuveTentable(h.c, epreuves)!, 1);
+      const issue = jouerLEpreuve([h.c], epreuve, 1);
       if ('refus' in issue) throw new Error(issue.refus);
       const chances = Math.round(100 * probabiliteDeReussite(cibleDuTest(issue.cible)));
       expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chances}\u00a0%</b>`);

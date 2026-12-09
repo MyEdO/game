@@ -220,10 +220,10 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
   const d = J.destinationCourante(e)!;
   const offre = (id: J.IdActionAJet): Offre => {
     const a = J.ACTIONS_A_JET[id];
-    const parties = a.epreuves.map((ep) => partiesDuTest(ep.flux));
+    const { competence, difficulte } = partiesDuTest(a.epreuve.flux);
     const c = a.consequence;
-    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuves[0]);
-    return { id, libelle: a.libelle, rub: `Test ${deElide(parties.map((p) => p.competence).join(' ou '))}`, difficulte: parties[0].difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
+    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuve);
+    return { id, libelle: a.libelle, rub: `Test ${deElide(competence)}`, difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
   };
   return { titre: s.titre, annonce: s.annonce, offres: [
     ...(Object.keys(s.actions) as J.IdActionAJet[]).map(offre),

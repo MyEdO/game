@@ -1,15 +1,16 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { epreuveTentable, combattreEnAuto, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
+import { peutTenterLEpreuve, combattreEnAuto, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { EPREUVES } from '../jeu';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { COND, hasCondition, poserEtatAAuteur } from '../../../../src/engine/conditions';
+import { testValue } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
 const { fouiller, desarmer } = EPREUVES.tresor.actions;
-const FOUILLE = fouiller.epreuves[0];
-const DESARMER = desarmer.epreuves[0];
+const FOUILLE = fouiller.epreuve;
+const DESARMER = desarmer.epreuve;
 
 /** Les Blessures que la branche d'échec de la table retire, lues sur la table. */
 function blessuresDuPiege(ep: Epreuve): number {
@@ -68,11 +69,19 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
     expect(combattreEnAuto(rendu, ['gobelin'], 3)).toEqual(combattreEnAuto(temoin, ['gobelin'], 3));
   });
 
-  it('epreuveTentable : Piégeage pour qui le possède, rien pour qui n’a ni Piégeage ni Crochetage (LDB 09 l.30)', () => {
+  it('désarmer : chaque héros jette la meilleure des voies qu’il peut tenter, qui n’en tente aucune ne la tente pas (LDB 09 l.30 ; EDOC 08 l.27)', () => {
     const [soldat, chasseur] = groupe();
-    expect(epreuveTentable(chasseur, desarmer.epreuves)?.flux.test.skill).toEqual({ id: 'piegeage' });
-    expect(epreuveTentable(soldat, desarmer.epreuves)).toBeUndefined();
-    expect(epreuveTentable(soldat, fouiller.epreuves)).toBe(FOUILLE);
+    expect(peutTenterLEpreuve(soldat, DESARMER.flux)).toBe(false);
+    expect(peutTenterLEpreuve(soldat, FOUILLE.flux)).toBe(true);
+    expect(jouerLEpreuve([chasseur], DESARMER, 1)).toMatchObject({ testeur: chasseur.id, competence: 'Piégeage' });
+    const crocheteur = groupe()[0];
+    crocheteur.skills.push({ id: 'crochetage', characteristic: 'dexterite', advances: 20 });
+    expect(peutTenterLEpreuve(crocheteur, DESARMER.flux)).toBe(true);
+    expect(jouerLEpreuve([crocheteur], DESARMER, 1)).toMatchObject({ testeur: crocheteur.id, competence: 'Crochetage' });
+    const lesDeux = groupe()[1];
+    lesDeux.skills.push({ id: 'crochetage', characteristic: 'dexterite', advances: 60 });
+    expect(testValue(lesDeux, { skill: { id: 'crochetage' } })).toBeGreaterThan(testValue(lesDeux, { skill: { id: 'piegeage' } }));
+    expect(jouerLEpreuve([lesDeux], DESARMER, 1)).toMatchObject({ testeur: lesDeux.id, competence: 'Crochetage' });
   });
 
   it('un héros à États qui ouvrent leurs Tests (Hémorragique, Empoisonné, Brisé) tente l’épreuve : le Test est résolu', () => {

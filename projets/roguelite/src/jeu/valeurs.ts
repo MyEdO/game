@@ -241,10 +241,10 @@ export const DESTINATIONS: readonly Destination[] = [
  *  les `adversaires` (ids de `creatures.json`) que la salle met en scène, ou la part `part` de l'or de l'étape
  *  (`Destination.or`) prise sur la bourse de l'expédition. */
 export type Consequence = { type: 'combat'; adversaires: readonly string[] } | { type: 'bourse'; part: number };
-/** Une action à jet d'une salle à choix : son geste, la question au socle, ses épreuves (le héros choisi joue la
- *  première qu'il peut tenter, `epreuveTentable`), ce que disent sa réussite et son échec, et la conséquence de
- *  l'échec. */
-export interface ActionAJet { libelle: string; question: string; epreuves: readonly Epreuve[]; reussite: string; echec: string; consequence?: Consequence }
+/** Une action à jet d'une salle à choix : son geste, la question au socle, son épreuve (le héros choisi jette la
+ *  meilleure des voies qu'il peut tenter, `peutTenterLEpreuve`), ce que disent sa réussite et son échec, et la
+ *  conséquence de l'échec. */
+export interface ActionAJet { libelle: string; question: string; epreuve: Epreuve; reussite: string; echec: string; consequence?: Consequence }
 /** Une salle à choix jouée par le noyau (`jouerLEpreuve`) : son titre, son annonce, ses actions à jet, « passer », et
  *  le gain d'une réussite : la part `part` d'un tirage entre une et deux fois l'or de l'étape (`Destination.or`). */
 export interface SalleAChoix<A extends string> {
@@ -255,8 +255,9 @@ export interface SalleAChoix<A extends string> {
 /** MyEdO/game#4961 */
 const LAME: FluxDEpreuve['echec'] = { kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 4 }] } };
 const RIEN: FluxDEpreuve['echec'] = { kind: 'sequence', etapes: [] };
-const epreuve = (label: string, skill: string, difficulty: NonNullable<FluxDEpreuve['test']['difficulty']>, echec: FluxDEpreuve['echec'] = LAME): Epreuve =>
-  ({ label, flux: { kind: 'test', test: { skill: { id: skill }, difficulty }, reussite: RIEN, echec } });
+/** Une épreuve : son action, les Compétences de son Test (la première, puis ses voies au choix, `ou`), sa Difficulté et sa branche d'échec. */
+const epreuve = (label: string, [skill, ...ou]: readonly [string, ...string[]], difficulty: NonNullable<FluxDEpreuve['test']['difficulty']>, echec: FluxDEpreuve['echec'] = LAME): Epreuve =>
+  ({ label, flux: { kind: 'test', test: { skill: { id: skill }, ...(ou.length ? { ou: ou.map((id) => ({ skill: { id } })) } : {}), difficulty }, reussite: RIEN, echec } });
 
 /** LDB 19 l.29 ; LDB 19 l.48-51 */
 const PROFANATION = (nature: 'physique' | 'spirituelle'): FluxDEpreuve['echec'] =>
@@ -273,10 +274,10 @@ export const EPREUVES = {
     titre: 'Une cache piégée',
     annonce: 'Des pierres semblent avoir été déplacées : une bourse dessous, peut-être, et un piège avec elle.',
     actions: {
-      fouiller: { libelle: 'Fouiller', question: 'Qui fouille la cache ?', epreuves: [epreuve('Fouiller la cache', 'perception', 'difficile')],
+      fouiller: { libelle: 'Fouiller', question: 'Qui fouille la cache ?', epreuve: epreuve('Fouiller la cache', ['perception'], 'difficile'),
         reussite: 'Un fil tendu court sous les pierres : le piège est repéré, la bourse dégagée.', echec: DECLENCHE },
       desarmer: { libelle: 'Désarmer d’abord', question: 'Qui désarme le piège ?',
-        epreuves: [epreuve('Désarmer le piège', 'piegeage', 'intermediaire'), epreuve('Désarmer le piège', 'crochetage', 'intermediaire')],
+        epreuve: epreuve('Désarmer le piège', ['piegeage', 'crochetage'], 'intermediaire'),
         reussite: 'Le mécanisme cède sans un bruit : le piège est désarmé, la cache se fouille sans risque.', echec: DECLENCHE },
     },
     gain: { libelle: 'Bourse cachée', part: 1 },
@@ -286,10 +287,10 @@ export const EPREUVES = {
     titre: 'Des voyageurs sur la route',
     annonce: 'Un colporteur et deux gardes du village voisin font halte au bord du chemin. Ils toisent le groupe, la main près de la ceinture.',
     actions: {
-      parlementer: { libelle: 'Parlementer', question: 'Qui parlemente ?', epreuves: [epreuve('Parlementer', 'charme', 'intermediaire', RIEN)],
+      parlementer: { libelle: 'Parlementer', question: 'Qui parlemente ?', epreuve: epreuve('Parlementer', ['charme'], 'intermediaire', RIEN),
         reussite: 'On parle de la route et des bêtes qui la hantent : le colporteur paie bien les nouvelles du hameau.',
         echec: 'Le marchandage tourne court : le colporteur vous soulage de quelques pièces avant de repartir.', consequence: { type: 'bourse', part: 0.5 } },
-      intimider: { libelle: 'Intimider', question: 'Qui intimide ?', epreuves: [epreuve('Intimider', 'intimidation', 'difficile', RIEN)],
+      intimider: { libelle: 'Intimider', question: 'Qui intimide ?', epreuve: epreuve('Intimider', ['intimidation'], 'difficile', RIEN),
         reussite: 'Les gardes baissent les yeux : le colporteur lâche sa bourse pour passer son chemin.',
         echec: 'Les gardes ne plient pas : ils croisent le fer, et le colporteur empoigne son gourdin pour les épauler.',
         consequence: { type: 'combat', adversaires: ['garde-du-village', 'garde-du-village', 'marchand-habitants-des-champs'] } },
@@ -301,10 +302,10 @@ export const EPREUVES = {
     titre: 'Un autel profané',
     annonce: 'Une pierre noircie se dresse entre les arbres, couverte de signes impies. Des offrandes y luisent dans le sang séché.',
     actions: {
-      purifier: { libelle: 'Purifier', question: 'Qui purifie l’autel ?', epreuves: [epreuve('Purifier l’autel', 'priere', 'intermediaire', PROFANATION('spirituelle'))],
+      purifier: { libelle: 'Purifier', question: 'Qui purifie l’autel ?', epreuve: epreuve('Purifier l’autel', ['priere'], 'intermediaire', PROFANATION('spirituelle')),
         reussite: 'La prière couvre les murmures : les signes s’effacent, et les offrandes ne sont plus que de l’or.',
         echec: 'La prière se brise sur la pierre : les murmures s’insinuent dans l’esprit de qui priait.' },
-      piller: { libelle: 'Rafler les offrandes', question: 'Qui rafle les offrandes ?', epreuves: [epreuve('Rafler les offrandes', 'perception', 'difficile', PROFANATION('physique'))],
+      piller: { libelle: 'Rafler les offrandes', question: 'Qui rafle les offrandes ?', epreuve: epreuve('Rafler les offrandes', ['perception'], 'difficile', PROFANATION('physique')),
         reussite: 'Seules les pièces que les signes n’ont pas touchées sont prises : la bourse est pleine, les mains nettes.',
         echec: 'La main frôle la pierre souillée : un froid remonte le long du bras.' },
     },
@@ -315,10 +316,10 @@ export const EPREUVES = {
     titre: 'Un puits souillé',
     annonce: 'Un vieux puits au bord du chemin, l’eau croupie à portée de bras. Au fond, sous la vase, brille la bourse d’un voyageur.',
     actions: {
-      descendre: { libelle: 'Descendre', question: 'Qui descend dans le puits ?', epreuves: [epreuve('Descendre dans le puits', 'escalade', 'intermediaire', CONTAGION('courante-galopante'))],
+      descendre: { libelle: 'Descendre', question: 'Qui descend dans le puits ?', epreuve: epreuve('Descendre dans le puits', ['escalade'], 'intermediaire', CONTAGION('courante-galopante')),
         reussite: 'Les pierres tiennent sous les pieds : la bourse remonte sans une goutte bue.',
         echec: 'Une pierre cède : le héros tombe dans l’eau croupie et en avale une gorgée.' },
-      sonder: { libelle: 'Sonder à la perche', question: 'Qui sonde le puits ?', epreuves: [epreuve('Sonder le puits', 'perception', 'difficile', RIEN)],
+      sonder: { libelle: 'Sonder à la perche', question: 'Qui sonde le puits ?', epreuve: epreuve('Sonder le puits', ['perception'], 'difficile', RIEN),
         reussite: 'La perche accroche la bourse et la ramène au bord.', echec: 'La perche remue la vase : rien ne remonte, que l’odeur.' },
     },
     gain: { libelle: 'Bourse du puits', part: 0.5 },
@@ -328,10 +329,10 @@ export const EPREUVES = {
     titre: 'Un blessé au bord du chemin',
     annonce: 'Un homme gît contre une borne, le corps couvert de boursouflures. Il supplie qu’on le soigne et montre sa bourse.',
     actions: {
-      panser: { libelle: 'Panser ses plaies', question: 'Qui panse le blessé ?', epreuves: [epreuve('Panser le blessé', 'guerison', 'intermediaire', CONTAGION('verole-urticante'))],
+      panser: { libelle: 'Panser ses plaies', question: 'Qui panse le blessé ?', epreuve: epreuve('Panser le blessé', ['guerison'], 'intermediaire', CONTAGION('verole-urticante')),
         reussite: 'Des gestes sûrs, sans toucher les boursouflures : l’homme, soulagé, tend sa bourse.',
         echec: 'Le pansement glisse, la main touche les boursouflures à vif.' },
-      questionner: { libelle: 'Le questionner', question: 'Qui le questionne ?', epreuves: [epreuve('Questionner le blessé', 'charme', 'intermediaire', CONTAGION('verole-urticante'))],
+      questionner: { libelle: 'Le questionner', question: 'Qui le questionne ?', epreuve: epreuve('Questionner le blessé', ['charme'], 'intermediaire', CONTAGION('verole-urticante')),
         reussite: 'À distance, on gagne sa confiance : il dit où il a caché sa bourse avant de tomber.',
         echec: 'Il se jette en suppliant au bras de qui l’approche.' },
     },

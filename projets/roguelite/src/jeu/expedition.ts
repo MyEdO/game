@@ -3,7 +3,7 @@
  */
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import {
-  epreuveTentable,
+  peutTenterLEpreuve,
   agirAuHameau,
   drapeauDuBoss,
   HAMEAU,
@@ -264,19 +264,19 @@ export const salleAChoisir = (e: PartieDuRoguelite): boolean => !!e.expedition?.
 /** Pourquoi le héros `h` ne peut pas tenter l'`action`, ou `null` s'il le peut. LDB 09 l.30 */
 export function refusDAction(h: Heros, action: IdActionAJet): string | null {
   if (!valide(h)) return 'Hors de combat.';
-  const { epreuves } = ACTIONS_A_JET[action];
-  return epreuveTentable(h.c, epreuves) ? null : `Ne sait tenter ni ${epreuves.map((ep) => partiesDuTest(ep.flux).competence).join(' ni ')}.`;
+  const { flux } = ACTIONS_A_JET[action].epreuve;
+  return peutTenterLEpreuve(h.c, flux) ? null : `Ne sait tenter ni ${partiesDuTest(flux).voies.join(' ni ')}.`;
 }
 
 /** Visée du Test de l'action pour ce héros. */
 export function viseeDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJet): Visee | undefined {
   if (!valide(h)) return undefined;
-  const ep = epreuveTentable(h.c, ACTIONS_A_JET[action].epreuves);
-  if (!ep) return undefined;
-  const apercu = previsualiserLeTest(e.etat, [h.c.id], { test: { ...ep.flux.test, testeur: h.c.id, noSupport: true } });
+  const { flux } = ACTIONS_A_JET[action].epreuve;
+  if (!peutTenterLEpreuve(h.c, flux)) return undefined;
+  const apercu = previsualiserLeTest(e.etat, [h.c.id], { test: { ...flux.test, testeur: h.c.id, noSupport: true } });
   if (!apercu) return undefined;
   return {
-    competence: partiesDuTest(ep.flux).competence,
+    competence: partiesDuTest(flux).competence,
     cible: apercu.ligne.target,
     chances: Math.round(100 * apercu.chances),
   };
@@ -355,14 +355,14 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   const refus = refusDAction(h, id);
   if (refus) return refus;
   const a = ACTIONS_A_JET[id];
-  const ep = epreuveTentable(h.c, a.epreuves)!;
   const avant = structuredClone(h.c);
-  const r = jouerLEpreuveDans(e.session, h.c.id, ep);
+  const r = jouerLEpreuveDans(e.session, h.c.id, a.epreuve);
   const refusDeSejour = installerLesResidents(e);
   const apres = e.heros(h.c.id)?.c ?? avant;
   if (refusDeSejour) noter(e, refusDeSejour);
   if ('refus' in r) return { titre: s.titre, lignes: r.journal.includes(r.refus) ? r.journal : [...r.journal, r.refus] };
-  const { competence, difficulte } = partiesDuTest(ep.flux);
+  const { competence } = r;
+  const { difficulte } = partiesDuTest(a.epreuve.flux);
   const nom = h.c.label;
   const victimes = [marques(avant, apres)].filter((v): v is Victime => !!v);
   const d = destinationCourante(e)!;
