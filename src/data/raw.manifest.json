@@ -248,7 +248,7 @@
   {
     "id": "5e/deplacement#city-life-table-d10",
     "type": "raw.manifest",
-    "label": "City Life",
+    "label": "CITY LIFE — table d10",
     "ticket": "#6611",
     "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
   },
@@ -269,7 +269,7 @@
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
     "type": "raw.manifest",
-    "label": "Expédition dans la jungle : voyage fluvial",
+    "label": "Expédition dans la jungle : voyage fluvial et bateaux",
     "ticket": "#6612",
     "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière."
   }
