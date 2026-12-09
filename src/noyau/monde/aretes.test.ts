@@ -353,22 +353,15 @@ describe('areteDessinee — le bloc (#3948)', () => {
   });
 });
 
-describe('plateauDeLaScene — les couronnes abattues (#3476)', () => {
-  const abattues = (s: Scene) => plateauDeLaScene(s, {}, [], 'tactique', CAT).couronnesAbattues;
-  it('la couronne d’un rempart tombe avec lui', () => {
+describe('plateauDeLaScene — la chute d’une structure (#3476, #6528)', () => {
+  it('la clé du monde suit les structures abattues : l’hôte redemande le monde, ses couronnes recalculées ; une porte ouverte la laisse', () => {
     const rempart: WallSeg = { x: 0, y: 0, side: 'N', structure: 'mur-en-pierre' };
-    expect(abattues(scene([rempart]))).toEqual([]);
-    expect(abattues(setStructureDown(scene([rempart]), 0, 0, 'N', 0, true))).toEqual(['0,0,N,0']);
-  });
-  it('celle d’un rempart de l’étage aussi', () => {
-    const rempart: WallSeg = { x: 0, y: 0, side: 'N', z: 1, structure: 'mur-en-pierre' };
-    expect(abattues(setStructureDown(scene([rempart]), 0, 0, 'N', 1, true))).toEqual(['0,0,N,1']);
-  });
-  it('celle d’un corps de garde reste sur le linteau de son passage ; un mur sans couronne n’en perd aucune', () => {
-    const portail: WallSeg = { x: 0, y: 0, side: 'N', structure: 'porte-de-ville' };
-    const palissade: WallSeg = { x: 1, y: 0, side: 'N', structure: 'solide-porte-en-bois' };
-    const s = setStructureDown(setStructureDown(scene([portail, palissade]), 0, 0, 'N', 0, true), 1, 0, 'N', 0, true);
-    expect(abattues(s)).toEqual([]);
+    const porte: WallSeg = { x: 1, y: 0, side: 'N', door: true };
+    const cle = (s: Scene) => plateauDeLaScene(s, {}, [], 'tactique', CAT).cleDuMonde;
+    const debout = scene([rempart, porte]);
+    expect(cle(setStructureDown(debout, 0, 0, 'N', 0, true))).not.toBe(cle(debout));
+    expect(cle(setStructureDown(setStructureDown(debout, 0, 0, 'N', 0, true), 0, 0, 'N', 0, false)), 'relevée').toBe(cle(debout));
+    expect(cle(setDoorOpen(debout, 1, 0, 'N', 0, true))).toBe(cle(debout));
   });
 });
 

@@ -47,9 +47,9 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions',
+    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions', lieuxDeLaCarte: 'Routes et régions de la carte du monde',
   }],
-  ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions' }],
+  ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions', lieuxDeLaCarte: 'Routes et régions de la carte du monde' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {
     moderee: 'Modérée', grave: 'Grave',
   }],

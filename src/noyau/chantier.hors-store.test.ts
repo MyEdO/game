@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { imposerLesD100 } from './battleRng.testkit';
 import { reparationMaritime } from '../engine/seaNavigation';
+import { testValue } from '../engine/skills';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -19,7 +20,6 @@ import type { CampaignVessel } from './etat';
 import {
   ameliorationsAuChantier,
   devisDeChantier,
-  reparateurDuGroupe,
   devisDAmelioration,
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
@@ -482,7 +482,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('le malus du Charpentier entre UNE fois dans la cible, et l’étape l’explique', () => {
     const party = [reparateur({ [CHARPENTIER]: 15 }, 10)];
     const { getState: get } = bancDe(party);
-    const valeur = reparateurDuGroupe(party, false, get().catalogue)!.ligne.valeur!;
+    const valeur = testValue(party[0], { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue);
     get().reparerParLeGroupe();
     expect(etape(get).target, 'MDG 13 l.641').toBe(valeur + reparationMaritime(get().catalogue).charpentierMalus);
     expect(inexplique(etape(get))).toBe(0);
@@ -491,11 +491,22 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('un second héros au même Métier soutient le réparateur (LDB 12)', () => {
     const party = [reparateur({ [CONSTRUCTEUR]: 10 }, 10, 0), reparateur({ [CONSTRUCTEUR]: 5 }, 0, 1)];
     const { getState: get } = bancDe(party);
-    const r = reparateurDuGroupe(party, false, get().catalogue)!;
-    expect(r.ligne.soutien?.count).toBe(1);
     get().reparerParLeGroupe();
-    expect(soutienDe(etape(get))).toBe(r.ligne.soutien!.bonus);
+    expect(etape(get).support?.count).toBe(1);
+    expect(soutienDe(etape(get))).toBe(etape(get).support!.bonus);
     expect(soutienDe(etape(get))).toBeGreaterThan(0);
+  });
+
+  it('désigner le Charpentier là où le Constructeur est proposé : l’étape prend son Test, son malus et sa cible (LDB 12 l.187-200 ; MDG 13 l.641)', () => {
+    const constructeur = reparateur({ [CONSTRUCTEUR]: 30 }, 10, 0), charpentier = reparateur({ [CHARPENTIER]: 20 }, 0, 1);
+    const { getState: get } = bancDe([constructeur, charpentier]);
+    get().reparerParLeGroupe();
+    expect([etape(get).actorId, etape(get).teste?.skill?.spec]).toEqual([constructeur.id, CONSTRUCTEUR]);
+    get().jetRegler('cascade', 'participants', [charpentier.id], etape(get).id);
+    expect([etape(get).actorId, etape(get).teste?.skill?.spec]).toEqual([charpentier.id, CHARPENTIER]);
+    expect(puces(get).map((m) => m.value)).toEqual([reparationMaritime(get().catalogue).charpentierMalus]);
+    expect(etape(get).target).toBe(testValue(charpentier, { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue) + reparationMaritime(get().catalogue).charpentierMalus);
+    expect(inexplique(etape(get))).toBe(0);
   });
 
   it('personne ne sait réparer : refus nommé, aucun jet', () => {

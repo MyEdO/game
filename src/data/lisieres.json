@@ -988,5 +988,485 @@
         ]
       }
     ]
+  },
+  {
+    "id": "bidonville",
+    "type": "lisieres",
+    "label": "Abords d’un bidonville",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 1,
+        "densite": 0.16,
+        "decors": [
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "gravats"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 2
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 3,
+        "densite": 0.2,
+        "decors": [
+          {
+            "decor": {
+              "id": "palissade"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tente"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "place-d-armes",
+    "type": "lisieres",
+    "label": "Abords d’une place d’armes",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 3,
+        "densite": 0.09,
+        "decors": [
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "mannequin"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rack-lances"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "banc"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "faubourg-pauvre",
+    "type": "lisieres",
+    "label": "Abords d’un faubourg pauvre",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 3,
+        "densite": 0.13,
+        "decors": [
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "gravats"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "palissade"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quartier-nain",
+    "type": "lisieres",
+    "label": "Abords d’un quartier nain",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 3,
+        "densite": 0.09,
+        "decors": [
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "tonneaux-pile"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "banc"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "beaux-quartiers",
+    "type": "lisieres",
+    "label": "Beaux quartiers",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 1,
+        "densite": 0.1,
+        "decors": [
+          {
+            "decor": {
+              "id": "plante-pot"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "banc"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foirail",
+    "type": "lisieres",
+    "label": "Foirail hors les murs",
+    "bords": [
+      "nord",
+      "est",
+      "sud"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 3,
+        "densite": 0.1,
+        "decors": [
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "pieu"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "cargaison-bachee"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "abords-de-cimetiere",
+    "type": "lisieres",
+    "label": "Abords d’un cimetière",
+    "bords": [
+      "nord",
+      "ouest",
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 2,
+        "densite": 0.16,
+        "decors": [
+          {
+            "decor": {
+              "id": "tombe"
+            },
+            "poids": 6
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "urne"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.4,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pre-communal",
+    "type": "lisieres",
+    "label": "Pré communal",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 2,
+        "max": 4,
+        "densite": 0.12,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
   }
 ]

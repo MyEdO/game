@@ -286,7 +286,6 @@ function demarrer(): void {
   });
 
   window.addEventListener('resize', () => {
-    mettreALEchelle();
     ajusterLaScene(hauteurDeVue());
     ajusterLeFond();
     const pano = document.querySelector<HTMLElement>('.panorama');

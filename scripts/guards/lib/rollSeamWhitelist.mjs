@@ -120,7 +120,6 @@ export const PENDING_JET_FABRICATION_STOCK = new Map([
   ['src/noyau/interludeFlow.ts', { n: 1, kind: 'dette', why: '`pendingActivity` du catalogue d\'Activités (`openCatalogActivity`) — fabrique UNIQUE de toutes les Activités à jet d\'interlude -> #1064.' }],
   ['src/noyau/massBattleFlow.ts', { n: 1, kind: 'dette', why: '`openBattleActivity` — fabrique PARTAGÉE, atteinte par 6 call-sites (prep ×3/round ×2/resistance) -> #1067 (surfaçage massBattle).' }],
   ['src/noyau/seaVoyageFlow.ts', { n: 1, kind: 'dette', why: '`pendingSteamSave` (`openSteamSave`, Test d\'Initiative de l\'ingénieur) : le flux a bien sa spec canonique (`rollFlowSpecs.ts` `steamSave`, `makeRollFlow`), c\'est la FABRIQUE du pending qui reste montée à la main -> #1474.' }],
-  ['src/noyau/testsDeScene.ts', { n: 1, kind: 'canonique', why: 'canonique : re-ciblage d\'un `pendingTest` EXISTANT (`{ ...pt, … }`) sur un autre candidat — `target` recopié du candidat DÉJÀ calculé par la fabrique, aucun jet neuf décrit.' }],
 ]);
 
 /**
@@ -181,7 +180,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/data/schemas/catalogue/mutations.ts', { n: 1, kind: 'dette', why: 'mesuré : rollDice×1. A (`rollDice` du dé authoré de la table de mutation, `mutationTableDie`) -> #1508 T4.' }],
   ['src/data/schemas/catalogue/obsessions.ts', { n: 1, kind: 'dette', why: 'mesuré : rollDice×1. C (`rollDice` du dé authoré de la table, `deDeTirageDe`) -> #1508 T5.' }],
   ['src/data/pregens.ts', { n: 3, kind: 'dette', why: '2 -> 3 (#3955). mesuré : heroDuPretire→heroDeFiche×1, buildInventory×1, rollDice×1 (#3884 : les prétirés sont des fiches imprimées figées ; `createHero` et `rollInitialWealth` quittent le fichier). `heroDeFiche` n’y est compté que par la clôture statique de `engineDiceRollers` (`assemblerLeHeros`) : la fiche ne consomme aucun dé (`src/engine/heroDeFiche.test.ts`, espion). C (dés imprimés tirés à l’engagement : Richesse de départ `richesseDuPretire`, quantités des possessions `possessionsTireesDuPretire`) -> #1508 T5.' }],
-  ['src/noyau/activityIssue.ts', { n: 2, kind: 'dette', why: 'mesuré : applyOps×2 — l’issue UNIQUE d’une Activité, terre et mer (`onSuccess`, Exténué de `failExtenue`). B -> #1508 T2.' }],
+  ['src/noyau/activityIssue.ts', { n: 1, kind: 'dette', why: 'mesuré : applyOps×1 — la porte UNIQUE des ops qu’une Activité donne à son acteur, terre et mer (`onSuccess`, Exténué de `failExtenue`, `extended.acheve`, carte marine). B -> #1508 T2.' }],
   ['src/noyau/monde/aiSpellValue.ts', { n: 1, kind: 'dette', why: 'mesuré : applyOps×1. B (`applyOps` en ÉVALUATION d\'IA) -> #1508 T2.' }],
   ['src/noyau/combat/flowEval.ts', { n: 1, kind: 'dette', why: 'mesuré : applyOps×1 — le walker PUR `runPureFlowLines` (ops.ts:1647). B -> #1508 T2.' }],
   ['src/noyau/combat/recover.ts', { n: 1, kind: 'dette', why: 'Né à 1 (#4574 : l\'application d\'une récupération d\'État, joueur et IA, `appliquerLaRecuperation`, quitte `combatFlow.ts` et `combatSlice.ts`). mesuré : applyOps×1 — Dégâts de débattement, retrait des pions et pion supplémentaire des Filets, LDB 16 l.66, l.84 ; ZI 02 l.176, l.178. B (magnitude fixe d\'`applyOps`) -> #1508 T2.' }],
@@ -252,7 +251,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
  */
 export const SEAM_CALLERS = [
   { name: 'openRoll', file: 'src/noyau/rollSeam.ts', exported: true, role: 'LA porte déclarative : le call-site DÉCRIT un `RollRequest`, la porte résout la policy de surfaçage M/V/I.' },
-  { name: 'openPartyTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de GROUPE (meilleur / assisté) — même policy, acteur choisi dans le groupe.' },
+  { name: 'openPartyTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de groupe à désignation d’office (meilleur ou assisté, sans candidats) — même policy ; un Test dont le groupe désigne le testeur passe par `openSkillTest` (#6561).' },
   { name: 'openWorldTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de MONDE (aucun acteur porteur) — propriétaire = le siège MJ via `worldOwner`.' },
   { name: 'makeRollFlow', file: 'src/noyau/rollFlowFactory.ts', exported: true, role: 'La FABRIQUE de flux de jet : une spec (`resolve`/`reresolve`/`rollActor`…) devient un flux à modale.' },
   { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', exported: true, role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — position (S) du garde d\'exclusivité.' },

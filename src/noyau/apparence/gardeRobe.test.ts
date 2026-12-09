@@ -24,6 +24,10 @@ const COIFFE = 'garde-robe-temoin-coiffe' as PieceId;
 const DESSIN_DE_LA_COIFFE = '<svg viewBox="-20 -30 40 60"><path d="M0 -5"/></svg>';
 const DESSIN_DE_LA_VARIANTE = '<svg viewBox="-20 -30 40 60"><path d="M0 -12"/></svg>';
 
+const TUNIQUE = 'garde-robe-temoin-tunique' as PieceId;
+const COUPE_VOUTEE = { dessins: { torse: '<svg viewBox="-50 -130 100 150"><path d="M1 -30"/></svg>' } };
+const COUPE_BRUTE = { dessins: { jambes: '<svg viewBox="-50 -130 100 150"><path d="M2 -20"/></svg>' }, points: { embleme: { x: 0, y: -40 } }, tailleDeLEmbleme: 6 };
+
 const habilleObjet = { id: TENUE, type: 'trapping' } as const satisfies HabilleDEnsemble;
 const habilleTenue = { id: TENUE, type: 'tenue' } as const satisfies HabilleDEnsemble;
 
@@ -40,6 +44,9 @@ const lignes: NonNullable<LivreDeTest['garde-robe.json']> = [
   { type: 'garde-robe', id: 'garde-robe-temoin-coiffe-nue', kind: 'variante', label: 'Coiffe nue', piece: { id: COIFFE } },
   { type: 'garde-robe', id: 'garde-robe-temoin-coiffe-a-cimier', kind: 'variante', label: 'Coiffe à cimier', piece: { id: COIFFE }, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14, points: { cimier: { x: 0, y: -13 } } },
   { type: 'garde-robe', id: 'garde-robe-temoin-coiffe-sans-cimier', kind: 'variante', label: 'Coiffe sans cimier', piece: { id: COIFFE }, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14 },
+  { type: 'garde-robe', id: TUNIQUE, kind: 'piece', label: 'Tunique témoin', categorie: 'vetement', rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { voute: COUPE_VOUTEE } },
+  { type: 'garde-robe', id: 'garde-robe-temoin-tunique-unie', kind: 'variante', label: 'Tunique unie', piece: { id: TUNIQUE } },
+  { type: 'garde-robe', id: 'garde-robe-temoin-tunique-brodee', kind: 'variante', label: 'Tunique brodée', piece: { id: TUNIQUE }, dessins: { torse: DESSIN_DU_CORPS }, allures: { brute: COUPE_BRUTE } },
   { type: 'garde-robe', id: CORPS, kind: 'corps', label: 'Corps témoin', svg: DESSIN_DU_CORPS, pointDeTete: { x: 12, y: -40 }, sommet: -90 },
 ];
 
@@ -94,5 +101,13 @@ describe('le dessin d’une pièce ou de sa variante (#6455)', () => {
     expect(dessinDeLaPiece({ id: 'garde-robe-temoin-coiffe-nue' }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_COIFFE }, sommet: -6, points: { cimier: { x: 2, y: -3 } } });
     expect(dessinDeLaPiece({ id: 'garde-robe-temoin-coiffe-a-cimier' }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14, points: { cimier: { x: 0, y: -13 } } });
     expect(dessinDeLaPiece({ id: 'garde-robe-temoin-coiffe-sans-cimier' }, cat)).toEqual({ rang: 20, dessins: { tete: DESSIN_DE_LA_VARIANTE }, sommet: -14 });
+  });
+});
+
+describe('les coupes d’une pièce par allure (#6485)', () => {
+  it('portent celles de la variante qui a des dessins, sinon celles de sa pièce', () => {
+    expect(dessinDeLaPiece({ id: TUNIQUE }, cat)).toEqual({ rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { voute: COUPE_VOUTEE } });
+    expect(dessinDeLaPiece({ id: 'garde-robe-temoin-tunique-unie' }, cat)).toEqual({ rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { voute: COUPE_VOUTEE } });
+    expect(dessinDeLaPiece({ id: 'garde-robe-temoin-tunique-brodee' }, cat)).toEqual({ rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { brute: COUPE_BRUTE } });
   });
 });

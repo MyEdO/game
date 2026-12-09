@@ -53,7 +53,7 @@ const CAT = catalogueDeTest({
     {
       id: 'mur-en-pierre', type: 'structureAppearance', label: 'Mur crénelé du plan de test', kit: 'moellons',
       face: '#665544', post: '#554433',
-      parapet: { heightLevelFrac: 0.32, merlonCount: 5, merlonStep: 2, merlonHeightPx: 6, bandThickPx: 2.4, parapetBandFrac: 0.72, arasePx: 3 },
+      parapet: { heightLevelFrac: 0.32, epaisseurM: 0.4, merlonM: 1.2, creneauM: 0.8, merlonHeightPx: 6, cordonM: 0.1, cordonSaillieM: 0.06, arasePx: 3 },
     },
   ],
   'structures.json': [
@@ -1001,6 +1001,12 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
   it('profil `shed` sans `eaveSide` déclaré → lève', () => {
     expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined }]), CAT))
       .toThrow(/sans .eaveSide. déclaré/);
+  });
+
+  it('égout `cour` sur une emprise qui n’enclôt aucun vide → lève (#6530)', () => {
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined, eaveSide: 'cour' as const }]), CAT))
+      .toThrow(/égout .cour. sans cour/);
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined, eaveSide: 'S' as const }]), CAT)).not.toThrow();
   });
 
   it('support de plancher — une case d’étage (z>0) posée sur du vide/de la terre nue → lève ; tolérée nommément = passe', () => {

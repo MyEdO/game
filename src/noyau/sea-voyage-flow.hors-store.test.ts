@@ -27,7 +27,7 @@ import { jeuDesCritiquesMaritimes } from '../data/schemas/catalogue/shipCritical
 import { seedBattleRng, battleRng } from './battleRng';
 import { modificateurDeDifficulte } from '../engine/types';
 import { effectiveChar } from '../engine/characteristics';
-import { partyBest, skillBaseValue, testValue } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
@@ -75,7 +75,7 @@ import {
 import { crewRoleValue } from '../engine/crewMorale';
 import { savoirOceansBonus } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
-import { buildBand, displayStep } from './rollSeam';
+import { buildBand, displayStep, testeurDOffice } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
@@ -614,7 +614,7 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     function orienter(avecCarte: boolean) {
       freshState();
       const [navigateur, ...autres] = get().party;
-      const carte = itemFromTrappingById('carte-marine', idsDeTest)!;
+      const carte = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: 'r1' })!;
       set({ party: [{
         ...navigateur,
         shipRole: 'navigateur',
@@ -656,11 +656,18 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     return extra;
   }
 
-  it('un héros portant une Carte marine → +2 DR au Test d’Orientation quotidien (règle maison mer-carte-orientation-dr)', () => {
-    const chart = itemFromTrappingById('carte-marine', idsDeTest)!;
+  it('un héros portant la Carte marine de la route → +2 DR au Test d’Orientation quotidien (règle maison mer-carte-orientation-dr)', () => {
+    const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: 'r1' })!;
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     expect(driveDayCaptureOrientation()).toBe(2); // +2 DR de la carte (défaut de la règle éditable)
+  });
+
+  it('la Carte marine d’une autre route → aucun bonus d’Orientation : elle aide entre ses deux ports (MDG 15 l.290)', () => {
+    const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: 'une-autre-route' })!;
+    set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    expect(driveDayCaptureOrientation()).toBeUndefined();
   });
 
   it('sans Carte marine → aucun bonus d’Orientation (extraDR absent)', () => {
@@ -2893,21 +2900,28 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   beforeEach(freshState);
 
   const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
+  const PORT = { taille: 4, richesse: 1, production: [] };
 
   function moodMinus1() {
     set({ vessel: { ...get().vessel!, manann: { score: -1, applied: [] } } }); // mod −1 → roll min 1 atteignable (Embrigadement)
   }
 
+  it('sans Port en fonction, l’arrivée ne tire aucun événement de port (MDG 15 l.127)', () => {
+    moodMinus1();
+    resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), true);
+    expect([get().journal.some((l) => texteDe(l).includes('Événement de port')), get().pendingCascade]).toEqual([false, null]);
+  });
+
   it('relâche REFUSÉE : Embrigadement (2d10 → 1) n\'a pas lieu — aucune perte d\'équipage, journal explicite', () => {
     moodMinus1();
-    resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), false);
+    resolvePortArrival(get, set, PORT, seq(1, 1, 1, 1), false);
     expect(get().vessel!.crewLost ?? 0).toBe(0);
     expect(get().journal.some((l) => texteDe(l).includes('n\'a pas lieu'))).toBe(true);
   });
 
   it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.245)', () => {
     moodMinus1();
-    resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), true);
+    resolvePortArrival(get, set, PORT, seq(1, 1, 1, 1), true);
     const enleves = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect([enleves.kind, enleves.de?.spec], 'les 2d10 enlevés tombent à la porte').toEqual(['valeurLieeDe', { n: 2, sides: 10 }]);
     get().jetImposerLeResultat('cascadeTirage', 7, enleves.id);
@@ -2918,14 +2932,14 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   it('relâche REFUSÉE : Fête de Manann (2d10 → 18) perd son bonus d\'Humeur (MDG 15 l.260)', () => {
     // Humeur neutre (mod 0) : 2d10 = 9+9 = 18 → « Fête de Manann » (min 18 max 18, sea-events.json).
     const drapeaux = get().flags;
-    resolvePortArrival(get, set, undefined, seq(9, 9, 1, 1), false);
+    resolvePortArrival(get, set, PORT, seq(9, 9, 1, 1), false);
     expect(get().journal.some((l) => texteDe(l).includes('« Fête de Manann » n\'a pas lieu'))).toBe(true);
     expect(get().vessel!.manann?.score ?? 0).toBe(0);
     expect(get().flags, 'la relâche se lit sur la rangée, aucun drapeau de monde').toEqual(drapeaux);
   });
 
   it('relâche ACCORDÉE : Fête de Manann applique bien son bonus d\'Humeur (2d10)', () => {
-    resolvePortArrival(get, set, undefined, seq(9, 9, 1, 1), true);
+    resolvePortArrival(get, set, PORT, seq(9, 9, 1, 1), true);
     expect(get().vessel!.manann!.score).toBeGreaterThanOrEqual(2);
     expect(get().vessel!.manann!.score).toBeLessThanOrEqual(20);
   });
@@ -4168,7 +4182,7 @@ describe('Exposition en mer — les pénalités subies s’échoient à 24 h, ja
 
 /**
  * #1117 — le SOUTIEN doit atteindre la CIBLE du Test : « Chaque Personnage qui apporte son soutien
- * octroie un bonus de +10 au Test » (LDB 12, fiche `soutien`). `partyAssisted` rend la valeur
+ * octroie un bonus de +10 au Test » (LDB 12, fiche `soutien`). La porte du Test de groupe rend la valeur
  * SOUTENUE ; trois étapes la posaient en `base` mais recalculaient leur cible depuis la carac NUE
  * (`effectiveTarget` sans `baseOverride`) — les soutiens n'amélioraient RIEN, et le réconciliateur
  * comblait l'écart par une chip « autres ». Invariant UNIVERSEL vérifié ici : sur toute étape qui
@@ -4247,6 +4261,19 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     // Et cette cible vaut bien la base NUE + le Soutien (ligne de mod) ± Difficulté : le +Soutien
     // entre UNE fois dans la cible, il n'a pas été rejoué ailleurs.
     expect(attendu).toBe(st.base! + soutienDe(st) + modificateurDeDifficulte(st.difficulty!, '4e'));
+  });
+
+  it('« Forcer le rythme » : les seuls participants retenus manient la voile du jour (MDG 13 l.111 ; LDB 12 l.189)', () => {
+    seaDay({ forcePace: 1, paceToday: undefined });
+    runSeaDay(get, set);
+    const etape = () => get().pendingCascade!.participants.find((x) => x.kind === 'mer-forcer-le-rythme')!;
+    for (let n = 0; get().pendingCascade!.participants[get().pendingCascade!.cursor].kind !== 'mer-forcer-le-rythme' && n < 20; n++) avanceEtapeCascade(get);
+    const [, second] = [...etape().candidats!].sort((a, b) => b.chance - a.chance);
+    get().jetRegler('cascade', 'participants', [second.id], etape().id);
+    expect(etape()).toMatchObject({ actorId: second.id, target: second.lignes[0].target });
+    expect(etape().support).toBeUndefined();
+    avanceEtapeCascade(get);
+    expect(get().travelPlan!.sea!.manieursToday).toEqual([second.id]);
   });
 
   it('voie « Navigation » : une base SOUTENUE qui franchit le plafond NOMME son écrêtage', () => {
@@ -4414,10 +4441,10 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
 /**
  * #1341 (2ᵉ site, trouvé par la passe V8c₃) — la SPÉCIALISATION d'un Test se demande par son ID.
  *
- * `engineerOf` (`seaVoyageFlow.ts`, PANNE DE VAPEUR, MDG 12 l.326) demandait `partyBest(apt, 'metier',
+ * `engineerOf` (`seaVoyageFlow.ts`, PANNE DE VAPEUR, MDG 12 l.326) demandait le meilleur de `apt` en `'metier',
  * …, 'Ingénieur')` : le LIBELLÉ, là où `skills.json` stocke la spec `ingenieur` et où `testValue`
  * compare STRICTEMENT (`s.spec === spec`). Conséquence MESURÉE avant le correctif : la valeur retombait
- * sur la valeur SANS compétence (33 au lieu de 58 sur la fixture de ce fichier), et `partyBest`
+ * sur la valeur SANS compétence (33 au lieu de 58 sur la fixture de ce fichier), et l'élection
  * élisait le PREMIER venu —
  * le mécano de la chaudière n'était donc jamais celui qui sait réparer.
  */
@@ -4458,7 +4485,7 @@ describe('#1341 (site maritime) — `engineerOf` demande la spec Métier par ID,
     expect(engineerOf([b, i])?.id, 'le mécano de la chaudière est celui qui sait réparer').toBe(i.id);
     // Contre-preuve du mécanisme sous-jacent : la MÊME élection demandée par LIBELLÉ ne trouve aucun porteur.
     const libelle = entreeDe('skills', 'metier', get().catalogue)?.specs?.find((s) => s.id === 'ingenieur')?.label;
-    expect(partyBest([b, i], { skill: { id: 'metier', spec: libelle } }), 'par libellé : personne ne possède la spécialisation').toBeNull();
+    expect(testeurDOffice({ membres: [b, i], sansSoutien: true }, { skill: { id: 'metier', spec: libelle } }, 'role'), 'par libellé : personne ne possède la spécialisation').toBeNull();
   });
 });
 

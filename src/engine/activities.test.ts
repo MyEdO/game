@@ -271,7 +271,7 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
     ]);
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
     expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
-    expect(agg.etendus).toEqual({ mapMade: [{ success: false, sl: -1 }, { success: true, sl: 2 }] }); // Test étendu : chaque jet, dans l'ordre (LDB 12 l.174)
+    expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1 }, { actorId: 'i', activityId: 'x', success: true, sl: 2 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
     expect(agg.selfByHero).toEqual({ c: ['countsAsRest'], d: ['countsAsRest'] }); // individuel par héros
   });
 });

@@ -59,6 +59,7 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
+import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { craftEncDelta, prixDeLaFiche } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
@@ -111,10 +112,13 @@ export function fixeeALaMain(c: Combatant, w: Weapon, cat: Catalogue = catalogue
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 
-/** Contexte explicite de la naissance d’un objet (#2948). */
+/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce et la classe du destinataire, et la route du trajet
+ *  où il naît, sujet d'un objet dont le trapping déclare une source de lieux (`SourceDeLieux`). EDOC 08 l.161 ;
+ *  MDG 15 l.290 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
+  trajet?: string;
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global. */
@@ -126,7 +130,8 @@ export function contexteDeNaissanceDObjet(
   return { espece: porteur.species, classe };
 }
 
-function deciderApparenceALaNaissance<T extends GabaritDObjet>(
+/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
+function deciderALaNaissance<T extends GabaritDObjet>(
   objet: T,
   contexte: ContexteDeNaissanceDObjet | undefined,
   resolveTrapping: TrappingResolver | undefined,
@@ -134,6 +139,23 @@ function deciderApparenceALaNaissance<T extends GabaritDObjet>(
   cat: Catalogue,
 ): T {
   const resoudre = resolveTrapping ?? trappingBrutDuCatalogue(cat);
+  return deciderApparenceALaNaissance(sujetALaNaissance(objet, contexte, resoudre), contexte, resoudre, auteur, cat);
+}
+
+/** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
+ *  quand son trapping déclare une source de lieux. EDOC 08 l.161 ; MDG 15 l.290 */
+function sujetALaNaissance<T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet | undefined, resoudre: TrappingResolver): T {
+  if (objet.spec !== undefined || !contexte?.trajet || !objet.trappingId) return objet;
+  return sourceDeLieux(resoudre(objet.trappingId)?.specsSource) ? { ...objet, spec: contexte.trajet } : objet;
+}
+
+function deciderApparenceALaNaissance<T extends GabaritDObjet>(
+  objet: T,
+  contexte: ContexteDeNaissanceDObjet | undefined,
+  resoudre: TrappingResolver,
+  auteur: { id: string } | undefined,
+  cat: Catalogue,
+): T {
   if (auteur) {
     if (!choisirApparenceDObjet(objet, auteur.id, resoudre, cat))
       throw new Error(messageDApparenceDObjet(objet.trappingId, auteur.id, resoudre, cat));
@@ -477,7 +499,7 @@ export function gabaritDObjet(
   if (!resolu) return null;
   if (!dansLaSousListe(INSTANCIABLE_PAR_ID, resolu))
     throw new Error(`gabaritDObjet: "${resolu.id}" porte un marqueur hors de INSTANCIABLE_PAR_ID (${INSTANCIABLE_PAR_ID.horsMarqueurs.join(', ')}) : pas un objet possédable.`);
-  return deciderApparenceALaNaissance(gabaritDuCatalogue(resolu), contexte, resolveTrapping, undefined, cat);
+  return deciderALaNaissance(gabaritDuCatalogue(resolu), contexte, resolveTrapping, undefined, cat);
 }
 
 /** Les unités que porte un objet né d'un lot de la fiche `t` : son paquet pour une munition, qui naît avec ses unités ; une
@@ -564,7 +586,7 @@ export function objetsDeLInventaire(
     if (!fiche || !dansLaSousListe(INSTANCIABLE_PAR_ID, fiche)) return [];
     const choix = apparences[id];
     const apparence = choix && !messageDApparenceDObjet(id, choix.id, resoudre, cat) ? choix : undefined;
-    const gabarit = deciderApparenceALaNaissance(gabaritDuCatalogue(fiche), contexte, resoudre, apparence, cat);
+    const gabarit = deciderALaNaissance(gabaritDuCatalogue(fiche), contexte, resoudre, apparence, cat);
     const { nombre, money } = typeof v === 'object' ? v : {};
     const premier: ItemInstance = { ...instanceDuGabarit(gabarit, uid(id)), equipped: estPorte(v), ...(money ? { money: { ...money } } : {}) };
     if (premier.kind === 'ammo') return [nombre === undefined ? premier : { ...premier, qty: nombre }];
@@ -604,7 +626,7 @@ function gabaritDeLaRef(
   cat: Catalogue,
 ): GabaritDObjet | null {
   const it = gabaritSpecialise(ref, resolveTrapping, cat);
-  return it && deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence, cat);
+  return it && deciderALaNaissance(it, contexte, resolveTrapping, ref.apparence, cat);
 }
 
 /** Le gabarit du trapping `ref.id` et ce que la ref qui le donne ajoute par-dessus : sa spécialisation
@@ -731,7 +753,7 @@ function gabaritDuDon(
   if (give.teinte) it.teinte = give.teinte.id;
   if (give.price) it.price = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
+  return deciderALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
 }
 
 /** Fusionne les qualités MAGIQUES ajoutées d'un `giveTrapping` (`give.qualities` = ids de scène) aux

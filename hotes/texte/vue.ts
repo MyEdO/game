@@ -7,7 +7,7 @@
 import {
   effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu, tenueDuLieu,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
   elanDe,
 } from '../../src/noyau/index';
@@ -100,13 +100,19 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
   entites: BORNES.page,
 };
 
-type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[] };
+/** Une sélection de la fenêtre (`SelectionNommee`) : son libellé, les valeurs retenues, et chaque option avec la liste
+ *  que son clic pose et son refus. */
+interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: string | null }[] }
+
+type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
 type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
 
 /** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte. */
 export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
   const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
   const { fenetre } = projection;
+  const participants = fenetre && fenetreDesParticipants(etat)?.participants;
+  if (fenetre && participants) return { ...projection, fenetre: { ...fenetre, selection: participants } };
   if (fenetre?.etape?.genre !== 'personneChoisie') return projection;
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = fenetreDuJeu(etat)?.etape?.options
@@ -182,8 +188,12 @@ const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   ];
 };
 
+/** Une sélection : les valeurs retenues, puis chaque option et la liste que son clic pose, ou son refus. */
+const lignesDeSelection = (sel: SelectionTexte): string[] => replier(`${sel.libelle} : [${sel.choisies.join(', ')}] · ${
+  sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${o.refus}`}`).join(' · ')}`);
+
 function lignesDeFenetre(f: FenetreTexte): string[] {
-  const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f)];
+  const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : [])];
   if (f.choixNommes?.length) {
     lignes.push(`${f.choixNommes.length} choix · ${appelEcrit('lire', { quoi: 'choix' })}`);
     lignes.push(...f.choixNommes.slice(0, 2).map(ligneDOption));

@@ -106,6 +106,8 @@ export interface ReglagesDuJet {
     choix: IdDOptionDEtape;
     /** Le nombre saisi à l'étape « quantité » courante, ramené à sa plage (`clampStepAmount`). */
     quantite: number;
+    /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
+    participants: readonly IdDeCombattant[];
   };
   contreSort: {
     /** LDB 46 l.162 ; #1042, #1059 */
@@ -167,7 +169,12 @@ export interface ReglagesDuJet {
     test: IdDeTestDuDistraire;
   };
   test: {
-    testeur: IdDeCombattant;
+    /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
+    participants: readonly IdDeCombattant[];
+  };
+  testEtendu: {
+    /** Les participants du Test étendu (`CascadeStep.candidats`). LDB 12 l.170-200 ; #6561 */
+    participants: readonly IdDeCombattant[];
   };
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
@@ -221,6 +228,13 @@ const horsDuJet = { phase: 'horsDuJet', portee: 'fenetre', effet: 'reprenable' }
 const offertDuSort = (d: Omit<DeclarationDuReglage, 'offre'>, reglage: ReglageOffertDeLIncantation): DeclarationDuReglage =>
   ({ ...d, offre: (s) => offreDeLIncantation(s, reglage) });
 
+/** Les participants ne se règlent que là où l'étape courante en offre plus d'un (`CascadeStep.candidats`, posés par
+ *  `plusieursParticipants`). #6561 */
+const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  return pc?.participants[pc.cursor]?.candidats ? null : 'nonOffert';
+};
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
   attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant },
@@ -238,6 +252,7 @@ export const REGLAGES_DU_JET = {
     abandon: { ...horsDuJet, effet: 'clot', qui: 'monde', offre: (s) => (sequenceAbandonOf(() => s) ? null : 'nonOffert') },
     choix: { ...horsDuJet, portee: 'rangee' },
     quantite: { ...horsDuJet, portee: 'rangee' },
+    participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
   },
   contreSort: {
     declaration: { ...horsDuJet, portee: 'rangee', effet: 'fige', toutes: (s) => (s.pendingCounterspell?.participants ?? []).filter((x) => !x.declared && x.interactive).map((x) => x.id) },
@@ -267,7 +282,8 @@ export const REGLAGES_DU_JET = {
   manoeuvre: { avantage: avant },
   battement: { adversaire: avant },
   distraire: { adversaire: avant, test: { ...avant, offre: (s) => (testsDuDistraireEnAttente(s).length > 1 ? null : 'nonOffert') } },
-  test: { testeur: avant },
+  test: { participants: { ...avant, offre: offreDesParticipants } },
+  testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };

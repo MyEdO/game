@@ -2,7 +2,7 @@
 ## `Monde.regarder`), sa caméra à la suite de l'actif du combat en vue, sinon du groupe (`Monde.suivre`), d'abord du
 ## premier combattant dessiné tant qu'elle ne suit rien, ou l'œil du meneur
 ## (`Immersion`, dont chaque case jouée part en clic), ses nappes de toit retirées (`toitsLeves`), ses arêtes retirées, abattues sous le cran de la caméra
-## (`aretesDegagees`), et ses couronnes crénelées, tombées avec leur mur (`couronnesAbattues`, `Monde.cacher_le_bati`),
+## (`aretesDegagees`, `Monde.cacher_le_bati`),
 ## chaque combattant que la vue nomme à sa case et sa couche (`voisins`, réconciliés par id : celui qu'elle ne nomme plus
 ## quitte l'arbre avec ses marques), ou, en exploration, le meneur du groupe à la case du groupe, à
 ## la station d'une case que le modèle d'un navire rogne (`Monde.poser_les_stations`), chacun sous son corps (`vue.corps`,
@@ -81,7 +81,7 @@ func montrer(vue: Dictionary) -> void:
 	if vue.plateau != null:
 		_monde.regarder(vue.plateau.regard)
 		_monde.poser_les_stations(vue.corps.coques)
-		_monde.cacher_le_bati(vue.plateau.toitsLeves, vue.plateau.couronnesAbattues, vue.plateau.aretesDegagees)
+		_monde.cacher_le_bati(vue.plateau.toitsLeves, vue.plateau.aretesDegagees)
 		_combattants.visible = vue.plateau.regard != "immersion"
 		var libre := _monde.lieu_suivi() == null
 		var suivi: Array = dessines.filter(func(c: Dictionary) -> bool: return c.pos != null and (combat == null or libre or c.id == actif))
@@ -182,9 +182,16 @@ func _subir(vers: String, touche: bool) -> void:
 		_modeles[vers].subir()
 
 
-## Le combattant `qui`, s'il est dessiné, parcourt `lieux`, chaque case à `metres` de la précédente (`Combattant.parcourir`).
-func _parcourir(qui: String, lieux: Array, metres: Array) -> void:
-	if _modeles.has(qui):
+## Le combattant `qui`, s'il est dessiné : emporté par une coque qui glisse (`emporte_par`, `MontageDesModeles.glissement`),
+## il suit son glissement (`Combattant.suivre`) ; sinon il parcourt `lieux`, chaque case à `metres` de la précédente
+## (`Combattant.parcourir`).
+func _parcourir(qui: String, lieux: Array, metres: Array, emporte_par: String) -> void:
+	if not _modeles.has(qui):
+		return
+	var glissement := _modeles_poses.glissement(emporte_par)
+	if glissement != null:
+		_modeles[qui].suivre(_modeles_poses.coque(emporte_par), glissement)
+	else:
 		_modeles[qui].parcourir(lieux, metres)
 
 

@@ -18,6 +18,10 @@ Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
   nouveau cas en est une instance, pas une variante — un `if (<type de cas>)` dans un socle est un
   trou de socle ; (3) `## Design jugé :` (verdict d'un juge, ou « non requis » motivé). Il en manque
   un → tu rends « BRIEF REFUSÉ : <ce qui manque> » sans toucher un fichier.
+- **Tout brief porte `## Audit du neuf :`**, socle ou non : le rendu de l'auditeur (`aborder-un-sujet`
+  § 3, étape 4) qui couvre chaque symbole que tu fais naître, ou « aucun symbole neuf » et sa raison.
+  Absente → BRIEF REFUSÉ ; un symbole neuf que ce rendu ne couvre pas → tu t'arrêtes et le rapportes,
+  sans le créer (`scripts/hooks/workflow-type-guard.mjs`, #6560).
 - Si le brief donne un worktree, utilise son chemin absolu tel quel, jamais l'arbre principal. En
   worktree, tout `ctx_patch`/`ctx_read` prend un chemin absolu (les chemins relatifs se résolvent
   contre la racine lean-ctx = l'arbre principal) ; au rendu, sonde `git status --short` de l'arbre

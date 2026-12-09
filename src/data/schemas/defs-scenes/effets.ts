@@ -47,7 +47,7 @@ import {
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
-  TESTEUR_HORS_DU_TEST,
+  PARTICIPANTS_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
@@ -66,7 +66,7 @@ import {
 import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
-import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
+import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import type { HealMode } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
@@ -184,16 +184,25 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   price: moneyPartialSchema.optional(),
 })), { type: { label: "type"  }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié" }, apparence: { label: "apparence" }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" } });
 
-/** Donne une POSSESSION (bête/serviteur/véhicule — le SOCLE POSSESSIONS #615, registre
- *  `GameState.possessions`) à un héros propriétaire (défaut : le premier — même patron que
- *  `giveTrapping.heroId`, §4.3). `ref` : une référence typée du bestiaire ou du catalogue
- *  `vehicles.json`, OU le statbloc custom de `LivingRef`. */
+/** Donne une POSSESSION (bête/serviteur/véhicule/navire — le SOCLE POSSESSIONS #615, registre
+ *  `GameState.possessions`) à un héros propriétaire (défaut : le héros qui porte le Flow, sinon le premier — même patron
+ *  que `giveTrapping.heroId`, §4.3). `ref` : une référence typée du bestiaire ou du catalogue `vehicles.json`, OU le
+ *  statbloc custom de `LivingRef` ; `navires` : les navires parmi lesquels la composition de l'Activité choisit `ref`
+ *  (`flowDeLActivite`). `auLieu` : la possession reste au lieu du groupe. `fretEnRabais` : chaque Encombrement du fret
+ *  du lieu dépensé réduit le prix du navire choisi de `parUnite` (`prixDeLaComposition`). Lustria 88 l.33 */
 export const givePossessionSchema = nommerChamps(z.strictObject({
   type: z.literal('givePossession'),
-  nature: z.enum(['bete', 'serviteur', 'vehicule']),
-  ref: z.union([nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), statblocDeVivantSchema]),
+  nature: enumNomme({ bete: 'Bête', serviteur: 'Serviteur', vehicule: 'Véhicule', navire: 'Navire' }),
+  ref: z.union([nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), statblocDeVivantSchema]).optional(),
+  navires: refs('navire', { min: 1 }).optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+  auLieu: z.literal(true).optional(),
+  fretEnRabais: nommerChamps(z.strictObject({ fret: ref('cargo'), parUnite: moneyPartialSchema }), { fret: { label: "fret" }, parUnite: { label: "rabais par Encombrement" } }).optional(),
+}).superRefine((v, ctx) => {
+  if ((v.ref === undefined) === (v.navires === undefined)) ctx.addIssue({ code: 'custom', message: 'givePossession : exactement l’un de `ref` ou `navires`', path: v.ref ? ['navires'] : ['ref'] });
+  if (v.navires !== undefined && v.nature !== 'navire') ctx.addIssue({ code: 'custom', message: 'givePossession : `navires` ne se choisit que pour la nature `navire`', path: ['nature'] });
+  if (v.fretEnRabais !== undefined && v.navires === undefined) ctx.addIssue({ code: 'custom', message: 'givePossession : `fretEnRabais` réduit le prix du navire que choisit la composition (`navires`)', path: ['fretEnRabais'] });
+}), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, navires: { label: "navires au choix", texte: { regime: "technique" } }, heroId: { label: "héros" , texte: { regime: "technique"} }, auLieu: { label: "au lieu du groupe" }, fretEnRabais: { label: "fret en rabais" } });
 
 /** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
  *  compagnie. #5252 */
@@ -801,13 +810,13 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
 export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.number(), testDeSceneSchema).superRefine((flow, ctx) => {
-  for (const chemin of testeursHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: TESTEUR_HORS_DU_TEST });
+  for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 });
 
-/** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise le testeur. */
-export function refuserLeTesteurHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
+/** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
+export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
   effets.forEach((e, i) => {
-    if (e.type === 'ops' && e.on === 'testeur') ctx.addIssue({ code: 'custom', path: [champ, i, 'on'], message: TESTEUR_HORS_DU_TEST });
+    if (e.type === 'ops' && e.on === 'participants') ctx.addIssue({ code: 'custom', path: [champ, i, 'on'], message: PARTICIPANTS_HORS_DU_TEST });
   });
 }
 

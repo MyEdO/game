@@ -32,7 +32,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type FireArc } from '../engine/types';
-import { hostStep, pushDisplay, temoinSiSansJet } from './rollSeam';
+import { hostStep, pushDisplay, temoinSiSansJet, testeurDOffice } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -263,7 +263,7 @@ import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
-import { testValue, actorHasSkill, soutienDetail, soutienDuMeneurEtendu, type SupportDetail } from '../engine/skills';
+import { testValue, actorHasSkill, soutienDuMeneurEtendu, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import {
@@ -313,14 +313,15 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { idDeLaStructure, structureCombatant } from '../engine/structures';
+import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { facingToward } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
-import { estNavire, milieuDeLaCoque } from '../engine/coque';
+import { estNavire, isVehicle, milieuDeLaCoque } from '../engine/coque';
+import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
@@ -367,6 +368,7 @@ import {
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
+  poserLesParticipants,
   suspendActiveCascade,
   reprendreLaPile,
   sortirDeLHote,
@@ -1394,6 +1396,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // un héros-équipage prend la barre (`id` = le héros, navire dérivé via `shipOfCrew`).
       const ship = estNavire(active, get().catalogue) ? active : shipOfCrew(battle.combatants, id);
       if (!ship) return;
+      if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, t('grappins.amarree', { ship: nomDe(ship) })); // MSRC 14 l.161
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
       set({
@@ -2038,7 +2041,9 @@ export function createCombatSlice(get: Get, set: Set) {
           compagnons.push(compagnon);
         }
       }
-      const all = [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons];
+      // MSRC 14 l.159-161 : les cordes des lignes de grappin, objets à Blessures, et les amarrages qu'elles tiennent.
+      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], cat);
+      const all = [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...cordes];
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),
@@ -2075,11 +2080,11 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // Ordre d'initiative (arme « Lente » en dernier, LDB 62 l.331). À l'échelle MER, l'équipage est PASSAGER
       // (hors `order`) : seules les coques ont un tour (navire-unité, MDG 14). Au person-scale, ordre complet.
-      // Une STRUCTURE de siège ET un AFFÛT inerte servi (`inert`, ex. baliste/canon de rempart) n'ont PAS de
-      // tour (ni pilotés par l'IA ni par le joueur : les laisser dans `order` figerait la boucle de tour). Ils
-      // RESTENT dans `combatants` (ciblables / servables) ; seul leur slot d'`order` est retiré — même traitement
-      // que les passagers de coque (MDG 14). Les coques-VÉHICULES, elles, GARDENT leur tour (unité navire).
-      const turnlessIds = new Set([...structures.map((s) => s.id), ...all.filter((c) => c.inert).map((c) => c.id)]);
+      // Un objet inanimé hors coque — Structure de siège, objet noté BE et B, affût inerte servi (`isInanimate`) — n'a PAS de
+      // tour (ni piloté par l'IA ni par le joueur : le laisser dans `order` figerait la boucle de tour). Il RESTE dans
+      // `combatants` (ciblable / servable) ; seul son slot d'`order` est retiré — même traitement que les passagers de
+      // coque (MDG 14). Les coques-VÉHICULES, elles, GARDENT leur tour (unité navire).
+      const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
       const order = combatOrder(all, isMerScene(scene), battleRng()).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
       const battle: BattleState = {
         combatants: all,
@@ -2104,6 +2109,8 @@ export function createCombatSlice(get: Get, set: Set) {
         siege: enc.siege,
         dangereuse: enc.dangereuse,
         butinDesVaincus: enc.butinDesVaincus,
+        deroute: enc.deroute,
+        amarrages,
         // Pièges/hasards authorés de la scène → zones de bataille PERMANENTES (même runtime que les sorts).
         zones,
         // Réserves d'Avantage par camp (AA 11 l.53-65) : seulement en mode « Avantage de groupe ».
@@ -2362,14 +2369,16 @@ export function createCombatSlice(get: Get, set: Set) {
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
       // SOUTIEN « même Domaine » (LDB 46 l.162) : les AUTRES héros possédant Langue (Magick) ET partageant un Domaine
-      // (Vent) avec le meneur l'assistent (+10 chacun, plafond Bonus d'Int), par la primitive `soutienDetail` (LDB 12) ;
+      // (Vent) avec le meneur l'assistent, par la porte du Test de groupe, le lanceur imposé (LDB 12 l.187-200) ;
       // en combat, l'adjacence (l.196) par le MÊME prédicat `distanceDeContact` que `openSkillTest`.
       // `Combatant.spells` = ids STABLES au runtime → résolution par id SEULE (pas de repli libellé : interdit).
       const domainsOf = (h: Combatant) => new Set((h.spells ?? []).map((id) => entreeDe('spells', id, s.catalogue)?.subType).filter(Boolean) as string[]);
       const mine = domainsOf(lanceur);
-      const sup = soutienDetail(population, lanceur, { skill: { id: 'langue', spec: 'magick' }, characteristic: 'intelligence' },
-        (c) => c.kind === lanceur.kind && [...domainsOf(c)].some((d) => mine.has(d))
-          && (!battle || !lanceur.pos || (!!c.pos && distanceDeContact(get().scene, lanceur, c, get().catalogue) <= 1)), get().catalogue);
+      const sup = garanti(testeurDOffice({
+        membres: population, impose: lanceur,
+        eligible: (c) => c.kind === lanceur.kind && [...domainsOf(c)].some((d) => mine.has(d))
+          && (!battle || !lanceur.pos || (!!c.pos && distanceDeContact(get().scene, lanceur, c, get().catalogue) <= 1)),
+      }, { skill: { id: 'langue', spec: 'magick' }, characteristic: 'intelligence' }, 'horsHote', get().catalogue), lanceur.id, 'lanceur de la dissipation').support;
       const value = testValue(lanceur, { skill: { id: 'langue', spec: 'magick' } }, undefined, get().catalogue) + sup.bonus;
       set({
         pendingDispel: {
@@ -2762,6 +2771,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       choix: (cle, pid) => setCascadeChoice(get, set, garanti(pid, 'cascade', 'étape du choix'), cle),
       quantite: (n, pid) => setCascadeAmount(get, set, garanti(pid, 'cascade', 'étape de la quantité'), n),
+      participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
     },
     /** Sans rangée, « contrer seul » ou la valeur dite pour chaque rangée encore vierge de CE siège (le drive
      *  d'auto-cadence, `FENETRE_DU_JET`) ; les rangées TÉMOIN sont déjà déclarées à l'ouverture

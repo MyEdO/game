@@ -91,6 +91,7 @@ import { collectionDe, entreesDeLaPortee, porteesOuvertes } from '../data/schema
 import { libelleDeLElement } from '../data/schemas/grammaire/cle-d-espace';
 import { LIBELLE_AU_LABEL } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { lecteurDesPoints, noeudsAuChemin, ouverts, pasDeDonnee } from '../data/schemas/grammaire/descente';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
 import { idsDe } from '../data/schemas/catalogue/ids';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
@@ -1042,7 +1043,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['grappins'], ['deroute']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
@@ -1621,6 +1622,12 @@ export function choixDeLaReferenceLocale(
   ];
 }
 
+/** Le lecteur des points de la donnée objet `donnee` sous le schéma `schema` (`lecteurDesPoints`), retenu par l'identité
+ *  de la donnée : les champs d'un même formulaire lisent leurs chemins dans le même arbre. */
+const lecteursRetenus = memoParIdentiteEtDeps<object, ReturnType<typeof lecteurDesPoints>>();
+const lecteurDuPorteur = (schema: unknown, donnee: unknown): ReturnType<typeof lecteurDesPoints> =>
+  estObjet(donnee) || Array.isArray(donnee) ? lecteursRetenus(donnee, [schema], () => lecteurDesPoints(schema, donnee)) : lecteurDesPoints(schema, donnee);
+
 /** Les choix que le contexte du porteur de sorte `sorte`, de donnée `donnee`, pose au chemin `chemin` de sa donnée, dans
  *  leur ordre, dans le cadre `cadre` : sous une adresse de prose, ceux de son `Source/` (`choixSousUneAdresse`) ; d'une
  *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`) ; d'une
@@ -1631,15 +1638,18 @@ export function choixDeLaReferenceLocale(
 export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const cle = chemin[chemin.length - 1];
   const formulaire: FormulaireDuPorteur<DonneeDuPorteur[S]> = FORMULAIRES[sorte];
-  const deLAdresse = choixSousUneAdresse(lecteurDesPoints(formulaire.schema, donnee), chemin, cadre.source);
+  const lire = lecteurDuPorteur(formulaire.schema, donnee);
+  const deLAdresse = choixSousUneAdresse(lire, chemin, cadre.source);
   if (deLAdresse) return deLAdresse;
   if (estReferenceNarrative(cle)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
   const sous = estSousReference(cle) ? choixDeLaSousReference(donnee, chemin, cle, cadre.projet.narratif) : undefined;
   if (sous) return sous;
   const ouvreursInterieursDesObjets: Ouvreur[] = [];
-  const noeuds = noeudsAuChemin(formulaire.schema, donnee, chemin, (ancetres, valeur) => {
+  for (let rang = 0; rang < chemin.length; rang++) {
+    const { noeuds: ancetres, valeur } = lire(chemin.slice(0, rang));
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
-  });
+  }
+  const { noeuds } = lire(chemin);
   const porteur = sorte === 'projet' ? cadre.projet : donnee;
   const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);

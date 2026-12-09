@@ -51,8 +51,10 @@ import {
   rationsDeCale,
   rationsDeLaCale,
   rationsDuSac,
+  vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
+import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
@@ -451,7 +453,9 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  const hasWater = waterLitres != null ? waterLitres > 0 : eauDuPays;
+  // Lustria 88 l.68
+  const assures = party.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
@@ -513,12 +517,12 @@ export function runDailyUpkeep(
         // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
         if (opts.fedDaily) feedFromMeal(h);
         const jour = journeeDuHeros(h, {
-          gardeManger: cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h),
+          gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h),
           hasWater,
           soigne: soigne(h, 'groupe'),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
         }, differe(get, set, h, d, opts.onDeferTest, cat), cat);
-        if (jour.ration && !cale) rations++;
+        if (jour.ration && !cale && !assures) rations++;
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
       // LDB 09 l.523 ; AA 09 l.13, l.15

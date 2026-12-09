@@ -1,7 +1,7 @@
 ## La mise en page de l'hôte : la case du plateau vers le monde, le centre du plateau, le quart de tour de la
 ## caméra, son zoom borné, son lacet à un azimut, les millisecondes du pont en secondes de minuteur, le pas d'image d'un clip et l'image
 ## voisine d'un instant, le diamètre d'une sphère, l'échelle qui porte une image à une largeur voulue, l'entrée et le
-## pas de la marche de l'atelier, la durée d'un pas d'un chemin, l'orbite de sa caméra, son cadrage et son zoom, le gabarit d'une base posé sur ses os, ses
+## pas de la marche de l'atelier, la durée d'un pas d'un chemin, le temps qui reste à un glissement, l'orbite de sa caméra, son cadrage et son zoom, le gabarit d'une base posé sur ses os, ses
 ## pieds
 ## au sol, un vecteur rapporté à un repère, l'axe unité le plus proche d'un vecteur, le repère d'un objet rangé à un emplacement, son
 ## appui sur ce qui est porté et sa place à côté des autres objets du même point ou sur eux, le coin d'une bulle au-dessus
@@ -306,6 +306,11 @@ static func montee_de_la_vignette(point: Vector3, metres_par_case: float) -> Vec
 ## Le temps (s) de la montée d'un projectile en vol `duree` secondes, au sommet de sa cloche à mi-vol.
 static func mi_vol(duree: float) -> float:
 	return duree / 2.0
+
+
+## Le temps (s) qui reste à un glissement de `duree` secondes parvenu à `ecoule` secondes, nul au-delà.
+static func duree_restante(duree: float, ecoule: float) -> float:
+	return maxf(duree - ecoule, 0.0)
 
 
 ## La hauteur, sur le plateau d'une scène de `metres_par_case`, où se coupe le modèle d'un navire dont un regard retire

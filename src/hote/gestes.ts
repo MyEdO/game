@@ -10,14 +10,14 @@
  * union d'objets), un texte JSON. Aucune règle ne se calcule ici : chaque valeur vient d'un lecteur du noyau ou du type.
  */
 import {
-  DESIGNATIONS, FERMETURES_DITES, REGLAGE_DE_L_AXE, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, argumentsPosesDuGeste, effetDuGeste, reglagesDesChoix, cleDuGeste, declarationDuChoixNomme, declarationDuReglageNomme, documentEnVue, fenetreDAttaque, fenetreDIncantation, fenetreDeDefense, fenetreDuSoin, fenetreDuButin, fenetreDeDetermination, fenetreDuJeu, fermeturesDeLaFenetre, libelleDeLaFenetre, libelleDeLaFermeture, libelleDuJet, libelleDuLitteral,
+  DESIGNATIONS, FERMETURES_DITES, REGLAGE_DE_L_AXE, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, argumentsPosesDuGeste, effetDuGeste, reglagesDesChoix, cleDuGeste, declarationDuChoixNomme, declarationDuReglageNomme, documentEnVue, fenetreDAttaque, fenetreDIncantation, fenetreDeDefense, fenetreDuSoin, fenetreDesParticipants, fenetreDuButin, fenetreDeDetermination, fenetreDuJeu, fermeturesDeLaFenetre, libelleDeLaFenetre, libelleDeLaFermeture, libelleDuJet, libelleDuLitteral,
   libelleDuGeste, libelleDuParametre, libelleDuReglage, lieuEnVue, voyageEnVue, verbeDeJetDe, viseUneRangee, reglagesDesElements, REGLAGES_DU_BUTIN, VERBES_DU_JET_PSY, reposEnVue,
   stepInteraction,
   VERBES_D_INTERACTION, type Designation, type FlowKey, type GesteDuJeu, type Jeu, type Reglage, type ValeurDuReglage,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './projection';
-import type { Valeur } from './elements';
+import { CHOIX_EN_BOUTONS, type Valeur } from './elements';
 import type { Forme, ParametreDeVerbe } from './formes';
 import { parametresDeLAxe } from './geste';
 import { redigerLeDocument } from './document';
@@ -43,17 +43,15 @@ export function parametresDuGeste(g: GesteDuJeu): readonly ParametreDeVerbe[] {
   return (VERBES[g.verbe] ?? []).filter((p) => !(sansRangee && p.nom === PARAMETRE_DESIGNE));
 }
 
-/** Au-delà de ce nombre de valeurs, un choix se rend en liste plutôt qu'en rangée de boutons. */
-export const CHOIX_EN_BOUTONS = 7;
-
 /** Un argument d'un geste : `fixe`, posé par la fenêtre (`valeur`) ; `choix` parmi `valeurs`, chacune ce qu'elle vaut,
- *  son libellé et ce qui la refuse ; `nombre`, entre ses
+ *  son libellé et ce qui la refuse ; `selection`, une liste (forme `tableau`) que chacune des `valeurs` pose en entier ;
+ *  `nombre`, entre ses
  *  `bornes` quand le réglage en pose ; `texte`, une chaîne ; `multiligne`, une chaîne sur plusieurs lignes ; `objet`,
  *  ses `champs` saisis chacun ; `json`, une valeur JSON. `valeur` est la valeur courante que le réglage dit (`null` sans réglage). */
 export interface ArgumentDuGeste {
   nom: string;
   optionnel: boolean;
-  saisie: 'fixe' | 'choix' | 'nombre' | 'texte' | 'multiligne' | 'objet' | 'json';
+  saisie: 'fixe' | 'choix' | 'selection' | 'nombre' | 'texte' | 'multiligne' | 'objet' | 'json';
   libelle: string | null;
   valeur: unknown;
   valeurs: Omit<Valeur, 'presse'>[] | null;
@@ -65,7 +63,7 @@ export interface ArgumentDuGeste {
 /** Un geste de la fenêtre : son identité (`cleDuGeste`), son verbe, son libellé (`libelleDuGeste`), ses arguments, et
  *  son rendu : `bouton` (aucun argument à dire),
  *  `choix` (un seul argument à dire, un choix, nommé par `aChoisir` : chaque valeur se joue d'un clic), `liste` (le même
- *  choix, en liste), `formulaire` (les arguments saisis, puis le bouton). Un argument est à dire quand il est requis,
+ *  choix, en liste), `selection` (le même, sur une liste : chaque valeur pose la liste entière), `formulaire` (les arguments saisis, puis le bouton). Un argument est à dire quand il est requis,
  *  ou optionnel avec des valeurs nommées : aucune valeur que le noyau nomme ne reste sans saisie. `attendu` : le geste que le drive de la fenêtre
  *  joue maintenant (`drive`, le jet puis sa clôture, ou son issue). `ouvert` : faux pour un geste qu'une fenêtre lue règle
  *  (`LECTEURS`) et qu'elle ne nomme pas maintenant, ou que le flux de jet qui le joue ferme maintenant
@@ -79,7 +77,7 @@ export interface GesteDeLaFenetre {
   verbe: string;
   libelle: string;
   arguments: ArgumentDuGeste[];
-  rendu: 'bouton' | 'choix' | 'liste' | 'formulaire';
+  rendu: 'bouton' | 'choix' | 'liste' | 'selection' | 'formulaire';
   aChoisir: string | null;
   attendu: boolean;
   ouvert: boolean;
@@ -108,6 +106,8 @@ const duFlux = (flux: FlowKey, reglages?: readonly string[]) => (g: GesteDuJeu):
 const parmi = (verbes: readonly string[]) => (g: GesteDuJeu): boolean => verbes.includes(g.verbe);
 /** Les choix de la fenêtre ouverte (`fenetreChoisir`). */
 const sesChoix = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_CHOIX;
+/** Le réglage `participants` de tout flux qui le déclare. */
+const lesParticipants = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_REGLAGE && g.reglage === 'participants';
 
 /** Les réglages des flux de jet dont la lecture `lecture` nomme un réglage : elle règle le flux entier, et un réglage
  *  qu'elle ne nomme pas maintenant ne s'offre pas. */
@@ -125,6 +125,8 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // désignent sur la carte, que la carte tient (`carte`) ; les jets sur le Tableau sont un réglage qu'elle ne nomme pas.
   { lire: fenetreDIncantation, regle: duFlux('incantation', ['discret', 'formeConjuree', 'choixDeCibles', 'effetAuChoix', 'directionDePoussee', 'effetCritique', 'ciblesSupplementaires', 'carte', ...Object.values(REGLAGE_DE_L_AXE)]) },
   { lire: fenetreDuSoin },
+  // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561).
+  { lire: fenetreDesParticipants, regle: lesParticipants },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
@@ -185,16 +187,17 @@ function argument(etat: Jeu, verbe: string, p: { nom: string; optionnel: boolean
   const libelle = reglage?.libelle ?? regle?.libelle ?? libelleDuParametre(verbe, p.nom);
   const base = { nom: p.nom, optionnel: p.optionnel, libelle, valeur: reglage?.courant ?? null, bornes: reglage?.bornes ?? null, note: reglage?.note ?? null, champs: null };
   const valeurs = reglage?.valeurs ?? (reglage?.bornes ? null : valeursDeLaForme(etat, regle?.nom ?? p.nom, p.forme));
-  if (valeurs) return { ...base, saisie: 'choix', valeurs };
+  if (valeurs) return { ...base, saisie: p.forme.genre === 'tableau' ? 'selection' : 'choix', valeurs };
   if (p.forme.genre === 'objet') return { ...base, saisie: 'objet', valeurs: null, champs: p.forme.champs.map((c) => argument(etat, verbe, c, undefined)) };
   return { ...base, saisie: SAISIE_DE_LA_FORME[p.forme.genre] ?? 'json', valeurs: null };
 }
 
 /** Le rendu d'un geste, d'après les arguments qu'il fait dire, et l'argument de son choix. */
 export function renduDe(args: readonly ArgumentDuGeste[]): Pick<GesteDeLaFenetre, 'rendu' | 'aChoisir'> {
-  const aDire = args.filter((a) => a.saisie !== 'fixe' && (!a.optionnel || a.saisie === 'choix'));
+  const aDire = args.filter((a) => a.saisie !== 'fixe' && (!a.optionnel || a.saisie === 'choix' || a.saisie === 'selection'));
   if (!aDire.length) return { rendu: 'bouton', aChoisir: null };
   const [seul] = aDire;
+  if (aDire.length === 1 && seul.saisie === 'selection') return { rendu: 'selection', aChoisir: seul.nom };
   if (aDire.length === 1 && seul.saisie === 'choix') return { rendu: seul.valeurs!.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', aChoisir: seul.nom };
   return { rendu: 'formulaire', aChoisir: null };
 }
@@ -250,7 +253,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       return a;
     });
     const fermeture = fermetures.get(cle) ?? null;
-    const sansValeur = args.some((a) => !a.optionnel && a.saisie === 'choix' && !a.valeurs?.some((v) => !v.refus));
+    const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
     const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
     return { cle, verbe, libelle: garanti(libelleDuGeste(g, etat), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
   });

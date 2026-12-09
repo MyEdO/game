@@ -17,7 +17,7 @@ import { unreachableDescriptiveZones } from './mapQC';
 import { isRoomZone } from './monde/rooms';
 import { coteDeLEmpreinte, entiteFootTiles, footprintTiles } from './monde/footprint';
 import { METRES_PER_LEVEL } from './monde/relief';
-import { borneALaCarte, realFloorAt } from './sceneEdit';
+import { appentisDeCourSansCour, borneALaCarte, effectiveArchitecture, realFloorAt } from './sceneEdit';
 import { CHAR_LABELS } from '../engine/types';
 import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, spellMoney } from '../engine/money';
@@ -58,7 +58,7 @@ import {
   sceneAubergeOffer,
   type WorldMap,
 } from './worldMap';
-import { scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
+import { PLAN_DEFECT_FAMILIES, scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
 import { seatAssignmentDefects } from './monde/seating';
 import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -482,7 +482,10 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       // dérivation ne pose alors AUCUN `eaveSide` et chaque masse produite est invalide. Nommé sur le
       // CORPS, là où le réglage se fait.
       if (body.roofDefaults?.profile === 'shed' && !body.roofDefaults.eaveSide)
-        add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis sans côté d’égout — déclare le versant bas (N/E/S/O)`, { type: 'architectureBody', id: body.id });
+        add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis sans côté d’égout — déclare le versant bas (N/E/S/O) ou la cour`, { type: 'architectureBody', id: body.id });
+      if (body.roofDefaults?.profile === 'shed' && body.roofDefaults.eaveSide === 'cour'
+        && effectiveArchitecture(s, cat).find((b) => b.id === body.id)!.masses.some((mass) => mass.derived && appentisDeCourSansCour(mass)))
+        add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis de cour sans cour — son emprise n’enclôt aucun vide`, { type: 'architectureBody', id: body.id });
       for (const storey of body.storeys) {
         const storeyRef: ArchitectureWarningRef = { type: 'architectureStorey', bodyId: body.id, id: storey.id };
         if (storey.z !== 0 && !layerZs.has(storey.z)) add('error', 'architecture', storey.id, `Étage ${storey.z} inexistant`, storeyRef);
@@ -513,6 +516,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         for (const part of mass.footprint)
           if (!validRect(part)) add('error', 'architecture', mass.id, `Masse « ${mass.id} » hors carte ou d’emprise invalide`, massRef);
         if (mass.profile === 'shed' && !mass.eaveSide) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : profil appentis sans côté d’égout`, massRef);
+        if (appentisDeCourSansCour(mass))
+          add('error', 'architecture', mass.id, `Masse « ${mass.id} » : appentis de cour sans cour — son emprise n’enclôt aucun vide`, massRef);
         if (nonCouvrantes.has(mass.material.id))
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : « ${mass.material.id} » n’est pas une couverture de toit`, massRef);
         if (!Number.isInteger(mass.levels) || mass.levels < 1) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : niveaux invalides`, massRef);
@@ -636,7 +641,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // corrige dans l'éditeur, pas en ligne de commande — chaque défaut porte sa famille et l'endroit.
     for (const d of scenePlanDefects(s, cat))
       out.push({
-        level: 'warn',
+        level: PLAN_DEFECT_FAMILIES.find((f) => f.id === d.family)!.level,
         sceneId: s.id,
         scope: 'plan',
         refId: d.at.kind === 'zone' ? d.at.zoneId : undefined,

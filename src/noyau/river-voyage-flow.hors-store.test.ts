@@ -15,9 +15,10 @@ import {
   hasBatelier,
   applyEchouage,
 } from './riverVoyageFlow';
+import { findRiverPeril } from '../engine/riverNavigation';
 import { applierDe } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
-import { composeRollLabel } from './rollSeam';
+import { composeRollLabel, libelleDuTeste, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -34,7 +35,7 @@ import { createHero, skillCharacteristicById } from '../engine/character';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import { propulsionDuNavire } from '../engine/shipBuild';
-import { skillBaseValue, testValue, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { modificateurDeDifficulte } from '../engine/types';
 import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -325,10 +326,9 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const derive = second ? -30 : -10;
     const horsDeControle = second ? -35 : -20;
     const cumul = second ? -15 : -5;
-    const savoir = second ? 3 : 1;
 
     const nav = jour('leger', 'arriere')('fleuveNavigation');
-    const pilote = garanti(partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } }), nav.actorId, 'pilote');
+    const pilote = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote'), nav.actorId, 'pilote');
     expect(nav.actorId).toBe(pilote.actor.id);
     expect(nav.difficulty).toBe(difficulte);
     expect(malus(nav).map((m) => [m.ref, m.value])).toEqual(second ? [[RULE_REF['navigation-derive'], -30]] : []);
@@ -354,11 +354,9 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const tack = etapeDeCote('fleuveVirementDeBord');
     expect(tack.difficulty).toBe(louvoyage);
     expect(tack.target).toBe(pilote.value + modificateurDeDifficulte(louvoyage, '4e'));
-    expect(tack.meta?.savoir).toBe(savoir);
     expect(tack.stake).toEqual(stakeRef('voyage', 'fleuve-louvoyage', { values: { pourcentageDuVent: second ? 30 : 10 } }, cat));
     const navigation = etapeDeCote('fleuveNavigation');
     expect(navigation.actorId).toBe(nav.actorId);
-    expect(navigation.meta?.savoir).toBe(savoir);
     expect(navigation.target).toBe(pilote.value + modificateurDeDifficulte(difficulte, '4e'));
     expect(get().travelPlan?.river?.day?.forceDrift).toBe(false);
     appliquer(navigation, -2);
@@ -372,7 +370,6 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(verif.meta).toMatchObject({ navDerive: true, navHorsDeControle: true });
     const evitement = garanti(appliquer(verif)?.insert?.find((s) => s.kind === 'fleuvePerilNavigation'), verif.id, 'évitement');
     expect(evitement.difficulty).toBe(difficulte);
-    expect(evitement.meta?.savoir).toBe(savoir);
     expect(malus(evitement).map((m) => [m.ref, m.value])).toEqual([
       [RULE_REF['navigation-derive'], derive], [RULE_REF['navigation-greement'], horsDeControle],
     ]);
@@ -381,23 +378,21 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const greement = jour('tres-fort', 'contraire')('fleuveGreement');
     expect(greement.difficulty).toBe(voile);
     expect(greement.target).toBe(pilote.value + modificateurDeDifficulte(voile, '4e'));
-    expect(greement.meta?.savoir).toBe(savoir);
     expect(greement.stake).toEqual(stakeRef('voyage', 'fleuve-preserver-greement', { values: { malusHorsDeControle: horsDeControle } }, cat));
     const chavirage = jour('tres-fort', 'cote')('fleuveChavirage');
     expect(chavirage.difficulty).toBe(voile);
     expect(chavirage.target).toBe(pilote.value + modificateurDeDifficulte(voile, '4e'));
-    expect(chavirage.meta?.savoir).toBe(savoir);
     expect(chavirage.stake).toEqual(stakeRef('voyage', 'fleuve-chavirage', { values: { rounds: 2 } }, cat));
     const premier = garanti(appliquer(chavirage, -6)?.insert?.find((s) => s.kind === 'fleuveRedressement'), chavirage.id, 'premier round');
     expect(premier.difficulty).toBe(redressement);
     expect(premier.stake).toEqual(stakeRef('voyage', 'fleuve-redressement', { values: { nextPenalty: cumul, rounds: 2 } }, cat));
     expect(malus(premier)).toEqual([]);
-    expect(premier.meta?.savoir).toBe(savoir);
     const cible = pilote.value + modificateurDeDifficulte(redressement, '4e');
     expect(premier.target).toBe(cible);
+    // MSRC 7 l.13
+    expect(appliquer(premier, -2)?.insert ?? [], 'le Savoir du barreur garde le contrôle à −2 DR avec +3 DR, pas avec +1').toHaveLength(second ? 0 : 1);
     const suivant = garanti(appliquer(premier, -6)?.insert?.find((s) => s.kind === 'fleuveRedressement'), premier.id, 'deuxième round');
     expect(suivant.difficulty).toBe(redressement);
-    expect(suivant.meta?.savoir).toBe(savoir);
     expect(malus(suivant).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['navigation-chavirage'], cumul]]);
     expect(suivant.target).toBe(cible + cumul);
   }
@@ -989,45 +984,72 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
   });
 });
 
-/**
- * #1078 LOT C1 / #1109 — le LIBELLÉ DE LIGNE (Z5, `docs/ajouter-un-flux-de-jet.md`) du Test d'évitement d'un péril
- * est la COMPÉTENCE du barreur, RÉSOLUE par la couture id→label du catalogue (`refLabel`) et portée en
- * DONNÉE jusqu'à l'applier. Avant, l'étape insérée recopiait le `rollLabel` d'un pas `fleuveTestDePeril`
- * qui n'en a jamais → la ligne s'affichait sans nom de Compétence.
- */
-describe('péril fluvial — la ligne du Test d’évitement nomme la Compétence du barreur (#1109)', () => {
-  it('la donnée `meta.navLabel` est le libellé du CATALOGUE, et l’étape insérée le porte en `rollLabel`', () => {
-    launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
-    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
-    const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
-    const check = built.steps.find((s) => s.kind === 'fleuveTestDePeril')!;
-    expect(check, 'le pas de vérification du péril existe').toBeTruthy();
-    // Barge gréée → compétence Voile (Chaland), `ship.sail.spec` ; le libellé vient du CATALOGUE, jamais d'un littéral.
-    expect(check.meta?.navLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }, undefined, get().catalogue));
+/** Qui tient la barre : à la voile, le groupe le désigne ; aux avirons, le rameur qui a le plus de points de Compétence.
+ *  MSRC 7 l.13 */
+describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () => {
+  const VOILE = { skill: { id: 'voile', spec: 'chaland' } };
 
-    seedBattleRng(2);
-    const out = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 });
-    const nav = out?.insert?.find((s) => s.kind === 'fleuvePerilNavigation');
-    expect(nav, 'le Test d’évitement est inséré (barreur présent, péril à 100 %)').toBeTruthy();
-    expect(nav!.rollLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }, undefined, get().catalogue));
-    expect(nav!.rollLabel).not.toBe(''); // la ligne ne peut plus s'afficher sans nom de Compétence
+  it('à la voile, chaque marin qui peut tenter est candidat, le meilleur proposé', () => {
+    launch(false, 45);
+    skill(get().party[1], 'voile', 10, 'chaland');
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale'), 'r-reik', 'plan');
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
+    expect(nav.actorId).toBe('r-gunnar');
+    expect(nav.candidats?.map((c) => c.id)).toEqual(['r-gunnar', 'r-otto']);
+    expect(nav.rollLabel).toBe(libelleDuTeste(VOILE, get().catalogue));
   });
 
-  it('cascade PERSISTÉE d’avant le lot (aucun `meta.navLabel`) : le libellé est RE-DÉRIVÉ du vaisseau, jamais vide', () => {
+  it('aux avirons, le meilleur rameur tient la barre : seul candidat à jeter, l’autre marin ne peut que le soutenir', () => {
+    launch(false, 45, { modes: ['barque-fluviale'] });
+    skill(get().party[1], 'ramer', 70);
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barque-fluviale'), 'r-reik', 'plan');
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
+    expect(nav.actorId).toBe('r-otto');
+    expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
+  });
+
+  it('le Savoir (Voies fluviales) se lit sur le héros qui jette', () => {
+    launch(false, 45);
+    skill(get().party[1], 'savoir', 40, 'voies-fluviales');
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale'), 'r-reik', 'plan');
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
+    const derive = (actorId: string) => {
+      const jouee = { ...nav, actorId, result: { roll: 95, target: garanti(nav.target, nav.id, 'cible'), success: verdictFixe(false), sl: drFixe(-1) } };
+      set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, day: { ...get().travelPlan!.river!.day!, forceDrift: false } } } });
+      applierDe('fleuveNavigation')!(get, set, jouee, get().party.find((h) => h.id === actorId), { steps: [jouee], index: 0 });
+      return get().travelPlan?.river?.day?.forceDrift;
+    };
+    expect(derive('r-gunnar')).toBe(true);
+    expect(derive('r-otto')).toBe(false);
+  });
+
+  it('le timonier du jour, qui a jeté la Navigation, connaît le passage des rochers (MSRC 7 l.136)', () => {
+    launch(false, 45, { riverPerils: [{ perilId: 'rochers', chancePct: 100 }] });
+    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+    const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
+    const check = garanti(steps.find((s) => s.kind === 'fleuveTestDePeril'), 'rochers', 'péril');
+    const nav = garanti(steps.find((s) => s.kind === 'fleuveNavigation'), 'rochers', 'navigation');
+    expect(check.worldOwner).toBe(true);
+    const peril = garanti(findRiverPeril('rochers', get().catalogue), 'rochers', 'péril');
+    const passe = t('fleuve.barreurConnaitLePassage', { peril: peril.label });
+    seedBattleRng(2);
+    const avecTimonier = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [nav, check], index: 1 });
+    expect((avecTimonier?.applique ?? []).map((e) => texteDe(e))).toContain(passe);
+    seedBattleRng(2);
+    const sansTimonier = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 });
+    expect((sansTimonier?.applique ?? []).map((e) => texteDe(e))).not.toContain(passe);
+  });
+
+  it('l’évitement d’un péril est un Test de Navigation, sa ligne nomme la Compétence', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
     set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
-    const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
-    const check = built.steps.find((s) => s.kind === 'fleuveTestDePeril')!;
-    // Fixture SANS `meta.navLabel` : le champ est optionnel, et `saves.ts` ne le remplit pas au rejeu.
-    const legacy = { ...check, meta: { ...check.meta, navLabel: undefined } } as typeof check;
-    expect(legacy.meta?.navLabel).toBeUndefined();
-
+    const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
     seedBattleRng(2);
-    const out = applierDe('fleuveTestDePeril')!(get, set, legacy, undefined, { steps: [legacy], index: 0 });
-    const nav = out?.insert?.find((s) => s.kind === 'fleuvePerilNavigation');
-    expect(nav, 'le Test d’évitement s’insère aussi sur le chemin legacy').toBeTruthy();
-    expect(nav!.rollLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }, undefined, get().catalogue)); // dérivé du bateau EN COURS
-    expect(nav!.rollLabel).not.toBe('');
+    const nav = garanti(applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 })?.insert?.find((s) => s.kind === 'fleuvePerilNavigation'), check.id, 'évitement');
+    expect(nav.rollLabel).toBe(libelleDuTeste(VOILE, get().catalogue));
   });
 });
 
@@ -1041,7 +1063,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
   const capsizeStep = () => ({
     id: 'fleuve-chavirage', kind: 'fleuveChavirage' as const, actorId: get().party[0].id, icon: 'nautique/vent' as const,
     label: fixtureText('Retirer la voile (chavirage)'), rollLabel: 'Voile', teste: { skill: { id: 'voile', spec: 'chaland' } }, base: 40, difficulty: 'accessible' as const,
-    target: 60, result: { roll: 95, target: 60, sl: drFixe(-3), success: verdictFixe(false) }, interactive: true, meta: { savoir: 0 },
+    target: 60, result: { roll: 95, target: 60, sl: drFixe(-3), success: verdictFixe(false) }, interactive: true,
   });
 
   it('un chavirage insère le Round 1 (Navigation Accessible, aucune chip de malus)', () => {
@@ -1055,12 +1077,12 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // Le redressement est un Test de NAVIGATION : le barreur et son Soutien sont RE-RÉSOLUS au moment
     // de l'insertion (#1153 décision (c)) — la cible suit la composition RÉELLE du bord, pas une valeur
     // figée à la construction du jour.
-    const pilote = partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } })!;
+    const pilote = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote')!;
     expect(r1!.base).toBe(skillBaseValue(pilote.actor, { skill: { id: 'voile', spec: 'chaland' } })); // Niveau de Compétence NU
     expect(r1!.target).toBe(pilote.value + modificateurDeDifficulte('accessible', '4e'));
     expect(malus(r1!)).toEqual([]); // aucun MALUS de navigation au 1ᵉʳ Round
     expect(inexplique(r1!)).toBe(0); // …et rien d'anonyme : le Soutien lui-même est nommé
-    expect(r1!.rollLabel).toBe('Voile'); // la ligne NOMME la Compétence
+    expect(r1!.rollLabel).toBe(libelleDuTeste({ skill: { id: 'voile', spec: 'chaland' } }, get().catalogue)); // la ligne NOMME la Compétence
   });
 
   it('un Round échoué insère le suivant avec le −5 cumulatif en chip NOMMÉE ; le dernier échec coule le bateau', () => {
@@ -1079,7 +1101,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // MSRC 7 l.40
     expect(lignesDe(round1!.mods, RULE_REF['navigation-chavirage']))
       .toEqual([{ label: t('fleuve.cumulDeRedressement', { n: 2 }), value: -5, famille: 'circonstance', ref: RULE_REF['navigation-chavirage'] }]);
-    const pilote2 = partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } })!;
+    const pilote2 = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote')!;
     expect(round1!.target).toBe(pilote2.value + modificateurDeDifficulte('accessible', '4e') - 5);
     expect(inexplique(round1!)).toBe(0);
     expect(get().travelPlan!.river!.sunk).toBeFalsy();
@@ -1087,6 +1109,17 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // Dernier Round (index BE−1) échoué → naufrage.
     const last = { ...round1!, meta: { ...round1!.meta, rightRound: be - 1 }, result: { roll: 99, target: 50, sl: drFixe(-5), success: verdictFixe(false) } };
     applierDe('fleuveRedressement')!(get, set, last, undefined, { steps: [last], index: 0 });
+    expect(get().travelPlan!.river!.sunk).toBe(true);
+  });
+
+  it('personne ne peut tenter le redressement : chaque Round échoue sans jet, le bateau coule (LDB 09 l.30)', () => {
+    launch(false, 45);
+    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+    const gunnar = get().party[0];
+    gunnar.skills = gunnar.skills.filter((s) => s.id !== 'voile');
+    const step = capsizeStep();
+    const out = applierDe('fleuveChavirage')!(get, set, step, undefined, { steps: [step], index: 0 });
+    expect(out?.insert ?? []).toEqual([]);
     expect(get().travelPlan!.river!.sunk).toBe(true);
   });
 
@@ -1186,7 +1219,7 @@ describe('chavirage — le compte de Rounds de redressement a un plancher (#1112
     const step = {
       id: 'fleuve-chavirage', kind: 'fleuveChavirage' as const, actorId: get().party[0].id, icon: 'nautique/vent' as const,
       label: fixtureText('Retirer la voile (chavirage)'), rollLabel: 'Voile', teste: { skill: { id: 'voile', spec: 'chaland' } }, base: 40, difficulty: 'accessible' as const,
-      target: 60, result: { roll: 95, target: 60, sl: drFixe(-3), success: verdictFixe(false) }, interactive: true, meta: { savoir: 0 },
+      target: 60, result: { roll: 95, target: 60, sl: drFixe(-3), success: verdictFixe(false) }, interactive: true,
     };
     const out = applierDe('fleuveChavirage')!(get, set, step, undefined, { steps: [step], index: 0 });
     const r1 = (out?.insert ?? []).find((s) => s.kind === 'fleuveRedressement')!;
@@ -1310,7 +1343,7 @@ describe('Navigation du jour — base NUE + Soutien NOMMÉ, cible invariante (#1
     });
     set({ party, travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
 
-    const picked = partyAssisted(get().party, { skill: competence })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: competence }, 'horsHote')!;
     const lead = picked.actor;
     const nue = skillBaseValue(lead, { skill: competence });
     const jetee = testValue(lead, { skill: competence });
@@ -1386,7 +1419,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
  * matche AUCUNE instance, la compétence est réputée absente et la valeur retombe sur la caractéristique
  * NUE — le personnage est jaugé sans ses avances, en silence.
  *
- * Le site RÉEL : `bestShipwright` (`riverVoyageFlow.ts`) demandait `'Construction de bateaux'` puis
+ * Le site RÉEL : la réparation temporaire (`VOIES_DU_CALFAT`, `riverVoyageFlow.ts`) demandait `'Construction de bateaux'` puis
  * `'Charpentier'` — le charpentier du bord était donc jaugé à sa Dextérité nue au lieu de sa compétence.
  * La FIXTURE de ce fichier portait le même libellé (l.45) : les deux côtés se trompaient de la même
  * façon, et le test restait VERT. Elle passe à l'id avec le code.
@@ -1408,10 +1441,9 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     expect(testValue(h, { skill: { id: 'metier', spec: libelle } }), 'par libellé : la compétence est réputée absente').toBe(30);
   });
 
-  it('le site réel (`bestShipwright` → étape de calfatage) jauge le charpentier AVEC ses avances', () => {
+  it('la porte du Test de groupe jauge le charpentier AVEC ses avances', () => {
     const h = charpentier();
-    // MÊME chemin que `bestShipwright` : `partyAssisted(party, 'metier', undefined, undefined, <spec>)`.
-    const parId = partyAssisted([h], { skill: { id: 'metier', spec: 'charpentier' } });
+    const parId = testeurDOffice({ membres: [h] }, { skill: { id: 'metier', spec: 'charpentier' } }, 'horsHote');
     expect(parId?.value, 'la porte du seam voit la compétence du charpentier').toBe(60);
   });
 
@@ -1423,7 +1455,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
   });
 
   it('BOUT-EN-BOUT : l’étape de réparation du gréement porte la valeur RÉELLE du charpentier du bord', () => {
-    // Le charpentier EMBARQUE (spec par id, comme la donnée) ; le gréement est brisé → `bestShipwright`
+    // Le charpentier EMBARQUE (spec par id, comme la donnée) ; le gréement est brisé → la réparation
     // monte l'étape `fleuveReparationDeCommande`. Sa cible DOIT venir de Métier (Charpentier), pas de la carac nue.
     launch(false, 45);
     const bran = charpentier();
@@ -1435,7 +1467,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     expect(repair, 'gréement brisé → une étape de réparation est montée').toBeTruthy();
     // Gunnar a Métier (Construction de bateaux) 40 avances : c'est LUI le meilleur réparateur, et sa
     // valeur ne se lit que si la spec est demandée par ID.
-    const attendu = partyAssisted(get().party, { skill: { id: 'metier', spec: 'construction-de-bateaux' } })!;
+    const attendu = testeurDOffice({ membres: get().party }, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }, 'horsHote')!;
     expect(attendu.value, 'la fixture a bien un réparateur compétent').toBeGreaterThan(45);
     expect(repair!.base, 'Niveau de Compétence NU du réparateur (jamais la carac nue)')
       .toBe(skillBaseValue(attendu.actor, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }));

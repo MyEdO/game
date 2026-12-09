@@ -16,7 +16,8 @@ describe('scénario « Teinte et armure au combat » (#3456)', () => {
   it('sans aucun geste, la Lame aethyrique tient l’épée teinte en main principale et porte les pièces de ses brassards', () => {
     const { portees } = porteeDuCombattant(lame)!;
     expect(portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.point, p.cle.id, p.teinte])).toEqual([['main', 'epee', TEINTE]]);
-    expect(portees.filter((p) => p.par?.id === 'brassards').map((p) => p.cle.id)).toEqual([...piecesDeLObjet('brassards', undefined, CAT)]);
+    const pieces = portees.flatMap((p) => (p.par?.id === 'brassards' && p.cle.champ === 'piece' ? [p.cle.racine ?? p.cle.id] : []));
+    expect(pieces, 'chaque pièce, sous sa variante s’il en porte une').toEqual([...piecesDeLObjet('brassards', undefined, CAT)]);
   });
 
   it('l’orc de la rencontre revêt les pièces de son armure de statbloc déclarée portée', () => {

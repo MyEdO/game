@@ -121,13 +121,14 @@ export {
 } from '../../src/noyau';
 
 /** Ce que l'atelier déclare à la partie de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
- *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison. MyEdO/game#5706 */
+ *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison, les peuples du
+ *  bestiaire jouables (`creation-peuples-du-bestiaire`) pour les créer façon PJ. MyEdO/game#5706, MyEdO/game#6606 */
 const JEU_DE_L_ATELIER = {
   tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
-  composition: { regles: {} },
+  composition: { regles: { 'creation-peuples-du-bestiaire': true } },
 } as const satisfies JeuOuvert;
 /** Le catalogue de l'atelier, lu à l'appel sur la bibliothèque vivante (`composerLeJeu`, mémoïsé). #6006 */
-const catalogue = (): Catalogue => composerLeJeu(JEU_DE_L_ATELIER.composition);
+export const catalogue = (): Catalogue => composerLeJeu(JEU_DE_L_ATELIER.composition);
 /** L'atelier n'a aucun narratif de projet. */
 const NARRATIF = emptyNarratif();
 
@@ -157,7 +158,7 @@ export const talentsDuCatalogue = (): Choix[] => options(entreesDe('talents'));
 /** Les Traits du catalogue. */
 export const traitsDuCatalogue = (): Choix[] => options(entreesDe('traits'));
 /** Les espèces qu'offre la création d'un héros (`especesOffertes`). */
-export const especesDeCreation = (): Choix[] => options(especesOffertes(newDraft(0)));
+export const especesDeCreation = (): Choix[] => options(especesOffertes(newDraft(0), catalogue()));
 
 /** Les espèces du catalogue que le profil du bestiaire de `ent` désigne par son apparence : celle qu'elle nomme, ou
  *  chacune de la race qu'elle nomme (`refChar`). */
@@ -174,12 +175,10 @@ export const especeDuPersonnage = (ent: SceneEntity): string | undefined =>
 /** `ent` d'espèce `espece` (`appearance.species`). */
 export const dEspece = (ent: SceneEntity, espece: string): SceneEntity => ({ ...ent, appearance: { ...ent.appearance, species: espece } });
 
-/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`), toutes celles qu'ouvre leur règle si `ignorer` ;
- *  aucune sans espèce. */
-export function carrieresOuvertes(espece: string | undefined, ignorer: boolean): Choix[] {
-  const sp = entreeDe('species', espece, catalogue());
-  return sp ? options(careersForSpecies(sp, ignorer, catalogue())) : [];
-}
+/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`), aucune sans espèce ; toutes celles qu'ouvre leur
+ *  règle si `ignorer`, espèce ou non. MyEdO/game#6619 */
+export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean): Choix[] =>
+  options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue()));
 
 /** Les Niveaux de la carrière `id`, et leur libellé. */
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.level, label: l.label }));

@@ -16,8 +16,8 @@ const avecFigurine = (id: string) => [...racine.querySelectorAll(`[data-section=
   .map((carte) => carte.querySelector('code')!.textContent);
 
 describe('la galerie des pions', () => {
-  it('montre chaque race de rendu en homme et en femme', () => {
-    expect(avecFigurine('races')).toEqual(raceAppearance.flatMap((r) => [`${r.id}-homme`, `${r.id}-femme`]));
+  it('montre chaque race de rendu en homme et en femme, puis en soldat', () => {
+    expect(avecFigurine('races')).toEqual([...raceAppearance.flatMap((r) => [`${r.id}-homme`, `${r.id}-femme`]), ...raceAppearance.map((r) => `${r.id}-soldat`)]);
   });
 
   it('montre chaque carrière sur un humain', () => {

@@ -38,7 +38,8 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
- *  (`contenanceAFlot`), et les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`). MyEdO/game#5480 */
+ *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), et le trajet du groupe en route.
+ *  MyEdO/game#5480 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -52,6 +53,15 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   readonly enInterlude: boolean;
   readonly contenanceAFlot: number;
+  /** Le trajet du groupe en route ; absent hors trajet. */
+  readonly trajet?: TrajetEnLecture;
+}
+
+/** Le trajet en cours que lisent les Conditions : sa route, et les ids des régions de sa lignée, de la plus interne à la
+ *  plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 08 l.163 */
+export interface TrajetEnLecture {
+  readonly route: string;
+  readonly regions: readonly string[];
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */

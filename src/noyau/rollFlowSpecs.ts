@@ -219,7 +219,8 @@ import {
   sortirDeLHote,
 } from './cascade';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
-import { armeDEnfoncement, degatsDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
+import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
+import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
 import { testValue, effectiveSkillCharKey, skillBaseValue, cibleSoutenue, type TestDesigne } from '../engine/skills';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';
@@ -2916,11 +2917,15 @@ export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<J
     const mods = test.mods?.filter((mod) => mod.ref?.category !== 'psychologies');
     const value = test.skillValue - test.psychMod;
     const immunite = { target, clamped, mods: mods?.length ? mods : undefined, psychMod: 0, psychDetail: undefined };
-    const candidates = test.candidates?.map((candidat) => candidat.id === porteur.id
-      ? { ...candidat, value, ...immunite }
-      : candidat);
+    // La dépense vaut pour ce jeteur : ses participants ne se règlent plus (réglage `participants`). #6561
+    const pc = s.pendingCascade;
+    const etape = pc?.participants[pc.cursor];
+    const fige = pc && etape?.jet === 'test' && etape.candidats && {
+      ...pc,
+      participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, ...sans }) => sans)(st) : st)),
+    };
     return {
-      patch: { pendingTest: { ...test, skillValue: value, ...immunite, candidates } },
+      patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(fige ? { pendingCascade: fige } : {}) },
       ligne: ligneDeTexte(t('psy.determinationSocial', { name: nomDe(porteur) })),
     };
   }

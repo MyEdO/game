@@ -13,6 +13,7 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { Combatant, NavalTraitRef } from '../engine/types';
+import type { RaisonDuRefusDePose } from '../engine/journal';
 import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -224,6 +225,9 @@ function casesSousLesPonts(scene: Scene, cases: readonly (Pt & { z: number; haut
   }));
 }
 
+/** L'id, dans la scène, de la pièce ou du décor `id` des ponts du navire posé `navire`. */
+const idSurLaScene = (navire: string, id: string): string => `${navire}-${id}`;
+
 /** `hote` avec les ponts de `navire` (la scène compilée de `pontsDuNavire`) posés selon `pose`, et sa coque
  *  (`terrainDeCoque`) sous ses ponts (`casesSousLesPonts`) ; une pièce ou un décor
  *  déjà posé sous le même id est remplacé : poser deux fois la même pose rend la même scène. */
@@ -244,7 +248,7 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
     const [x, y] = [Math.min(...xs), Math.min(...ys)];
     return {
       ...zone,
-      id: `${pose.id}-${zone.id}`,
+      id: idSurLaScene(pose.id, zone.id),
       area: { kind: 'rect', x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 },
       tiles,
       z: z0 + (zone.z ?? 0),
@@ -253,9 +257,9 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
   // Un décor est porté par la pose (`porterLEntite`) ; son appui prend le préfixe de la pose.
   const decors: SceneEntity[] = (navire.entities ?? []).map((e) => ({
     ...porterLEntite(e, (c) => vers(c.x, c.y), QUARTS[pose.cap], sceneMetresPerTile(navire), cat),
-    id: `${pose.id}-${e.id}`,
+    id: idSurLaScene(pose.id, e.id),
     z: z0 + (e.z ?? 0),
-    ...(e.sur ? { sur: `${pose.id}-${e.sur}` } : {}),
+    ...(e.sur ? { sur: idSurLaScene(pose.id, e.sur) } : {}),
   }));
   const remplaces = (ids: { id: string }[]) => new Set(ids.map((e) => e.id));
   const [idsDesPieces, idsDesDecors] = [remplaces(pieces), remplaces(decors)];
@@ -304,19 +308,38 @@ export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: 
 
 /** Ce que les ponts des navires de `scene` y posent, par l'id de leur entité : leurs cases (clés `x,y,z`) et leurs arêtes
  *  (`edgeKey`), qu'un hôte garde pour la marche et le pointage, le navire se montrant par son modèle 3D
- *  (`coquesDeLaScene`) ; et sa flottaison : les cases (clés `x,y,z`) du rectangle de ses ponts à l'étage de son pont le
- *  plus bas, la mer qui borde sa coque, sa flottaison étant à la hauteur 0 de la scène. */
-export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string> } {
+ *  (`coquesDeLaScene`) ; sa flottaison : les cases (clés `x,y,z`) du rectangle de ses ponts à l'étage de son pont le
+ *  plus bas, la mer qui borde sa coque, sa flottaison étant à la hauteur 0 de la scène ; et les entités qu'il emporte
+ *  quand il se déplace (`deplacerLeNavire`), par leur id : celles de ses ponts (`poserLeNavire`) et toute autre posée
+ *  sur l'une de ses cases. */
+export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string>; entites: ReadonlyMap<string, string> } {
   const cases = new Map<string, string>();
   const aretes = new Map<string, string>();
   const flottaison = new Map<string, string>();
+  const entites = new Map<string, string>();
   for (const { pose, navire } of naviresPoses(scene, cat)) {
     const e = emprise(navire, pose, cat);
     for (const c of e.cases) cases.set(`${c.x},${c.y},${c.z}`, pose.id);
     for (const { place } of e.aretes) aretes.set(edgeKey(place), pose.id);
     for (const c of casesDeFlottaison(pose, pose.z)) flottaison.set(`${c.x},${c.y},${c.z}`, pose.id);
+    for (const d of navire.entities ?? []) entites.set(idSurLaScene(pose.id, d.id), pose.id);
   }
-  return { cases, aretes, flottaison };
+  for (const e of scene.entities) {
+    const navire = cases.get(`${e.pos.x},${e.pos.y},${e.z ?? 0}`);
+    if (navire && navire !== e.id && !entites.has(e.id)) entites.set(e.id, navire);
+  }
+  return { cases, aretes, flottaison, entites };
+}
+
+/** Les navires posés `a` et `b` de `scene` se touchent-ils : une case de la flottaison de l'un orthogonalement voisine
+ *  d'une case de la flottaison de l'autre, au même étage (`provenanceDesNavires`) ? PUR. MSRC 14 l.161, l.165 */
+export function pontsAuContact(scene: SceneDesNavires, a: string, b: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const { flottaison } = provenanceDesNavires(scene, cat);
+  return [...flottaison].some(([cle, id]) => {
+    if (id !== a) return false;
+    const [x, y, z] = cle.split(',').map(Number);
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => flottaison.get(`${x + dx},${y + dy},${z}`) === b);
+  });
 }
 
 /** Les arêtes de `scene` hors de celles des ponts de ses navires (`provenanceDesNavires`) : celles qu'un hôte dessine. */
@@ -434,7 +457,7 @@ export function deplacementDuNavire(scene: SceneDesNavires, id: string, vers: Po
  *  case `contact`), une case de la scène auteur `auteur` d'un autre terrain que celui sous sa flottaison courante
  *  (`echouage`), ou la case d'un combattant ou d'un décor qui ne sont pas à son bord (`occupee`). */
 export type RefusDePose =
-  | { kind: 'horsDeLaZone' | 'echouage' | 'occupee' }
+  | { kind: Exclude<RaisonDuRefusDePose, 'collision'> }
   | { kind: 'collision'; victime: string; contact: Pt };
 
 /** Le refus de la pose `vers` du navire posé `id` de `courante` parmi `combatants` (`RefusDePose`), `null` si elle

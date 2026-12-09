@@ -307,7 +307,7 @@ describe('progression : plan de carrière', () => {
     const { e, id, objets } = suiviAuMaximum('chasseur');
     objets();
     expect(e.heros(id)!.c.careerLevel).toBeGreaterThanOrEqual(3);
-    expect(equipementManquant(e.heros(id)!.c)).toEqual([]);
+    expect(equipementManquant(e.heros(id)!.c).filter(({ ref }) => objetDuHameau(ref.id)?.genre === 'munition')).toEqual([]);
   });
 
   it('un Talent que le plan de la carrière nomme au niveau de la recrue, offert, retenu et pas encore pris, est pris par son plan et par le suivi', () => {

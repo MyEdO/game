@@ -2,16 +2,16 @@
  *  comme à la main, l'entité qu'elle garde, et la preuve qu'elle montre la fiche que rend le noyau pour une entité.
  *  MyEdO/game#5705 */
 import { expect } from 'vitest';
-import { composerLeJeu } from '../../../src/hote/catalogue';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { Branche } from '../../../hotes/kit/saisies';
-import { bonusDEndurance } from '../atelier';
+import { bonusDEndurance, catalogue } from '../atelier';
 import { piecesDArmure } from '../listes';
 import { CLE_DU_STOCKAGE, type PnjGarde } from '../mesPnj';
 import { demarrer } from '../page';
 
-export const cat = composerLeJeu({ regles: {} });
+/** Le catalogue de l'atelier, celui que lit sa page. */
+export const cat = catalogue();
 export const POS = { x: 0, y: 0 };
 /** La graine que la page tire pour chaque rencontre lancée. */
 export const GRAINE = 1;

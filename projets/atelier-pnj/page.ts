@@ -546,7 +546,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         const espece = e.mode === 'heros' ? ent.heros?.species.id : especeDuPersonnage(ent);
         if (e.mode === 'carriere') {
           const especes = especesDuProfil(ent);
-          corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : aucune carrière ne lui est ouverte.</p>`);
+          corps.push(especes.length ? choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especes), espece) : `<p class="message">Ce profil ne désigne aucune espèce du catalogue : ses carrières s’ouvrent en ignorant les restrictions de race.</p>`);
         }
         if (e.mode === 'heros') corps.push(avecCadenas(choix('Espèce', 'data-a="espece" data-codex="especes"', arbre(especesDeCreation()), espece), 'profil'));
         if (e.mode === 'carriere' || e.mode === 'heros') {
@@ -988,7 +988,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   const autresGestes = (): string => `<details class="autres-gestes"><summary aria-label="Autres gestes">⋮</summary><div class="menu">${[
     plaque('Copier le texte', 'data-a="copierTexte"'), plaque('Copier en Markdown', 'data-a="copierMarkdown"'), plaque('Copier pour Word / Docs', 'data-a="copierPourWord"'),
     plaque('Imprimer', 'data-a="imprimer"'),
-    plaque('Garder en troupe…', 'data-a="troupe"', { fermee: e.mode === 'heros', titre: e.mode === 'heros' ? esc('Un PNJ créé façon PJ ne se garde pas en troupe.') : '' }),
+    plaque('Garder en troupe…', 'data-a="troupe"'),
   ].join('')}</div></details>`;
 
   /** Les descriptions que l'encadré imprime : de quelles sortes, à quelle longueur (MyEdO/game#5817). */
@@ -1420,8 +1420,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
 
   /** Garde la troupe du PNJ courant (`e.troupe`) : son Nombre de PNJ d'ids libres, rangés dans sa Rencontre, chacun son
    *  nom tiré par le noyau (`nomTire`) si « Noms différents », sinon, ou si chaque tirage est déjà gardé, le
-   *  nom du PNJ numéroté (`numerote`), son profil varié si « Profils variés » ; Mes PNJ s'ouvre sur elle, choisie.
-   *  MyEdO/game#5817 */
+   *  nom du PNJ numéroté (`numerote`), varié si « Profils variés » : son profil (`varie`), ou, créé façon PJ, sa fiche
+   *  tirée d'un brouillon neuf sur sa graine et portée à son parcours (`faconPJ`) ; Mes PNJ s'ouvre sur elle, choisie.
+   *  MyEdO/game#5817, MyEdO/game#6606 */
   function garderLaTroupe(): void {
     const { nombre, rencontre, nomsDifferents, varies } = e.troupe;
     const base = auNomFixe(e.ent);
@@ -1432,12 +1433,14 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const { rencontre: _r, ...enveloppe } = courant();
     const troupe = ids.map((id): PnjGarde => {
       const graine = tirerUneGraine();
-      const ent = varies ? varie(aLIdentifiant(base, id), true, graine) : aLIdentifiant(base, id);
+      const suivi = varies && base.heros ? brouillonSuiviNeuf(base.heros.species.id, Object.keys(base.heros.carrieres)[0], graine) : undefined;
+      const ent = suivi ? faconPJ(aLIdentifiant(base, id), suivi.brouillon, base.heros!.carrieres)
+        : varies ? varie(aLIdentifiant(base, id), true, graine) : aLIdentifiant(base, id);
       let nom = nomsDifferents ? nomTire(ent, graine) : undefined;
       for (let essai = 1; nom !== undefined && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);
       if (nom === undefined || noms.has(nom)) nom = numerote(nomDe(base), noms);
       noms.add(nom);
-      return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}) };
+      return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}), ...(suivi ? { brouillon: choixDuBrouillon(suivi) } : {}) };
     });
     garder(troupe);
     e.choisis = new Set(troupe.map((p) => e.mes.findIndex((m) => m.entite.id === p.entite.id)));

@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import type { Combatant } from '../engine/types';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -329,6 +330,24 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(m.bourse).toEqual(partyMoneyTotal(get));
     expect([vin.prixParEnc, vin.qualite, vin.evaluer, vin.acheter.estimation]).toEqual([{ gold: 0, silver: 6, brass: 0 }, { rang: 0, nom: 'Médiocre', fiable: false }, null, { gold: 23, silver: 2, brass: 0 }]);
     expect(m.cargaison.flatMap((c) => c.lots.map((l) => [l.uid, l.cargo, l.prixParEnc]))).toEqual([['lot-a', 'metal', { gold: 3, silver: 0, brass: 0 }]]);
+  });
+
+  it('chaque candidat à l’Évaluation du vin jette à sa propre Difficulté : désigner l’évaluateur la change (MSRC 13 l.95)', () => {
+    seedBattleRng(3);
+    get().ouvrirLeMarche();
+    const wine = get().landMarket!.offers.find((o) => o.wine)!;
+    const sansCes = (h: Combatant) => h.skills.filter((sk) => sk.id !== 'evaluation' && sk.id !== 'resistance-a-l-alcool');
+    const [a, b] = get().party;
+    set({ party: [
+      { ...a, characteristics: { ...a.characteristics, endurance: 30 }, skills: [...sansCes(a), { id: 'evaluation', advances: 40 }] },
+      { ...b, characteristics: { ...b.characteristics, endurance: 30 }, skills: [...sansCes(b), { id: 'evaluation', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 30 }] },
+    ] as Combatant[] });
+    get().evaluerLeVin(wine.cargoId);
+    const etape = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    expect(etape()).toMatchObject({ actorId: a.id, difficulty: 'intermediaire' });
+    expect(etape().candidats!.map((c) => [c.id, c.difficulty])).toEqual([[a.id, 'intermediaire'], [b.id, 'accessible']]);
+    get().jetRegler('cascade', 'participants', [b.id], etape().id);
+    expect(etape()).toMatchObject({ actorId: b.id, difficulty: 'accessible' });
   });
 
   it('personne qui puisse tenter l’Évaluation (LDB 09 l.30) : evaluerLeVin journalise le refus NOMMÉ, aucun Test ouvert', () => {

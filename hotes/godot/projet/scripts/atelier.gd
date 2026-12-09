@@ -458,8 +458,7 @@ func _montrer_le_modele_pose() -> void:
 ## porte fermée, une porte ouverte, une fenêtre, une fenêtre close et une brèche, et, pour une apparence à couronne
 ## (`parapet`), une case haussée d'un étage, crénelée de l'apparence, que sa crête ceint (`cretesDePerimetre`, #3818).
 ## La réponse se pose sous le nœud `Echantillon/Scene` de l'atelier, une `VolumeDeScene` comme celle du monde de la
-## partie (section « Monde ») : le volume en morceaux complets, les arêtes, les nappes de toit et les couronnes, celles de
-## `couronnesAbattues` retirées (`VolumeDeScene.retirer_les_couronnes`), et ses `decors` montés par leur modèle comme au
+## partie (section « Monde ») : le volume en morceaux complets, les arêtes, les nappes de toit et les couronnes, et ses `decors` montés par leur modèle comme au
 ## plateau (section « Corps d'un combattant », `MontageDesModeles`, le nœud `Echantillon/Scene/Modeles`), à l'échelle de
 ## `metresParCase`, sa boîte au sol et cadrée comme celle d'un véhicule (`MarcheDeLAtelier.cadrer_la_boite`), de
 ## nouveau à chaque modèle posé ; le sol de l'atelier se cache tant
@@ -540,7 +539,6 @@ func _poser_l_echantillon() -> void:
 	var scene := _scene_de_l_echantillon
 	scene.poser(reponse, recus)
 	scene.poser_les_aretes(reponse.aretes, reponse.cotesDeMarches, reponse.piecesDeToit)
-	scene.retirer_les_couronnes(reponse.couronnesAbattues)
 	_modeles_de_l_echantillon.poser({}, reponse.decors, {}, reponse.monde.metresParCase)
 	scene.scale = MiseEnPage.echelle_en_metres(reponse.monde.metresParCase)
 	_poser_l_echantillon_au_sol()
@@ -1402,7 +1400,7 @@ func _parcourt() -> bool:
 ## du plateau (`Combattant.parcourir_les_lieux`) : à l'état de marche (`_jouer_l_action`), chaque pas de `metres` (au
 ## même rang) à sa vitesse au sol (`MontageDeComposition.duree_du_pas`) ; puis l'état de repos. Un parcours neuf remplace
 ## celui en cours.
-func _parcourir(_qui: String, lieux: Array, metres: Array) -> void:
+func _parcourir(_qui: String, lieux: Array, metres: Array, _emporte_par: String) -> void:
 	if _parcours != null:
 		_parcours.kill()
 	var racine := _montage.modele

@@ -391,7 +391,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, soutienDetail, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -722,6 +722,7 @@ import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
+import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
@@ -884,6 +885,7 @@ import {
   stepPrecision,
   stepPsych,
   stepSansPeur,
+  testeurDOffice,
   type ChoiceSpec,
   type TableSpec,
 } from './rollSeam';
@@ -1364,8 +1366,9 @@ export function attackEnv(
   const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
+    // Les corps des autres combattants couvrent ; un objet inanimé n'est pas un corps (MSRC 14 l.161).
     const occupants = battle.combatants
-      .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && c.pos)
+      .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c) && c.pos)
       .map((c) => c.pos!);
     const losTo = viseeDe(attacker.pos!);
     const los = lineOfSightCover(scene, attacker.pos!, losTo, occupants, smokeOf(battle), cat);
@@ -8506,36 +8509,28 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   for (const s of get().battle!.combatants.filter((c) => c.effondree)) collapseStructure(get, set, s);
   const battle = get().battle;
   if (!battle || battle.over) return true;
-  // Combat monté (AA 9 l.124) : une monture mise hors de combat désarçonne son cavalier (strict
-  // RAW : à pied, pas de chute). Balayage centralisé ici car checkBattleOver suit chaque résolution de combat.
+  // Les balayages de la résolution, AVANT le calcul de victoire : chacun mute `battle` et verse son journal en place, dans
+  // l'ordre de la passe, et la passe se publie une fois.
   const scene = get().scene;
-  if (scene) {
-    const dismounted = sweepDismountDeaths(battle, scene);
-    if (dismounted.length) {
-      set({ battle: { ...battle, log: [...battle.log, ...evLines(dismounted, 'detail')] } });
-      bus.emit(EVT.SCENE_DIRTY);
-    }
-  }
-  // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque
-  // sans équipage en état est PRISE et sort du combat — les deux voies de victoire navale (naufrage OU
-  // abordage) convergent ici (kind-agnostique, sweep centralisé comme le désarçonnement ci-dessus).
-  // Vagues d'abordage (MDG 15 l.150, l.171) : la réserve d'une coque monte AVANT que la coque soit déclarée prise.
-  const vagues = scene ? monterLesVagues(battle, scene, get().catalogue) : [];
-  if (vagues.length) {
-    battle.log = [...battle.log, ...evLines(vagues, 'detail')]; // en place : les journaux de cette passe la suivent
+  let balaye = false;
+  const verser = (entrees: readonly EntreeDuJournal[]): void => {
+    if (!entrees.length) return;
+    battle.log = [...battle.log, ...evLines([...entrees], 'detail')];
+    balaye = true;
+  };
+  // Combat monté (AA 9 l.124) : une monture mise hors de combat désarçonne son cavalier, à pied, sans chute.
+  if (scene) verser(sweepDismountDeaths(battle, scene));
+  // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
+  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171
+  if (scene) verser(monterLesVagues(battle, scene, get().catalogue));
+  verser(resolveShipUnits(battle.combatants, get().catalogue));
+  // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
+  verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
+  // Les lignes de grappin rompues, et l'échappée. MSRC 14 l.161
+  const grappins = balayerLesGrappins(battle);
+  verser(grappins.journal);
+  if (balaye) {
     set({ battle: { ...battle } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
-  const navalResolved = resolveShipUnits(battle.combatants, get().catalogue);
-  if (navalResolved.length) {
-    set({ battle: { ...battle, log: [...battle.log, ...evLines(navalResolved, 'detail')] } });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
-  // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold`
-  // sort du combat AVANT le calcul de victoire (même sweep que le naufrage/l'abordage ci-dessus).
-  const surrendered = resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue);
-  if (surrendered.length) {
-    set({ battle: { ...battle, log: [...battle.log, ...evLines(surrendered, 'detail')] } });
     bus.emit(EVT.SCENE_DIRTY);
   }
   // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 14 l.163-165 ; AU1 10 l.387
@@ -8574,7 +8569,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (équivalent à `!enemiesAlive`,
   // comportement historique inchangé) — un autre type NE termine PAS le combat à la mort du dernier
   // ennemi tant que sa propre condition n'est pas remplie (ex. porte intacte, bélier-porte).
-  if (victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
+  if (grappins.echappee || victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
     // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de victoire (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
     // la victoire — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`/`finishVictory`.
@@ -9597,7 +9592,10 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
   const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
   const equipage = (piece?.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   const teste = attackTestOf(porteur, w, 'distance', { cat });
-  const sout = soutienDetail(equipage, porteur, teste, porteur.pos ? (c) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 : undefined, cat);
+  const sout = garanti(testeurDOffice({
+    membres: equipage, impose: porteur,
+    ...(porteur.pos ? { eligible: (c: Combatant) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 } : {}),
+  }, teste, 'horsHote', cat), porteur.id, 'porteur de la recharge').support;
   const soutien = sout.count ? soutienDuMeneurEtendu(sout) : undefined;
   const skillValue = combatValue(porteur, 'distance', w, cat) + sout.bonus;
   const ligne = rollLine({ actor: porteur, difficulty: 'intermediaire', valeur: skillValue, soutien, combat: { kind: 'distance', weapon: w } }, cat);
@@ -10038,6 +10036,7 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   if (bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) {
     return endShipTurn(get, set, ship, TEMPO.aimTelegraph);
   }
+  if (estAmarree(battle, ship.id)) return endShipTurn(get, set, ship); // MSRC 14 l.161
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(ship);
   const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
@@ -10071,6 +10070,10 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // Couche MER (navire-unité) : une coque IA agit en UNITÉ via des Tests d'équipage (manœuvre/bordée), pas comme
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
   if (isVehicle(enemy)) return estNavire(enemy, get().catalogue) ? runShipAI(get, set, enemy) : endShipTurn(get, set, enemy);
+  if (tientSaLigne(battle, enemy.id)) { // MSRC 14 l.159
+    get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
+    return advanceTurn(get, set);
+  }
   // Cible = camp opposé à l'acteur : un ennemi vise les héros, un héros en Auto-combat les ennemis.
   const foeKind = enemy.kind === 'ennemi' ? 'heros' : 'ennemi';
   const heroes = battle.combatants.filter((c) => c.kind === foeKind && !isOutOfAction(c, get().catalogue));

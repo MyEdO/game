@@ -1,7 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { wornArmourPenalty, wornSocialMod } from './wearPenalty';
-import { testValue, partyBest } from './skills';
+import { testValue } from './skills';
+import { candidatsDuGroupe } from './testDeGroupe';
 import { qualitySocMod } from './qualities/dispatch';
 import { totalEncumbrance } from './items';
 import type { Combatant, QualityInstance } from './types';
@@ -72,10 +73,10 @@ describe('testValue + port d’armure', () => {
     const c = hero('h1', 40, [{ uid: 'a', name: 'Cotte de mailles', kind: 'armor', qualities: [port('discretion', -10)], enc: 3, equipped: true }]);
     expect(testValue(c, { skill: { id: 'discretion' } }, undefined, cat)).toBe(30); // Ag 40 − 10
   });
-  it('partyBest préfère le héros NON armuré pour un Test de Discrétion', () => {
+  it('la porte du Test de groupe propose le héros NON armuré pour un Test de Discrétion', () => {
     const armure = hero('arm', 45, [{ uid: 'a', name: 'Cotte de mailles', kind: 'armor', qualities: [port('discretion', -10)], enc: 3, equipped: true }]); // 35
     const leste = hero('leste', 40, []); // 40
-    expect(partyBest([armure, leste], { skill: { id: 'discretion' } }, undefined, undefined, cat)!.actor.id).toBe('leste');
+    expect(candidatsDuGroupe([armure, leste], { skill: { id: 'discretion' } }, {}, cat)!.propose.actor.id).toBe('leste');
   });
 });
 

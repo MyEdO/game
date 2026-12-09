@@ -50,13 +50,12 @@ import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
-import { partyAssisted } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
 import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
 import { battleRng } from './battleRng';
-import { ouvrirLEtape } from './rollSeam';
+import { ouvrirLEtape, testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   appliqueDuChoixDeNegoce,
@@ -356,11 +355,16 @@ function conclureAuNegoce(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensD
   return d.applique;
 }
 
-/** L'étape de Marchandage dans le sens `sens` du marchandeur `porteur`, sur la prise et l'opposition de `meta`. */
-function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, sens: SensDuPrix, meta: CascadeStepMeta): BuiltCascadeStep {
+/** Les héros de la compagnie qui prend la prise `id`, qui peuvent la marchander. Lustria 86 l.52 */
+const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
+  porteursDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
+
+/** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`. */
+function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDuPrix, meta: CascadeStepMeta): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
-  return etapeDeMarchandage(s, porteur, genre, priseDuService(s, identiteDuMeta(meta)).libelle, combatStakeRef(genre, undefined, cat), meta, cat);
+  const id = identiteDuMeta(meta);
+  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, cat);
 }
 
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
@@ -372,7 +376,7 @@ function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void
   const sens = prise.offre.negoce;
   if (!sens) return conclureLaPrise(get, set, prise, 0);
   const cat = catalogueDu(get());
-  const best = partyAssisted(porteursDeLaCotisation(get(), id.compagnie === undefined ? undefined : { compagnie: id.compagnie }), MARCHANDAGE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: marchandeursDe(get(), id), sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const marchand = rollMerchantSkill(false, battleRng(), cat);
   if (!best) {
@@ -409,7 +413,7 @@ export const GENRES_D_ETAPE = [OFFRE_ACHAT_CHOIX, OFFRE_ACHAT_MARCHANDAGE, OFFRE
  *  insère l'étape de Marchandage (`appliqueDuChoixDeNegoce`). */
 const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix, cle: 'acheter' | 'conclure') => appliqueDuChoixDeNegoce(step, cle,
   () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step, sens)),
-  (meta) => marchandageDeLOffre(get(), porteurDuChoix(get(), step), sens, meta));
+  (meta) => marchandageDeLOffre(get(), sens, meta));
 
 /** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue. */
 const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>

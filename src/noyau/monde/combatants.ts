@@ -116,8 +116,8 @@ export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[
  * qu'un siège le tient. La possession, elle, ne connaît pas cette frontière : `net.ownership` est
  * keyée par id, sans égard au combat en cours.
  *
- * EXPORTÉ (#1426) pour la porte des jets (`rollSeam`), qui résout les MÊMES porteurs : le côté d'une
- * requête (`resolveMonoSide`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
+ * EXPORTÉ (#1426) pour la porte des jets (`rollSeam`), qui résout les MÊMES porteurs : l'acteur d'une
+ * requête (`buildMonoStep`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
@@ -218,7 +218,7 @@ export function estDebout(h: Combatant): boolean {
 /**
  * ÉQUIPAGE APTE : la POPULATION des postes de bord (barre, rame, rôle d'équipage, moteur), hors
  * d'action exclus (`isOutOfAction`, LDB 16 l.113 ; MDG 14 l.39). Population, pas élection : qui MÈNE
- * un Test se choisit par `partyBest` (`peutTenter`, `engine/skills.ts`).
+ * un Test se désigne par la porte du Test de groupe (`candidatsDuTest`, `noyau/rollSeam.ts`).
  */
 export function equipageApte(party: readonly Combatant[]): Combatant[] {
   return party.filter((h) => !isOutOfAction(h));

@@ -74,6 +74,7 @@ export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
+export { RAISON_DU_REFUS } from './shipManeuver';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
@@ -81,6 +82,7 @@ export {
   type ContexteDuJet,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type FaitDuGrappin,
   type FaitDuTour,
   type RecapTone,
   type SourceDuFait,
@@ -343,7 +345,7 @@ export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { stepInteraction } from './cascade';
+export { fenetreDesParticipants, stepInteraction } from './cascade';
 export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, LigneDeDR, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
@@ -406,7 +408,8 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { capsSolid } from './monde/volume/floors';
+export { cretesDePerimetre } from './monde/volume/creneaux';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -442,6 +445,7 @@ export {
   OUVRAGES,
   PINCEAUX,
   PROFILS_DE_TOIT,
+  COTES_D_EGOUT,
   QUALITES_DE_REPOS,
   SORTES_D_OUVERTURE,
   groupesDuLieu,
@@ -844,6 +848,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  nomDeLaRoute,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
   placeById,

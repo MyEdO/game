@@ -20,15 +20,20 @@
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
  *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456). Son pion (#6455) : ses `dessins`, un par partie
- *   du corps qu'elle couvre, chacun au repère de sa partie (`REPERE_DE_LA_PARTIE`), le `sommet` de celui de la tête, son
- *   `rang` de dessous à dessus dans chaque partie, qu'elle couvre le torse, la couleur de ses manches et de ses mains,
+ *   du corps qu'elle couvre, chacun au repère de sa partie (`REPERE_DE_LA_PARTIE`), sa coupe debout, et ses `allures` : par
+ *   allure autre que debout, sa coupe au corps de cette allure, ses dessins du dos, du torse, des jambes et des épaules, ses `points` et
+ *   leur `tailleDeLEmbleme` (#6485) ; le `sommet` de son dessin de la tête, son
+ *   `rang` de dessous à dessus dans chaque partie, qu'elle couvre le torse, la couleur de ses manches (un emplacement de
+ *   palette ou une couleur du nuancier) et de ses mains,
  *   les `points` qu'elle offre, la `tailleDeLEmbleme` dessiné à son point emblème, et le point où elle se `pose`.
  * - `variante` (#3446) : une autre apparence de la `piece` qu'elle nomme, sans en recopier la catégorie ni
  *   l'emplacement ; un élément 3D de variante porte la clé `{ piece: <id de variante> }` ; ses `dessins` et leur `sommet`
- *   remplacent ceux de sa pièce, qu'elle montre sans eux, et ses `points` et leur `tailleDeLEmbleme` ceux de sa pièce (#6455).
+ *   remplacent ceux de sa pièce, qu'elle montre sans eux, avec ses `allures`, qu'elle ne porte qu'avec ses `dessins`, et ses
+ *   `manches`, ses `points` et leur `tailleDeLEmbleme` ceux de sa pièce (#6455, #6485).
  * - `corps-de-race` (#6464) : la peau d'une race de rendu, que nomme `raceAppearance.corps` ; ses `dessins` du dos, du torse
- *   et des jambes, chacun au repère de sa partie (`REPERE_DE_LA_PARTIE`), dessiné au squelette de l'allure de la race, la
- *   couleur de ses bras et de ses mains, et `griffes`, que ses mains en portent.
+ *   et des jambes, chacun au repère de sa partie (`REPERE_DE_LA_PARTIE`), dessiné au squelette de l'allure de la race, ses
+ *   `flancs`, l'arrière et l'avant de son tronc au torse et aux jambes (#6485), la couleur de ses bras et de ses mains, et
+ *   `griffes`, que ses mains en portent.
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
  * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément (`hotes/godot/pont/CONTRAT.md`,
  *   « Atelier 3D ») ; `svg` est un document SVG complet, couleurs comprises, à `viewBox` carré.
@@ -44,6 +49,8 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../grammaire/ref';
 import { couleursSchema, enumNomme, hitLocationSchema, pointDuPlanSchema, slotSchema } from '../grammaire/valeurs';
+import { coupeSchema, flancsSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema } from '../grammaire/figurine';
+import { autreAllureSchema } from './raceAppearance';
 import type { IdsParEspace } from '../_ids.generated';
 import { estObjet } from '../../../lib/objet.mjs';
 import { REPERES, refusDeSvg, type Repere } from '../grammaire/svg';
@@ -85,12 +92,12 @@ const chargeParDiscriminant = {
   coiffure: ['svg', 'rase', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'parDefaut'],
   emplacement: ['couvreChef'],
-  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
-  variante: ['piece', 'dessins', 'sommet', 'points', 'tailleDeLEmbleme'],
+  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
+  variante: ['piece', 'dessins', 'allures', 'sommet', 'manches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg'],
   corps: ['svg', 'pointDeTete', 'sommet'],
-  'corps-de-race': ['dessins', 'manches', 'mains', 'griffes'],
+  'corps-de-race': ['dessins', 'flancs', 'manches', 'mains', 'griffes'],
 } as const satisfies Record<Kind, readonly string[]>;
 
 /** Clés EXIGÉES d'un `kind` qui n'exige pas toute sa charge (`espace.requisesParDiscriminant`) ; le reste de sa charge
@@ -101,7 +108,7 @@ const requisesParDiscriminant = {
   emplacement: [],
   piece: ['categorie', 'rang'],
   variante: ['piece'],
-  'corps-de-race': ['dessins'],
+  'corps-de-race': ['dessins', 'flancs'],
 } as const satisfies { readonly [K in keyof typeof chargeParDiscriminant]?: readonly (typeof chargeParDiscriminant)[K][number][] };
 
 /** Une nature de ligne. */
@@ -124,7 +131,7 @@ const REPERE_DE_LA_NATURE: Readonly<Record<NatureDessinee, Repere>> = { embleme:
 
 /** Les parties du corps que couvre le dessin d'une pièce, et le repère de chacune : la tête à celui de la coiffure, les
  *  autres à celui de la figurine, sur le corps debout étalon (#6455). */
-export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes: 'figurine', tete: 'coiffure' } as const satisfies Record<string, Repere>;
+export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes: 'figurine', epaules: 'figurine', tete: 'coiffure' } as const satisfies Record<string, Repere>;
 
 /** Une partie du corps que couvre le dessin d'une pièce. */
 export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
@@ -133,10 +140,7 @@ export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
 const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pièce', variante: 'la variante' } as const;
 
 /** Une partie du corps que couvre le dessin d'une pièce. */
-const partieDuCorpsSchema = enumNomme({ dos: 'Dos', torse: 'Torse', jambes: 'Jambes', tete: 'Tête' } satisfies Record<PartieDuCorps, string>);
-
-/** Le nom d'un point qu'une pièce ou une variante offre : le cimier où se pose un plumet, l'emblème du porteur. */
-const nomDePointSchema = enumNomme({ cimier: 'Cimier', embleme: 'Emblème' });
+const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête' } satisfies Record<PartieDuCorps, string>);
 
 /** Le nom d'une nature dessinée dans un message de refus. */
 const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure' };
@@ -193,10 +197,12 @@ const doc = document(
     sommet: z.number().optional(),
     rang: z.number().optional(),
     dessins: z.partialRecord(partieDuCorpsSchema, z.string()).optional(),
+    allures: z.partialRecord(autreAllureSchema, coupeSchema).optional(),
+    flancs: flancsSchema.optional(),
     couvreLeTorse: z.literal(true).optional(),
-    manches: slotSchema.optional(),
+    manches: z.union([slotSchema, ref('material', undefined, 'couleur')]).optional(),
     mains: slotSchema.optional(),
-    points: z.partialRecord(nomDePointSchema, pointDuPlanSchema).optional(),
+    points: pointsSchema.optional(),
     tailleDeLEmbleme: z.number().positive().optional(),
     pose: nomDePointSchema.optional(),
     griffes: z.literal(true).optional(),
@@ -227,13 +233,15 @@ const doc = document(
       label: 'Sommet',
       hint: 'Le haut du dessin. Celui d’un corps, au-dessus de la ligne du sol en négatif : entre le haut du cadre, à −130, et le point de tête. Celui d’une tête, d’une coiffure dessinée ou du dessin de tête d’une pièce, au-dessus du centre du visage en négatif : entre le haut du cadre, à −30, et le centre du visage. La barre de vie se pose au-dessus.',
     },
-    rang: { label: 'Rang', hint: 'L’ordre de la pièce sur le pion, de dessous à dessus dans chaque partie du corps ; l’armure se dessine au rang 50' },
+    rang: { label: 'Rang', hint: 'L’ordre de la pièce sur le pion, de dessous à dessus dans chaque partie du corps' },
     dessins: {
       label: 'Dessins',
-      hint: 'Le dessin vectoriel de la pièce ou du corps de race sur le pion, nu, un par partie du corps qu’il couvre. Le dos, le torse et les jambes tiennent dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite, sur le corps debout pour une pièce, sur le corps de l’allure de sa race pour un corps de race, qui ne dessine pas la tête ; la tête dans le cadre d’une coiffure. Ses couleurs suivent la palette du porteur.',
+      hint: 'Le dessin vectoriel de la pièce ou du corps de race sur le pion, nu, un par partie du corps qu’il couvre. Le dos, le torse, les jambes et les épaules tiennent dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite, sur le corps debout pour une pièce, sa coupe debout, sur le corps de l’allure de sa race pour un corps de race, qui ne dessine pas la tête ; la tête dans le cadre d’une coiffure. Ses couleurs suivent la palette du porteur.',
     },
+    allures: { label: 'Coupes par allure', hint: 'Par allure autre que debout, la coupe de la pièce sur le corps de cette allure, que porte qui a cette allure ; sans elle, la coupe debout ajustée à son corps. Une variante n’en porte qu’avec ses dessins' },
+    flancs: { label: 'Flancs', hint: 'L’arrière puis l’avant du tronc du corps de race, au torse et aux jambes, dans le cadre de la figurine, l’arrière à gauche en négatif' },
     couvreLeTorse: { label: 'Couvre le torse', hint: 'La pièce couvre le torse : qui la porte ne va pas torse nu' },
-    manches: { label: 'Manches', hint: 'L’emplacement de palette dont se peignent les bras de qui porte la pièce, ou les bras nus du corps de race' },
+    manches: { label: 'Manches', hint: 'L’emplacement de palette, ou la couleur du nuancier, dont se peignent les bras de qui porte la pièce ou la variante, ou les bras nus du corps de race' },
     mains: { label: 'Mains', hint: 'L’emplacement de palette dont se peignent les mains de qui porte la pièce ou le corps de race' },
     points: { label: 'Points', hint: 'Les points que la pièce ou la variante offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur' },
     tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la pièce ou de la variante' },
@@ -268,9 +276,13 @@ const doc = document(
             path: ['sommet'],
             error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte son sommet avec son dessin de tête, et l’un sans l’autre jamais.`,
           })
-          .refine((e) => (e.kind !== 'piece' && e.kind !== 'variante') || ((e.points as { embleme?: object } | undefined)?.embleme === undefined) === (e.tailleDeLEmbleme === undefined), {
+          .refine((e) => (e.kind !== 'piece' && e.kind !== 'variante') || [e, ...Object.values(e.allures ?? {})].every((c) => (c?.points?.embleme === undefined) === (c?.tailleDeLEmbleme === undefined)), {
             path: ['tailleDeLEmbleme'],
             error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais.`,
+          })
+          .refine((e) => e.kind !== 'variante' || e.allures === undefined || e.dessins !== undefined, {
+            path: ['allures'],
+            error: (iss) => `garde-robe : la variante « ${idLu(iss.input)} » sans dessins montre ceux de sa pièce, et ne porte aucune coupe d’allure.`,
           })
           .refine(
             (e): e is HorsPiece | { categorie: 'accessoire'; emplacement: object } | { categorie: 'vetement' } | { categorie: 'armure'; emplacement?: undefined } =>
@@ -308,10 +320,13 @@ const doc = document(
             }
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.tete !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'tete'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas la tête, que dessine la tête de sa race.` });
-            if (estObjet(e.dessins)) {
-              for (const [partie, svg] of Object.entries(e.dessins) as [PartieDuCorps, unknown][]) {
+            if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.epaules !== undefined)
+              ctx.addIssue({ code: 'custom', path: ['dessins', 'epaules'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas les épaules, que couvrent les pièces portées.` });
+            const coupes: [readonly string[], unknown][] = [[['dessins'], e.dessins], ...Object.entries(estObjet(e.allures) ? e.allures : {}).map(([allure, c]): [readonly string[], unknown] => [['allures', allure, 'dessins'], estObjet(c) ? c.dessins : undefined])];
+            for (const [chemin, dessins] of coupes) {
+              for (const [partie, svg] of Object.entries(estObjet(dessins) ? dessins : {}) as [PartieDuCorps, unknown][]) {
                 const refus = typeof svg === 'string' && refusDeSvg(svg, REPERE_DE_LA_PARTIE[partie]);
-                if (refus) ctx.addIssue({ code: 'custom', path: ['dessins', partie], message: `garde-robe : le dessin « ${partie} » de « ${e.id} » ${refus}.` });
+                if (refus) ctx.addIssue({ code: 'custom', path: [...chemin, partie], message: `garde-robe : le dessin « ${chemin.slice(1, 2).map((a) => `${a} `).join('')}${partie} » de « ${e.id} » ${refus}.` });
               }
             }
             const cadreDuSommet = e.kind === 'tete' ? REPERES.tete : REPERES.coiffure;

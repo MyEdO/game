@@ -97,6 +97,7 @@ import {
   echantillonDessine,
   famillesDEchantillons,
   posesDesDecors,
+  provenanceDesNavires,
   sceneDEchantillon,
   currentSeason,
   seasonLabel,
@@ -320,7 +321,7 @@ export interface DecorServi {
   /** l'id de son élément `decor` (`ModelesDeLAtelier.decors`). */
   element: string;
   /** chaque pose de ce décor dans la scène (`posesDesDecors`, section « Monde »), dans l'ordre du volume. */
-  poses: PoseDeDecor[];
+  poses: PoseDeDecorServie[];
   /**
    * par emplacement de palette, la couleur de la saison du décor
    * (`selon.<saison>.palette` de son manifeste, `paletteSelon`) ; `{}` sans saison.
@@ -331,6 +332,18 @@ export interface DecorServi {
    * `selon` de son manifeste, `sans-<saison>` si c'est la sienne, `avec-<saison>` sinon.
    */
   caches: string[];
+}
+
+/**
+ * @contrat Corps d'un combattant
+ * Une pose d'un décor servi (`PoseDeDecor`, section « Monde »), et le navire qui la porte.
+ */
+export interface PoseDeDecorServie extends PoseDeDecor {
+  /**
+   * l'id de l'entité du navire posé par ses ponts qui emporte son entité (`provenanceDesNavires`), absent pour un décor
+   * qu'aucun navire n'emporte : elle suit le glissement de sa coque (`MontageDesModeles`).
+   */
+  navire?: string;
 }
 
 /**
@@ -780,8 +793,8 @@ export interface MondeDuPont {
   /** la clé (`nappeKey`) et l'empreinte de chaque nappe de toit (`toitsDuMonde`), une par masse de bâtiment. */
   toits: EmpreinteDuMonde[];
   /**
-   * la clé (`edgeKey`) et l'empreinte de chaque couronne crénelée (`couronnesDuMonde`), une par mur fortifié de chaque
-   * couche.
+   * la clé (`edgeKey`) et l'empreinte de chaque couronne crénelée (`couronnesDuMonde`), une par mur fortifié debout de
+   * chaque couche : celle d'un mur abattu quitte la liste, celles de ses voisins changent d'empreinte.
    */
   couronnes: EmpreinteDuMonde[];
   /**
@@ -821,7 +834,7 @@ export interface MorceauxDuPont {
   toits: NappeDuMonde[];
   /**
    * les couronnes crénelées demandées (`NappeDuMonde`), posées au sommet de la face pleine du mur dressé à leur pied
-   * (`crownFaces`, `piedDeLArete`).
+   * (`couronnesDesParcours`, `piedDeLArete`), chacune la part sur son arête de la couronne de son parcours.
    */
   couronnes: NappeDuMonde[];
 }
@@ -1107,11 +1120,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   const decorsServis = (scene: Scene, { index, servies }: SelectionDeDecors, saison: Saison | null, cat: Catalogue): Record<string, DecorServi> => {
     const servis: Record<string, DecorServi> = Object.create(null);
     if (!index || !servies.size) return servis;
+    const { entites } = provenanceDesNavires(scene, cat);
     for (const pose of posesDesDecors(scene, cat)) {
       if (!servies.has(pose.prop)) continue;
       const element = index.modeles.decors[pose.prop];
       const manifeste = index.manifestes[element];
-      (servis[pose.prop] ??= { element, poses: [], palette: paletteSelon(manifeste, saison), caches: noeudsCaches(manifeste, saison ? [saison] : [], [], {}) }).poses.push(pose);
+      const navire = pose.entId === undefined ? undefined : entites.get(pose.entId);
+      (servis[pose.prop] ??= { element, poses: [], palette: paletteSelon(manifeste, saison), caches: noeudsCaches(manifeste, saison ? [saison] : [], [], {}) }).poses.push(navire ? { ...pose, navire } : pose);
     }
     return servis;
   };
@@ -2063,11 +2078,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * `{ famille, id, saison? }` : l'id d'une famille de `echantillons`, celui d'une de ses entrées, et l'id d'une
      * saison (`SAISONS`), sans quoi aucune : le modèle tel que bâti
      *
-     * @returns `{ monde, aretes, cotesDeMarches, piecesDeToit, toits, couronnes, couronnesAbattues, decors, saisons }` : la scène
+     * @returns `{ monde, aretes, cotesDeMarches, piecesDeToit, toits, couronnes, decors, saisons }` : la scène
      * d'échantillon que le noyau bâtit pour cette entrée (`sceneDEchantillon`), dessinée comme le monde de la partie
      * (`echantillonDessine`, surface du noyau, section « Atelier 3D ») : son volume (section « Monde »), les arêtes de son
      * plateau au regard `immersion`, ses côtés de marches et ses pièces de toit (`aretes`, section « Vue »), ses nappes de toit, ses
-     * couronnes, les clés des couronnes que sa brèche abat (`couronnesAbattues`), ses décors servis en cette saison, comme `corps.decors` de la vue (section « Corps
+     * couronnes debout (sa brèche n'en porte aucune), ses décors servis en cette saison, comme `corps.decors` de la vue (section « Corps
      * d'un combattant »), et chaque saison si le `selon` de l'un d'eux en nomme une (`SaisonOfferte`) ; refusé sur
      * une famille hors de `echantillons` (le message les nomme), sur une entrée hors de sa famille (le message nomme
      * la famille) et sur une saison inconnue (le message les nomme) ; avant ou après `demarrer`

@@ -190,6 +190,19 @@ export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeC
 export interface BandeDeRencontre {
   effectif: string[];
   pertes: string[];
+  /** Ses membres montés un jour sur le pont d'une coque d'un autre camp. MSRC 14 l.165 */
+  abordeurs?: string[];
+  /** La coque de son bord a touché une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
+  aLAbordage?: true;
+}
+
+/** Deux coques que des lignes de grappin lient (`noyau/grappins.ts`) : la coque des lanceurs, la coque visée, chaque corde
+ *  et son lanceur, et leur contact. MSRC 14 l.159-161 */
+export interface Amarrage {
+  coque: string;
+  cible: string;
+  cordes: { corde: string; lanceur: string }[];
+  reunies: boolean;
 }
 
 export interface BattleState {
@@ -270,6 +283,10 @@ export interface BattleState {
   /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
    *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
   bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
+  /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 14 l.163-165 */
+  deroute?: import('./monde/scene').EncounterDef['deroute'];
+  /** Les coques liées par des lignes de grappin, posées au démarrage du combat (`noyau/grappins.ts`). MSRC 14 l.159-161 */
+  amarrages?: Amarrage[];
   /** Zones persistantes (L11 — généralise l'ancienne fumée) : fumée du Souffle (blocksLoS),
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */
@@ -923,7 +940,9 @@ export interface EtatDeJeu {
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
   bank: BankDeposit[];
-  pendingOrders: { heroId: string; trappingId: string }[];
+  /** Ce qui attend l'interlude suivant : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
+   *  (Lustria 88 l.76-78). */
+  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
