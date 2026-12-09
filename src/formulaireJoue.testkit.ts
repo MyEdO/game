@@ -11,6 +11,7 @@ import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import type { Segment } from './noyau/index';
 import { isDeepStrictEqual } from 'node:util';
 import { auChemin, estObjet } from './lib/objet.mjs';
+import { memoParIdentite } from './lib/memoParIdentite';
 import {
   champsDeclares,
   choixDuNoeud,
@@ -195,6 +196,19 @@ export interface BancDuFormulaire<S, Z, G extends { geste: string }> {
   schema(s: S, jeu: Jeu): { noeud: unknown; donnee: unknown } | undefined;
   explorerLesUnions?: (noeud: unknown) => boolean;
   exemplaires?: (noeud: unknown) => readonly unknown[];
+}
+
+/** Les zones d'un banc (`BancDuFormulaire.zones`) retenues par session et par préfixes d'id rendus, la lecture d'une
+ *  session ne changeant pas entre deux gestes : `dessiner` les dessine sous les `branches`, entières (`undefined`) quand
+ *  l'une d'elles est vide, et des zones entières servent toute branche. */
+export function zonesRetenues<S extends object, Z>(dessiner: (s: S, branches: readonly string[] | undefined) => Z): (s: S, branches?: readonly string[]) => Z {
+  const parSession = memoParIdentite((_s: S) => new Map<string, Z>());
+  return (s, branches) => {
+    const lues = parSession(s);
+    const rendues = branches?.includes('') ? undefined : branches;
+    const cle = JSON.stringify(rendues ?? null);
+    return lues.get(cle) ?? lues.get('null') ?? lues.set(cle, dessiner(s, rendues)).get(cle)!;
+  };
 }
 
 /** L'union que choisit le choix de dernier pas `discriminant` (`forme` d'une union sans discriminant) au chemin

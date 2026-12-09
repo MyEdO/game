@@ -34,12 +34,13 @@ import {
 import { formeAuPoint } from './noyau/codex/editFields';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur, type ZonesDeLEditeur } from './hote/editeur';
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
-import { jeuDuFormulaire, marcher, type BancDuFormulaire } from './formulaireJoue.testkit';
+import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
 import { creatureTemplates, psychologies } from './data';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
 import { auChemin, estObjet } from './lib/objet.mjs';
+import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
@@ -72,10 +73,6 @@ const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue?: Catalogue): 
 type Inspecteur = Pick<ZonesDeLEditeur, 'editeur.inspecteur'>;
 const inspecteur = (s: SessionDEdition, retraitDuPorteurLogique = true, branches?: readonly string[]): Inspecteur =>
   ({ 'editeur.inspecteur': inspecteurDeLaSession(s, { retraitDuPorteurLogique, branches }) });
-
-/** Les offres d'une session du banc, par préfixes d'id rendus (entier : `null`), dont la lecture ne change pas entre deux
- *  gestes. Un inspecteur entier sert toute branche. */
-const inspecteursDesSessions = new WeakMap<SessionDEdition, Map<string, Inspecteur>>();
 
 /** Les boutons des zones `zones` : chaque bouton, et chaque valeur d'un choix ou d'une liste. */
 const boutonsDesZones = (zones: ZonesDeLEditeur) =>
@@ -114,12 +111,7 @@ const porteurDuJeu = (jeu: Jeu): { sorte: SorteDePorteur; id: string } | undefin
  *  nommé par sa sorte, lu dans son document (`porteurDu`, `documentDu`) ; le schéma du porteur du jeu d'une offre
  *  (`porteurDuJeu`), celui de son formulaire (`FORMULAIRES`), et sa donnée. */
 const BANC: BancDuFormulaire<SessionDEdition, Inspecteur & Partial<ZonesDeLEditeur>, GesteDEdition> = {
-  zones: (s, branches) => {
-    const lus = inspecteursDesSessions.get(s) ?? inspecteursDesSessions.set(s, new Map()).get(s)!;
-    const rendues = branches?.includes('') ? undefined : branches;
-    const cle = JSON.stringify(rendues ?? null);
-    return lus.get(cle) ?? lus.get('null') ?? lus.set(cle, inspecteur(s, s.document !== 'narratif', rendues)).get(cle)!;
-  },
+  zones: zonesRetenues((s, branches) => inspecteur(s, s.document !== 'narratif', branches)),
   elements: (z) => z['editeur.inspecteur'],
   deballe: (jeu) => ('edition' in jeu ? jeu.edition : undefined),
   geste: (zones, _s, recu) => ('edition' in recu ? (boutonDeLEdition(zones, recu.edition) ? recu.edition : undefined) : gesteDuFormulaire(zones, recu)),
@@ -141,16 +133,15 @@ const { jouerLInspecteur, ecrire, jouerLesVariantes, choix: choixDeLInspecteur, 
 /** La branche et la clé de collection qu'emploie le formulaire pour cette donnée. */
 function avecModele(racine: keyof typeof RACINES, ecritures: EcritureJouee[]): EcritureJouee[] {
   const schema = DOCUMENTS[racine].schema;
-  const points = new WeakMap<object, Map<string, { noeud: unknown; valeur: unknown }>>();
+  const points = memoParIdentite((_document: object) => new Map<string, { noeud: unknown; valeur: unknown }>());
   function auPoint(document: unknown, chemin: readonly Segment[]) {
     if (!estObjet(document)) return undefined;
-    const chemins = points.get(document) ?? new Map<string, { noeud: unknown; valeur: unknown }>();
+    const chemins = points(document);
     const cle = JSON.stringify(chemin);
     const lu = chemins.get(cle);
     if (lu) return lu;
     const point = { noeud: marcher(schema, document, chemin)?.noeud, valeur: auChemin(document, chemin) };
     chemins.set(cle, point);
-    points.set(document, chemins);
     return point;
   }
   const modele: NonNullable<EcritureJouee['modele']> = {
