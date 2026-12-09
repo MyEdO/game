@@ -79,7 +79,7 @@ function coupDe(a: ChargeDAttaque): Coup {
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son
- *  pilotage), que l'arène place ; celui d'une entité personnage se lit par `ennemiAuthoreDe`. */
+ *  pilotage), que l'arène place. */
 export type Adversaire = EnnemiSansPosition;
 
 /** Ce qu'un projet décrit d'un combat : l'effectif du groupe, ses adversaires, la lumière de la scène (id d'un

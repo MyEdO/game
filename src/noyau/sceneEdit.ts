@@ -1027,27 +1027,33 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
   return { scene: posee, ids };
 }
 
-/** Duplique l'entité sur sa couche, en préférant la case sud-est du premier anneau si son empreinte y tient.
- *  Sans place, garde la scène et l'identifiant de l'entité sélectionnée. */
+/** `scene` où chaque copie `ids` de l'entité `id` entre dans chaque rencontre de `id` au même titre (camp et pilotage
+ *  compris), sans la monture qu'il chevauche ni la désignation du navire de campagne. */
+function avecLesAppartenancesDe(scene: Scene, id: string, ids: readonly string[]): Scene {
+  const encounters = scene.encounters.map((enc) => {
+    const m = enc.members?.find((mm) => mm.entityId.id === id);
+    return m ? { ...enc, members: [...enc.members!, ...ids.map((copie) => champs(m, {
+      entityId: { id: copie }, ridesEntityId: undefined, navireDeCampagne: undefined,
+    }))] } : enc;
+  });
+  return { ...scene, encounters };
+}
+
+/** Duplique l'entité sur sa couche, en préférant la case sud-est du premier anneau si son empreinte y tient ; la copie
+ *  entre dans les rencontres de l'entité (`avecLesAppartenancesDe`). Sans place, garde la scène et l'identifiant de
+ *  l'entité sélectionnée. */
 export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: ContexteDesCopies): { scene: Scene; id: string } {
   const posee = placerDesCopies(scene, ent, 1, contexte, { x: ent.pos.x + 1, y: ent.pos.y + 1 });
-  return { scene: posee.scene, id: posee.ids[0] ?? ent.id };
+  return posee.ids.length ? { scene: avecLesAppartenancesDe(posee.scene, ent.id, posee.ids), id: posee.ids[0] } : { scene, id: ent.id };
 }
 
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
- *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
- *  la désignation du navire de campagne. Moins de `n` copies quand la couche manque de cases. */
+ *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans les
+ *  rencontres de `ent` (`avecLesAppartenancesDe`). Moins de `n` copies quand la couche manque de cases. */
 export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
   const modele: SceneEntity = ficheNommee(ent, contexte.presetDe, contexte.catalogue) ? ent : { ...ent, combat: { ...ent.combat, randomChars: true } };
   const { scene: posee, ids } = placerDesCopies(scene, modele, n, contexte);
-  if (!ids.length) return { scene, ids };
-  const encounters = posee.encounters.map((enc) => {
-    const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
-    return m ? { ...enc, members: [...enc.members!, ...ids.map((id) => champs(m, {
-      entityId: { id }, ridesEntityId: undefined, navireDeCampagne: undefined,
-    }))] } : enc;
-  });
-  return { scene: { ...posee, encounters }, ids };
+  return ids.length ? { scene: avecLesAppartenancesDe(posee, ent.id, ids), ids } : { scene, ids };
 }
 
 /** Pose un point d'entrée nommé `entree-N` (premier libre) à p, plafonné sur une case de la zone jouable comme

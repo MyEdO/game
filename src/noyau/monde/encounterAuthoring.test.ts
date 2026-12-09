@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildEncounter, buildEncounters, CHAMPS_DE_L_ENTITE, CHAMPS_DU_COMBAT, ennemiAuthoreDe, type AuthoredEnemy } from './encounterAuthoring';
-import type { SceneEntity } from './scene';
+import { buildEncounter, buildEncounters, CHAMPS_DE_L_ENTITE, CHAMPS_DU_COMBAT, type AuthoredEnemy } from './encounterAuthoring';
 import { flowFromEffects } from './flow';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 
@@ -129,10 +128,10 @@ describe('#1882 — un ennemi authoré NOMME sa fiche', () => {
   });
 });
 
-describe('MyEdO/game#5786 — l’ennemi authoré d’une entité personnage, inverse de `buildEncounter`', () => {
-  /** Une entité qui porte chaque champ que l'ennemi authoré partage avec elle, rôle de combat compris. */
-  const ENTITE: SceneEntity = {
-    id: 'pnj-de-la-fixture', kind: 'personnage', pos: { x: 4, y: 7 },
+describe('MyEdO/game#5786 — `buildEncounter` recopie chaque champ partagé de l’ennemi authoré sur son entité', () => {
+  /** Un ennemi authoré qui porte chaque champ qu'il partage avec son entité, rôle de combat compris. */
+  const ENNEMI: AuthoredEnemy = {
+    pos: { x: 4, y: 7 },
     creature: { id: 'creature-de-la-fixture' }, vehicule: { id: 'coque-de-la-fixture' }, engin: { id: 'engin-de-la-fixture' },
     statblock: { type: 'statblock', label: 'Statbloc de la fixture', char: { B: 9 } }, presetId: 'preset-de-la-fixture',
     heros: FICHE_DE_HEROS_DE_TEST, crewIds: ['equipage-de-la-fixture'], postes: [{ engin: { id: 'piece-de-la-fixture' }, crewIds: ['equipage-de-la-fixture'] }],
@@ -141,26 +140,19 @@ describe('MyEdO/game#5786 — l’ennemi authoré d’une entité personnage, in
     talentsDeCarriere: { 'carriere-de-la-fixture': [{ id: 'talent-de-la-fixture' }] },
     competencesDeCarriere: { 'carriere-de-la-fixture': [{ id: 'competence-de-la-fixture' }] },
     dotationsDeCarriere: { 'adresse-de-la-fixture': 1 }, mutations: ['mutation-de-la-fixture'],
-    combat: {
-      optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true, graineDuTirage: 7,
-      skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], talents: [{ id: 'talent-d-auteur-de-la-fixture', times: 2 }],
-      charAdvances: { force: 5 }, hiddenUntilCombat: true,
-    },
+    optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true, graineDuTirage: 7,
+    skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], talents: [{ id: 'talent-d-auteur-de-la-fixture', times: 2 }],
+    charAdvances: { force: 5 }, hidden: true,
   };
 
   it('la fixture porte chaque champ des deux listes', () => {
-    expect(CHAMPS_DE_L_ENTITE.filter((c) => ENTITE[c] === undefined), 'champs de l’entité absents de la fixture').toEqual([]);
-    expect(Object.values(CHAMPS_DU_COMBAT).filter((c) => ENTITE.combat?.[c] === undefined), 'champs du combat absents de la fixture').toEqual([]);
+    expect(CHAMPS_DE_L_ENTITE.filter((c) => ENNEMI[c] === undefined), 'champs de l’entité absents de la fixture').toEqual([]);
+    expect(Object.keys(CHAMPS_DU_COMBAT).filter((c) => ENNEMI[c as keyof AuthoredEnemy] === undefined), 'champs du combat absents de la fixture').toEqual([]);
   });
 
-  it('entité → ennemi authoré → `buildEncounter` rend l’entité de départ, hors son id et sa position', () => {
-    const { entities: [rendue] } = buildEncounter({ id: 'aller-retour', enemies: [{ ...ennemiAuthoreDe(ENTITE), pos: { x: 0, y: 0 } }] });
-    const { id: _id, pos: _pos, ...attendue } = ENTITE;
-    const { id: _idRendu, pos: _posRendu, ...obtenue } = rendue;
-    expect(obtenue).toEqual(attendue);
-  });
-
-  it('une entité personnage qui ne nomme aucune fiche lève', () => {
-    expect(() => ennemiAuthoreDe({ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 }, label: 'Badaud' })).toThrow(/NOMME sa fiche/);
+  it('chaque champ de l’entité est recopié tel quel, chaque champ du combat sous sa clé de `SceneEntity.combat`', () => {
+    const { entities: [rendue] } = buildEncounter({ id: 'recopie', enemies: [ENNEMI] });
+    expect(Object.fromEntries(CHAMPS_DE_L_ENTITE.map((c) => [c, rendue[c]]))).toEqual(Object.fromEntries(CHAMPS_DE_L_ENTITE.map((c) => [c, ENNEMI[c]])));
+    expect(rendue.combat).toEqual(Object.fromEntries(Object.entries(CHAMPS_DU_COMBAT).map(([de, vers]) => [vers, ENNEMI[de as keyof AuthoredEnemy]])));
   });
 });

@@ -19,11 +19,11 @@ const projets = plateauxDesProjets(paquets);
 const { window } = new JSDOM();
 afterAll(() => { delete (globalThis as Partial<typeof globalThis>).IntersectionObserver; });
 
-/** La page montée, sous l'observateur `Observateur`. */
-function monter(Observateur: typeof IntersectionObserver) {
+/** La page montée, sous l'observateur `Observateur`, en mode « désigner » si `designer` est donné. */
+function monter(Observateur: typeof IntersectionObserver, designer?: Parameters<typeof monterLesPlateaux>[2]) {
   globalThis.IntersectionObserver = Observateur;
   const racine = window.document.createElement('main');
-  monterLesPlateaux(racine, projets);
+  monterLesPlateaux(racine, projets, designer);
   return racine;
 }
 
@@ -59,6 +59,17 @@ describe('la page des plateaux de combat', () => {
     expect(visibles.map((c) => c.dataset.scene)).toContain(cherche);
     expect(visibles.every((c) => c.dataset.cherche!.includes(cherche))).toBe(true);
     expect(visibles.length).toBeLessThan(racine.querySelectorAll('.plateau-de-projet').length);
+  });
+
+  it('sans mode « désigner », aucune carte n’offre « Choisir » ; en mode « désigner », chacune passe son plateau à la page', () => {
+    expect(racine.querySelectorAll('[data-designer]')).toHaveLength(0);
+    const designes: string[] = [];
+    const designante = monter(ObservateurImmediat as unknown as typeof IntersectionObserver, (p) => designes.push(p.scene.id));
+    const cartes = [...designante.querySelectorAll<HTMLElement>('.plateau-de-projet')];
+    expect(cartes.every((c) => c.querySelector('[data-designer]'))).toBe(true);
+    const visee = cartes[cartes.length - 1];
+    visee.querySelector<HTMLElement>('[data-designer]')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    expect(designes).toEqual([visee.dataset.scene]);
   });
 
   it('se publie au site des pages', () => {

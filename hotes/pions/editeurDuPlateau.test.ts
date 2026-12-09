@@ -4,15 +4,15 @@
  *  la sélection d'un seul geste par case et se relâche même hors du plateau, un identifiant déjà porté se refuse, dit,
  *  la session inchangée, et un formulaire incomplet se tait comme dans l'éditeur Godot ; la page reçoit la session dès
  *  l'ouverture et joue par `jouer` la même porte que les boutons, son refus dit comme le leur (MyEdO/game#6549). */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { editer, emptyNarratif, emptyScene, ouvrirLEdition, sceneEditee, type Scene, type SessionDEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
 import { catalogueAvec } from '../../src/data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorBoiteDeTest } from '../../src/noyau/monde/sceneCatalogue.testkit';
-import { tileCenter } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLEditeurDuPlateau } from './editeurDuPlateau';
+import { centre as centreDuPlateau, pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
 
 /** La fiche de personnage que la suite déclare. */
 const FICHE = 'fiche-de-l-editeur-du-plateau';
@@ -46,23 +46,8 @@ const DESSINS: DessinsDeLHote = {
   decor: { largeur: 100, hauteur: 64 },
 };
 
-/** Le décalage de l'écran au plateau : la matrice d'écran du sol du plateau, inversée, le translate de tant. */
-const [DX, DY] = [-300, 120];
-class PointDeTest {
-  constructor(readonly x: number, readonly y: number) {}
-  matrixTransform(m: { a: number; b: number; c: number; d: number; e: number; f: number }) {
-    return new PointDeTest(m.a * this.x + m.c * this.y + m.e, m.b * this.x + m.d * this.y + m.f);
-  }
-}
-beforeAll(() => {
-  vi.stubGlobal('DOMPoint', PointDeTest);
-  (SVGElement.prototype as unknown as { getScreenCTM: () => unknown }).getScreenCTM = () => ({ inverse: () => ({ a: 1, b: 0, c: 0, d: 1, e: DX, f: DY }) });
-});
+poserLePointeurDeJsdom();
 afterEach(() => document.body.replaceChildren());
-afterAll(() => {
-  vi.unstubAllGlobals();
-  delete (SVGElement.prototype as unknown as { getScreenCTM?: unknown }).getScreenCTM;
-});
 
 /** L'éditeur monté sur `depart`, chaque session retenue gardée. */
 function monte(depart: SessionDEdition, zones: Parameters<typeof monterLEditeurDuPlateau>[2]['zones'] = []) {
@@ -70,15 +55,12 @@ function monte(depart: SessionDEdition, zones: Parameters<typeof monterLEditeurD
   const editees: SessionDEdition[] = [];
   const { jouer } = monterLEditeurDuPlateau(racine, depart, { zones, dessins: DESSINS, quandEdite: (s) => editees.push(s) });
   const derniere = () => editees[editees.length - 1];
-  /** Le pointeur `type` sur `cible` au point (px, py) du plateau. */
-  const pointer = (type: string, cible: Element, [px, py]: readonly [number, number], buttons = 1) =>
-    cible.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, buttons, clientX: px - DX, clientY: py - DY }));
   return { racine, editees, derniere, pointer, jouer };
 }
 
 /** La levée en pixels d'un élément du plateau : le `translate` vertical de son groupe levé. */
 const leveeDe = (el: Element) => -Number(/translate\(0,(-?[\d.]+)\)/.exec(el.closest('.levee')?.getAttribute('transform') ?? 'translate(0,0)')![1]);
-const centre = (x: number, y: number): [number, number] => { const c = tileCenter(x, y, { w: W, h: H }); return [c.cx, c.cy]; };
+const centre = (x: number, y: number): [number, number] => centreDuPlateau(x, y, { w: W, h: H });
 
 describe('l’éditeur du plateau des pions (#6548)', () => {
   it('l’appui sur une case levée y pose l’entité, et son repère se dessine à sa place', () => {

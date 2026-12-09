@@ -110,6 +110,9 @@ export function cheminLisible(
   return parties.join(' › ') || '(racine)';
 }
 
+/** La faute `f` dite à son lieu : `<lieu> : <message>`. */
+export const fauteLisible = (f: Pick<Faute, 'lieu' | 'message'>): string => `${cheminLisible(f.lieu)} : ${f.message}`;
+
 /** Rapport ACTIONNABLE d'une liste de fautes : `<sujet> — …` puis une puce `<lieu>: <message>` par faute. */
 export function rapportDeFautes(sujet: string, fautes: readonly Faute[]): string {
   const lines = fautes.map((f) => `  - ${cheminLisible(f.lieu)}: ${f.message}`);

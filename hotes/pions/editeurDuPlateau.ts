@@ -105,11 +105,17 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: SessionDEdi
     return { case: { x: Math.round(f.x), y: Math.round(f.y) }, f };
   };
 
+  const relache = (ev: PointerEvent) => {
+    if (!tenue) return;
+    tenue = null;
+    jouer({ edition: { geste: 'relache', point: pointDe(ev) } });
+  };
   plateauEl.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0) return;
     ev.preventDefault();
     const point = pointDe(ev);
     tenue = point.case;
+    racine.ownerDocument.addEventListener('pointerup', relache, { once: true });
     jouer({ edition: { geste: 'appui', point } });
   });
   plateauEl.addEventListener('pointermove', (ev) => {
@@ -118,11 +124,6 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: SessionDEdi
     if (point.case.x === tenue.x && point.case.y === tenue.y) return;
     tenue = point.case;
     jouer({ edition: { geste: 'glisse', point } });
-  });
-  racine.ownerDocument.addEventListener('pointerup', (ev) => {
-    if (!tenue) return;
-    tenue = null;
-    jouer({ edition: { geste: 'relache', point: pointDe(ev) } });
   });
   brancherLesElements(zonesEl, jouer);
   rendre();
