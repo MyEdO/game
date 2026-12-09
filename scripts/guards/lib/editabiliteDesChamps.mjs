@@ -307,11 +307,36 @@ export function documentDeclarations(program, root, racine) {
     return !!sym && !!(sym.flags & SymbolFlags.Module);
   };
 
+  /** Noms d'un fichier liés au seul import par défaut d'un module `.json` (`import r0 from './x.json'`), aucune autre
+   *  déclaration du même nom dans le fichier : leur symbole est le module JSON, jamais une déclaration marchée, et sa
+   *  résolution type le JSON entier. */
+  const nomsDeJson = new Map();
+  const lieUnJson = (id) => {
+    if ((ts.isPropertyAccessExpression(id.parent) && id.parent.name === id) || (ts.isQualifiedName(id.parent) && id.parent.right === id)) return false;
+    const sfId = id.getSourceFile();
+    let noms = nomsDeJson.get(sfId);
+    if (!noms) {
+      const clauses = new Set();
+      for (const st of sfId.statements)
+        if (ts.isImportDeclaration(st) && st.importClause?.name && !st.importClause.namedBindings && ts.isStringLiteral(st.moduleSpecifier) && st.moduleSpecifier.text.endsWith('.json')) clauses.add(st.importClause);
+      noms = new Set([...clauses].map((c) => c.name.text));
+      if (noms.size > 0) {
+        const relever = (n) => {
+          if (ts.isIdentifier(n) && n.parent?.name === n && !clauses.has(n.parent)) noms.delete(n.text);
+          n.forEachChild(relever);
+        };
+        sfId.forEachChild(relever);
+      }
+      nomsDeJson.set(sfId, noms);
+    }
+    return noms.has(id.text);
+  };
+
   for (let i = 0; i < file.length; i++) {
     const visiter = (n) => {
       if (isCustomSchema(n)) return;
       if (ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n) || ts.isPropertySignatureDeclaration(n)) noeuds.add(n);
-      if (ts.isIdentifier(n) && designeUnModule(n)) for (const d of declarationsMarchees(checker, n)) enfiler(d);
+      if (ts.isIdentifier(n) && !lieUnJson(n) && designeUnModule(n)) for (const d of declarationsMarchees(checker, n)) enfiler(d);
       n.forEachChild(visiter);
     };
     const d = file[i];
