@@ -1,9 +1,6 @@
 /**
- * POSTES D'ARTILLERIE d'un navire — placement & répartition (MDG 12 « Navires et construction navale »).
- * Couche STATE (le côté de montage est un `FireArc`, cf. fireArc.ts). RAW vérifié FR + VO (« Boats and
- * Boatbuilding ») : PAS de slots fixes — placement LIBRE, seule limite = le poids (Enc) des pièces sur un
- * « facing » vs la Contenance (`ship.capacity`). Le Sabord (Gun Port) est une Amélioration optionnelle qui
- * donne un couvert TOTAL au servant qui tire à travers (sinon tir depuis le pont, aucun couvert).
+ * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.356-364, l.428-435), et la
+ * translation de la formation à bord (`translaterFormation`, #6523). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -20,6 +17,7 @@ import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
 import { casesTenues, findFreeTile } from './combatGeometry';
 import { placeCombatant } from './spawn';
+import type { CarteDeCases } from '../translationDeLaScene';
 import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
 
 
@@ -54,34 +52,40 @@ export function placementPenalty(mounts: MountWeight[], capacity: number): Place
 
 type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant['pos']>; arrivee: ReturnType<typeof pointDeCase> };
 
-/** ADE II 08 l.258 ; MDG 13. */
-export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, coque: Combatant, crewIds: Iterable<string>): (delta: Pt) => TranslationDeFormation[] | null {
-  const equipage = [...new Set(crewIds)].filter((id) => id !== coque.id);
-  const mobiles = [coque, ...equipage.map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c)]
-    .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c.pos);
-  const ids = new Set(mobiles.map((m) => m.id));
-  const prises = casesTenues(combatants, (c) => !ids.has(c.id));
+/** La formation des combattants `ids` de `combatants` portée d'un bloc par une application de cases, ou `null` si une
+ *  arrivée est interdite : hors de la zone jouable de `scene`, sur une case absente ou tenue par un autre. Chacun
+ *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
+ *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
+export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
+  const mobiles = [...new Set(ids)].map((id) => combatants.find((c) => c.id === id))
+    .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
+  const parId = new Set(mobiles.map((m) => m.id));
+  const prises = casesTenues(combatants, (c) => !parId.has(c.id));
   const caseValide = (x: number, y: number, z: number) => {
     if (prises.has(tileKey(x, y, z))) return false;
     if (!scene) return true;
     return dansLaZoneJouable(scene, x, y) && !estAbsent(tileAt(scene, x, y, z));
   };
-  return (delta) => {
+  return (carte) => {
     if (mobiles.some((mobile) => porteParLaScene(mobile))) return null; // `placeCombatant` ne les déplace pas
-    const translation = mobiles.map((mobile) => ({
-      mobile,
-      depart: { ...mobile.pos },
-      arrivee: pointDeCase(mobile.pos.x + delta.x, mobile.pos.y + delta.y, mobile.pos.z ?? 0),
-    }));
+    const arriveeDe = (mobile: (typeof mobiles)[number]) => {
+      const cases = footprintTiles(mobile.pos, footprintN(mobile)).map(carte);
+      return pointDeCase(Math.min(...cases.map((c) => c.x)), Math.min(...cases.map((c) => c.y)), mobile.pos.z ?? 0);
+    };
+    const translation = mobiles.map((mobile) => {
+      const monture = mobile.mountId ? mobiles.find((m) => m.id === mobile.mountId) : undefined;
+      return { mobile, depart: { ...mobile.pos }, arrivee: arriveeDe(monture ?? mobile) };
+    });
     return translation.every(({ mobile, arrivee }) =>
       footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
     ) ? translation : null;
   };
 }
 
-/** Applique une translation de toute la formation ou rend null si une arrivée est interdite. */
-export function translaterFormation(combatants: Combatant[], scene: Scene | null | undefined, coque: Combatant, crewIds: Iterable<string>, delta: Pt): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] | null {
-  const translation = planifierTranslationFormation(combatants, scene, coque, crewIds)(delta);
+/** Porte la formation des combattants `ids` par `carte` dans `scene` (`planifierTranslationFormation`), ou rend null
+ *  si une arrivée est interdite. */
+export function translaterFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>, carte: CarteDeCases): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] | null {
+  const translation = planifierTranslationFormation(combatants, scene, ids)(carte);
   return translation?.map(({ mobile, depart, arrivee }) => {
     placeCombatant(mobile, scene, arrivee);
     return { mobile, depart };

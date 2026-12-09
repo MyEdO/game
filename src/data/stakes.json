@@ -1236,6 +1236,23 @@
     }
   },
   {
+    "id": "etape-orientation",
+    "type": "stakes",
+    "label": "Orientation avant le départ",
+    "cascade": "voyage",
+    "template": "Réussi : le trajet compte une Étape de moins, au minimum 1. Échec : le nombre d’Étapes ne change pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "orientation",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 31,
+      "note": "EDOC 8 l.27"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",

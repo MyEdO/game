@@ -24,6 +24,7 @@ import type { Aide } from './aides';
 import {
   aidesDeCreation,
   bonusDEndurance,
+  valeurDuPersonnage,
   classeDeLaCarriere,
   profilDeLEspece,
   tirageDuHasard,
@@ -494,8 +495,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** Ce que l'encadré de `p`, de fiche `f`, lit hors de la fiche du noyau. MyEdO/game#5817 */
   const complementsDe = (p: PnjGarde, f: FicheDuPorteur): Complements => {
     const b = bonusDEndurance(p.entite);
+    const valeur = valeurDuPersonnage(p.entite);
     return {
-      lire: termeDuCodex, ...(b === undefined ? {} : { bonusDEndurance: b }), armures: piecesDArmure(f.possessions),
+      lire: termeDuCodex, ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
       listesDeSorts: sortsDuPersonnage(p.entite).listes.map((l) => ({ libelle: l.libelle, ids: l.connus })),
     };
   };
