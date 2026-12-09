@@ -6,7 +6,7 @@
  * géométrie de ses morceaux (`morceaux`) et le masque du regard (`retrait`, #3948).
  */
 import { describe, it, expect } from 'vitest';
-import { drainer, erreurDe, table, enFocus, mondeDe, morceauxDe, vueDe } from './pont.testkit';
+import { drainer, fenetresVidees, erreurDe, table, enFocus, mondeDe, morceauxDe, vueDe } from './pont.testkit';
 import type { MorceauxDuPont } from './pont';
 import { hash32AuMillieme } from '../../../src/lib/hash';
 import { depuisBase64 } from '../../../src/lib/base64';
@@ -123,7 +123,7 @@ describe('l’exploration par le pont', () => {
   it('le meneur commun : un bouton par autre héros debout, et le héros désigné passe en tête (#4530)', () => {
     appel('quitter');
     let { suite } = drainer(appel, appel('demarrer', { scenario: 'porte-close', graine: 7 }));
-    while (suite.vue.projection.fenetre) ({ suite } = drainer(appel, appel('jouer', (enFocus(suite.vue) as Bouton).jeu)));
+    suite = fenetresVidees(appel, suite);
     const [meneur, ...autres] = suite.vue.projection.exploration!.heros.map((h) => h.id);
     const designer = suite.vue.zones['exploration.gestes'].filter((b) => 'suite' in b.jeu && b.jeu.suite.some((a) => a.type === 'designerLeMeneur'));
     expect(designer.map((b) => 'suite' in b.jeu && b.jeu.suite.map((a) => a.args)), 'un bouton par héros qui ne mène pas').toEqual(autres.map((id) => [[id]]));

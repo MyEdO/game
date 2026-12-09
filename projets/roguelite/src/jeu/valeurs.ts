@@ -21,6 +21,7 @@ import {
   sortsDuPlan,
   SORTES_DU_HAMEAU,
   type IdEtablissement,
+  type Lisiere,
 } from '../noyau';
 
 import { profil } from './outils';
@@ -196,31 +197,41 @@ export const deviseDe = (carriere: string | undefined): string => profil(carrier
 /** Le rôle d'une carrière, s'il est au roster (`PROFILS`). */
 export const roleDe = (carriere: string | undefined): Role | undefined => profil(carriere)?.role;
 
-/** Les espèces que le relais recrute ; leurs libellés sont ceux de la composition (`JEU_DU_ROGUELITE`). */
-export const ESPECES_RECRUTEES: readonly string[] = ['humains-reiklander', 'nains', 'halflings'];
-
 /** La prière utilitaire d'un Béni entre deux salles, une fois par expédition. */
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';
 
 export type TypeDeSalle = 'combat' | 'elite' | 'camp' | 'tresor' | 'rencontre' | 'autel' | 'puits' | 'blesse' | 'boss';
+/** Une destination : son nom, son récit, son palier, ses salles, ses adversaires, son or, sa lumière, son terrain et la
+ *  lisière de son arène (`Lisiere` : son type de `lisieres.json`, sa largeur et ses repères). */
 export interface Destination {
   id: string; nom: string; recit: string; palier: number; salles: number;
-  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string;
+  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string; lisiere: Lisiere;
 }
 export const DESTINATIONS: readonly Destination[] = [
   { id: 'reikwald', nom: 'Lisière du Reikwald', palier: 0, salles: 4, or: 45, lumiere: 'jour', terrain: 'herbe',
+    lisiere: { lisiere: 'foret-de-pins', largeur: 5,
+      reperes: [{ decor: 'souche', x: -2, y: 1 }, { decor: 'souche', x: 3, y: -2 }, { decor: 'tonneau', x: -1, y: 4 }, { decor: 'buisson', x: -1, y: 6 }] },
     recit: 'Des loups et des peaux-vertes rôdent le long de la route de la diligence.',
     meutes: [['gobelin', 'gobelin'], ['loup'], ['rat-geant', 'rat-geant'], ['brigand'], ['snotling', 'snotling', 'gobelin']],
     elites: [['orc'], ['brigand', 'loup']], boss: ['loup-funeste'] },
   { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule', terrain: 'dalle',
+    lisiere: { lisiere: 'tertres-funeraires', largeur: 5,
+      reperes: [{ decor: 'colonne-brisee', x: -2, y: 5 }, { decor: 'colonne-brisee', x: 4, y: -2 },
+        { decor: 'brasero', x: -1, y: 3 }, { decor: 'brasero', x: 3, y: -1 }] },
     recit: 'Les morts ne reposent plus sous les vieux tertres. Quelqu’un les réveille.',
     meutes: [['squelette', 'zombie'], ['zombie', 'zombie', 'zombie'], ['goule-de-crypte', 'zombie']],
     elites: [['squelette', 'squelette', 'goule-de-crypte'], ['chevalier-mort-vivant-revenant']], boss: ['necromancien', 'squelette', 'squelette'] },
   { id: 'hardes', nom: 'Clairière des hardes', palier: 2, salles: 5, or: 75, lumiere: 'couvert', terrain: 'terre',
+    lisiere: { lisiere: 'pierres-de-harde', largeur: 5,
+      reperes: [{ decor: 'menhir', x: 2, y: -2 }, { decor: 'trophee-cranes', x: 1, y: -2 }, { decor: 'trophee-cranes', x: 3, y: -2 }, { decor: 'caisse', x: -2, y: 1 },
+        { decor: 'tonneau', x: -2, y: 2 }, { decor: 'brasero', x: -1, y: 4 }, { decor: 'brasero', x: 4, y: -1 }] },
     recit: 'Les hommes-bêtes se rassemblent autour d’une pierre de harde.',
     meutes: [['ungor', 'ungor'], ['gor', 'ungor'], ['ungor', 'ungor', 'ungor']],
     elites: [['gor', 'gor', 'ungor'], ['gor-combattant', 'ungor']], boss: ['minotaure', 'ungor'] },
   { id: 'autel', nom: 'Autel du Chaos', palier: 3, salles: 6, or: 100, lumiere: 'crepuscule', terrain: 'roche',
+    lisiere: { lisiere: 'autel-du-chaos', largeur: 5,
+      reperes: [{ decor: 'autel', x: 2, y: -2 }, { decor: 'banniere-chaos', x: 2, y: -3 }, { decor: 'colonne-brisee', x: -2, y: 4 }, { decor: 'menhir', x: -2, y: 1 },
+        { decor: 'ossements', x: -1, y: -1 }, { decor: 'brasero', x: -1, y: 3 }, { decor: 'brasero', x: 4, y: -1 }] },
     recit: 'Un culte a dressé un autel aux Puissances de la Ruine. Il faut l’abattre.',
     meutes: [['cultiste', 'cultiste'], ['mutant', 'cultiste'], ['cultiste', 'cultiste', 'mutant']],
     elites: [['guerrier-du-chaos', 'cultiste'], ['mutant', 'mutant', 'cultiste']], boss: ['guerrier-du-chaos', 'troll'] },

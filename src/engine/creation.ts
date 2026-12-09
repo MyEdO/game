@@ -12,10 +12,8 @@ import { tableDeCarrieres, type varianteDe } from '../data/schemas/catalogue/car
 import {
   deDAge,
   deDeTaille,
-  deDuSousTirageDesSignes,
   deDuTableauDeCouleur,
   documentDeRace,
-  starDie,
   tableDesRacesAleatoires,
   type TableauDeCouleur,
 } from '../data/schemas/catalogue/creation';
@@ -53,49 +51,35 @@ export function randomSpeciesTable(
   };
 }
 
-type TirageDEspece = { roll: number; ids: string[] };
-
-/** LDB 04 l.91 ; CRB 006 l.7-17 */
-export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: undefined, cat: Catalogue): TirageDEspece;
-export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat: Catalogue): TirageDEspece | null;
-export function rollSpecies(
-  rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat: Catalogue,
-): TirageDEspece | null {
-  const table = randomSpeciesTable(ouvertes, cat);
-  if (!admissibles) {
-    const r = rollDice(table.die, rng);
-    return { roll: r, ids: findTableEntry(table.entries, r).ids };
-  }
-
+/** Les rangées du Tableau des Races aléatoires des espèces `ouvertes` (`randomSpeciesTable`) restreintes aux espèces
+ *  `admissibles`, renumérotées de 1 à leur total : la table d'un tirage d'espèce filtré, `1d(total)` ; vide si aucune
+ *  n'est admise. CRB 006 l.9-17 ; CRB 013 l.7-9 */
+export function rangeesAdmissibles(
+  ouvertes: readonly EntreeDuDataset<'species'>[], admissibles: ReadonlySet<string>, cat: Catalogue,
+): RangeeDeRaces[] {
   let total = 0;
-  const rangees = table.entries.flatMap(({ min, max, ids }) => {
+  return randomSpeciesTable(ouvertes, cat).entries.flatMap(({ min, max, ids }) => {
     const retenus = ids.filter((id) => admissibles.has(id));
     if (!retenus.length) return [];
     const debut = total + 1;
     total += max - min + 1;
     return [{ min: debut, max: total, ids: retenus }];
   });
-  if (!total) return null;
-  const r = rng.int(1, total);
-  return { roll: r, ids: findTableEntry(rangees, r).ids };
 }
 
 /**
- * Tire une Carrière sur le Tableau des Classes et Carrières aléatoires (LDB 05 l.214+), colonne de
- * l'espèce (`refCareer`), avec ou sans sa portion (MDG 09 l.9) : le dé de la colonne, puis la rangée
- * atteinte, `id` la carrière tirée. Ce que ce jet offre au joueur se lit par `offreDuJet`.
+ * La Carrière que le jet `jet` atteint sur le Tableau des Classes et Carrières aléatoires (LDB 05 l.214+), colonne de
+ * l'espèce (`refCareer`), avec ou sans sa portion (MDG 09 l.9) : `id` la carrière de la rangée atteinte. Le dé tombe à
+ * la porte des jets ; ce que ce jet offre au joueur se lit par `offreDuJet`.
  */
-export function rollCareer(sp: EntreeDuDataset<'species'>, avecPortion: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
-  const table = tableDeCarrieres(sp.refCareer, avecPortion, cat);
-  const r = rollDice(table.die, rng);
-  return { roll: r, id: findTableEntry(table.entries, r).id };
+export function carriereAuJet(sp: EntreeDuDataset<'species'>, avecPortion: boolean, jet: number, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
+  return { roll: jet, id: findTableEntry(tableDeCarrieres(sp.refCareer, avecPortion, cat).entries, jet).id };
 }
 
-/** Le second lancer d'une carrière tirée, au dé de sa table de variante (`varianteDe`), puis la rangée atteinte.
- *  AA 02 l.109-113 ; VDM 03 l.17-19 */
-export function rollVariante(variante: NonNullable<ReturnType<typeof varianteDe>>, rng: RNG): { roll: number; id: string } {
-  const r = rollDice(deDeLaTableTiree(variante), rng);
-  return { roll: r, id: findTableEntry(variante.entries, r).id };
+/** La carrière que le second lancer `jet` atteint sur la table de sa variante (`varianteDe`). AA 02 l.109-113 ;
+ *  VDM 03 l.17-19 */
+export function varianteAuJet(variante: NonNullable<ReturnType<typeof varianteDe>>, jet: number): { roll: number; id: string } {
+  return { roll: jet, id: findTableEntry(variante.entries, jet).id };
 }
 
 /** Répartition manuelle : 100 Points. LDB 05 l.341 ; CRB 014 l.17 */
@@ -173,19 +157,36 @@ function rollDetail(tableau: TableauDeCouleur, race: string, rng: RNG, cat: Cata
   return { id: rangee.id, colonne: race };
 }
 
-/** ADE II 03 l.36-63. */
-export function rollStar(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
-  const starsTable = collectionDuCatalogue('stars', cat);
-  const r = rollDice(starDie(cat), rng);
-  const hit = garanti(starsTable[findTableEntryIndex(starsTable, r)], r, 'tableau des signes astrologiques');
-  if (!hit.sub) return { roll: r, id: hit.id };
-
-  const variantes = starsTable.flatMap(({ id, min, max, sub }) =>
-    min === hit.min && max === hit.max && sub ? [{ ...sub, id }] : []);
-  const sousJet = rollDice(deDuSousTirageDesSignes(cat), rng);
-  const variante = garanti(variantes[findTableEntryIndex(variantes, sousJet)], sousJet, 'sous-tirage des signes astrologiques');
-  return { roll: r, id: variante.id };
+/** La rangée imprimée du Tableau des Signes astrologiques que le jet `jet` atteint (`id`). ADE II 03 l.42-63 */
+export function rangeeDuSigneAuJet(jet: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
+  return garanti(rangees[findTableEntryIndex(rangees, jet)], jet, 'tableau des signes astrologiques').id;
 }
+
+/** La rangée imprimée du signe astral `signe` : elle-même, ou la rangée de sa variante, qui porte son nom, ses dates, ses
+ *  dieux et sa description. ADE II 03 l.42-63 */
+export const rangeeDuSigne = (signe: { min: number }, cat: Catalogue = catalogueDuProcessus()) =>
+  garanti(entreeDe('stars', rangeeDuSigneAuJet(signe.min, cat), cat), signe.min, 'tableau des signes astrologiques');
+
+/** Les variantes de la rangée que le jet `jet` atteint, chacune à sa plage du sous-tirage ; aucune quand la rangée est
+ *  un signe. ADE II 03 l.63 */
+export function variantesDuSigneAuJet(jet: number, cat: Catalogue = catalogueDuProcessus()): { id: string; min: number; max: number }[] {
+  return collectionDuCatalogue('stars', cat).flatMap(({ id, min, max, sub }) => (sub && jet >= min && jet <= max ? [{ ...sub, id }] : []));
+}
+
+/** Le signe astral (`id`) au jet `jet` du Tableau des Signes astrologiques, et au sous-jet `sousJet` quand sa rangée a
+ *  des variantes. ADE II 03 l.36-63 */
+export function signeAuJet(jet: number, sousJet: number | undefined, cat: Catalogue = catalogueDuProcessus()): string {
+  const variantes = variantesDuSigneAuJet(jet, cat);
+  if (!variantes.length) return rangeeDuSigneAuJet(jet, cat);
+  const s = garanti(sousJet, jet, 'sous-jet des signes astrologiques');
+  return garanti(variantes[findTableEntryIndex(variantes, s)], s, 'sous-tirage des signes astrologiques').id;
+}
+
+/** Les signes astraux que la création offre au choix : chaque rangée simple et chaque variante, jamais la rangée de
+ *  variantes seule. ADE II 03 l.36, l.63 */
+export const signesAuChoix = (cat: Catalogue = catalogueDuProcessus()) =>
+  collectionDuCatalogue('stars', cat).filter((s) => s.sub || !variantesDuSigneAuJet(s.min, cat).length);
 
 /** Applique les `ops` ADE II d'un signe astral AUX ATTRIBUTS DE DÉPART (ch.03 l.38) : `charMod` ajuste
  *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`

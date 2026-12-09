@@ -19,7 +19,7 @@ import { memoByRefDeps } from './sceneMemo';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { STEP_MAX_M } from './relief';
-import type { PIECES_D_ESCALIER } from './piecesDArete';
+import type { PIECES_D_ESCALIER } from '../../data/schemas/piecesDArete';
 import type { PositionDansLOuverture } from './aretes';
 
 /** La pièce qu'un côté de marches porte, l'une de `PIECES_D_ESCALIER`. */

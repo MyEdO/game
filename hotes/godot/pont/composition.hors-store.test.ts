@@ -2,7 +2,7 @@
  * LA COMPOSITION D'UN PERSONNAGE SUR UNE BASE (#3086, D2 ; `CONTRAT.md`, section « Composition d'un personnage ») : le
  * Soldat de `catalogues` sur une base sans élément est tout entier manquant, chaque chose nommée par sa clé et par ce qui
  * l'apporte ; un plastron skinné et un accessoire de la base le montent sous la clé de leur ligne au panneau ; une
- * apparence variante monte son élément, à défaut celui de sa racine ; un élément monté prend la palette de la teinte de sa chose ; le sexe pose `feminin` et choisit le matériau `parSexe` de chaque surface de la base, un gabarit non neutre change l'échelle de la racine, ses pieds sont ceux des appuis ;
+ * apparence ou une pièce variante monte son élément, à défaut celui de sa racine ; un élément monté prend la palette de la teinte de sa chose ; le sexe pose `feminin` et choisit le matériau `parSexe` de chaque surface de la base, un gabarit non neutre change l'échelle de la racine, ses pieds sont ceux des appuis ;
  * le pont sert `composer` après `modeles`, `catalogues` et ses axes, et `presetDeComposition`, l'enveloppe du preset nommé
  * reprise, et refuse en `validation` une composition absente ou fautive, au chemin de la faute, et un preset inconnu.
  */
@@ -43,12 +43,12 @@ describe('composerSurLaBase', () => {
     expect(manquants.map(({ ligne, champ, id, par }) => ({ ligne, champ, id, par: par && { type: par.type, id: par.id } }))).toEqual([
       { ligne: 'ligne/tete', champ: 'tete', id: 'humain', par: undefined },
       { ligne: 'ligne/coiffure', champ: 'coiffure', id: 'cheveux-longs', par: undefined },
-      ...[['chemise', 'chemise'], ['pourpoint', 'pourpoint'], ['haut-de-chausses', 'haut-de-chausses'], ['bas', 'bas-de-chausses'], ['bottes', 'bottines'], ['gants', 'gants']]
-        .map(([piece, id]) => ({ ligne: `ligne/piece/${piece}`, champ: 'piece', id, par: tenue })),
+      ...[['emplacement/cimier', 'plumet-simple'], ['piece/chemise', 'chemise'], ['piece/pourpoint', 'pourpoint-a-creves'], ['piece/haut-de-chausses', 'haut-de-chausses'],
+        ['piece/bas', 'bas-de-chausses'], ['piece/bottes', 'bottines'], ['piece/gants', 'gants']]
+        .map(([ligne, id]) => ({ ligne: `ligne/${ligne}`, champ: 'piece', id, par: tenue })),
       { ligne: 'ligne/emplacement/genou_g', champ: 'piece', id: 'ruban', par: undefined },
       { ligne: 'ligne/emplacement/poitrine', champ: 'piece', id: 'insigne', par: undefined },
       { ligne: 'ligne/emplacement/epaule_d', champ: 'piece', id: 'baudrier-sur-armure', par: undefined },
-      { ligne: 'ligne/emplacement/cimier', champ: 'piece', id: 'plumet', par: undefined },
       { ligne: 'ligne/piece/epaulieres', champ: 'piece', id: 'epaulieres', par: undefined },
       { ligne: 'ligne/piece/brassards', champ: 'piece', id: 'brassards-d-acier', par: undefined },
       { ligne: 'ligne/piece/tassettes', champ: 'piece', id: 'tassettes', par: undefined },
@@ -72,16 +72,23 @@ describe('composerSurLaBase', () => {
   });
 
   it('une variante monte à la ligne de sa pièce (#3446) : l’atelier l’y sert, liste avec la pièce, et la composition l’y choisit', () => {
-    const bottes = { ...plastron, categorie: 'vetement', cle: { piece: 'bottes' }, couche: 'tenue' };
-    const bottines = { ...bottes, cle: { piece: 'bottines' } };
-    const manifestes = { humanoide, bottes, bottines };
+    const bas = { ...plastron, categorie: 'vetement', cle: { piece: 'bas' }, couche: 'tenue' };
+    const basDeChausses = { ...bas, cle: { piece: 'bas-de-chausses' } };
+    const manifestes = { humanoide, bas, 'bas-de-chausses': basDeChausses };
     const modeles = modelesDeLAtelier(manifestes, tableTotale(Object.keys(manifestes), (id) => (id === 'humanoide' ? [] : ['root'])));
-    expect(modeles.bases[0].lignes).toContainEqual(expect.objectContaining({ sorte: 'piece', variantes: true, id: 'bottes', elements: ['bottes', 'bottines'] }));
-    expect(modeles.libelles.bottines).toBe('Bottines');
+    expect(modeles.bases[0].lignes).toContainEqual(expect.objectContaining({ sorte: 'piece', variantes: true, id: 'bas', elements: ['bas', 'bas-de-chausses'] }));
+    expect(modeles.libelles['bas-de-chausses']).toBe('Bas-de-chausses');
     const { variantesPieces: _variantes, ...sansVariantes } = soldat;
-    expect(composer(manifestes, sansVariantes).montes).toContainEqual({ ligne: 'ligne/piece/bottes', element: 'bottes' });
-    const varie = composer(manifestes, { ...sansVariantes, variantesPieces: { bottes: { id: 'bottines' } } });
-    expect(varie.montes).toContainEqual({ ligne: 'ligne/piece/bottes', element: 'bottines' });
+    expect(composer(manifestes, sansVariantes).montes).toContainEqual({ ligne: 'ligne/piece/bas', element: 'bas' });
+    const varie = composer(manifestes, { ...sansVariantes, variantesPieces: { bas: { id: 'bas-de-chausses' } } });
+    expect(varie.montes).toContainEqual({ ligne: 'ligne/piece/bas', element: 'bas-de-chausses' });
+  });
+
+  it('une variante sans élément monte celui de sa pièce racine (#3446) : le pourpoint à crevés de l’uniforme monte le pourpoint', () => {
+    const pourpoint = { ...plastron, categorie: 'vetement', cle: { piece: 'pourpoint' }, couche: 'tenue' };
+    const { montes, manquants } = composer({ humanoide, pourpoint }, soldat);
+    expect(montes).toContainEqual({ ligne: 'ligne/piece/pourpoint', element: 'pourpoint' });
+    expect(manquants.map((m) => m.id)).not.toContain('pourpoint-a-creves');
   });
 
   it('le sexe pose `feminin`, `build` absent vaut le corps neutre, un gabarit non neutre change l’échelle de la racine, les pieds sont ceux des appuis', () => {

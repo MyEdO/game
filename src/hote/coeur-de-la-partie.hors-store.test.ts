@@ -10,7 +10,7 @@ import { ENTREES_DU_BANC, JEU_DE_TEST, JEU_DE_TEST_5E } from '../noyau/banc.test
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { rosterDeTest } from '../engine/idsDeTest.testkit';
 import { newDraft } from '../noyau/creation/brouillon';
-import { fillDraftDefaults } from '../noyau/creation/defauts';
+import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { engagement, refusDEngagement, verdictDEngagement, type HerosEngage } from '../noyau/creation/engagement';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
@@ -37,7 +37,7 @@ const offertes = (partie: typeof partie4e): string[] =>
 const REFUS_4E_SOUS_5E = t('party.editionHorsCoeur', { edition: '4e', coeur: '5e' });
 const pretire: HerosEngage = { pretire: PRETIRE_DE_TEST.id };
 /** Un brouillon complet ouvert sous `cat`. */
-const brouillonSous = (cat: typeof cat4e) => fillDraftDefaults(newDraft(4242, cat), 'presentation', cat);
+const brouillonSous = (cat: typeof cat4e) => brouillonAuxJets(newDraft(4242, cat), 'presentation', cat);
 const brouillon4e = { brouillon: brouillonSous(cat4e) } satisfies HerosEngage;
 const brouillon5e: HerosEngage = { brouillon: brouillonSous(cat5e) };
 

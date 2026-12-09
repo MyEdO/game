@@ -3,6 +3,7 @@
  * en compose les libellés, les résultats et les valeurs (`zonesDeLaCreation`).
  */
 import { describe, expect, it } from 'vitest';
+import { avecLesFaces } from '../noyau/creation/remplir.testkit';
 import { zonesDeLaCreation } from './creation';
 import { etatInitialDuJeu, type PageDeCreation } from '../noyau/index';
 import {
@@ -12,13 +13,12 @@ import {
   languesDEspece,
   newDraft,
   pettySpellQuota,
-  rollDraftCareer,
-  rollDraftChars,
-  rollDraftSpecies,
+  avecLeJetDeCarriere,
+  avecLeJetDEspece,
   rollDraftWealth,
   speciesSkillRefs,
   speciesTalentRandomTables,
-  tirerLaVariante,
+  avecLeSecondLancer,
   withCareer,
   withCareerTalent,
   withSpecies,
@@ -76,7 +76,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('un tirage dit son dé et ses PX, son jet tombé le résultat, et la page son gain signé', () => {
     const d = newDraft(1);
     expect(de<Bouton>(d, 'species', 'tirage').libelle).toBe(`Race au ${deDEspece(d)} (+${XP_SPECIES_ACCEPTED} PX)`);
-    const tire = rollDraftSpecies(d);
+    const tire = avecLeJetDEspece(d, 42);
     const jet = de<Jet>(tire, 'species', 'tirage');
     expect([jet.libelle, jet.resultat]).toEqual([`Race au ${deDEspece(d)}`, String(tire.speciesRoll!.roll)]);
     expect(de<Puce>(tire, 'species', 'px')).toMatchObject({ libelle: 'PX de création', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
@@ -90,26 +90,21 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('la relance de carrière : deux jets de plus pour leurs PX, puis « Relancer » sans gain', () => {
-    const un = rollDraftCareer(humain());
+    const un = avecLeJetDeCarriere(humain(), 1);
     expect(de<Bouton>(humain(), 'career', 'tirage').libelle).toBe(`Carrière au ${deDeCarriere(humain())} (+${XP_CAREER_FIRST} PX)`);
     expect(de<Bouton>(un, 'career', 'relance').libelle).toBe(`Deux jets de plus (+${XP_CAREER_TOP3} PX)`);
-    const trois = rollDraftCareer(un);
+    const trois = avecLeJetDeCarriere(avecLeJetDeCarriere(un, 2), 3);
     expect(de<Bouton>(trois, 'career', 'relance').libelle).toBe('Relancer');
     expect(de<Jet>(trois, 'career', 'tirage').resultat).toBe(trois.careerRolls.map((r) => r.roll).join(' · '));
   });
 
   it('le résultat d’un jet de carrière dit son second lancer', () => {
-    for (let graine = 1; graine < 5000; graine++) {
-      const d = rollDraftCareer(humain(graine));
-      const [{ id }] = d.careerRolls;
-      if (!varianteDe(id, draftSpecies(d)!)) continue;
-      expect(de<Bouton>(d, 'career', 'variante/0').libelle).toBe(`Second lancer : ${careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } })}`);
-      const second = tirerLaVariante(d, 0);
-      const [r] = second.careerRolls;
-      expect(de<Jet>(second, 'career', 'tirage').resultat).toBe(`${r.roll} → ${r.second!.roll}`);
-      return;
-    }
-    throw new Error('aucune graine');
+    const d = avecLeJetDeCarriere(humain(), 31);
+    const [{ id }] = d.careerRolls;
+    expect(varianteDe(id, draftSpecies(d)!), 'Soldat a sa variante (AA 02 l.117)').toBeDefined();
+    expect(de<Bouton>(d, 'career', 'variante/0').libelle).toBe(`Second lancer : ${careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } })}`);
+    const second = avecLeSecondLancer(d, 0, 47);
+    expect(de<Jet>(second, 'career', 'tirage').resultat).toBe('31 → 47');
   });
 
   it('la bourse : son montant écrit, ses faces au détail', () => {
@@ -140,7 +135,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le gain de PX d’une page est signé, le total de la présentation un nombre nu', () => {
-    const d = rollDraftChars(soldat());
+    const d = avecLesFaces(soldat());
     expect(de<Puce>(d, 'chars', 'px').valeur).toMatch(/^\+\d+ PX$/);
     expect(de<Puce>(d, 'presentation', 'px')).toMatchObject({ libelle: 'PX de création', valeur: String(xpTotal(d)) });
     expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force'), detail: CHAR_LABELS.force });
@@ -150,8 +145,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     setRule('creation-5e', true);
     const neuf = newDraft(7);
     resetRule('creation-5e');
-    const garde = rollDraftCareer(rollDraftSpecies(neuf));
-    const chars = rollDraftChars(garde);
+    const garde = avecLeJetDeCarriere(avecLeJetDEspece(neuf, 1), 28);
+    const chars = avecLesFaces(garde);
     const puce = (d: CreatorDraft, page: PageDeCreation, id: string) => {
       const p = de<Puce>(d, page, id);
       return [p.libelle, p.valeur];

@@ -1,5 +1,20 @@
 [
   {
+    "id": "choses-du-bois-mort",
+    "type": "raceAppearance",
+    "label": "Choses du Bois Mort",
+    "gabarit": {
+      "id": "elance-voute"
+    },
+    "allure": "voute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-ecorce-blafarde"
+      }
+    },
+    "nu": true
+  },
+  {
     "id": "demon",
     "type": "raceAppearance",
     "label": "Démon",
@@ -9,6 +24,17 @@
     "gabaritOverride": {
       "sl": 1.06,
       "legs": 1.06
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-rouge-sang"
+      }
+    },
+    "corps": {
+      "id": "demon-corps"
+    },
+    "tenue": {
+      "id": "habit-de-demon"
     }
   },
   {
@@ -40,6 +66,41 @@
     "label": "Fimir",
     "gabarit": {
       "id": "brute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-olive-terne"
+      }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "fimir-corps"
+    },
+    "tenue": {
+      "id": "habit-de-fimir"
+    }
+  },
+  {
+    "id": "geant",
+    "type": "raceAppearance",
+    "label": "Géant",
+    "gabarit": {
+      "id": "brute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-claire"
+      },
+      "cheveux": {
+        "id": "cheveux-chatains"
+      },
+      "yeux": {
+        "id": "yeux-marron"
+      }
+    },
+    "allure": "brute",
+    "tenue": {
+      "id": "harnais-de-brute"
     }
   },
   {
@@ -78,6 +139,13 @@
       "yeux": {
         "id": "yeux-rouges"
       }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "gobelin-corps"
+    },
+    "tenue": {
+      "id": "habit-de-gobelin"
     }
   },
   {
@@ -94,7 +162,7 @@
     },
     "couleurs": {
       "peau": {
-        "id": "peau-pale"
+        "id": "peau-cadaverique"
       },
       "cheveux": {
         "id": "cheveux-gris"
@@ -102,7 +170,12 @@
       "yeux": {
         "id": "yeux-gris-pale"
       }
-    }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "goule-corps"
+    },
+    "nu": true
   },
   {
     "id": "guerrier-du-chaos",
@@ -110,6 +183,11 @@
     "label": "Guerrier du Chaos",
     "gabarit": {
       "id": "trapu-massif"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      }
     }
   },
   {
@@ -129,6 +207,12 @@
       "yeux": {
         "id": "yeux-verts"
       }
+    },
+    "corps": {
+      "id": "halfling-corps"
+    },
+    "tenue": {
+      "id": "habit-de-halfling"
     }
   },
   {
@@ -172,6 +256,33 @@
       "yeux": {
         "id": "yeux-or"
       }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "homme-bete-corps"
+    },
+    "tenue": {
+      "id": "habit-d-homme-bete"
+    }
+  },
+  {
+    "id": "homme-lezard",
+    "type": "raceAppearance",
+    "label": "Homme-lézard",
+    "gabarit": {
+      "id": "trapu-massif"
+    },
+    "allure": "voute",
+    "couleurs": {
+      "peau": {
+        "id": "ecailles-bleues"
+      }
+    },
+    "corps": {
+      "id": "homme-lezard-corps"
+    },
+    "tenue": {
+      "id": "parure-de-saurus"
     }
   },
   {
@@ -203,6 +314,21 @@
     "gabaritOverride": {
       "sl": 1.32,
       "legs": 0.9
+    },
+    "allure": "brute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-brun-fauve"
+      },
+      "fourrure": {
+        "id": "fourrure-fauve"
+      }
+    },
+    "tenue": {
+      "id": "harnais-de-minotaure"
+    },
+    "corps": {
+      "id": "minotaure-corps"
     }
   },
   {
@@ -221,6 +347,11 @@
       },
       "yeux": {
         "id": "yeux-marron"
+      }
+    },
+    "coiffures": {
+      "M": {
+        "id": "barbe-longue"
       }
     }
   },
@@ -241,6 +372,13 @@
       "yeux": {
         "id": "yeux-marron"
       }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "ogre-corps"
+    },
+    "tenue": {
+      "id": "habit-d-ogre"
     }
   },
   {
@@ -259,6 +397,27 @@
       },
       "yeux": {
         "id": "yeux-rouges"
+      }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "orc-corps"
+    },
+    "tenue": {
+      "id": "habit-d-orc"
+    }
+  },
+  {
+    "id": "ostrix",
+    "type": "raceAppearance",
+    "label": "Ostrix",
+    "gabarit": {
+      "id": "elance"
+    },
+    "nu": true,
+    "couleurs": {
+      "peau": {
+        "id": "ecailles-vertes"
       }
     }
   },
@@ -279,6 +438,33 @@
       "yeux": {
         "id": "yeux-rouges"
       }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "skaven-corps"
+    },
+    "tenue": {
+      "id": "habit-de-skaven"
+    }
+  },
+  {
+    "id": "skink",
+    "type": "raceAppearance",
+    "label": "Skink",
+    "gabarit": {
+      "id": "gremlin"
+    },
+    "allure": "voute",
+    "couleurs": {
+      "peau": {
+        "id": "ecailles-turquoise"
+      }
+    },
+    "corps": {
+      "id": "skink-corps"
+    },
+    "tenue": {
+      "id": "parure-de-skink"
     }
   },
   {
@@ -287,6 +473,18 @@
     "label": "Snotling",
     "gabarit": {
       "id": "gremlin-mini"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-vert-vif"
+      }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "snotling-corps"
+    },
+    "tenue": {
+      "id": "habit-de-snotling"
     }
   },
   {
@@ -295,6 +493,15 @@
     "label": "Squelette",
     "gabarit": {
       "id": "decharne"
+    },
+    "allure": "os",
+    "couleurs": {
+      "peau": {
+        "id": "os-blanchi"
+      }
+    },
+    "tenue": {
+      "id": "hardes-d-os"
     }
   },
   {
@@ -303,6 +510,47 @@
     "label": "Troll",
     "gabarit": {
       "id": "brute-bras-longs"
+    },
+    "allure": "brute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-vert-de-gris"
+      }
+    },
+    "tenue": {
+      "id": "harnais-de-brute"
+    },
+    "corps": {
+      "id": "troll-corps"
+    }
+  },
+  {
+    "id": "ungor",
+    "type": "raceAppearance",
+    "label": "Ungor",
+    "gabarit": {
+      "id": "elance-voute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-brune"
+      },
+      "cheveux": {
+        "id": "cheveux-miel"
+      },
+      "yeux": {
+        "id": "yeux-or"
+      },
+      "fourrure": {
+        "id": "tissu-brun"
+      }
+    },
+    "allure": "voute",
+    "corps": {
+      "id": "ungor-corps"
+    },
+    "tenue": {
+      "id": "peaux-d-ungor"
     }
   },
   {
@@ -316,6 +564,17 @@
       "sl": 1.04,
       "st": 0.96,
       "legs": 1
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-livide"
+      }
+    },
+    "corps": {
+      "id": "vampire-corps"
+    },
+    "tenue": {
+      "id": "habit-de-vampire"
     }
   },
   {
@@ -324,6 +583,18 @@
     "label": "Zombie",
     "gabarit": {
       "id": "trapu-voute"
+    },
+    "allure": "voute",
+    "couleurs": {
+      "peau": {
+        "id": "peau-cireuse"
+      }
+    },
+    "tenue": {
+      "id": "loques-de-zombie"
+    },
+    "corps": {
+      "id": "zombie-corps"
     }
   }
 ]

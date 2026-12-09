@@ -17,16 +17,17 @@ import { actorStatus } from '../engine/social';
 import { customTrapping, objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
-import { fillDraftDefaults } from './creation/defauts';
+import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { depenserDesActivites } from './opsDIntermede';
+import { clore } from './interlude.testkit';
 import {
   tableDIntermede, evenementDuJet, modificateursDe, coutDeLActivite, offreDe, standingDesRevenus, modificateursDeLActivite,
   pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
@@ -78,7 +79,7 @@ function creeEn5e(seed: number, id: string): Combatant {
   setRule('creation-5e', true);
   const d = newDraft(seed);
   resetRule('creation-5e');
-  return withBourseMoney(buildHero(fillDraftDefaults(withCareer(withSpecies(d, 'humains-reiklander'), 'garde'), 'presentation'), idsDeTest, id), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
+  return withBourseMoney(buildHero(brouillonAuxJets(withCareer(withSpecies(d, 'humains-reiklander'), 'garde'), 'presentation'), idsDeTest, id), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
 }
 /** Un héros de carrière `careerId` au modèle `progression`, `gold` CO en bourse. */
 const heros = (id: string, progression: '4e' | '5e', careerId = 'soldat', gold = 10): Combatant =>
@@ -111,7 +112,7 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
     const regional = evenementDuJet(REGIONAUX, roll);
     let constates = 0;
     for (const [i, h] of s.party.entries()) {
-      const perso = evenementDuJet(PERSONNAGE, s.interlude!.perHero[h.id].eventRoll!);
+      const perso = evenementDuJet(PERSONNAGE, s.interlude!.perHero[h.id].evenement!.roll);
       for (const r of [regional, perso]) {
         for (const o of r.ops) {
           if (o.op === 'px') { expect((h.xp ?? 0) - (xp0[i] ?? 0)).toBe(o.amount); constates++; }
@@ -128,7 +129,7 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
         }
       }
     }
-    expect(constates, `la graine tire des rangées à effet constatable : ${roll} ${s.party.map((h) => s.interlude!.perHero[h.id].eventRoll).join(' ')}`).toBeGreaterThanOrEqual(2);
+    expect(constates, `la graine tire des rangées à effet constatable : ${roll} ${s.party.map((h) => s.interlude!.perHero[h.id].evenement?.roll).join(' ')}`).toBeGreaterThanOrEqual(2);
   });
 
   it('groupe mixte : une seule étape régionale, en tête, dont les ops ne visent que le héros 5e ; chacun tire la table de son modèle', () => {
@@ -260,6 +261,14 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const reg = r.consequence === undefined && (tableDIntermede(REGIONAUX).entries as Rangee[]).includes(r);
     return intermede([heros('A', '5e', careerId, gold)], { [REG]: reg ? jetDe(r) : calme(REGIONAUX), [ev('A')]: reg ? calme(PERSONNAGE) : jetDe(r) });
   };
+  /** Les effets `vise` du héros de la rangée `r` « pendant la prochaine aventure » : aucun pendant l'intermède, ceux de
+   *  la clôture (`reporterALaProchaineAventure`). */
+  const aLaCloture = (r: Rangee, vise: (e: ActiveEffect) => unknown): ActiveEffect[] => {
+    const { banc, h } = unHeros5e(r);
+    expect((h('A').activeEffects ?? []).filter(vise)).toEqual([]);
+    clore(banc);
+    return (h('A').activeEffects ?? []).filter(vise);
+  };
 
   it('coût d’une Activité modifié (CRB 046 l.53, l.65)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'coutDActivite' && o.delta < 0));
@@ -345,29 +354,29 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   });
 
   it('−1 DR aux Tests de Sociabilité pendant la prochaine aventure (CRB 046 l.57, l.85)', () => {
-    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'charDRBonus' && o.pourLaProchaineAventure === true));
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'charDRBonus' && o.pourLaProchaineAventure === 'pendant'));
     const o = opDe(r, 'charDRBonus')!;
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.drBonus);
+    const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.map((e) => [e.drBonus, e.duration])).toEqual([[[{ characteristic: o.characteristic, bonus: o.bonus }], { scale: 'adventure' }]]);
   });
 
   it('+DR de Domaine à l’Incantation et à la Focalisation pendant la prochaine aventure (CRB 046 l.17)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domaine' in o && o.domaine !== undefined));
     const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domaine' in o && o.domaine ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domaine.id }] : []));
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.drBonus);
+    const effets = aLaCloture(r, (e) => e.drBonus);
     expect(effets.flatMap((e) => e.drBonus!)).toEqual(attendus);
     expect(effets.map((e) => e.duration)).toEqual(attendus.map(() => ({ scale: 'adventure' })));
   });
 
   it('Chance interdite aux Tests d’une Caractéristique pendant la prochaine aventure (CRB 047 l.77)', () => {
     const r = rangee(PERSONNAGE, aLOp('chanceInterdite'));
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.chanceInterdite);
+    const effets = aLaCloture(r, (e) => e.chanceInterdite);
     expect(effets.map((e) => [e.chanceInterdite, e.duration])).toEqual([[opDe(r, 'chanceInterdite')!.characteristic, { scale: 'adventure' }]]);
   });
 
   it('première Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () => {
     const r = rangee(PERSONNAGE, aLOp('maladresseIgnoree'));
-    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.maladresseIgnoree);
+    const effets = aLaCloture(r, (e) => e.maladresseIgnoree);
     expect(effets.map((e) => e.duration)).toEqual([{ scale: 'adventure' }]);
   });
 

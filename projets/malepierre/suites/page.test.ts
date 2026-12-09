@@ -180,7 +180,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const p = page(stockageDUneBande(12, 5));
+    const p = page(stockageDUneBande(11, 5));
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
@@ -205,7 +205,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(interlude.length, 'l’interlude écrit au journal').toBeGreaterThan(0);
     expect(interlude.filter((l) => adverses.some((n) => l.includes(n))), 'aucun adverse au journal de l’interlude').toEqual([]);
     expect(etat.compagnies.flatMap((c) => c.reserve).map((m) => m.heros.label), 'aucun adverse gardé').toEqual([]);
-  }, 60_000);
+    // #2349 : 52 à 54 s en file à main le 2026-12-07, 61 s avec l'Activité Récolter de #5491 (44 et 46 s au poste).
+  }, 90_000);
 
   it('la page rouvre la bande que le stockage garde ; chaque geste joué la garde, la page rouverte égale à celle qu’on a quittée', () => {
     let ids: string[] = [];
@@ -501,13 +502,27 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
       expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
       const fiche = ecranDe(o, { fiche: { porteur: gobelin!.id } })['fiche.sections'];
       expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
-      const { adversaire } = leverLaBandeAdverse(o, 1);
-      const issue = livrerBataille(o, adversaire);
-      const empoisonnes = issue.pas.flatMap((pas) => pas.coups
-        .filter((c) => c.de === gobelin!.id && c.touche && c.blessures > 0 && pas.etats.some((e) => e.porteur === c.vers && e.etat === 'empoisonne')));
-      expect(empoisonnes.length, 'aucun coup blessant du gobelin n’a empoisonné sa cible').toBeGreaterThan(0);
     } finally {
       o.partie.fermer();
     }
+    // L'adversaire de chaque essai est le brouillon suivant de la partie rechargée, levé par la porte : le premier
+    // combat où le gobelin blesse est retenu.
+    for (let essai = 0; essai < 10; essai++) {
+      const partie = reprendre(stockage)!;
+      try {
+        for (let i = 0; i < essai; i++) partie.partie.tirerUnBrouillon();
+        const [gobelin] = partie.partie.etat().party;
+        const { adversaire } = leverLaBandeAdverse(partie, 1);
+        const issue = livrerBataille(partie, adversaire);
+        const blessants = issue.pas.flatMap((pas) => pas.coups.filter((c) => c.de === gobelin!.id && c.touche && c.blessures > 0).map((c) => ({ c, pas })));
+        if (!blessants.length) continue;
+        const empoisonnes = blessants.filter(({ c, pas }) => pas.etats.some((e) => e.porteur === c.vers && e.etat === 'empoisonne'));
+        expect(empoisonnes.length, 'aucun coup blessant du gobelin n’a empoisonné sa cible').toBeGreaterThan(0);
+        return;
+      } finally {
+        partie.partie.fermer();
+      }
+    }
+    throw new Error('aucun des dix adversaires n’a été blessé par le gobelin');
   }, 120_000);
 });

@@ -45,6 +45,7 @@ import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
 import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
+import { tailleEcrite } from '../engine/croissances';
 import { objetInstanciableDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   colonneDeDisponibiliteDuMarchand,
@@ -61,7 +62,7 @@ import { scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './pl
 import { seatAssignmentDefects } from './monde/seating';
 import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { poserLesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 
 /** Ce que l'auteur lit d'un appui qui ne tient pas (`fauteDAppui`). */
@@ -272,7 +273,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
-      if (colonneDeDisponibiliteDuMarchand(undefined, p, cat) === undefined)
+      if (colonneDeDisponibiliteDuMarchand(undefined, tailleEcrite(p), cat) === undefined)
         for (const svc of resolus)
           if (svc.merchantArchetype !== undefined) addWm(p.id, `Lieu « ${p.label} » → l’échoppe « ${svc.label} » ouvre un marchand, mais le lieu n’a pas de Taille : pose-lui une Taille`);
       const resolvedServiceIds = new Set<string>();
@@ -333,8 +334,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       message: string,
       architectureRef?: ArchitectureWarningRef,
     ) => out.push({ level, sceneId: s.id, scope, refId, message, architectureRef });
-    // Le monde où l'on marche et où l'on pose : la scène et les ponts de ses navires, comme au jeu (`poserLesNavires`).
-    const vue = poserLesNavires(s, cat);
+    // Le monde où l'on marche et où l'on pose : la scène comme au jeu (`sceneEnJeu`).
+    const vue = sceneEnJeu(s, cat);
     // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {
@@ -357,7 +358,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // La colonne de Disponibilité d'un marchand se résout (`colonneDeDisponibiliteDuMarchand`) au lieu où se tient la scène.
     const lieuDeLaSceneValidee = lieuDeLaScene(worldMap, s.id);
     for (const e of s.entities)
-      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee, cat) === undefined)
+      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee && tailleEcrite(lieuDeLaSceneValidee), cat) === undefined)
         add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
     const checkEffect = (eff: Effect, refId: string, scope: Warning['scope']) => {
       const handler = EFFECT_HANDLERS[eff.type] as EffectHandler;
@@ -429,7 +430,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         // Zones évaluées SEULEMENT depuis un départ praticable : depuis une case murée, la marche ne
         // rejoint rien et TOUTES les pièces se signaleraient — un seul défaut, pas N faux.
         // La marche se lit sur la vue ; seules les pièces écrites se jugent : celles des ponts d'un navire viennent de son
-        // plan, qui les relie par ses échelles (`planDeLaCaraque.test.ts`).
+        // plan, qui les relie par ses échelles (`vehicles.json › amenagement`).
         const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
         for (const zone of unreachableDescriptiveZones(vue, start, cat).filter((zone) => ecrites.has(zone.id)))
           add('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${start.x},${start.y}, étage ${start.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);

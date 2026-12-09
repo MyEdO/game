@@ -10,6 +10,7 @@ import type { TirageDeFiasco } from './miscast';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
+import type { FavorLevel } from './favor';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -20,7 +21,8 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
 type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
-  | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
+  | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
+  | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'geste'; nom: PlayerText }
@@ -30,7 +32,15 @@ type DetailDeDonnee =
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   | { nature: 'sequelleDeMonte'; animal: PlayerText }
-  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
+  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
+  | { nature: 'fretApporte'; enc: number }
+  | { nature: 'etablissementBati'; lieu: PlayerText }
+  | { nature: 'etablissementDetruit'; lieu: PlayerText }
+  | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
+  | { nature: 'coqueSinistree'; nom: PlayerText };
+
+/** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
+export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';
 
 /** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
  *  quand la donnée nomme la situation (`libelle`, le `label` d'un Test de donnée) ; ou le seul libellé d'une source qui
@@ -182,6 +192,13 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
   | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }
   | { sorte: 'mefiance'; marchand: PlayerText }
+  | { sorte: 'recolteVide'; preneur: PlayerText }
+  | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
+  /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
+   *  dues. Lustria 87 l.15, l.75, l.91 */
+  | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
+  /** Une Faveur due par le héros `nom` acquittée envers `owedTo` (`acquitterLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 */
+  | { sorte: 'faveurAcquittee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }

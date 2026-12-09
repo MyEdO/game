@@ -602,6 +602,17 @@ function gabaritDeLaRef(
   contexte: ContexteDeNaissanceDObjet | undefined,
   cat: Catalogue,
 ): GabaritDObjet | null {
+  const it = gabaritSpecialise(ref, resolveTrapping, cat);
+  return it && deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence, cat);
+}
+
+/** Le gabarit du trapping `ref.id` et ce que la ref qui le donne ajoute par-dessus : sa spécialisation
+ *  (`ItemInstance.spec`) et ses Atouts ATTACHÉS, avant l'apparence. Tronc de `gabaritDeLaRef` et de `gabaritDuDon`. */
+function gabaritSpecialise(
+  ref: Pick<Extract<TrappingRef, { id: string; type?: never }>, 'spec' | 'qualities'> & { id: string },
+  resolveTrapping: TrappingResolver | undefined,
+  cat: Catalogue,
+): GabaritDObjet | null {
   const it = gabaritDObjet(ref.id, resolveTrapping, undefined, cat);
   if (!it) return null;
   if (ref.spec) it.spec = ref.spec;
@@ -609,7 +620,7 @@ function gabaritDeLaRef(
     // #657
     it.qualities = [...(it.qualities ?? []), ...ref.qualities.map(qualityInstance)];
   }
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence, cat);
+  return it;
 }
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
@@ -647,14 +658,14 @@ export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'item
 
 /** La valeur d'un objet en sous de cuivre : son prix listé (`prixListeDeLObjet`) par unité de son lot, fois ses unités ;
  *  0 sans prix. LDB 62 l.115 */
-const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
+export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   const fiche = entreeDe('trappings', i.trappingId, cat);
   if (i.price || !fiche) return prixListeDeLObjet(i, fiche, cat);
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
 /** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
-const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && valeurDeLObjet(i, cat) > 0);
+export const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && valeurDeLObjet(i, cat) > 0);
 
 /** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
@@ -704,7 +715,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -714,7 +725,7 @@ function gabaritDuDon(
   contexte: ContexteDeNaissanceDObjet | undefined,
   cat: Catalogue,
 ): GabaritDObjet {
-  const it = (give.trappingId ? gabaritDObjet(give.trappingId, resolveTrapping, undefined, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
+  const it = (give.trappingId ? gabaritSpecialise({ id: give.trappingId, spec: give.spec }, resolveTrapping, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
   if (give.price) it.price = give.price;
@@ -740,14 +751,16 @@ export function giveTrappingQualities(
   return resolveQualities(objetAuProfilEffectif(gabarit, cat), cat).map((r) => r.instance);
 }
 
-/** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label, sinon nom custom). */
+/** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label et sa spécialisation, sinon nom custom). */
 export function giveTrappingLabel(
-  give: { objet?: { id: string }; custom?: string },
+  give: { objet?: { id: string; spec?: string }; custom?: string },
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const id = give.objet?.id;
-  return id ? ((resolveTrapping ?? trappingDuCatalogue(cat))(id)?.label ?? id) : (give.custom ?? 'Objet');
+  if (!id) return give.custom ?? 'Objet';
+  const base = (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.label ?? id;
+  return give.objet?.spec ? refLabel('trappings', { id, spec: give.objet.spec }, base, cat) : base;
 }
 
 /** Libellé D'AFFICHAGE d'une instance d'objet, DÉRIVÉ de son id STABLE (`trappingId` → libellé FR du

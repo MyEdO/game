@@ -3,7 +3,7 @@
  * en exploration (`coquesEnVue`), non cachée elle s'y sert.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { drainer, enFocus, modelesCommites, servirLesModeles, table, vueDe } from './pont.testkit';
+import { drainer, fenetresVidees, modelesCommites, servirLesModeles, table, vueDe } from './pont.testkit';
 import type { Bouton, Element } from '../../../src/hote/elements';
 import type { Pont } from './pont';
 import { buildScene } from '../../../src/noyau/mapSpec';
@@ -32,9 +32,9 @@ function essaiDuPre(hidden: boolean) {
   const e = editer({ ouvrir: servi.id, projet: JSON.stringify({ ...servi, worldMap: undefined, scenes: [scene] }) });
   const tester = Object.values(e.vue.zones).flat().find((x): x is Bouton => x.type === 'bouton' && x.id === 'tester')!;
   editer(tester.jeu);
-  let s = drainer(appel, appel('demarrer', { essai: true, graine: 7 })).suite;
+  const s = drainer(appel, appel('demarrer', { essai: true, graine: 7 })).suite;
   servirLesModeles(appel, COMMITES);
-  while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+  fenetresVidees(appel, s);
   return vueDe(appel('vue'));
 }
 

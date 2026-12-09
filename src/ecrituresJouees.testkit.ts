@@ -651,20 +651,22 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string):
   return out;
 }
 
-/** Une sorte d'établissement à deux niveaux, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
+/** Une sorte d'établissement à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de
+ *  l'établissement, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
 const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
 
-/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux : le projet de test ouvert
- *  sous un catalogue qui déclare une sorte à deux niveaux (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au
- *  premier lieu de la carte, son niveau joué à l'inspecteur. MyEdO/game#5479 */
+/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux, son ravitaillement en
+ *  plus, offert si son niveau en apporte, et sa Bénédiction, offerte si sa sorte la lit (`litLaBenediction`) : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
+ *  niveaux qui en apportent (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au premier lieu de la carte, son
+ *  niveau, son ravitaillement en plus et sa Bénédiction joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 */
 function ecrituresDuNiveau(out: EcritureJouee[]): void {
-  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1, auSejour: { ops: [{ op: 'sortOuvert', pourLaProchaineAventure: 'pendant' }] } }, source: { book: 'livre-de-base', page: 302 } };
   const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] }] } as never);
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');
   const avecRelais = consigner(lieu, premierBouton(lieu, `lieu/etablissement/ajouter/${SORTE_A_NIVEAUX}`), ['services'], out);
   const rang = (porteurDu(avecRelais, porteurChoisi(avecRelais)!)!.donnee as { services: unknown[] }).services.length - 1;
-  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`]);
+  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
@@ -864,6 +866,9 @@ function repereSurLesLignes(s: SessionDEdition, out: EcritureJouee[]): SessionDE
   return consigner(avecLigne, REPERE_AJOUTE, ['forme', 'identite', 'lignes', 0, 'valeurs'], out);
 }
 
+/** Une Difficulté des ingrédients admise : le pas d'une saisie de nombre n'en atteint aucune. VDM 12 l.149 */
+const DIFFICULTE_DES_INGREDIENTS = -10;
+
 /** Les écritures du narratif du projet de test : chacun des `REGISTRES` ajouté à la zone Logique, joué à
  *  son inspecteur, une ligne d'identité reposée (`avecUneLigne`), chaque élément renommé (`identifierChaque`), puis lui-même (`renommer`) ; un indice d'une seconde affaire ; chaque forme de dotation d'un PNJ ; chaque forme d'état, sur
  *  l'identité d'un état à lignes, un repère ajouté (`repereSurLesLignes`) ; un
@@ -892,6 +897,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   s = renommer(jouerLInspecteur(cree(s, presser(s, premierBouton(s, 'logique/ecart/ajouter/')), 'ecart', out), out), out);
   for (const { boutons, choix } of UNIONS_DU_PNJ) jouerLesVariantes(boutons.reduce(presser, ajouter(s, 'presetsPnj', out)), choix, out);
   const objet = ajouter(s, 'objets', out);
+  ecrire(objet, { geste: 'valeur', porteur: porteurChoisi(objet)!, chemin: ['difficulteDesIngredients'], valeur: DIFFICULTE_DES_INGREDIENTS }, 'saisieNombre', out);
   for (const { boutons, choix } of UNIONS_DE_L_OBJET) jouerLesVariantes((boutons as readonly string[]).reduce(presser, objet), choix, out);
   const auToucher = presser(objet, 'valeur/onHitEffects/ajouter');
   const flux = jouer(auToucher, gesteDuChoix(auToucher, 'valeur/onHitEffects/0/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));

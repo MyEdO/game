@@ -35,7 +35,7 @@ import { allureRefusee } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
-import { fauteDuNiveau, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
+import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
@@ -44,6 +44,8 @@ import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
+import { facesDuDe } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
@@ -82,6 +84,7 @@ const HORS_SAVE = {
   reglageDuTour: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
+  levee: 'levée d’un générateur, posée et retirée dans le même appel (`leverLeBrouillon`) : jamais en cours à la sauvegarde',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
 
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */
@@ -275,6 +278,50 @@ const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), 
  *  départ. MyEdO/game#5587 */
 const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional() });
 
+/** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
+ *  catalogue de la partie, et son Encombrement. Lustria 86 l.40 ; MyEdO/game#5480 */
+const lotDuFretSchema = z.strictObject({ uid: z.string().min(1), cargoId: z.string().min(1), enc: z.number().positive(), basePriceGold: z.number().nonnegative() });
+
+/** L'échange de ravitaillement d'un lieu (`EtatDeJeu.ravitaillementEchange`) à la frontière de la save : un entier non
+ *  nul. Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
+const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
+
+/** Le mécène d'un lieu (`EtatDeJeu.mecenes`) à la frontière de la save : la Faveur qu'on lui doit. Lustria 86 l.38 ;
+ *  MyEdO/game#5480 */
+const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
+
+/** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
+ *  sa porte : un lot du fret par la porte des lots (`lotDuFretSchema`) dont le catalogue porte la marchandise, un échange
+ *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
+ *  annoncée ou un blocus autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
+ *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 */
+function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+  const lieux = data.worldMap?.places ?? [];
+  if ((data.favors ?? []).some((f) => f.lieu !== undefined && !lieux.some((p) => p.id === f.lieu))) return true;
+  const refuse = <V>(etat: Readonly<Record<string, V>> | undefined, admise: (v: V) => boolean) =>
+    Object.entries(etat ?? {}).some(([lieu, v]) => !lieux.some((p) => p.id === lieu) || !admise(v));
+  return refuse(data.fretDesLieux, (lots) => z.array(lotDuFretSchema).safeParse(lots).success && lots.every((l) => entreeDe('cargoes', l.cargoId, cat)))
+    || refuse(data.ravitaillementEchange, (n) => echangeDuLieuSchema.safeParse(n).success)
+    || refuse(data.mecenes, (m) => meceneDuLieuSchema.safeParse(m).success && (data.favors ?? []).some((f) => f.id === m.faveur && f.sens === 'due'))
+    || refuse(data.ruinesAnnoncees, (v) => v === true)
+    || refuse(data.blocus, (v) => v === true)
+    || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
+}
+
+/** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
+ *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
+ *  interlude (`InterludeState.inversion`), un héros de l'intermède. Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 */
+function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+  const inversion = data.interlude?.inversion;
+  if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(data.interlude?.perHero ?? {}, inversion)) return true;
+  return Object.values(data.interlude?.perHero ?? {}).some((st) => {
+    const ev = st?.evenement;
+    if (!ev) return false;
+    if (!entreeDe('effectTables', ev.tableId, cat)) return true;
+    return !Number.isInteger(ev.roll) || ev.roll < 1 || ev.roll > facesDuDe(effectTableDie(ev.tableId, cat));
+  });
+}
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
@@ -338,14 +385,16 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
- *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
+ *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), son ravitaillement
+ *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), sa
  *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
  *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
- *  (`tourRefuse`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
+ *  (`evenementsDInterludeRefuses`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -354,13 +403,15 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const repos = services.flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest]));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   if (services.some((sv) => sv.niveau !== undefined && (!niveauAtteintSchema.safeParse(sv.niveau).success || fauteDuNiveau(sv, cat) !== null))) return true;
+  if (services.some((sv) => sv.ravitaillementEnPlus !== undefined && (sv.ravitaillementEnPlus !== 1 || fauteDuRavitaillementEnPlus(sv, cat) !== null))) return true;
+  if (services.some((sv) => fauteDeLaBenediction(sv, cat) !== null)) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [
     ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu)) return true;
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || evenementsDInterludeRefuses(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
   const regions = data.worldMap?.regions ?? [];

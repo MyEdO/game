@@ -1,7 +1,7 @@
 /**
  * GARDES GÉNÉRIQUES DU DESSIN D'UN COMBATTANT SUR LES DONNÉES LIVRÉES (#5410, #5411).
  * Questions : toute créature du Bestiaire (`creatureToCombatant`) → le plan de bestiaire de son espèce → se dessine-t-elle
- * d'une seule façon (base humanoïde avec tête, ou corps de générateur `formeDuCombattant`), sauf espèce omise ?
+ * d'une seule façon (base humanoïde avec tête, ou corps dessiné de la garde-robe, `formeDuCombattant`), sauf espèce omise ?
  * Toute espèce jouable (`species.json`) → sa race d'apparence (`refChar`) → son plan → sa race de rendu colore-t-elle la
  * peau, les cheveux et les yeux de sa portée ?
  * Primitives : `porteeDuCombattant`, `formeDuCombattant`, `creatureToCombatant`, sous `catalogueDuProcessus`.
@@ -17,7 +17,7 @@ import { creatureToCombatant } from '../noyau/monde/spawn';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 
 describe('le dessin des créatures livrées', () => {
-  it('toute créature a un plan omis, une base humanoïde avec tête ou un corps de générateur (#5410, #5408)', () => {
+  it('toute créature a un plan omis, une base humanoïde avec tête ou un corps dessiné de la garde-robe (#5410, #5408, #6433)', () => {
     const cat = catalogueDuProcessus();
     const creatures = collectionDuCatalogue('creatures', cat);
     const fautives = creatures.flatMap((creature) => {

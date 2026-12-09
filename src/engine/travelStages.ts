@@ -10,6 +10,8 @@ import type { ExposureSeverity } from './exposure';
 import { toDate } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
+import { evalCondition, type ConditionCtx } from './flowCore';
+import { valeurSansActeur } from './formule';
 
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
@@ -66,25 +68,32 @@ export function weatherFromRoll(roll: number, seasonId: string, cat: Catalogue =
   return findTableEntry(weatherRanges(seasonId, cat), roll).weather;
 }
 
-/** EDOC 08 l.23-25, l.38-40 */
+/** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 08 l.25 */
+export interface GroupeEnRoute {
+  mouvementMin: number;
+  enSelle: boolean;
+}
+
+/** Un profil du voyage par Étapes (`profils-de-voyage.json`). MyEdO/game#6498 */
+export type ProfilDeVoyage = EntreeDuDataset<'profilsDeVoyage'>;
+
+/** Le nombre d'Étapes du `trajet` : sa base, les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
+ *  ordre, chacun quand sa Condition sur le `groupe` en route est vraie ; une division arrondit à l'inférieur (maison).
+ *  EDOC 08 l.23, l.25, l.40 ; règle `voyage-etapes-km-par-etape` */
 export function stageCount(
-  distanceKm: number,
-  countBonus: number | undefined = undefined,
-  groupMinMovement: number | undefined = undefined,
+  trajet: { km: number; etapes?: number },
+  groupe: GroupeEnRoute | undefined,
+  profil: ProfilDeVoyage,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const km = Math.max(0, distanceKm);
-  let base: number;
-  if (km <= 25) base = 1;
-  else if (km <= 150) base = Math.min(4, 2 + Math.floor((km - 25) / 50));
-  else base = 4 + Math.ceil((km - 150) / 50);
-  const bonus = countBonus === undefined ? regle('voyage-etapes-supplementaires', cat) : countBonus;
-  let stages = base + Math.max(0, Math.floor(bonus));
-  if (groupMinMovement != null) {
-    if (groupMinMovement <= 3) stages += Math.max(0, Math.floor(regle('voyage-etapes-groupe-lent', cat)));
-    else if (groupMinMovement >= 6) stages = Math.floor(stages / 2);
-  }
-  return Math.max(1, stages);
+  const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
+  const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
+  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: groupe } : {}) };
+  const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {
+    if (!evalCondition(quand, ctx, cat)) return n;
+    return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
+  }, stages);
+  return Math.max(1, modifie);
 }
 
 /** EDOC 08 l.90 */

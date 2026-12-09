@@ -3,9 +3,19 @@
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
 import { describe, expect, it } from 'vitest';
-import { areneDuCombat, jouerLeCombat, releveDesPas, releveDuCombat, RENCONTRE_DE_L_ARENE, type Adversaire, type IssueDuCombat } from './combat';
+import {
+  areneDuCombat,
+  bilanDesCombats,
+  jouerLeCombat,
+  releveDesPas,
+  releveDuCombat,
+  RENCONTRE_DE_L_ARENE,
+  type Adversaire,
+  type IssueDuCombat,
+} from './combat';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
-import { plateauEnVue } from './projection';
+import { plateauEnVue, terrainEnVue } from './projection';
 import { catalogueDeLaPartie } from './contenu';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from './jouerLeJeu';
@@ -16,7 +26,8 @@ import type { Bouton } from './elements';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
-import { ennemiAuthoreDe, type Combatant, type FlowDeScene, type ResultatDeLAppel, type Scene, type SceneEntity } from '../noyau/index';
+import { ennemiAuthoreDe, type Combatant, type FlowDeScene, type Lisiere, type ResultatDeLAppel, type Scene, type SceneEntity } from '../noyau/index';
+import type { PropData } from '../data/schemas/props.types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, documentDeRaceDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -78,6 +89,58 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     const issue = combattre(1, groupe, [{ creature: { id: 'jeune-gobelin' } }], 'jour', { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 25 }] } });
     expect(issue.issue).toBe('victoire');
     expect(issue.groupe.map((c) => [c.id, c.xp])).toEqual([['h1', 35], ['h2', 25]]);
+  });
+});
+
+describe('MyEdO/game#6441 — l’arène entourée de sa lisière', () => {
+  const BLOC = { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] } as const satisfies PropData['volume'];
+  /** Une souche d'un mètre et son dessin, le décor que la lisière sème. */
+  const SOUCHE: PropData = {
+    id: idDeFixtureSousCatalogue('prop', 'souche-de-la-lisiere', undefined, catalogueDeTest({})),
+    type: 'props',
+    label: 'Souche d’épreuve',
+    solid: true,
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path d="M-10,0L-10,-20L10,-20L10,0Z"/></svg>',
+    volume: BLOC,
+  };
+  /** Un feu de trois mètres de rayon, le repère de la lisière. */
+  const FEU: PropData = {
+    id: idDeFixtureSousCatalogue('prop', 'feu-de-la-lisiere', undefined, catalogueDeTest({})),
+    type: 'props',
+    label: 'Feu d’épreuve',
+    light: { radiusM: 3 },
+    maison: 'rayon d’épreuve',
+    volume: BLOC,
+  };
+  poserLeDataset('props', (livre) => [...livre, SOUCHE, FEU]);
+  const SOUCHES = idDeFixtureSousCatalogue('lisiere', 'souches-de-l-arene', undefined, catalogueDeTest({}));
+  poserLeDataset('lisieres', (livre) => [...livre, {
+    id: SOUCHES, type: 'lisieres', label: 'Souches d’épreuve',
+    bords: ['nord', 'ouest', 'sud', 'est'], bandes: [{ min: 1, max: 3, densite: 0.4, decors: [{ decor: { id: SOUCHE.id }, poids: 1 }] }],
+  }]);
+  const LISIERE: Lisiere = { lisiere: SOUCHES, largeur: 3, reperes: [{ decor: FEU.id, x: -1, y: 1 }] };
+
+  it('le groupe voit la lisière en décor autour de la zone jouable, et le combat, joué jusqu’à son issue, ne la quitte pas', () => {
+    const groupe = [heros('h1', 60, ['epee-batarde']), heros('h2', 60, ['epee-batarde'])];
+    const scene = areneDuCombat({ effectif: groupe.length, adversaires: [{ statblock: BRIGAND }, { statblock: BRIGAND }], lumiere: 'jour', lisiere: LISIERE });
+    const zone = scene.zoneJouable!;
+    const dedans = ([x, y]: readonly number[]) => x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h;
+    const o = lancer(1, groupe, scene);
+    try {
+      const terrain = terrainEnVue(o.partie.etat());
+      expect(terrain.zoneJouable).toEqual(zone);
+      const semes = terrain.decors.filter((d) => !dedans(d.pos) && !d.id.startsWith('lisiere-repere'));
+      expect(semes.length, 'aucun décor de la lisière en vue').toBeGreaterThan(0);
+      expect(new Set(semes.map((d) => d.dessin?.svg)), 'un décor de la lisière ne porte pas le dessin de son type').toEqual(new Set([SOUCHE.svg]));
+      const feu = [zone.x - 1, zone.y + 1];
+      expect(terrain.lueurs.map(({ x, y }) => [Math.round(x), Math.round(y)]), 'le feu de la lisière ne luit pas à sa case').toEqual([feu]);
+      const issue = jouerLeCombat(o, [o.lancement]);
+      expect(issue.issue, 'le combat ne va pas à son issue').not.toBe('impasse');
+      const sortis = issue.pas.flatMap((p) => p.plateau.filter((c) => c.pos && !dedans(c.pos)).map((c) => `${c.id} (${c.pos}) au round ${p.round}`));
+      expect(sortis, 'un combattant a quitté la zone jouable').toEqual([]);
+    } finally {
+      o.partie.fermer();
+    }
   });
 });
 
@@ -306,5 +369,24 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
     const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
     expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'le compte rendu s’écarte de l’état du jeu au dernier pas')
       .toEqual(parId(issue.pas[issue.pas.length - 1].plateau).map((c) => [c.id, ...c.pb, c.sorti]));
+  });
+});
+
+describe('bilanDesCombats', () => {
+  it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
+    const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
+      ({ issue, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants });
+    const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
+    const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
+    const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });
+    const bilan = bilanDesCombats([
+      issueDe('victoire', [debout('heros'), sorti('heros'), mort('ennemi'), sorti('ennemi')]),
+      issueDe('defaite', [mort('heros'), debout('ennemi')]),
+      issueDe('impasse', [debout('heros'), debout('ennemi'), debout('pnj')]),
+    ]);
+    expect(bilan).toEqual({
+      combats: 3, victoires: 1, defaites: 1, impasses: 1,
+      parCamp: { heros: { engages: 4, horsDeCombat: 1, morts: 1 }, ennemi: { engages: 4, horsDeCombat: 1, morts: 1 }, pnj: { engages: 1, horsDeCombat: 0, morts: 0 } },
+    });
   });
 });

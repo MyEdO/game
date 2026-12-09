@@ -9,15 +9,19 @@
  */
 import {
   arena,
+  avecLaLisiere,
   avecRencontres,
   coupApplique,
   effetsDeLAppel,
   EVT,
+  isOutOfAction,
   porteurEnVue,
   type AuthoredEnemy,
   type ChargeDAttaque,
   type Effet,
   type FlowDeScene,
+  type Lisiere,
+  type Catalogue,
   type Combatant,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -88,6 +92,7 @@ export interface CampsDuCombat {
   lumiere?: string;
   terrain?: string;
   victoire?: FlowDeScene;
+  lisiere?: Lisiere;
 }
 
 /** L'id de la rencontre de l'arène. */
@@ -102,8 +107,9 @@ const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 
  *  adversaires tient sa ligne, à sa propre largeur : les ennemis (sans `side` ou `side: 'ennemi'`) au nord, tournés vers
  *  le sud ; les alliés (`side: 'allie'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
  *  noyau pose le groupe dans son ordre en file depuis son départ (`formationDeCombat`), une rangée au sud des alliés,
- *  que l'arène tourne vers le nord, le premier du groupe en tête. MyEdO/game#5786 */
-export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire }: CampsDuCombat): Scene {
+ *  que l'arène tourne vers le nord, le premier du groupe en tête. Une `lisiere` entoure l'arène de son décor
+ *  extérieur (`avecLaLisiere`), semé à son entrée en jeu (`sceneEnJeu`). MyEdO/game#5786 MyEdO/game#6441 MyEdO/game#6459 */
+export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat): Scene {
   const allie = (a: Adversaire) => a.side === 'allie';
   const allies = adversaires.filter(allie).length;
   const ennemis = adversaires.length - allies;
@@ -113,13 +119,14 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
   const auNord = ligne(ennemis, largeur, 1);
   const devantLeGroupe = ligne(allies, largeur, ECART);
   const rang = { allie: 0, ennemi: 0 };
-  return avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
+  const posee = avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a) => (allie(a)
       ? { ...a, pos: devantLeGroupe(rang.allie++), facing: a.facing ?? 'N' }
       : { ...a, pos: auNord(rang.ennemi++), facing: a.facing ?? 'S' }) as AuthoredEnemy),
     ...(victoire ? { onVictory: victoire } : {}),
   }]);
+  return lisiere ? avecLaLisiere(posee, lisiere) : posee;
 }
 
 /** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
@@ -218,4 +225,26 @@ export function releveDuCombat(o: PartieAuGroupe): {
 export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
   const releve = releveDuCombat(o);
   return releve.issue(jouerLaRencontre(o, recus, { ...ecoute, ecouter: releve.relever }));
+}
+
+/** Ce qu'un camp a perdu sur N combats : ses combattants engagés, ceux mis hors de combat vivants (`isOutOfAction`), ses morts. */
+export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number }
+/** Le bilan de N combats : leurs issues comptées, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
+export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['kind'], PertesDuCamp>> }
+
+/** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
+ *  catalogue `cat`. MyEdO/game#6546 */
+export function bilanDesCombats(issues: readonly IssueDuCombat[], cat?: Catalogue): BilanDesCombats {
+  const bilan: BilanDesCombats = { combats: issues.length, victoires: 0, defaites: 0, impasses: 0, parCamp: {} };
+  const compte = { victoire: 'victoires', defaite: 'defaites', impasse: 'impasses' } as const;
+  for (const issue of issues) {
+    bilan[compte[issue.issue]] += 1;
+    for (const c of issue.combattants) {
+      const camp = (bilan.parCamp[c.kind] ??= { engages: 0, horsDeCombat: 0, morts: 0 });
+      camp.engages += 1;
+      if (c.dead) camp.morts += 1;
+      else if (isOutOfAction(c, cat)) camp.horsDeCombat += 1;
+    }
+  }
+  return bilan;
 }

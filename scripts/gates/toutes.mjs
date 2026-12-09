@@ -722,7 +722,7 @@ export const ECRIT_LU = {
       '`decor/polygones.mjs`), `test_arete.py` les arêtes d’`arete/`, d’après la forme des apparences de ' +
       '`src/data/structureAppearance.json` et la hauteur d’un niveau (`METRES_PER_LEVEL` de ' +
       '`src/noyau/monde/relief.ts`, que lance `arete/niveau.mjs`) et les pièces d’une arête (`PIECES_D_ARETE` de ' +
-      '`src/noyau/monde/piecesDArete.ts`, que lance `arete/pieces.mjs`) et leurs places dans une suite ' +
+      '`src/data/schemas/piecesDArete.ts`, que lance `arete/pieces.mjs`) et leurs places dans une suite ' +
       '(`POSITIONS_DANS_L_OUVERTURE` du même module, que lance `arete/positions.mjs`), `test_escalier.py` les escaliers d’`escalier/` ' +
       'et les pièces d’un côté de marches (`PIECES_D_ESCALIER` du même module, que lance `escalier/pieces.mjs`), ' +
       'chaque famille de kit d’escalier qu’un terrain nomme (`kitDEscalier` de `src/data/terrains.json`) ayant son modèle, ' +

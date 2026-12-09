@@ -482,13 +482,44 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 
 ### Nombre d'Étapes
 
-**Source :** EDOC 08 l.21-27+40
+**Source :** EDOC 08 l.21-27+40 ; Lustria 83 l.17
 
-- Déterminé par le MJ ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = davantage.
-- **M ≤ 3** du plus lent → +1-2 Étapes.
-- **M ≥ 6** pour toute la troupe → ÷2 Étapes (min 1).
-- Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1).
-- Carte correcte de l'itinéraire → Test **Accessible (+20)**.
+- Déterminé par le MJ (l.23) ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = divisés (l.40).
+  Le jeu lit la base sur la route (`MapRoute.etapes`, valeur de scénario) ; sans elle, une Étape par tranche de
+  `voyage-etapes-km-par-etape` km (maison, défaut 50), entre 1 et 4.
+- Ces modificateurs vivent sur le **profil de voyage** (`profils-de-voyage.json`, profil `parDefaut` ; une région
+  désigne le sien par `Region.profilDeVoyage`, hérité par la lignée), appliqués dans l'ordre sur le total courant
+  sous les Conditions `mouvementDuGroupe` et `groupeEnSelle`.
+- **M ≤ 3** du plus lent, à pied, à cheval ou dans un véhicule → +1-2 Étapes (l.25 ; 1 en maison,
+  `voyage-etapes-groupe-lent`, que le profil lit).
+- **M ≥ 6** de toutes les **montures** → ÷2 Étapes (min 1) (l.25) ; le Mouvement d'un véhicule ne divise pas.
+  **Arrondi à l'inférieur : valeur maison**, lacune du RAW (EDOC 08 l.25, et la VO « halved to a minimum of 1 », ne
+  tranchent pas), tranchée par les règles voisines : la moitié des PX arrondie à l'inférieur (LDB 75 l.11,
+  `docs/raw/4e/avancement.md`) ; la Course divisée par 10, arrondie à l'inférieur, minimum 1 (`docs/raw/4e/combat.md`).
+- Expérience de voyage plus complexe → +2 Étapes ou plus (l.40) : règle `voyage-etapes-supplementaires`, au nombre
+  `voyage-etapes-supplementaires-nombre` (2 à 4, plafond maison), ajouté avant la moitié.
+- Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1) (l.27). Joué : le Test
+  d'Orientation que porte le profil (`orientation`), tenté au départ par le groupe, qui désigne son testeur, avant la
+  Météo de la première Étape ; sa réussite joue l'op `etapes` (−1, min 1). Le Savoir du lieu arrive au lot B2c (#6498).
+  En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
+- Carte correcte de l'itinéraire → Test **Accessible (+20)** : lot B2b (#6498).
+
+### Déroulé des Étapes
+
+**Source :** EDOC 08 l.9, l.33, l.46, l.50, l.90, l.92, l.131, l.230 ; LDB 51 l.193-195, l.208
+
+- Le temps passé sur la route se divise en Étapes (l.9) : le jeu fixe leur nombre N au départ du trajet, et
+  l'Étape k (de 0 à N−1) couvre la part du trajet qui va de k·km/N à (k+1)·km/N.
+- Un jour de route ouvre chaque Étape dont la part commence avant les km parcourus à son soir, dans l'ordre,
+  plusieurs le même jour au besoin. À l'ouverture : Météo (l.50), une Activité par Personnage (l.131),
+  Rencontre. Un jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : la Météo de
+  l'Étape en cours tient. Chaque ouverture se joue après la Rencontre de l'Étape précédente, si bien que
+  le décalage du « prochain jet de Météo » (l.230) porte sur la Météo de l'Étape suivante, même ouverte le
+  même jour.
+- La fin d'une Étape, à l'ouverture de la suivante ou à l'arrivée, joue l'Exposition (l.90) et le rhume
+  (l.92), qu'un Personnage ait tenu une Activité ou non.
+- Restent par jour : l'horloge du Livre de base (km/h, 6 h de route, LDB 51 l.193-195), les rations
+  (EDOC 08 l.46) et les péripéties du jour (LDB 51 l.208), que les Étapes enrichissent (EDOC 08 l.33).
 
 ### Météo par Étape
 
@@ -652,9 +683,8 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 | **Monter un Camp** | Survie en extérieur ou Guérison Intermédiaire (+0) | Le joueur dépense les DR du campeur pour retirer un *Exténué* par DR ou rendre des PB. Le soin d'un patient vaut le Bonus d'Intelligence du campeur, une fois par test, plus les DR affectés à ce patient ([arbitrage du 2026-11-20][camp-arbitrage]). |
 
 L'Activité dure toute l'Étape (EDOC 08 l.131-133). « Rester aux aguets » protège le groupe
-jusqu'à la fin de cette Étape (EDOC 08 l.157). Le flux terrestre actuel ouvre un nouveau cycle
-d'Étape à chaque journée de route jouée. Un passage de minuit au sein d'un cycle ou pendant sa
-suite différée conserve la protection pour les combats issus de ce cycle.
+jusqu'à la fin de cette Étape (EDOC 08 l.157), sur chacun de ses jours de route, et un Plein air
+réussi dispense chacune de ses nuits (EDOC 08 l.141).
 
 Sous vos ordres, les jets sont joués d'office. Le voyage attend la répartition des DR du camp
 ou un renoncement explicite.
@@ -804,11 +834,11 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 |---|---|
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `forcedMarchTest`/`applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), cascade de sur-endurance (+Exténué, Test de Résistance, effondrement/mort, l.146) et Incidents de monte (l.148-174, `resolveMountIncident`/`resolveMountedDay`). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (bonus lu sur la règle `voyage-etapes-supplementaires`), météo (`weatherRanges`), `stageExposureDifficulty`, `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions`) : `WeatherCondition`, `weatherRangedMod`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `stageExposureDifficulty`, `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions`) : `WeatherCondition`, `weatherRangedMod`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
-| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel ; journée en selle (`resolveMountedTravelDay`) et attelage forcé au pas de course (`forcedPaceDay` : Test de Conduite d'attelage par km, Échec Stupéfiant → `applyVehicleProblem` + Dégâts occupants `occupantOps` en GameOp). |
+| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; journée en selle (`resolveMountedTravelDay`) et attelage forcé au pas de course (`forcedPaceDay` : Test de Conduite d'attelage par km, Échec Stupéfiant → `applyVehicleProblem` + Dégâts occupants `occupantOps` en GameOp). |
 | `src/data/vehicles.json` | Table des transports payants RAW (Diligence/Barge/Fiacre/Ferry), éditable au Compendium. |
 | `src/data/montures.json` | Table « Mouvement pour les montures » + Endurance des profils (verbatim EDOC 07), liée aux trappings `animaux-et-vehicules`. |
 | `src/data/peripeties.ts` | Table des péripéties de voyage (1d10, verbatim LDB 51 l.212-222). |

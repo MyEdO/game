@@ -965,6 +965,15 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
   return { result, ...overcastReset(), ...plan };
 }
 
+/** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
+ *  recomptés ; `null` sans cible, sort ou jet. */
+function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, tr: TestResult): Partial<PendingCast> | null {
+  const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
+  if (!t || !spell || !p.result) return null;
+  const { sl } = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, catalogueDu(s));
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, roll: tr.roll, sl }, p.missile, 0, catalogueDu(s)));
+}
+
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
  *  n'appelle donc aucune fabrique au chargement : un module en cycle d'import avec
  *  `rollFlowFactory` peut être chargé en premier (#3058). */
@@ -1313,12 +1322,7 @@ export const FLOWS = paresseux({
         const spell = effectiveSpellOf(p, catalogueDu(s ?? {}));
         return { roll: p.result.roll, cible: cibleDe(p.result), critable: !(spell && castInfoIsPrayer(spell)) };
       },
-      write: (s, p, actor, _g, tr) => {
-        const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
-        if (!actor || !t || !spell || !p.result) return null;
-        const { sl } = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, catalogueDu(s));
-        return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, roll: tr.roll, sl }, p.missile, 0, catalogueDu(s)));
-      },
+      write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75), et la Malepierre
       // (LDB 46 l.173, INCONDITIONNELLE) se re-calcule sur CE DR — celle figée au jet d'origine est périmée.
       resilience: (s, p, actor, _g, tr) => {
@@ -1378,6 +1382,18 @@ export const FLOWS = paresseux({
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
     outcome: (p) => cleanRollOutcome(p.result),
+    // Inversion (LDB 12 l.42) : le Test de lancement du sort, qu'un jeton peut seul viser (Lustria 88 l.27).
+    reverse: {
+      skillOf: (s, p) => {
+        const spell = effectiveSpellOf(p, catalogueDu(s));
+        return spell ? { skill: castInfo(spell).skill, sort: spell.id } : null;
+      },
+      current: (p) => (p.result && p.result.target > 0 ? { roll: p.result.roll, cible: cibleDe(p.result) } : null),
+      evaluate: (s, p, actor, _g, tr) => {
+        const patch = jetDIncantationReecrit(s, p, actor, tr);
+        return patch?.result ? { patch, issue: { roll: patch.result.roll, sl: patch.result.sl, success: tr.success } } : null;
+      },
+    },
     bonus: {
       // Chance « +1 DR » : peut franchir le NI, cumulable.
       derive: (s, p, actor) => {

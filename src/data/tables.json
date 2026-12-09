@@ -3927,7 +3927,7 @@
             "op": "attrMod",
             "attr": "fortune",
             "mod": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -4807,7 +4807,7 @@
               "id": "cieux"
             },
             "bonus": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           },
           {
             "op": "skillDRBonus",
@@ -4818,7 +4818,7 @@
               "id": "cieux"
             },
             "bonus": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -5115,7 +5115,7 @@
             "op": "charDRBonus",
             "characteristic": "sociabilite",
             "bonus": -1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ],
         "maison": "Inclement Weather : Tests sociaux = Tests de Sociabilité du moteur (`isSocialTest`)"
@@ -5348,7 +5348,7 @@
             "op": "charDRBonus",
             "characteristic": "sociabilite",
             "bonus": -1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ],
         "maison": "Glorious Weather : Tests sociaux = Tests de Sociabilité du moteur (`isSocialTest`)"
@@ -6343,7 +6343,7 @@
         "ops": [
           {
             "op": "maladresseIgnoree",
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -6463,7 +6463,7 @@
             "op": "attrMod",
             "attr": "fortune",
             "mod": 1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -6845,7 +6845,7 @@
             "op": "attrMod",
             "attr": "fortune",
             "mod": -1,
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -6872,7 +6872,7 @@
           {
             "op": "chanceInterdite",
             "characteristic": "sociabilite",
-            "pourLaProchaineAventure": true
+            "pourLaProchaineAventure": "pendant"
           }
         ]
       },
@@ -7055,5 +7055,1376 @@
         "kind": "interlude-evenement-de-personnage"
       }
     }
+  },
+  {
+    "id": "poxes-du-chaudron",
+    "type": "tables",
+    "label": "Poxes du chaudron",
+    "source": {
+      "book": "lustria",
+      "page": 57,
+      "note": "Lustria 26 l.43-55"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "poxes-peste-noire",
+        "min": 1,
+        "max": 11,
+        "label": "Peste Noire",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "peste-noire"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-infection-du-sang",
+        "min": 12,
+        "max": 24,
+        "label": "Infection du Sang",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "infection-du-sang"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-flux-sanglant",
+        "min": 25,
+        "max": 37,
+        "label": "Flux Sanglant",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "flux-sanglant"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-verole-urticante",
+        "min": 38,
+        "max": 43,
+        "label": "Vérole Urticante",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "verole-urticante"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-fievre-du-rongeur",
+        "min": 44,
+        "max": 51,
+        "label": "Fièvre du Rongeur",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "fievre-du-rongeur"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-fievre-bilieuse",
+        "min": 52,
+        "max": 74,
+        "label": "Fièvre bilieuse",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "fievre-bilieuse"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-decomposoeil-sanglante",
+        "min": 75,
+        "max": 82,
+        "label": "Décomposœil sanglante",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "decomposoeil-sanglante"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-toux-etouffante",
+        "min": 83,
+        "max": 89,
+        "label": "Toux étouffante",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "toux-etouffante"
+            }
+          }
+        ]
+      },
+      {
+        "id": "poxes-fievre-du-crane-jaune",
+        "min": 90,
+        "max": 100,
+        "label": "Fièvre du crâne jaune",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "fievre-du-crane-jaune"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-lustrie",
+    "type": "tables",
+    "label": "Événements de Lustrie",
+    "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant. Sous un Capitole en fonction que tient la compagnie du groupe ou une faction alliée de celle du groupe (Lustria 86 l.100), un héros par interlude peut inverser son jet ; le chef fantoche relève de la compagnie qui tient le Capitole.",
+    "source": {
+      "book": "lustria",
+      "page": 213,
+      "note": "Lustria 87 l.7-143"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "remplace": {
+      "tables": [
+        "tableau-des-evenements",
+        "evenements-de-personnage",
+        "evenements-regionaux"
+      ],
+      "quand": {
+        "kind": "croissance",
+        "croissance": {
+          "id": "colonie"
+        }
+      }
+    },
+    "entries": [
+      {
+        "id": "lustrie-ruine-des-cites",
+        "min": 1,
+        "max": 1,
+        "label": "Ruine des cités",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-ruination-of-cities",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1f2df9debe11fa0d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 2,
+            "sortes": [
+              "ferme",
+              "fortification",
+              "port-de-colonie",
+              "monument",
+              "lieu-de-divertissement",
+              "capitole"
+            ]
+          },
+          {
+            "op": "annoncerLaRuine"
+          }
+        ],
+        "maison": "Ruination of Cities : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48) ; la ruine annoncée tombe à l’ouverture du prochain interlude, où qu’il se tienne : toutes les structures du lieu sont détruites, ses compagnies posées et les présences de factions retirées, les héros saufs ; l’Effet de scène « Lever la ruine » l’écarte (l’aventure qui la conjure)"
+      },
+      {
+        "id": "lustrie-catastrophe-naturelle",
+        "min": 2,
+        "max": 6,
+        "label": "Catastrophe naturelle",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "02-06-natural-disaster",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c9f28b5148eac732"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 2,
+            "sortes": [
+              "ferme",
+              "fortification",
+              "port-de-colonie",
+              "monument",
+              "lieu-de-divertissement",
+              "capitole"
+            ]
+          }
+        ],
+        "maison": "Natural Disaster : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48)"
+      },
+      {
+        "id": "lustrie-ruee-monstrueuse",
+        "min": 7,
+        "max": 9,
+        "label": "Ruée monstrueuse",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "07-09-monstrous-stampede",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c9697f003b6ffba9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 2,
+            "sortes": [
+              "ferme",
+              "fortification",
+              "port-de-colonie",
+              "monument",
+              "lieu-de-divertissement",
+              "capitole"
+            ],
+            "substitution": "unique"
+          }
+        ],
+        "maison": "Monstrous Stampede : les structures détruites suivent la règle « Choix des destructions » ; une seule Fortification bâtie détruite annule toute la destruction, au choix du joueur"
+      },
+      {
+        "id": "lustrie-pourriture-interieure",
+        "min": 10,
+        "max": 11,
+        "label": "Pourriture intérieure",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "10-11-rot-from-within",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "787b1c31f5c59b0c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 1,
+            "sortes": [
+              "ferme",
+              "fortification",
+              "port-de-colonie",
+              "monument",
+              "lieu-de-divertissement",
+              "capitole"
+            ],
+            "substitution": "aucune"
+          }
+        ],
+        "maison": "Rot from Within : la structure détruite suit la règle « Choix des destructions »"
+      },
+      {
+        "id": "lustrie-extorsion",
+        "min": 12,
+        "max": 14,
+        "label": "Extorsion",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "12-14-extortion",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "09203184b274aa7b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Payer les extorqueurs ?",
+          "prix": {
+            "montant": {
+              "brass": 4800
+            },
+            "payeur": "groupe"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "choix",
+            "invite": "Un notable de la colonie couvre-t-il le paiement ?",
+            "oui": {
+              "kind": "choix",
+              "invite": "Payer la moitié contre une Faveur Majeure ?",
+              "prix": {
+                "montant": {
+                  "brass": 2400
+                },
+                "payeur": "groupe"
+              },
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "majeure",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "importante",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "detruireDesStructures",
+                    "n": 1,
+                    "sortes": [
+                      "ferme",
+                      "fortification",
+                      "port-de-colonie",
+                      "monument",
+                      "lieu-de-divertissement",
+                      "capitole"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Extortion : un notable fortuné de la colonie est toujours connu des personnages ; la Faveur lui est due (« Notable de » la colonie) ; la structure détruite suit la règle « Choix des destructions » et peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48)"
+      },
+      {
+        "id": "lustrie-raz-de-maree",
+        "min": 15,
+        "max": 17,
+        "label": "Raz-de-marée",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "15-17-tidal-wave",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "27c19f91db720b34"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 1,
+            "sortes": [
+              "port-de-colonie"
+            ]
+          },
+          {
+            "op": "sinistreDesCoques",
+            "chance": 50
+          }
+        ],
+        "maison": "Tidal Wave : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48), la sorte nommée par l’Événement restant substituable ; les navires à quai sont les coques du groupe à flot au lieu (son navire en escale, ses navires laissés au lieu), les bateaux des colons n’étant pas modélisés"
+      },
+      {
+        "id": "lustrie-infiltration-animale",
+        "min": 18,
+        "max": 21,
+        "label": "Infiltration animale",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "18-21-animal-infiltration",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e6583b00883f0c2b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 1,
+            "sortes": [
+              "ferme"
+            ]
+          }
+        ],
+        "maison": "Animal Infiltration : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48), la sorte nommée par l’Événement restant substituable ; la ferme détruite vacue les structures qu’elle ne nourrit plus"
+      },
+      {
+        "id": "lustrie-vandalisme-irreflechi",
+        "min": 22,
+        "max": 24,
+        "label": "Vandalisme irréfléchi",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "22-24-thoughtless-vandalism",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3fdf091cef5204d9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 1,
+            "sortes": [
+              "lieu-de-divertissement",
+              "capitole"
+            ]
+          }
+        ],
+        "maison": "Thoughtless Vandalism : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48), les sortes nommées par l’Événement restant substituables ; la punition des incendiaires tient en la ligne de journal"
+      },
+      {
+        "id": "lustrie-sacrilege-blasphematoire",
+        "min": 25,
+        "max": 27,
+        "label": "Sacrilège blasphématoire",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "25-27-blasphemous-sacrilege",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a90093d884588d37"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "detruireDesStructures",
+            "n": 1,
+            "sortes": [
+              "monument"
+            ]
+          }
+        ],
+        "maison": "Blasphemous Sacrilege : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48), la sorte nommée par l’Événement restant substituable"
+      },
+      {
+        "id": "lustrie-epidemie",
+        "min": 28,
+        "max": 31,
+        "label": "Épidémie",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "28-31-disease-outbreak",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "650a1d8184895088"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "poxes-du-chaudron"
+            }
+          }
+        ],
+        "maison": "Disease Outbreak : les autres PNJ de la colonie ne sont pas exposés"
+      },
+      {
+        "id": "lustrie-vieux-amis",
+        "min": 32,
+        "max": 33,
+        "label": "Vieux « amis »",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "32-33-old-friends",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4daf78538e89fb0e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "lustrie-mauvais-choix",
+        "min": 34,
+        "max": 36,
+        "label": "Mauvais choix",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "34-36-bad-choices",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4db2e8c1f3e63aa2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "lustrie-fauteurs-de-troubles",
+        "min": 37,
+        "max": 39,
+        "label": "Fauteurs de troubles",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "37-39-troublemakers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0bebcb8287d2f619"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "guerriers"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-humeurs-orageuses",
+        "min": 40,
+        "max": 42,
+        "label": "Humeurs orageuses",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "40-42-short-tempers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7b0560da30c3a1c3"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "lustrie-mutins",
+        "min": 43,
+        "max": 46,
+        "label": "Mutins",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "43-46-mutineers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "666ece4b3a11628c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "courtisans"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "semer-dissension-reperage",
+              "semer-dissension-emeute",
+              "semer-dissension-5e",
+              "semer-dissension-emeute-5e"
+            ],
+            "mod": 10,
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-blocus",
+        "min": 47,
+        "max": 49,
+        "label": "Blocus",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "47-49-blockade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d045ba3f2fdf30f2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "bloquerLePort"
+          }
+        ],
+        "maison": "Blockade : aucun navire du groupe n’appareille du lieu et la colonie n’exporte plus jusqu’au prochain interlude ; l’Effet de scène « Lever le blocus » le lève plus tôt (l’aventure qui repousse la menace)"
+      },
+      {
+        "id": "lustrie-guerre-au-crime",
+        "min": 50,
+        "max": 51,
+        "label": "Guerre au crime",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "50-51-war-on-crime",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e48e8ee1f6479eca"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50,
+            "classes": [
+              "roublards"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-on-ne-fuit-pas-eternellement",
+        "min": 52,
+        "max": 54,
+        "label": "On ne fuit pas éternellement",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "52-54-can-t-run-forever",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ece1638ef80f9963"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "faveurDue",
+            "niveaux": [
+              "majeure",
+              "importante"
+            ],
+            "continent": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activitesDIntermede",
+                  "delta": -1
+                },
+                {
+                  "op": "faveurAcquittee",
+                  "niveaux": [
+                    "majeure",
+                    "importante"
+                  ],
+                  "continent": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "faveurDue",
+              "niveaux": [
+                "majeure",
+                "importante"
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 10,
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      },
+                      {
+                        "op": "faveurAcquittee",
+                        "niveaux": [
+                          "majeure",
+                          "importante"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Can't Run Forever : « le continent de Lustrie » est la région racine du lieu de l’interlude, définie pour la Faveur comme pour ce lieu ; une Faveur sans lieu, ou contractée en un lieu sans région, est hors de Lustrie ; sans dette sur le continent, celle d’ailleurs est rappelée sur un d100 de 10 ou moins ; la dette rappelée est acquittée : la plus haute Faveur, ex aequo la plus ancienne"
+      },
+      {
+        "id": "lustrie-chair-fraiche",
+        "min": 55,
+        "max": 58,
+        "label": "Chair fraîche",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "55-58-fresh-meat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "03dad518c94fbc79"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "citadins",
+              "ruraux"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-la-jungle-avance",
+        "min": 59,
+        "max": 61,
+        "label": "La jungle avance",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "59-61-the-jungle-advances",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "491b699d77861318"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jungleQuiAvance",
+            "deforestations": 3
+          }
+        ]
+      },
+      {
+        "id": "lustrie-retour-d-expedition",
+        "min": 62,
+        "max": 63,
+        "label": "Retour d’expédition",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "62-63-returned-expedition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "94bb0008e11609c9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "lettres"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-commerce-douteux",
+        "min": 64,
+        "max": 66,
+        "label": "Commerce douteux",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "64-66-dubious-trade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c748e9e1b5d72742"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Couvrir les marchands ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAcquise",
+                  "level": "mineure"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "animosite"
+                  },
+                  "cible": {
+                    "id": "etranger"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Dubious Trade : couvrir les marchands vaut une Faveur Mineure, les livrer une Animosité envers les Étrangers qui les poursuivent"
+      },
+      {
+        "id": "lustrie-festivites",
+        "min": 67,
+        "max": 69,
+        "label": "Festivités",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "67-69-festivities",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ada43ab5bbf02b2c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "lustrie-brumes-poisseuses",
+        "min": 70,
+        "max": 72,
+        "label": "Brumes poisseuses",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "70-72-cloying-mists",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3e4955dfbb1862a4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "roublards"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-presque-confortable",
+        "min": 73,
+        "max": 75,
+        "label": "Presque confortable",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "73-75-almost-comfortable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c325cbf51f4b3550"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "lustrie-repos-et-detente",
+        "min": 76,
+        "max": 78,
+        "label": "Repos et détente",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "76-78-rest-and-recreation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c19488e3c3c8b442"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "lieu-de-divertissement"
+            ],
+            "min": 1,
+            "enFonction": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "attrMod",
+                  "attr": "resolve",
+                  "mod": 1,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "lustrie-nouveaux-amis",
+        "min": 79,
+        "max": 81,
+        "label": "Nouveaux amis",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "79-81-new-friends",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "51fe43e778c3f106"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "lustrie-tresor-enfoui",
+        "min": 82,
+        "max": 85,
+        "label": "Trésor enfoui",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "82-85-buried-treasure",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7873e8bd9fca56cc"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "money",
+            "montant": {
+              "brass": 2400
+            },
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-diversification-agricole",
+        "min": 86,
+        "max": 88,
+        "label": "Diversification agricole",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "86-88-agricultural-diversification",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4312fe21eaebb6be"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "ravitaillementEnPlus",
+            "sortes": [
+              "ferme"
+            ]
+          }
+        ],
+        "maison": "Agricultural Diversification : la ferme qui compte pour deux est la première bâtie qui ne compte pas déjà pour deux"
+      },
+      {
+        "id": "lustrie-une-lettre-du-pays",
+        "min": 89,
+        "max": 91,
+        "label": "Une lettre du pays",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-a-letter-from-home",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c8cdf8ed67d3bf5a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "port-de-colonie"
+            ],
+            "min": 1,
+            "enFonction": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAcquise",
+                  "level": "importante"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "A Letter from Home : l’offre retenue est la Faveur Importante ; les renforts et les ressources tiennent en la ligne de journal"
+      },
+      {
+        "id": "lustrie-suivre-la-piste",
+        "min": 92,
+        "max": 94,
+        "label": "Suivre la piste",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-follow-the-path",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ca4818ae6d719e31"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "itinerants",
+              "riverains"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "dernieres-nouvelles",
+              "dernieres-nouvelles-5e"
+            ],
+            "mod": 20,
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "lustrie-tribut",
+        "min": 95,
+        "max": 98,
+        "label": "Tribut",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-98-tribute",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e8011eb20b42bf41"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "dirigeant"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": 1200
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Tribute : le chef de la colonie est la compagnie du groupe qui tient le Capitole en fonction, celle qui l’a bâti, un chef fantoche compris, ou une faction alliée de celle du groupe qui le tient, tant que la colonie a sa Réputation établie (Lustria 86 l.98 : sans elle, les rivaux disputent le Capitole) ; chaque héros du groupe gagne les 5 couronnes d’or ; les alliés PNJ du groupe ne sont pas modélisés"
+      },
+      {
+        "id": "lustrie-faveur-des-cieux",
+        "min": 99,
+        "max": 100,
+        "label": "Faveur des cieux",
+        "descRef": {
+          "book": "lustria",
+          "ch": "87",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "99-100-favour-of-the-heavens",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "16b7af22512c9f9f"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "priere"
+                },
+                "mod": 20,
+                "sort": "ouvert",
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "maison": "Favour of the Heavens : « Characters gain » vaut pour chaque héros du groupe ; les Bénédictions « provided by Monuments » sont celles qu’un séjour ouvre (effet `sortOuvert`)"
+      }
+    ]
   }
 ]

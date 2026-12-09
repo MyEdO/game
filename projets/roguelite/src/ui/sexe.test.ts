@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { dessinDeLaCoiffure } from '../../../../src/noyau';
 import { poserLesReglesDuRoguelite, progression } from '../noyau';
 import * as J from '../jeu';
 import { busteDuHeros, carteDeHeros } from './pieces';
@@ -29,7 +30,7 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
     const { h } = soldate();
     const naine = { ...h, c: { ...h.c, species: 'nains' } };
     const nain = { ...naine, c: { ...naine.c, appearance: { ...naine.c.appearance!, sex: 'M' as const } } };
-    const barbe = 'M-6.4,.6C-8.6,10 -5,19';
+    const barbe = /<path[^>]*>/.exec(dessinDeLaCoiffure({ id: 'barbe-longue' }).svg ?? '')![0];
     expect(busteDuHeros(naine)).not.toContain(barbe);
     expect(busteDuHeros(nain)).toContain(barbe);
   });

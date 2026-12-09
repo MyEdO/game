@@ -1,6 +1,6 @@
 /**
  * L'ENTRÉE D'OFFRE du catalogue d'interlude, jouée sans store (#5477 E2) : elle se prend par le cœur de l'offre
- * (`prendreUneOffre`), portée par le héros qui la pratique ; il jette lui-même le Test de son Flow, même quand un autre
+ * (`conclureLaPrise`), portée par le héros qui la pratique ; il jette lui-même le Test de son Flow, même quand un autre
  * membre du groupe le réussirait mieux, sa Difficulté se décide sur lui seul, l'issue tombe sur lui, l'Activité est
  * dépensée sur son budget. Un héros qui ne peut pas tenter la Compétence du Test est refusé, sans Activité dépensée.
  * `docs/plans/2026-12-01-lieu-unique.md` § 7.4-7.5 ; LDB 09 l.30 ; LDB 23 l.5, l.197 ; CRB 048 l.180-194, l.208-212
@@ -218,7 +218,7 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
     pratiquer(banc.getState, b.id, consulter);
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet, banc.getState().pendingTest?.difficulty]).toEqual([b.id, { skill: { id: 'ragot' } }, 'intermediaire']);
     confirmerLeTestDuFlow(banc, true, 1);
-    expect([lui(banc, b.id).expertConnu, freeRerollOf(lui(banc, b.id), 'savoir', true), lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true)])
+    expect([lui(banc, b.id).expertConnu, freeRerollOf(lui(banc, b.id), 'savoir'), lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir')])
       .toEqual([true, true, undefined, false]);
   });
 
@@ -228,7 +228,7 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
     const avant = restantes(banc, a.id);
     pratiquer(banc.getState, a.id, consulter);
     confirmerLeTestDuFlow(banc, false, -1);
-    expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true), restantes(banc, a.id)]).toEqual([undefined, false, avant - 1]);
+    expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir'), restantes(banc, a.id)]).toEqual([undefined, false, avant - 1]);
   });
 
   it('expert déjà connu : sans Test ni Activité, la relance (LDB 23 l.126)', () => {
@@ -236,7 +236,7 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
     const banc = intermede([a]);
     const avant = restantes(banc, a.id);
     pratiquer(banc.getState, a.id, consulter);
-    expect([banc.getState().pendingTest, restantes(banc, a.id), freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([null, avant, true]);
+    expect([banc.getState().pendingTest, restantes(banc, a.id), freeRerollOf(lui(banc, a.id), 'savoir')]).toEqual([null, avant, true]);
   });
 });
 

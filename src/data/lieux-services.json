@@ -293,5 +293,493 @@
     "type": "lieux-services",
     "label": "Place",
     "icon": "scenario/puits"
+  },
+  {
+    "id": "ferme",
+    "type": "lieux-services",
+    "label": "Ferme",
+    "icon": "marchand/grain",
+    "source": {
+      "book": "lustria",
+      "page": 210,
+      "note": "Lustria 86 l.24"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 100
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "apporte": {
+          "ravitaillement": 1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 210,
+          "note": "Lustria 86 l.26, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
+  },
+  {
+    "id": "fortification",
+    "type": "lieux-services",
+    "label": "Fortification",
+    "icon": "scenario/siege",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.42"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 80
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "source": {
+          "book": "lustria",
+          "page": 211,
+          "note": "Lustria 86 l.44"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ],
+    "detruiteALaPlace": true
+  },
+  {
+    "id": "port-de-colonie",
+    "type": "lieux-services",
+    "label": "Port de colonie",
+    "icon": "scenario/port",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.66"
+    },
+    "maison": "Imports et exports (Lustria 86 l.36-40) : par lots de 10 Bois (10 CO l’import, 10 s l’export), toutes les quantités de Bois du livre étant des multiples de 10 ; à l’interlude seulement, l’encadré relevant de « Between Expeditions » ; les « boats » de l’export sont les coques du groupe à flot au lieu (son navire à quai et ses navires laissés au lieu), les bateaux des colons n’étant pas modélisés. Timber : la marchandise Bois (`bois-mer`).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.68, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ],
+    "offres": [
+      {
+        "id": "importer-du-bois",
+        "label": "Importer 10 Bois",
+        "negoce": "achat",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "apporterDuFret",
+                "cargo": {
+                  "id": "bois-mer"
+                },
+                "enc": 10
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "interlude"
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude."
+        }
+      },
+      {
+        "id": "importer-du-ravitaillement",
+        "label": "Importer le ravitaillement d’une ferme",
+        "negoce": "achat",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "echangerDuRavitaillement",
+                "n": 1
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "interlude"
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude."
+        }
+      },
+      {
+        "id": "exporter-du-bois",
+        "label": "Exporter 10 Bois",
+        "negoce": "vente",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 120
+                },
+                "groupe": true
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 10
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "contenanceAFlot",
+              "min": 10
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "blocus"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
+        }
+      },
+      {
+        "id": "exporter-du-ravitaillement",
+        "label": "Vendre l’excédent de ravitaillement d’une ferme",
+        "negoce": "vente",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "echangerDuRavitaillement",
+                "n": -1
+              },
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 120
+                },
+                "groupe": true
+              }
+            ]
+          }
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "contenanceAFlot",
+              "min": 10
+            },
+            {
+              "kind": "ravitaillement",
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "blocus"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; vendre le ravitaillement d’une ferme demande un excédent, 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
+        }
+      }
+    ]
+  },
+  {
+    "id": "monument",
+    "type": "lieux-services",
+    "label": "Monument",
+    "icon": "foi/priere",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.76"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1,
+          "auSejour": {
+            "ops": [
+              {
+                "op": "competenceDeBase",
+                "skill": {
+                  "id": "priere"
+                },
+                "pourLaProchaineAventure": "pendant"
+              },
+              {
+                "op": "sortOuvert",
+                "mod": 20,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.78, l.82, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
+  },
+  {
+    "id": "lieu-de-divertissement",
+    "type": "lieux-services",
+    "label": "Lieu de divertissement",
+    "icon": "scenario/arene",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.84"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1,
+          "auSejour": {
+            "ops": [
+              {
+                "op": "retraitParDetermination",
+                "etat": {
+                  "id": "extenue"
+                },
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.86, l.90, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
+  },
+  {
+    "id": "capitole",
+    "type": "lieux-services",
+    "label": "Capitole",
+    "icon": "objet/couronne",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.92"
+    },
+    "siege": {
+      "tenueSi": {
+        "kind": "croissance",
+        "croissance": {
+          "id": "colonie"
+        },
+        "palier": "reputation-etablie"
+      }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 200
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "ravitaillement",
+              "min": 1
+            },
+            {
+              "kind": "croissance",
+              "croissance": {
+                "id": "colonie"
+              },
+              "palier": "reputation-etablie"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "capitole"
+                ],
+                "min": 1
+              }
+            }
+          ]
+        },
+        "apporte": {
+          "ravitaillement": -1,
+          "auSejour": {
+            "when": {
+              "kind": "dirigeant"
+            },
+            "ops": [
+              {
+                "op": "inversionDuJet",
+                "table": {
+                  "id": "evenements-de-lustrie"
+                }
+              },
+              {
+                "op": "devoirsDuPouvoirLeves"
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.94, l.98, l.100, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG. Séjour : le groupe dirige la colonie quand sa compagnie, ou une faction alliée de la sienne, tient le Capitole en fonction, tant que la colonie a sa Réputation établie (Lustria 86 l.98, l.100) ; un chef fantoche relève de la compagnie du groupe."
+      }
+    ]
   }
 ]

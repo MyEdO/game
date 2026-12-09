@@ -32,7 +32,7 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
 
 /** Corps à corps : `LDB 09 l.160` ; Projectiles : `LDB 09 l.428` ; Focalisation : `LDB 09 l.252` ;
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
- *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045. */
+ *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364`. */
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
   weaponGroupsRanged: { univers: 'weaponGroups.json?combat=distance', libelle: LIBELLE_AU_LABEL },
@@ -53,6 +53,7 @@ export const SOURCES_DE_SPECS = {
   weaponsRanged: { univers: 'trappings.json?categorie=distance', libelle: LIBELLE_AU_LABEL },
   exposureLevels: { univers: 'vocabulaire:expositions', libelle: { vocabulaire: 'expositions' } },
   difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
+  potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** L'univers de la source `src` est-il la collection de RACINE d'un document (ni niche, ni vocabulaire), où

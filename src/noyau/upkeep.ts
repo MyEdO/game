@@ -236,17 +236,21 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 }
 
 /** Purge les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
- *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation) : la borne « fin
- *  d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE ouverture d'interlude
- *  (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
+ *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
+ *  blocus des lieux, Lustria 86 l.37, Lustria 87 l.75) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
+ *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const expiredLog: EntreeDuJournal[] = [];
-  if (get().modificateursDuMarcheDIntermede.length) set({ modificateursDuMarcheDIntermede: [] });
+  if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length) {
+    set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {} });
+  }
   for (const h of get().party) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
-    for (const e of fx) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
+    const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
+    if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
+    for (const e of [...fx, ...contrecoups]) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
     expiredLog.push(...porte);
   }
   if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog); }

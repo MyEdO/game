@@ -34,13 +34,13 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
   beforeEach(() => {
     banc.setState({
       party: [cartoHero()],
-      travelPlan: { routeId: 'r', km: 24, postes: { h: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never,
     });
   });
 
   /** La rangée-participant du cartographe dans le pas BATCH des postes. */
   const cartoPart = (): BatchParticipant => {
-    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
+    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     return batch.participants!.find((p) => p.id === 'h')!;
   };
@@ -59,7 +59,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
   // PERSISTANCE post-validation : l'application du batch ne DÉTRUIT pas la donnée de barre de la rangée
   // (elle reste sur le participant → rangées témoins/bilan la re-rendent), et pose la conséquence SUR la rangée.
   it('après application du batch, la rangée cartographie GARDE sa donnée de DR étendu + porte sa conséquence', () => {
-    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
+    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const part = batch.participants!.find((p) => p.id === 'h')!;
     part.result = { roll: 30, target: part.target, sl: drFixe(2), success: verdictFixe(true) }; // jet réussi (DR 2)
@@ -72,7 +72,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
   // ACHEVÉE, le poste NE re-roule plus (affichage « achevée », zéro accumulation) et la progression est
   // FIGÉE à la cible — plus de reset qui recommencerait le Test chaque jour et déborderait « 5/2 »/« 6/2 ».
   it('#F1 : carte ACHEVÉE → progression figée à la cible, poste sans jet à l’Étape suivante', () => {
-    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
+    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const part = batch.participants!.find((p) => p.id === 'h')!;
     const drTarget = part.extendedDrTarget as number;
@@ -84,7 +84,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     // FIGÉ à la cible (jamais `undefined` → jamais un redémarrage du Test étendu le lendemain).
     expect(banc.getState().travelPlan!.extendedProgress).toBe(drTarget);
     // Étape SUIVANTE : plus de rangée de jet cartographie — un pas d'affichage « déjà achevée ».
-    const next = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
+    const next = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
     const nextBatch = next.find((s) => s.kind === 'etapePosteEnBande');
     expect(nextBatch?.participants?.some((p) => p.id === 'h') ?? false).toBe(false);
     const done = next.find((s) => s.kind === 'etapePosteFini');

@@ -1,0 +1,992 @@
+[
+  {
+    "id": "foret-de-pins",
+    "type": "lisieres",
+    "label": "Forêt de pins",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 62
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 18
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tertres-funeraires",
+    "type": "lisieres",
+    "label": "Tertres funéraires",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.35,
+        "decors": [
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "tombe"
+            },
+            "poids": 40
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 10
+          },
+          {
+            "decor": {
+              "id": "ossements"
+            },
+            "poids": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pierres-de-harde",
+    "type": "lisieres",
+    "label": "Pierres de harde",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 36
+          },
+          {
+            "decor": {
+              "id": "palissade"
+            },
+            "poids": 38
+          },
+          {
+            "decor": {
+              "id": "trophee-cranes"
+            },
+            "poids": 14
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "autel-du-chaos",
+    "type": "lisieres",
+    "label": "Autel du Chaos",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 1,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 40
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rue-de-ville",
+    "type": "lisieres",
+    "label": "Rue de ville",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 2,
+        "densite": 0.1,
+        "decors": [
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tonneaux-pile"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "cargaison-bachee"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "banc"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quai-de-fleuve",
+    "type": "lisieres",
+    "label": "Quai de fleuve",
+    "bords": [
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 3,
+        "densite": 0.14,
+        "decors": [
+          {
+            "decor": {
+              "id": "tonneau"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "caisse"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "cargaison-bachee"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rouleau-de-cordage"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tonneaux-pile"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "pieu"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "detritus"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "oree-des-bois",
+    "type": "lisieres",
+    "label": "Orée des bois",
+    "bords": [
+      "sud"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 2,
+        "densite": 0.22,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 2
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bosquets-de-feuillus",
+    "type": "lisieres",
+    "label": "Bosquets de feuillus",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 2,
+        "max": 3,
+        "densite": 0.45,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 25
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 25
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.8,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 35
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 35
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lande-desolee",
+    "type": "lisieres",
+    "label": "Lande désolée",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 2,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 45
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 35
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 20
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 5,
+        "densite": 0.6,
+        "decors": [
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eboulis-de-montagne",
+    "type": "lisieres",
+    "label": "Éboulis de montagne",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 1,
+        "densite": 0.55,
+        "decors": [
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 50
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 15
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lande-aux-tertres",
+    "type": "lisieres",
+    "label": "Lande aux tertres",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 3,
+        "max": 3,
+        "densite": 0.5,
+        "decors": [
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 25
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "tombe"
+            },
+            "poids": 20
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 25
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.7,
+        "decors": [
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 45
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lande-de-bruyere",
+    "type": "lisieres",
+    "label": "Lande de bruyère",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 2,
+        "densite": 0.3,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 65
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 30
+          },
+          {
+            "decor": {
+              "id": "menhir"
+            },
+            "poids": 5
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 5,
+        "densite": 0.55,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 50
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 25
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 10
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "village-du-reikland",
+    "type": "lisieres",
+    "label": "Abords d’un village du Reikland",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 5,
+        "max": 5,
+        "densite": 0.9,
+        "decors": [
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "densite": 0.6,
+        "decors": [
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bocage",
+    "type": "lisieres",
+    "label": "Bocage",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 5,
+        "max": 5,
+        "densite": 0.7,
+        "decors": [
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "densite": 0.4,
+        "decors": [
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "tas-foin"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foret-du-reikwald",
+    "type": "lisieres",
+    "label": "Forêt du Reikwald",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 3,
+        "max": 5,
+        "densite": 0.95,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "orme"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 2
+          }
+        ]
+      },
+      {
+        "min": 1,
+        "max": 2,
+        "densite": 0.45,
+        "decors": [
+          {
+            "decor": {
+              "id": "hetre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rocaille",
+    "type": "lisieres",
+    "label": "Rocaille des collines",
+    "bords": [
+      "nord",
+      "ouest"
+    ],
+    "bandes": [
+      {
+        "min": 4,
+        "max": 5,
+        "densite": 0.5,
+        "decors": [
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 1,
+        "max": 3,
+        "densite": 0.2,
+        "decors": [
+          {
+            "decor": {
+              "id": "rocher"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "pin"
+            },
+            "poids": 2
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -19,11 +19,11 @@ const CARTE: CarteTenue = {
     id: BOURG,
     tenant: { faction: { id: GUILDE } },
     presences: [GUILDE],
-    services: [{ id: AUBERGE, presences: [LIGUE] }],
+    services: [{ id: AUBERGE, kind: { id: 'sorte-de-test' }, presences: [LIGUE] }],
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -38,7 +38,7 @@ describe('`factionsPresentes` — les présences déclarées du nœud désigné,
 });
 
 describe('`factionsPresentes` — les factions des compagnies posées au nœud exact s’ajoutent aux présences déclarées (#5474)', () => {
-  const avec = (...compagnies: MondeEnLecture['compagnies']) => ({ ...MONDE, compagnies });
+  const avec = (...compagnies: Omit<MondeEnLecture['compagnies'][number], 'id'>[]) => ({ ...MONDE, compagnies: compagnies.map((c, i) => ({ id: `compagnie-${i}`, ...c })) });
 
   it('les présences déclarées, puis les factions des compagnies posées, dans leur ordre', () => {
     expect(factionsPresentes(avec({ position: { lieu: BOURG }, faction: CONFRERIE }, { position: { lieu: BOURG }, faction: LIGUE }), { lieu: BOURG }))

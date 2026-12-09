@@ -49,7 +49,7 @@ import { nomDe } from '../engine/nom';
 
 /** Les capacités d'arête qui DÉPLACENT le mobile — les trois gestes de ce prédicat, que joue `franchirLArete`, de
  *  l'ancrage à la case d'en face (`caseOpposee`). */
-export const GESTES_DEPLACANTS = ['escalade', 'chute', 'fenetre'] as const satisfies readonly CapaciteArete[];
+export const GESTES_DEPLACANTS = ['escalade', 'chute', 'enjamber'] as const satisfies readonly CapaciteArete[];
 export type GesteDeplacant = (typeof GESTES_DEPLACANTS)[number];
 
 /** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face. */
@@ -283,7 +283,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const plan = planFranchissement(scene, from, to);
     if (plan.kind !== 'fall') throw new Error(`franchirLArete : l'arête de chute ne planifie pas de chute (${plan.kind})`);
     if (battle && arriveeOccupee(battle, mover, plan.to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
-    // Le pas, et l'allège d'une croisée (`mouvementDeLaChute`, patron de la `fenetre`).
+    // Le pas, et l'allège d'une arête franchissable (`mouvementDeLaChute`, patron de l'`enjamber`).
     const cout = mouvementDeLaChute(plan, false, sceneMetresPerTile(scene));
     if (battle && movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('fall.mouvementInsuffisant', { name: nomDe(mover), cout }));
     const tombants = tombantsDe(get, battle, mover);
@@ -303,20 +303,20 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       ...(battle ? { battle: { ...battle, action: null, preview: null } } : {}),
     });
   },
-  fenetre: (get, set, verdict, from, to) => {
+  enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
     const plan = planFranchissement(scene, from, to);
-    if (plan.kind !== 'enjamber') throw new Error(`franchirLArete : l'arête de fenêtre ne planifie pas d'enjambée (${plan.kind})`);
+    if (plan.kind !== 'enjamber') throw new Error(`franchirLArete : l'arête franchissable ne planifie pas d'enjambée (${plan.kind})`);
     if (!battle) {
       bus.emit(EVT.ANIM_MOVE, { id: mover.id, path: [verdict.case, plan.to] });
       poserLeGroupe(get, set, plan.to);
       return;
     }
     const cout = 1 + mouvementDeLAllege(plan.allege, sceneMetresPerTile(scene));
-    if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('fenetre.mouvementInsuffisant', { name: nomDe(mover), cout }));
+    if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('enjamber.mouvementInsuffisant', { name: nomDe(mover), cout }));
     if (arriveeOccupee(battle, mover, plan.to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
     placeCombatant(mover, scene, plan.to);
-    const log = [...battle.log, ev('deplacement', ligneDeTexte(t('fenetre.enjambe', { name: nomDe(mover) })), mover.id)];
+    const log = [...battle.log, ev('deplacement', ligneDeTexte(t('enjamber.fait', { name: nomDe(mover) })), mover.id)];
     set({ battle: { ...battle, log, action: null, movementUsed: (battle.movementUsed ?? 0) + cout, movedPreAction: battle.movedPreAction || !battle.acted, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
   },

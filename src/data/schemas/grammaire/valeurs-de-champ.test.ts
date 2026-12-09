@@ -90,8 +90,12 @@ const NOMMES = [
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
+  // `capDuDessin` (MyEdO/game#6461, #6491, #6522) : les caps dessinés d'un corps, `vehicles.json` › `dessins`, et `vues` (`grammaire/vues.ts`).
+  'S|N',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
   'accuse-de-sorcellerie|battue|distrait',
+  // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
+  'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
@@ -121,6 +125,10 @@ const NOMMES = [
   'colonne|portion|variante',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
   'chaos|unravel',
+  // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
+  'cimier|embleme',
+  // `partieDuCorpsSchema` (#6455) : la partie du corps que couvre chaque dessin d'une pièce de la garde-robe (`dessins`).
+  'dos|torse|jambes|tete',
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',
   'mineure|majeure|importante',
@@ -132,6 +140,8 @@ const NOMMES = [
   // (`structures.taille`, `trappings.sizeFor`, `talents.size`, `CustomStatblock.size`), nommée avec
   // les 7 libellés de la table LDB 85 l.346-354.
   'minuscule|tresPetite|petite|moyenne|grande|enorme|monstrueuse',
+  // `structureAppearance.dessins` (#6457) : la pièce d'arête dessinée, et sa place dans une ouverture de plusieurs arêtes.
+  'mur|mur--gauche|mur--milieu|mur--droite|porte-fermee|porte-fermee--gauche|porte-fermee--milieu|porte-fermee--droite|porte-ouverte|porte-ouverte--gauche|porte-ouverte--milieu|porte-ouverte--droite|fenetre|fenetre--gauche|fenetre--milieu|fenetre--droite|fenetre-close|fenetre-close--gauche|fenetre-close--milieu|fenetre-close--droite|breche|breche--gauche|breche--milieu|breche--droite|echelle|echelle--gauche|echelle--milieu|echelle--droite',
   'nord|sud|est|ouest',
   // `tablesDeCiblesSchema` : les tables de Cibles d'un Trait octroyé (EDOC 12 l.170).
   'obsessions',
@@ -208,6 +218,10 @@ const NOMMES = [
   'creature|vehicle|engin',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
+  // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
+  'debout|voute|brute|os',
+  // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
+  'dessus|flanc|flanc-haut',
   // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11).
   'qualite|haute',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
@@ -251,7 +265,6 @@ const NOMMES = [
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
   'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre',
-  'quadrupede|quadrupede-aile|oiseau|sans-jambes|theropode|arthropode-a-pinces|sans-membres|amorphe|arachnide|poisson|unique|cephalopode|squig',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
@@ -287,8 +300,8 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties',
-  'woundsCurrent|woundsMax|size|advantage|blessuresRecues',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions',
+  'woundsCurrent|woundsMax|size|advantage|blessuresRecues|sortsConnus',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
@@ -313,12 +326,14 @@ const NOMMES = [
   'all|random',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'porteuse|voisine|les-deux',
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364
+  'potions',
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
-  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme',
+  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
@@ -341,8 +356,8 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
-  // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne.
-  'groupe|heros|navire|membreAuHasard|testeur|target|caster',
+  // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
+  'groupe|porteurs|heros|navire|membreAuHasard|testeur|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
@@ -362,6 +377,12 @@ const NOMMES = [
   'arcaneMark',
   // `periodeDeDoseSchema` (#4839) : la période de la Dose d'un trapping (`dose`), LDB 72 l.22-30.
   'rencontre|jour|blessureCritique',
+  // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
+  'unique|aucune',
+  // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
+  'ouvert',
+  // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
+  'pendant|jusquALaFin',
 ].sort();
 
 /**

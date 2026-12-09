@@ -1,4 +1,4 @@
-import type { CreationEnCours } from './creation/creationEnCours';
+import type { BrouillonTire, CreationEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -644,6 +644,9 @@ export interface EtatDeJeu {
   /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur, que `net.ownership` attribue au siège qui la
    *  crée, et l'entrée de son engagement ; `null` sans. #6048 */
   creation: CreationEnCours | null;
+  /** La levée en cours d'un générateur (`leverLeBrouillon`, `creationEnCours.ts`) : son brouillon et son porteur, qu'aucun
+   *  siège ne tient ; posée et retirée dans le même appel, jamais sauvée. `null` sans. #6118 */
+  levee: BrouillonTire | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -953,6 +956,28 @@ export interface EtatDeJeu {
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
    *  catalogue de la partie (`attitudeEnvers`). #5473 */
   attitudes: import('../engine/factions').AttitudesPosees;
+  /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
+   *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
+  fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
+  /** L'échange de ravitaillement des lieux de la carte, par id de lieu, signé : les imports (+) et les ventes (−) de
+   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de l'interlude
+   *  suivant (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
+  ravitaillementEchange: Record<import('../lib/idDeLieu').IdDeLieu, number>;
+  /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (op `faveurAcquise` à `mecene`), effacée quand elle
+   *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
+  mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
+  /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture
+   *  du prochain interlude (`tomberLesRuines`), où qu'il se tienne, à moins qu'un Effet `leverLaRuine` ne les lève.
+   *  Lustria 87 l.15 ; MyEdO/game#5480 */
+  ruinesAnnoncees: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les blocus des ports, par id de lieu : posés par l'op `bloquerLePort`, ils refusent l'appareillage depuis ce lieu et
+   *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
+   *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
+  blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
+   *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
+   *  MyEdO/game#5480 */
+  jungle: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
@@ -1040,6 +1065,12 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     worldMap: null,
     tenants: {},
     attitudes: {},
+    fretDesLieux: {},
+    ravitaillementEchange: {},
+    mecenes: {},
+    ruinesAnnoncees: {},
+    blocus: {},
+    jungle: {},
     worldMapOpen: false,
     lieuOuvert: false,
     enSceneDepuis: null,
@@ -1075,6 +1106,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     prochainId: 1,
     suiteDesBrouillons: { graine: 0, rang: 0 },
     creation: null,
+    levee: null,
     partyPos: { x: 0, y: 0 },
     lightLevel: null,
     flags: {},

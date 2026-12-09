@@ -38,12 +38,12 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn, avecLaBataille } from './monde/combatants';
+import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { adversairesADistraire, adversairesDuBattement, availableAttacks, testsDuDistraireEnAttente } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
-import { patientsDeLInfirmerie, plaiesDeLOperation } from './acteDeSoin';
+import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf, libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
@@ -60,7 +60,7 @@ export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
  *  des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
-/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`patientsDeLInfirmerie`). #6145 */
+/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
 export type IdDeHerosPlace = string;
@@ -152,6 +152,8 @@ export type IdDeRangeeDeSite = string;
 export type IdDeFouille = string;
 /** Un objet du catalogue (`trappings.json`). */
 export type IdDObjetDuCatalogue = string;
+/** Une sorte d'établissement du catalogue (`lieux-services.json`). */
+export type IdDeSorteDEtablissement = string;
 /** Un Atout ou un Défaut qu'un ouvrage d'Artisanat peut viser (`qualitesDArtisanat`). */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
@@ -260,7 +262,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -328,7 +330,7 @@ export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
-  IdDePatient: { mot: 'id de patient', lire: (s) => ids(patientsDeLInfirmerie(s)), nom: (s) => parLabel(patientsDeLInfirmerie(s)) },
+  IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
@@ -439,6 +441,7 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(collectionDuCatalogue('citesTemples', catalogueDu(s)).flatMap((r) => r.fouilles)),
     nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
   },
+  IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',
     lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),

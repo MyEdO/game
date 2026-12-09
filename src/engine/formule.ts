@@ -144,6 +144,17 @@ export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureD
   return evaluer<never>(f, referentDe(ref, cat), (t) => t, undefined, undefined, undefined, undefined, cat);
 }
 
+/** Un terme lu sur un acteur évalué dans une quantité sans acteur : anomalie de grammaire, jamais un 0 muet. MyEdO/game#6498 */
+function acteurNonLie(): never {
+  throw new Error(`MyEdO/game#6498 — terme lu sur un acteur évalué dans une quantité sans acteur (formuleSansActeurSchema).`);
+}
+
+/** Valeur d'une quantité sans acteur (`formuleSansActeurSchema`) : aucun RNG, aucun référent ; un terme qui en lit un lève
+ *  (`acteurNonLie`). MyEdO/game#6498 */
+export function valeurSansActeur(f: FormuleSansTirage, cat: Catalogue = catalogueDuProcessus()): number {
+  return valeurSansTirage(f, { carac: acteurNonLie, bonusDe: acteurNonLie }, cat);
+}
+
 /** Valeur d'un prix lié (`FormuleLiee`) contre son référent : aucun RNG ; une valeur liée encore là n'a pas été tirée,
  *  elle lève (`valeurNonLiee`). */
 export function valeurLiee(f: FormuleLiee, ref: Combatant | Referent, cat: Catalogue = catalogueDuProcessus()): number {

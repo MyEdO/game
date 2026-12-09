@@ -57,6 +57,9 @@ function fichiersDuPerimetre(): { rel: string; code: string }[] {
   return readCorpus([NOYAU]).map(({ rel, text }) => ({ rel, code: text }));
 }
 
+/** Les sources où un import du noyau trouve ses tableaux de vocabulaire : le noyau et les schémas qu'il importe. */
+const sourcesDuVocabulaire = detenteur(() => new Map(readCorpus([NOYAU, dossierDe('schemas')]).map(({ rel, text }) => [rel, text])));
+
 /** Le code SANS ses commentaires, lignes préservées — mesure COMMUNE aux deux bras (matières et
  *  semence de terrain) : une réf en prose n'est jamais une émission, quel que soit le vocabulaire.
  *  La coupe vient de la primitive de garde (`codeSeul`, `scripts/guards/lib/commentPoison.mjs`), qui
@@ -157,7 +160,8 @@ const tableauxDeVocabulaire = (src: string): Map<string, string> =>
   );
 
 /** Les tableaux de vocabulaire qu'une source IMPORTE d'un module relatif (`import { X } from './m'`),
- *  lus dans le corpus du noyau. Sans contexte de corpus, une source synthétique est lue seule. */
+ *  lus dans le corpus du noyau et des schémas qu'il importe (`sourcesDuVocabulaire`). Sans contexte de corpus, une
+ *  source synthétique est lue seule. */
 type ContexteDeVocabulaire = { rel: string; sources: ReadonlyMap<string, string> };
 
 const vocabulairesImportes = (src: string, contexte?: ContexteDeVocabulaire): string[] => {
@@ -188,14 +192,13 @@ const vocabulaireDeclare = (src: string, contexte?: ContexteDeVocabulaire): Reco
   const mots = (listes: Iterable<string>) => new Set([...listes].flatMap(membresDUnion));
   return {
     union: mots([...src.matchAll(/\btype\s+\w+\s*=\s*([^;{}]*?);/g)].map((m) => m[1]).filter(estUnVocabulaire)),
-    tableau: mots(tableauxDeVocabulaire(src).values()),
-    importe: mots(vocabulairesImportes(src, contexte)),
+    tableau: mots([...tableauxDeVocabulaire(src).values(), ...vocabulairesImportes(src, contexte)]),
   };
 };
 
 /** Les trois FORMES de vocabulaire déclaré (`vocabulaireDeclare`), chacune son neutraliseur : chacune rougit SEULE
  *  quand son site meurt. */
-type FormeDeVocabulaire = 'union' | 'tableau' | 'importe';
+type FormeDeVocabulaire = 'union' | 'tableau';
 
 /** Les littéraux de `code` qui sont des `mots` d'un vocabulaire, vidés. */
 const blanchitLesMots = (code: string, mots: Set<string>) =>
@@ -206,8 +209,8 @@ const blanchitLesMots = (code: string, mots: Set<string>) =>
  * que plus aucun site du PÉRIMÈTRE n'exerce est une exemption morte, et le test de vie le rend ROUGE.
  * Aucun nom de fichier, aucune ligne : c'est la FORME qui dit qu'un littéral n'est pas un id de sol.
  *  - le VOCABULAIRE DÉCLARÉ (`vocabulaireDeclare`), une entrée par forme : union de type du fichier
- *    (capacité d'arête, résultat de dépilage…), tableau `as const` exporté du fichier, tableau `as const`
- *    importé (pièce d'arête) ;
+ *    (capacité d'arête, résultat de dépilage…), tableau `as const` exporté du fichier ou importé (pièce
+ *    d'arête) ;
  *  - une UNION de littéraux ÉCRITE EN PLACE (paramètre, champ) qui porte AU MOINS un membre hors du
  *    registre des sols : elle DÉCLARE un vocabulaire propre, elle n'émet pas. Une union dont TOUS les
  *    membres sont des ids de terrain est une LISTE RÉCITÉE — même clause qu'au répertoire
@@ -222,8 +225,7 @@ const NEUTRALISEURS_TERRAIN: readonly {
   applique: (code: string, vocabulaires: Record<FormeDeVocabulaire, Set<string>>) => string;
 }[] = [
   { nom: 'VOCABULAIRE d’union déclaré dans le fichier', applique: (code, v) => blanchitLesMots(code, v.union) },
-  { nom: 'VOCABULAIRE d’un tableau `as const` exporté du fichier', applique: (code, v) => blanchitLesMots(code, v.tableau) },
-  { nom: 'VOCABULAIRE d’un tableau `as const` importé', applique: (code, v) => blanchitLesMots(code, v.importe) },
+  { nom: 'VOCABULAIRE d’un tableau `as const`, exporté du fichier ou importé', applique: (code, v) => blanchitLesMots(code, v.tableau) },
   {
     nom: 'UNION de littéraux écrite en place',
     applique: (code) =>
@@ -348,7 +350,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
     const ids = terrains.map((t) => t.id);
     expect(ids.length, 'vocabulaire de terrains VIDE : la garde mesurerait le néant.').toBeGreaterThan(0);
     const fautes: string[] = [];
-    const sources = new Map(fichiers().map(({ rel, code }) => [rel, code]));
+    const sources = sourcesDuVocabulaire();
     for (const f of fichiers()) {
       codeHorsTerrain(f.code, undefined, { rel: f.rel, sources }).split('\n').forEach((l, i) => {
         for (const id of ids) if (citeId(id).test(l)) fautes.push(`${f.rel}:${i + 1} — « ${id} »`);
@@ -374,7 +376,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
   it('chaque neutraliseur du bras TERRAIN est exercé par un site du périmètre (aucune exemption morte)', { timeout: 30_000 }, () => {
     const ids = terrains.map((t) => t.id);
     const cite = (l: string) => ids.some((id) => citeId(id).test(l));
-    const sources = new Map(fichiers().map(({ rel, code }) => [rel, code]));
+    const sources = sourcesDuVocabulaire();
     for (const n of NEUTRALISEURS_TERRAIN) {
       const exerce = fichiers().some((f) => {
         const contexte = { rel: f.rel, sources };

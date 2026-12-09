@@ -7,6 +7,7 @@
  * vit hors du store. Les lectures (outil, sélection, picking, emprise du pinceau) vivent dans
  * `./sceneEditLecture`. NE JAMAIS importer `../ui/` ni `../gameIso/` ici.
  */
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import type { EntreeNommee } from '../data/schemas/source/dossier';
 import {
@@ -100,9 +101,9 @@ import {
   type SeatOccupant,
 } from './monde/seating';
 import { METRES_PER_LEVEL } from './monde/relief';
+import { entityKindSchema } from '../data/schemas/grammaire/entiteDeScene';
 import {
   encounterDefSchema,
-  entityKindSchema,
   PIECES_DE_LA_SCENE,
   PORTEES_DE_LA_RENCONTRE,
   refusDeLEntite,
@@ -191,6 +192,13 @@ function boundedRect(scene: Scene, rect: RectDeCases): RectDeCases {
     w,
     h,
   };
+}
+
+/** Pose la lisière de `scene` (`Scene.lisiere`) à l'id `id` de `lisieres.json`, ou la retire (`null`). MyEdO/game#6459 */
+export function setLisiere(scene: Scene, id: Id<'lisiere'> | null): Scene {
+  const { lisiere: _avant, ...sans } = scene;
+  if (id === null) return _avant ? sans : scene;
+  return _avant?.id === id ? scene : { ...scene, lisiere: { id } };
 }
 
 /** Pose la zone jouable de `scene` au rectangle `rect` plafonné à la grille (`boundedRect`) ; `null`, ou un rectangle qui
@@ -559,11 +567,12 @@ export function toggleDiagonalWall(scene: Scene, x: number, y: number, diag: '\\
 
 /** Forme CANONIQUE compacte d'un segment d'arête : on n'écrit que les champs significatifs (pas de z:0,
  *  pas de door:false, closed sans porte, secret hors porte fermée, fenêtre sur une porte, shuttered sans
- *  fenêtre, allège et suspendu hors croisée franchissable, structure vide) — même convention que `setEdgeWall`. */
+ *  fenêtre, allège et suspendu hors arête franchissable — croisée ou Structure —, structure vide) — même convention que `setEdgeWall`. */
 function normWall(w: WallSeg): WallSeg {
   const porte = porteAuteur(w);
   const secret = secretAuteur(w);
   const fenetre = !porte && !!w.window;
+  const franchissable = !porte && (fenetre || !!w.structure) && !!w.crossable;
   return {
     x: w.x, y: w.y, side: w.side,
     ...(w.z ? { z: w.z } : {}),
@@ -574,9 +583,9 @@ function normWall(w: WallSeg): WallSeg {
     ...(porte && w.closed && secret ? { secret } : {}),
     ...(fenetre ? { window: true } : {}),
     ...(fenetre && w.shuttered ? { shuttered: true } : {}),
-    ...(fenetre && w.crossable ? { crossable: true } : {}),
-    ...(fenetre && w.crossable && w.allege !== undefined ? { allege: w.allege } : {}),
-    ...(fenetre && w.crossable && w.suspendu !== undefined ? { suspendu: w.suspendu } : {}),
+    ...(franchissable ? { crossable: true } : {}),
+    ...(franchissable && w.allege !== undefined ? { allege: w.allege } : {}),
+    ...(franchissable && w.suspendu !== undefined ? { suspendu: w.suspendu } : {}),
     ...(w.climb ? { climb: w.climb } : {}),
   };
 }

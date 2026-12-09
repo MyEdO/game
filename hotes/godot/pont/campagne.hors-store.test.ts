@@ -5,7 +5,7 @@
  * campagnes remises ; un candidat d'une autre compagnie porte son portrait, et la vue son corps (MyEdO/game#5236).
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { boursesDuGroupe, drainer, erreurDe, suiteDe, table } from './pont.testkit';
+import { boursesDuGroupe, drainer, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { etatInitialDuJeu, pretiresOfferts } from '../../../src/noyau/index';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -141,7 +141,7 @@ describe('jouer une campagne par le pont', () => {
       const geste = (zone: Element[], id: string): unknown => zone.find((e): e is Bouton => e.type === 'bouton' && e.id === id)!.jeu;
       let s = suiteDe(appel('ouvrir', entree));
       s = suiteDe(appel('creation', geste(s.vue.zones['groupe.gestes'], 'creation')));
-      s = suiteDe(appel('creation', geste(s.vue.zones['creation.corps'], 'tirage')));
+      s = fenetresVidees(appel, suiteDe(appel('creation', geste(s.vue.zones['creation.corps'], 'tirage'))));
       appel('quitter');
       return s.vue.zones['creation.corps'].find((e): e is Jet => e.type === 'jet' && e.id === 'tirage')!.resultat!;
     };

@@ -3,7 +3,7 @@
  * pas, l'action de l'auteur s'offre au groupe à sa portée parmi les boutons de `exploration.gestes`, et s'y joue.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { drainer, enFocus, table } from './pont.testkit';
+import { drainer, fenetresVidees, table } from './pont.testkit';
 import type { Bouton } from '../../../src/hote/elements';
 import type { Pont, VueDuPont } from './pont';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -52,7 +52,7 @@ describe('l’action authorée d’une coque terrestre s’offre et se joue par 
     const { pont, appel } = table(stockage, null, { ...contenu, scenarios: [MONTER_A_BORD] });
     ouvert = pont;
     let s = drainer(appel, appel('demarrer', { scenario: 'monter-a-bord', graine: 7 })).suite;
-    while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+    s = fenetresVidees(appel, s);
     expect(offreDeMonter(s.vue), 'hors de portée, rien à offrir').toBeUndefined();
 
     s = drainer(appel, appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 6, y: 5 }] })).suite;

@@ -39,7 +39,8 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { effectiveSkillCharKey, skillBaseValue, soutienDetail, type SupportDetail, type TestDesigne } from './skills';
+import { deBaseParEffet, effectiveSkillCharKey, skillBaseValue, soutienDetail, type SupportDetail, type TestDesigne } from './skills';
+import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
 import { nomDe } from './nom';
@@ -133,6 +134,8 @@ export interface CastInfo extends TestDIncantation {
   skill: { id: 'priere' | 'langue'; spec?: string };
   /** Faut-il comparer le DR au Niveau d'Incantation ? (faux pour les Prières.) */
   requireNI: boolean;
+  /** Le sort dont c'est le Test de lancement (id), lu par `castPenaltyMod`. */
+  sort?: string;
 }
 
 /** Le Test d'Incantation arcanique, Langue (Magick) (LDB 46 l.22-24) — aussi celui de la Dissipation. */
@@ -148,10 +151,8 @@ export function castInfoIsPrayer(spell: SpellLike): boolean {
 
 /** Détermine la branche (et donc la Compétence) selon le sort : Prière vs Sort. `LDB 40 l.13` */
 export function castInfo(spell: SpellLike): CastInfo {
-  if (castInfoIsPrayer(spell)) {
-    return { skill: { id: 'priere' }, requireNI: false };
-  }
-  return incantationArcane();
+  const sort = spell.id === undefined ? {} : { sort: spell.id };
+  return castInfoIsPrayer(spell) ? { skill: { id: 'priere' }, requireNI: false, ...sort } : { ...incantationArcane(), ...sort };
 }
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
@@ -215,10 +216,14 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   return [...(c.castPenalties ?? []), ...passiveCastPenalties(c, cat)];
 }
 
-/** Somme des modificateurs d'incantation actifs (contrecoups : « Langue maladroite −10 »…). */
-export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): number {
+/** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
+ *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
+ *  `sortOuvert` l'ouvre, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
+export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
+  const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);
   let m = 0;
-  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null) m += p.mod;
+  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length)) m += p.mod;
+  if (sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort)) for (const o of ouverts) m += o.mod ?? 0;
   return m;
 }
 
@@ -277,10 +282,12 @@ export function prayerSinLock(c: Combatant, spell: SpellLike, cat: Catalogue = c
 }
 
 /** Talent de la famille de la Prière tentée que le porteur ne possède pas (`featuresOf`, porte de
- *  possession : un Talent suspendu y manque), sinon null. LDB 10 l.109, l.625 */
+ *  possession : un Talent suspendu y manque), sinon null ; un effet `sortOuvert` de cette Prière en tient lieu.
+ *  LDB 10 l.109, l.625 ; Lustria 86 l.82 */
 export function prayerTalentMissing(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): 'beni' | 'invocation' | null {
   const fam = spell.family;
   if (fam !== 'beni' && fam !== 'invocation') return null;
+  if (sortsOuverts(c).some((o) => o.spell === spell.id)) return null;
   return featuresOf(c, cat).some(({ def }) => def.castingKind === fam) ? null : fam;
 }
 
@@ -315,14 +322,14 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
  * (`castingBaseValue`) une fois modulé par les contrecoups actifs (castPenalties) et, EN COMBAT, par
  * l'Avantage (LDB 46 l.125).
  */
-export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur'>, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, test, cat) + castPenaltyMod(c, test.skill.id, cat) + (advantageModLine(c, cat)?.value ?? 0);
+export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'>, cat: Catalogue = catalogueDuProcessus()): number {
+  return castingBaseValue(c, test, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
 /** Valeur TESTÉE d'une Focalisation : le Niveau de Compétence et les contrecoups, sans l'Avantage
  *  (LDB 46 l.125). */
 export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spec?: string }, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, { skill }, cat) + castPenaltyMod(c, skill.id, cat);
+  return castingBaseValue(c, { skill }, cat) + castPenaltyMod(c, skill.id, undefined, cat);
 }
 
 /** LDB 46 l.150-152 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 */
@@ -455,7 +462,7 @@ export function focusSkillFor(c: Combatant, spell: SpellLike) {
  * sur la Caractéristique seule (castingValue, avances 0).
  */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (traitCapability(c.traits, 'spellcaster', cat)) return true;
+  if (traitCapability(c.traits, 'spellcaster', cat) || deBaseParEffet(c, skill.id)) return true;
   return c.skills.some(
     (s) => refCouvre(skill, s) && s.advances >= 1,
   );

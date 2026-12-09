@@ -154,7 +154,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
 
   it('contraction, contagion, déclaration et guérison sur un équipage sans fiche', () => {
     const equipage: PorteurDeMaladies = { id: 'equipage', label: fixtureText('L’équipage'), kind: 'heros', diseases: [] };
-    expect(contractionDue(equipage, 'verole-urticante')).toBe(true);
+    expect(contractionDue(equipage, 'verole-urticante', catalogue)).toBe(true);
     applyContraction(equipage, 'verole-urticante', false, makeRNG(1), undefined, catalogue);
     expect(equipage.diseases!.map((d) => d.phase)).toEqual(['incubation']);
     const dz = equipage.diseases![0];
@@ -166,7 +166,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
     expect(equipage.diseases).toEqual([]);
     expect(cure).toHaveLength(1);
     expect(equipage.diseaseImmunities).toEqual(['verole-urticante']);
-    expect(contractionDue(equipage, 'verole-urticante')).toBe(false);
+    expect(contractionDue(equipage, 'verole-urticante', catalogue)).toBe(false);
   });
 
   it('le Rhume commun mue en Pneumonie au même jour en pas d’une journée ou d’une heure (EDOC 08 l.122)', () => {

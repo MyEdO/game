@@ -8,6 +8,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import { CAP_IDENTITE_PROP } from '../../data/schemas/props.types';
 import { noeudDuChamp } from '../../data/schemas/validate';
+import { tableTotale } from '../../lib/tableTotale';
 import { serializeDataset } from '../../data/schemas/serialize';
 import { BUILD_NEUTRE } from '../../lib/corpulence';
 import { ecartsDeCleDElement, libelleDeCleDElement } from './cleDElement';
@@ -67,14 +68,14 @@ const cat = catalogueDeTest({
   'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.2, st: 1.1, legs: 0.9 }],
   'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de test', gabarit: { id: GABARIT } }],
   'garde-robe.json': [
-    { ...gardeRobe, id: TETE, kind: 'tete', label: 'Tête de test' },
+    { ...gardeRobe, id: TETE, kind: 'tete', label: 'Tête de test', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
     { ...gardeRobe, id: COIFFURE, kind: 'coiffure', label: 'Coiffure de test' },
     { ...gardeRobe, id: COIFFURE_DE_TENUE, kind: 'coiffure', label: 'Coiffure de tenue' },
     { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', coiffure: { id: COIFFURE_DE_TENUE } },
-    { ...gardeRobe, id: CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
-    { ...gardeRobe, id: CEINTURE, kind: 'piece', label: 'Ceinture de test', categorie: 'accessoire', emplacement: { id: FLANC } },
-    { ...gardeRobe, id: GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
-    { ...gardeRobe, id: PLASTRON, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
+    { ...gardeRobe, id: CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement', rang: 10 },
+    { ...gardeRobe, id: CEINTURE, kind: 'piece', label: 'Ceinture de test', categorie: 'accessoire', rang: 10, emplacement: { id: FLANC } },
+    { ...gardeRobe, id: GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement', rang: 10 },
+    { ...gardeRobe, id: PLASTRON, kind: 'piece', label: 'Plastron de test', categorie: 'armure', rang: 10, localisations: ['corps'] },
     { ...gardeRobe, id: VARIANTE, kind: 'variante', label: 'Ceinture brodée', piece: { id: CEINTURE } },
     { ...gardeRobe, id: 'composition-uniforme', kind: 'ensemble', label: 'Uniforme de test', habille: { type: 'tenue', id: TENUE }, pieces: [CHEMISE] },
     { ...gardeRobe, id: 'composition-ensemble', kind: 'ensemble', label: 'Ensemble de test', habille: { type: 'trapping', id: OBJET_VETU }, pieces: [GANTS] },
@@ -144,6 +145,43 @@ describe('porteeDeComposition', () => {
     expect(porteeDeComposition(composition, cat)).not.toHaveProperty('palette');
   });
 
+  it('revêt les pièces de la tenue sous ses variantes, chacune recouverte par celle de la composition (#6434)', () => {
+    const BRODEE = 'composition-chemise-brodee' as Id<'gardeRobe', 'variante'>;
+    const RAPIECEE = 'composition-chemise-rapiecee' as Id<'gardeRobe', 'variante'>;
+    const gardeRobe = [
+      ...cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, variantesPieces: { [CHEMISE]: { id: BRODEE } } } : e)),
+      { type: 'garde-robe', id: BRODEE, kind: 'variante', label: 'Chemise brodée', piece: { id: CHEMISE } },
+      { type: 'garde-robe', id: RAPIECEE, kind: 'variante', label: 'Chemise rapiécée', piece: { id: CHEMISE } },
+    ] as const;
+    const catalogue = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': gardeRobe });
+    const chemise = (c: Composition) => porteeDeComposition(c, catalogue).portees.find((p) => p.par?.id === TENUE)?.cle;
+    expect(chemise(composition)).toEqual({ champ: 'piece', id: BRODEE, racine: CHEMISE });
+    expect(chemise({ ...composition, variantesPieces: { [CHEMISE]: { id: RAPIECEE } } })).toEqual({ champ: 'piece', id: RAPIECEE, racine: CHEMISE });
+  });
+
+  it('porte chaque pièce, de sa tenue, de ses pièces ou d’un objet, sous la variante de la tenue de sa race, par-dessus la sienne (#6464)', () => {
+    const TENUE_DE_RACE = 'composition-tenue-de-race' as Id<'gardeRobe', 'tenue'>;
+    const variante = (piece: Id<'gardeRobe', 'piece'>, de: string) => ({ type: 'garde-robe', id: `${piece}-${de}` as Id<'gardeRobe', 'variante'>, kind: 'variante', label: `Variante ${de}`, piece: { id: piece } }) as const;
+    const variantes = (de: string) => tableTotale([CHEMISE, CEINTURE, GANTS], (piece) => ({ id: variante(piece, de).id }));
+    const catalogue = catalogueDeTest({ ...livreDe(cat),
+      'raceAppearance.json': cat['raceAppearance.json'].map((e) => (e.id === RACE ? { ...e, tenue: { id: TENUE_DE_RACE } } : e)),
+      'garde-robe.json': [
+        ...cat['garde-robe.json'],
+        { type: 'garde-robe', id: TENUE_DE_RACE, kind: 'tenue', label: 'Tenue de race de test', variantesPieces: variantes('de-race') },
+        ...[CHEMISE, CEINTURE, GANTS].flatMap((piece) => [variante(piece, 'de-race'), variante(piece, 'de-composition')]),
+      ] });
+    const { portees } = porteeDeComposition({ ...composition, objets: [OBJET_VETU], variantesPieces: variantes('de-composition') }, catalogue);
+    const racines = new Set<string>([CHEMISE, CEINTURE, GANTS]);
+    expect(portees.flatMap(({ cle }) => (cle.champ === 'piece' && cle.racine && racines.has(cle.racine) ? [cle.id] : [])))
+      .toEqual([`${CHEMISE}-de-race`, `${CEINTURE}-de-race`, `${GANTS}-de-race`]);
+  });
+
+  it('ne porte pas la pièce d’un objet que masque sa tenue, et porte les autres (#6455)', () => {
+    const masquee = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, masque: [PLASTRON] } : e)) });
+    const { portees } = porteeDeComposition({ ...composition, objets: [ARMURE, OBJET_VETU] }, masquee);
+    expect(portees.filter((p) => p.cle.champ === 'piece' && p.par?.type === 'trapping').map((p) => [p.cle.id, p.par?.id])).toEqual([[GANTS, OBJET_VETU]]);
+  });
+
   it('lit la coiffure et les couleurs de la tenue entre les valeurs de la race et celles de la composition', () => {
     const race = { ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { yeux: { id: YEUX } } };
     const gardeRobe = cat['garde-robe.json'].map((e) => e.kind === 'tenue' && e.id === TENUE
@@ -189,9 +227,9 @@ describe('porteeDeComposition', () => {
     expect(lue.portees.filter((p) => p.par?.id === LAME)).toEqual([]);
   });
 
-  it('garde la catégorie et le point de la pièce dont la variante apporte son libellé (#3446)', () => {
+  it('garde la catégorie, le point et la racine de la pièce dont la variante apporte son libellé (#3446)', () => {
     const lue = porteeDeComposition({ ...composition, variantesPieces: { [CEINTURE]: { id: VARIANTE } } }, cat);
-    expect(lue.portees).toContainEqual({ cle: { champ: 'piece', id: VARIANTE }, label: 'Ceinture brodée', point: FLANC });
+    expect(lue.portees).toContainEqual({ cle: { champ: 'piece', id: VARIANTE, racine: CEINTURE }, label: 'Ceinture brodée', point: FLANC });
     expect(lue.portees).toContainEqual({
       cle: { champ: 'piece', id: CHEMISE }, label: 'Chemise de test', par: { type: 'tenue', id: TENUE, label: 'Uniforme de test' },
     });

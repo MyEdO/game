@@ -45,6 +45,7 @@ import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './fait
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
+import type { GroupeEnRoute } from './travelStages';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
@@ -53,10 +54,12 @@ import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
-import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type MondeEnLecture } from './factions';
-import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import { faveursDuesDe } from './favor';
+import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -78,7 +81,7 @@ export interface TemporalCondition {
 export interface EffectOp {
   type: 'ops';
   ops: GameOp[];
-  on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
+  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
   /** Cible de scène explicite portant sur les membres hors scène. */
   portee?: 'compagnie';
@@ -129,14 +132,16 @@ const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
 export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues' | 'sortsConnus';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef;
+ *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`),
+ *  la valeur d'une Compétence (`ActorView.competence`) ou l'Indice d'un Trait (`ActorView.indicesDesTraits`). */
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef
+  | { who: ActorRef; skill: { id: string } } | { who: ActorRef; trait: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -155,6 +160,15 @@ export interface ActorView {
   blessuresRecues?: number;
   /** Caractéristiques EFFECTIVES (toutes), lues par la Condition `compare` via `{who, characteristic}` (+ `bonus`). */
   chars: Record<CharKey, number>;
+  /** La valeur d'une Compétence par son id, la meilleure sur ses spécialisations (`skillBaseValue`) : sa Caractéristique
+   *  pour une Compétence de Base sans instance, 0 pour une Compétence Avancée non possédée (`possesses`) ; lue par la
+   *  Condition `compare` via `{who, skill}`. LDB 09 l.25, l.30 */
+  competence: (id: string) => number;
+  /** Indice de chaque Trait porté, le plus haut de ses instances (`indiceDuTrait`), lu par la Condition `compare` via
+   *  `{who, trait}` : 0 pour un Trait que l'acteur ne porte pas. */
+  indicesDesTraits: Record<string, number>;
+  /** Nombre de sorts connus (`Combatant.spells`), lu par la Condition `compare` via `{who, field:'sortsConnus'}`. */
+  sortsConnus: number;
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`
    *  (Cœur vaillant `braveheart`…). Absent → toute capacité vaut 0. */
   capabilities?: Record<string, number>;
@@ -207,8 +221,13 @@ export interface ConditionCtx {
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
-   *  par les Conditions `tenant`, `presente`, `attitude` et `position`. Absente → elles sont fausses. #5473 ; #5474 */
+   *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle` et `faveurDue`.
+   *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
+  /** Le groupe en route (`GroupeEnRoute`), lu par les Conditions `mouvementDuGroupe` et `groupeEnSelle`. Absent → elles
+   *  sont fausses. EDOC 08 l.25 ; MyEdO/game#6498 */
+  enRoute?: GroupeEnRoute;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -292,6 +311,13 @@ export function flagTerms(expr: string): { flag: string; negated: boolean }[] {
     .map((c) => (c.startsWith('!') ? { flag: c.slice(1), negated: true } : { flag: c, negated: false }));
 }
 
+/** Le lieu de la carte de l'état que désigne une Condition de lieu : son `lieu`, sinon le lieu évalué du monde
+ *  (`MondeEnLecture.lieuEvalue`) ; `undefined` sans l'un ni l'autre, ou hors de la carte. MyEdO/game#5480 */
+function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLecture | undefined): CarteTenue['places'][number] | undefined {
+  const id = (lieu && refDeLieuDe(lieu).lieu) ?? monde?.lieuEvalue;
+  return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
+}
+
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
     case 'always': return true;
@@ -330,6 +356,15 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
       return designe !== undefined && memeTenant(tenantDe(ctx.monde, refDeLieuDe(cond.lieu)), designe);
     }
+    case 'dirigeant': {
+      const monde = ctx.monde;
+      const lieu = lieuDeLaCondition(cond.lieu, monde);
+      if (!lieu || !monde) return false;
+      const auLieu: ConditionCtx = { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } };
+      const sieges = collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.siege && evalCondition(s.siege.tenueSi, auLieu, cat)).map((s) => s.id);
+      const vacants = structuresVacantes(lieu, monde);
+      return etablissementsBatis(lieu, sieges, monde.cat).some((sv) => !vacants.has(sv.id) && tenuParLeGroupe(monde, tenantDe(monde, { lieu: lieu.id, etablissement: sv.id })));
+    }
     case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
     case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
     case 'position': {
@@ -338,6 +373,47 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const voulu = refDeLieuDe(cond.lieu);
       return voulu.etablissement === undefined ? ici.lieu === voulu.lieu : cleDuNoeud(ici) === cleDuNoeud(voulu);
     }
+    case 'etablissements': {
+      const monde = ctx.monde;
+      const lieu = lieuDeLaCondition(cond.lieu, monde);
+      if (!lieu || !monde) return false;
+      const vacants = cond.enFonction ? structuresVacantes(lieu, monde) : new Set<string>();
+      return etablissementsBatis(lieu, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)).length >= cond.min;
+    }
+    case 'croissance': {
+      const monde = ctx.monde;
+      const lieu = lieuDeLaCondition(cond.lieu, monde);
+      const croissance = lieu && monde && croissanceDuLieu(lieu, monde.cat);
+      if (!lieu || !monde || croissance?.id !== cond.croissance.id) return false;
+      if (cond.palier === undefined) return true;
+      const palier = croissance.paliers.find((p) => p.id === cond.palier);
+      return !!palier && evalCondition(palier.prerequis, { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } }, cat);
+    }
+    case 'ravitaillement': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ravitaillementDuLieu(lieu, ctx.monde!) >= cond.min;
+    }
+    case 'contenanceAFlot': return (ctx.monde?.contenanceAFlot ?? 0) >= cond.min;
+    case 'interlude': return ctx.monde?.enInterlude === true;
+    case 'mecene': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ctx.monde!.mecenes[lieu.id] !== undefined;
+    }
+    case 'mouvementDuGroupe': return !!ctx.enRoute && applyCompareOp(ctx.enRoute.mouvementMin, cond.op, cond.value);
+    case 'groupeEnSelle': return ctx.enRoute?.enSelle === true;
+    case 'faveurDue': {
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
+    }
+    case 'blocus': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ctx.monde!.blocus[lieu.id] === true;
+    }
+    case 'jungle': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+    }
+    case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
       return v !== undefined && (cond.value === undefined || v === cond.value);
@@ -349,6 +425,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         if (!a) return undefined;
         if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
         if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
+        if ('skill' in sel) return a.competence(sel.skill.id);
+        if ('trait' in sel) return a.indicesDesTraits[sel.trait.id] ?? 0;
         return a[sel.field];
       };
       const lhs = read(cond.subject);

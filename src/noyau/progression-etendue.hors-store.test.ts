@@ -166,8 +166,8 @@ describe('Cartographie à deux (EDOC 8 l.161) : la barre de chaque rangée suit 
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto('a'), carto('b')],
-      travelPlan: { routeId: 'r', km: 24, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
-    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete');
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
+    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const [a, b] = ['a', 'b'].map((id) => batch.participants!.find((p) => p.id === id)!);
     a.result = { roll: 90, target: a.target!, sl: drFixe(-1), success: verdictFixe(false) };

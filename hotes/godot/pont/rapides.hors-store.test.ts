@@ -6,7 +6,7 @@
  * libre ; la fin du tour porte la sienne ; aucun autre bouton de l'écran n'en porte.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { drainer, table, type Reponse, enFocus, gestesDessines } from './pont.testkit';
+import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import { CLIC_DU_CHAMP, findSpellById } from '../../../src/noyau/index';
 import { TOUCHES_RAPIDES, type Appel, type Bouton, type Choix, type Ligne } from '../../../src/hote/elements';
 import { type Suite } from './pont';
@@ -16,25 +16,13 @@ const { appel } = table();
 const jouer = (r: Reponse): Suite => drainer(appel, r).suite;
 afterEach(() => { appel('quitter'); });
 
-/** Joue le geste que l'Entrée jouerait, ou la première valeur ouverte d'un choix de la fenêtre, tant qu'une fenêtre tient
- *  la main. */
-function viderLesFenetres(suite: Suite): Suite {
-  for (let pas = 0; suite.vue.projection.fenetre; pas++) {
-    expect(pas, 'les fenêtres se vident').toBeLessThan(20);
-    const g = gestesDessines(suite.vue);
-    const b = g.find((x): x is Bouton => x.type === 'bouton' && x.focus) ?? g.flatMap((x) => (x.type === 'choix' ? x.valeurs : [])).find((v) => !v.refus)!;
-    suite = jouer(appel('jouer', b.jeu));
-  }
-  return suite;
-}
-
 const rapides = (suite: Suite): (Bouton | Ligne)[] => suite.vue.zones['combat.rapides'];
 const boutons = (suite: Suite): Bouton[] => rapides(suite).filter((e): e is Bouton => e.type === 'bouton');
 
 describe('les emplacements rapides par le pont', () => {
   it('les sorts aux rangs, le geste d’une case arme son sort, une case refusée reste à son rang', () => {
-    viderLesFenetres(jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
-    let suite = viderLesFenetres(jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
+    fenetresVidees(appel, jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
+    let suite = fenetresVidees(appel, jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
     const actif = suite.vue.projection.combat!.actif!.id;
     const sorts = suite.vue.zones['combat.offres'].find((c): c is Choix => c.id === 'offre/incantation')!.valeurs;
     expect(sorts.length, 'la Haute Sorcière connaît plus de six sorts').toBeGreaterThan(6);
@@ -65,7 +53,7 @@ describe('les emplacements rapides par le pont', () => {
     expect(rapides(suite), 'ni aucune case : les emplacements rapides se retirent avec les offres').toEqual([]);
 
     suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));
-    suite = viderLesFenetres(suite);
+    suite = fenetresVidees(appel, suite);
     expect(suite.vue.projection.combat!.actif!.action, 'l’Action est prise').toBe('prise');
     expect(boutons(suite).map((b) => b.libelle), 'au retour, l’Action prise, les cases à leur rang').toEqual(libelles);
     expect(boutons(suite).every((b) => b.refus !== null), 'chacune refusée avec sa raison').toBe(true);
@@ -79,8 +67,8 @@ describe('les emplacements rapides par le pont', () => {
       : x && typeof x === 'object'
         ? [...((x as { type?: unknown }).type === 'bouton' ? [x as Bouton] : []), ...Object.values(x).flatMap(tousLesBoutons)]
         : []);
-    viderLesFenetres(jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
-    let suite = viderLesFenetres(jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
+    fenetresVidees(appel, jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
+    let suite = fenetresVidees(appel, jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
     const libres = new Set<string>();
     for (let tour = 0; tour < 4 && suite.vue.projection.combat; tour++) {
       const cases = rapides(suite);
@@ -90,8 +78,8 @@ describe('les emplacements rapides par le pont', () => {
       expect(fin.touche, 'la fin du tour porte la sienne').toBe('fin_de_tour');
       const autres = tousLesBoutons(suite.vue.zones).filter((b) => b !== fin && !cases.includes(b) && b.touche !== null);
       expect(autres.map((b) => b.id), 'aucun autre bouton de l’écran ne porte de touche').toEqual([]);
-      suite = viderLesFenetres(jouer(appel('jouer', fin.jeu)));
-      if (suite.vue.projection.combat?.finDeTourArmee) suite = viderLesFenetres(jouer(appel('jouer', suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).find((b) => b.id === 'fin-de-tour')!.jeu)));
+      suite = fenetresVidees(appel, jouer(appel('jouer', fin.jeu)));
+      if (suite.vue.projection.combat?.finDeTourArmee) suite = fenetresVidees(appel, jouer(appel('jouer', suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).find((b) => b.id === 'fin-de-tour')!.jeu)));
     }
     expect(libres.size, 'une case libre a été vue, sa touche à son rang').toBeGreaterThan(0);
   });

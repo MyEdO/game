@@ -37,6 +37,10 @@ const signe = (id: string, min: number, max: number, o: Partial<Signe> = {}): Si
   dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence', ...o,
 });
 
+/** Une variante d'une rangée à sous-tirage : sa plage, son sous-tirage et ses effets, sans les champs imprimés de la rangée. */
+const variante = (id: string, min: number, max: number, sub: NonNullable<Signe['sub']>, ops?: Signe['ops']): Signe =>
+  ({ id, label: id, min, max, sub, source, ...(ops ? { ops } : {}) });
+
 const carriere = (id: Carriere['id'], classe: Carriere['class']['id'], o: Partial<Carriere> = {}): Carriere =>
   ({ id, type: 'careers', label: id, class: { id: classe }, races: ['humain', 'halfling'], source, ...o });
 
@@ -71,8 +75,9 @@ export const LIVRE_DE_CREATION = {
     entries: [
       signe('signe-a-caracteristiques', 1, 5, { ops: [{ op: 'charMod', characteristic: 'sociabilite', mod: 2 }, { op: 'charMod', characteristic: 'intelligence', mod: -3 }] }),
       signe('signe-a-talent', 6, 8, { ops: [{ op: 'charMod', characteristic: 'force-mentale', mod: -3 }, { op: 'grantTalent', talent: { id: 'chanceux' } }] }),
-      signe('signe-variante-a', 9, 10, { sub: { min: 1, max: 2 } }),
-      signe('signe-variante-b', 9, 10, { sub: { min: 3, max: 4 }, ops: [{ op: 'grantTalent', talent: { id: 'maitre-artisan', choix: true } }] }),
+      signe('signe-a-variantes', 9, 10),
+      variante('signe-variante-a', 9, 10, { min: 1, max: 2 }),
+      variante('signe-variante-b', 9, 10, { min: 3, max: 4 }, [{ op: 'grantTalent', talent: { id: 'maitre-artisan', choix: true } }]),
     ],
   },
   'classes.json': [

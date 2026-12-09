@@ -368,7 +368,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Rouvre l'écran du lieu où se tient le groupe (`lieuFlow`). */
   ouvrirLeLieu: () => void;
   /** PREND l'offre `offre` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut
-   *  celle du groupe (`prendreUneOffre`). Refus DIT par `refusDePrendreLOffre` (`lieuFlow.ts`), le verdict du geste de
+   *  celle du groupe (`conclureLaPrise`). Refus DIT par `refusDePrendreLOffre` (`lieuFlow.ts`), le verdict du geste de
    *  l'écran du lieu et des achats d'interlude. #5477 */
   prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService, compagnie?: IdDeCompagnie) => void;
   /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */

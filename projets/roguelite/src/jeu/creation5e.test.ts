@@ -1,20 +1,25 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  ESPECES_RECRUTEES,
   nouvellePartie,
   recrue,
   PROFILS,
   type Heros,
   type Profil,
 } from './index';
-import { makeRNG, planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite, tirerUneEspece } from '../noyau';
-import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, races, especesOffertes } from '../../../../src/noyau';
+import { planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite } from '../noyau';
+import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, races, rangeesDuTirageDEspece, recrueDeLaCarriere } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
-/** Les espèces que `tirerUneEspece` donne à la carrière de `p`, sur 300 tirages. */
-const especesDe = (p: Profil) => [...new Set(Array.from({ length: 300 }, (_, i) => tirerUneEspece(makeRNG(i), p.id, ESPECES_RECRUTEES)))];
+/** Le poids de chaque espèce au tirage d'une recrue de carrière `carriere` : ses faces du dé (`rangeesDuTirageDEspece`). */
+function poids(carriere: string): Record<string, number> {
+  const compte: Record<string, number> = {};
+  for (const r of rangeesDuTirageDEspece(recrueDeLaCarriere(brouillonDeLaPartie(0, 0), carriere))) for (const id of r.ids) compte[id] = (compte[id] ?? 0) + r.max - r.min + 1;
+  return compte;
+}
+/** Les espèces que le tirage peut donner à la recrue de `p`. */
+const especesDe = (p: Profil) => Object.keys(poids(p.id));
 
 /** Les recrues de `p` que le relais d'une partie tire jusqu'à en avoir une de chaque espèce de `especesDe(p)`. */
 function recruesDe(p: Profil): Heros[] {
@@ -42,25 +47,11 @@ describe('recrues : la création 5e du noyau', () => {
     expect(e.candidats.every((h) => h.c.progression === '5e')).toBe(true);
   });
 
-  it('les espèces du roguelite sont offertes au brouillon 5e (`especesOffertes`). CRB 006 l.5', () => {
-    const offertes = especesOffertes(brouillonDeLaPartie(1, 0)).map((s) => s.id);
-    expect(offertes).toEqual(expect.arrayContaining([...ESPECES_RECRUTEES]));
-  });
-
   it('l’espèce d’une recrue se tire au poids de la table des espèces du CRB, parmi celles dont la colonne offre sa carrière. CRB 006 l.11-17 ; CRB 013 l.23-100', () => {
-    const tirage = (carriere: string) => {
-      const compte: Record<string, number> = {};
-      for (let face = 1, fin = false; !fin; face++) {
-        const rng = { int: (min: number, max: number) => { fin = face >= max; return Math.min(face, max) + min - 1; } };
-        const e = tirerUneEspece(rng, carriere, ESPECES_RECRUTEES);
-        compte[e] = (compte[e] ?? 0) + 1;
-      }
-      return compte;
-    };
-    expect(tirage('soldat')).toEqual({ 'humains-reiklander': 90, halflings: 4, nains: 4 });
-    expect(tirage('duelliste')).toEqual({ 'humains-reiklander': 90, nains: 4 });
-    expect(tirage('tueur')).toEqual({ nains: 4 });
-    expect(tirage('nonne')).toEqual({ 'humains-reiklander': 90 });
+    expect(poids('soldat')).toEqual({ 'humains-reiklander': 90, halflings: 4, nains: 4, 'hauts-elfes': 1, 'elfes-sylvains': 1 });
+    expect(poids('duelliste')).toEqual({ 'humains-reiklander': 90, nains: 4, 'hauts-elfes': 1 });
+    expect(poids('tueur')).toEqual({ nains: 4 });
+    expect(poids('nonne')).toEqual({ 'humains-reiklander': 90 });
   });
 
   it('PROFILS × espèces : la recrue au niveau du profil en 5e ; portée au niveau suivant par son plan, ses PX exacts et ses cases au seuil de chaque niveau passé ; portée par un budget, un reliquat sous le coût de l’étape suivante. CRB 018 l.21-25 ; CRB 048 l.45', () => {

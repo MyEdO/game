@@ -97,7 +97,7 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
       delete pose.argDifficulty;
       return diff ? { ...pose, difficulte: diff } : pose;
     }
-    if (op.op === 'exposeDisease' && op.disease.id === ARG_TEMPLATE) {
+    if (op.op === 'exposeDisease' && 'id' in op.disease && op.disease.id === ARG_TEMPLATE) {
       return arg === undefined ? null : { ...op, disease: { id: arg } };
     }
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {

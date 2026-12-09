@@ -47,6 +47,7 @@ import {
   type MapRoute,
   type WorldMap,
   decalageMeteoDeLaRoute,
+  profilDeVoyageDeLaRoute,
 } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
@@ -83,10 +84,13 @@ import { deDeLaTableTiree, facesDuDe, tableOuverte, type BandeOuverte, type Port
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type Season, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
-import { buildStageSteps, buildWeatherResistanceSteps, groupeAuxAguets, type StageContext } from './travelPostes';
+import {
+  buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, etapesDuTrajet, groupeAuxAguets,
+  suffixeDEtape, type StageContext,
+} from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
-import { rollSansPilote, monoStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
+import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
 import { t } from '../i18n';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
@@ -138,10 +142,10 @@ export interface TravelRecapDay {
   /** FLEUVE : l'instantané du jour clos. */
   river?: import('./riverVoyageFlow').RiverRecapChrome;
   /** MÉTÉO d'Étape (EDOC 8 l.50) = CONTEXTE DU JOUR (arbitrage user 2026-07-11 : « elle doit juste
-   *  s'afficher dans un écart lié à la journée », plus de pas de cascade). `id` = la météo du jour, publiée
+   *  s'afficher dans un écart lié à la journée », plus de pas de cascade). `id` = la météo de l'Étape en cours, publiée
    *  (`journeeEnVue`) ; `roll` = d100 INTERNE, jamais publié (« y'a que le MJ qui voit le jet de météo »). */
   weather?: { id: import('../engine/travelStages').Weather; roll: number };
-  /** « Plein air » réussi à l'Étape de ce jour (EDOC 08 l.141). */
+  /** « Plein air » réussi à l'Étape en cours ce jour (EDOC 08 l.141). */
   pleinAir?: true;
 }
 
@@ -199,10 +203,15 @@ export interface TravelPlan {
   /** Postes d'Activité de l'Étape : un héros → ≤1 Activité (EDOC 8). Initialisé depuis les rôles
    *  PERSISTANTS (`travelRole`) au départ, réutilisé chaque Étape (0 ré-assignation par jour). */
   postes?: Record<string, StagePosting>;
+  /** Le nombre d'Étapes du trajet (`etapesDuTrajet`), fixé au départ sous la règle `voyage-etapes`, jamais recalculé en
+   *  route. EDOC 08 l.9, l.23, l.25 */
+  etapes?: number;
+  /** Combien d'Étapes du trajet sont ouvertes (`etapesDuJour`). EDOC 08 l.9 */
+  etapesOuvertes?: number;
   /** Cumul du Test ÉTENDU de cartographie (Établir des cartes, EDOC 8 l.161) — cf. `extendedTestStep`. */
   extendedProgress?: number;
   /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
-   *  versé au `mod` de l'étape `etape-meteo` du jour suivant (`buildTravelDayCascade`) et effacé par son applier : servi
+   *  versé au `mod` de l'étape `etape-meteo` de la prochaine Étape ouverte (`etapesDuJour`) et effacé par son applier : servi
    *  une fois, perdu avec le trajet. EDOC 08 l.230 */
   prochaineMeteo?: { mod: number };
   /** La bête en selle qui s'est enfuie (`Possession.uid`), posée par l'op du groupe `montureEnFuite` et effacée quand elle
@@ -218,9 +227,8 @@ export interface TravelPlan {
   /** État FLUVIAL du trajet (route `river` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
   river?: import('./riverVoyageFlow').RiverVoyageState;
-  /** CONTEXTE TRANSITOIRE de l'Étape EDOC en cours (météo/saison/postes accumulés) — posé par
-   *  `buildStageSteps`, lu par les appliers de poste/exposition, effacé à la clôture du jour. Jamais
-   *  persisté au-delà d'une journée. */
+  /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
+   *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 08 l.9, l.90 */
   stage?: StageContext;
   /** CONTEXTE TRANSITOIRE du JOUR terrestre EN COURS (posé par `buildTravelDayCascade`, lu et effacé par
    *  `continueTravelDayAfterCascade`) : ce que la clôture de la cascade `travelDay` relit pour enchaîner
@@ -502,6 +510,8 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
   if (refus !== null || mode !== 'mer') return refus;
+  // Lustria 87 l.75
+  if (s.blocus[from.id]) return t('tf.refusBlocus');
   const { vessel } = s;
   if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return t('port.pasAQuai');
   return refusDuDepartEnMer(() => s);
@@ -609,6 +619,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     ...(allure ? { allure } : {}),
     // Postes initialisés depuis les rôles PERSISTANTS (`travelRole`) — réutilisés chaque Étape (EDOC 8).
     postes: regle('voyage-etapes', catalogue) ? stageAssignmentFromRoles(party) : undefined,
+    // Le nombre d'Étapes, fixé au départ. EDOC 8 l.23, l.25
+    ...(regle('voyage-etapes', catalogue) ? { etapes: etapesDuTrajet(get(), { routeId, km: route.km, mode }), etapesOuvertes: 0 } : {}),
     ...(vehicle ? { vehicle } : {}),
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
@@ -744,10 +756,11 @@ function runTravelDays(get: Get, set: Set): void {
       ? buildForcedPaceStep(forcedDriver, kmLeft, 0, 0, 0, get().catalogue)
       : undefined;
     if (premierKm) {
-      const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: [], entries: [] };
+      const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: [], entries: [], ...meteoQuiTient(plan) };
       recap?.days.push(recapDay);
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
-      const daySteps = buildTravelDayCascade(get, set, route, [], { toLabel: to.label, destLabel: to.label });
+      // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finalizeForcedPace`).
+      const daySteps = buildTravelDayCascade(get, set, route, [], { toLabel: to.label, destLabel: to.label }, undefined);
       jouerLaJournee(get, set, [premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
@@ -765,6 +778,7 @@ function runTravelDays(get: Get, set: Set): void {
       kmFrom: plan.kmDone, kmTo: kmDone, hours: hoursToday,
       lines: recapDe([...(aPied ? [ligneDeTexte(t('tf.pasTousMontes'))] : []), ...(forced?.lines ?? [])]),
       entries: [...(forced?.entries ?? [])],
+      ...meteoQuiTient(plan),
     };
     recap?.days.push(recapDay);
     if (forced) {
@@ -807,14 +821,14 @@ function runTravelDays(get: Get, set: Set): void {
     // `prior.mount` = heures DÉJÀ chevauchées aujourd'hui : l'endurance se compte sur le jour, pas le trajet (#340).
     if (plan.mode === 'monture') resolveMountedTravelDay(get, set, hoursToday, plan.allure ?? 'pas', recapDay, prior.mount);
 
-    // Sous-système OPTIONNEL « Voyage par Étapes » (EDOC 8, parent `voyage-etapes`) + PÉRIPÉTIES du
-    // jour (d'auteur puis table d10 RAW). TOUS les JETS du jour (Activités d'Étape, Exposition de fin
-    // d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
+    // Sous-système OPTIONNEL « Voyage par Étapes » (EDOC 8, parent `voyage-etapes`) : les Étapes que le jour ouvre
+    // et clôt ; puis les PÉRIPÉTIES du jour (d'auteur puis table d10 RAW). TOUS les JETS du jour (Activités d'Étape,
+    // Exposition de fin d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
     // (`purpose:'travelDay'`, Chance/Pacte/Résilience) — plus d'auto-résolution inline. Ordre RAW (l.10)
-    // : Météo (tirée ici, ambiance) → activités → péripéties.
+    // : Météo → activités → péripéties.
     const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, {
       toLabel: to.label, destLabel: to.label,
-    }, contagion);
+    }, kmDone, contagion);
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
@@ -854,6 +868,7 @@ const STAGE_WEATHER_KIND = 'etape-meteo';
 /** Le décalage `mod` du jet de météo d'étape (EDOC 08 l.62-66, l.230), borné à la table (MyEdO/game#5490) ; rien sans décalage. */
 const decalageDeLaMeteo = (mod: number) => (mod === 0 ? {} : { mod, clamp: 'plage' as const });
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
+const ETAPE_FIN_KIND = 'etapeFinDEtape';
 const stageWeatherTableId = (season: Season): string => `stage-weather-${season}`;
 
 /** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, ouverte par `tableOuverte`, l'id
@@ -873,40 +888,93 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
   }]),
 ));
 
+/** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
+ *  (k+1)·km/N. EDOC 08 l.9 */
+const seuilDEtape = (plan: TravelPlan, index: number): number => (index * plan.km) / garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
+
+/** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
+const etapeSuivanteAtteinte = (plan: TravelPlan, index: number, kmFin: number): boolean =>
+  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilDEtape(plan, index + 1) < kmFin;
+
+/** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
+ *  la dernière ? EDOC 08 l.9, l.90 */
+const finDEtapeAtteinte = (plan: TravelPlan, index: number, kmFin: number): boolean =>
+  etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);
+
+/** La Météo « au début de chaque étape » de rang `index` (EDOC 08 l.50), un jour qui finit à `kmFin` km. Construite quand
+ *  l'Étape s'ouvre, elle sert le `mod` du prochain jet qu'un événement des Étapes passées a posé (EDOC 08 l.230). Son
+ *  applier ouvre l'Étape et insère ce que son temps commande. */
+function etapeDeMeteo(get: Get, index: number, kmFin: number): BuiltCascadeStep[] {
+  const { catalogue, travelPlan } = get();
+  const plan = garanti(travelPlan, 'etape-meteo', 'trajet en cours');
+  const steps: BuiltCascadeStep[] = [];
+  pousseSi(steps, tableStep({
+    id: `${STAGE_WEATHER_STEP_ID}${suffixeDEtape(index)}`, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
+    label: t('step.stageWeather'),
+    table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, plan.routeId) + (plan.prochaineMeteo?.mod ?? 0)) },
+    stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
+    meta: { etape: index, kmFin },
+  }));
+  return steps;
+}
+
+/** Le Test au départ du trajet que porte le profil de voyage de sa route (`etapeOrientation`), aucun sans. EDOC 08 l.27 */
+function etapeDOrientation(get: Get): BuiltCascadeStep[] {
+  const { catalogue, worldMap, travelPlan } = get();
+  const plan = garanti(travelPlan, 'etapeOrientation', 'trajet en cours');
+  return profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue).orientation
+    ? [displayStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), worldOwner: true })]
+    : [];
+}
+
+/** La fin de l'Étape de rang `index` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son applier insère les jets
+ *  d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
+const etapeDeFinDEtape = (index: number, kmFin: number): BuiltCascadeStep =>
+  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin } });
+
+/**
+ * La première Étape EDOC que le jour terrestre, `kmFin` km parcourus à son soir, ouvre ou clôt (EDOC 08 l.9) : au départ,
+ * le Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si
+ * la suivante s'ouvre ou si l'arrivée la clôt (l.90). La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
+ * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
+ * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte.
+ *
+ * La Météo est un dé de MONDE sur la table de SA SAISON ; le siège qui possède l'environnement la POSE (« Dés fixés »)
+ * ou la voit passer. Ce qui DÉPEND du résultat (Test de Résistance de traversée, postes d'Étape) vit dans son APPLIER.
+ */
+function etapesDuJour(get: Get, kmFin: number): BuiltCascadeStep[] {
+  const { catalogue, travelPlan: plan } = get();
+  if (!plan || plan.etapes === undefined || !regle('voyage-etapes', catalogue)) return [];
+  const ouvertes = plan.etapesOuvertes ?? 0;
+  if (ouvertes === 0) return [...etapeDOrientation(get), ...etapeDeMeteo(get, 0, kmFin)];
+  return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(ouvertes - 1, kmFin)] : [];
+}
+
+/** La Météo de l'Étape en cours, qui tient le jour où aucune Étape ne s'ouvre : celle du dernier jour clos du trajet,
+ *  que la Météo d'une Étape ouverte ce jour remplace. EDOC 08 l.50 */
+function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
+  const weather = plan.log?.[plan.log.length - 1]?.weather;
+  return weather ? { weather } : {};
+}
+
 /**
  * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
- * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : (Étape EDOC) Météo tirée ici
- * (ambiance, 1 tirage), puis les postes d'Activité (l.131) + l'agrégation qui INSÈRE l'Exposition de
- * fin d'Étape (l.73) ; enfin les PÉRIPÉTIES (LDB 51 l.208) — un pas `perilATerre` qui, à sa validation, tire les
+ * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : les Étapes EDOC que le jour ouvre ou clôt
+ * (`etapesDuJour`, jusqu'à `kmFin`, les km parcourus au soir ; `undefined` quand la chaîne de Conduite d'attelage les
+ * ouvrira, `finalizeForcedPace`) ; enfin les PÉRIPÉTIES (LDB 51 l.208) — un pas `perilATerre` qui, à sa validation, tire les
  * péripéties d'auteur (d100) puis la table d10 et INSÈRE le jet influençable (Survie/Perception) quand
- * la péripétie en demande un. Zéro RNG consommé au build hormis la Météo (les jets vivent dans les
- * étapes / appliers) : le build ne consomme pas d'aléa. Renvoie `[]` s'il n'y a AUCUN jet
- * (règle Étapes éteinte ET pas de péripétie testable) : l'appelant finalise alors directement.
+ * la péripétie en demande un. Le build ne consomme pas d'aléa (les jets vivent dans les étapes / appliers). Renvoie `[]`
+ * s'il n'y a AUCUN jet (aucune Étape ni péripétie testable) : l'appelant finalise alors directement.
  */
 function buildTravelDayCascade(
   get: Get, set: Set, route: MapRoute, marchHeroes: string[],
-  dest: { toLabel: string; destLabel: string }, contagion: readonly BuiltCascadeStep[] = [],
+  dest: { toLabel: string; destLabel: string }, kmFin: number | undefined, contagion: readonly BuiltCascadeStep[] = [],
 ): CascadeStep[] {
   const { catalogue } = get();
   const steps: BuiltCascadeStep[] = [];
 
-  // Météo « au début de chaque étape » (l.42, EDOC 8 l.50) : dé de MONDE sur la table de SA SAISON —
-  // une étape à TABLE, en tête du jour. Le siège qui possède l'environnement la POSE (option « Dés
-  // fixés ») ou la voit passer.
-  //
-  // Ce qui DÉPEND du résultat (contexte de jour, Test de Résistance de traversée, postes d'Étape) vit
-  // dans son APPLIER, qui l'`insert` derrière elle : c'est le canal du séquenceur pour « ces étapes-là
-  // n'existent qu'une fois le dé connu ». L'ordre des dés reste météo → Résistance → postes.
-  // Le `mod` du prochain jet, posé par un événement d'une Étape passée, s'y verse (EDOC 08 l.230).
-  if (regle('voyage-etapes', catalogue)) {
-    pousseSi(steps, tableStep({
-      id: STAGE_WEATHER_STEP_ID, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
-      label: t('step.stageWeather'),
-      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, route.id) + (get().travelPlan?.prochaineMeteo?.mod ?? 0)) },
-      stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
-    }));
-  }
-
+  if (kmFin !== undefined) steps.push(...etapesDuJour(get, kmFin));
   steps.push(...contagion);
 
   // PÉRIPÉTIES du jour (LDB 51 l.208) : les péripéties d'AUTEUR (une étape de MONDE par péril), puis
@@ -984,11 +1052,14 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   const arrived = (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
+  // Le Plein air réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 08 l.141
+  const etape = get().travelPlan!.stage;
+  if (recapDay && etape && dispenseParLePleinAir(etape)) recapDay.pleinAir = true;
   const interrompu = get().travelPlan!.interrupted;
 
-  // Efface les contextes transitoires du jour ; le `recap` d'un jour INTERROMPU reste jusqu'à
-  // `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
-  set({ travelPlan: { ...get().travelPlan!, land: undefined, stage: undefined, ...(interrompu ? {} : { recap: undefined }) } });
+  // Efface le contexte transitoire du jour (l'Étape en cours, elle, tient jusqu'à la suivante) ; le `recap` d'un jour
+  // INTERROMPU reste jusqu'à `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
+  set({ travelPlan: { ...get().travelPlan!, land: undefined, ...(interrompu ? {} : { recap: undefined }) } });
 
   // Marche forcée du jour (LDB 51 l.195) : DIFFÉRÉE à la nuit si halte ; sinon roulée EAGER (arrivée/interruption).
   const rollMarchEager = () => {
@@ -1365,12 +1436,16 @@ function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCas
   return bandesDeContagion(get, set, dus);
 }
 
+/** Clôt la chaîne de Conduite d'attelage du jour : les km acquis, puis les Étapes que le jour ouvre et clôt
+ *  (`etapesDuJour`) et la contagion de la route. */
 function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: EntreeDuJournal[]) {
-  const land = get().travelPlan?.land;
+  const plan = get().travelPlan;
+  const land = plan?.land;
   const applique: Applique = lines;
-  if (!land) return { applique };
-  set({ travelPlan: { ...get().travelPlan!, land: { ...land, forcedPaceResult: result } } });
-  return { applique, insert: avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60)) };
+  if (!plan || !land) return { applique };
+  set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
+  const etapes = etapesDuJour(get, Math.min(plan.km, plan.kmDone + result.km));
+  return { applique, insert: [...etapes, ...avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60))] };
 }
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies portées par le groupe et ses bêtes — empreinte de départ d'un trajet. */
@@ -1485,7 +1560,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  STAGE_WEATHER_KIND, 'perilATerre', 'perilATerreTable', 'perilATerreSurvie', 'perilATerrePerception',
+  STAGE_WEATHER_KIND, ETAPE_FIN_KIND, 'perilATerre', 'perilATerreTable', 'perilATerreSurvie', 'perilATerrePerception',
   'rythmeForceATerre', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
@@ -1497,12 +1572,15 @@ export const TABLES = {
     [STAGE_WEATHER_KIND]: (get, set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
+      const index = Number(step.meta?.etape);
+      const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
       const w = tiree.id as Weather;
       const season = currentSeason(get().gameTime, get().catalogue);
       const plan = get().travelPlan;
-      if (plan?.prochaineMeteo) {
+      // La Météo tirée ouvre son Étape et sert le `mod` du prochain jet.
+      if (plan) {
         const { prochaineMeteo: _servie, ...reste } = plan;
-        set({ travelPlan: reste });
+        set({ travelPlan: { ...reste, etapesOuvertes: index + 1 } });
       }
       // CONTEXTE DU JOUR : il vit dans l'état (`plan.recap.days[dernier]`, poussé avant le build) — une
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
@@ -1512,8 +1590,21 @@ export const TABLES = {
       // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe. #3534 ; #5790
       return {
         applique: [entreeDeDonnee(weatherRef(w))],
-        insert: [...buildWeatherResistanceSteps(get, w), ...buildStageSteps(get, set, w, season)],
+        insert: [
+          ...buildWeatherResistanceSteps(get, w, index), ...buildStageSteps(get, set, w, season, index),
+          ...(finDEtapeAtteinte(garanti(get().travelPlan, step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(index, kmFin)] : []),
+        ],
       };
+    },
+    /** EDOC 08 l.9, l.90, l.141 */
+    [ETAPE_FIN_KIND]: (get, _set, step) => {
+      const plan = garanti(get().travelPlan, step.id, 'trajet en cours');
+      const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
+      const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
+      return { insert: [
+        ...(dispenseParLePleinAir(stage) ? [] : buildExposureSteps(get(), stage)),
+        ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, stage.index + 1, kmFin) : []),
+      ] };
     },
     perilATerre: (get, _set, step) => {
       const tiree = step.table?.result;

@@ -264,6 +264,17 @@ Trois options, dans l'ordre :
 
 `LDB 05 l.459-463` — les 5 Augmentations initiales s'ajoutent à la valeur après tirage 2d10+bonus.
 
+### Signe astral (ADE II)
+
+> « Lancez 1d100 et consultez le *Tableau des Signes astrologiques* ci-dessous pour savoir sous quel signe votre Personnage est né. Si vous vous en tenez à ce résultat aléatoire, vous gagnez 25 PX. »
+> — ADE II 03 l.36
+
+- **Tableau** — `ADE II 03 l.42-63` : vingt rangées imprimées de 5 valeurs, chacune un signe et ses Effets, appliqués aux Attributs de départ (`ADE II 03 l.38`).
+- **L'Étoile du Sorcier (96-00)** — sa colonne Effets ordonne « Lancez un 1d10 » et en tire quatre effets (`ADE II 03 l.63`). Le sous-tirage tient aux Effets, donc au seul signe de naissance.
+- **Ascendant** — « Réalisez un second jet sur le *Tableau des Signes astrologiques* p. 39 pour trouver votre signe ascendant. » (`ADE II 03 l.496`)
+- **Demeures célestes** — « Réalisez un lancer pour chaque demeure sur le *Tableau des Signes astrologiques*, et interprétez le résultat comme bon vous semble. » (`ADE II 03 l.514`) ; les cinq demeures, `ADE II 03 l.502-512`.
+- Ces deux étapes sont facultatives et sans effet de jeu (`ADE II 03 l.490-492`).
+
 ---
 
 ## Étape 4 — Compétences et Talents

@@ -48,6 +48,7 @@ import {
   lieuDuGroupe,
   nomDuLieu,
   placeById,
+  portDuLieu,
   type CaleSecheFluviale,
   merChaudeSurLaRoute,
   type WorldMap,
@@ -81,6 +82,9 @@ export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { type Scene, type VictoryCondition } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
+import { provenanceDesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
+import { freeTilesNear } from './summonFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -177,7 +181,7 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
 import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
-import { payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import { conditionCtxDe, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -1831,7 +1835,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
       stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
       difficulty: maladies[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
-      porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId)).map((p) => p.contraction(diseaseId)),
+      porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId, catalogue)).map((p) => p.contraction(diseaseId)),
     });
     return bande ? [bande] : [];
   }
@@ -1859,7 +1863,7 @@ function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[
   const forces = windForces(catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
   if (!firstDay && !badWeather) return [];
-  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, 'mal-de-mer'));
+  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, 'mal-de-mer', catalogue));
   if (!appeles.length) return [];
   const disease = refLabelDuCatalogue('maladies', { id: 'mal-de-mer' }, undefined, catalogue);
   const bande = (id: string, label: PlayerText, difficulty: Difficulty): BuiltCascadeStep | undefined => buildBand(get, {
@@ -1888,7 +1892,7 @@ const JOURS_DE_SOUPE_REGULIERS = 15;
 function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
   const appeles = porteursABord(get, set).filter(({ id, porteur }) => {
     const jours = porteur.regimeDeBord?.joursSansVivreFrais ?? 0;
-    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && contractionDue(porteur, 'scorbut');
+    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && contractionDue(porteur, 'scorbut', get().catalogue);
   });
   if (!appeles.length) return [];
   const { catalogue } = get();
@@ -2453,7 +2457,7 @@ function combattreSurLePont(get: Get, set: Set, scene: Scene, encounterId: strin
 }
 
 /** L'abordage du navire hostile `b` sur le pont : sa coque porte sa première vague d'abordage
- *  et son chef comme équipage exposé (MDG 14). */
+ *  et son chef comme équipage exposé (MDG 14), posés sur les cases libres de ses ponts quand elle en a (`freeTilesNear`). */
 function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, cat: Catalogue): Scene {
   const chef = b.chefRef ? 1 : 0;
   // Équipage EXPOSÉ de la coque ennemie = la vague (crew + chef).
@@ -2463,7 +2467,20 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
     ...Array.from({ length: wave }, (_, i) => ({ creature: { id: b.crewRef }, pos: { x: 12, y: 3 + (i % 6) } })),
     ...(b.chefRef ? [{ creature: { id: b.chefRef }, pos: { x: 16, y: 6 } }] : []),
   ];
-  return sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const scene = sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const enJeu = sceneEnJeu(scene, cat);
+  const hostile = garanti(enJeu.entities.find((e) => e.id === idDAbordage(0)), b.shipRef, 'coque d’abordage');
+  const aBord = new Set([...provenanceDesNavires(enJeu, cat).cases].filter(([, id]) => id === hostile.id).map(([cle]) => cle));
+  if (!aBord.size) return scene;
+  const cases = freeTilesNear(enJeu, { combatants: [], zones: [] }, { ...hostile.pos, z: hostile.z ?? 0 }, crewIds.length, {}, aBord);
+  const places = new Map(crewIds.map((id, i) => [id, cases[i]]));
+  return {
+    ...scene,
+    entities: scene.entities.map((e) => {
+      const p = places.get(e.id);
+      return p ? { ...e, pos: { x: p.x, y: p.y }, ...(p.z ? { z: p.z } : {}) } : e;
+    }),
+  };
 }
 
 /** Ouvre l'abordage GÉNÉRIQUE dérivé de l'événement (`SeaBoarding`) sur le pont (`combattreSurLePont`).
@@ -3189,7 +3206,7 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   const accostage = accosterLeNavire(get, set, to.id);
   if (accostage.length) log(get, set, accostage);
   const avant = get().pendingCascade;
-  resolvePortArrival(get, set, to.port, battleRng(), allow);
+  resolvePortArrival(get, set, portDuLieu(to, conditionCtxDe(get())), battleRng(), allow);
   const ouverte = get().pendingCascade;
   // L'événement a SUSPENDU sur sa propre cascade (Test, choix) : l'arrivée au lieu attend sa clôture.
   if (ouverte && ouverte !== avant) { set({ pendingCascade: { ...ouverte, portArrival: { toPlaceId: to.id, allow, evenementJoue: true } } }); return; }

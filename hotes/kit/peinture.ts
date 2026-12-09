@@ -24,12 +24,13 @@ const rvb = (hex: string): [number, number, number] => {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
-/** La teinte `a` mêlée de `t` à la teinte `b`, d'opacité `alpha`. */
+/** La teinte `a` mêlée de `t` à la teinte `b`, d'opacité `alpha` : en `#rrggbb` opaque, qu'un autre mélange relit. */
 export function melange(a: string, b: string, t: number, alpha = 1): string {
   const [r1, g1, b1] = rvb(a);
   const [r2, g2, b2] = rvb(b);
   const m = (x: number, y: number) => Math.round(x + (y - x) * t);
-  return `rgba(${m(r1, r2)},${m(g1, g2)},${m(b1, b2)},${alpha})`;
+  const [r, g, v] = [m(r1, r2), m(g1, g2), m(b1, b2)];
+  return alpha === 1 ? `#${[r, g, v].map((c) => c.toString(16).padStart(2, '0')).join('')}` : `rgba(${r},${g},${v},${alpha})`;
 }
 export const borne = (t: number) => Math.max(0, Math.min(1, t));
 /** Une montée qui ralentit. */

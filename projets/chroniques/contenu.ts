@@ -5,8 +5,8 @@ import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import chroniquesProjet from './chroniques-projet.json';
 
-/** Le paquet du projet : la carte du Reikland, ses compagnies de départ, la scène de rencontre de chacun de ses lieux et
- *  la scène de route. MyEdO/game#5631 */
+/** Le paquet du projet : la carte du Reikland, ses compagnies de départ et un plateau de rencontre par nature de lieu et
+ *  de paysage, que désignent chacun de ses lieux et chacune de ses routes. MyEdO/game#5631, MyEdO/game#6460 */
 export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'chroniques-projet.json');
 
 /** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.342 ; valeur d'adaptation MyEdO/game#5906 */
@@ -146,9 +146,11 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'couronne-rouge': { profil: 'cercle-de-la-couronne-rouge', label: 'Levée de la Couronne rouge', rythme: RYTHME.culte, plafond: 4 },
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de sa nature : ville, village, château,
- *  lande) et les levées (`LEVEES`) ; une rencontre de route se joue au combat de sa route (`MapRoute.ambush` : route, campagne,
- *  forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959, MyEdO/game#6082 */
+/** Le tour d'un jour, la rencontre `rencontre` du plateau de chaque lieu (celui de sa nature : place de marché, quai ou
+ *  venelle d'une ville, place, ferme ou orée d'un village, auberge, château, tour, forteresse naine, monastère, tombeau,
+ *  cercle de pierres, col de montagne) et les levées (`LEVEES`) ; une rencontre de route se joue au plateau de son paysage
+ *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
+ *  MyEdO/game#6082, MyEdO/game#6460 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse

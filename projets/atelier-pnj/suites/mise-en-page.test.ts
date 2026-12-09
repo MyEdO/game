@@ -15,7 +15,9 @@ const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.saisie .blo
 describe('la mise en page de l’atelier', () => {
   it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert en ruban', () => {
     const racine = page();
-    expect(blocs(racine)).toEqual(['Profil et carrière', 'Aides de création', 'Gabarits de créature', 'Identité']);
+    expect(blocs(racine)).toEqual(['Profil', 'Aides de création', 'Gabarits de créature']);
+    presser(racine, 'onglet', 'identite');
+    expect(blocs(racine)).toEqual(['Identité']);
     presser(racine, 'onglet', 'caracteristiques');
     expect([racine.querySelector('.saisie .onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Variation', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');
@@ -29,6 +31,7 @@ describe('la mise en page de l’atelier', () => {
 
   it('« Garder » au premier clic, après une saisie que le clic fait quitter', () => {
     const racine = page();
+    presser(racine, 'onglet', 'identite');
     const garder = racine.querySelector<HTMLElement>('button[data-a="garder"]')!;
     const nom = racine.querySelector<HTMLInputElement>('[data-a="nom"]')!;
     nom.focus();
@@ -46,6 +49,7 @@ describe('la mise en page de l’atelier', () => {
     choisir(racine, 'ajouterPossession', cles(racine, 'ajouterPossession')[0]);
     presser(racine, 'garder');
     presser(racine, 'nouveau');
+    presser(racine, 'onglet', 'identite');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['', '']);
     expect(ecrite(racine)).toEqual(auNomDuNoyau({ id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: profils[0].id } }));
   });

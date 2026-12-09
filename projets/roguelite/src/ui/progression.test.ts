@@ -25,8 +25,8 @@ import { poserLeNiveau } from '../jeu/hameau.testkit';
 beforeAll(() => poserLesReglesDuRoguelite());
 
 /** Une partie à la salle d'armes au palier 1, le Soldat du roster riche de PX. */
-function salle() {
-  const e = J.nouvellePartie(3);
+function salle(graine = 3) {
+  const e = J.nouvellePartie(graine);
   poserLeNiveau(e, 'salle', 1);
   const h = e.roster.find((x) => x.c.career === 'soldat')!;
   h.c.xp = 900;
@@ -91,11 +91,17 @@ describe('un seul écran de progression', () => {
   });
 
   it('un Talent qui ne change aucune valeur de combat n’a pas d’aperçu sur sa plaque (Tireur de précision sans arme à distance)', () => {
-    const { e, h } = salle();
+    /** La plaque du Tireur de précision d'un Soldat qui ne l'a pas pris, à la première graine qui en tire un. */
+    const plaque = (graine: number): { e: J.PartieDuRoguelite; h: J.Heros; bouton: string } => {
+      const { e, h } = salle(graine);
+      const i = J.offresDeCarriere(h).talents.findIndex((t) => t.ref.id === 'tireur-de-precision');
+      const bouton = progressionDuHeros(e, h).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))?.[0];
+      if (bouton) return { e, h, bouton };
+      expect(graine, 'une graine sous 40 tire un Soldat sans le Talent').toBeLessThan(40);
+      return plaque(graine + 1);
+    };
+    const { h, bouton } = plaque(3);
     expect(J.panoplie(h).tir).toBeUndefined();
-    const i = J.offresDeCarriere(h).talents.findIndex((t) => t.ref.id === 'tireur-de-precision');
-    expect(i).toBeGreaterThanOrEqual(0);
-    const bouton = progressionDuHeros(e, h).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))![0];
     expect(bouton).not.toContain('data-apercu');
   });
 

@@ -5,7 +5,7 @@
  * (`porteesDesObjets`), la tenue de sa carrière et de son culte, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
  * empreinte, son cap, sa palette et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
  */
-import type { Combatant, FireArc, HitLocation, ItemInstance, Weapon } from '../../engine/types';
+import type { Combatant, FireArc, HitLocation, Weapon } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
@@ -16,6 +16,7 @@ import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { piecesDeLObjet, tenueDeLaCarriere } from '../../data/schemas/catalogue/garde-robe';
+import type { CorpsId } from '../../data/schemas/defs/garde-robe';
 import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
@@ -29,6 +30,8 @@ import {
   porteeDeLaCoiffure,
   porteesDeLaTenue,
   porteesDesObjets,
+  sansLesPiecesMasquees,
+  variantesDeLaRace,
   teinteDeLObjet,
   type ObjetPorte,
   type Portee,
@@ -36,20 +39,18 @@ import {
 } from './composition';
 import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
 import { footprintN } from '../monde/footprint';
+import { profilDuPorteur } from '../../engine/statblock';
 import { hullNavalTraits } from '../../engine/navalTraits';
 
 /** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
  *  humanoïde. */
 const raceDeRendu = (species: string | undefined, cat: Catalogue) => entreeDe('raceAppearance', planDeLEspece(species, cat)?.race?.id, cat);
 
-/** La famille de générateur d'un corps (`familleDeCorpsSchema`). */
-export type FamilleDeCorps = NonNullable<EntreeDuDataset<'planDeBestiaire'>['famille']>;
-
-/** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps qu'un
- *  générateur construit, s'il n'a pas la base humanoïde. */
+/** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
+ *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433). */
 export interface FormeDuCombattant {
   readonly echelle: number;
-  readonly corps?: { readonly id: string; readonly famille: FamilleDeCorps } & Pick<PorteeDeComposition, 'palette'>;
+  readonly corps?: { readonly id: CorpsId } & Pick<PorteeDeComposition, 'palette'>;
 }
 
 /** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise. */
@@ -57,8 +58,8 @@ export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProc
   const plan = planDeLEspece(c.species, cat);
   if (plan?.echelle === undefined) return null;
   const echelle = plan.echelle;
-  if (plan.corps === undefined || plan.famille === undefined) return { echelle };
-  return { echelle, corps: { id: plan.corps, famille: plan.famille, ...paletteDuCombattant(c, undefined, undefined, cat) } };
+  if (plan.corps === undefined) return { echelle };
+  return { echelle, corps: { id: plan.corps.id, ...paletteDuCombattant(c, undefined, undefined, cat) } };
 }
 
 type GroupeDArmure = Extract<EntreeDuDataset<'weaponGroups'>, { kind: 'armour' }>;
@@ -87,18 +88,39 @@ function rangementDerive(w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement
 /** Un objet de l'armure : l'objet porté et la couche de son Groupe, -1 sans Groupe d'armure. */
 type Armure = { objet: ObjetPorte; couche: number };
 
-/** L'armure équipée `i` : ses localisations et sa teinte (`teinteDeLObjet`). */
-function armureEquipee(i: ItemInstance, cat: Catalogue): Armure {
-  const groupe = groupeDArmureDe(i.subType, cat);
+/** L'armure `o` couvrant `locs` : son Groupe d'armure (`subType`) et sa teinte (`teinteDeLObjet`). */
+function armureDeLObjet(o: { nom: string; trappingId?: string; subType?: string; teinte?: string }, locs: readonly HitLocation[], cat: Catalogue): Armure {
+  const groupe = groupeDArmureDe(o.subType, cat);
   return {
-    objet: { nom: i.trappingId ?? i.label, trappingId: i.trappingId, candidats: [], locs: i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), ...(groupe ? { groupeDArmure: groupe.id } : {}), ...saTeinte(i, cat) },
+    objet: { nom: o.nom, trappingId: o.trappingId, candidats: [], locs, ...(groupe ? { groupeDArmure: groupe.id } : {}), ...saTeinte(o, cat) },
     couche: groupe?.couche ?? -1,
   };
 }
 
-/** L'armure de statbloc déclarée portée regroupe ses Localisations par palier de PA nets. #774 */
+/** Les armures équipées de `c` qui revêtent des pièces, hors ses armes, chacune sur ses localisations. */
+const armuresEquipees = (c: Combatant, armes: ReadonlySet<string>, cat: Catalogue): Armure[] =>
+  (c.items ?? [])
+    .filter((i) => i.equipped && i.kind === 'armor' && !armes.has(i.uid) && piecesDeLObjet(i.trappingId, i.locs, cat).length > 0)
+    .map((i) => armureDeLObjet({ ...i, nom: i.trappingId ?? i.label }, i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), cat));
+
+/** Les pièces que le profil de `c` (`profilDuPorteur`) décrit par son Trait Armure (`decritLeTraitArmure`) et qui revêtent
+ *  des pièces, chacune sur les localisations de son trapping. HCVM p.265 ; LDB 84 l.7 */
+const armuresDecritesParLeTrait = (c: Combatant, cat: Catalogue): Armure[] =>
+  (profilDuPorteur(c.porteurDeFiche, cat)?.trappings ?? []).flatMap((r) => {
+    const t = 'decritLeTraitArmure' in r ? entreeDe('trappings', r.id, cat) : undefined;
+    return t && piecesDeLObjet(t.id, undefined, cat).length > 0
+      ? [armureDeLObjet({ nom: t.id, trappingId: t.id, subType: t.subType?.id }, localisationsDeLoc(t.loc), cat)]
+      : [];
+  });
+
+/** L'armure de statbloc est-elle portée : comme le déclare l'apparence d'auteur, sinon celle de sa créature
+ *  (`armurePortee`, #774) ; sans déclaration, quand son Trait Armure est porté (`SourceDArmure.portee`). LDB 85 l.39 */
+const armureDeStatblocPortee = (c: Combatant, cat: Catalogue): boolean =>
+  c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee ?? LOCALISATIONS_DE_COUP.some((loc) => sourceDuTraitA(c, loc, cat)?.portee === true);
+
+/** L'armure de statbloc portée regroupe ses Localisations par palier de PA nets. #774 */
 function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
-  if (!(c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee)) return [];
+  if (!armureDeStatblocPortee(c, cat)) return [];
   const parGroupe = new Map<GroupeDArmure, HitLocation[]>();
   for (const loc of LOCALISATIONS_DE_COUP) {
     const trait = sourceDuTraitA(c, loc, cat);
@@ -110,21 +132,22 @@ function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
   return [...parGroupe].map(([groupe, locs]) => ({ objet: { nom: groupe.label, candidats: [], locs, groupeDArmure: groupe.id, ...(groupe.teinte ? { teinte: groupe.teinte.id } : {}) }, couche: groupe.couche }));
 }
 
-/** L'armure de `c` : ses armures équipées qui revêtent des pièces, sinon son armure de statbloc déclarée portée ; de la
- *  couche la plus haute à la plus basse, pour qu'une pièce que revêtent deux armures soit celle du dessus. */
+/** L'armure de `c` : ses armures équipées qui revêtent des pièces, sinon les pièces que son profil décrit par son Trait
+ *  Armure, sinon son armure de statbloc portée ; de la couche la plus haute à la plus basse, pour qu'une pièce que
+ *  revêtent deux armures soit celle du dessus. */
 function armuresDuCombattant(c: Combatant, armes: ReadonlySet<string>, cat: Catalogue): ObjetPorte[] {
-  const equipees = (c.items ?? [])
-    .filter((i) => i.equipped && i.kind === 'armor' && !armes.has(i.uid) && piecesDeLObjet(i.trappingId, i.locs, cat).length > 0)
-    .map((i) => armureEquipee(i, cat));
-  return (equipees.length ? equipees : armureDeStatbloc(c, cat)).sort((a, b) => b.couche - a.couche).map((a) => a.objet);
+  let armures = armuresEquipees(c, armes, cat);
+  if (!armures.length) armures = armuresDecritesParLeTrait(c, cat);
+  if (!armures.length) armures = armureDeStatbloc(c, cat);
+  return armures.sort((a, b) => b.couche - a.couche).map((a) => a.objet);
 }
 
-/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `pieceRacine`). */
-function uneFoisParPiece(portees: readonly Portee[], cat: Catalogue): Portee[] {
+/** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `cle.racine`). */
+function uneFoisParPiece(portees: readonly Portee[]): Portee[] {
   const vues = new Set<string>();
   return portees.filter(({ cle }) => {
     if (cle.champ !== 'piece') return true;
-    const racine = pieceRacine(cle.id, cat)?.id ?? cle.id;
+    const racine = cle.racine ?? cle.id;
     if (vues.has(racine)) return false;
     vues.add(racine);
     return true;
@@ -136,6 +159,11 @@ function couvreChefDeLaPiece({ cle }: Portee, cat: Catalogue) {
   if (cle.champ !== 'piece') return undefined;
   const emplacement = pieceRacine(cle.id, cat)?.emplacement;
   return ligneDeGardeRobe('emplacement', emplacement?.id, cat)?.couvreChef;
+}
+
+/** La pièce portée occupe-t-elle la tête : une pièce d'armure qui la couvre (`localisations`), ou un couvre-chef principal. */
+function occupeLaTete(portee: Portee, cat: Catalogue): boolean {
+  return (portee.cle.champ === 'piece' && pieceRacine(portee.cle.id, cat)?.localisations?.includes('tete') === true) || couvreChefDeLaPiece(portee, cat) === 'principal';
 }
 
 /** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
@@ -168,8 +196,9 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue de
- *  sa carrière et de son culte. Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
- *  la tenue cède devant un objet de tête ou une armure portée à la tête. Les formes de la tête viennent des Mutations. */
+ *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), puis la
+ *  tenue de sa race (`variantesDeLaRace`), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition | null {
   const race = raceDeRendu(c.species, cat);
   if (!race) return null;
@@ -185,19 +214,21 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const { portees, rapport } = porteesDesObjets(objets, undefined, cat);
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const variantes = variantesDeLaRace(race, tenue?.variantesPieces, cat);
+  const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
+  const portees = sansLesPiecesMasquees(apportees, tenue);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
-  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
-  const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
+  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
+  const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
   const embleme = emblemeDe(c, cat);
   return {
-    portees: uneFoisParPiece([
+    portees: sansLesPiecesMasquees(uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
       ...(coiffure ? [coiffure] : []),
       ...portees,
-      ...piecesDeTenue.filter((p) => !occupeLaTete || couvreChefDeLaPiece(p, cat) === undefined),
-    ], cat),
+      ...piecesDeTenue.filter((p) => !teteOccupee || couvreChefDeLaPiece(p, cat) === undefined),
+    ]), tenue),
     rapport,
     ...(embleme ? { embleme } : {}),
     ...paletteDuCombattant(c, race, tenue, cat),

@@ -79,6 +79,7 @@ import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';
+import { rangeeDuSigne } from '../../engine/creation';
 import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
@@ -310,9 +311,12 @@ function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
   const brass = n.cout.montant.brass;
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
-    ...(n.cout.objets ?? []).map((o) => tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })),
+    ...(n.cout.objets ?? []).map((o) => ('objet' in o
+      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })
+      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.fret.id, cat)?.label ?? o.fret.id }))),
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
-    ...(n.apporte ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
+    ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
   ].join(' · ');
 }
 
@@ -1574,11 +1578,14 @@ const CODEX_SPECS = {
   },
   stars: {
     label: 'codex.fiche.etoiles', group: 'personnage',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('stars', cat).map((s) => depuisEnveloppe(s, {
-      sub: s.signe,
-      meta: facts(fact(tr('codex.fiche.dates'), s.dates), fact(tr('codex.fiche.dieu'), s.dieux), fact(tr('codex.fiche.ascendant'), s.ascendant)),
-      sections: sections(passiveSection(s.ops, tr('codex.fiche.effetDuSigne'), cat)),
-    }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('stars', cat).map((s) => {
+      const r = rangeeDuSigne(s, cat);
+      return depuisEnveloppe({ ...s, desc: r.desc }, {
+        sub: r.signe,
+        meta: facts(fact(tr('codex.fiche.dates'), r.dates), fact(tr('codex.fiche.dieu'), r.dieux), fact(tr('codex.fiche.ascendant'), r.ascendant)),
+        sections: sections(passiveSection(s.ops, tr('codex.fiche.effetDuSigne'), cat)),
+      }, cat);
+    }),
   },
   skills: {
     label: 'codex.fiche.competences', group: 'competences',
@@ -1694,6 +1701,11 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.contraction'), [testSkillLabelAuCatalogue(sujetDeContraction(m.id, cat), cat), libelleDeDifficulte(m.contractDifficulty, coeurDeLaPartie(cat))].join(' ')),
         fact(tr('codex.fiche.incubation'), formatDiseaseTime(m.incubation)),
         fact(tr('codex.fiche.duree'), formatDiseaseTime(m.duration)),
+        fact(tr('codex.fiche.neToucheQue'), m.neToucheQue ? humanizeCondition(m.neToucheQue, [], false, cat) : null),
+        fact(tr('codex.fiche.phasesSuivantes'), m.suite?.map((p) => tr('codex.fiche.phase', {
+          symptomes: p.symptoms.map((id) => refLabelAuCatalogue('symptoms', { id }, undefined, cat)).join(', '),
+          duree: formatDiseaseTime(p.duree),
+        })).join(' ; ') ?? null),
       ),
       sections: sections({
         title: tr('codex.fiche.symptomes'), layout: 'list',
@@ -1913,6 +1925,37 @@ const CODEX_SPECS = {
         sections: sections(...reverseSections('locations', l.id, bibliotheque, cat)),
       }, cat);
     }),
+  },
+  croissances: {
+    label: 'codex.fiche.croissances', group: 'monde',
+    // Les paliers, le commerce extérieur, puis les lieux et les Conditions qui nomment la croissance, en références
+    // inverses. MyEdO/game#5480
+    build: (bibliotheque, cat) => collectionDuCatalogue('croissances', cat).map((c) => depuisEnveloppe(c, {
+      sections: sections({
+        title: tr('codex.fiche.paliers'),
+        rows: c.paliers.map((p): CodexRow => ({
+          t: 'kv',
+          k: p.taille !== undefined ? tr('codex.fiche.palierTaille', { valeur: p.taille }) : tr('codex.fiche.palierRichesse', { valeur: garanti(p.richesse, p.id, 'richesse du palier') }),
+          v: humanizeCondition(p.prerequis, [], false, cat),
+        })),
+      }, c.commerce && { title: tr('codex.fiche.commerce'), rows: [{ t: 'kv', k: tr('codex.fiche.commerceSi'), v: humanizeCondition(c.commerce, [], false, cat) }] },
+      ...reverseSections('croissances', c.id, bibliotheque, cat)),
+    }, cat)),
+  },
+  milieux: {
+    label: 'codex.fiche.milieux', group: 'monde',
+    // Les milieux fils, les herbes, les potions et les régions qui nomment le milieu, en références inverses. MyEdO/game#5491
+    build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
+  },
+  profilsDeVoyage: {
+    label: 'codex.fiche.profilsDeVoyage', group: 'monde',
+    // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
+    build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
+  },
+  lisieres: {
+    label: 'codex.fiche.lisieres', group: 'monde',
+    // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459
+    build: (bibliotheque, cat) => collectionDuCatalogue('lisieres', cat).map((l) => depuisEnveloppe(l, { sections: sections(...reverseSections('lisieres', l.id, bibliotheque, cat)) }, cat)),
   },
   factions: {
     label: 'codex.fiche.factions', group: 'monde',

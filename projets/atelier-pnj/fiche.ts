@@ -5,7 +5,7 @@
  *  Atouts et défauts. MyEdO/game#5705, MyEdO/game#5817 */
 import { apercuDe, esc } from '../../hotes/kit/kit';
 import { ligneDeListe, puce } from '../../hotes/kit/listes';
-import { etiquette, nom, rubrique, sousTitre } from '../../hotes/kit/textes';
+import { etiquette, ligne, nom, rubrique, sousTitre } from '../../hotes/kit/textes';
 import { t, type MsgKey } from '../../src/i18n';
 import { formatMoney, weaponStatParts, type FicheDuPorteur, type Money } from './atelier';
 
@@ -28,11 +28,12 @@ export const DESCRIPTIONS_D_OFFICE: Descriptions = { sortes: ['talents', 'traits
 /** Une pièce d'armure portée : son nom et son renvoi, ses PA, son Emplacement, ses Atouts et défauts. */
 export interface PieceDArmure { libelle: string; renvoi: Renvoi; pa: string; emplacement: string; qualites: { libelle: string; renvoi: Renvoi }[] }
 
-/** Ce que l'encadré lit hors de la fiche du noyau : chaque terme au catalogue (`lire`), le Bonus d'Endurance, les pièces
- *  d'armure portées, les listes de sorts du PNJ et leurs sorts. */
+/** Ce que l'encadré lit hors de la fiche du noyau : chaque terme au catalogue (`lire`), le Bonus d'Endurance, la valeur du
+ *  PNJ, les pièces d'armure portées, les listes de sorts du PNJ et leurs sorts. */
 export interface Complements {
   lire: (r: Renvoi) => Terme | undefined;
   bonusDEndurance?: number;
+  valeur?: number;
   armures: readonly PieceDArmure[];
   listesDeSorts: readonly { libelle: string; ids: readonly string[] }[];
 }
@@ -183,7 +184,8 @@ export function ficheEnHtml(f: FicheDuPorteur, h: Habillage = {}, c: Complements
   const source = f.source ? sousTitre({ texte: esc(t('ecran.statbloc.source', { source: f.source.libelle })) }) : '';
   const tete = `${h.apparence ? `<p class="apparence" data-section="apparence">${esc(h.apparence)}</p>` : ''}${h.description ? `<p class="description" data-section="description"><i>${esc(h.description)}</i></p>` : ''}`;
   const notes = h.notes ? `<div class="notes" data-section="notes">${rubrique({ texte: 'Notes' })}<p>${esc(h.notes)}</p></div>` : '';
-  return `${nom({ texte: esc(f.nom) })}${h.sousTitre ? sousTitre({ texte: esc(h.sousTitre) }) : ''}${tete}${profil}${bourse}${corps}${notes}${source}`;
+  const valeur = c.valeur === undefined ? '' : `<div data-section="valeur">${ligne({ libelle: 'Valeur', valeur: String(Math.round(c.valeur)), format: 'nombre' })}</div>`;
+  return `${nom({ texte: esc(f.nom) })}${h.sousTitre ? sousTitre({ texte: esc(h.sousTitre) }) : ''}${tete}${profil}${valeur}${bourse}${corps}${notes}${source}`;
 }
 
 /** Une entrée de section en une ligne de texte, sa description après elle. */

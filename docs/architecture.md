@@ -353,7 +353,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet ou planche du kit, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792), publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
@@ -607,8 +607,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (la session d'édition et son réducteur `editer` sur l'union des gestes) ; l'éditeur web
                             appelle le pointeur et l'historique, l'éditeur Godot joue la session par le pont (`editer`).
   creation/                 BROUILLON DE CRÉATION de personnage (LDB 04/05), sans écran : `brouillon.ts` (état pur :
-                            tirages figés, bonus PX, validation, `buildHero`, tirage d’espèce parmi celles qui
-                            offrent une carrière), `defauts.ts` (`fillDraftDefaults`). `vueDeLaCreation.ts` met les
+                            tirages figés, bonus PX, validation, `buildHero`, lecture du jet d’espèce, parmi celles
+                            qui offrent une carrière), `defauts.ts` (`remplirJusquAuTirage`), `creationEnCours.ts`
+                            (création d’un siège et levée d’un générateur, tirages par la porte). `vueDeLaCreation.ts` met les
                             gestes et leurs refus dans les rubriques. Le parcours direct peut élargir les choix aux
                             lignées, carrières et spécialités accessibles et fournir la graine du nom.
   persistance/              documents PERSISTÉS, sans stockage : `elagage.ts` (`elaguerLePersiste`, seul élagage
@@ -710,13 +711,26 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
 hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, zone `pions`) : la carte tactique d'une
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
-                            `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors ;
-                            l'`Habillage` du projet dessine le décor hors des cases et les figurines), `ecranDeCombat.ts`
+                            `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
+                            `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
+                            hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
+                            la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, la coque d'un navire
+                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier
+                            (`VehicleData.vues`), sans pion pour ce que le plateau montre ainsi (`TerrainEnVue.parLeMonde`),
+                            un véhicule en combat par son dessin entier (`CombattantProjete.vue`), arêtes par leur pièce, décors, sur le
+                            hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
+                            `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
+                            `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`
+                            sème (`src/noyau/lisiere.ts`), en décor sans geste ; un décor au dessin en donnée
+                            (`PropData.svg`, repère `decor`) se dessine tel quel, et chaque source de lumière posée
+                            (`TerrainEnVue.lueurs`) étend sa flaque sur les cases, sous ce qui s'y dresse ;
+                            `terrainDeLaScene` projette une scène entière hors de toute partie, pour un fond),
+                            `figures.ts` (les figurines), `ecranDeCombat.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
                             de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
                             `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
                             vitesse, coupure et réglages du son (`son.ts`, #6000), coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
-                            habillage, icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
+                            icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
                             l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
                             (`SourceFigee`) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
                             chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est

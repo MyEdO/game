@@ -1,12 +1,14 @@
 /**
  * Pratiquer une Activité d'interlude comme un siège (LDB 23 l.5) : la composer par `fenetreChoisir('interlude', axe,
- * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage et ses qualités —, puis la
+ * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage, sa structure et ses qualités —, puis la
  * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui ; le dé du prix d'un tuteur se pose
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert (`bancDeLInterlude`).
  */
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
+import type { IdDeSort, IdDeSorteDEtablissement } from './designations';
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
 import type { InterludeState } from './interludeFlow';
@@ -23,8 +25,9 @@ import { tableDIntermede } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts et Défauts ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à la porte. */
-export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; qualites?: readonly string[]; tuteur?: number };
+ *  Atouts et Défauts, la structure à bâtir et sa Bénédiction, l'établissement visé ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à
+ *  la porte. */
+export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; benediction?: IdDeSort; etablissement?: IdDEtablissement; qualites?: readonly string[]; tuteur?: number };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
@@ -37,6 +40,9 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.disciplineId === undefined ? [] : [['interlude', 'discipline', c.disciplineId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.entrainement === undefined ? [] : [['interlude', 'entrainement', c.entrainement, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ['interlude', 'pratiquer', true, heroId],
   ];
@@ -112,4 +118,12 @@ export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, 
 /** L'entrée d'offre `a` joue-t-elle l'op `op` dans son Flow ? Une entrée se lit par sa FORME, jamais par son id. */
 export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boolean {
   return !!a.flow && !walkFlow(a.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === op) ? 'stop' : undefined));
+}
+
+/** Valide l'interlude ouvert (`fenetreValider('interlude')`), puis draine le repos de clôture : ses issues différées
+ *  (`closeOps`) sont posées. */
+export function clore(banc: Banc): void {
+  banc.actions.fenetreValider('interlude');
+  draineCascade(banc.getState, 200, poseSansEffet);
+  if (banc.getState().interlude) throw new Error('interlude non clos');
 }

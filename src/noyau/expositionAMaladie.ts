@@ -113,7 +113,7 @@ function intervallesParPorteur(
         const intervalle = periodeContagieuse(maladie, phase.origine, debut, fin, cat);
         if (intervalle.debut >= intervalle.fin) continue;
         for (const cible of groupe) {
-          if (cible.id === source.id || !contractionDue(cible.porteur, maladie.id)) continue;
+          if (cible.id === source.id || !contractionDue(cible.porteur, maladie.id, cat)) continue;
           const maladies = porteurs.get(cible.id) ?? new Map<string, Intervalle[]>();
           const intervalles = maladies.get(maladie.id) ?? [];
           intervalles.push(intervalle);

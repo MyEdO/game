@@ -307,7 +307,7 @@ describe('la création en cours à l’écran de l’hôte (#6048)', () => {
     const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
     const { panneau } = jouerLeJeu(o, OUVRIR, null);
     const { brouillon } = o.partie.etat().creation!;
-    const geste = gestesOfferts(brouillon, o.partie.etat().catalogue).find((g) => g.refus === null)!;
+    const geste = gestesOfferts(brouillon, o.partie.etat().catalogue).find((g) => g.refus === null && g.geste.geste === 'espece')!;
     jouerLeJeu(o, { creation: geste.geste }, panneau);
     const avant = o.partie.etat().creation!;
     expect(avant.brouillon, 'témoin : le geste a changé le brouillon').not.toEqual(brouillon);

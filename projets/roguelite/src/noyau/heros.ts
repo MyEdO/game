@@ -4,10 +4,11 @@
 import {
   apresLeGeste,
   brouillonDeLaPartie,
+  recrueDeLaCarriere,
+  type Partie,
   pagesDeCreation,
   refusDeLaPage,
   rubriquesDeLaPage,
-  tirerUneEspeceOfferte,
   type GesteDuBrouillon,
   type CreatorDraft,
   type PageDeCreation,
@@ -30,7 +31,6 @@ import {
   rangDansLePlan,
   remettreEtPorter,
   type DotationResolue,
-  type RNG,
   type Combatant,
   type CharKey,
   type ConditionInstance,
@@ -51,8 +51,9 @@ type ChoixDeCreation = Extract<RubriqueDeCreation, { genre: 'choix' }>;
 type OptionDeCreation = ChoixDeCreation['options'][number];
 type OffreDeCreation = Extract<RubriqueDeCreation, { genre: 'geste' }> | OptionDeCreation;
 
-/** CRB 006 l.5 ; CRB 008 l.59 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
-export function brouillonDeLaRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): CreatorDraft {
+/** Le brouillon de la recrue, ses tirages levés dans la partie `partie` par la porte des jets (`leverLeTirage`).
+ *  CRB 006 l.5 ; CRB 008 l.59 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
+export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): CreatorDraft {
   const rng = makeRNG(graine);
   let d = brouillonDeLaPartie(graine, 0);
   if (d.procedure !== '5e') throw new Error('Recrue hors de la règle `creation-5e` : les règles du roguelite se posent hors partie au démarrage (`poserLesReglesDuRoguelite`).');
@@ -61,17 +62,23 @@ export function brouillonDeLaRecrue(graine: number, carriere: string, espece: st
   const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
   const offre = (page: PageDeCreation, id: string) =>
     rubriques(page).find((r): r is Extract<OffreDeCreation, { genre: 'geste' }> => r.genre === 'geste' && r.id === id);
-  const jouer = (offerte: OffreDeCreation | undefined, cible: string) => {
+  const offerteJouable = (offerte: OffreDeCreation | undefined, cible: string): OffreDeCreation => {
     if (!offerte) throw new Error(`${carriere} × ${espece} · ${cible} : aucune offre de création.`);
     if (offerte.refus) throw new Error(`${carriere} × ${espece} · ${cible} : ${offerte.refus}`);
-    d = apresLeGeste(d, offerte.geste);
+    return offerte;
+  };
+  const jouer = (offerte: OffreDeCreation | undefined, cible: string) => {
+    d = apresLeGeste(d, offerteJouable(offerte, cible).geste);
+  };
+  const lever = (offerte: OffreDeCreation | undefined, cible: string) => {
+    d = partie.leverLeTirage(d, offerteJouable(offerte, cible).geste);
   };
   const choisir = (page: PageDeCreation, id: string, condition: (o: OptionDeCreation) => boolean, cible: string) =>
     jouer(options(page, id).find(condition), cible);
 
   choisir('species', 'lignee', ({ geste }) => geste.geste === 'espece' && geste.args[0] === espece, `espèce ${espece}`);
   choisir('career', 'carriere', ({ geste }) => geste.geste === 'carriere' && geste.args[0] === carriere, `carrière ${carriere}`);
-  jouer(offre('chars', 'tirage'), 'tirage des Caractéristiques');
+  lever(offre('chars', 'tirage'), 'tirage des Caractéristiques');
   for (const { id } of choix('chars').filter((r) => r.sujet?.genre === 'augmentation')) {
     const bonus = options('chars', id).filter((o): o is Extract<OptionDeCreation, { genre: 'nombre' }> => o.genre === 'nombre' && !o.refus);
     if (bonus.length) jouer(bonus.reduce((m, o) => (o.n > m.n ? o : m)), id);
@@ -129,8 +136,8 @@ export function brouillonDeLaRecrue(graine: number, carriere: string, espece: st
 }
 
 /** Le profil d'essai d'une recrue, avant son recrutement par une compagnie. */
-export function nouvelleRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
-  const d = brouillonDeLaRecrue(graine, carriere, espece, identite, utile);
+export function nouvelleRecrue(partie: Pick<Partie, 'leverLeTirage'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
+  const d = brouillonDeLaRecrue(partie, graine, carriere, espece, identite, utile);
   let c = lireLaRecrue(d, graine);
   const designations = identite.designations ?? [];
   for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {
@@ -152,11 +159,12 @@ export function remiseDuPlanALaRecrue(apercu: Combatant, dotations: readonly Dot
   return equiperDuPlan(remettreEtPorter(apercu, dotations, ids), ids).remise;
 }
 
-/** CRB 006 l.9-17 ; CRB 013 l.7-9 */
-export function tirerUneEspece(rng: RNG, carriere: string, especes: readonly string[]): string {
-  const espece = tirerUneEspeceOfferte(brouillonDeLaPartie(0, 0), rng, { especes, carriere });
-  if (typeof espece !== 'string') throw new Error(`Espèce de la recrue ${carriere} : ${espece.refus}`);
-  return espece;
+/** L'espèce de la recrue de carrière `carriere` sur la graine `graine` : levée dans la partie `partie` par la porte des
+ *  jets, parmi les espèces qui offrent sa carrière (`recrueDeLaCarriere`). CRB 006 l.9-17 ; CRB 013 l.7-9 ; #6119 */
+export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon'>, graine: number, carriere: string): string {
+  const leve = partie.leverLeBrouillon(recrueDeLaCarriere(brouillonDeLaPartie(graine, 0), carriere), 'species');
+  if ('refus' in leve) throw new Error(`Espèce de la recrue ${carriere} : ${leve.refus}`);
+  return leve.speciesId;
 }
 
 /** Valeur courante d'une Caractéristique, Augmentations et effets compris. */

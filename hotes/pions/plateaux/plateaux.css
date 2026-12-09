@@ -1,0 +1,12 @@
+/* La page des plateaux de combat des projets (`../plateaux.ts`, #6458) : les projets l'un sous l'autre, les scènes en grille
+   sur un aplat sombre du kit (`--lit`), chaque plateau dans sa vue, à l'échelle que la page lui donne (`.plateau`). */
+body { margin: 0; background: var(--chene-nuit); color: var(--ivoire); }
+#plateaux { max-width: 1840px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
+.plateaux-de-projet { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin: 8px 0 18px; }
+.plateau-de-projet { width: 420px; margin: 0; padding: 6px; display: flex; flex-direction: column; background: var(--lit); }
+.plateau-de-projet[hidden] { display: none; }
+.plateau-de-projet .vue { position: relative; height: 240px; overflow: hidden; }
+.plateau-de-projet .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.plateau-de-projet .plateau-sol { position: absolute; display: block; overflow: visible; }
+.plateau-de-projet figcaption { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.plateau-de-projet code { font: 10px/13px monospace; opacity: .7; }

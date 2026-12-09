@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { objetSeme } from '../data/schemas/catalogue/semences';
+import { marchandiseSemee, objetSeme, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
@@ -162,6 +162,17 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'money': return { op: 'money', montant: { brass: 1 } };
     case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
     case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme(cat) }, count: 1 };
+    case 'apporterDuFret': return { op: 'apporterDuFret', cargo: { id: marchandiseSemee(cat) ?? '' }, enc: 1 };
+    case 'etapes': return { op: 'etapes', n: 1 };
+    case 'echangerDuRavitaillement': return { op: 'echangerDuRavitaillement', n: 1 };
+    case 'detruireDesStructures': return { op: 'detruireDesStructures', n: 1, sortes: [sorteSemee(cat) ?? ''] };
+    case 'ravitaillementEnPlus': return { op: 'ravitaillementEnPlus', sortes: [sorteSemee(cat) ?? ''] };
+    case 'sinistreDesCoques': return { op: 'sinistreDesCoques', chance: 50 };
+    case 'annoncerLaRuine': return { op: 'annoncerLaRuine' };
+    case 'bloquerLePort': return { op: 'bloquerLePort' };
+    case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
+    case 'defricher': return { op: 'defricher' };
+    case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
@@ -274,7 +285,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
     case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
     case 'tirageDeDivinite': return { op: 'tirageDeDivinite', dieux: [''], ops: [] };
+    case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
+    case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };
     case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };
     case 'rationsDEscale': return { op: 'rationsDEscale', montant: { brass: 3 } };
     case 'infestation': {

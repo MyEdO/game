@@ -396,10 +396,10 @@ describe('les règles d’un preset (`compositionSchema`) se lisent dans la gard
   const objet = (id: string, loc?: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, ...(loc ? { loc } : {}), source: SOURCE });
   const CAT_DE_LA_GARDE_ROBE = catalogueDeTest({
     'garde-robe.json': [
-      { id: 'tete-du-livre-de-test', type: 'garde-robe', label: 'Tête', kind: 'tete' },
-      { id: PIECE, type: 'garde-robe', label: 'Pièce', kind: 'piece', categorie: 'vetement' },
-      { id: AUTRE_PIECE, type: 'garde-robe', label: 'Autre pièce', kind: 'piece', categorie: 'vetement' },
-      { id: PIECE_DE_TETE, type: 'garde-robe', label: 'Pièce de tête', kind: 'piece', categorie: 'armure', localisations: ['tete'] },
+      { id: 'tete-du-livre-de-test', type: 'garde-robe', label: 'Tête', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
+      { id: PIECE, type: 'garde-robe', label: 'Pièce', kind: 'piece', categorie: 'vetement', rang: 10 },
+      { id: AUTRE_PIECE, type: 'garde-robe', label: 'Autre pièce', kind: 'piece', categorie: 'vetement', rang: 10 },
+      { id: PIECE_DE_TETE, type: 'garde-robe', label: 'Pièce de tête', kind: 'piece', categorie: 'armure', rang: 10, localisations: ['tete'] },
       { id: VARIANTE, type: 'garde-robe', label: 'Variante', kind: 'variante', piece: { id: idDeFixture('gardeRobe', AUTRE_PIECE, 'piece') } },
       { id: TENUE, type: 'garde-robe', label: 'Tenue', kind: 'tenue' },
       { id: 'ensemble-de-la-tenue-du-livre-de-test', type: 'garde-robe', label: 'Ensemble de la tenue', kind: 'ensemble', habille: { id: TENUE, type: 'tenue' }, pieces: [idDeFixture('gardeRobe', PIECE, 'piece')] },

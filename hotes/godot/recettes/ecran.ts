@@ -496,18 +496,18 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   };
   s = atelier.appeler('creation', deLaCreation('groupe.gestes', 'creation'));
   figer(atelier, 'creation-race', 'création, la race avant le d100', s);
-  s = atelier.appeler('creation', deLaCreation('creation.corps', 'tirage'));
+  s = viderLesFenetres(atelier.jouer, atelier.appeler('creation', deLaCreation('creation.corps', 'tirage')));
   figer(atelier, 'creation-race-tiree', 'création, la race tirée', s);
   s = atelier.appeler('creation', deLaCreation('creation.gestes', 'suivante'));
-  s = atelier.appeler('creation', deLaCreation('creation.corps', 'tirage'));
+  s = viderLesFenetres(atelier.jouer, atelier.appeler('creation', deLaCreation('creation.corps', 'tirage')));
   figer(atelier, 'creation-carriere', 'création, la carrière tirée', s);
   s = atelier.appeler('creation', deLaCreation('creation.gestes', 'suivante'));
   s = atelier.appeler('creation', deLaCreation('creation.corps', 'methode', 'Répartir 100 points'));
   figer(atelier, 'creation-caracteristiques', 'création, les Caractéristiques en 100 points', s);
   atelier.fermer();
   const variante = unPont([]);
-  s = viderLesFenetres(variante.jouer, variante.jouer('demarrer', { scenario: 'marche-equipement', graine: 3 }));
-  for (const [zone, id] of [['groupe.gestes', 'creation'], ['creation.corps', 'tirage'], ['creation.gestes', 'suivante'], ['creation.corps', 'tirage']] as const) s = variante.appeler('creation', deLaCreation(zone, id));
+  s = viderLesFenetres(variante.jouer, variante.jouer('demarrer', { scenario: 'marche-equipement', graine: 2 }));
+  for (const [zone, id] of [['groupe.gestes', 'creation'], ['creation.corps', 'tirage'], ['creation.gestes', 'suivante'], ['creation.corps', 'tirage']] as const) s = viderLesFenetres(variante.jouer, variante.appeler('creation', deLaCreation(zone, id)));
   figer(variante, 'creation-carriere-second-lancer', 'création, la carrière tirée et son second lancer', s);
   variante.fermer();
 

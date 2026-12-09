@@ -1,22 +1,23 @@
 /**
  * Brouillon de création de personnage (état + dérivations PURES de l'assistant) — LDB 04/05.
  *
- * Tout l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
+ * L'espèce, la carrière, les Caractéristiques, le signe astral, l'ascendant et les demeures célestes se tirent par la
+ * porte des jets (`creationEnCours.ts`) : le jet tombé est STOCKÉ au brouillon (`speciesRoll`, `avecLeJetDEspece` ;
+ * `careerRolls`, `avecLeJetDeCarriere`, `avecLeSecondLancer` ; `charFaces`, `avecLaFaceDeCaracteristique` ;
+ * `starRollValue`, `avecLeJetDuSigne` ; `ascendant` et `dwellings`, `avecLeJetDeLAstre`), jamais re-tiré. LDB 04 l.91 ;
+ * LDB 05 l.208-212, l.337-341 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048
+ *
+ * Le reste de l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
  * de l'assistant : re-calculer une dérivation redonne le MÊME résultat (anti-savescum), et les
  * bonus de PX des tirages acceptés sont perdus dès qu'on dévie du chemin RAW :
- *  - Espèce (LDB 04 l.91) : d100 figé ; +20 PX si on le garde tel quel ; pas de relance.
- *  - Carrière (LDB 05 l.208-212) : 1er jet accepté = +50 PX ; sinon 2 jets de plus, choix parmi
- *    les 3 = +25 PX ; sinon choix libre / « continuez à relancer » = 0 PX (relances RAW l.212).
- *  - Caractéristiques (LDB 05 l.337-341) : tirage gardé = +50 ; réassignation des dix jets = +25 ;
- *    relance (RAW, 0 PX) ou répartition de 100 Points = 0.
  *  - Talents d'espèce aléatoires (LDB 05 l.484, table l.514) : un flux par tirage et par rang de relance
  *    (`talentRerolls`) → re-résoudre avec d'autres choix « A ou B » ne re-tire pas les dés.
  *
  * AGENTIVITÉ (#393, amendement « ossature enforcée » 2026-07-15) : figé par le seed ≠ pré-affiché.
  * AUCUN résultat aléatoire n'existe à l'écran avant le GESTE du joueur — chaque famille de tirage
- * porte son drapeau de geste (`speciesRoll` absent, `careerRolls` vide, `charsRolled`,
- * `talentsRolled`, `wealthRoll`) ; le geste ne fait que DÉCOUVRIR un résultat déjà déterminé
- * (zéro savescum), et la validation d'étape EXIGE le geste.
+ * porte son drapeau de geste (`speciesRoll` absent, `careerRolls` vide, `charFaces` incomplet,
+ * `starRollValue` absent, `ascendant` absent, `talentsRolled`, `wealthRoll`) ; le geste découvre un résultat déjà déterminé (zéro savescum), ou
+ * le siège le pose sous « Dés fixés », et la validation d'étape EXIGE le geste.
  */
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
@@ -24,18 +25,22 @@ import { CharKey, CHAR_KEYS, Characteristics, Combatant, type HeroDetails, type 
 import { garanti } from '../../lib/garanti';
 import type { Status } from '../../engine/money';
 import {
-  rollSpecies,
-  rollCareer,
-  rollVariante,
+  rangeesAdmissibles,
+  randomSpeciesTable,
+  type RangeeDeRaces,
+  carriereAuJet,
+  varianteAuJet,
   validatePointBuy,
   POINT_BUY_TOTAL,
   type PointsARepartir,
   rollInitialWealth,
   type TirageDeRichesse,
   tirerLesDetails,
-  rollStar,
+  rangeeDuSigneAuJet,
+  signeAuJet,
   XP_STAR_ROLLED,
   pettySpellQuotaFor,
+  applyStarOps,
 } from '../../engine/creation';
 import { listeEt, t } from '../../i18n';
 import {
@@ -107,7 +112,8 @@ import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { makeRNG } from '../../engine/dice';
+import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -134,6 +140,9 @@ export interface CreatorDraft
    *  de cette borne, parmi lesquelles le joueur choisit librement (bonus de PX conservé). Absent
    *  tant que le d100 n'a pas été lancé. */
   speciesRoll?: { roll: number; ids: string[] };
+  /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
+   *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
+  especeParLaCarriere?: true;
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
@@ -149,10 +158,9 @@ export interface CreatorDraft
   dotationsDuNiveauSuivant: number[];
   // 3) Caractéristiques
   charMode: CharMode;
-  /** Les dix 2d10 TIRÉS (geste « Tirer aux dés » requis, #393 agentivité) : avant le geste, aucune
-   *  valeur de dé n'existe à l'écran (caracs à « — ») — les jets eux-mêmes restent figés par le
-   *  seed (`charRollPairs`), le geste n'en découvre que l'affichage. */
-  charsRolled?: boolean;
+  /** Les faces des d10 tombés des dix 2d10, deux par Caractéristique dans l'ordre de `CHAR_KEYS`
+   *  (`avecLaFaceDeCaracteristique`) : vide avant le geste « Tirer aux dés », vidé par la relance. LDB 05 l.337 */
+  charFaces: readonly number[];
   /** Nombre de relances des dix 2d10 (0 = tirage initial ; >0 → bonus perdus, RAW l.341). */
   charRerolls: number;
   /** Réassignation : pour chaque Caractéristique, l'INDEX du jet (permutation de 0..9). */
@@ -179,14 +187,12 @@ export interface CreatorDraft
   // 3bis) Signe astral (ADE II 3 — étape optionnelle, gated par la règle creation-signes-astraux)
   /** Signe astral choisi — `id` STABLE (≠ libellé) ; son `effect` est appliqué aux attributs de départ. */
   star?: string;
-  /** Signe TIRÉ (1d100 figé, `id`) : si `star` lui reste égal → +25 PX (RAW l.36) ; un choix libre l'écarte. */
+  /** Le signe TIRÉ (`id`, `avecLeJetDuSigne`). ADE II 03 l.36 */
   starRoll?: string;
-  /** Valeur d100 BRUTE du tirage de signe (même patron que `speciesRoll.roll`/`careerRolls[].roll`) —
-   *  seule donnée qui permet à `CreatorDice` d'animer les VRAIES faces (#396 v5) ; `starRoll` ne
-   *  conserve que l'id résolu, insuffisant pour `d100Faces`. */
+  /** Le d100 tombé du signe tiré. ADE II 03 l.36 */
   starRollValue?: number;
-  /** Ascendant (ADE II 3 l.492-498) + 5 demeures célestes (ADE II 3 l.500-514) — flavor pur, aucun
-   *  effet mécanique (l.492 : « pas directement liés aux mécaniques de jeu »). */
+  /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`).
+   *  ADE II 03 l.492-514 */
   ascendant?: string;
   dwellings?: { house: string; sign: string }[];
   /** Apparence du héros d'un seul tenant ; l'espèce de rendu se dérive de `speciesId` (`createHero`). */
@@ -209,7 +215,7 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
     careerRolls: [],
     dotationsDuNiveauSuivant: [],
     charMode: 'tire',
-    charsRolled: false,
+    charFaces: [],
     charRerolls: 0,
     assignment: tableTotale(CHAR_KEYS, (_k, indice) => indice),
     pointBuy: tableTotale(CHAR_KEYS, () => 10),
@@ -335,16 +341,6 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 };
 
 // ── 1) Espèce ──
-type FiltreDEspece = { especes: readonly string[]; carriere: string };
-type TirageDEspece = NonNullable<CreatorDraft['speciesRoll']>;
-
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: undefined, cat: Catalogue): TirageDEspece;
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece, cat: Catalogue): TirageDEspece | null;
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece | undefined, cat: Catalogue): TirageDEspece | null {
-  const offertes = especesOffertes(d, cat);
-  const admissibles = filtre && new Set(especesQuiOffrent(d, filtre.carriere, cat).map((s) => s.id).filter((id) => filtre.especes.includes(id)));
-  return rollSpecies(rng, offertes, admissibles, cat);
-}
 
 /** Les espèces offertes au brouillon `d` (`especesOffertes`) qui offrent la carrière `carriere` (`carrieresOffertes`).
  *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
@@ -352,17 +348,24 @@ export function especesQuiOffrent(d: CreatorDraft, carriere: string, cat: Catalo
   return especesOffertes(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id), cat).some((c) => c.id === carriere));
 }
 
-export function rollDraftSpecies(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (d.speciesRoll) return d; // FIGÉ : pas de relance (LDB 04 — aucune n'est offerte)
-  const r = tirageDEspece(d, fluxDeCreation(d.seed, 'espece'), undefined, cat);
-  // La rangée tirée offre `ids`, sa première choisie par défaut. LDB 04 l.91 ; ADE I 02 l.257
-  return withSpecies({ ...d, speciesRoll: r }, r.ids[0]);
+/** `d`, la recrue de la carrière `carriere` : sa carrière posée d'abord, son espèce tirée parmi celles qui l'offrent
+ *  (`rangeesDuTirageDEspece`). Le siège qui crée son héros tire le Tableau entier. LDB 04 l.91 ; CRB 013 l.7-9 */
+export const recrueDeLaCarriere = (d: CreatorDraft, carriere: string): CreatorDraft => ({ ...withCareer(d, carriere), especeParLaCarriere: true });
+
+/** Les rangées que tire l'espèce de `d` : le Tableau des Races aléatoires de ses espèces offertes ; la recrue d'une carrière
+ *  (`especeParLaCarriere`), restreint aux espèces qui l'offrent (`rangeesAdmissibles`), vide si aucune.
+ *  LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
+export function rangeesDuTirageDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RangeeDeRaces[] {
+  const offertes = especesOffertes(d, cat);
+  if (!d.especeParLaCarriere) return randomSpeciesTable(offertes, cat).entries;
+  return rangeesAdmissibles(offertes, new Set(especesQuiOffrent(d, d.careerId, cat).map((s) => s.id)), cat);
 }
 
-/** CRB 006 l.5-17 ; CRB 013 l.7-9 */
-export function tirerUneEspeceOfferte(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece, cat: Catalogue = catalogueDuProcessus()): string | { refus: string } {
-  const tirage = tirageDEspece(d, rng, filtre, cat);
-  return tirage ? tirage.ids[0] : { refus: 'Aucune espèce offerte pour cette carrière.' };
+/** `d` au jet `jet` du tirage de son espèce (`rangeesDuTirageDEspece`) : la rangée atteinte, figée (`speciesRoll`), et
+ *  son espèce nominale choisie, que le joueur peut changer pour une autre de la rangée. LDB 04 l.91 ; ADE I 02 l.257 */
+export function avecLeJetDEspece(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const { ids } = findTableEntry(rangeesDuTirageDEspece(d, cat), jet);
+  return withSpecies({ ...d, speciesRoll: { roll: jet, ids } }, ids[0]);
 }
 
 /** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
@@ -432,7 +435,7 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
- *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`rollDraftCareer`). */
+ *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
 export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
@@ -458,34 +461,29 @@ export function withIgnoreRestrictions(d: CreatorDraft, ignoreRestrictions: bool
 
 /** Nombre de jets de carrière à bonus : le premier, puis les deux de plus. LDB 05 l.210-211 */
 const JETS_DE_CARRIERE_A_BONUS = 3;
-export function rollDraftCareer(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const sp = draftSpecies(d, cat);
-  if (!sp) return d; // pas de tirage de carrière sans race (l'UI empêche d'y arriver)
-  const n = d.careerRolls.length;
-  if (n === 0) {
-    const r = rollCareer(sp, d.coastalSwap, fluxDeCreation(d.seed, 'carriere'), cat);
-    return withCareer({ ...d, careerRolls: [r] }, r.id);
-  }
-  if (n === 1) {
-    // LDB 05 l.211
-    const rng = fluxDeCreation(d.seed, 'carriere:deux-de-plus');
-    const r2 = rollCareer(sp, d.coastalSwap, rng, cat);
-    const r3 = rollCareer(sp, d.coastalSwap, rng, cat);
-    return { ...d, careerRolls: [...d.careerRolls, r2, r3] };
-  }
-  // LDB 05 l.212
-  const r = rollCareer(sp, d.coastalSwap, fluxDeCreation(d.seed, 'carriere:relance', n - JETS_DE_CARRIERE_A_BONUS), cat);
-  return withCareer({ ...d, careerRolls: [...d.careerRolls, r] }, r.id);
+/** Le brouillon `d` et son `jet` de carrière (`carriereAuJet`, sa colonne avec ou sans les Côtiers) : le premier engage
+ *  sa carrière, les deux de plus s'offrent au choix, une relance libre engage la sienne. LDB 05 l.210-212 ; MDG 09 l.9 */
+export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const r = carriereAuJet(garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière'), d.coastalSwap, jet, cat);
+  const careerRolls = [...d.careerRolls, r];
+  // LDB 05 l.211
+  if (careerRolls.length > 1 && careerRolls.length <= JETS_DE_CARRIERE_A_BONUS) return { ...d, careerRolls };
+  return withCareer({ ...d, careerRolls }, r.id);
 }
-/** Le second lancer du jet de carrière `i`, au dé de la variante de sa carrière tirée (`varianteDe`) : il engage, sa
- *  carrière devient celle du brouillon. Refusé si ce jet l'a déjà fait, ou si sa carrière n'a pas de variante pour
- *  l'espèce. AA 02 l.109-113 ; VDM 03 l.17-19 */
-export function tirerLaVariante(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+/** La variante de la carrière du jet `i` de `d` que son second lancer tirerait (`varianteDe`) : aucune si ce jet l'a
+ *  déjà fait, ou si sa carrière n'en a pas pour l'espèce. AA 02 l.109-113 ; VDM 03 l.17-19 */
+export function varianteDuJet(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()) {
   const sp = draftSpecies(d, cat);
   const jet = d.careerRolls[i];
-  const variante = sp && jet && !jet.second ? varianteDe(jet.id, sp, cat) : undefined;
+  return sp && jet && !jet.second ? varianteDe(jet.id, sp, cat) : undefined;
+}
+/** Le brouillon `d` et le second lancer `jet` de son jet de carrière `i` (`varianteAuJet`) : il engage, sa carrière
+ *  devient celle du brouillon ; aucun sans variante à tirer (`varianteDuJet`). AA 02 l.109-113 ; VDM 03 l.17-19 */
+export function avecLeSecondLancer(d: CreatorDraft, i: number, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const sp = draftSpecies(d, cat);
+  const variante = varianteDuJet(d, i, cat);
   if (!sp || !variante) return d;
-  const tire = { ...jet, second: rollVariante(variante, fluxDeCreation(d.seed, 'carriere:variante', i)) };
+  const tire = { ...d.careerRolls[i], second: varianteAuJet(variante, jet) };
   return withCareer({ ...d, careerRolls: d.careerRolls.map((r, k) => (k === i ? tire : r)) }, offreDuJet(sp, tire, cat)[0]);
 }
 /** Le jet de carrière gardé qui vaut un gain : le premier, ou l'un des trois premiers ; `null` sinon. LDB 05 l.210-212 ;
@@ -545,16 +543,17 @@ export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
 }
 
 // ── 3) Caractéristiques ──
-/** Les dix jets 2d10 figés (paire RÉELLE [d10, d10], l'ordre suit CHAR_KEYS) — relancés en bloc par
- *  `charRerolls`. Tirée dé par dé (au lieu de `roll(2, 10, rng)`) pour EXPOSER chaque face physique
- *  à l'animation (`CreatorDice`/`DiceRoll`) — même séquence RNG que `roll(2, 10, rng)` (deux tirages
- *  `rng.int(1, 10)` consécutifs par Caractéristique), donc `charRolls` reste bit-à-bit identique. */
+/** Les d10 des dix 2d10, deux par Caractéristique. LDB 05 l.337 */
+const FACES_DES_CARACTERISTIQUES = 2 * CHAR_KEYS.length;
+/** Les dix 2d10 sont tombés (`charFaces` complet). LDB 05 l.337 */
+export const caracteristiquesTirees = (d: CreatorDraft): boolean => d.charFaces.length === FACES_DES_CARACTERISTIQUES;
+/** Le brouillon `d` à la face `face` du d10 suivant des dix 2d10 ; inchangé une fois les vingt tombées. LDB 05 l.337 */
+export const avecLaFaceDeCaracteristique = (d: CreatorDraft, face: number): CreatorDraft =>
+  caracteristiquesTirees(d) ? d : { ...d, charFaces: [...d.charFaces, face] };
+/** Les dix 2d10 tombés, en paires [d10, d10] dans l'ordre de `CHAR_KEYS` ; aucune avant la vingtième face. */
 export function charRollPairs(d: CreatorDraft): [number, number][] {
-  const rng = fluxDeCreation(d.seed, 'caracteristiques', d.charRerolls);
-  return CHAR_KEYS.map(() => [rng.int(1, 10), rng.int(1, 10)] as [number, number]);
-}
-export function charRolls(d: CreatorDraft): number[] {
-  return charRollPairs(d).map(([a, b]) => a + b);
+  if (!caracteristiquesTirees(d)) return [];
+  return CHAR_KEYS.map((_k, i) => [d.charFaces[2 * i]!, d.charFaces[2 * i + 1]!]);
 }
 /** Le jet `paire` lu par la Caractéristique de base d'espèce `base` sous la procédure du brouillon (`variationDEspece`,
  *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
@@ -577,11 +576,9 @@ export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessu
     const k = CHAR_KEYS[i];
     const base = baseDEspece(sp, k);
     if (base === null) { out[k] = 0; continue; }
-    const lu = jetLu(d, base, paires[d.charMode === 'reassigne' ? d.assignment[k] : i]);
-    const total = d.charMode === 'repartition'
-      ? base + d.pointBuy[k]
-      // Agentivité (#393) : avant le geste « Tirer aux dés », aucun jet n'existe — base d'espèce seule.
-      : d.charsRolled ? lu.jet + lu.fixe : base;
+    const paire = paires[d.charMode === 'reassigne' ? d.assignment[k] : i];
+    const lu = paire && jetLu(d, base, paire);
+    const total = d.charMode === 'repartition' ? base + d.pointBuy[k] : lu ? lu.jet + lu.fixe : base;
     out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
@@ -593,36 +590,33 @@ export function pointsARepartir(d: CreatorDraft, cat: Catalogue = catalogueDuPro
   const cles = sp ? caracteristiquesDeLEspece(sp) : CHAR_KEYS;
   return { cles, total: POINT_BUY_TOTAL - regle('creation-points-caracteristique-inexistante', cat) * (CHAR_KEYS.length - cles.length) };
 }
-/** Pose le geste « Tirer aux dés » des dix 2d10 (LDB 05 l.337) — FIGÉ côté valeurs (`charRollPairs`
- *  dérive du seed), ce geste n'en découvre que l'affichage (#393 agentivité : jamais un résultat
- *  pré-rempli au montage). La relance RAW (l.341, bonus perdus) passe par `charRerolls`. */
-export function rollDraftChars(d: CreatorDraft): CreatorDraft {
-  return d.charsRolled ? d : { ...d, charsRolled: true };
-}
 /** La méthode des Caractéristiques tenue au regard de ses gains : les jets gardés ou réassignés tant qu'ils sont tirés
  *  sans relance, sinon `autre` ; `null` sur une page blanche. LDB 05 l.337-341 ; CRB 014 l.5-17 */
-function methodeTenue(d: CreatorDraft, cat: Catalogue): MethodeTenue | null {
+function methodeTenue(d: CreatorDraft, cat: Catalogue, tirees: boolean): MethodeTenue | null {
   if (!draftSpecies(d, cat)) return null;
   if (d.charMode === 'repartition' || d.charRerolls > 0) return 'autre';
-  return d.charsRolled ? d.charMode : null;
+  return tirees ? d.charMode : null;
 }
 /** Le gain de la méthode des Caractéristiques tenue. LDB 05 l.337-341 ; CRB 014 l.11, l.15, l.17 */
 export function gainDesCaracteristiques(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
-  const m = methodeTenue(d, cat);
+  const m = methodeTenue(d, cat, caracteristiquesTirees(d));
   return m ? procedureDe(d).caracteristiques.methodes[m] : {};
 }
 export const charsXp = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => gainDesCaracteristiques(d, cat).px ?? 0;
 /** Le gain qu'offre la méthode `mode` une fois les dix jets tirés. LDB 05 l.337-341 ; CRB 014 l.5-17 */
-export const gainDeLaMethode = (d: CreatorDraft, mode: CharMode, cat: Catalogue = catalogueDuProcessus()): Gain => gainDesCaracteristiques({ ...d, charMode: mode, charsRolled: true }, cat);
+export function gainDeLaMethode(d: CreatorDraft, mode: CharMode, cat: Catalogue = catalogueDuProcessus()): Gain {
+  const m = methodeTenue({ ...d, charMode: mode }, cat, true);
+  return m ? procedureDe(d).caracteristiques.methodes[m] : {};
+}
 
 /** Le Destin d'Oh Fickle Fate : l'espèce, la carrière et les Caractéristiques ont gardé leur premier tirage. CRB 016 l.69 */
 export function ohFickleFate(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
   const { destin, methodes } = procedureDe(d).ohFickleFate;
-  const m = methodeTenue(d, cat);
+  const m = methodeTenue(d, cat, caracteristiquesTirees(d));
   return especeTireeGardee(d) && tirageDeCarriereGarde(d, cat) === 'premier' && m !== null && methodes.includes(m) ? destin : 0;
 }
-/** Relance les dix 2d10 (LDB 05 l.341). */
-export const rerollDraftChars = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1 });
+/** Relance les dix 2d10 : leurs faces s'effacent, que la porte fait retomber. LDB 05 l.341 */
+export const rerollDraftChars = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1, charFaces: [] });
 /** Méthode des Caractéristiques (LDB 05 l.337-341). */
 export function withCharMode(d: CreatorDraft, charMode: CharMode): CreatorDraft {
   return charMode === d.charMode ? d : { ...d, charMode };
@@ -635,7 +629,7 @@ export function withAssignment(d: CreatorDraft, k: CharKey, idx: number): Creato
   return { ...d, assignment: { ...d.assignment, [k]: idx, [holder]: d.assignment[k] } };
 }
 
-/** PX du signe astral : +25 si le signe choisi reste celui qui a été TIRÉ (ADE II 3 l.36), sinon 0. */
+/** PX du signe astral. ADE II 03 l.36 */
 export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? XP_STAR_ROLLED : 0);
 
 export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => speciesXp(d) + careerXp(d, cat) + charsXp(d, cat) + starXp(d);
@@ -647,22 +641,26 @@ function ventilation(d: CreatorDraft): Record<'augmentations' | 'base', Partial<
 }
 
 // ── 3bis) Signe astral (ADE II 3) ──
-/** Tirage 1d100 FIGÉ du signe (anti-savescum, comme l'espèce) : on le garde (+25 PX) ou on choisit
- *  librement ensuite (+0 PX, RAW l.36). Pas de relance — RAW n'en offre aucune. */
-export function rollDraftStar(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { roll: r, id } = rollStar(fluxDeCreation(d.seed, 'signe'), cat); // `id` STABLE du signe (≠ libellé)
-  return { ...d, starRoll: id, starRollValue: r, star: id };
+/** Un astre du thème hors du signe astral : l'ascendant, ou une demeure céleste par son `id`. ADE II 03 l.496, l.514 */
+export type Astre = 'ascendant' | { demeure: string };
+
+/** Le signe astral de `d` posé au jet `jet` du Tableau des Signes astrologiques et au sous-jet `sousJet` d'une rangée à
+ *  variantes (`signeAuJet`). ADE II 03 l.36-63 */
+export function avecLeJetDuSigne(d: CreatorDraft, jet: number, sousJet: number | undefined, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const id = signeAuJet(jet, sousJet, cat);
+  return { ...withStar(d, id), starRoll: id, starRollValue: jet };
 }
 
-/** Ascendant (ADE II 3 l.496) + un signe par demeure céleste (l.514, la donnée `celestialHouses`
- *  ADE II 3 l.504-512) — flavor pur, tirages figés par le seed. `dwellings[].house` = ID de la demeure
- *  (ids internes, libellés à l'affichage) ; `sign` reste un libellé lisible (flavor stocké sur la
- *  fiche, aucune mécanique n'y référence un signe). */
-export function rollDraftAstrology(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const rng = fluxDeCreation(d.seed, 'astrologie');
-  const signLabel = (): string => { const id = rollStar(rng, cat).id; return garanti(entreeDe('stars', id, cat), id, 'signe astral').label; };
-  return { ...d, ascendant: signLabel(), dwellings: collectionDuCatalogue('celestialHouses', cat).map((h) => ({ house: h.id, sign: signLabel() })) };
+/** L'ascendant ou la demeure céleste `astre` de `d` posé à la rangée imprimée du jet `jet` (`rangeeDuSigneAuJet`).
+ *  ADE II 03 l.496, l.514 */
+export function avecLeJetDeLAstre(d: CreatorDraft, astre: Astre, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const id = rangeeDuSigneAuJet(jet, cat);
+  if (astre === 'ascendant') return { ...d, ascendant: id };
+  return { ...d, dwellings: [...(d.dwellings ?? []).filter((x) => x.house !== astre.demeure), { house: astre.demeure, sign: id }] };
 }
+
+/** L'ascendant et les demeures célestes de `d` sont tirés. ADE II 03 l.496, l.514 */
+export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== undefined;
 
 /** Signe astral `star` (`id`), ou aucun (ADE II 3 l.36) ; changer de signe efface les spécialisations de l'ancien
  *  (famille `signe` de `specChoices`). */
@@ -761,10 +759,10 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
   return speciesTalentRandomDrawn(d, cat).filter((t) => t.utilisations.length > 0 && t.utilisationChoisie == null);
 }
 
-/** Probe : héros partiel (caracs + talents d'espèce + talent de carrière) pour Maxi/additions.
- *  `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis par
- *  `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les
- *  autres appelants (Maxi de talent, additions de carrière). */
+/** Probe : héros partiel (caracs + talents d'espèce + talent de carrière + effet du signe, dans l'ordre de
+ *  `createHero`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
+ *  par `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
+ *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const characteristics = draftChars(d, cat);
   const acquis: PorteurDeTalents = { characteristics, talents: [] };
@@ -773,8 +771,10 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
   };
   for (const t of resolvedSpeciesTalents(d, cat)) add(t);
   if (withCareerTalent && d.careerTalent) add(d.careerTalent);
+  const sp = draftSpecies(d, cat);
+  if (d.star && sp) applyStarOps(d.star, characteristics, caracteristiquesDeLEspece(sp), (ref, k) => add(designer('talent', ref, d.specChoices[adresseDeCreation.signe(k)], undefined, undefined, cat)), cat);
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, talents: acquis.talents ?? [], skills: [], movement: draftSpecies(d, cat)?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 /** Compétences de carrière allouables : un emplacement par entrée du Niveau 1 (LDB 05 l.535) — `cle`
@@ -1081,7 +1081,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   },
   chars: ({ d, sp, cat }) => {
     if (!sp) return t('crea.choisirRace');
-    if (d.charMode !== 'repartition' && !d.charsRolled) return t('crea.tirerCaracteristiques');
+    if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return t('crea.tirerCaracteristiques');
     if (d.charMode === 'repartition') {
       const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
       if (!v.ok) return t('crea.repartitionDesPoints', { raison: v.reason });

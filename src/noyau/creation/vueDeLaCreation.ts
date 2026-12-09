@@ -11,9 +11,9 @@ import {
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  rerollDraftChars, rerollDraftTalent, rollDraftCareer, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftSpecies, rollDraftStar,
+  rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
-  speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, tirerLaVariante,
+  speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
@@ -31,12 +31,12 @@ import {
   type AdvancementRef,
 } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { offreDuJet, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { documentDeRace, libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
 import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
-import { randomSpeciesTable, XP_STAR_ROLLED } from '../../engine/creation';
+import { randomSpeciesTable, rangeeDuSigne, signesAuChoix, XP_STAR_ROLLED } from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar } from '../../engine/characteristics';
 import type { Money } from '../../engine/money';
@@ -73,22 +73,23 @@ type SpeciesData = EntreeDuDataset<'species'>;
 /** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON ; l'étape de la
  *  porte des jets qu'un geste ouvre vit au module de la création (`creationEnCours.ts`, #6048). */
 const GESTES_DU_BROUILLON = {
-  tirerLEspece: (d: CreatorDraft, cat: Catalogue) => rollDraftSpecies(d, cat),
+  tirerLEspece: (d: CreatorDraft, _cat: Catalogue) => d,
   espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
   tirerUneVariante: (d: CreatorDraft, _cat: Catalogue) => varianteATirer(d),
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
-  tirerLaCarriere: (d: CreatorDraft, cat: Catalogue) => rollDraftCareer(d, cat),
-  tirerLaVariante: (d: CreatorDraft, cat: Catalogue, jet: number) => tirerLaVariante(d, jet, cat),
+  tirerLaCarriere: (d: CreatorDraft, _cat: Catalogue) => d,
+  tirerLaVariante: (d: CreatorDraft, _cat: Catalogue, _jetDeCarriere: number) => d,
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
   dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
   cotiers: (d: CreatorDraft, _cat: Catalogue, cotiers: boolean) => withCoastalSwap(d, cotiers),
   methode: (d: CreatorDraft, _cat: Catalogue, mode: CharMode) => withCharMode(d, mode),
-  tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rollDraftChars(d),
+  tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => d,
   relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rerollDraftChars(d),
   assigner: (d: CreatorDraft, _cat: Catalogue, k: CharKey, jet: number) => withAssignment(d, k, jet),
   compteur: (d: CreatorDraft, cat: Catalogue, c: Compteur, v: number) => withCompteur(d, c, v, cat),
-  tirerLeSigne: (d: CreatorDraft, cat: Catalogue) => rollDraftStar(d, cat),
+  tirerLeSigne: (d: CreatorDraft, _cat: Catalogue) => d,
+  tirerLAstrologie: (d: CreatorDraft, _cat: Catalogue) => d,
   signe: (d: CreatorDraft, _cat: Catalogue, id: string) => withStar(d, id),
   competencesDEspece: (d: CreatorDraft, cat: Catalogue) => withSpeciesSkillDefaults(d, cat),
   palier: (d: CreatorDraft, cat: Catalogue, ref: RefASpecialisation, palier: 0 | 3 | 5) => withSpeciesSkillTier(d, ref, palier, cat),
@@ -217,6 +218,7 @@ type DonneeDeValeur =
   | { genre: 'ohFickleFate'; destin: number }
   | { genre: 'carac'; cle: CharKey; valeur: number | null }
   | { genre: 'entite'; id: string; nom: PlayerText }
+  | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
@@ -301,7 +303,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
       ? [
           jet('tirage', { tirage: 'carriere', de, jets: d.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) }),
           gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: gainDuProchainJet(d) }),
-          ...d.careerRolls.flatMap((r, i) => (sp && !r.second && varianteDe(r.id, sp, cat)
+          ...d.careerRolls.flatMap((r, i) => (varianteDuJet(d, i, cat)
             ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
           choix('tirees', null, tirees.map((id) => nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId))),
@@ -349,15 +351,15 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     const existe = cles.includes(cle);
     const base = sp ? baseDEspece(sp, cle) : null;
     const lu = (paire: [number, number]) => (base === null ? paire[0] + paire[1] : jetLu(d, base, paire).jet);
-    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, paires.map((p, i) => nombre(lu(p), geste('assigner', cle, i), d.assignment[cle] === i)));
+    if (d.charMode === 'reassigne' && paires.length) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, paires.map((p, i) => nombre(lu(p), geste('assigner', cle, i), d.assignment[cle] === i)));
     if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] });
     if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle }, cat);
-    return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: d.charsRolled ? valeurs[cle] : null });
+    return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: paires.length ? valeurs[cle] : null });
   };
   return [
     choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
-      : [gesteDe('tirage', d.charsRolled ? geste('relancerLesCaracteristiques') : geste('tirerLesCaracteristiques'))]),
+      : [gesteDe('tirage', paires.length ? geste('relancerLesCaracteristiques') : geste('tirerLesCaracteristiques'))]),
     ...CHAR_KEYS.map(carac),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`, { genre: 'augmentation', cle }, cat)),
     ...(repartition(d, 'destin', cat).quota
@@ -382,7 +384,20 @@ function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[]
   ];
 }
 
-/** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe. */
+/** L'ascendant et les demeures célestes de `d` : leur tirage, puis la rangée imprimée de chacun. ADE II 03 l.490-514 */
+function astrologieDe(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  if (!astrologieTiree(d)) return [gesteDe('astrologie', geste('tirerLAstrologie'))];
+  const signe = (id: string): PlayerText => dataLabel(garanti(entreeDe('stars', id, cat), id, 'signe astral').label);
+  return [
+    valeur('ascendant', { genre: 'astre', astre: t('crea.vue.ascendant'), signe: signe(d.ascendant!) }),
+    ...collectionDuCatalogue('celestialHouses', cat).flatMap((h) => {
+      const tombe = d.dwellings?.find((x) => x.house === h.id);
+      return tombe ? [valeur(`demeure/${h.id}`, { genre: 'astre', astre: dataLabel(h.label), signe: signe(tombe.sign) })] : [];
+    }),
+  ];
+}
+
+/** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe ; l'ascendant et les demeures célestes. */
 function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
   const de: DiceSpec = starDie(cat);
@@ -391,8 +406,9 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     d.starRollValue === undefined
       ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain: { px: XP_STAR_ROLLED } })
       : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null }),
-    choix('signe', null, collectionDuCatalogue('stars', cat).map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
-    ...(signe ? [valeur('signeChoisi', { genre: 'entite', id: signe.id, nom: dataLabel(signe.label) }, signe.desc ?? null)] : []),
+    choix('signe', null, signesAuChoix(cat).map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
+    ...(signe ? [valeur('signeChoisi', { genre: 'entite', id: signe.id, nom: dataLabel(signe.label) }, rangeeDuSigne(signe, cat).desc ?? null)] : []),
+    ...astrologieDe(d, cat),
     ...gains({ px: starXp(d) }),
   ];
 }

@@ -13,15 +13,12 @@ import {
   fautesDeLEntite,
   ficheDeHerosDuBrouillon,
   ficheEditee,
-  fillDraftDefaults,
   listesDeSorts,
   newDraft,
   sortsImprimes,
-  withCareer,
-  withSpecies,
   type SceneEntity,
 } from '../../../src/noyau';
-import { ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
+import { brouillonDuPJ, ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
 import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import {
@@ -89,20 +86,21 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
   });
 
-  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous le nom fixé', () => {
+  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, le gardé intact', () => {
     const racine = page();
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', especeDuProfil.id);
     choisir(racine, 'carriere', premiere.id);
-    const heros = (graine: number) => ficheDeHerosDuBrouillon(fillDraftDefaults(withCareer(withSpecies(newDraft(graine), especeDuProfil.id), premiere.id), 'presentation'), { [premiere.id]: 1 }, cat);
+    const heros = (graine: number) => ficheDeHerosDuBrouillon(brouillonDuPJ(especeDuProfil.id, premiere.id, graine), { [premiere.id]: 1 }, cat);
     const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: heros(0) };
     montreLaFiche(racine, ent);
     const garde = ecrite(racine);
     expect(garde).toEqual(auNomDuNoyau(ent));
     presser(racine, 'retirer');
-    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, label: garde.label, heros: heros(1) };
+    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, heros: heros(1) };
     montreLaFiche(racine, retire);
-    expect(ecrite(racine)).toEqual(retire);
+    expect(ecrite(racine)).toEqual(auNomDuNoyau(retire));
+    expect(gardes()[0].entite).toEqual(garde);
   });
 
   it('« Varier au hasard » se ferme, sa raison dite, sur la fiche d’un individu nommé ; s’offre sur une autre (LDB 77 l.85, MyEdO/game#5883)', () => {
@@ -154,6 +152,7 @@ describe('Mes PNJ', () => {
     presser(racine, 'garder');
     expect(gardes().map((p) => p.entite.creature?.id)).toEqual([profils[0].id, profils[1].id]);
     expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(2);
+    expect(gardes().map((p) => p.entite.label)).toEqual(gardes().map(({ entite: { label: _l, ...anonyme } }) => ficheDuNoyau(anonyme).nom));
     presser(racine, 'ouvrir');
     choisir(racine, 'nom', 'Nom de test');
     presser(racine, 'garder');
@@ -183,6 +182,7 @@ describe('Mes PNJ', () => {
     expect(racine.querySelector('.mes-pnj [data-rencontre="Rencontre de test"] .garde')).not.toBeNull();
     presser(racine, 'ouvrir');
     montreLaFiche(racine, garde[0].entite);
+    presser(racine, 'onglet', 'identite');
     expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('Note de test');
     presser(racine, 'supprimer');
     expect(gardes()).toEqual(garde);

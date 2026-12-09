@@ -12,7 +12,6 @@ import { ligneAuRang } from '../asset/attache';
 import { BUILD_NEUTRE } from '../../../src/lib/corpulence';
 import {
   findTeinteById,
-  pieceRacine,
   emblemeDuPorteur,
   type EmblemeResolu,
   type Portee,
@@ -33,7 +32,9 @@ import { emblemeMonte, cleDe, type BaseDeLAtelier, type LigneDePiece } from './a
  * nomme le chemin de chaque faute. Ce qu'elle porte vient du noyau
  * (`porteeDeComposition`, `src/noyau/apparence/composition.ts`), dans cet ordre : la tête, la coiffure, les pièces de
  * l'ensemble de la tenue, les `pieces`, chaque pièce sous sa variante (`variantesPieces`, une clé par pièce portée,
- * la valeur une variante de cette pièce, #3446), puis chaque objet, tenu (`prises`) puis porté (`objets`). Un objet
+ * la valeur une variante de cette pièce, #3446 ; celles de la composition par-dessus celles qu'apporte sa tenue, #6434,
+ * puis celles de la tenue de sa race (`variantesDeLaRace`), par-dessus, #6464),
+ * avec sa pièce racine si elle en est une variante (`cle.racine` de sa `Portee`), puis chaque objet, tenu (`prises`) puis porté (`objets`). Un objet
  * apporte ses pièces (`piecesDeLObjet`, `src/data/index.ts`, #3456) : celles de l'ensemble de la garde-robe qui
  * habille son trapping, à défaut les pièces d'armure dont une `localisations` est une des siennes (celles du
  * trapping, `loc`) ; sans pièce, il porte son apparence (`apparencesObjets`, à défaut sa forme `shape`), avec sa
@@ -136,7 +137,7 @@ const elementsDeLigne = (l: LigneDePiece): string[] => ('choix' in l ? l.choix.f
 function ouMonter({ cle, point }: Portee): string {
   if (cle.champ === 'tete' || cle.champ === 'coiffure') return cleDuPanneau(cle.champ);
   if (cle.champ === 'apparence') return point!;
-  return point === undefined ? cleDuPanneau('piece', pieceRacine(cle.id)?.id ?? cle.id) : cleDuPanneau('emplacement', point);
+  return point === undefined ? cleDuPanneau('piece', ('racine' in cle ? cle.racine : undefined) ?? cle.id) : cleDuPanneau('emplacement', point);
 }
 
 /**
@@ -151,7 +152,7 @@ function ouMonter({ cle, point }: Portee): string {
 /** `portee` sur la base `base` des modèles de l'atelier : `manifestes` (id de modèle → manifeste) lit la base et la
  *  `cle` de ses éléments. Chaque chose portée se monte à l'élément de son emplacement dont la clé la désigne, un objet
  *  rangé ou tenu au point d'un objet précédent sur la ligne `<point>#<rang>`, une
- *  apparence variante à défaut à celui de sa `racine`. */
+ *  apparence ou une pièce variante à défaut à celui de sa `racine`. */
 export function composerSurLaBase(base: BaseDeLAtelier, manifestes: Readonly<Record<string, unknown>>, portee: PorteeDeComposition, surcharges: SurchargesDEmblemes = {}): CompositionSurLaBase {
   const elementsDe = new Map<string, string[]>([
     ...base.points.map((p): [string, string[]] => [p.id, p.elements]),
@@ -165,7 +166,7 @@ export function composerSurLaBase(base: BaseDeLAtelier, manifestes: Readonly<Rec
     const rang = p.cle.champ === 'apparence' ? (rangsAuPoint.get(emplacement) ?? 0) + 1 : 1;
     rangsAuPoint.set(emplacement, rang);
     const ligne = ligneAuRang(emplacement, rang);
-    const ids = p.cle.champ === 'apparence' && p.cle.racine !== undefined ? [p.cle.id, p.cle.racine] : [p.cle.id];
+    const ids = 'racine' in p.cle && p.cle.racine !== undefined ? [p.cle.id, p.cle.racine] : [p.cle.id];
     const elements = elementsDe.get(emplacement) ?? [];
     const element = ids.map((id) => elements.find((e) => cleDe(manifestes[e])[p.cle.champ] === id)).find((e) => e !== undefined);
     const embleme = Object.prototype.hasOwnProperty.call(surcharges, ligne) ? emblemeDuPorteur(surcharges[ligne]) : portee.embleme;

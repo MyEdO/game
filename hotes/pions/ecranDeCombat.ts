@@ -11,8 +11,8 @@
  * d'un combat déjà joué, close par le récit de son issue (`recitDeLIssue`) ; vivante, la rencontre ouverte d'une partie,
  * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en tête, la main
- * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
- * habillage, le stockage de ses préférences et sa fin. Aucune règle n'y entre.
+ * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, le
+ * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
@@ -43,8 +43,8 @@ import {
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
-import { buste, figurine, teteDeLaFigurine } from './figures';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Plateau } from './plateau';
+import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -81,8 +81,8 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
-function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
-  const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
+  const dessin = parLeMonde ? jeton(c) : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
   if (sourcesDesFigurines.get(el) === dessin) return;
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
@@ -90,14 +90,19 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   sourcesDesFigurines.set(el, dessin);
 }
 
-/** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`), habillé de `habillage` : son plateau, redessiné si
+/** Les figurines du calque des pions `calque`, par id de pion : ses enfants `.pion` (`poserLePas`). */
+const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
+  new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
+
+/** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus, avec son nom en bulle, sa jauge de Blessures et sa marque
- *  d'actif ; rend le plateau posé. */
-export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habillage): Plateau {
+ *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
+ *  montre lui-même (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus) ; rend le plateau posé. */
+export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
-    plateau = dessinerLePlateau(pas.terrain, habillage);
+    plateau = dessinerLePlateau(pas.terrain);
     dessines.set(conteneur, plateau);
     const sol = conteneur.querySelector(':scope > .plateau-sol');
     if (sol) sol.outerHTML = plateau.svg;
@@ -105,31 +110,33 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
   const pions = pionsDu(pas);
-  for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
+  const figures = figuresDuCalque(calque);
+  for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) el.remove();
   for (const c of pions) {
-    let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
+    let el = figures.get(c.id);
     if (!el) {
       el = document.createElement('div');
       el.dataset.id = c.id;
       el.className = `pion camp-${c.camp}`;
       calque.append(el);
     }
-    poserLaFigurine(el, c);
-    const [x, y] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte);
+    poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
+    const [x, y, z] = c.pos!;
+    const place = placeDuPion(plateau, x, y, c.empreinte, z);
     el.dataset.px = String(place.px);
     el.dataset.py = String(place.py);
     el.style.left = `${place.gauche}px`;
     el.style.top = `${place.haut}px`;
     el.style.zIndex = String(place.rang);
-    el.style.setProperty('--s', String(place.echelle));
+    el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
+    el.classList.toggle('sans-blessures', c.pb[1] === 0);
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.nom;
-    el.style.setProperty('--haut', `${(c.forme?.corps ? 46 : 74) * (c.forme?.echelle ?? 1) + 14}px`);
+    el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }
@@ -157,19 +164,17 @@ export interface SourceVivante {
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
- *  l'`habillage` du plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
+ *  les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
  *  ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son, la cadence ; `null` sans). */
 export type CombatDuProjet = (SourceFigee | SourceVivante) & {
-  habillage?: Habillage;
   icones?: { combat: DessinDIcone; journal: DessinDIcone };
   gloser?: (el: HTMLElement) => void;
   stockage?: Stockage | null;
 };
 
-/** Les défauts de l'écran de combat : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
+/** Les défauts de l'écran de combat : les icônes du combat et du journal, le glossaire du
  *  livre (`gloserLeLivre`), le stockage de la page. */
-const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser' | 'stockage'>> = {
-  habillage: {},
+const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'icones' | 'gloser' | 'stockage'>> = {
   icones: { combat: dessinDeLIcone('action/attaquer'), journal: dessinDeLIcone('navigation/journal') },
   gloser: gloserLeLivre,
   stockage: STOCKAGE_DE_LA_PAGE,
@@ -192,7 +197,7 @@ interface Vus { pas: Pas | null; journal: number; coups: number; effets: number 
  *  qui en est posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
-let enCours: (Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser'>> & {
+let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; vitesse: number; minuteur: number;
   minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
 }) | null = null;
@@ -200,11 +205,18 @@ let enCours: (Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser'>> 
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
 
-const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T;
+/** Les zones de la scène ouverte, par sélecteur : le gabarit de `ouvrirLeCombat` les pose une fois, et `poserLePas` le
+ *  calque des pions à sa première pose ; aucune n'est remplacée tant que la scène reste ouverte. */
+let zones = new Map<string, HTMLElement>();
+const $ = <T extends HTMLElement>(sel: string): T => {
+  const zone = zones.get(sel) ?? scene!.querySelector<HTMLElement>(sel);
+  if (zone) zones.set(sel, zone);
+  return zone as T;
+};
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
  *  (`gisant`). */
-interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
+interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
   id: string;
   label: string;
   camp: 'heros' | 'ennemi';
@@ -212,6 +224,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
   max: number;
   x: number;
   y: number;
+  z: number;
   hors: boolean;
   /** Sa figure est couchée (`seCouche`). */
   couche: boolean;
@@ -221,7 +234,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
     id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme,
+    x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
 
@@ -294,9 +307,10 @@ function brancherLesClics(ecran: HTMLElement) {
 
 /** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert. */
 export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
-  const { habillage, icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
+  const { icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) arreterLesEffets();
   scene = ecran;
+  zones = new Map();
   brancherLesClics(ecran);
   installerLesListesAChoisir();
   ecran.hidden = false;
@@ -319,7 +333,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     </div>
   </div>`;
   brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, stockage, accorderLeSon);
-  const etat = { scene: ecran, habillage, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
+  const etat = { scene: ecran, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserDeLaFile();
@@ -354,7 +368,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
   v.close = v.clore(v.partie.partie.etat());
-  retirerLaMain(r.scene);
+  retirerLaMain($('.plateau'), $('.main'));
   $('.cadence').innerHTML = dessinerLaCadence(v.dessins);
   const p = r.pas[r.i];
   if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -387,7 +401,7 @@ function basculerLesOptionsDuSon(bouton: HTMLElement) {
 
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
-  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
+  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y || a.z !== q.z); });
   const effets = dureeDesEffets(p.effets);
   const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / (enCours?.vitesse ?? 1);
@@ -414,7 +428,7 @@ function rattraper() {
   const v = r.vivant;
   if (!v) return terminerLeCombat();
   if (!v.close) {
-    poserLaMain(r.scene, v.partie, v.panneau, v.refus, v.dessins);
+    poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
     return ajusterLeRecit();
   }
   arreterLesEffets();
@@ -441,14 +455,14 @@ function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
 
-const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
+const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
 
 /** La vie d'un texte flottant. */
 const VIE_DU_FLOTTANT_MS = 1500;
 
 /** Un repère sans figure à la place d'un pion sur la case `c`, d'où monte un flottant porté par une case. */
 function repere(c: CaseDEffet): HTMLElement {
-  const place = placeDuPion(plateau!, c.x, c.y, 1);
+  const place = placeDuPion(plateau!, c.x, c.y, 1, c.z ?? 0);
   const el = document.createElement('div');
   el.className = 'repere';
   el.style.left = `${place.gauche}px`;
@@ -677,7 +691,7 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
 function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(de ? echelleDe(de) : ECHELLE_DES_FIGURINES);
-  const centre = plateau!.centre(e.centre.x, e.centre.y, 1);
+  const centre = plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0);
   let arrivee = t0;
   if (de) {
     const pied = piedDe(de);
@@ -691,7 +705,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
     }
   }
   const nappe = e.nappe?.visuel;
-  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
+  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1, c.z ?? 0), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
   sonner(e.nappe?.son, arrivee);
 }
 
@@ -702,7 +716,7 @@ function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
   const qui = figureDe(e.qui);
   const nom = e.trainee?.visuel;
   if (!qui || !nom) return;
-  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1));
+  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1, c.z ?? 0));
   peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * enCours!.vitesse }), t0);
 }
 
@@ -762,7 +776,7 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
-  plateau = poserLePas($('.plateau'), p, r.habillage);
+  plateau = poserLePas($('.plateau'), p);
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ-de-bataille');
@@ -821,7 +835,7 @@ function terminerLeCombat() {
   if (!f || recitPose()) return;
   $('.combat-ecran').insertAdjacentHTML('beforeend', monterLeGabarit('recit', recitDeLIssue(f.issue, f.suite || null), DESSINS_DE_L_ISSUE));
   ajusterLeRecit();
-  $('.combat-ecran .ecran-plein [data-jeu]').focus();
+  scene!.querySelector<HTMLElement>('.combat-ecran .ecran-plein [data-jeu]')!.focus();
 }
 
 /** Annule tous les minuteurs de l'écran de combat ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur

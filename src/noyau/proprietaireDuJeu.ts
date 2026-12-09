@@ -30,8 +30,7 @@ import { cadence, setCadence, type Cadence } from '../engine/cadence';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
-import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre } from './monde/registreDesScenes';
-import type { Scene } from './monde/scene';
+import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre, type SceneDuRegistre } from './monde/registreDesScenes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Un écrit de zustand : un objet, ou une fonction de l'état, fusionné au premier niveau. */
@@ -62,7 +61,7 @@ interface Garde {
   rng: RNGAGraine;
   cadence: Cadence;
   desFixes: boolean;
-  scenes: Record<string, Scene>;
+  scenes: Record<string, SceneDuRegistre>;
 }
 
 /** Ouvre le propriétaire sur `etatInitial` et les entrées `entrees` ; chaque jeton programmé est signalé à

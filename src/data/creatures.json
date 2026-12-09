@@ -1835,7 +1835,7 @@
       "page": 318
     },
     "appearance": {
-      "species": "griffon"
+      "species": "demigriffon"
     },
     "grantGroups": [
       "bete",
@@ -3046,7 +3046,7 @@
       "page": 325
     },
     "appearance": {
-      "species": "dragon"
+      "species": "vouivre"
     },
     "harvest": {
       "rarity": "rare",
@@ -3222,7 +3222,8 @@
     },
     "appearance": {
       "species": "gobelin",
-      "tenue": "mendiant"
+      "tenue": "mendiant",
+      "armurePortee": true
     },
     "grantGroups": [
       "peau-verte"
@@ -3360,7 +3361,8 @@
       "note": "TT 03 l.226-232"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "armurePortee": true
     },
     "grantGroups": [
       "peau-verte"
@@ -5924,7 +5926,7 @@
       "page": 109
     },
     "appearance": {
-      "species": "griffon",
+      "species": "demigriffon",
       "armurePortee": true
     },
     "competenceDuCavalier": {
@@ -11457,7 +11459,7 @@
       "page": 34
     },
     "appearance": {
-      "species": "dragon"
+      "species": "vouivre"
     },
     "harvest": {
       "rarity": "rare",
@@ -78589,7 +78591,7 @@
       "page": 26
     },
     "appearance": {
-      "species": "volee-de-noctecorbes"
+      "species": "corbeau"
     },
     "grantGroups": [
       "bete"
@@ -87983,7 +87985,7 @@
       ]
     },
     "appearance": {
-      "species": "volee-de-noctecorbes"
+      "species": "corbeau"
     },
     "grantGroups": [
       "bete"
@@ -92969,7 +92971,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "armurePortee": true
     },
     "followsCharacterRules": true,
     "grantGroups": [

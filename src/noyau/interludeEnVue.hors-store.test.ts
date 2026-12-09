@@ -98,7 +98,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
   it('la bourse en Money, l’Événement par son id, la Commande nommée seule et son prix', () => {
     const { banc, id, vue } = forge();
     const h = banc.getState().party[0];
-    const roll = banc.getState().interlude!.perHero[id].eventRoll!;
+    const roll = banc.getState().interlude!.perHero[id].evenement!.roll;
     expect(vue().bourse, 'la bourse en Money').toEqual(bourseOf(h));
     expect(vue().evenement, 'l’Événement de la période').toEqual({ id: evenementDuJet('tableau-des-evenements', roll).id, nom: evenementDuJet('tableau-des-evenements', roll).label });
     const commande = vue().activites.find((a) => a.id === 'order')!;

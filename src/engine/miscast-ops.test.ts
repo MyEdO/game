@@ -50,7 +50,7 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     const base = castingValue(c, incantationArcane(), cat);
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, mod: -10, rounds: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Langue maladroite' });
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10);
-    expect(castPenaltyMod(c, 'priere', cat)).toBe(0); // ne touche pas la Prière
+    expect(castPenaltyMod(c, 'priere', undefined, cat)).toBe(0); // ne touche pas la Prière
     endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
     const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat).journal;

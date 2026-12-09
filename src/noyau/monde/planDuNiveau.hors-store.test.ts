@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
-import { fillDraftDefaults } from '../creation/defauts';
+import { brouillonAuxJets } from '../creation/remplir.testkit';
 import { buildAdvancementView } from './advancement';
 import {
   HORS_COMBAT, equipementDuPlan, equipementManquant, offreDAchat, pasDuPlan, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
@@ -49,7 +49,7 @@ const CAT: Catalogue = catalogueAvec({ 'plans-de-carriere.json': [planDeTest('ch
 
 /** Un chasseur humain du Reikland au niveau 1, créé selon `procedure`. */
 const chasseur = (procedure: CleDeProgression): Combatant => buildHero(
-  fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure }, 'humains-reiklander'), 'chasseur'), 'presentation'),
+  brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242), procedure }, 'humains-reiklander'), 'chasseur'), 'presentation'),
   fabriqueLocale('n1'),
 );
 
@@ -171,7 +171,7 @@ describe('plans de carrière livrés', () => {
     const espece = species.find((s) => careersForSpecies(s).some((k) => k.id === plan.carriere.id));
     if (!espece) throw new Error(`${plan.id} : aucune espèce n'accède à la carrière ${plan.carriere.id}`);
     return buildHero(
-      fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure }, espece.id), plan.carriere.id), 'presentation'),
+      brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242), procedure }, espece.id), plan.carriere.id), 'presentation'),
       fabriqueLocale('n1'),
     );
   };
@@ -372,7 +372,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(r.cout).toBeGreaterThan(0);
   });
 
-  const brouillonDuChasseur = () => fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure: '4e' }, 'humains-reiklander'), 'chasseur'), 'presentation');
+  const brouillonDuChasseur = () => brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242), procedure: '4e' }, 'humains-reiklander'), 'chasseur'), 'presentation');
 
   it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 05 l.572 ; CRB 018 l.77)', () => {
     brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron' }] });

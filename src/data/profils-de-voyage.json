@@ -1,0 +1,79 @@
+[
+  {
+    "id": "edoc",
+    "type": "profils-de-voyage",
+    "label": "Voyage dans l’Empire",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 31,
+      "note": "EDOC 8 l.25, l.27"
+    },
+    "parDefaut": true,
+    "modificateurs": [
+      {
+        "quand": {
+          "kind": "mouvementDuGroupe",
+          "op": "<=",
+          "value": 3
+        },
+        "effet": {
+          "ajoute": {
+            "rule": "voyage-etapes-groupe-lent"
+          }
+        }
+      },
+      {
+        "quand": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "groupeEnSelle"
+            },
+            {
+              "kind": "mouvementDuGroupe",
+              "op": ">=",
+              "value": 6
+            }
+          ]
+        },
+        "effet": {
+          "divise": 2
+        }
+      }
+    ],
+    "orientation": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "orientation"
+        },
+        "difficulty": "intermediaire",
+        "stake": {
+          "key": {
+            "dataset": "voyage",
+            "kind": "etape-orientation",
+            "entryId": "edoc",
+            "entryCategory": "profilsDeVoyage"
+          }
+        }
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "groupe",
+          "ops": [
+            {
+              "op": "etapes",
+              "n": -1
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    }
+  }
+]

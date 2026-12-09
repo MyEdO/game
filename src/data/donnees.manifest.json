@@ -405,6 +405,30 @@
         },
         {
           "files": [
+            "croissances.json"
+          ],
+          "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"
+        },
+        {
+          "files": [
+            "milieux.json"
+          ],
+          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient) ; désignés par `ref('milieu')` depuis les herbes, les potions et les régions de la carte"
+        },
+        {
+          "files": [
+            "profils-de-voyage.json"
+          ],
+          "desc": "Profils du voyage par Étapes (`modificateurs` : les modificateurs du nombre d'Étapes, sur une Condition du groupe en route ; `parDefaut` : le profil d'une route sans profil déclaré) ; désignés par `ref('profilDeVoyage')` depuis les régions de la carte"
+        },
+        {
+          "files": [
+            "lisieres.json"
+          ],
+          "desc": "Lisières : le décor du dehors (`bords`, `bandes` de décors de `props.json`) qu'une scène sème autour de sa zone jouable ; désignées par `ref('lisiere')` depuis la scène"
+        },
+        {
+          "files": [
             "weather.json"
           ],
           "desc": "Saisons / météo terrestre"
@@ -603,7 +627,7 @@
           "files": [
             "planDeBestiaire.json"
           ],
-          "desc": "LE plan de bestiaire — par espèce d'apparence, la base humanoïde à une race de rendu (`race`), un corps de générateur (`corps`, sa `famille`) ou, omise, son motif (`omis`), et l'échelle d'art (`echelle`) ; il fait le domaine des espèces d'apparence"
+          "desc": "LE plan de bestiaire — par espèce d'apparence, la base humanoïde à une race de rendu (`race`), un corps dessiné de la garde-robe (`corps`, sa ligne `kind: corps` de `garde-robe.json`) ou, omise, son motif (`omis`), et l'échelle d'art (`echelle`) ; il fait le domaine des espèces d'apparence"
         },
         {
           "files": [

@@ -11,7 +11,7 @@ import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { niveauxDEtablissementSchema } from '../grammaire/etablissement';
+import { niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
 
 export const file = 'lieux-services.json';
 
@@ -40,6 +40,12 @@ const doc = document(
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */
     niveaux: niveauxDEtablissementSchema.optional(),
+    /** Une structure de cette sorte peut être détruite à la place d'une autre qu'une op `detruireDesStructures` détruit, au
+     *  choix du joueur (`noyau/developpement.ts`). Lustria 86 l.48 */
+    detruiteALaPlace: z.literal(true).optional(),
+    /** Le siège du lieu : qui tient un établissement de cette sorte en fonction le dirige, sous `tenueSi` (Condition
+     *  `dirigeant`). Lustria 86 l.98, l.100 ; Lustria 87 l.139 */
+    siege: siegeSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -49,6 +55,8 @@ const doc = document(
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
+    detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
+    siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
   },
   {
     codex: { keys: ['lieuxServices'] },

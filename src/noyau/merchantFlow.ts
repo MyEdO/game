@@ -37,10 +37,12 @@ import {
   estDisponibiliteTestee,
   outOfTradeReason,
   quantiteEnStock,
+  disponibiliteEnSaison,
   type EchecDeDisponibilite,
   type CatalogItem,
   type StockLine,
 } from '../engine/disponibilite';
+import { currentSeason } from '../engine/travelStages';
 import { difficultySchema, settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { AVAILABILITIES, type Availability } from '../engine/types';
@@ -56,6 +58,7 @@ import {
   creditBourse,
   refusDeBourse,
   refusDesPorteurs,
+  conditionCtxDe,
   type Cotisation,
 } from './bourseFlow';
 import { actorStatus } from '../engine/social';
@@ -90,6 +93,7 @@ import {
   placeServiceMerchantId,
   regionDe,
   ouSeTient,
+  tailleDuLieu,
   type MapPlace,
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDuService } from './lieuFlow';
@@ -602,13 +606,14 @@ function computeFreshStockLines(
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
   // Le rayon de l'entité (#5219) remplace le catalogue de l'archétype, unités comprises, et tout y est garanti.
   const rayon = ent?.merchant?.rayon;
+  const saison = currentSeason(now, cat);
   const vendu = rayon
     ? (t: TrappingData) => rayon.includes(t.id)
     : (t: TrappingData) => (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id)));
   const articles: CatalogItem[] = trappingsEnVente(cat)
     .filter(vendu)
     .map((t) => {
-      const base: CatalogItem['availability'] = isTradable(t.availability) ? t.availability : null;
+      const base: CatalogItem['availability'] = isTradable(t.availability) ? disponibiliteEnSaison(t.availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
       return { id: t.id, label: t.label, availability: av };
     });
@@ -733,10 +738,10 @@ function visiteDeLEchoppe(
 }
 
 /** Ce que l'ouverture de l'échoppe `entityId` lit de son archétype `arch`, de son entité `ent` et du lieu `lieu` où elle
- *  se tient (sa colonne de Disponibilité, `colonneDeDisponibiliteDuMarchand`) : ses taux, sa période de réassort, et
+ *  se tient (sa colonne de Disponibilité à sa Taille en jeu, `colonneDeDisponibiliteDuMarchand`) : ses taux, sa période de réassort, et
  *  son stock persisté s'il n'est pas échu (`prev`, absent : un stock frais se tire). */
 function stockDeLEchoppe(etat: EtatDeLEchoppe, entityId: string, arch: MerchantArchetypeDef, lieu: MapPlace | undefined, ent: SceneEntity | undefined) {
-  const settlement = garanti(colonneDeDisponibiliteDuMarchand(ent?.merchant?.settlement, lieu, etat.catalogue), entityId, 'colonne de Disponibilité du marchand');
+  const settlement = garanti(colonneDeDisponibiliteDuMarchand(ent?.merchant?.settlement, lieu && tailleDuLieu(lieu, conditionCtxDe(etat)), etat.catalogue), entityId, 'colonne de Disponibilité du marchand');
   const resaleRate = ent?.merchant?.resaleRate ?? arch.resaleRate;
   const buyMarkup = ent?.merchant?.buyMarkup ?? arch.buyMarkup ?? 1; // majoration d’achat (1 = prix listé ; >1 = vend plus cher)
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY; // réassort (#T3)

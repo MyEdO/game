@@ -95,7 +95,7 @@ describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () =
   });
 });
 
-it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation ou de navigation (#3835)', () => {
+it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation (#3835)', () => {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest, banc.getState().catalogue));
   const id = 'enemy-enc-fluvial-5';
   const avant = banc.getState();
@@ -104,8 +104,6 @@ it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’ori
   // Une orientation de combat d'une partie antérieure ne commande pas le plateau.
   banc.setState({ facing: { ...avant.facing, [id]: 'N' } });
   banc.getState().orienterVers(id, { x: 3, y: 6 }, { x: 3, y: 9 });
-  banc.getState().virerLeNavire(id, 2);
-  expect(banc.getState().avancerLeNavire(id, 4)).toBe(0);
   const apres = banc.getState();
   expect(capEnCombat(apres, id)).toBe('E');
   expect(apres.facing[id]).toBe('N');

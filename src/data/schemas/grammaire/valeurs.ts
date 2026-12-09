@@ -17,6 +17,7 @@ import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '.
 import { messageDApparenceDObjet } from '../catalogue/apparences';
 import { estObjet } from '../../../lib/objet.mjs';
 import { structureDuDomaine } from './interne/domaine';
+import { refusDeSvg } from './svg';
 import type { TrappingData, TrappingResolver } from '../trappings.types';
 
 import {
@@ -178,10 +179,13 @@ export const maniementSchema = enumNomme({
 });
 export type Maniement = z.infer<typeof maniementSchema>;
 
+/** Les libellés des sources de spécialisations d'un objet (`specsSourceDObjetSchema`). */
+const LIBELLES_DES_SOURCES_D_OBJET = { potions: 'Potions' } as const;
+
 /**
  * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource` ;
- * catalogue `SPEC_SOURCES`) — UNE déclaration pour les trois defs qui portent ce champ
- * (`skills`/`talents`/`traits`), qui en tenaient chacune une copie. La couverture est TOTALE (toutes les clés de
+ * catalogue `SPEC_SOURCES`) — UNE déclaration pour les defs qui portent ce champ
+ * (`skills`/`talents`/`traits` ; `trappings`, par `specsSourceDObjetSchema`). La couverture est TOTALE (toutes les clés de
  * `SPEC_SOURCES`, verrouillée par `grammaire/enums-nommes-grammaire.test.ts`) : elle ne peut pas être
  * partielle, les options SONT les clés de la table. `weaponsMelee`/`weaponsRanged` portent le
  * libellé de la catégorie de catalogue que leur `pool()` FILTRE (`trappings.categorie`,
@@ -207,7 +211,11 @@ export const specsSourceSchema = enumNomme({
   weaponsRanged: 'Armes à distance',
   exposureLevels: 'Degrés d’Exposition',
   difficulties: 'Difficultés',
+  ...LIBELLES_DES_SOURCES_D_OBJET,
 });
+/** Les sources de spécialisations d'un objet (`trappings.specsSource`) : celles dont l'univers est un objet de
+ *  `trappings.json`, que lisent l'axe `ouvrage` et le Flow de l'Activité. VDM 12 l.364 */
+export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
 /** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
  *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
  *  `specs[]` maintenues à la main qui dérivaient) : `weaponGroupsMelee`/`weaponGroupsRanged` (Corps à
@@ -1245,7 +1253,11 @@ export const OBJETS_DU_PROJET = {
   retient: [INSTANCIABLE_PAR_ID],
 } as const satisfies PorteeLocale;
 
-export const objetDonneSchema = ref(idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true }));
+const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
+export const objetDonneSchema = ref(idDObjetDonne);
+/** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
+ *  que son trapping déclare (`specsSource`). VDM 12 l.364 */
+export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
 
 type FauteDApparence = { readonly path: readonly (string | number)[]; readonly message: string };
 
@@ -1357,13 +1369,13 @@ export const entityAppearanceSchema = nommerChamps(z.strictObject({
   sex: sexeSchema.optional(),
   species: especeDApparenceSchema.optional(),
   tenue: tenueFermeeSchema.optional(),
-  /** Armure de statblock (PA par localisation, sans inventaire) VISIBLE/portée (#774) — défaut
-   *  absent : les PA restent mécaniques PURS, aucun art d'armure synthétisé (nu de l'espèce/naturel). */
+  /** Armure de statbloc (PA par localisation, sans inventaire) portée et dessinée (#774) ; absente : portée quand la
+   *  matière lue de son Trait Armure n'est pas la peau (`SourceDArmure.portee`, #6487). LDB 85 l.39 */
   armurePortee: z.boolean().optional(),
   apparencesObjets: apparencesDObjetsSchema.optional(),
   embleme: emblemeSchema.optional(),
   couleurs: couleursSchema.optional(),
-}), { embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, species: { label: "espèce" }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });
+}), { embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, species: { label: "espèce" }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée", hint: "Armure de statbloc dessinée ; absente : dessinée si la matière lue du Trait Armure n’est pas la peau ; non : jamais" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });
 
 /** `HitLocation` (`src/engine/types.ts`) — 6 zones de touche (dé inversé, LDB). Resserré depuis
  *  `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) sur l'enum SOURCE : aucune des 9 JSON
@@ -1436,55 +1448,66 @@ const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSch
   if (refus) ctx.addIssue({ code: 'custom', path: ['valeur'], message: refus });
 }), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });
 
-/** Le dialecte d'une quantité : sans aucun terme de jet (`sansTirage`), sans tirage hormis la valeur liée qui le
- *  porte (`lie`), ou la grammaire entière (`tirage`). */
-type DialecteDeFormule = 'sansTirage' | 'lie' | 'tirage';
+/** Le dialecte d'une quantité : sans aucun terme de jet (`sansTirage`), sans terme de jet ni terme lu sur un acteur ou
+ *  un contexte d'application (`sansActeur`), sans tirage hormis la valeur liée qui le porte (`lie`), ou la grammaire
+ *  entière (`tirage`). */
+type DialecteDeFormule = 'sansTirage' | 'sansActeur' | 'lie' | 'tirage';
 
 /** Les options de la grammaire d'une quantité, dans l'ordre du sélecteur ; `soi` est le schéma
  *  récursif, `dialecte` dit les termes de jet admis. */
-const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule): z.ZodType<unknown>[] => [
-  nommerNoeud(z.number(), { label: 'nombre' }),
-  termeBonusDe,
-  marquerProduit(nommerChamps(z.strictObject({ charOf: charKeySchema }), { charOf: { label: "valeur de caractéristique" } }), 'optionsDeFormule', 'charOf'),
-  ...(dialecte === 'tirage' ? [
-    marquerProduit(nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
-    marquerProduit(nommerChamps(z.strictObject({ rolled: z.literal(true) }), { rolled: { label: "résultat du jet" } }), 'optionsDeFormule', 'rolled'),
-  ] : []),
-  marquerProduit(nommerChamps(z.strictObject({ indiceOf: z.literal(true) }), { indiceOf: { label: "valeur de l’indice" } }), 'optionsDeFormule', 'indiceOf'),
-  marquerProduit(nommerChamps(z.strictObject({ stacks: z.literal('self') }), { stacks: { label: "cumuls" } }), 'optionsDeFormule', 'stacks'),
-  marquerProduit(nommerChamps(z.strictObject({ engagedAdvantageGap: z.literal(true) }), { engagedAdvantageGap: { label: "écart d’Avantage au contact" } }), 'optionsDeFormule', 'engagedAdvantageGap'),
-  marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
-  // MDG 15 l.33.
-  marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
-  // #5347.
-  marquerProduit(nommerChamps(z.strictObject({ misHorsDeCombat: z.literal(true), victime: z.string().min(1).optional() }), { misHorsDeCombat: { label: "mis hors de combat" }, victime: { label: "combattant", texte: { regime: "technique" } } }), 'optionsDeFormule', 'misHorsDeCombat'),
-  // MDG 15 l.246.
-  marquerProduit(nommerChamps(z.strictObject({ tailleDuNavire: z.literal(true) }), { tailleDuNavire: { label: "Taille du navire" } }), 'optionsDeFormule', 'tailleDuNavire'),
-  // MDG 15 l.247.
-  marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.literal(true) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
-  // LDB 51 l.232-249 ; CRB 076 l.127-138.
-  marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
-  // LDB 09 l.97 ; LRCC 23 l.197.
-  ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
-  // MDG 15 l.245.
-  ...(dialecte === 'sansTirage' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
-  // #6215 ; ISS 09 l.49.
-  ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ surLaCible: soi }), { surLaCible: { label: "sur la cible" } }), 'optionsDeFormule', 'surLaCible')] : []),
-  // ISS 09 l.49 ; AU2 05 l.205.
-  marquerProduit(nommerChamps(z.strictObject({ corruption: z.literal(true) }), { corruption: { label: "Corruption" } }), 'optionsDeFormule', 'corruption'),
-  // Lustria 53 l.73.
-  marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
-  // CRB 021 l.592.
-  marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
-  marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
-  marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),
-  // VDM 05.
-  marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, factor: soi }), { of: { label: "contenu" }, factor: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
-  // AA 07 l.113 ; LDB 18 l.88.
-  marquerProduit(nommerChamps(z.strictObject({ minimum: z.number().int().nonnegative(), of: soi }), { minimum: { label: "minimum" }, of: { label: "contenu" } }), 'optionsDeFormule', 'minimum'),
-  // LDB 85 l.324.
-  marquerProduit(nommerChamps(z.strictObject({ parTranche: z.number().int().positive(), of: soi }), { parTranche: { label: "tranche" }, of: { label: "contenu" } }), 'optionsDeFormule', 'parTranche'),
-];
+const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule): z.ZodType<unknown>[] => {
+  /** Les termes `termes`, lus sur un acteur ou un contexte d'application : aucun dans le dialecte `sansActeur`. */
+  const deLActeur = (...termes: z.ZodType<unknown>[]) => (dialecte === 'sansActeur' ? [] : termes);
+  return [
+    nommerNoeud(z.number(), { label: 'nombre' }),
+    ...deLActeur(
+      termeBonusDe,
+      marquerProduit(nommerChamps(z.strictObject({ charOf: charKeySchema }), { charOf: { label: "valeur de caractéristique" } }), 'optionsDeFormule', 'charOf'),
+    ),
+    ...(dialecte === 'tirage' ? [
+      marquerProduit(nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
+      marquerProduit(nommerChamps(z.strictObject({ rolled: z.literal(true) }), { rolled: { label: "résultat du jet" } }), 'optionsDeFormule', 'rolled'),
+    ] : []),
+    ...deLActeur(
+      marquerProduit(nommerChamps(z.strictObject({ indiceOf: z.literal(true) }), { indiceOf: { label: "valeur de l’indice" } }), 'optionsDeFormule', 'indiceOf'),
+      marquerProduit(nommerChamps(z.strictObject({ stacks: z.literal('self') }), { stacks: { label: "cumuls" } }), 'optionsDeFormule', 'stacks'),
+      marquerProduit(nommerChamps(z.strictObject({ engagedAdvantageGap: z.literal(true) }), { engagedAdvantageGap: { label: "écart d’Avantage au contact" } }), 'optionsDeFormule', 'engagedAdvantageGap'),
+      marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
+      // MDG 15 l.33.
+      marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
+      // #5347.
+      marquerProduit(nommerChamps(z.strictObject({ misHorsDeCombat: z.literal(true), victime: z.string().min(1).optional() }), { misHorsDeCombat: { label: "mis hors de combat" }, victime: { label: "combattant", texte: { regime: "technique" } } }), 'optionsDeFormule', 'misHorsDeCombat'),
+      // MDG 15 l.246.
+      marquerProduit(nommerChamps(z.strictObject({ tailleDuNavire: z.literal(true) }), { tailleDuNavire: { label: "Taille du navire" } }), 'optionsDeFormule', 'tailleDuNavire'),
+      // MDG 15 l.247.
+      marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.literal(true) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
+      // LDB 51 l.232-249 ; CRB 076 l.127-138.
+      marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
+    ),
+    // LDB 09 l.97 ; LRCC 23 l.197.
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    // MDG 15 l.245.
+    ...(dialecte === 'sansTirage' || dialecte === 'sansActeur' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
+    // #6215 ; ISS 09 l.49.
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ surLaCible: soi }), { surLaCible: { label: "sur la cible" } }), 'optionsDeFormule', 'surLaCible')] : []),
+    ...deLActeur(
+      // ISS 09 l.49 ; AU2 05 l.205.
+      marquerProduit(nommerChamps(z.strictObject({ corruption: z.literal(true) }), { corruption: { label: "Corruption" } }), 'optionsDeFormule', 'corruption'),
+      // Lustria 53 l.73.
+      marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
+      // CRB 021 l.592.
+      marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
+    ),
+    marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
+    marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),
+    // VDM 05.
+    marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, factor: soi }), { of: { label: "contenu" }, factor: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
+    // AA 07 l.113 ; LDB 18 l.88.
+    marquerProduit(nommerChamps(z.strictObject({ minimum: z.number().int().nonnegative(), of: soi }), { minimum: { label: "minimum" }, of: { label: "contenu" } }), 'optionsDeFormule', 'minimum'),
+    // LDB 85 l.324.
+    marquerProduit(nommerChamps(z.strictObject({ parTranche: z.number().int().positive(), of: soi }), { parTranche: { label: "tranche" }, of: { label: "contenu" } }), 'optionsDeFormule', 'parTranche'),
+  ];
+};
 
 /** `Formula` (`src/engine/ops.ts`) — quantité résolue à l'application (littéral/dés/bonus/Indice/
  *  jet-associé/pions/écart d'Avantage/Blessures infligées/Blessures maximales/mis hors de combat/Taille du navire/valeur de la
@@ -1519,6 +1542,14 @@ export const periodeDeDoseSchema = enumNomme({
 export const formuleSansTirageSchema: z.ZodType<FormuleSansTirage> = z.lazy(() => z.union(
   optionsDeFormule(formuleSansTirageSchema, 'sansTirage') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDeTermeDeJet(iss.input) },
+)) as z.ZodType<FormuleSansTirage>;
+
+/** Quantité SANS ACTEUR : lue hors de tout porteur et de tout contexte d'application (un modificateur d'Étapes du
+ *  profil de voyage), la grammaire réduite au nombre, à la règle (`{rule}`) et à leurs compositions ; évaluée par
+ *  `valeurSansActeur` (`src/engine/formule.ts`). MyEdO/game#6498 */
+export const formuleSansActeurSchema: z.ZodType<FormuleSansTirage> = z.lazy(() => z.union(
+  optionsDeFormule(formuleSansActeurSchema, 'sansActeur') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
+  { error: () => 'quantité sans acteur : un nombre, une règle (`{rule}`) ou leurs compositions (somme, facteur, minimum, tranches), aucun terme lu sur un acteur ni sur un jet.' },
 )) as z.ZodType<FormuleSansTirage>;
 
 /** Le refus d'un prix lié : une valeur liée sans son tirage `de`, sinon un terme de jet hors d'elle. */
@@ -1818,3 +1849,10 @@ export function ouReserve(feuille: z.ZodType, reserve: string | readonly string[
     },
   });
 }
+
+/** Une tuile de motif : un document SVG nu au repère `motif` (`refusDeSvg`), carré à raccord sans couture, que l'hôte 2D
+ *  pose sur une case, un flanc ou un pan de toit (`terrains.json`, `materials.json`). */
+export const tuileDeMotifSchema = z.string().superRefine((svg, ctx) => {
+  const refus = refusDeSvg(svg, 'motif');
+  if (refus) ctx.addIssue({ code: 'custom', message: `la tuile ${refus}` });
+});

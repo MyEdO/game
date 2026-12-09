@@ -7,7 +7,7 @@ import { AVAILABILITIES } from './types';
 import {
   rollAvailability, rollStock, fullStock, dispoPct, type CatalogItem,
   barterRatio, barterRatios, availabilityAfterHalvings, priceAfterHalvings, availabilitySearchBonus,
-  isTradable, outOfTradeReason, colonneDeLaTaille,
+  isTradable, outOfTradeReason, colonneDeLaTaille, disponibiliteEnSaison,
 } from './disponibilite';
 
 const sourceDesSeuils = { book: 'livre-de-base', page: 290 };
@@ -252,5 +252,13 @@ describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
     expect(s.map((l) => l.id)).toEqual(['licence']);
     expect(s[0].qty).toBe(1); // LDB 59 l.34
     expect(rollStock(articles, 'village', makeRNG(3), ['licence'], 0, catalogue).stock.map((l) => l.id)).toEqual(['licence']);
+  });
+});
+
+describe('la Disponibilité d’une herbe hors saison (MSRC 04 l.21)', () => {
+  it('hors saison, chaque classe baisse d’un cran et l’Exotique devient introuvable ; en saison ou sans saisons, rien ne change', () => {
+    expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, ['printemps'], 'automne'))).toEqual([...AVAILABILITIES.slice(1), null]);
+    expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, ['printemps', 'automne'], 'automne'))).toEqual([...AVAILABILITIES]);
+    expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, undefined, 'automne'))).toEqual([...AVAILABILITIES]);
   });
 });

@@ -7,8 +7,7 @@ import { findTableEntry } from './tables';
 import { CHAR_KEYS, CharKey } from './types';
 import {
   randomSpeciesTable,
-  rollSpecies,
-  rollCareer,
+  carriereAuJet,
   validatePointBuy,
   POINT_BUY_TOTAL,
   rollInitialWealth,
@@ -17,7 +16,10 @@ import {
   rollEyes,
   rollHair,
   tirerLesDetails,
-  rollStar,
+  rangeesAdmissibles,
+  rangeeDuSigneAuJet,
+  signeAuJet,
+  signesAuChoix,
   applyStarOps,
   XP_SPECIES_ACCEPTED,
   XP_CAREER_FIRST,
@@ -46,11 +48,15 @@ describe('bonus de PX des choix aléatoires (LDB 04 l.91 / 05 l.208-341)', () =>
   });
 });
 
-describe('rollStar — signe astral (ADE II, table d100)', () => {
+describe('signeAuJet — signe astral au jet donné (ADE II, table d100)', () => {
   const signe = (id: string, min: number, max: number) => ({
     id, label: id, min, max, source: { book: 'archives-de-l-empire-2', page: 39 },
     desc: 'Un signe.', signe: 'Signe', classique: 'Classique', ascendant: 'Ascendant',
     dates: 'Dates', dieux: 'Dieux', apparence: 'Apparence',
+  });
+
+  const variante = (id: string, min: number, max: number, sub: { min: number; max: number }) => ({
+    id, label: id, min, max, sub, source: { book: 'archives-de-l-empire-2', page: 39 },
   });
 
   // Les deux premiers sous-tirages n’ont ni le même rattachement ni la même partition.
@@ -60,36 +66,44 @@ describe('rollStar — signe astral (ADE II, table d100)', () => {
       die: { n: 1, sides },
       sub: { die: { n: 1, sides: 4 } },
       entries: [
-        { ...signe('variante-b2', 6, 8), sub: { min: 3, max: 4 } },
-        { ...signe('variante-a2', 3, 5), sub: { min: 2, max: 4 } },
+        variante('variante-b2', 6, 8, { min: 3, max: 4 }),
+        signe('rangee-b', 6, 8),
+        variante('variante-a2', 3, 5, { min: 2, max: 4 }),
         signe('simple', 1, 2),
-        { ...signe('variante-a1', 3, 5), sub: { min: 1, max: 1 } },
-        { ...signe('variante-b1', 6, 8), sub: { min: 1, max: 2 } },
+        variante('variante-a1', 3, 5, { min: 1, max: 1 }),
+        signe('rangee-a', 3, 5),
+        variante('variante-b1', 6, 8, { min: 1, max: 2 }),
       ],
     },
   });
 
   it('chaque résultat est rattaché à sa propre plage principale, dans tout ordre', () => {
     const cat = groupes(8);
-    expect(rollStar(desEnSuite([1]), cat)).toEqual({ roll: 1, id: 'simple' });
-    expect(rollStar(desEnSuite([2]), cat)).toEqual({ roll: 2, id: 'simple' });
+    expect([signeAuJet(1, undefined, cat), signeAuJet(2, undefined, cat)]).toEqual(['simple', 'simple']);
     for (let principal = 3; principal <= 8; principal++) {
       for (let secondaire = 1; secondaire <= 4; secondaire++) {
         const id = principal <= 5
           ? (secondaire === 1 ? 'variante-a1' : 'variante-a2')
           : (secondaire <= 2 ? 'variante-b1' : 'variante-b2');
-        expect(rollStar(desEnSuite([principal, secondaire]), cat)).toEqual({ roll: principal, id });
+        expect(signeAuJet(principal, secondaire, cat)).toBe(id);
       }
     }
   });
 
-  it('un jet sans rangée nomme la table et le total, y compris pour le sous-tirage', () => {
-    expect(() => rollStar(deMax, groupes(9))).toThrow(/signes astrologiques.*9/i);
-    expect(() => rollStar(desEnSuite([8, 5]), groupes(8))).toThrow(/sous-tirage des signes astrologiques.*5/i);
+  it('la rangée imprimée d’un jet est la rangée sans sous-tirage de sa plage ; les signes au choix sont les rangées simples et les variantes', () => {
+    const cat = groupes(8);
+    expect([1, 2, 3, 5, 6, 8].map((jet) => rangeeDuSigneAuJet(jet, cat))).toEqual(['simple', 'simple', 'rangee-a', 'rangee-a', 'rangee-b', 'rangee-b']);
+    expect(signesAuChoix(cat).map((s) => s.id).sort()).toEqual(['simple', 'variante-a1', 'variante-a2', 'variante-b1', 'variante-b2']);
   });
 
-  it('les variantes d’une même plage sont atteintes aux bornes de leur sous-tirage, au dé du document (ADE II 03 l.63)', () => {
-    expect([1, 2, 3, 4].map((face) => rollStar(desEnSuite([10, face]), cat).id)).toEqual([
+  it('un jet sans rangée nomme la table et le total, y compris pour le sous-tirage ; une rangée à variantes exige son sous-jet', () => {
+    expect(() => signeAuJet(9, undefined, groupes(9))).toThrow(/signes astrologiques.*9/i);
+    expect(() => signeAuJet(8, 5, groupes(8))).toThrow(/sous-tirage des signes astrologiques.*5/i);
+    expect(() => signeAuJet(8, undefined, groupes(8))).toThrow(/sous-jet des signes astrologiques/i);
+  });
+
+  it('les variantes d’une même plage sont atteintes aux bornes de leur sous-tirage (ADE II 03 l.63)', () => {
+    expect([1, 2, 3, 4].map((face) => signeAuJet(10, face, cat))).toEqual([
       'signe-variante-a', 'signe-variante-a', 'signe-variante-b', 'signe-variante-b',
     ]);
   });
@@ -171,21 +185,10 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
     }
   });
 
-  it('rollSpecies : au dé de la table, la rangée atteinte', () => {
-    const a = rollSpecies(makeRNG(7), undefined, undefined, cat);
-    expect(a).toEqual(rollSpecies(makeRNG(7), undefined, undefined, cat));
-    expect(a.ids).toEqual(auJet(a.roll));
-  });
-
-  it('rollSpecies sous des espèces admissibles : les seules rangées admises, renumérotées d’un seul tenant ; aucune, `null`', () => {
-    const admises = new Set(['halflings', 'nains']);
-    for (let seed = 1; seed <= 30; seed++) {
-      const tirage = rollSpecies(makeRNG(seed), undefined, admises, cat)!;
-      expect(tirage.roll).toBeGreaterThanOrEqual(1);
-      expect(tirage.roll).toBeLessThanOrEqual(3);
-      expect(tirage.ids).toEqual(tirage.roll <= 2 ? ['halflings'] : ['nains']);
-    }
-    expect(rollSpecies(makeRNG(1), undefined, new Set(['inconnue']), cat)).toBeNull();
+  it('rangeesAdmissibles : les seules rangées des espèces admissibles, renumérotées d’un seul tenant ; aucune, une table vide (CRB 006 l.9-17)', () => {
+    const ouvertes = species.filter((s) => ouvertParSaRegle(s, cat));
+    expect(rangeesAdmissibles(ouvertes, new Set(['halflings', 'nains']), cat)).toEqual([{ min: 1, max: 2, ids: ['halflings'] }, { min: 3, max: 3, ids: ['nains'] }]);
+    expect(rangeesAdmissibles(ouvertes, new Set(['inconnue']), cat)).toEqual([]);
   });
 
   it('le gate porte sur l’ESPÈCE (`gatedByRule`), pas sur son livre : une espèce sans le champ est ouverte dans sa race', () => {
@@ -198,11 +201,11 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
 });
 
 describe('Tableau des Classes et Carrières aléatoires (LDB 05 l.214+)', () => {
-  it('rollCareer : la borne renvoie des carrières TOUTES accessibles à l\'espèce', () => {
+  it('carriereAuJet : chaque face renvoie des carrières TOUTES accessibles à l\'espèce', () => {
     const halfling = findSpeciesById('halflings')!;
     const accessibles = new Set(careersForSpecies(halfling, false, cat).map((c) => c.id));
-    for (let seed = 1; seed <= 20; seed++) {
-      const r = rollCareer(halfling, false, makeRNG(seed), cat);
+    for (let jet = 1; jet <= 10; jet++) {
+      const r = carriereAuJet(halfling, false, jet, cat);
       for (const id of offreDuJet(halfling, r, cat)) expect(accessibles, id).toContain(id);
     }
   });

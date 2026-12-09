@@ -7,8 +7,10 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { IdDeLieu } from '../lib/idDeLieu';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { EtablissementCompte, LieuQuiCroit, VueDuRavitaillement } from './croissances';
+import type { VueDesFaveurs } from './favor';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -16,9 +18,9 @@ export interface NoeudTenu {
   readonly presences?: readonly Id<'faction'>[];
 }
 
-/** Ce qu'une lecture de la tenue lit de la carte : ses lieux et leurs établissements. */
+/** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & { readonly id: string; readonly services?: readonly (NoeudTenu & { readonly id: string })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -29,19 +31,31 @@ export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Pa
 
 /** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte) et sa
  *  faction. */
-interface CompagniePosee { readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
+interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
- *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte). */
-export interface MondeEnLecture {
+ *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
+ *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
+ *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
+ *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
+ *  (`contenanceAFlot`), et les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`). MyEdO/game#5480 */
+export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
   readonly tenants: TenantsPoses;
   readonly attitudes: AttitudesPosees;
-  readonly cat: Catalogue;
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
+  readonly lieuEvalue?: IdDeLieu;
+  readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
+  readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
+  readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
+  readonly enInterlude: boolean;
+  readonly contenanceAFlot: number;
 }
+
+/** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */
+export interface MeceneDuLieu { readonly faveur: string }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
 export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {
@@ -80,6 +94,15 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
   const tenant = tenantDe(monde, { lieu });
   if (tenant !== null && 'faction' in tenant && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie')) return true;
   return noeudDe(monde.worldMap, { lieu })?.presences?.includes(faction) ?? false;
+}
+
+/** Le tenant `tenant` est-il le groupe : la compagnie du groupe (`compagnieDuGroupe`), sa faction, ou une faction qui la
+ *  tient pour alliée (`attitudeEnvers`, `allie`) ? Sans faction du groupe, seule sa compagnie l'est.
+ *  Lustria 86 l.100 ; Lustria 87 l.139 */
+export function tenuParLeGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
+  if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id === monde.compagnieDuGroupe;
+  const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
+  return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');
 }
 
 /** Le tenant `a` (`null` : personne) est-il le tenant `b` ? */

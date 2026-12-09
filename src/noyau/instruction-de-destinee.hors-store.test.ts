@@ -141,9 +141,9 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] },
       lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
       interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
-        v: { eventRoll: 1, left: 0, granted: 0, revenueBrass: 0 },
+        v: { left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
-          eventRoll: 1, left: 0, granted: 0, revenueBrass: 145,
+          left: 0, granted: 0, revenueBrass: 145,
           closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null } }],
         },
       } },

@@ -72,10 +72,19 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
 }
 
 /** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`), mémoïsées par
- *  identité du catalogue puis de l'espèce. */
-const tablesDuCatalogue = memoParIdentite((cat: Catalogue) => memoParIdentite((sp: SpeciesData): ReadonlySet<string> =>
-  new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)))));
-const surLaTable = (sp: SpeciesData, cat: Catalogue): ReadonlySet<string> => tablesDuCatalogue(cat)(sp);
+ *  identité du catalogue puis par les champs de l'espèce que lit `carrieresTirables` : le modèle de progression rend
+ *  une copie neuve de l'espèce à chaque lecture (`especeDuModele`). */
+const tablesDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<string, ReadonlySet<string>>());
+function surLaTable(sp: SpeciesData, cat: Catalogue): ReadonlySet<string> {
+  const tables = tablesDuCatalogue(cat);
+  const cle = `${sp.id}|${sp.refCareer}|${sp.refChar}`;
+  let table = tables.get(cle);
+  if (!table) {
+    table = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
+    tables.set(cle, table);
+  }
+  return table;
+}
 
 const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>, cat: Catalogue): boolean =>
   ouvertParSaRegle(c, cat) && (c.races?.includes(sp.refChar) ?? table.has(c.id));

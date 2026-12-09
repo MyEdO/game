@@ -17,7 +17,8 @@ import { gitDeLArbreReel } from '../../test/gitDeBanc.mjs'
 
 const ICI = dirname(fileURLToPath(import.meta.url))
 const DEPOT = join(ICI, '..', '..', '..')
-const MODULE_DU_ROGUELITE = join(DEPOT, 'projets', 'roguelite', 'src', 'ui', 'habillage.ts')
+/** Un module du roguelite sans import en valeur : le chargeur de modules de node le charge seul, sans résoudre d'autre module. */
+const MODULE_DU_ROGUELITE = join(DEPOT, 'projets', 'roguelite', 'src', 'vignettes.ts')
 /** Le refus de la serrure. Ce banc n'importe pas la porte, et ne lit rien lui-même : importer la serrure (son armement)
  *  ferait de lui, premier module de la pile, une passerelle qui admet. */
 const REFUS = /couvre projets\/ sans passe qui l'admette/

@@ -101,3 +101,18 @@ describe('trappings.json — seule une munition majore une qualité de l’arme 
     refus(doc);
   });
 });
+
+describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets (VDM 12 l.364)', () => {
+  const objet = (specsSource: string) => [{
+    type: 'trappings', id: 'ingredients-de-fixture', label: 'Ingrédients de fixture', categorie: 'trapping', subType: null,
+    qualities: [], availability: null, price: null, source: { book: 'vents-de-la-magie', page: 160 }, specsSource,
+  }];
+
+  it('le registre des potions est admis', () => {
+    expect(parserSousCatalogue(schema, objet('potions'), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('un registre hors des objets (Vents de magie) est refusé', () => {
+    expect(refus(objet('winds'))).toEqual(['Entrée invalide : "potions" attendu']);
+  });
+});

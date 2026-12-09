@@ -37,7 +37,10 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
 - **Juge la prémisse, pas seulement le diff** : un lot typé, testé et cohérent peut appliquer
   fidèlement une consigne fausse. Audite la forme du modèle contre l'intention du RAW (« sur roues »
   ⇒ mobile), « pour simplifier » = poison présumé. Socle : branche sur le type de
-  porteur (`kind === …`) = drapeau rouge, un héros au même cas suit le même code.
+  porteur (`kind === …`) = drapeau rouge, un héros au même cas suit le même code. Un plan ou une spec
+  se juge d'abord sur son découpage, quel que soit le cadre du brief : chaque lot nomme le système
+  existant qu'il étend (`fichier:ligne`) ; un lot qui en crée un parallèle (nommé d'après un livre, un
+  projet ou un cas) est bloquant (credo : « Réutiliser l'existant, le canonique »).
 - **Une trouvaille est un défaut, pas un souhait** (#3223) : elle nomme son scénario d'échec ou la règle
   violée, le style se tait ; un relecteur qui cherche trouve toujours, et tout corriger fait pousser des
   abstractions et des tests de cas impossibles. Les verdicts des rondes précédentes te sont donnés : un

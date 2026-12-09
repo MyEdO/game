@@ -65,6 +65,7 @@ import type { Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
+import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
 import { ligneDeContraction } from './contraction';
@@ -469,12 +470,14 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
 
 /**
  * VAGUES D'ABORDAGE : une coque dont tout l'équipage exposé (`crewIds`) est hors de combat et qui garde des
- * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle, inscrite à
- * l'initiative après elle et rattachée à son équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait
- * la coque prise. Mute EN PLACE, renvoie le journal. Appelé par `checkBattleOver`. MDG 15 l.150, l.171
+ * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
+ * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
+ * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
+ * Appelé par `checkBattleOver`. MDG 15 l.150, l.171
  */
 export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
+  const { cases: ponts } = provenanceDesNavires(scene, cat);
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
     if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull)) continue;
@@ -486,7 +489,8 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
       return c;
     };
     const premier = marin(0);
-    const montes = freeTilesNear(scene, battle, hull.pos, Math.min(r.vague, r.restant), premier).map((pos, i) => {
+    const aBord = new Set([...ponts].filter(([, id]) => id === hull.id).map(([cle]) => cle));
+    const montes = freeTilesNear(scene, battle, hull.pos, Math.min(r.vague, r.restant), premier, aBord.size ? aBord : undefined).map((pos, i) => {
       const c = i === 0 ? premier : marin(i);
       c.pos = pos;
       return c;

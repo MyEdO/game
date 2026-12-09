@@ -3,7 +3,8 @@
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
  * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`) ;
  * l'op du monde `deplacerCompagnie`, qui pose la position d'une compagnie, celle du groupe par défaut (#5753), et le choix
- * d'une autre compagnie à jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474).
+ * d'une autre compagnie à jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474) ; la prise d'une offre
+ * d'établissement et le Marchandage de celle qui le déclare (`negoce`, Lustria 86 l.40).
  */
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
@@ -36,16 +37,47 @@ import {
   type ServiceDHebergement,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { conditionCtxDe } from './bourseFlow';
+import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
+import { enFonction } from '../engine/croissances';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { reecrireFlow, walkFlow } from '../engine/flowCore';
-import type { Offre } from '../data/schemas/grammaire/offre';
+import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
+import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { prendreUneOffre, refusDeLOffre } from './interactionsDExploration';
+import { conclureLaPrise, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
+import { partyAssisted } from '../engine/skills';
+import { estJete } from '../engine/tests';
+import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
+import { fromBrass, type Money } from '../engine/money';
+import type { Applique } from '../engine/faits';
+import { battleRng } from './battleRng';
+import { ouvrirLEtape } from './rollSeam';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import {
+  appliqueDuChoixDeNegoce,
+  entreesDuNegoce,
+  etapeDAchat,
+  etapeDeConclusion,
+  etapeDeMarchandage,
+  issueDuNegoce,
+  ligneDuPrixTelQuel,
+  oppositionDuMarchand,
+  porteurDuChoix,
+  refusDuNegoce,
+  sansMarchander,
+  sansMarchandeur,
+  type IssueDuNegoce,
+  type PrixAu,
+} from './negoceDeCargaison';
+import type { CascadeStep, CascadeStepMeta } from './pendings';
+import type { BuiltCascadeStep } from './stepBrand';
+import type { Combatant } from '../engine/types';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
@@ -102,10 +134,15 @@ export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPart
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe (son accès
- *  réservé, `refusDAcces`, sous la `conditionCtxDe` de la compagnie), ou `null` : il lui est ouvert. MyEdO/game#5214 */
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
+ *  vacant (`enFonction`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la compagnie ; `null` : il
+ *  lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
-  return svc.acces ? refusDAcces(svc.acces, conditionCtxDe(s, compagnie)) : null;
+  const ctx = conditionCtxDe(s, compagnie);
+  const ici = lieuDuGroupe(s, compagnie);
+  const etablissement = ici?.services?.find((e) => e.id === svc.id);
+  if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return t('lieu.serviceVacant', { service: svc.label });
+  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 
 /** La raison de la fermeture du service `id` du lieu (`refusDuService`), ou `null`. Un id qu'aucun service du lieu ne
@@ -169,11 +206,11 @@ export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): string | null {
 
 /** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
  *  `boutique`, en un nœud quelconque de son Flow (`walkFlow`). PUR. #5477 */
-const ouvreLaBoutique = (offre: Offre): boolean =>
+const ouvreLaBoutique = (offre: OffreDEtablissement): boolean =>
   !walkFlow(offre.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement' && n.effet.ecran === 'boutique' ? 'stop' : undefined));
 
 /** Une échoppe du lieu et son offre d'achat : la première de ses offres qui ouvre sa boutique (`ouvreLaBoutique`). */
-export interface EchoppeAchetable { echoppe: Echoppe; offre: Offre }
+export interface EchoppeAchetable { echoppe: Echoppe; offre: OffreDEtablissement }
 
 /** Les échoppes du lieu où se tient la compagnie `compagnie` (`echoppesDuLieu`) qui ont une offre d'achat, et cette
  *  offre : les seules où l'on achète hors de l'écran du lieu (achats d'interlude, délégation). #5477 */
@@ -182,6 +219,16 @@ export function echoppesAchetables(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLa
     const offre = echoppe.offres.find(ouvreLaBoutique);
     return offre ? [{ echoppe, offre }] : [];
   });
+}
+
+/** Une offre d'un établissement du lieu qui ne se prend qu'à l'interlude. */
+export interface OffreDInterlude { etablissement: ResolvedPlaceService; offre: OffreDEtablissement }
+
+/** Les offres des établissements du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe, dont l'accès
+ *  exige l'interlude (`exigeLInterlude`) : elles se prennent aux achats d'interlude. Lustria 86 l.34-40 */
+export function offresDInterlude(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): OffreDInterlude[] {
+  return servicesDuLieu(s, compagnie).flatMap((etablissement) =>
+    etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
 }
 
 /** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
@@ -194,24 +241,29 @@ export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?
 }
 
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
- *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, dans l'ordre : l'établissement absent du lieu
- *  (`servicesDuLieu`) ou fermé (`refusDuService`), l'offre absente de ses offres, puis le refus de l'offre
- *  (`refusDeLOffre`) ; `null` : elle se prend. Le refus de l'offre que le verbe (`refusDePrendreLOffre`), les achats
- *  d'interlude et la délégation lisent, chacun sous sa fenêtre. PUR. #5477 */
-export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): string | null {
+ *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
+ *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
+ *  l'offre absente de ses offres, puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. Le refus de
+ *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
+ *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
+export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): string | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return t('lieu.serviceInconnu', { service: etablissement });
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  return offre ? refusDeLOffre(s, offre, avecLEtablissement(offre.flow, svc.id, compagnie)) : t('jouerAction.refus.offreAbsente', { action: offreId });
+  if (!offre) return t('jouerAction.refus.offreAbsente', { action: offreId });
+  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
+  return refusDeLOffre(s, prise.offre, prise.flow);
 }
 
 /** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main
- *  et l'offre est celle d'achat d'une échoppe du lieu (`echoppesAchetables`). PUR. #5477 */
+ *  et l'offre est celle d'achat d'une échoppe du lieu (`echoppesAchetables`) ou une offre d'interlude (`offresDInterlude`).
+ *  PUR. #5477 */
 const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): boolean =>
   fenetreDuJeu(s)?.cle === 'interlude' && s.interlude?.phase === 'achats'
-  && echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId);
+  && (echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId)
+    || offresDInterlude(s).some((e) => e.etablissement.id === etablissement && e.offre.id === offreId));
 
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
  *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
@@ -226,20 +278,159 @@ export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: str
   return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
 
+/** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion
+ *  résout de nouveau (`priseDuService`). */
+interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: IdDeCompagnie }
+
+/** La prise de l'offre `id.offre` de l'établissement `id.etablissement` pour la compagnie `id.compagnie`, résolue sur
+ *  l'état `s`, que `refusDeLOffreDuService` a laissée passer : l'offre, son Flow tourné vers l'établissement
+ *  (`avecLEtablissement`), le nom de l'établissement et le libellé de l'offre. */
+function priseDuService(s: Jeu, id: IdentiteDeLaPrise): PriseDOffre & { offre: OffreDEtablissement } {
+  const svc = garanti(servicesDuLieu(s, id.compagnie).find((x) => x.id === id.etablissement), id.etablissement, 'établissement du lieu');
+  const offre = garanti(svc.offres.find((o) => o.id === id.offre), id.offre, 'offre de l’établissement');
+  return {
+    offre, flow: avecLEtablissement(offre.flow, svc.id, id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
+    ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }),
+  };
+}
+
+const OFFRE_ACHAT_CHOIX = 'offre-achat-choix';
+const OFFRE_ACHAT_MARCHANDAGE = 'offre-achat-marchandage';
+const OFFRE_VENTE_CHOIX = 'offre-vente-choix';
+const OFFRE_VENTE_MARCHANDAGE = 'offre-vente-marchandage';
+/** Le genre de l'étape de Marchandage d'une offre, par sens. */
+const GENRE_DU_MARCHANDAGE = { achat: OFFRE_ACHAT_MARCHANDAGE, vente: OFFRE_VENTE_MARCHANDAGE } as const satisfies Record<SensDuPrix, string>;
+/** La ligne du prix écrit pris sans marchander, et sans marchandeur, par sens. */
+const SANS_MARCHANDER = { achat: 'cargo.sansMarchanderPrixPlein', vente: 'cargo.sansMarchanderPrixDOffre' } as const satisfies Record<SensDuPrix, string>;
+const SANS_MARCHANDEUR = { achat: 'cargo.sansMarchandeurPrixPlein', vente: 'port.noBargainerSell' } as const satisfies Record<SensDuPrix, string>;
+
+/** L'identité de la prise que porte le `meta` d'une étape de choix ou de Marchandage. */
+const identiteDuMeta = (meta: CascadeStepMeta | undefined): IdentiteDeLaPrise => ({
+  etablissement: String(meta?.etablissement ?? ''), offre: String(meta?.offre ?? ''),
+  ...(meta?.compagnie === undefined ? {} : { compagnie: String(meta.compagnie) as IdDeCompagnie }),
+});
+
+/** Le montant que le Marchandage de la prise `prise` module, en sous de cuivre : le prix de l'achat, ou la somme des
+ *  `money` positifs du Flow de la vente. PUR. */
+function montantDuNegoce({ offre, flow }: Pick<PriseDOffre, 'offre' | 'flow'>): number {
+  if (offre.negoce === 'achat') return Number(offre.prix?.montant.brass ?? 0);
+  let brass = 0;
+  walkFlow(flow, (n) => {
+    if (n.kind === 'effet' && n.effet.type === 'ops') for (const op of n.effet.ops) if (op.op === 'money' && typeof op.montant.brass === 'number' && op.montant.brass > 0) brass += op.montant.brass;
+  });
+  return brass;
+}
+
+/** Le prix que fait le Marchandage de la prise `prise` à chaque variation. */
+const prixDeLaPrise = (prise: Pick<PriseDOffre, 'offre' | 'flow'>): PrixAu => (pct) => fromBrass(montantDuNegoce(offreAuNegoce(prise.offre, prise.flow, pct)));
+
+/** L'issue du Marchandage de l'étape jetée `step`, dans le sens `sens`, contre le marchand de son `meta`. */
+const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, sens: SensDuPrix) => issueDuNegoce(s, step, sens, !!step.meta?.merchantNegotiator, catalogueDu(s));
+
+/** L'issue du prix écrit que le marchandeur de l'étape de choix `step` prend sans marchander, dans le sens `sens`. */
+const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => sansMarchander(porteurDuChoix(s, step), t(SANS_MARCHANDER[sens]));
+
+/** Le dénouement d'une prise : refusé, avec le motif que dit `refuserGeste` ; sinon la prise et son prix. */
+type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; motif: string } | { refus: false; prise: PriseDOffre; prix: Money });
+
+/** Le dénouement de la prise `id` dans le sens `sens` à l'issue `issue` de son Marchandage, lu sur l'état `s` : la prise
+ *  résolue de nouveau (`priseDuService`) et son refus rejugé à la variation de l'issue (`refusDeLOffreDuService`), son
+ *  prix, la ligne du prix tel quel et le fait de prix (`entreesDuNegoce`). SOURCE UNIQUE du choix, de l'annonce de
+ *  l'étape de Marchandage, de leurs appliers et du chemin sans marchandeur. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
+function decisionDeLaPrise(
+  s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise, sens: SensDuPrix, issue: IssueDuNegoce,
+): DecisionDeLaPrise {
+  const motif = refusDeLOffreDuService(s, id.etablissement, id.offre, id.compagnie, issue.pct);
+  if (motif) return { ...refusDuNegoce(ligneDuPrixTelQuel(issue)), motif };
+  const prise = priseDuService(s, id);
+  const prixAu = prixDeLaPrise(prise);
+  return { refus: false, prise, prix: prixAu(issue.pct), applique: [...ligneDuPrixTelQuel(issue), ...entreesDuNegoce(issue, sens, prixAu)] };
+}
+
+/** Conclut la prise `id` que `decisionDeLaPrise` laisse passer à l'issue `issue`, à sa variation (`conclureLaPrise`) ;
+ *  son refus se dit (`refuserGeste`). */
+function conclureAuNegoce(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, issue: IssueDuNegoce): Applique {
+  const d = decisionDeLaPrise(get(), id, sens, issue);
+  if (d.refus) refuserGeste(get, set, d.motif);
+  else conclureLaPrise(get, set, d.prise, issue.pct);
+  return d.applique;
+}
+
+/** L'étape de Marchandage dans le sens `sens` du marchandeur `porteur`, sur la prise et l'opposition de `meta`. */
+function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, sens: SensDuPrix, meta: CascadeStepMeta): BuiltCascadeStep {
+  const cat = catalogueDu(s);
+  const genre = GENRE_DU_MARCHANDAGE[sens];
+  return etapeDeMarchandage(s, porteur, genre, priseDuService(s, identiteDuMeta(meta)).libelle, combatStakeRef(genre, undefined, cat), meta, cat);
+}
+
+/** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
+ *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon l'opposition d'un marchand de MDG figée à
+ *  l'ouverture, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à l'achat,
+ *  `etapeDeConclusion` à la vente). Lustria 86 l.40, l.52 ; MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */
+function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
+  const prise = priseDuService(get(), id);
+  const sens = prise.offre.negoce;
+  if (!sens) return conclureLaPrise(get, set, prise, 0);
+  const cat = catalogueDu(get());
+  const best = partyAssisted(porteursDeLaCotisation(get(), id.compagnie === undefined ? undefined : { compagnie: id.compagnie }), MARCHANDAGE, undefined, undefined, cat);
+  // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
+  const marchand = rollMerchantSkill(false, battleRng(), cat);
+  if (!best) {
+    const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur(t(SANS_MARCHANDEUR[sens])));
+    if (applique.length) get().ecrireAuJournal(applique);
+    return;
+  }
+  const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), sens) };
+  const issue = sansMarchander(best.actor, t(SANS_MARCHANDER[sens]));
+  const decision = decisionDeLaPrise(get(), id, sens, issue);
+  const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
+  ouvrirLEtape(get, set, sens === 'achat'
+    ? etapeDAchat(OFFRE_ACHAT_CHOIX, best.actor, { ...id, ...opposition }, plein)
+    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
+}
+
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu
- *  (`prendreUneOffre`), refusée par `refusDePrendreLOffre`. */
+ *  (`prendreLOffreDuService`), refusée par `refusDePrendreLOffre`. */
 export function creerActionsDuLieu(get: Get, set: Set) {
   return {
     ouvrirLeLieu: () => { if (lieuDuGroupe(get()) && !get().travelPlan) set({ lieuOuvert: true }); },
     prendreLOffre: (etablissement, offreId, compagnie) => {
       const refus = refusDePrendreLOffre(get(), etablissement, offreId, compagnie);
       if (refus) return void refuserGeste(get, set, refus);
-      const svc = garanti(servicesDuLieu(get(), compagnie).find((x) => x.id === etablissement), etablissement, 'établissement du lieu');
-      const offre = garanti(svc.offres.find((o) => o.id === offreId), offreId, 'offre de l’établissement');
-      prendreUneOffre(get, set, { offre, flow: avecLEtablissement(offre.flow, svc.id, compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [], compagnie });
+      prendreLOffreDuService(get, set, { etablissement, offre: offreId, ...(compagnie === undefined ? {} : { compagnie }) });
     },
   } satisfies Partial<ActionsDuNoyau>;
 }
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [OFFRE_ACHAT_CHOIX, OFFRE_ACHAT_MARCHANDAGE, OFFRE_VENTE_CHOIX, OFFRE_VENTE_MARCHANDAGE] as const;
+
+/** L'application du choix de négoce `step` dans le sens `sens` : l'option `cle` prend au prix écrit, « Marchander »
+ *  insère l'étape de Marchandage (`appliqueDuChoixDeNegoce`). */
+const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix, cle: 'acheter' | 'conclure') => appliqueDuChoixDeNegoce(step, cle,
+  () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step, sens)),
+  (meta) => marchandageDeLOffre(get(), porteurDuChoix(get(), step), sens, meta));
+
+/** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue. */
+const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>
+  (estJete(step.result) ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
+
+/** L'annonce de l'étape de Marchandage jetée `step` dans le sens `sens` : ce que sa conclusion écrira. */
+const annonceDuMarchandage = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => decisionDeLaPrise(s, identiteDuMeta(step.meta), sens, issueDeLOffre(s, step, sens)).applique;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    [OFFRE_ACHAT_CHOIX]: (get, set, step) => appliqueDuChoix(get, set, step, 'achat', 'acheter'),
+    [OFFRE_ACHAT_MARCHANDAGE]: (get, set, step) => appliqueDuMarchandage(get, set, step, 'achat'),
+    [OFFRE_VENTE_CHOIX]: (get, set, step) => appliqueDuChoix(get, set, step, 'vente', 'conclure'),
+    [OFFRE_VENTE_MARCHANDAGE]: (get, set, step) => appliqueDuMarchandage(get, set, step, 'vente'),
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  annonces: {
+    [OFFRE_ACHAT_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'achat'),
+    [OFFRE_VENTE_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'vente'),
+  } satisfies PartDeTable<'annonces', readonly [typeof OFFRE_ACHAT_MARCHANDAGE, typeof OFFRE_VENTE_MARCHANDAGE]>,
+} satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
  *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu. */

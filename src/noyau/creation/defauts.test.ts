@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import {
   carrieresOffertes,
   especesQuiOffrent,
@@ -13,6 +13,7 @@ import {
   withCoastalSwap,
   withPettySpellToggled,
   withSpecies,
+  caracteristiquesTirees,
 } from './brouillon';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -27,11 +28,11 @@ const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(livre);
 const careers = collectionDuCatalogue('careers', cat);
 
-describe('fillDraftDefaults (#518 — recette DEV)', () => {
+describe('remplirJusquAuTirage (#518 — recette DEV)', () => {
   it('produit un brouillon VALIDE à chaque étape ≤ upto, pour chaque étape de stepIds()', () => {
     const etapes = stepIds(newDraft(4242, cat), cat);
     for (const upto of etapes) {
-      const d = fillDraftDefaults(newDraft(4242, cat), upto, cat);
+      const d = brouillonAuxJets(newDraft(4242, cat), upto, cat);
       for (const s of etapes) {
         if (etapes.indexOf(s) > etapes.indexOf(upto)) continue;
         expect(validateStep(d, s, cat), `étape « ${s} » (upto « ${upto} »)`).toBeNull();
@@ -44,7 +45,7 @@ describe('fillDraftDefaults (#518 — recette DEV)', () => {
     const etapes = stepIds(newDraft(777, cat), cat);
     expect(etapes).toContain('star');
     for (const upto of etapes) {
-      const d = fillDraftDefaults(newDraft(777, cat), upto, cat);
+      const d = brouillonAuxJets(newDraft(777, cat), upto, cat);
       for (const s of etapes) {
         if (etapes.indexOf(s) > etapes.indexOf(upto)) continue;
         expect(validateStep(d, s, cat), `étape « ${s} » (upto « ${upto} »)`).toBeNull();
@@ -53,14 +54,14 @@ describe('fillDraftDefaults (#518 — recette DEV)', () => {
   });
 
   it('est IDEMPOTENT : ré-appliquer sur un brouillon déjà rempli ne casse pas la validité', () => {
-    const once = fillDraftDefaults(newDraft(99, cat), 'presentation', cat);
-    const twice = fillDraftDefaults(once, 'presentation', cat);
+    const once = brouillonAuxJets(newDraft(99, cat), 'presentation', cat);
+    const twice = brouillonAuxJets(once, 'presentation', cat);
     for (const s of stepIds(twice, cat)) expect(validateStep(twice, s, cat)).toBeNull();
   });
 
   it('ne pré-tire rien au-delà de `upto` (étape "career" laisse chars non tiré)', () => {
-    const d = fillDraftDefaults(newDraft(55, cat), 'career', cat);
-    expect(d.charsRolled).toBeFalsy();
+    const d = brouillonAuxJets(newDraft(55, cat), 'career', cat);
+    expect(caracteristiquesTirees(d)).toBe(false);
   });
 });
 
@@ -83,7 +84,7 @@ describe('la carrière du brouillon : celles qu’il offre au choix, sous l’un
         : d)),
     });
     for (const swap of [false, true]) {
-      const d = fillDraftDefaults(humain(swap), 'career', colonnePrivee);
+      const d = brouillonAuxJets(humain(swap), 'career', colonnePrivee);
       expect(carrieresOffertes(d, colonnePrivee).map((c) => c.id), `swap=${swap}`).toContain(d.careerId);
       expect(validateStep(d, 'career', colonnePrivee), `swap=${swap}`).toBeNull();
     }
@@ -97,7 +98,7 @@ describe('le brouillon complété par les défauts s’engage, pour chaque carri
       const d = { ...newDraft(4242, cat), procedure };
       const [espece] = especesQuiOffrent(d, c.id, cat);
       if (!espece) return [];
-      const verdict = verdictDEngagement(s, { brouillon: fillDraftDefaults(withCareer(withSpecies(d, espece.id), c.id), 'presentation', cat) });
+      const verdict = verdictDEngagement(s, { brouillon: brouillonAuxJets(withCareer(withSpecies(d, espece.id), c.id), 'presentation', cat) });
       return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${verdict.refus}`] : [];
     });
     expect(refus).toEqual([]);
@@ -109,7 +110,7 @@ describe('les sorts de Magie mineure du brouillon complété (LDB 10 l.714)', ()
     const sorcier = withCareerTalent(withCareer(withSpecies(newDraft(4242, cat), 'humains-reiklander'), 'sorcier'), { id: 'magie-mineure' });
     const ouverts = magieMineureOuverte(probeHero(sorcier, true, false, cat), cat);
     const choisi = ouverts[ouverts.length - 1];
-    const d = fillDraftDefaults(withPettySpellToggled(sorcier, choisi, cat), 'presentation', cat);
+    const d = brouillonAuxJets(withPettySpellToggled(sorcier, choisi, cat), 'presentation', cat);
     const quota = pettySpellQuota(d, cat);
     expect(quota).toBeGreaterThan(1);
     expect(d.pettySpells).toEqual([choisi, ...ouverts.slice(0, quota - 1)]);
