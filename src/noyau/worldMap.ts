@@ -54,7 +54,7 @@ import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { apportAtteint, croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
+import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcrite, type VueDuRavitaillement } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -629,7 +629,7 @@ export const OFFRE_QUI_DEVELOPPE = 'developper';
  * recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
  */
-export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedPlaceService[] {
+export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> = {}): ResolvedPlaceService[] {
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
@@ -642,7 +642,6 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   }
   for (const s of place.services ?? []) {
     const def = entreeDeLaCollection(defs, s.kind.id, cat);
-    const niveau = s.niveau ?? 0;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,
@@ -657,7 +656,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = apportAtteint(def?.niveaux, niveau, 'rest')?.quality ?? s.rest?.quality;
+    const qualite = apportAtteint(def?.niveaux, niveauEnVue(vue, place.id, s), 'rest')?.quality ?? s.rest?.quality;
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });

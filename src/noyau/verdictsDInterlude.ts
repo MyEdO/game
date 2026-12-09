@@ -51,11 +51,14 @@ import {
   entrepriseDuHeros,
   etablissementsDEntreprise,
   interetDu,
+  modificateursDeLEntreprise,
   niveauACredit,
   refusDesApports,
   sourceDuHeros,
+  sourceInterditeDe,
   sourcesARelever,
   sourcesOuvertes,
+  viseLesRevenus,
   type ApportsDEntreprise,
   type IdDeSource,
   type DetteDEntreprise,
@@ -112,7 +115,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 
 /** L'état que lisent les verdicts d'interlude. */
-export type EtatDInterlude = Pick<Jeu, 'interlude' | 'party' | 'bank'> & Partial<CatalogueDeLaPartie>;
+export type EtatDInterlude = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
 
 /** Les Événements de la période sont-ils encore à tirer (phase `'tirage'`, #942 L7) ? LDB 22 l.5 */
 export function interludeDrawPending(s: Pick<Jeu, 'interlude'>): boolean {
@@ -128,11 +131,33 @@ function refusAvantLesActivites(s: Pick<Jeu, 'interlude' | 'party'>, heroId: str
   return s.interlude?.phase === 'achats' ? t('if.achatsOuverts') : null;
 }
 
-/** Refus d'un geste qui CONSOMME `n` Activités d'interlude : sa phase attendue, puis moins d'Activités restantes.
- *  Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 ; CRB 048 l.131 */
-export function refusDActivite(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string, n = 1): string | null {
-  return refusAvantLesActivites(s, heroId)
-    ?? ((s.interlude?.perHero[heroId]?.left ?? 0) < n ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
+/** Refus d'un geste qui CONSOMME `n` Activités d'interlude : sa phase attendue, moins d'Activités restantes, puis, hors
+ *  des Revenus eux-mêmes (`pourLesRevenus`), la dépense qui laisserait au héros moins que les Revenus que la période
+ *  l'oblige à prendre (`obligationDeRevenus`). Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 ;
+ *  CRB 048 l.131 ; ADE3 09 l.31, l.55 */
+export function refusDActivite(s: EtatDInterlude, heroId: string, n = 1, pourLesRevenus = false): string | null {
+  const left = s.interlude?.perHero[heroId]?.left ?? 0;
+  const refus = refusAvantLesActivites(s, heroId) ?? (left < n ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
+  if (refus || pourLesRevenus) return refus;
+  const obligees = obligationDeRevenus(s, heroId);
+  return obligees !== undefined && left - n < obligees ? t('if.revenusObliges', { name: nomDuHeros(s, heroId) }) : null;
+}
+
+/** Les Activités que coûtent au héros `heroId` les Revenus que la période l'oblige à prendre (`revenusObliges` ; par une
+ *  Source de son Entreprise sous `parLEntreprise`), au moins cher de leurs voies ; `undefined` : rien ne l'oblige, il les
+ *  a pris, ou il ne le peut pas (`refusDeRevenus`). SEUL prédicat de l'obligation, lu par `refusDActivite` et par la
+ *  clôture. ADE3 09 l.31, l.55 */
+export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number | undefined {
+  const st = s.interlude?.perHero[heroId];
+  const h = herosDe(s, heroId);
+  const obliges = modificateursDuGenre(s, heroId, 'revenusObliges');
+  const def = h && !h.dead ? activiteDuVerbe(h, 'income', catalogueDu(s)) : undefined;
+  if (!st || !def || !obliges.length) return undefined;
+  const parSource = obliges.some((m) => m.parLEntreprise);
+  if (parSource ? (st.sourcesDeRevenus ?? []).length > 0 : st.didRevenus) return undefined;
+  const voies: (IdDeSource | undefined)[] = parSource ? sourcesOuvertes(s, heroId).map((x) => x.id) : [undefined, ...sourcesOuvertes(s, heroId).map((x) => x.id)];
+  const couts = voies.filter((id) => refusDeRevenus(s, heroId, def, id) === null).map((id) => coutDeLActivite(s, heroId, def, id));
+  return couts.length ? Math.min(...couts) : undefined;
 }
 
 /** L'Activité du catalogue de l'édition de `h` (`offertASonEdition`) que joue le verbe de résolveur `resolver` hors du
@@ -153,7 +178,7 @@ export function activiteDuChangement(hero: Combatant, newCareer: string, newLeve
 
 /** L'état que lit le verdict d'un changement de carrière : la dépense de PX, l'interlude, et `horsPartie`, la progression
  *  simulée hors d'une partie (création au niveau N), où aucune Activité ne se dépense. CRB 045 l.66 */
-export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie> & { readonly horsPartie?: true };
+export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party' | 'bank' | 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie> & { readonly horsPartie?: true };
 
 /** Refus d'un changement admis (`refusDeChangerDeCarriere`) de `hero` vers un niveau `newLevel` supérieur au sien, que
  *  seule sa carrière courante ouvre (`validateCareerChange`), quand elle porte l'ascension (`CareerData.ascension`), sous
@@ -184,8 +209,8 @@ export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant
  *  la visent ; le coût d'une entrée d'offre est la formule de son temps (`temps.activites`) lue sur le héros, celui d'une
  *  entrée à résolveur ses `endeavours` (absent : une). LDB 23 l.5, l.126 ; CRB 048 l.131 ; CRB 046 l.53, l.65 ;
  *  CRB 047 l.45, l.49, l.57 */
-export function coutDeLActivite(s: Pick<Jeu, 'interlude' | 'party'> & Partial<CatalogueDeLaPartie>, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre' | 'temps'>): number {
-  if (offreDe(s, heroId, def.id) >= 0) return 0;
+export function coutDeLActivite(s: Pick<Jeu, 'interlude' | 'party'> & Partial<CatalogueDeLaPartie>, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre' | 'temps'>, sourceId?: IdDeSource): number {
+  if (offreDe(s, heroId, def.id, sourceId) >= 0) return 0;
   const heros = s.party.find((h) => h.id === heroId);
   if (def.consultationLibre && heros?.expertConnu) return 0;
   const delta = modificateursDuGenre(s, heroId, 'coutDActivite').filter((m) => m.activites.some((a) => a === def.id)).reduce((n, m) => n + m.delta, 0);
@@ -194,10 +219,18 @@ export function coutDeLActivite(s: Pick<Jeu, 'interlude' | 'party'> & Partial<Ca
 }
 
 /** Le rang, dans les modificateurs propres au héros, de l'offre de la période qui lui ouvre `activiteId` sans dépenser
- *  d'Activité ; −1 sans offre. CRB 047 l.45, l.49, l.57 */
-export function offreDe(s: Pick<Jeu, 'interlude'>, heroId: string, activiteId: string): number {
-  return (s.interlude?.perHero[heroId]?.modificateurs ?? []).findIndex((m) => m.op === 'activiteOfferte' && m.activites.some((a) => a === activiteId));
+ *  d'Activité, pris par la Source `sourceId` de son Entreprise quand l'offre ne vaut que par elle (`parLEntreprise`) ; −1
+ *  sans offre. CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
+export function offreDe(s: Pick<Jeu, 'interlude'>, heroId: string, activiteId: string, sourceId?: IdDeSource): number {
+  return (s.interlude?.perHero[heroId]?.modificateurs ?? [])
+    .findIndex((m) => m.op === 'activiteOfferte' && m.activites.some((a) => a === activiteId) && (!m.parLEntreprise || sourceId !== undefined));
 }
+
+/** L'offre de la période que prend l'Activité `activiteId` du héros `heroId` (`offreDe`) ; `undefined` sans. */
+const offrePrise = (s: Pick<Jeu, 'interlude'>, heroId: string, activiteId: string): Extract<ModificateurDIntermede, { op: 'activiteOfferte' }> | undefined => {
+  const m = s.interlude?.perHero[heroId]?.modificateurs?.[offreDe(s, heroId, activiteId)];
+  return m?.op === 'activiteOfferte' ? m : undefined;
+};
 
 /** Refus de retirer le dépôt `depotId` : la planque n'attend que le tirage, l'investissement consomme une
  *  Activité de son dépositaire et ne se retire pas au Nouveau Monde (`refusDInvestir`), le Mécénat s'ouvre comme son
@@ -265,6 +298,25 @@ export function tableDuHeros(h: Pick<Combatant, 'progression'>, s: EtatDesCondit
   return tableQuiRemplace(s, tableId) ?? tableId;
 }
 
+/** Les tables d'événements entre lesquelles choisit `h` dans l'état `s` : la sienne (`tableDuHeros`), puis chaque table
+ *  qui s'offre au choix contre elle ou contre celle de son modèle (`auChoix`), sa Condition vraie pour lui seul ; une
+ *  table au choix ne s'offre plus quand un autre investisseur de son Entreprise en a tiré une cet interlude. Le choix est
+ *  jugé au rang de son étape. ADE3 09 l.5 ; Lustria 87 l.7 */
+export function tablesOffertes(h: Combatant, s: EtatDesConditions & EtatDesEntreprises & Pick<Jeu, 'interlude'>): string[] {
+  const cat = catalogueDu(s);
+  const modele = modeleDe(h).intermede.tableDuPersonnage;
+  const sienne = tableDuHeros(h, s);
+  const ctx = { ...conditionCtxDe(s), party: [h] };
+  const auChoix = collectionDuCatalogue('effectTables', cat).filter((table) => table.auChoix);
+  const ref = entrepriseDuHeros(s, h.id);
+  const dejaTiree = ref !== undefined && Object.keys(entrepriseDe(s, ref)?.investi ?? {}).some((id) => {
+    const tiree = id === h.id ? undefined : s.interlude?.perHero[id]?.evenement?.tableId;
+    return tiree !== undefined && auChoix.some((table) => table.id === tiree);
+  });
+  const offertes = dejaTiree ? [] : auChoix.filter((table) => table.auChoix!.tables.some((id) => id === modele || id === sienne) && evalCondition(table.auChoix!.quand, ctx, cat));
+  return [sienne, ...offertes.map((table) => table.id)];
+}
+
 /** Le jet inversé (`reverseRoll`) que l'état `s` offre au héros `heroId` dont le jet d'intermède `roll` est tombé sur la
  *  table `tableId` : une op `inversionDuJet` de cette table le lui permet cet interlude, nul héros ne l'a pris
  *  (`InterludeState.inversion`), et l'inverser change le jet ; `undefined` sinon. Lustria 86 l.100 */
@@ -275,10 +327,11 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
 }
 
 /** Les ids des tables d'intermède du catalogue `cat`, sans doublon : celles de tous les modèles de progression, et celles
- *  qui en remplacent une (`remplace`). LDB 22 l.5 ; CRB 046 l.5 ; Lustria 87 l.7 */
+ *  qui en remplacent une (`remplace`) ou s'offrent au choix contre elle (`auChoix`). LDB 22 l.5 ; CRB 046 l.5 ;
+ *  Lustria 87 l.7 ; ADE3 09 l.5 */
 export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new Set([
   ...Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]),
-  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace).map((table) => table.id),
+  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix).map((table) => table.id),
 ])];
 
 /** Le libellé de la rangée qui a posé le modificateur `m`, cherchée dans les tables d'intermède. */
@@ -289,16 +342,17 @@ export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
     .find(Boolean)) || t('if.eventGeneric');
 };
 
-/** Les modificateurs de la période qui valent pour le héros : les siens, puis ceux du groupe. LECTEUR UNIQUE de l'état
- *  posé par les ops d'intermède. LDB 22 l.5 */
-export function modificateursDe(s: Pick<Jeu, 'interlude'>, heroId: string): ModificateurDIntermede[] {
+/** Les modificateurs de la période qui valent pour le héros : les siens, ceux du groupe, puis ceux de son Entreprise
+ *  (`modificateursDeLEntreprise`). LECTEUR UNIQUE de l'état posé par les ops d'intermède. LDB 22 l.5 ; ADE3 09 l.15 */
+export function modificateursDe(s: Pick<Jeu, 'interlude'> & Partial<EtatDesEntreprises>, heroId: string): ModificateurDIntermede[] {
   const itl = s.interlude;
   const propre = itl?.perHero[heroId];
-  return itl && propre ? [...(propre.modificateurs ?? []), ...(itl.modificateurs ?? [])] : [];
+  const deLEntreprise = s.entreprises ? modificateursDeLEntreprise({ ...s, entreprises: s.entreprises, worldMap: s.worldMap ?? null }, heroId) : [];
+  return itl && propre ? [...(propre.modificateurs ?? []), ...(itl.modificateurs ?? []), ...deLEntreprise] : [];
 }
 
 /** Les modificateurs d'un genre `op` qui valent pour le héros. */
-function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Jeu, 'interlude'>, heroId: string, op: K): Extract<ModificateurDIntermede, { op: K }>[] {
+function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Jeu, 'interlude'> & Partial<EtatDesEntreprises>, heroId: string, op: K): Extract<ModificateurDIntermede, { op: K }>[] {
   return modificateursDe(s, heroId).filter((m): m is Extract<ModificateurDIntermede, { op: K }> => m.op === op);
 }
 
@@ -309,17 +363,19 @@ const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Cat
   return m.classes.some((c) => siennes.has(c));
 };
 
-/** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros, et leur pourcentage cumulé : chacun
- *  vise le gain de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 */
-export function revenusDeLaPeriode(s: EtatDInterlude, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
+/** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros, et pour les Revenus pris par la
+ *  Source `sourceId` (`viseLesRevenus`), et leur pourcentage cumulé : chacun vise le gain de base, ils s'additionnent.
+ *  LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 ; ADE3 09 l.31 */
+export function revenusDeLaPeriode(s: EtatDInterlude & Partial<EtatDesEntreprises>, heroId: string, sourceId?: IdDeSource): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
   const h = s.party.find((x) => x.id === heroId);
-  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && (!m.carrieres || m.carrieres.some((c) => c === h.career))) : [];
+  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && viseLesRevenus(m, sourceId) && (!m.carrieres || m.carrieres.some((c) => c === h.career))) : [];
   return { effets, pct: effets.reduce((n, e) => n + (e.pct ?? 0), 0) };
 }
 
-/** Le Standing que les modificateurs de la période ajoutent au calcul du gain des Revenus du héros. CRB 047 l.25 */
-export function standingDesRevenus(s: EtatDInterlude, heroId: string): number {
-  return revenusDeLaPeriode(s, heroId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
+/** Le Standing que les modificateurs de la période ajoutent au calcul du gain des Revenus du héros pris par la Source
+ *  `sourceId`. CRB 047 l.25 */
+export function standingDesRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, heroId: string, sourceId?: IdDeSource): number {
+  return revenusDeLaPeriode(s, heroId, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
 }
 
 /** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe. CRB 046 l.13, l.29 ; LDB 22 l.16,
@@ -359,11 +415,12 @@ function depotsPermis(s: EtatDInterlude, heroId: string): readonly GenreDeDepot[
   return restrictions.length ? restrictions.reduce<readonly GenreDeDepot[]>((g, m) => g.filter((x) => m.genres.includes(x)), ['investir', 'planque', 'mecenat']) : undefined;
 }
 
-/** Un modificateur de la période interdit-il les Revenus à la Classe du héros : la raison, ou `null`. Lu par la
- *  chronique ; le geste et l'écran lisent `refusDeRevenus`. LDB 22 l.32, l.64, l.72, l.111, l.123 */
-export function blocageDeRevenus(s: EtatDInterlude, heroId: string): string | null {
+/** Un modificateur de la période interdit-il les Revenus à la Classe du héros : la raison, ou `null`. Une portée
+ *  d'Entreprise ne bloque que la Source qu'elle vise (`refusDeLaSource`). Lu par la chronique ; le geste et l'écran lisent
+ *  `refusDeRevenus`. LDB 22 l.32, l.64, l.72, l.111, l.123 ; ADE3 09 l.15 */
+export function blocageDeRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, heroId: string): string | null {
   const h = s.party.find((x) => x.id === heroId);
-  const bloquant = h && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, h, catalogueDu(s)));
+  const bloquant = h && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, h, catalogueDu(s)) && viseLesRevenus(m, undefined));
   return h && bloquant ? t('if.incomeBlocked', { name: nomDe(h), event: libelleDuModificateur(bloquant) }) : null;
 }
 
@@ -375,22 +432,26 @@ export function depotsDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): { 
 
 /** Refus d'entreprendre les Revenus, ou l'Activité à `income` `def` : celui de toute Activité, le blocage de l'Événement,
  *  puis, sans Tests propres à `def`, la Source de revenu choisie `sourceId` (`refusDeLaSource`) ou, sans elle, aucune
- *  compétence de gain ni Source ouverte (`sourcesOuvertes`). Verdict UNIQUE du geste, de l'entrée et du volet.
- *  LDB 22, LDB 23 l.5 ; Lustria 88 l.49-51 ; ADE3 06 l.40 ; ADE3 09 l.47 */
-export function refusDeRevenus(s: EtatDInterlude & EtatDesEntreprises, heroId: string, def?: Pick<ActivityDef, 'tests'>, sourceId?: IdDeSource): string | null {
+ *  compétence de gain ni Source ouverte (`sourcesOuvertes`). Leur coût est celui de `def` (`coutDeLActivite`, l'offre
+ *  comprise), une Activité sans elle. Verdict UNIQUE du geste, de l'entrée et du volet. LDB 22, LDB 23 l.5 ;
+ *  Lustria 88 l.49-51 ; ADE3 06 l.40 ; ADE3 09 l.47, l.119 */
+export function refusDeRevenus(s: EtatDInterlude & EtatDesEntreprises, heroId: string, def?: Pick<ActivityDef, 'id' | 'tests' | 'endeavours' | 'consultationLibre' | 'temps'>, sourceId?: IdDeSource): string | null {
   const h = s.party.find((x) => x.id === heroId);
-  const refus = refusDActivite(s, heroId) ?? blocageDeRevenus(s, heroId);
+  const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def, sourceId) : 1, true) ?? blocageDeRevenus(s, heroId);
   if (refus || !h || def?.tests?.length) return refus;
   if (sourceId !== undefined) return refusDeLaSource(s, h, sourceId);
   return voiesDeGain(h, catalogueDu(s)).length || sourcesOuvertes(s, heroId).length ? null : t('if.sansCompetenceDeGain', { name: nomDe(h) });
 }
 
 /** Refus des Revenus de `h` par la Source `sourceId` : une Source que n'a pas l'Entreprise qu'il gère (`sourceDuHeros`),
- *  qui se repose cet interlude (`enRepos`), ou dont aucune voie ne se tente (`testDeGain`). ADE3 06 l.40 ; ADE3 09 l.47 ;
- *  ADE3 18 l.27 ; ADE3 19 l.25 */
+ *  qu'un modificateur de la période interdit (`sourceInterditeDe`), qui se repose cet interlude (`sourcesOuvertes`), ou
+ *  dont aucune voie ne se tente (`testDeGain`). ADE3 06 l.40 ; ADE3 09 l.15, l.35, l.47, l.67 ; ADE3 18 l.27 ;
+ *  ADE3 19 l.25 */
 function refusDeLaSource(s: EtatDInterlude & EtatDesEntreprises, h: Combatant, sourceId: IdDeSource): string | null {
   const source = sourceDuHeros(s, h.id, sourceId);
   if (!source) return t('entreprise.sourceInconnue', { name: nomDe(h) });
+  const interdite = sourceInterditeDe(modificateursDe(s, h.id), sourceId);
+  if (interdite) return t('entreprise.sourceInterdite', { source: source.label, event: libelleDuModificateur(interdite) });
   if (!sourcesOuvertes(s, h.id).some((x) => x.id === sourceId)) return t('entreprise.sourceEnRepos', { source: source.label });
   return testDeGain(h, catalogueDu(s), source) ? null : t('if.sansCompetenceDeGain', { name: nomDe(h) });
 }
@@ -851,16 +912,19 @@ function refusDuFinancement(s: EtatDeComposition, heroId: string, def: ActivityD
     const bourse = refusDeBourse(h, fromBrass(n), 'entreprise.apportHorsBourse');
     if (bourse) return bourse;
   }
+  // ADE3 09 l.51
+  if (niveau.entreprise && Object.values(apports).reduce((x, n) => x + n, 0) < niveau.cout && modificateursDuGenre(s, heroId, 'financementInterdit').length) return t('entreprise.financementInterdit');
   return refusDesApports(niveau, Object.values(apports).reduce((x, n) => x + n, 0), c.creancier, conclue);
 }
 
-/** Refus de développer l'Entreprise du preneur `heroId` : il n'en gère aucune, sa dette court, puis le refus de
- *  développer son établissement (`refusDeDevelopper`), son financement (`refusDuFinancement`) et la Source que le niveau
- *  relève au choix (`refusDuReleve`). ADE3 06 l.46 ; ADE3 08 l.5-9 */
+/** Refus de développer l'Entreprise du preneur `heroId` : il n'en gère aucune, sa dette court sans que l'offre de la
+ *  période qu'il prend l'en dispense (`malgreLaDette`), puis le refus de développer son établissement
+ *  (`refusDeDevelopper`), son financement (`refusDuFinancement`) et la Source que le niveau relève au choix
+ *  (`refusDuReleve`). ADE3 06 l.46 ; ADE3 08 l.5-9 ; ADE3 09 l.103 */
 function refusDeDevelopperLEntreprise(s: EtatDeComposition, heroId: string, def: ActivityDef, c: CompositionDActivite, conclue: boolean): string | null {
   const ref = entrepriseDuHeros(s, heroId);
   if (!ref) return t('entreprise.sansEntreprise', { name: nomDuHeros(s, heroId) });
-  if (entrepriseDe(s, ref)?.dette) return t('entreprise.detteEnCours');
+  if (entrepriseDe(s, ref)?.dette && !offrePrise(s, heroId, def.id)?.malgreLaDette) return t('entreprise.detteEnCours');
   return refusDeDevelopper(s, ref) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDuReleve(s, ref, c.cibles.sourceId, conclue);
 }
 
@@ -1077,6 +1141,14 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
   return null;
 }
 
+/** La voie des Revenus `def` de `heroId` que juge le verdict avant le choix de leur Source : la carrière, sinon la première
+ *  Source ouverte (`sourcesOuvertes`) par laquelle ils se prennent, une offre de son Entreprise les ouvrant hors budget.
+ *  ADE3 09 l.119 */
+function voieAvantLaSource(s: EtatDeComposition, heroId: string, def: ActivityDef): IdDeSource | undefined {
+  if (refusDeRevenus(s, heroId, def) === null) return undefined;
+  return sourcesOuvertes(s, heroId).find((x) => refusDeRevenus(s, heroId, def, x.id) === null)?.id;
+}
+
 /** Refus d'ouvrir l'Activité `def` du catalogue : celui de l'Activité (`refusDeLActivite`), et de l'Apprentissage, la
  *  cible (`ciblesDActivite`), aucune voie que le héros puisse tenter (`preJetDActivite`), puis une réussite sans objet.
  *  Avant le choix de sa cible (`choisie` faux), seule une cible qui manque au héros la ferme, et ce qui suit la cible
@@ -1084,7 +1156,8 @@ export function refusDeLActivite(s: EtatDeComposition, heroId: string, def: Acti
  *  des volets : une Activité que le verdict ouvre, le geste l'ouvre. LDB 09 l.30, LDB 23 l.5, ACE 12, ADE II 4,
  *  ADE II 09 l.33 */
 export function refusDOuvertureDActivite(s: EtatDeComposition, heroId: string, def: ActivityDef, opts: CiblesChoisies = {}, choisie = true): string | null {
-  const refus = refusDeLActivite(s, heroId, def, opts.sourceId) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, def.id, opts.talentId ?? '') : null);
+  const sourceId = opts.sourceId ?? (def.resolver === 'income' && !choisie ? voieAvantLaSource(s, heroId, def) : undefined);
+  const refus = refusDeLActivite(s, heroId, def, sourceId) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, def.id, opts.talentId ?? '') : null);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   if (!choisie && cibleAChoisir(h, def, opts, catalogueDu(s))) return refusDeCibleDActivite(s, h, def, opts, choisie);
@@ -1228,6 +1301,7 @@ export interface ConfirmationDActivite extends MetaDuPrix {
   talent?: string;
   costBrass?: number;
   dressage?: CibleDeDressage;
+  sourceId?: IdDeSource;
 }
 
 /** Refus d'appliquer le jet d'Activité confirmé : Activité, Talent à apprendre (et, sur un succès, les PX
@@ -1236,7 +1310,7 @@ export interface ConfirmationDActivite extends MetaDuPrix {
  *  `jetValider('activite')`, avant tout débit. LDB 23 l.66-72, l.228-234 */
 export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: ConfirmationDActivite): string | null {
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, catalogueDu(s));
-  const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(s, pa.heroId, def) : 1);
+  const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(s, pa.heroId, def, pa.sourceId) : 1, def?.resolver === 'income');
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
   const cat = catalogueDu(s);
@@ -1293,12 +1367,13 @@ function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'tests'>, ca
 
 /** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDuVerbe`), sa meilleure voie de gain, celle de la
  *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`), par `testValue`,
- *  et la Difficulté de l'Activité pour lui (`classGatedDifficulty`) ; `undefined` sans l'Activité ou sans voie. SEUL
- *  déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ; CRB 048 l.143 ; ADE3 06 l.40 */
-export function testDeGain(h: Combatant, cat: Catalogue, source?: Pick<SourceAtteinte, 'tests'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty } | undefined {
+ *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et le modificateur de la Source (`mod`) ; `undefined`
+ *  sans l'Activité ou sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
+ *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 */
+export function testDeGain(h: Combatant, cat: Catalogue, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mod?: number } | undefined {
   const revenus = activiteDuVerbe(h, 'income', cat);
   const test = maxBy(source ? voiesDeLaSource(h, source, cat) : voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
-  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat) } : undefined;
+  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), ...(source?.mod ? { mod: source.mod } : {}) } : undefined;
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */
@@ -1326,7 +1401,7 @@ function voiesDuTest(
       if (cibles.sourceId === undefined) return { voies: voiesDeGain(h, cat).map((test) => ({ test })) };
       const source = sourceDuHeros(s, h.id, cibles.sourceId);
       const gain = source && testDeGain(h, cat, source);
-      return gain ? { voies: [{ test: gain.test }] } : undefined;
+      return gain ? { voies: [{ test: gain.test }], ...(gain.mod ? { mods: [{ label: t('entreprise.modDeGain'), value: gain.mod, famille: 'jet' }] } : {}) } : undefined;
     }
     case 'craftExtended': {
       const ouvrage = ctx.ouvrage ?? h.craft;

@@ -17,7 +17,10 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { bourseCouvre, creditBourse } from './bourseFlow';
 import { testDeGain } from './verdictsDInterlude';
-import { openRoll } from './rollSeam';
+import { composeRollLabel, monoStep, ouvrirLEtape } from './rollSeam';
+import { testValue } from '../engine/skills';
+import type { ModLine } from '../engine/types';
+import { t } from '../i18n';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { battleRng } from './battleRng';
 import { activityById, matchOutcomes, statusIncome } from '../engine/activities';
@@ -35,7 +38,7 @@ const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
  *  (`noteDuJour`, `bourseCouvre`) ? PUR. LDB 08 l.107 ; MyEdO/game#6083 */
 function noteCouverte(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, ref: RefDeLieu): boolean {
   const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
-  const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
+  const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s), 0);
   return bourseCouvre(vivants, fromBrass(nuit));
 }
 
@@ -81,9 +84,10 @@ export function seMettreAuTravail(get: Get, set: Set, id: IdDeCompagnie): void {
 
 /** Les Revenus des semaines complètes au travail : pour chaque compagnie pilotée au travail, chaque semaine de
  *  `travail.semaine` à la semaine courante exclue, chaque membre vivant qui y travaille (`travail.depuis`) fait son Test de
- *  gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut (`sourceDeGain`) s'il en a une, par la porte
- *  des jets (`openRoll`, résolu à l'applier `revenusDuTravail`) ; puis `travail.semaine` passe à la semaine courante. Hors
- *  combat seulement. LDB 08 l.105-112 ; CRB 048 l.143-153 ; ADE3 06 l.40 */
+ *  gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut (`sourceDeGain`) s'il en a une, au modificateur
+ *  de ses Tests de gain (`modDeGain`) nommé dans la valeur, par l'étape mono (`monoStep`, résolue à l'applier
+ *  `revenusDuTravail`) ; puis `travail.semaine` passe à la semaine courante. Hors
+ *  combat seulement. LDB 08 l.105-112 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; valeur maison (M28, #5481) */
 export function payerLeTravail(get: Get, set: Set): void {
   if (get().battle) return;
   const semaine = semaineCourante(get());
@@ -91,9 +95,18 @@ export function payerLeTravail(get: Get, set: Set): void {
     if (!travail || !compagnieParId(get(), id)?.pilotage || travail.semaine >= semaine) continue;
     for (let w = travail.semaine; w < semaine; w++) {
       for (const h of effectifDeLaCompagnie(get(), id).filter((x) => !x.dead && (travail.depuis[x.id] ?? semaine) <= w)) {
+        const cat = get().catalogue;
         const source = sourceDeGain(get(), h);
-        const gain = testDeGain(h, get().catalogue, source);
-        if (gain) openRoll(get, set, { side: { actorId: h.id }, actionLabel: gain.revenus.label, test: gain.test, difficulty: gain.difficulty, stake: stakeRef('activite', gain.revenus.id, undefined, get().catalogue) }, REVENUS_DU_TRAVAIL, source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id });
+        const gain = testDeGain(h, cat, source);
+        if (!gain) continue;
+        const mod: ModLine[] = gain.mod ? [{ label: t('entreprise.modDeGain'), value: gain.mod, famille: 'jet' }] : [];
+        const step = monoStep({
+          id: REVENUS_DU_TRAVAIL, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
+          stake: stakeRef('activite', gain.revenus.id, undefined, cat),
+          ligne: { test: gain.test, valeur: testValue(h, gain.test, undefined, cat) + (gain.mod ?? 0), dansLaValeur: mod },
+          meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
+        }, cat);
+        if (step) ouvrirLEtape(get, set, step, gain.revenus.label);
       }
     }
     set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...travail, semaine } })) }));

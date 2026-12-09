@@ -10,18 +10,22 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ApportDuNiveau, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
 import { statusMeets } from './social';
 import type { Status } from './money';
-import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GameOp } from './ops';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
  *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`). Lustria 87 l.127 */
-export interface EtablissementCompte { readonly id: string; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+export interface EtablissementCompte { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
 
 /** Ce que lit le ravitaillement d'un lieu hors de sa carte : le catalogue de la partie (l'ordre de vacance) et l'échange
  *  de ravitaillement de chaque lieu (`EtatDeJeu.ravitaillementEchange`), signé. */
 export interface VueDuRavitaillement {
   readonly cat: Catalogue;
   readonly ravitaillementEchange: Readonly<Partial<Record<IdDeLieu, number>>>;
+  /** Le niveau dont chaque établissement d'Entreprise a les avantages, par clé de nœud (`cleDuNoeud`), que le noyau
+   *  dérive de l'état (`niveauxEffectifs`) ; absent, le niveau bâti. ADE3 09 l.11, l.115 */
+  readonly niveauxEffectifs?: Readonly<Partial<Record<string, number>>>;
 }
 
 /** Ce qu'une lecture de croissance lit d'un lieu de la carte : sa valeur écrite (son port, sinon sa Taille et sa
@@ -70,9 +74,9 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
 export const apportAtteint = <K extends Exclude<keyof ApportDuNiveau, 'sources' | 'releveAuChoix'>>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
   (niveaux ?? []).slice(0, niveau ?? 0).reduce<ApportDuNiveau[K] | undefined>((apport, n) => n.apporte?.[cle] ?? apport, undefined);
 
-/** Une Source de revenu d'un établissement au niveau qu'il atteint : son nom, ses Tests de gain, son Statut, et si elle ne
- *  sert qu'un interlude sur deux. ADE3 06 l.40 */
-export type SourceAtteinte = Required<Pick<SourceDeRevenu, 'id' | 'label' | 'tests' | 'statut'>> & Pick<SourceDeRevenu, 'alterne'>;
+/** Une Source de revenu d'un établissement au niveau qu'il atteint : son nom, ses Tests de gain, son Statut, si elle ne
+ *  sert qu'un interlude sur deux, et le modificateur de ses Tests de gain (`mod`). ADE3 06 l.40 ; ADE3 09 l.67 */
+export type SourceAtteinte = Required<Pick<SourceDeRevenu, 'id' | 'label' | 'tests' | 'statut'>> & Pick<SourceDeRevenu, 'alterne'> & { mod?: number };
 
 /** Les Sources de revenu du niveau atteint `niveau` d'une sorte aux `niveaux`, dont la Source que relève au choix chaque
  *  niveau qui en relève une est `relevesChoisis[k]` (niveau k) : celles que les niveaux 1 à `niveau` ouvrent, dans leur
@@ -119,28 +123,35 @@ export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benedicti
   });
 }
 
-/** L'apport du niveau atteint de l'établissement `s` au ravitaillement de son lieu (`apportAtteint`) ; 0 sans.
- *  Lustria 86 l.30 */
-export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, cat: Catalogue): number =>
-  apportAtteint(entreeDe('lieuxServices', s.kind.id, cat)?.niveaux, s.niveau, 'ravitaillement') ?? 0;
+/** Le niveau dont l'établissement `s` du lieu `lieu` a les avantages dans la vue `vue` : celui que le noyau en dérive
+ *  pour une Entreprise (`niveauxEffectifs`), sinon son niveau bâti. SEULE lecture du niveau d'un apport. ADE3 09 l.11,
+ *  l.115 */
+export const niveauEnVue = (vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'>, lieu: IdDeLieu, s: Pick<EtablissementCompte, 'id' | 'niveau'>): number | undefined =>
+  vue.niveauxEffectifs?.[cleDuNoeud({ lieu, etablissement: s.id })] ?? s.niveau;
 
-/** L'apport de l'établissement `s` au ravitaillement de son lieu : celui de son niveau (`apportDuNiveau`) et celui qu'il
- *  apporte en plus (`ravitaillementEnPlus`). Lustria 86 l.30 ; Lustria 87 l.127 */
-const apportDe = (s: EtablissementCompte, cat: Catalogue): number => apportDuNiveau(s, cat) + (s.ravitaillementEnPlus ?? 0);
+/** L'apport du niveau `niveau` (par défaut le bâti) de l'établissement `s` au ravitaillement de son lieu
+ *  (`apportAtteint`) ; 0 sans. Lustria 86 l.30 */
+export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, cat: Catalogue, niveau = s.niveau): number =>
+  apportAtteint(entreeDe('lieuxServices', s.kind.id, cat)?.niveaux, niveau, 'ravitaillement') ?? 0;
+
+/** L'apport de l'établissement `s` du lieu `lieu` au ravitaillement : celui de son niveau dans la vue (`niveauEnVue`,
+ *  `apportDuNiveau`) et celui qu'il apporte en plus (`ravitaillementEnPlus`). Lustria 86 l.30 ; Lustria 87 l.127 */
+const apportDe = (s: EtablissementCompte, lieu: IdDeLieu, vue: VueDuRavitaillement): number =>
+  apportDuNiveau(s, vue.cat, niveauEnVue(vue, lieu, s)) + (s.ravitaillementEnPlus ?? 0);
 
 /** Les établissements vacants du lieu `place`, par id : tant que la somme des apports des établissements en fonction et
  *  de l'échange du lieu est négative, la consommatrice suivante dans l'ordre de la règle `ordre-de-vacance` (la dernière
  *  bâtie, ou la première) est vacante. Lustria 86 l.30 */
 export function structuresVacantes(place: Pick<LieuQuiCroit, 'id' | 'services'>, vue: VueDuRavitaillement): ReadonlySet<string> {
   const services = place.services ?? [];
-  const consommatrices = services.filter((s) => apportDe(s, vue.cat) < 0);
+  const consommatrices = services.filter((s) => apportDe(s, place.id, vue) < 0);
   const ordre = regle('ordre-de-vacance', vue.cat) === 'premiere-batie' ? consommatrices : [...consommatrices].reverse();
-  let somme = services.reduce((t, s) => t + apportDe(s, vue.cat), vue.ravitaillementEchange[place.id] ?? 0);
+  let somme = services.reduce((t, s) => t + apportDe(s, place.id, vue), vue.ravitaillementEchange[place.id] ?? 0);
   const vacants = new Set<string>();
   for (const s of ordre) {
     if (somme >= 0) break;
     vacants.add(s.id);
-    somme -= apportDe(s, vue.cat);
+    somme -= apportDe(s, place.id, vue);
   }
   return vacants;
 }
@@ -154,5 +165,5 @@ export const enFonction = (place: Pick<LieuQuiCroit, 'id' | 'services'>, etablis
  *  ravitaillement (imports et ventes). Lustria 86 l.30, l.37, l.40 */
 export function ravitaillementDuLieu(place: Pick<LieuQuiCroit, 'id' | 'services'>, vue: VueDuRavitaillement): number {
   const vacants = structuresVacantes(place, vue);
-  return (place.services ?? []).reduce((somme, s) => somme + (vacants.has(s.id) ? 0 : apportDe(s, vue.cat)), vue.ravitaillementEchange[place.id] ?? 0);
+  return (place.services ?? []).reduce((somme, s) => somme + (vacants.has(s.id) ? 0 : apportDe(s, place.id, vue)), vue.ravitaillementEchange[place.id] ?? 0);
 }

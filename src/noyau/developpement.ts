@@ -80,6 +80,22 @@ export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: Appo
   });
 }
 
+/** Redescend d'un niveau l'établissement `ref`, au niveau 0 non bâti, son Entreprise et sa dette gardées ; la Source que
+ *  relevait au choix le niveau perdu oubliée ; au niveau 0, rien. ADE3 09 l.11, l.79 */
+export function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): void {
+  const niveau = niveauDe(get(), ref);
+  if (niveau <= 0) return;
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => {
+    const { niveau: _, ...sans } = noeud as PlaceService;
+    return (niveau > 1 ? { ...sans, niveau: niveau - 1 } : sans) as typeof noeud;
+  }), {
+    entreprises: avecLEntreprise(get().entreprises, ref, ({ relevesChoisis, ...e }) => {
+      const { [niveau]: _, ...gardes } = relevesChoisis ?? {};
+      return Object.keys(gardes).length ? { ...e, relevesChoisis: gardes } : e;
+    }),
+  });
+}
+
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à
  *  part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 */

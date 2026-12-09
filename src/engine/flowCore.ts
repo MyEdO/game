@@ -53,7 +53,9 @@ import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
-import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import {
+  attitudeEnvers, factionsPresentes, memeTenant, niveauDeLEntrepriseGeree, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture,
+} from './factions';
 import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
@@ -210,7 +212,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle` et `faveurDue`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `faveurDue` et `gereUneEntreprise`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
@@ -384,6 +386,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
+    }
+    case 'gereUneEntreprise': {
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      const niveau = ctx.monde && niveauDeLEntrepriseGeree(ctx.monde, heros);
+      return niveau !== undefined && (!cond.expansee || niveau >= 2);
     }
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);

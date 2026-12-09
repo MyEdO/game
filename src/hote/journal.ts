@@ -500,6 +500,14 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'interetPaye') return t('entreprise.interetPaye', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier });
   if (detail?.nature === 'interetMajore') return t('entreprise.interetMajore', { entreprise: libelle, facteur: detail.facteur, creancier: detail.creancier });
   if (detail?.nature === 'entrepriseSaisie') return t('entreprise.saisie', { entreprise: libelle, creancier: detail.creancier });
+  if (detail?.nature === 'interetMultiplie') return t('entreprise.interetMultiplie', { entreprise: libelle, facteur: detail.facteur, creancier: detail.creancier });
+  if (detail?.nature === 'niveauPerdu') return t(detail.suspendu ? 'entreprise.niveauSuspendu' : 'entreprise.niveauPerdu', { entreprise: libelle });
+  if (detail?.nature === 'detteReduite') return t(detail.reste > 0 ? 'entreprise.detteReduite' : 'entreprise.detteEffacee', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
+  if (detail?.nature === 'entrepriseRachetee') return t('entreprise.rachetee', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)) });
+  if (detail?.nature === 'creancierChange') return t('entreprise.creancierChange', { entreprise: libelle, ancien: detail.ancien, creancier: detail.creancier });
+  if (detail?.nature === 'statutDeSource') return t(detail.source === undefined ? 'entreprise.statutDesSources' : 'entreprise.statutDeSource', { entreprise: libelle, source: detail.source ?? '', standing: detail.standing > 0 ? `+${detail.standing}` : String(detail.standing) });
+  if (detail?.nature === 'sourceInventee') return t('entreprise.sourceInventee', { entreprise: libelle, source: detail.source });
+  if (detail?.nature === 'modDeGain') return t('entreprise.modDeGainPose', { entreprise: libelle, mod: detail.mod > 0 ? `+${detail.mod}` : String(detail.mod) });
   if (detail?.nature === 'interetManque') return t('entreprise.interetManque', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier, impayes: detail.impayes });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })

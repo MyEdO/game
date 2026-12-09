@@ -4,7 +4,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
+import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
@@ -22,8 +22,11 @@ import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, placeById, regionDe, type Region } from './worldMap';
-import { avecLEntreprise, ecrireLesEntreprises, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee } from './entreprises';
-import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import {
+  avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sourceLaPlusPrise,
+  type EtatDesEntreprises, type IdDeSource,
+} from './entreprises';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { t } from '../i18n';
 
@@ -45,9 +48,36 @@ type PositionDuMarche = { region: Region | undefined };
 /** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
 const regionOuSeTientLeGroupe = (s: Jeu): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
 
-/** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
- *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
-export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string };
+/** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), la
+ *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable), et la Source de l'Entreprise qu'il vise, résolue
+ *  quand il se pose (`sourceId`, de `sourceVisee`). ADE3 09 l.35 */
+export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string; sourceId?: IdDeSource };
+
+/** Le modificateur `m` posé pour l'Entreprise de l'établissement `ref`, la Source qu'il vise résolue : la plus prise
+ *  (`sourceLaPlusPrise`) sous `sourceVisee` `laPlusPrise`. ADE3 09 l.35 ; valeur maison (M22, #5481) */
+function viseeDe(s: EtatDesEntreprises, ref: RefDeLieu | undefined, m: ModificateurDIntermede): ModificateurDIntermede {
+  const sourceId = ref && 'sourceVisee' in m && m.sourceVisee === 'laPlusPrise' ? sourceLaPlusPrise(s, ref)?.id : undefined;
+  return sourceId === undefined ? m : { ...m, sourceId };
+}
+
+/** L'op `o` se pose-t-elle sur l'Entreprise du héros plutôt que sur lui : un effet de la période de l'Entreprise
+ *  (`estOpDePeriodeDeLEntreprise`), ou une op étendue à tous ses investisseurs (`investisseurs`). ADE3 09 l.15, l.35 */
+const surLEntreprise = (o: OpModulante): boolean => estOpDePeriodeDeLEntreprise(o) || ('investisseurs' in o && o.investisseurs === true);
+
+/** Pose le modificateur `m` de l'op `o` sur l'Entreprise de chacun des héros `heroIds`, une fois par Entreprise et par
+ *  rangée `source`, jusqu'à la clôture de l'interlude, ou jusqu'à l'ouverture du suivant sous `pourLaProchaineAventure`
+ *  `jusquALaFin`. ADE3 09 l.15, l.35, l.115, l.135 */
+function poserSurLEntreprise(get: Get, set: Set, o: OpModulante, m: ModificateurDIntermede, heroIds: readonly string[]): void {
+  const jusqua = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure === 'jusquALaFin' ? 'aventure' : 'cloture';
+  const refs = new Map(heroIds.flatMap((id) => {
+    const ref = entrepriseDuHeros(get(), id);
+    return ref ? [[cleDuNoeud(ref), ref] as const] : [];
+  }));
+  for (const ref of refs.values()) {
+    const deja = m.source !== undefined && (entrepriseDe(get(), ref)?.periode ?? []).some((x) => x.op.op === m.op && x.op.source === m.source);
+    if (!deja) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseAvecEffet(e, { op: viseeDe(get(), ref, m), jusqua })));
+  }
+}
 
 /** Le refus PUR de l'op d'intermède `o` sur l'état `s` : la Faveur due au mécène du lieu (`refusDeCourtiserUnMecene`) ;
  *  `null` : elle se joue. Lustria 86 l.38 */
@@ -87,13 +117,17 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
+  if (surLEntreprise(o)) {
+    poserSurLEntreprise(get, set, o, m, heroIds);
+    return [];
+  }
   if (groupe || o.op === 'failliteBancaire') {
     const deGroupe = itl.modificateurs ?? [];
     if (!source || !deGroupe.some((x) => x.op === m.op && x.source === source)) set({ interlude: { ...itl, modificateurs: [...deGroupe, m] } });
     return [];
   }
   const perHero = { ...itl.perHero };
-  for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), m] };
+  for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), viseeDe(get(), entrepriseDuHeros(get(), id), m)] };
   set({ interlude: { ...itl, perHero } });
   return [];
 }
@@ -234,17 +268,18 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
   return [t('if.activitesDuGroupe', { n })];
 }
 
-/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), ou `cout` Activités, `patch` fusionné dans
- *  la même écriture : POINT UNIQUE d'écriture du budget de downtime. L'Activité que la période lui offre consomme
- *  l'offre (`offreDe`) au lieu du budget. Un budget insuffisant est refusé en amont par le verdict du geste
- *  (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ; ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 */
-export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}): void {
+/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son
+ *  Entreprise s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
+ *  budget de downtime. L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget. Un budget
+ *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
+ *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
+export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, sourceId?: IdDeSource): void {
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
-  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout);
+  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout, sourceId);
   const disponible = activitesNettes({ interlude: itl }, heroId);
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
-  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id);
+  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, sourceId);
   const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}) } } } });
 }

@@ -232,5 +232,19 @@
     "label": "Gabarits de Troll",
     "ticket": "#6170",
     "bloque": "Non joués : Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
+  },
+  {
+    "id": "4e/entreprises#evenements-d-entreprise-table-d100",
+    "type": "raw.manifest",
+    "label": "Événements d’Entreprise : rangées à Possession ou employé",
+    "ticket": "#5481",
+    "bloque": "Lot F : les rangées 06-08, 11-13, 37-39, 49-51, 67-69 et 92-94 (ADE3 09 l.17-19, l.25-27, l.57-59, l.73-75, l.97-99, l.129-131) lisent une Possession ou un employé de l’Entreprise, que les niveaux ne posent pas encore : prose et `ops: []`. La perte des Possessions de 01-02 et 52-54 (ADE3 09 l.11, l.79) attend le même lot."
+  },
+  {
+    "id": "4e/entreprises#format-d-une-fiche-d-entreprise",
+    "type": "raw.manifest",
+    "label": "Événements alternatifs des sortes d’Entreprise",
+    "ticket": "#5481",
+    "bloque": "Lot D2 : les rangées 55-57 et 58-60 (ADE3 09 l.81-87) jouent l’Événement alternatif de la sorte (`evenementDeLaSorte`, `lieuxServices.evenements`, ADE3 06 l.48) ; aucune sorte n’en porte encore (ADE3 10-19), l’op ne joue rien."
   }
 ]

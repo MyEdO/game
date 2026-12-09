@@ -63,12 +63,16 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'rembourser', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
 export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
+/** Les ops d'intermède de PÉRIODE DE L'ENTREPRISE : posées sur l'Entreprise du héros visé (`Entreprise.periode`), comme
+ *  toute op de Revenus à `investisseurs` (`noyau/opsDIntermede.ts`). ADE3 09 l.115, l.135 */
+const OPS_DE_PERIODE_DE_L_ENTREPRISE = ['niveauProvisoire', 'interetOffert'] as const satisfies readonly (typeof OPS_D_INTERMEDE_DES_HEROS)[number][];
+export const estOpDePeriodeDeLEntreprise = (o: GameOp): boolean => (OPS_DE_PERIODE_DE_L_ENTREPRISE as readonly string[]).includes(o.op);
 
 /** Les ops de la BÊTE : jouées sur la bête liée de la liste qui les porte (`ContexteDuMonde.bete`) ou, sans elle, sur
  *  les bêtes de chaque héros visé (`noyau/incidentsDeBetes.ts`), inertes dans `applyOps`. LDB 22 l.24, l.103 ;
@@ -124,8 +128,11 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
 /** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
- *  inertes dans `applyOps`. ADE3 07 l.27-29 */
-const OPS_DE_L_ENTREPRISE = ['interetMajore', 'entrepriseSaisie', 'faveurAuCreancier'] as const satisfies readonly GameOp['op'][];
+ *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
+const OPS_DE_L_ENTREPRISE = [
+  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
+  'partDuCout', 'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain',
+] as const satisfies readonly GameOp['op'][];
 export type OpDeLEntreprise = Extract<GameOp, { op: (typeof OPS_DE_L_ENTREPRISE)[number] }>;
 export const estOpDeLEntreprise = (o: GameOp): o is OpDeLEntreprise => (OPS_DE_L_ENTREPRISE as readonly string[]).includes(o.op);
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */

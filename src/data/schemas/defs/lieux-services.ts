@@ -12,6 +12,7 @@ import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
+import { rangee } from './tables';
 
 export const file = 'lieux-services.json';
 
@@ -49,6 +50,9 @@ const doc = document(
     /** Les créanciers que suggère la sorte, au choix des héros qui empruntent sur le crédit d'un de ses niveaux, chacun un
      *  nom verbatim de son livre. ADE3 07 l.7 */
     creanciers: z.array(z.string().min(1)).min(1).optional(),
+    /** Les Événements de la sorte qui se substituent aux rangées 55-57 et 58-60 des Événements d'Entreprise, au rang de
+     *  l'op `evenementDeLaSorte`. ADE3 06 l.48 ; ADE3 09 l.83, l.87 */
+    evenements: z.array(rangee).min(1).max(2).optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -61,6 +65,7 @@ const doc = document(
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
+    evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {
     codex: { keys: ['lieuxServices'] },

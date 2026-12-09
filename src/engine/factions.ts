@@ -38,7 +38,8 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
- *  (`contenanceAFlot`), et les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`). MyEdO/game#5480 */
+ *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), et les investisseurs des Entreprises
+ *  par clé de nœud (`entreprises`). MyEdO/game#5480 ; MyEdO/game#5481 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -52,6 +53,19 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   readonly enInterlude: boolean;
   readonly contenanceAFlot: number;
+  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
+}
+
+/** Le niveau atteint de l'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ; `undefined` :
+ *  aucun ne gère d'Entreprise. ADE3 06 l.22 */
+export function niveauDeLEntrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): number | undefined {
+  for (const p of monde.worldMap?.places ?? []) {
+    for (const sv of p.services ?? []) {
+      const e = monde.entreprises[cleDuNoeud({ lieu: p.id, etablissement: sv.id })];
+      if (e && heroIds.some((id) => e.investi[id] !== undefined)) return sv.niveau ?? 0;
+    }
+  }
+  return undefined;
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */

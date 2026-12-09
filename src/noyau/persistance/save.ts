@@ -39,6 +39,7 @@ import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, nivea
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
+import { statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
@@ -308,15 +309,26 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
-/** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette, la
- *  majoration de son intérêt, le refus de l'intérêt ou de la dette, la Source que relève au choix chaque niveau (clé : le
- *  niveau) et les Sources qui se reposent. ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 18 l.27 */
+/** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette (sa
+ *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
+ *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
+ *  Sources prises à l'interlude précédent, ses Sources inventées et le modificateur de ses Tests de gain.
+ *  ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 09 ; ADE3 18 l.27 */
 const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
-  dette: z.strictObject({ montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative(), majoration: z.int().min(2).optional() }).optional(),
+  dette: z.strictObject({
+    montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative(), majoration: z.int().min(2).optional(),
+    facteur: z.int().min(2).optional(), niveauSuspendu: z.literal(true).optional(),
+  }).optional(),
   refus: z.enum(['interet', 'dette']).optional(),
   relevesChoisis: z.record(z.string().regex(/^[1-9]\d*$/), z.string().min(1)).optional(),
-  enRepos: z.array(z.string().min(1)).min(1).optional(),
+  periode: z.array(z.strictObject({ op: z.looseObject({ op: z.string().min(1) }), jusqua: z.enum(['cloture', 'aventure']) })).min(1).optional(),
+  relevesDeStatut: z.array(z.strictObject({ source: z.string().min(1).optional(), standing: z.int().refine((n) => n !== 0), jusqua: z.enum(['cloture', 'aventure', 'durable']) })).min(1).optional(),
+  dernieresPrises: z.array(z.string().min(1)).min(1).optional(),
+  sourcesInventees: z.array(z.strictObject({
+    id: z.string().min(1), tests: z.array(z.strictObject({ skill: z.strictObject({ id: z.string().min(1), spec: z.string().min(1).optional() }) })).min(1), statut: statutSchema,
+  })).min(1).optional(),
+  modDeGain: z.int().optional(),
 });
 
 /** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la

@@ -423,6 +423,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
         ? t(neg ? 'codex.c.faveurDue.continent.non' : 'codex.c.faveurDue.continent', { niveaux })
         : t(neg ? 'codex.c.faveurDue.non' : 'codex.c.faveurDue', { niveaux });
     }
+    case 'gereUneEntreprise': return c.expansee
+      ? t(neg ? 'codex.c.gereUneEntreprise.expansee.non' : 'codex.c.gereUneEntreprise.expansee')
+      : t(neg ? 'codex.c.gereUneEntreprise.non' : 'codex.c.gereUneEntreprise');
     case 'blocus': return t(neg ? 'codex.c.blocus.non' : 'codex.c.blocus', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'jungle': return t(neg ? 'codex.c.jungle.non' : 'codex.c.jungle', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'regle': return t(neg ? 'codex.c.regle.non' : 'codex.c.regle', { regle: refLabel('reglesOptionnelles', c.regle, undefined, cat), valeur: String(c.valeur) });
@@ -715,6 +718,17 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'interetMajore': return t('codex.op.interetMajore', { facteur: o.facteur });
     case 'entrepriseSaisie': return t('codex.op.entrepriseSaisie');
     case 'faveurAuCreancier': return t('codex.op.faveurAuCreancier', { level: o.level });
+    case 'interetMultiplie': return t('codex.op.interetMultiplie', { facteur: o.facteur });
+    case 'niveauPerdu': return t(o.suspenduSousDette ? 'codex.op.niveauPerdu.suspendu' : 'codex.op.niveauPerdu');
+    case 'detteReduite': return t('codex.op.detteReduite', { pct: o.pct });
+    case 'entrepriseRachetee': return t('codex.op.entrepriseRachetee');
+    case 'creancierChange': return t('codex.op.creancierChange');
+    case 'partDuCout': return t('codex.op.partDuCout', { pct: o.pct });
+    case 'evenementDeLaSorte': return t('codex.op.evenementDeLaSorte', { rang: o.rang });
+    case 'statutDeSource': return t(o.sourceVisee === 'auChoix' ? 'codex.op.statutDeSource.auChoix' : 'codex.op.statutDeSource', { n: avecSigne(o.standing) })
+      + t(`codex.op.jusqua.${o.jusqua}`);
+    case 'sourceInventee': return t('codex.op.sourceInventee');
+    case 'modDeGain': return t('codex.op.modDeGain', { mod: avecSigne(o.mod) });
     case 'rembourser': return o.montant === undefined ? t('codex.op.rembourser.bornes') : t('codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) });
     case 'vivresAssures': return t('codex.op.vivresAssures') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'faveurAcquittee': return t(o.continent ? 'codex.op.faveurAcquittee.continent' : 'codex.op.faveurAcquittee', { niveaux: o.niveaux.map((n) => libelleDeValeur(favorLevelSchema, n)).join(t('codex.ou')) });
@@ -867,7 +881,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       ...(o.prixDesAlimentsPct === undefined ? [] : [t(o.aLaRegionDuTirage ? 'codex.op.prixDesAlimentsDeLaRegion' : 'codex.op.prixDesAliments', { pct: o.prixDesAlimentsPct })]),
       ...(o.disponibiliteNonExotique ? [t('codex.op.disponibiliteNonExotique')] : []),
     ].join(', ');
-    case 'activiteOfferte': return t('codex.op.activiteOfferte', { activites: activitesVisees(o.activites, cat) });
+    case 'activiteOfferte': return t('codex.op.activiteOfferte', { activites: activitesVisees(o.activites, cat) }) + porteeDIntermede(o)
+      + (o.malgreLaDette ? t('codex.op.malgreLaDette') : '');
+    case 'revenusObliges': return t('codex.op.revenusObliges') + porteeDIntermede(o);
+    case 'financementInterdit': return t('codex.op.financementInterdit') + porteeDIntermede(o);
+    case 'niveauProvisoire': return t('codex.op.niveauProvisoire') + porteeDIntermede(o);
+    case 'interetOffert': return t('codex.op.interetOffert');
     case 'modificateurDActivite': return t('codex.op.modificateurDActivite', {
       activites: activitesVisees(o.activites, cat),
       effets: [
@@ -903,7 +922,12 @@ const classesVisees = (classes: readonly string[] | undefined, cat: Catalogue): 
 const activitesVisees = (ids: readonly string[], cat: Catalogue): string => ids.map((id) => refLabel('activities', { id }, undefined, cat)).join(', ');
 
 /** La portée d'une op d'intermède : tout le groupe, en suffixe ; vide pour le seul héros visé. */
-const porteeDIntermede = (o: { groupe?: true }): string => (o.groupe ? t('codex.op.toutLeGroupe') : '');
+const porteeDIntermede = (o: { groupe?: true; parLEntreprise?: true; investisseurs?: true; sourceVisee?: string; pourLaProchaineAventure?: string }): string => [
+  o.groupe ? t('codex.op.toutLeGroupe') : '',
+  o.parLEntreprise ? t(o.sourceVisee === 'laPlusPrise' ? 'codex.op.parLaSourceLaPlusPrise' : 'codex.op.parLEntreprise') : '',
+  o.investisseurs ? t('codex.op.investisseurs') : '',
+  o.pourLaProchaineAventure === 'jusquALaFin' ? t('codex.op.jusquALaFinDeLAventure') : '',
+].join('');
 
 // ---------------------------------------------------------------------------
 // Flow

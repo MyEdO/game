@@ -84,6 +84,7 @@ import { t } from '../i18n';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
+import { niveauxEffectifs } from './entreprises';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
  *  pose (`apresLeDeplacement`), et son écran tient la main. */
@@ -129,9 +130,9 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
 
 /** Les services du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe (`placeServices`, à l'offre de
  *  repos de la scène du lieu) ; aucun hors de tout lieu. */
-export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): ResolvedPlaceService[] {
+export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<Pick<Jeu, 'entreprises'> & CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): ResolvedPlaceService[] {
   const ici = lieuDuGroupe(s, compagnie);
-  return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
+  return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s), { niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {} }) }) : [];
 }
 
 /** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement

@@ -47,7 +47,24 @@ type DetailDeDonnee =
   /** L'intérêt suivant d'une Entreprise multiplié par `facteur`, exigé par son créancier. ADE3 07 l.27 */
   | { nature: 'interetMajore'; facteur: number; creancier: string }
   /** Une Entreprise saisie par son créancier. ADE3 07 l.29 */
-  | { nature: 'entrepriseSaisie'; creancier: string };
+  | { nature: 'entrepriseSaisie'; creancier: string }
+  /** L'intérêt d'une Entreprise multiplié par `facteur` tant que sa dette court. ADE3 09 l.23 */
+  | { nature: 'interetMultiplie'; facteur: number; creancier: string }
+  /** Une Entreprise qui perd son dernier niveau, ou ses seuls avantages tant que sa dette court (`suspendu`). ADE3 09 l.11,
+   *  l.79 */
+  | { nature: 'niveauPerdu'; suspendu: boolean }
+  /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
+  | { nature: 'detteReduite'; montant: number; reste: number }
+  /** Une Entreprise rachetée, `montant` sous de cuivre partagés entre ses investisseurs. ADE3 09 l.139 */
+  | { nature: 'entrepriseRachetee'; montant: number }
+  /** La dette d'une Entreprise vendue par `ancien` à `creancier`. ADE3 09 l.63 */
+  | { nature: 'creancierChange'; ancien: string; creancier: string }
+  /** Le Standing d'une Source de l'Entreprise (`source`), ou de toutes, changé de `standing`. ADE3 09 l.43, l.107, l.127 */
+  | { nature: 'statutDeSource'; source?: PlayerText; standing: number }
+  /** Une Source de revenu inventée par l'Entreprise. ADE3 09 l.123 */
+  | { nature: 'sourceInventee'; source: PlayerText }
+  /** Le modificateur `mod` posé aux Tests de gain par les Sources d'une Entreprise. ADE3 09 l.67 */
+  | { nature: 'modDeGain'; mod: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
 export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';

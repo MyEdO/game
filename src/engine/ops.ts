@@ -194,6 +194,7 @@ export {
   estOpDeDeplacement,
   estOpDeLaBete,
   estOpDeLEntreprise,
+  estOpDePeriodeDeLEntreprise,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -2311,6 +2312,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'failliteBancaire':
       case 'coutDActivite':
       case 'activiteOfferte':
+      case 'revenusObliges':
+      case 'financementInterdit':
+      case 'niveauProvisoire':
+      case 'interetOffert':
       case 'modificateurDActivite':
       case 'depotsRestreints':
       case 'activitesDuGroupe':
@@ -2331,6 +2336,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'interetMajore':
       case 'entrepriseSaisie':
       case 'faveurAuCreancier':
+      case 'interetMultiplie':
+      case 'niveauPerdu':
+      case 'detteReduite':
+      case 'entrepriseRachetee':
+      case 'creancierChange':
+      case 'partDuCout':
+      case 'evenementDeLaSorte':
+      case 'statutDeSource':
+      case 'sourceInventee':
+      case 'modDeGain':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':

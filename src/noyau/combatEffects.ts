@@ -128,6 +128,7 @@ import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
 import { refusDeLInterlude } from './interludeFlow';
+import { entrepriseDe, entrepriseDuHeros } from './entreprises';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
@@ -1690,6 +1691,7 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
  * la branche « non » se joue alors.
  */
 function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
+  if (node.unanime) return ouvrirLeVoteDuFlow(get, set, node, label, sl, porteur, maladresse);
   const decideur = porteur !== undefined ? actorIn(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (node.coutEnAvantage != null || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
@@ -1704,6 +1706,33 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
     defaultChoice: 'oui',
     meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
   });
+  return true;
+}
+
+/**
+ * Ouvre le VOTE d'un nœud `choix` `unanime` : la question posée à chaque investisseur vivant de l'Entreprise du porteur
+ * qui participe à l'interlude ouvert (`perHero`), dans l'ordre du groupe, à son siège (étapes `voteDeFlux`, « non » par
+ * défaut) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`), joue « oui » si tous l'ont dit, « non »
+ * sinon. `false` sans votant : la branche « non » se joue. ADE3 09 l.139
+ */
+function ouvrirLeVoteDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
+  const s = get();
+  const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
+  const investi = (ref && entrepriseDe(s, ref)?.investi) ?? {};
+  const votants = s.party.filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
+  if (!votants.length) return false;
+  const meta = {
+    differeLaSuite: true as const, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}),
+    ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+  };
+  const etapes = votants.map((h, i) => choiceStep({
+    id: `voteDeFlux-${node.invite}-${h.id}`, kind: 'voteDeFlux', actorId: h.id, icon: node.icon ?? 'interface/reflexion',
+    label: stepPrecision(dataLabel(node.invite), nomDe(h)),
+    options: [{ key: 'oui', label: dataLabel(node.invite) }, { key: 'non', label: t('opt.renoncer') }],
+    defaultChoice: 'non',
+    ...(i === votants.length - 1 ? { meta } : {}),
+  }));
+  startCascade(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
 }
 
@@ -3307,7 +3336,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'voteDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3409,6 +3438,17 @@ export const TABLES = {
       if (refus) refuserGeste(get, set, refus);
       const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta?.flowMaladresse));
+      return { applique: [] };
+    },
+    /** Voix d'un investisseur au vote d'un nœud `choix` `unanime` (`ouvrirLeVoteDuFlow`) : la dernière de la série joue
+     *  « oui » si toutes l'ont dit, « non » sinon ; la continuation est la suite confiée à l'étape. ADE3 09 l.139 */
+    voteDeFlux: (get, set, step, _hero, sctx) => {
+      if ((step.chosen !== 'oui' && step.chosen !== 'non') || !step.meta?.differeLaSuite) return { applique: [] };
+      const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
+      const unanime = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'voteDeFlux' && x.id.startsWith(serie)).every((x) => x.chosen === 'oui');
+      const porteur = step.meta.flowPorteur;
+      const branche = (unanime ? step.meta.choiceYes : step.meta.choiceNo) ?? EMPTY_FLOW;
+      jouerFlowEntier(runFlow(get, set, branche, step.meta.flowLabel, step.meta.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta.flowMaladresse));
       return { applique: [] };
     },
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : la branche, sous le libellé et le DR du Flow qui l'a

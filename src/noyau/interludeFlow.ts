@@ -26,6 +26,7 @@ import {
   type Verdict,
 } from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
+import { appliquerLaSourceChoisie } from './opsDuMonde';
 import {
   drainPendingLog,
   jouerLesClotures,
@@ -62,7 +63,8 @@ import {
   entrepriseDe,
   entrepriseDuHeros,
   entrepriseQuiRefuse,
-  entreprisesAuRepos,
+  entreprisesALaCloture,
+  entreprisesPurgees,
   porteurDuPalier,
   sourceDuHeros,
   TABLE_DES_IMPAYES,
@@ -71,7 +73,7 @@ import {
 } from './entreprises';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
-import { apportAtteint, avecLaBenediction, etablissementsBatis, structuresVacantes } from '../engine/croissances';
+import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../engine/croissances';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
@@ -123,7 +125,7 @@ import {
   evenementDuJet,
   enjeuDuTirage,
   tableDIntermede,
-  tableDuHeros,
+  tablesOffertes,
   inversionOfferte,
   tableQuiRemplace,
   libelleDuModificateur,
@@ -288,17 +290,38 @@ export interface BankDeposit {
  *  l'interlude ne s'ouvre jamais en combat, et aucun autre `purpose` hors-combat ne doit y fusionner. */
 const INTERLUDE_PURPOSE = 'interlude' as const;
 
-/** Étape à TABLE de l'Événement d'UN héros (dé à poser), sur sa table dans l'état `s` (`tableDuHeros`) — une par héros,
- *  dans l'ordre du groupe. Le dé NATUREL est celui du lookup : c'est ce que `perHero.evenement` persiste, avec la table. */
-function eventStep(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
-  const tableId = tableDuHeros(hero, s);
+/** Étape à TABLE de l'Événement d'UN héros (dé à poser), sur la table `tableId`. Le dé NATUREL est celui du lookup : c'est
+ *  ce que `perHero.evenement` persiste, avec la table. */
+function eventStep(hero: Combatant, tableId: string, cat: Catalogue | undefined): CascadeStep {
   return {
     id: `interlude-event-${hero.id}`,
     kind: 'evenementDInterlude', actorId: hero.id, icon: 'navigation/des',
     label: t('step.evenement'),
     table: { tableId },
-    stake: enjeuDuTirage(tableId, s.catalogue),
+    stake: enjeuDuTirage(tableId, cat),
   };
+}
+
+/** L'étape de l'Événement de `hero` dans l'état `s`, jugée à son rang : le choix de sa table quand plus d'une s'offre
+ *  (`tablesOffertes`, la sienne par défaut), sinon le tirage sur la sienne. ADE3 09 l.5 */
+function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
+  const [sienne, ...autres] = tablesOffertes(hero, s);
+  const choix = autres.length ? choiceStep({
+    id: `interlude-table-${hero.id}`, kind: 'tableDEvenement', actorId: hero.id, icon: 'navigation/des',
+    label: t('entreprise.tableDEvenement'),
+    options: [sienne, ...autres].map((tableId) => ({ key: tableId, label: dataLabel(tableDIntermede(tableId, catalogueDu(s)).label) })),
+    defaultChoice: sienne,
+  }) : undefined;
+  return choix ?? eventStep(hero, sienne, s.catalogue);
+}
+
+/** Pousse, derrière ce que le dénouement de l'Événement de `hero` a poussé, l'étape de l'Événement du participant suivant
+ *  dans l'ordre du groupe qui n'en a pas tiré (`etapeDeLEvenement`) ; aucune après le dernier. ADE3 09 l.5 */
+function pousserLeHerosSuivant(get: Get, set: Set, hero: Combatant): void {
+  const perHero = get().interlude?.perHero ?? {};
+  const participants = get().party.filter((h) => !h.dead && perHero[h.id]);
+  const suivant = participants.slice(participants.findIndex((h) => h.id === hero.id) + 1).find((h) => !perHero[h.id].evenement);
+  if (suivant) pushStep(set, etapeDeLEvenement(suivant, get()), INTERLUDE_PURPOSE);
 }
 
 /** Étape à TABLE de l'événement RÉGIONAL, sans acteur (résolue d'office, comme `purseStep`), avant celles des héros.
@@ -384,6 +407,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
+  // ADE3 09 l.15, l.115
+  ecrireLesEntreprises(get, set, (es) => entreprisesPurgees(es, 'aventure'));
   // Lustria 87 l.15
   lines.push(...tomberLesRuines(get, set));
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
@@ -422,8 +447,10 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // l'appel). Ce qu'il advient de l'étape appartient au socle (`cascade.poserLeCurseur`) : une
   // fenêtre pour le siège qui tient le héros, une résolution d'office si nul siège ne le tient — et
   // l'option « Dés fixés » n'y ajoute que la POSE. L'événement régional ouvre la séquence (CRB 044 l.21-22), le
-  // dénouement de GROUPE la ferme.
-  const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...party.map((h) => eventStep(h, get()))];
+  // dénouement de GROUPE la ferme. Seule l'étape du premier héros s'ouvre ici : celle de chaque suivant se juge à son
+  // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
+  const [premier] = party;
+  const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
 }
@@ -440,7 +467,7 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
   const vacants = structuresVacantes(ici, ctx.monde);
   const dus = etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), cat).flatMap((sv) => {
     const sorte = entreeDe('lieuxServices', sv.kind.id, cat);
-    const sejour = vacants.has(sv.id) ? undefined : apportAtteint(sorte?.niveaux, sv.niveau, 'auSejour');
+    const sejour = vacants.has(sv.id) ? undefined : apportAtteint(sorte?.niveaux, niveauEnVue(ctx.monde!, ici.id, sv), 'auSejour');
     const ops = sv.benediction ? avecLaBenediction(sejour?.ops ?? [], sv.benediction.id) : sejour?.ops ?? [];
     return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops }] : [];
   });
@@ -461,7 +488,9 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, evenement };
   set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
-  return [...lines.map((x) => ligneDeTexte(x)), ...jouerLaRangee(get, set, ev, [hero])];
+  const rangee = jouerLaRangee(get, set, ev, [hero]);
+  pousserLeHerosSuivant(get, set, hero);
+  return [...lines.map((x) => ligneDeTexte(x)), ...rangee];
 }
 
 /** Le choix du héros `hero` dont le jet d'intermède `evenement` est tombé, quand l'inverser lui est offert (`inverse`) :
@@ -892,12 +921,12 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
 
 /** Le gain des Revenus de `h` à `pct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien,
  *  ajusté des modificateurs de la période, crédité après le gaspillage (`revenueBrass`). LDB 08 l.110-118 ; LDB 22 ;
- *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 */
-function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status): ResolverResult {
+ *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
+function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status, sourceId?: IdDeSource): ResolverResult {
   const { tier, standing } = statutDesGains(actorStatus(h, get().catalogue), statut);
-  let brass = toBrass(statusIncome(tier, standing + standingDesRevenus(get(), h.id), battleRng(), pct));
+  let brass = toBrass(statusIncome(tier, standing + standingDesRevenus(get(), h.id, sourceId), battleRng(), pct));
   const lines: EntreeDuJournal[] = [];
-  const parEvenement = revenusDeLaPeriode(get(), h.id);
+  const parEvenement = revenusDeLaPeriode(get(), h.id, sourceId);
   if (parEvenement.effets.length) {
     brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
     for (const m of parEvenement.effets) if (m.pct !== undefined) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) })));
@@ -908,12 +937,13 @@ function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: n
 
 /** Les Revenus de `h` (`gagnerLesRevenus`), au Statut `statut` quand il passe le sien : ils maintiennent le rang
  *  (`didRevenus`), rendent un Standing perdu aux devoirs du rang, et acquièrent les Activités que la période leur fait
- *  valoir. LDB 23 l.191-193 ; CRB 048 l.19 ; CRB 046 l.49 ; ADE3 06 l.40 */
-function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status): ResolverResult {
+ *  valoir ; ceux pris par la Source `sourceId` de son Entreprise, à ses modificateurs. LDB 23 l.191-193 ; CRB 048 l.19 ;
+ *  CRB 046 l.49 ; ADE3 06 l.40 ; ADE3 09 l.31 */
+function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status, sourceId?: IdDeSource): ResolverResult {
   const cat = get().catalogue;
-  const gain = gagnerLesRevenus(get, h, st, pct, statut);
+  const gain = gagnerLesRevenus(get, h, st, pct, statut, sourceId);
   const lines = gain.lines;
-  const parEvenement = revenusDeLaPeriode(get(), h.id);
+  const parEvenement = revenusDeLaPeriode(get(), h.id, sourceId);
   if (regagnerUnStanding(h)) lines.push(entreeDeFait(h, {
     genre: 'standing', cible: h.id, camp: campOf(h), valeur: 1, statut: actorStatus(h, cat), raison: 'revenus',
   }));
@@ -991,7 +1021,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const pct = bande?.payoutPct ?? 100;
       if (def?.when) return gagnerLesRevenus(get, h, st, pct, def.statut);
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
-      const revenus = prendreLesRevenus(get, set, h, st, pct, source?.statut);
+      const revenus = prendreLesRevenus(get, set, h, st, pct, source?.statut, source?.id);
       return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
     }
     case 'craftExtended': {
@@ -1474,7 +1504,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   }
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) });
-  depenserDesActivites(get, set, pa.heroId, def, patch);
+  depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
 }
@@ -1648,11 +1678,12 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
   return { lignes, impayes };
 }
 
-/** Les Sources d'un interlude sur deux que les investisseurs de chaque Entreprise ont prises cet interlude se reposent
- *  jusqu'à la clôture suivante, les autres non (`entreprisesAuRepos`). ADE3 18 l.27 ; ADE3 19 l.25 */
-function reposerLesSources(get: Get, set: Set): void {
+/** Chaque Entreprise garde les Sources que ses investisseurs ont prises cet interlude (`entreprisesALaCloture`), puis ce
+ *  que ses Événements ont posé jusqu'à la clôture meurt (`entreprisesPurgees`). ADE3 09 l.15, l.35 ; ADE3 18 l.27 ;
+ *  ADE3 19 l.25 */
+function cloreLesEntreprises(get: Get, set: Set): void {
   const prises = Object.fromEntries(Object.entries(get().interlude?.perHero ?? {}).map(([id, st]) => [id, st.sourcesDeRevenus ?? []]));
-  ecrireLesEntreprises(get, set, () => entreprisesAuRepos(get(), prises));
+  ecrireLesEntreprises(get, set, () => entreprisesPurgees(entreprisesALaCloture(get(), prises), 'cloture'));
 }
 
 /** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, les intérêts des Entreprises avant le gaspillage,
@@ -1669,7 +1700,7 @@ function cloreLInterlude(get: Get, set: Set): void {
     lines.push(ligneDuStanding(h, niveau));
   }
   const interets = reglerLesInterets(get, set, devis.interets);
-  reposerLesSources(get, set);
+  cloreLesEntreprises(get, set);
   lines.push(...interets.lignes);
   if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
@@ -1854,7 +1885,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'sourceDeLEntreprise', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
@@ -1886,6 +1917,15 @@ export const TABLES = {
       if (!rolled) return;
       return { applique: finishRegionalEvent(get, set, rolled.roll) };
     },
+    /** La table choisie par le héros de l'étape ouvre le tirage de son Événement (`eventStep`). ADE3 09 l.5 */
+    tableDEvenement: (get, set, step, hero) => {
+      if (!hero || step.chosen === undefined) return;
+      pushStep(set, eventStep(hero, step.chosen, get().catalogue), INTERLUDE_PURPOSE);
+      return { applique: [] };
+    },
+    /** La Source, ou la Compétence de la Source inventée, choisie par le héros de l'étape (`appliquerLaSourceChoisie`).
+     *  ADE3 09 l.107, l.123, l.127 */
+    sourceDeLEntreprise: (get, set, step, hero) => (hero ? { applique: appliquerLaSourceChoisie(get, set, step, hero.id) } : undefined),
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
      *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */
     evenementDInterlude: (get, set, step, hero) => {

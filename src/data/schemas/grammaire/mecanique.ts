@@ -370,6 +370,30 @@ export const sujetDuJetSchema = nommerChamps(z.strictObject({
 }), { skill: { label: 'Compétence' }, characteristic: { label: 'caractéristique' } });
 export type SujetDuJet = z.infer<typeof sujetDuJetSchema>;
 
+/** La portée ENTREPRISE d'une op de Revenus de la période : les Revenus pris par une Source de l'Entreprise du héros visé
+ *  (`parLEntreprise`), de tous ses investisseurs (`investisseurs`, l'op posée sur l'Entreprise, `Entreprise.periode`), par
+ *  la Source la plus prise (`sourceVisee`), jusqu'à la fin de la prochaine aventure (`pourLaProchaineAventure`).
+ *  ADE3 09 l.15, l.31, l.35, l.67 */
+const champsDuModExecuteDeRevenus = {
+  pourLaProchaineAventure: enumNomme({ jusquALaFin: 'jusqu’à la fin de la prochaine aventure' }).optional(),
+};
+const champsDeLaPorteeDeLEntreprise = {
+  parLEntreprise: z.literal(true).optional(),
+  investisseurs: z.literal(true).optional(),
+  sourceVisee: z.literal('laPlusPrise').optional(),
+  ...champsDuModExecuteDeRevenus,
+};
+const metaDeLaPorteeDeLEntreprise = {
+  parLEntreprise: { label: 'par une Source de son Entreprise' }, investisseurs: { label: 'tous ses investisseurs' },
+  sourceVisee: { label: 'Source visée' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
+} as const;
+/** Une portée d'Entreprise se compose : ses investisseurs, la Source visée et la durée lui appartiennent, et le groupe
+ *  ne s'y mêle pas. */
+const porteeDeLEntrepriseJugee = (v: { parLEntreprise?: true; investisseurs?: true; sourceVisee?: string; pourLaProchaineAventure?: string; groupe?: true }, ctx: z.RefinementCtx): void => {
+  if ((v.investisseurs || v.sourceVisee) && !v.parLEntreprise) ctx.addIssue({ code: 'custom', message: '`investisseurs` et `sourceVisee` exigent `parLEntreprise`.' });
+  if (v.pourLaProchaineAventure && !v.investisseurs) ctx.addIssue({ code: 'custom', message: '`pourLaProchaineAventure` d’une op de Revenus exige `investisseurs` : seule l’Entreprise porte la période au-delà de la clôture.' });
+  if (v.groupe && v.parLEntreprise) ctx.addIssue({ code: 'custom', message: '`groupe` exclut la portée d’une Entreprise.' });
+};
 const champsDuModDAttribut = { op: z.literal('attrMod'), mod: formuleSansTirageSchema };
 const metaDuModDAttribut = {
   op: { label: 'opération' },
@@ -899,9 +923,21 @@ const DECLARATIONS_D_OPS = {
     message: 'modificateurDuMarche : nommer les prix des aliments ou la Disponibilité.',
   }), { op: { label: 'opération' }, prixDesAlimentsPct: { label: 'hausse du prix des aliments (%)' }, disponibiliteNonExotique: { label: 'améliorer la Disponibilité non exotique d’un cran' }, aLaRegionDuTirage: { label: 'dans la région de l’événement' } }),
   perteDeBourse: nommerChamps(z.strictObject({ op: z.literal('perteDeBourse'), pct: z.number().int().min(1).max(100), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "part de la bourse perdue (%)" }, groupe: { label: "tout le groupe" } }),
-  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), activitesComptees: refs('activity', { min: 1 }).optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), groupe: z.literal(true).optional() })
-    .refine((v) => v.pct !== undefined || v.standing !== undefined || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain) ou « activitesComptees » (Activités que les Revenus valent aussi).' }), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
-  revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), activitesComptees: refs('activity', { min: 1 }).optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), groupe: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
+    .refine((v) => v.pct !== undefined || v.standing !== undefined || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain) ou « activitesComptees » (Activités que les Revenus valent aussi).' })
+    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, ...metaDeLaPorteeDeLEntreprise }),
+  revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise }).superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, ...metaDeLaPorteeDeLEntreprise }),
+  /** Les Revenus que le héros visé doit prendre pendant la période, s'il le peut, par une Source de son Entreprise à
+   *  `parLEntreprise` (`obligationDeRevenus`). ADE3 09 l.31, l.55 */
+  revenusObliges: nommerChamps(z.strictObject({ op: z.literal('revenusObliges'), parLEntreprise: z.literal(true).optional() }), { op: { label: "opération" }, parLEntreprise: { label: "par une Source de son Entreprise" } }),
+  /** Aucun créancier ne finance le développement d'une Entreprise pendant la période (`refusDuFinancement`). ADE3 09 l.51 */
+  financementInterdit: nommerChamps(z.strictObject({ op: z.literal('financementInterdit'), groupe: z.literal(true).optional() }), { op: { label: "opération" }, groupe: { label: "tout le groupe" } }),
+  /** Ops de PÉRIODE DE L'ENTREPRISE (`OPS_DE_PERIODE_DE_L_ENTREPRISE`, `engine/faitsDOp.ts`) : posées sur l'Entreprise du héros
+   *  visé (`Entreprise.periode`). Tous les avantages de son niveau suivant, sans en changer l'intérêt (`niveauxDe`).
+   *  ADE3 09 l.115 */
+  niveauProvisoire: nommerChamps(z.strictObject({ op: z.literal('niveauProvisoire'), ...champsDuModExecuteDeRevenus }), { op: { label: "opération" }, pourLaProchaineAventure: { label: "pour la prochaine aventure" } }),
+  /** Aucun intérêt dû par l'Entreprise à la clôture de la période (`interetDu`). ADE3 09 l.135 */
+  interetOffert: nommerChamps(z.strictObject({ op: z.literal('interetOffert') }), { op: { label: "opération" } }),
   depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
   /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : `issue`, ce que devient la bête sur un Échec ; `skill` sans
    *  Spécialisation prend celle de la bête (`specialisationDeLaBete`). LDB 22 l.24, l.103 ; LDB 09 l.200 */
@@ -928,8 +964,10 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, parEchelon: { label: "somme par Échelon" }, aLaCloture: { label: "remise au début de la prochaine aventure" } }),
   /** CRB 046 l.53, l.65 */
   coutDActivite: nommerChamps(z.strictObject({ op: z.literal('coutDActivite'), activites: refs('activity', { min: 1 }), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" } }, delta: { label: "variation du coût en Activités" }, groupe: { label: "tout le groupe" } }),
-  /** CRB 047 l.45, l.49, l.57 */
-  activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }) }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } } }),
+  /** `parLEntreprise` : l'offre ne se prend que par une Source de l'Entreprise du héros ; `malgreLaDette` : le
+   *  développement qu'elle offre ne se refuse pas sous la dette (`refusDeDevelopperLEntreprise`). CRB 047 l.45, l.49, l.57 ;
+   *  ADE3 09 l.71, l.103, l.119 */
+  activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" } }),
   /** CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 */
   modificateurDActivite: nommerChamps(z.strictObject({
     op: z.literal('modificateurDActivite'),
@@ -1002,6 +1040,35 @@ const DECLARATIONS_D_OPS = {
   entrepriseSaisie: nommerChamps(z.strictObject({ op: z.literal('entrepriseSaisie') }), { op: { label: "opération" } }),
   /** Une Faveur de niveau `level` due au créancier de la dette de l'Entreprise (`accorderLaFaveur`). ADE3 07 l.27-29 */
   faveurAuCreancier: nommerChamps(z.strictObject({ op: z.literal('faveurAuCreancier'), level: favorLevelSchema }), { op: { label: "opération" }, level: { label: "niveau" } }),
+  /** L'intérêt de sa dette multiplié par `facteur` tant qu'elle court (`DetteDEntreprise.facteur`). ADE3 09 l.23 */
+  interetMultiplie: nommerChamps(z.strictObject({ op: z.literal('interetMultiplie'), facteur: z.number().int().min(2) }), { op: { label: "opération" }, facteur: { label: "facteur" } }),
+  /** Le dernier niveau atteint perdu ; `suspenduSousDette` : une dette courant, ses avantages seuls perdus jusqu'à ce
+   *  qu'elle soit soldée (`DetteDEntreprise.niveauSuspendu`). ADE3 09 l.11, l.79 */
+  niveauPerdu: nommerChamps(z.strictObject({ op: z.literal('niveauPerdu'), suspenduSousDette: z.literal(true).optional() }), { op: { label: "opération" }, suspenduSousDette: { label: "suspendu tant que la dette court" } }),
+  /** La dette réduite de `pct` pour cent, soldée à zéro (`entrepriseDesendettee`). ADE3 09 l.79, l.95 */
+  detteReduite: nommerChamps(z.strictObject({ op: z.literal('detteReduite'), pct: z.number().int().min(1).max(100) }), { op: { label: "opération" }, pct: { label: "part de la dette (%)" } }),
+  /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
+   *  entre ses investisseurs. ADE3 09 l.139 */
+  entrepriseRachetee: nommerChamps(z.strictObject({ op: z.literal('entrepriseRachetee') }), { op: { label: "opération" } }),
+  /** La dette vendue à un autre créancier de la sorte, tiré au dé du monde. ADE3 09 l.63 */
+  creancierChange: nommerChamps(z.strictObject({ op: z.literal('creancierChange') }), { op: { label: "opération" } }),
+  /** Le héros visé paie `pct` pour cent du coût de référence de l'Entreprise (`coutDeReference`). ADE3 09 l.39 */
+  partDuCout: nommerChamps(z.strictObject({ op: z.literal('partDuCout'), pct: z.number().int().min(1).max(100) }), { op: { label: "opération" }, pct: { label: "part du coût (%)" } }),
+  /** L'Événement `rang` de la sorte de l'Entreprise (`evenements`), joué comme une rangée de table. ADE3 06 l.48 ;
+   *  ADE3 09 l.83, l.87 */
+  evenementDeLaSorte: nommerChamps(z.strictObject({ op: z.literal('evenementDeLaSorte'), rang: z.union([z.literal(1), z.literal(2)]) }), { op: { label: "opération" }, rang: { label: "rang" } }),
+  /** Le Statut des Sources de l'Entreprise, ou de celle au choix du héros visé (`sourceVisee`), changé de `standing`
+   *  jusqu'à `jusqua` (`Entreprise.relevesDeStatut`). ADE3 09 l.43, l.107, l.127 */
+  statutDeSource: nommerChamps(z.strictObject({
+    op: z.literal('statutDeSource'), standing: z.number().int().refine((n) => n !== 0, { message: 'statutDeSource : un `standing` nul ne change rien.' }),
+    sourceVisee: z.literal('auChoix').optional(),
+    jusqua: enumNomme({ cloture: 'jusqu’à la clôture de l’interlude', aventure: 'jusqu’à la fin de la prochaine aventure', durable: 'durablement' }),
+  }), { op: { label: "opération" }, standing: { label: "Standing" }, sourceVisee: { label: "Source visée" }, jusqua: { label: "jusqu’à" } }),
+  /** Une Source neuve, sur une Compétence de gain au choix du héros visé qu'aucune Source n'emploie
+   *  (`Entreprise.sourcesInventees`). ADE3 09 l.123 */
+  sourceInventee: nommerChamps(z.strictObject({ op: z.literal('sourceInventee') }), { op: { label: "opération" } }),
+  /** Le modificateur `mod` posé aux Tests de gain par les Sources de l'Entreprise (`Entreprise.modDeGain`). ADE3 09 l.67 */
+  modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97-124 */
@@ -2099,6 +2166,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Mécène d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mecene'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.mecene')),
     // Lustria 87 l.83
     variante('Faveur due par le groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faveurDue'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { kind: { label: "type" }, niveaux: { label: "niveaux" }, continent: { label: "sur le continent du lieu" } }), 'conditionDe', 'condition.faveurDue')),
+    // ADE3 09 l.5, l.11, l.79
+    variante('Le héros gère une Entreprise', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('gereUneEntreprise'), expansee: z.literal(true).optional() }), { kind: { label: "type" }, expansee: { label: "développée au-delà du premier niveau" } }), 'conditionDe', 'condition.gereUneEntreprise')),
     // Lustria 87 l.75
     variante('Blocus d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('blocus'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.blocus')),
     // Lustria 87 l.91
@@ -2752,6 +2821,10 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   planquePillee: 'Planque pillée',
   coutDActivite: 'Coût d’une Activité de l’intermède (±)',
   activiteOfferte: 'Activité offerte sans dépense (intermède)',
+  revenusObliges: 'Revenus obligés pendant la période (intermède)',
+  financementInterdit: 'Aucun créancier pour développer (intermède)',
+  niveauProvisoire: 'Niveau suivant de l’Entreprise pour la période (intermède)',
+  interetOffert: 'Aucun intérêt de l’Entreprise cette période (intermède)',
   modificateurDActivite: 'Modificateur d’une Activité de l’intermède',
   depotsRestreints: 'Dépôts bancaires restreints (intermède)',
   activitesDuGroupe: 'Activités dépensées par le groupe (intermède)',
@@ -2772,6 +2845,16 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   interetMajore: 'Intérêt suivant de l’Entreprise majoré',
   entrepriseSaisie: 'Entreprise saisie par son créancier',
   faveurAuCreancier: 'Faveur due au créancier de l’Entreprise',
+  interetMultiplie: 'Intérêt de l’Entreprise multiplié jusqu’au solde',
+  niveauPerdu: 'Dernier niveau de l’Entreprise perdu',
+  detteReduite: 'Dette de l’Entreprise réduite',
+  entrepriseRachetee: 'Entreprise rachetée',
+  creancierChange: 'Dette de l’Entreprise vendue à un autre créancier',
+  partDuCout: 'Part du coût de l’Entreprise payée',
+  evenementDeLaSorte: 'Événement de la sorte de l’Entreprise',
+  statutDeSource: 'Statut des Sources de l’Entreprise',
+  sourceInventee: 'Source de revenu inventée par l’Entreprise',
+  modDeGain: 'Modificateur des Tests de gain de l’Entreprise',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',
@@ -3117,9 +3200,11 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       coutEnAvantage: coutDAvantage.optional(),
       prix: prixDuChoixSchema.optional(),
       icon: idDIconeSchema.optional(),
+      // ADE3 09 l.139
+      unanime: enumNomme({ investisseurs: 'tous les investisseurs de son Entreprise' }).optional(),
       oui: renvoi,
       non: renvoi.optional(),
-    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
+    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ]);
 }
 

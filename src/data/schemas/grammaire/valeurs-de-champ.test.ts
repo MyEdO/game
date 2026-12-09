@@ -291,6 +291,11 @@ const NOMMES = [
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
+  // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
+  // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
+  'jusquALaFin',
+  'cloture|aventure|durable',
+  'investisseurs',
   'held|mainHand',
   'magic',
   'maxUnits',
