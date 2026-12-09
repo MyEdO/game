@@ -10,13 +10,14 @@ import { climbMovementCost } from '../engine/movement';
 
 /**
  * FRANCHISSEMENT d'une arête par un GESTE — planificateur UNIQUE de la chute VOLONTAIRE « à dessein »
- * (LDB 15 l.82) et de la croisée franchissable (`WallSeg.crossable`, #700 ; EDO 01 l.229), dont la hauteur de suspension
+ * (LDB 15 l.82) et de l'arête franchissable, croisée ou Structure (`WallSeg.crossable`, #700 ; EDO 01 l.229 ; MSRC 12
+ * l.111), dont la hauteur de suspension
  * (`WallSeg.suspendu`, EDO 01 l.231). Répond :
  * « où atterrit-on, et de quelle hauteur tombe-t-on, quand on quitte volontairement une surface ? »
  * L'atterrissage vient de `surfaceDAtterrissage` (toutes couches) ; `gradeBetween` tranche : `cliff`
- * descendant → `fall` ; pas `flat`/`ramp` à travers une croisée franchissable → `enjamber`
- * (LDB 15 l.55, `WallSeg.allege`). Une croisée sans allège ne se franchit pas (#700 issuecomment-5984719806).
- * Le pathfinding ne traverse jamais une croisée (arbitrage #1712, 2026-09-08) : seul ce geste la franchit.
+ * descendant → `fall` ; pas `flat`/`ramp` à travers une arête franchissable → `enjamber`
+ * (LDB 15 l.55, `WallSeg.allege`). Une arête sans allège ne se franchit pas (#700 issuecomment-5984719806).
+ * Le pathfinding ne traverse jamais une arête franchissable (arbitrage #1712, 2026-09-08) : seul ce geste la franchit.
  *
  * La résolution du Test de chute (numérique, DR-driven, LDB 15 l.82) vit dans `rollFlowSpecs.fall`
  * (patron `pendingRun`).
@@ -24,12 +25,12 @@ import { climbMovementCost } from '../engine/movement';
 export type RefusFranchissement =
   | 'non-adjacente' // pas une case cardinale voisine
   | 'aucune-surface' // rien de marchable à atteindre en (to.x, to.y)
-  | 'muree' // l'arête barre le pas et n'est pas une croisée franchissable
+  | 'muree' // l'arête barre le pas et n'est pas franchissable
   | 'escalade' // arête grimpable → flux dédié (`franchirLArete`, Escalade)
-  | 'marche'; // pas ordinaire sans croisée : la marche, pas un geste
+  | 'marche'; // pas ordinaire sans arête franchissable : la marche, pas un geste
 
 /** `fall` : `suspendu` = hauteur de chute de qui SE SUSPEND d'abord (EDO 01 l.231), présente
- *  seulement sous `metres` ; `allege` = le saut passe par une croisée franchissable, d'allège `allege` m. */
+ *  seulement sous `metres` ; `allege` = le saut passe par une arête franchissable, d'allège `allege` m. */
 export type PlanFranchissement =
   | { kind: 'none'; raison: RefusFranchissement }
   | { kind: 'fall'; metres: number; to: Pt; suspendu?: number; allege?: number }
@@ -44,8 +45,9 @@ type Analyse = { plan: PlanFranchissement; defaut?: DefautDeSuspension };
 
 const refus = (raison: RefusFranchissement): Analyse => ({ plan: { kind: 'none', raison } });
 
-/** Croisée franchissable, son allège authorée (`LDB 15 l.55` ; #700 issuecomment-5984719806). */
-const estCroiseeFranchissable = (w: WallSeg): w is WallSeg & { allege: number } => !!w.window && !!w.crossable && w.allege !== undefined;
+/** Arête franchissable, croisée ou Structure, son allège authorée (`LDB 15 l.55` ; MSRC 12 l.111 ; #700
+ *  issuecomment-5984719806). */
+const estFranchissable = (w: WallSeg): w is WallSeg & { allege: number } => (!!w.window || !!w.structure) && !!w.crossable && w.allege !== undefined;
 
 function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
   const e = edgeOf(from.x, from.y, to.x, to.y);
@@ -57,19 +59,19 @@ function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
   const zHaut = Math.max(from.z ?? 0, atterrissage.to.z ?? 0);
   const barrent = aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w));
   if (barrent.some((w) => !!w.climb)) return refus('escalade');
-  const croisees = barrent.length > 0 && barrent.every(estCroiseeFranchissable) ? barrent : null;
-  if (barrent.length > 0 && !croisees) return refus('muree');
-  // UNE arête, UN segment (#1624) : la croisée est la première.
-  const croisee = croisees?.[0];
-  const suspendu = croisee?.suspendu;
+  const franchissables = barrent.length > 0 && barrent.every(estFranchissable) ? barrent : null;
+  if (barrent.length > 0 && !franchissables) return refus('muree');
+  // UNE arête, UN segment (#1624) : l'arête franchie est la première.
+  const franchie = franchissables?.[0];
+  const suspendu = franchie?.suspendu;
   if (gradeBetween(hDepart, atterrissage.hauteur) === 'cliff') {
     const metres = hDepart - atterrissage.hauteur;
-    const plan = { kind: 'fall' as const, metres, to: atterrissage.to, ...(croisee ? { allege: croisee.allege } : {}) };
+    const plan = { kind: 'fall' as const, metres, to: atterrissage.to, ...(franchie ? { allege: franchie.allege } : {}) };
     if (suspendu === undefined) return { plan };
     return suspendu < metres ? { plan: { ...plan, suspendu } } : { plan, defaut: 'trop-haute' };
   }
-  if (!croisee) return refus('marche');
-  return { plan: { kind: 'enjamber', to: atterrissage.to, allege: croisee.allege }, ...(suspendu !== undefined ? { defaut: 'plain-pied' as const } : {}) };
+  if (!franchie) return refus('marche');
+  return { plan: { kind: 'enjamber', to: atterrissage.to, allege: franchie.allege }, ...(suspendu !== undefined ? { defaut: 'plain-pied' as const } : {}) };
 }
 
 /** `from` = case du mobile (couche comprise), `to` = case cardinale adjacente visée — sa couche
@@ -83,14 +85,14 @@ export function defautDeSuspension(scene: Scene, from: Pt, to: Pt, cat: Catalogu
   return analyser(scene, from, to, cat).defaut;
 }
 
-/** Mouvement (cases) que coûte l'allège `allege` (m) de la croisée franchie — LDB 15 l.55.
+/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie — LDB 15 l.55.
  *  Lu par l'enjambée (`franchirLArete`) et par la chute (`mouvementDeLaChute`). */
 export function mouvementDeLAllege(allege: number, metresParCase: number): number {
   return climbMovementCost(allege, metresParCase);
 }
 
-/** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l'allège de la
- *  croisée franchie (`WallSeg.allege`, LDB 15 l.55), la hauteur descendue s'il se suspend (maison
+/** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l’allège de l’arête
+ *  franchie (`WallSeg.allege`, LDB 15 l.55), la hauteur descendue s'il se suspend (maison
  *  `fenetre-suspension`, LDB 15 l.55, LDB 15 l.57, EDO 01 l.231). */
 export function mouvementDeLaChute(
   p: { metres: number; suspendu?: number; allege?: number },

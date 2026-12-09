@@ -75,7 +75,7 @@ describe('donnée : `WallSeg.suspendu`, sœur plate de `crossable`', () => {
     const r = wallSegSchema.safeParse({ x: 1, y: 1, side: 'E', window: true, suspendu: 2 });
     expect(r.success).toBe(false);
     expect(r.error!.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
-      ['suspendu', 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une croisée franchissable'],
+      ['suspendu', 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une arête franchissable'],
     ]);
     expect(wallSegSchema.safeParse({ x: 1, y: 1, side: 'E', window: true, crossable: true, allege: 1, suspendu: 2 }).success).toBe(true);
   });

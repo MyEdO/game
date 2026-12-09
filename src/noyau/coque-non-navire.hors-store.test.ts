@@ -16,6 +16,7 @@ import { occupied } from './monde/combatGeometry';
 import { tileKey } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { translaterFormation } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 import { capEnCombat, coquesDeLaScene } from './planDeNavire';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
@@ -104,7 +105,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
   it('une poussée (`translaterFormation`) et une pose (`placeCombatant`, Effet `to`) refusées', () => {
     const { dil } = auCombat();
     const { battle, scene } = banc.getState();
-    expect(translaterFormation(battle!.combatants, scene, dil, [], { x: 1, y: 0 })).toBeNull();
+    expect(translaterFormation(battle!.combatants, scene, [dil.id], decalage(1, 0))).toBeNull();
     expect(placeCombatant(dil, scene, { x: 9, y: 9 })).toBe(false);
     expect(dil.pos).toMatchObject(ANCRE);
   });
