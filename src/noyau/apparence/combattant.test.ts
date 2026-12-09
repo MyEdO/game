@@ -6,6 +6,10 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
 import { buildWeapon, emptyArmour } from '../../engine/items';
+import type { MatiereDArmure } from '../../data/schemas/grammaire/valeurs';
+import { spawnEnemy } from '../monde/spawn';
+import type { PorteurDeFiche } from '../../engine/statblock';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
 import { formeDuCombattant, porteeDuCombattant, vehiculeDuCombattant } from './combattant';
 
@@ -36,6 +40,7 @@ const PIECE_GANTS = 'combattant-piece-gants' as Id<'gardeRobe', 'piece'>;
 const PIECE_CHEMISE = 'combattant-chemise' as Id<'gardeRobe', 'piece'>;
 const FORME = 'combattant-forme' as Id<'apparence', typeof RACINE_D_APPARENCE>;
 const OBJET_GANTS = 'combattant-objet-gants' as Id<'trapping'>;
+const OBJET_PLASTRON = 'combattant-objet-plastron' as Id<'trapping'>;
 const ARME = 'combattant-arme' as Id<'trapping'>;
 const ARME_RANGEE = 'combattant-arme-rangee' as Id<'trapping'>;
 const RANGEMENT = 'combattant-rangement' as Id<'gardeRobe', 'emplacement'>;
@@ -121,6 +126,7 @@ const cat = catalogueDeTest({
     { ...trappings, id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
     { ...trappings, id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
     { ...trappings, id: OBJET_CASQUE, label: 'Casque de test', categorie: 'armor', loc: 'Tête' },
+    { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, loc: 'Corps' },
   ],
   'talents.json': [
     { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
@@ -165,6 +171,11 @@ const objet = (id: string, etat: Partial<ItemInstance> = {}): ItemInstance => ({
 const armureDeCuir = objet('combattant-armure-cuir', { kind: 'armor', subType: GROUPE_CUIR, locs: ['corps', 'brasG'] });
 const armureDeMetal = objet('combattant-armure-metal', { kind: 'armor', subType: GROUPE_METAL, locs: ['corps'] });
 const gants = objet(OBJET_GANTS);
+
+const traitArmure = {
+  id: 'combattant-trait-armure', type: 'traits', label: 'Armure de test', desc: 'Trait de fixture.',
+  source: SOURCE, parLocalisation: true, indice: { label: 'Indice' },
+} as const;
 
 const pieces = (c: Combatant, catalogue: Catalogue) =>
   porteeDuCombattant(c, catalogue)!.portees.flatMap((p) => p.cle.champ === 'piece'
@@ -380,10 +391,7 @@ describe('porteeDuCombattant', () => {
   });
 
   it('projette l’armure de trait et l’emblème de la créature sous le catalogue qui les définit', () => {
-    const trait = {
-      id: 'combattant-trait-armure', type: 'traits', label: 'Armure de test', desc: 'Trait de fixture.',
-      source: SOURCE, parLocalisation: true, indice: { label: 'Indice' },
-    } as const;
+    const trait = traitArmure;
     const creature = cat['creatures.json'][0];
     const prive = catalogueDeTest({
       ...livreDe(cat),
@@ -397,6 +405,57 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant(c, prive)!.embleme).toEqual({ id: EMBLEME });
     expect(pieces(c, cat)).toEqual([]);
     expect(porteeDuCombattant(c, cat)!.embleme).toBeUndefined();
+  });
+
+  describe('l’armure que décrit le Trait Armure (#6487)', () => {
+    const SANS_DECLARATION = 'combattant-creature-sans-declaration';
+    const creature = cat['creatures.json'][0];
+    const decrit = catalogueDeTest({
+      ...livreDe(cat),
+      'traits.json': [traitArmure],
+      'creatures.json': [creature, { ...creature, id: SANS_DECLARATION, appearance: { species: ESPECE_DE_RENDU } }],
+    });
+    const cuirasse = (matiere?: MatiereDArmure) => combattantDeTest({
+      creatureId: SANS_DECLARATION, species: ESPECE_DE_RENDU,
+      traits: [{ id: traitArmure.id, parLocalisation: { ...emptyArmour(), corps: 3 }, ...(matiere ? { matiere } : {}) }],
+    });
+    const statbloc = [{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }];
+
+    it('sans déclaration, porte l’armure de statbloc d’un Trait Armure dont la matière lue n’est pas la peau', () => {
+      expect(pieces(cuirasse('metal'), decrit)).toEqual(statbloc);
+      expect(pieces(cuirasse('peau'), decrit)).toEqual([]);
+      expect(pieces(cuirasse(), decrit)).toEqual([]);
+    });
+
+    it('un refus déclaré (`armurePortee: false`) l’emporte sur la matière lue', () => {
+      expect(pieces({ ...cuirasse('metal'), appearanceOverride: { armurePortee: false } }, decrit)).toEqual([]);
+    });
+
+    it('porte les pièces que le profil de son porteur décrit par le Trait, au Groupe de leur trapping, sauf devant une armure équipée', () => {
+      const porteurDeFiche: PorteurDeFiche = { statblock: { type: 'statblock', label: 'Statbloc de test', char: {}, trappings: [{ id: OBJET_PLASTRON, decritLeTraitArmure: true }] } };
+      const c = { ...cuirasse('metal'), porteurDeFiche };
+      expect(pieces(c, decrit)).toEqual([{ piece: PIECE_VESTE, par: OBJET_PLASTRON, teinte: TEINTE_METAL }]);
+      expect(porteeDuCombattant(c, decrit)!.portees.find((p) => p.cle.id === PIECE_VESTE)?.groupeDArmure).toBe(GROUPE_METAL);
+      expect(pieces({ ...c, items: [armureDeCuir] }, decrit).map((p) => p.par)).toEqual([armureDeCuir.trappingId, armureDeCuir.trappingId]);
+    });
+  });
+
+  describe('les créatures du Bestiaire cuirassées par leur Trait Armure (#6487)', () => {
+    const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }))!.portees.filter((p) => p.cle.champ === 'piece');
+
+    it('le chef de guerre du Chaos porte les pièces de chacun des trappings que décrit son Trait, au Groupe de chacun', () => {
+      const decrits = entreeDe('creatures', 'guerrier-du-chaos-chef-de-guerre', catalogueDuProcessus())!.trappings.flatMap((r) => ('decritLeTraitArmure' in r ? [r.id] : []));
+      const portees = piecesDe('guerrier-du-chaos-chef-de-guerre');
+      expect(decrits).toHaveLength(3);
+      expect(portees.map((p) => p.par?.id)).toEqual(decrits);
+      expect(portees.map((p) => p.groupeDArmure)).toEqual(decrits.map((id) => entreeDe('trappings', id, catalogueDuProcessus())!.subType?.id));
+    });
+
+    it('les seigneurs de guerre portent l’armure de statbloc de leur Trait Armure de métal', () => {
+      const portees = piecesDe('seigneurs-de-guerre');
+      expect(portees.length).toBeGreaterThan(0);
+      expect(portees.every((p) => p.par === undefined && p.groupeDArmure !== undefined)).toBe(true);
+    });
   });
 
   it('résout en palette les couleurs de la race, de la créature puis de l’auteur, et suit la priorité des sexes (#5411)', () => {

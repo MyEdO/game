@@ -3222,7 +3222,8 @@
     },
     "appearance": {
       "species": "gobelin",
-      "tenue": "mendiant"
+      "tenue": "mendiant",
+      "armurePortee": true
     },
     "grantGroups": [
       "peau-verte"
@@ -3360,7 +3361,8 @@
       "note": "TT 03 l.226-232"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "armurePortee": true
     },
     "grantGroups": [
       "peau-verte"
@@ -92969,7 +92971,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "armurePortee": true
     },
     "followsCharacterRules": true,
     "grantGroups": [

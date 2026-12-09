@@ -5,7 +5,7 @@
  * (`porteesDesObjets`), la tenue de sa carrière et de son culte, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
  * empreinte, son cap, sa palette et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
  */
-import type { Combatant, FireArc, HitLocation, ItemInstance, Weapon } from '../../engine/types';
+import type { Combatant, FireArc, HitLocation, Weapon } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
@@ -38,6 +38,7 @@ import {
 } from './composition';
 import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
 import { footprintN } from '../monde/footprint';
+import { profilDuPorteur } from '../../engine/statblock';
 import { hullNavalTraits } from '../../engine/navalTraits';
 
 /** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
@@ -86,18 +87,39 @@ function rangementDerive(w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement
 /** Un objet de l'armure : l'objet porté et la couche de son Groupe, -1 sans Groupe d'armure. */
 type Armure = { objet: ObjetPorte; couche: number };
 
-/** L'armure équipée `i` : ses localisations et sa teinte (`teinteDeLObjet`). */
-function armureEquipee(i: ItemInstance, cat: Catalogue): Armure {
-  const groupe = groupeDArmureDe(i.subType, cat);
+/** L'armure `o` couvrant `locs` : son Groupe d'armure (`subType`) et sa teinte (`teinteDeLObjet`). */
+function armureDeLObjet(o: { nom: string; trappingId?: string; subType?: string; teinte?: string }, locs: readonly HitLocation[], cat: Catalogue): Armure {
+  const groupe = groupeDArmureDe(o.subType, cat);
   return {
-    objet: { nom: i.trappingId ?? i.label, trappingId: i.trappingId, candidats: [], locs: i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), ...(groupe ? { groupeDArmure: groupe.id } : {}), ...saTeinte(i, cat) },
+    objet: { nom: o.nom, trappingId: o.trappingId, candidats: [], locs, ...(groupe ? { groupeDArmure: groupe.id } : {}), ...saTeinte(o, cat) },
     couche: groupe?.couche ?? -1,
   };
 }
 
-/** L'armure de statbloc déclarée portée regroupe ses Localisations par palier de PA nets. #774 */
+/** Les armures équipées de `c` qui revêtent des pièces, hors ses armes, chacune sur ses localisations. */
+const armuresEquipees = (c: Combatant, armes: ReadonlySet<string>, cat: Catalogue): Armure[] =>
+  (c.items ?? [])
+    .filter((i) => i.equipped && i.kind === 'armor' && !armes.has(i.uid) && piecesDeLObjet(i.trappingId, i.locs, cat).length > 0)
+    .map((i) => armureDeLObjet({ ...i, nom: i.trappingId ?? i.label }, i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), cat));
+
+/** Les pièces que le profil de `c` (`profilDuPorteur`) décrit par son Trait Armure (`decritLeTraitArmure`) et qui revêtent
+ *  des pièces, chacune sur les localisations de son trapping. HCVM p.265 ; LDB 84 l.7 */
+const armuresDecritesParLeTrait = (c: Combatant, cat: Catalogue): Armure[] =>
+  (profilDuPorteur(c.porteurDeFiche, cat)?.trappings ?? []).flatMap((r) => {
+    const t = 'decritLeTraitArmure' in r ? entreeDe('trappings', r.id, cat) : undefined;
+    return t && piecesDeLObjet(t.id, undefined, cat).length > 0
+      ? [armureDeLObjet({ nom: t.id, trappingId: t.id, subType: t.subType?.id }, localisationsDeLoc(t.loc), cat)]
+      : [];
+  });
+
+/** L'armure de statbloc est-elle portée : comme le déclare l'apparence d'auteur, sinon celle de sa créature
+ *  (`armurePortee`, #774) ; sans déclaration, quand son Trait Armure est porté (`SourceDArmure.portee`). LDB 85 l.39 */
+const armureDeStatblocPortee = (c: Combatant, cat: Catalogue): boolean =>
+  c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee ?? LOCALISATIONS_DE_COUP.some((loc) => sourceDuTraitA(c, loc, cat)?.portee === true);
+
+/** L'armure de statbloc portée regroupe ses Localisations par palier de PA nets. #774 */
 function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
-  if (!(c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee)) return [];
+  if (!armureDeStatblocPortee(c, cat)) return [];
   const parGroupe = new Map<GroupeDArmure, HitLocation[]>();
   for (const loc of LOCALISATIONS_DE_COUP) {
     const trait = sourceDuTraitA(c, loc, cat);
@@ -109,13 +131,14 @@ function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
   return [...parGroupe].map(([groupe, locs]) => ({ objet: { nom: groupe.label, candidats: [], locs, groupeDArmure: groupe.id, ...(groupe.teinte ? { teinte: groupe.teinte.id } : {}) }, couche: groupe.couche }));
 }
 
-/** L'armure de `c` : ses armures équipées qui revêtent des pièces, sinon son armure de statbloc déclarée portée ; de la
- *  couche la plus haute à la plus basse, pour qu'une pièce que revêtent deux armures soit celle du dessus. */
+/** L'armure de `c` : ses armures équipées qui revêtent des pièces, sinon les pièces que son profil décrit par son Trait
+ *  Armure, sinon son armure de statbloc portée ; de la couche la plus haute à la plus basse, pour qu'une pièce que
+ *  revêtent deux armures soit celle du dessus. */
 function armuresDuCombattant(c: Combatant, armes: ReadonlySet<string>, cat: Catalogue): ObjetPorte[] {
-  const equipees = (c.items ?? [])
-    .filter((i) => i.equipped && i.kind === 'armor' && !armes.has(i.uid) && piecesDeLObjet(i.trappingId, i.locs, cat).length > 0)
-    .map((i) => armureEquipee(i, cat));
-  return (equipees.length ? equipees : armureDeStatbloc(c, cat)).sort((a, b) => b.couche - a.couche).map((a) => a.objet);
+  let armures = armuresEquipees(c, armes, cat);
+  if (!armures.length) armures = armuresDecritesParLeTrait(c, cat);
+  if (!armures.length) armures = armureDeStatbloc(c, cat);
+  return armures.sort((a, b) => b.couche - a.couche).map((a) => a.objet);
 }
 
 /** `portees` où chaque pièce n'est portée qu'une fois, à sa première occurrence (par sa pièce racine, `cle.racine`). */
