@@ -1,7 +1,7 @@
 /**
  * Ce que le SCHÉMA de `profils-de-voyage.json` tient au parse (MyEdO/game#6498) : exactement un profil par défaut, un
- * `quand` de modificateur réduit aux kinds que nourrit le groupe en route ; et la région qui désigne un profil cite sa
- * provenance (doctrine #1993).
+ * `quand` de modificateur réduit aux kinds que nourrit le groupe en route ; et la région qui désigne un profil ou un Savoir
+ * cite sa provenance (doctrine #1993).
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './profils-de-voyage';
@@ -45,5 +45,14 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
     expect(messages(parserSousCatalogue(regionSchema, region, cat))).toContain('provenance manquante');
     const r = parserSousCatalogue(regionSchema, { ...region, provenanceDuProfilDeVoyage: { maison: 'profil de la fixture' } }, cat);
     expect(r.success, messages(r)).toBe(true);
+  });
+
+  it('une région qui déclare son Savoir sans sa provenance est refusée ; ce Savoir se désigne par l’id de sa spécialisation. EDOC 08 l.27', () => {
+    const cat = catalogueDuProcessus();
+    const region = { id: regionDeTest('duche'), label: 'Duché', savoir: 'reikland' };
+    expect(messages(parserSousCatalogue(regionSchema, region, cat))).toContain('provenance manquante');
+    const r = parserSousCatalogue(regionSchema, { ...region, provenanceDuSavoir: { maison: 'Savoir de la fixture' } }, cat);
+    expect(r.success, messages(r)).toBe(true);
+    expect(parserSousCatalogue(regionSchema, { ...region, savoir: 'Reikland', provenanceDuSavoir: { maison: 'Savoir de la fixture' } }, cat).success).toBe(false);
   });
 });

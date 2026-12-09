@@ -106,14 +106,15 @@ const REGION_MERE = regionDeTest('region-mere-des-etapes');
 const REGION_DISJOINTE = regionDeTest('region-disjointe-des-etapes');
 
 /** Pose le trajet `route` de A à B sous le catalogue des Étapes et sa `variante`, Hilda au départ ; sous `profil`, la
- *  route traverse une région qui déclare ce profil de voyage, sinon elle lit le profil par défaut. */
-function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: Variante = {}, profil?: NonNullable<Region['profilDeVoyage']>['id']): void {
+ *  route traverse une région qui déclare ce profil de voyage, et dont la région mère déclare le Savoir `savoir`, sinon
+ *  elle lit le profil par défaut. */
+function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: Variante = {}, profil?: NonNullable<Region['profilDeVoyage']>['id'], savoir?: string): void {
   banc.recomposer(livreDesEtapes(voyageParEtapes, variante));
   seedBattleRng(7);
   const scene = (id: string) => { const s = emptyScene('scene-test', 10, 10); s.id = id; s.label = id; return s; };
   const worldMap: WorldMap = { id: 'c', label: 'c',
     ...(profil ? { regions: [
-      { id: REGION_MERE, label: 'Reikland' },
+      { id: REGION_MERE, label: 'Reikland', ...(savoir ? { savoir, provenanceDuSavoir: { maison: 'Banc des Étapes.' } } : {}) },
       { id: REGION, label: 'Région', parent: { id: REGION_MERE }, profilDeVoyage: { id: profil }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes.' } },
       { id: REGION_DISJOINTE, label: 'Kislev' },
     ] } : {}),
@@ -406,6 +407,66 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
     const avant = evalCondition(cond, conditionCtxDe(get()), get().catalogue);
     partir();
     expect([avant, evalCondition(cond, conditionCtxDe(get()), get().catalogue)]).toEqual([false, true]);
+  });
+});
+
+describe('le Test au départ est d’Orientation ou du Savoir du lieu, chacun sur sa meilleure voie ; EDOC 08 l.27, l.163', () => {
+  /** Hilda reconvertie : `orientation` avancée de `orientation`, Savoir (Reikland) avancé de `reikland`. */
+  const voyageur = (id: string, avances: { orientation?: number; reikland?: number }): Combatant => ({
+    ...hilda(), id, label: id, travelRole: undefined,
+    skills: [
+      ...(avances.orientation ? [{ id: 'orientation', advances: avances.orientation }] : []),
+      ...(avances.reikland ? [{ id: 'savoir', spec: 'reikland', advances: avances.reikland }] : []),
+    ] as never,
+  });
+  /** Le savant (Savoir (Reikland) 70, Orientation 30) et le guide (Orientation 60, aucun Savoir). */
+  const partirAvecLeSavantEtLeGuide = (savoir: string | undefined): void => {
+    poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, savoir);
+    banc.setState({ party: [voyageur('savant', { reikland: 40 }), voyageur('guide', { orientation: 30 })] });
+    partir();
+  };
+  const voies = () => candidatsDuTest(get()).map((c) => [c.id, c.teste, c.difficulty]);
+  const jetDuTest = () => { const p = garanti(get().pendingTest, 'test', 'Test au départ'); return [p.actorId, p.sujet, p.skill, p.difficulty]; };
+
+  it('la région mère déclare Savoir (Reikland) : le savant jette Savoir (Reikland), le guide Orientation, à la même Difficulté', () => {
+    partirAvecLeSavantEtLeGuide('reikland');
+    jusquAuTestDOrientation();
+    expect(voies()).toEqual([
+      ['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'intermediaire'],
+      ['guide', { skill: { id: 'orientation' } }, 'intermediaire'],
+    ]);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', 'intermediaire']);
+  });
+
+  it('les joueurs retiennent le guide : le jet bascule sur sa voie, l’Orientation', () => {
+    partirAvecLeSavantEtLeGuide('reikland');
+    jusquAuTestDOrientation();
+    get().jetRegler('test', 'participants', ['guide']);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, 'Orientation', 'intermediaire']);
+    get().jetRegler('test', 'participants', ['savant']);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'Savoir (Reikland)', 'intermediaire']);
+  });
+
+  it('la carte du trajet rend Accessible le Test de chaque voie', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
+    const savant = voyageur('savant', { reikland: 40 });
+    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: 'r1' });
+    banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
+    partir();
+    jusquAuTestDOrientation();
+    expect(voies()).toEqual([
+      ['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'accessible'],
+      ['guide', { skill: { id: 'orientation' } }, 'accessible'],
+    ]);
+  });
+
+  it('aucune région du trajet ne déclare de Savoir : seule l’Orientation se jette', () => {
+    partirAvecLeSavantEtLeGuide(undefined);
+    jusquAuTestDOrientation();
+    expect(voies()).toEqual([
+      ['savant', { skill: { id: 'orientation' } }, 'intermediaire'],
+      ['guide', { skill: { id: 'orientation' } }, 'intermediaire'],
+    ]);
   });
 });
 

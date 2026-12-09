@@ -509,8 +509,10 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 - Expérience de voyage plus complexe → +2 Étapes ou plus (l.40) : règle `voyage-etapes-supplementaires`, au nombre
   `voyage-etapes-supplementaires-nombre` (2 à 4, plafond maison), ajouté avant la moitié.
 - Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1) (l.27). Joué : le Test
-  d'Orientation que porte le profil (`orientation`), tenté au départ par le groupe, qui désigne son testeur, avant la
-  Météo de la première Étape ; sa réussite joue l'op `etapes` (−1, min 1). Le Savoir du lieu arrive au lot B2c (#6498).
+  d'Orientation ou de Savoir du lieu que porte le profil (`orientation`, voies `ou`), tenté au départ par le groupe, qui
+  désigne son testeur, avant la Météo de la première Étape ; sa réussite joue l'op `etapes` (−1, min 1). Le Savoir du
+  lieu est celui que déclare une région de la lignée de la route (`Region.savoir`, « en rapport avec le lieu, comme
+  Savoir (Reikland) ») : une voie par Savoir déclaré, à la même Difficulté, et chaque candidat jette sa meilleure voie.
   En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
 - Carte appropriée d'une région → Test **Accessible (+20)** (l.163). Joué : la Difficulté du Test du profil passe à
   Accessible quand un membre du groupe porte une carte dont le sujet est la route du trajet ou une région de sa lignée

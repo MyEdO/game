@@ -64,6 +64,7 @@ import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type SelectionNommee } from './reglages';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
+import { sujetDeLaVoie } from './ligneDeJet';
 import {
   avecLaCibleDe,
   avecLaLigneDe,
@@ -1988,6 +1989,8 @@ export function poserLesParticipants(get: Get, set: Set, participants: readonly 
       pendingTest: {
         ...avecLaLigneDe(pt, jet), actorId: id, skillValue: jet.value,
         psychMod: jet.psychMod, psychDetail: jet.psychDetail, itemUid: jet.itemUid,
+        // EDOC 08 l.27
+        sujet: sujetDeLaVoie(jet.teste, pt.sujet), ...('rollLabel' in teste ? { skill: teste.rollLabel } : {}),
       },
     } : {}),
     ...(etape.jet === 'testEtendu' && pet ? {

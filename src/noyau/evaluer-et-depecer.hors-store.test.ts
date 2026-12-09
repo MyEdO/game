@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resetRule } from '../engine/policy';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDuBanc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDuBanc } from './banc.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -195,7 +195,7 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   });
 });
 
-describe('victory.depecer : la récolte suit le DR du jet, et le récolteur sa meilleure Compétence admise (ZI 13 l.316)', () => {
+describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 13 l.316)', () => {
   /** Dépèce `creatureId`, puis valide le jet ouvert à `roll` contre `target` : les pièces que reçoit la fenêtre du butin. */
   function recolter(creatureId: string, roll: number, target: number, h: Combatant = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 10 }] as never })) {
     banc.setState({ party: [h], pendingVictory: victoire({ defeated: [{ nom: fixtureText('X'), count: 1, creatureId, enVue: true }] }) } as never);
@@ -220,11 +220,17 @@ describe('victory.depecer : la récolte suit le DR du jet, et le récolteur sa m
     expect(recolter('griffon', 99, 30)).toEqual([]);
   });
 
-  it('une créature venimeuse : le récolteur joue Métier (Empoisonneur), sa meilleure Compétence admise', () => {
+  it('une créature venimeuse : chaque candidat jette sa meilleure Compétence admise, et le jet suit le candidat que les joueurs retiennent', () => {
     const empoisonneur = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 5 }, { id: 'metier', spec: 'empoisonneur', characteristic: 'dexterite', advances: 30 }] as never });
-    banc.setState({ party: [empoisonneur], pendingVictory: victoire({ defeated: [{ nom: fixtureText('Vouivre'), count: 1, creatureId: 'vouivre', enVue: true }] }) } as never);
+    const naturaliste = heros('b', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 20 }] as never });
+    banc.setState({ party: [empoisonneur, naturaliste], pendingVictory: victoire({ defeated: [{ nom: fixtureText('Vouivre'), count: 1, creatureId: 'vouivre', enVue: true }] }) } as never);
     g().fenetreChoisir('victoire', 'depecer', 'vouivre');
-    expect(g().pendingTest?.sujet).toEqual({ skill: { id: 'metier', spec: 'empoisonneur' } });
+    const METIER = { skill: { id: 'metier', spec: 'empoisonneur' } };
+    const SAVOIR = { skill: { id: 'savoir', spec: 'betes-sauvages' } };
+    expect(candidatsDuTest(g()).map((c) => [c.id, c.teste])).toEqual([['a', METIER], ['b', SAVOIR]]);
+    expect([g().pendingTest?.actorId, g().pendingTest?.sujet]).toEqual(['a', METIER]);
+    g().jetRegler('test', 'participants', ['b']);
+    expect([g().pendingTest?.actorId, g().pendingTest?.sujet]).toEqual(['b', SAVOIR]);
   });
 });
 

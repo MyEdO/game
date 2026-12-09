@@ -4812,6 +4812,8 @@ export const fr = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
+  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 08 l.27
+  'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',
   'ref.talentAleatoire': 'Talent aléatoire',

@@ -47,6 +47,14 @@
         "skill": {
           "id": "orientation"
         },
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir"
+            },
+            "duTrajet": true
+          }
+        ],
         "difficulty": "intermediaire",
         "difficultyBy": [
           {

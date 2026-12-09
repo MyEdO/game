@@ -2332,7 +2332,7 @@ function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteri
  *  ce que le Test NON FIXE `ajoute` : sa décision (`decisionDuTestSchema`), ou rien (`testFixeSchema`). */
 function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape>(enjeu: E, ajoute: A, metaDeLAjout: MetaDesChamps<A>) {
   return marquerProduit(nommerChamps(
-    z.strictObject({ stake: enjeu.optional(), ...champsDuTestAvantLaDecision, ...ajoute, ...champsDuTestApresLaDecision }).superRefine(nommerCeQueTesteLeJet),
+    z.strictObject({ stake: enjeu.optional(), ...champsDuTestAvantLaDecision, ...ajoute, ...champsDuTestApresLaDecision }).superRefine((v, ctx) => { nommerCeQueTesteLeJet(v, ctx); borneLesVoies(v, ctx); }),
     { stake: { label: "enjeu" }, ...metaDuTestAvantLaDecision, ...metaDeLAjout, ...metaDuTestApresLaDecision },
   ), 'testDeDonnee', 'test');
 }
@@ -2349,6 +2349,40 @@ export const modificateurDuTestSchema = nommerChamps(z.strictObject({
 const champsDeSituation = { modificateurs: z.array(modificateurDuTestSchema).min(1).optional() };
 const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" } };
 
+/** Un sujet qui nomme sa Compétence OU sa Caractéristique, jamais les deux : la voie que le jeteur prend se désigne
+ *  sans perte (`TestDesigne`, `engine/skills.ts`). */
+function designeUneVoie(v: { skill?: unknown; characteristic?: unknown }, ctx: z.RefinementCtx): void {
+  if (v.skill && v.characteristic) ctx.addIssue({ code: 'custom', path: ['characteristic'], message: 'Test « de X ou de Y » : chaque voie nomme sa Compétence OU sa Caractéristique, jamais les deux.' });
+}
+
+/** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, ou (`duTrajet`) le Savoir nu que le
+ *  Test déplie en un Savoir par spécialisation de la lignée du trajet (`TrajetEnLecture.savoirs`). EDOC 08 l.27, l.163 */
+const voieDuTestSchema = nommerChamps(z.strictObject({
+  ...sujetDuJetSchema.shape,
+  duTrajet: z.literal(true).optional(),
+}).superRefine((v, ctx) => {
+  nommerCeQueTesteLeJet(v, ctx);
+  designeUneVoie(v, ctx);
+  if (v.duTrajet && (v.skill?.id !== 'savoir' || v.skill.spec !== undefined || v.characteristic !== undefined))
+    ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est le Savoir nu (`skill: { id: "savoir" }`, sans `spec` ni `characteristic`), que le trajet spécialise.' });
+}), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
+
+/** Les voies au choix du Test de flux de scène et du Test de scène : chaque candidat jette la meilleure des siennes
+ *  (`candidatsDuTest`). EDOC 08 l.27 ; ZI 13 l.316 */
+const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
+const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
+
+/** Les champs qu'un Test à voies (`ou`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
+const CHAMPS_SANS_VOIES = ['chacun', 'crewTestType', 'vsStatus', 'vsGroups', 'opposed'] as const;
+
+/** Le Test « de X ou de Y » (`ou`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
+function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.ou === undefined) return;
+  for (const champ of CHAMPS_SANS_VOIES)
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test « de X ou de Y » : \`ou\` exclut \`${champ}\`.` });
+  designeUneVoie(v, ctx);
+}
+
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
  *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
@@ -2362,8 +2396,8 @@ export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, me
  *  `gate` fait le Test, réussi si chacun réussit (étape à participants, agrégat `tous`). EDOC 08 l.227 */
 export const flowTestDeSceneSchema = testDeDonnee(
   stakeRefSchema,
-  { ...ajoutDuTestDeFlux, chacun: z.literal(true).optional() },
-  { ...metaDeLAjoutDuTestDeFlux, chacun: { label: 'chaque héros fait le Test' } },
+  { ...ajoutDuTestDeFlux, chacun: z.literal(true).optional(), ...champsDesVoies },
+  { ...metaDeLAjoutDuTestDeFlux, chacun: { label: 'chaque héros fait le Test' }, ...metaDesVoies },
 );
 
 /** Le Test FIXE : sans aucun champ de décision, sa Difficulté est celle qu'il déclare. La forme du Test d'un
@@ -2385,8 +2419,8 @@ export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur. */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...decisionDuTestSchema.shape, ...champsDeSituation, testeur: z.string().min(1).optional() },
-  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } },
+  { ...decisionDuTestSchema.shape, ...champsDeSituation, ...champsDesVoies, testeur: z.string().min(1).optional() },
+  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, ...metaDesVoies, testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } },
 );
 
 

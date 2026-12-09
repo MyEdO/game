@@ -63,13 +63,13 @@ export const LIVRE_DES_PROFILS = {
   ],
 } satisfies LivreDeTest;
 
-/** Le profil à la carte : le Test d'Orientation au départ, Intermédiaire, Accessible quand le groupe porte la carte de
- *  fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.163 */
+/** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe
+ *  porte la carte de fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.27, l.163 */
 export const LIVRE_DE_LA_CARTE = {
   profil: {
     type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, modificateurs: [],
     orientation: {
-      kind: 'test', test: { skill: { id: 'orientation' }, difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
       echec: { kind: 'sequence', etapes: [] },
     },

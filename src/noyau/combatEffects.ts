@@ -198,6 +198,7 @@ import {
   rollStep,
   hostStep,
   idDansLaSequence,
+  libelleDuTeste,
   monoStep,
   openBand,
   openChoice,
@@ -211,7 +212,7 @@ import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { groupesLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
-import { designeGaranti } from './ligneDeJet';
+import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
@@ -241,7 +242,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { composerLeJet, stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
+import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -587,12 +588,11 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
     ? EMPTY_FLOW
     : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: pieces(dr), sinon: parDegre(dr - 1) });
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
-  // ZI 13 l.316 : sans MJ, le récolteur joue sa meilleure Compétence admise (choix d'ingénierie de l'orchestrateur).
-  const admis = testsDeRecolte(c);
-  const { skill } = testeurDOffice({ membres: get().party, sansSoutien: true }, admis.map((test) => ({ test })), 'competence', cat)?.voie.test ?? admis[0];
+  // ZI 13 l.316
+  const [{ skill }, ...ou] = testsDeRecolte(c);
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
-    { skill, difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },
+    { skill, ...(ou.length ? { ou } : {}), difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },
     pieces(0),
     parDegre(0),
   ), titre));
@@ -1444,6 +1444,11 @@ function preparerLeTestDeScene(
     ?? resoudreFlowTest(spec, { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
   const membres = groupeEnJeu(s).filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
+  // EDOC 08 l.27, l.163
+  const savoirsDuTrajet = cc.monde?.trajet?.savoirs ?? [];
+  const voies = [spec, ...(spec.ou ?? []).flatMap(({ duTrajet, ...sujet }) => (duTrajet
+    ? savoirsDuTrajet.map((savoir) => ({ skill: { id: 'savoir', spec: savoir } }))
+    : [sujet]))].map((test) => ({ test }));
   const groupe = candidatsDuTest({
     membres,
     ...(imposed ? { impose: imposed } : {}),
@@ -1452,7 +1457,7 @@ function preparerLeTestDeScene(
     eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
-  }, spec, {
+  }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
@@ -1534,12 +1539,12 @@ export function openSkillTest(
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
   // Compétence/Caractéristique RÉELLE (cadre de jet) ≠ intitulé de situation (titre). Char → libellé long.
-  const skill = testSkillLabel(spec, cat);
+  const skill = def.teste ? libelleDuTeste(def.teste, cat) : testSkillLabel(spec, cat);
   const label = spec.label || skill || 'Test';
   set({
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
-      sujet: { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }, // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
+      sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,

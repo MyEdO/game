@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decisionDuTestSchema,
   extendedTestSchema,
+  flowTestDeSceneSchema,
   flowTestSchema,
   jetSchema,
   mecaniqueDe,
@@ -155,5 +156,41 @@ describe('argDifficulty — au seul Test de flux', () => {
     expect(champ(flowTestSchema, 'argDifficulty')).toBeDefined();
     expect(champ(testDeSceneSchema, 'argDifficulty')).toBeUndefined();
     expect(champ(testFixeSchema, 'argDifficulty')).toBeUndefined();
+  });
+});
+
+describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27', () => {
+  const cat = catalogueDuProcessus();
+  const OU = { skill: { id: 'orientation' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'savoir' }, duTrajet: true }] };
+  const messages = (schema: Parameters<typeof parserSousCatalogue>[0], test: object): string[] => {
+    const r = parserSousCatalogue(schema, test, cat);
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  const SCHEMAS = [['le Test de flux de scène', flowTestDeSceneSchema], ['le Test de scène', testDeSceneSchema]] as const;
+
+  it.each(SCHEMAS)('%s admet le Savoir du lieu en voie', (_, schema) => {
+    expect(messages(schema, OU)).toEqual([]);
+  });
+
+  it('seuls le Test de flux de scène et le Test de scène portent `ou`', () => {
+    expect([flowTestDeSceneSchema, testDeSceneSchema, flowTestSchema, testFixeSchema].map((s) => champ(s, 'ou') !== undefined)).toEqual([true, true, false, false]);
+  });
+
+  it.each([
+    ['chacun', flowTestDeSceneSchema, { chacun: true }],
+    ['crewTestType', flowTestDeSceneSchema, { crewTestType: 'affaler', stake: { key: { dataset: 'voyage', kind: 'equipage-affaler-ouragan', entryId: 'ouragan', entryCategory: 'seaBoardEvents' } } }],
+    ['vsStatus', testDeSceneSchema, { vsStatus: { tier: 'argent', standing: 2 } }],
+    ['vsGroups', testDeSceneSchema, { vsGroups: ['elfe'] }],
+    ['opposed', testDeSceneSchema, { opposed: { attacker: 'force' } }],
+  ] as const)('`ou` exclut `%s`', (cle, schema, ajout) => {
+    expect(messages(schema, { ...OU, ...ajout })).toContain(`Test « de X ou de Y » : \`ou\` exclut \`${cle}\`.`);
+  });
+
+  it.each([
+    ['une Compétence spécialisée', { skill: { id: 'savoir', spec: 'reikland' }, duTrajet: true }],
+    ['une autre Compétence', { skill: { id: 'orientation' }, duTrajet: true }],
+    ['une Caractéristique', { skill: { id: 'savoir' }, characteristic: 'intelligence', duTrajet: true }],
+  ])('`duTrajet` sur %s est refusé : le gabarit est le Savoir nu', (_, voie) => {
+    expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duTrajet`'))).toBe(true);
   });
 });
