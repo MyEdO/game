@@ -3,7 +3,7 @@
  * (`campagneDuPaquet`, puis `paquetDuJeu`), avec les lieux et les routes de sa carte qui y mènent. Montée par
  * `hotes/pions/plateaux.ts`.
  */
-import { campagneDuPaquet, paquetDuJeu, type Scene } from '../noyau';
+import { campagneDuPaquet, nomDeLaRoute, paquetDuJeu, type Scene } from '../noyau';
 
 /** Un paquet de projet tel que lu sur disque : son chemin sous `projets/`, et son document. */
 export interface PaquetLu {
@@ -29,15 +29,13 @@ export interface ProjetDesPlateaux {
 export function plateauxDesProjets(paquets: readonly PaquetLu[]): ProjetDesPlateaux[] {
   return paquets.map(({ fichier, paquet }) => {
     const { id, label, scenes, worldMap } = paquetDuJeu(campagneDuPaquet(paquet, fichier));
-    const nomDuLieu = new Map(worldMap?.places.map((p) => [p.id, p.label]));
     return {
       id,
       libelle: label,
       plateaux: scenes.map((scene) => ({
         scene,
         lieux: worldMap?.places.filter((p) => p.scene?.id === scene.id).map((p) => p.label) ?? [],
-        routes: worldMap?.routes.filter((r) => r.ambush?.scene.id === scene.id)
-          .map((r) => `${nomDuLieu.get(r.a.id) ?? r.a.id} – ${nomDuLieu.get(r.b.id) ?? r.b.id}`) ?? [],
+        routes: worldMap?.routes.filter((r) => r.ambush?.scene.id === scene.id).map((r) => nomDeLaRoute(worldMap, r)) ?? [],
       })),
     };
   });

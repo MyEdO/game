@@ -7,7 +7,9 @@
  * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
  * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
  *   une Étape à sa réussite, à la Difficulté d'EDOC 08 l.27 puis à celle de Lustria 83 l.17 ;
- * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise.
+ * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise ;
+ * - à part (`LIVRE_DE_LA_CARTE`), l'orientation à la carte : le Test au départ, Accessible quand le groupe porte la carte de
+ *   fixture du trajet (EDOC 08 l.163), et cette carte.
  */
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -26,6 +28,9 @@ export const MOITIE_D_ABORD = profilDeTest('moitie-d-abord-de-fixture');
 export const ORIENTATION_INTERMEDIAIRE = profilDeTest('orientation-intermediaire-de-fixture');
 export const ORIENTATION_DIFFICILE = profilDeTest('orientation-difficile-de-fixture');
 export const TEST_AVANCE_AU_DEPART = profilDeTest('test-avance-au-depart-de-fixture');
+export const ORIENTATION_A_LA_CARTE = profilDeTest('orientation-a-la-carte-de-fixture');
+/** La carte de fixture, dont le sujet est un lieu de la carte du monde (`lieuxDeLaCarte`). */
+export const CARTE_DE_FIXTURE = idDeFixtureSousCatalogue('trapping', 'carte-de-fixture', undefined, VIDE);
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
 type Modificateur = ProfilDeVoyage['modificateurs'][number];
@@ -57,6 +62,20 @@ export const LIVRE_DES_PROFILS = {
     { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, modificateurs: [], orientation: orientation('intermediaire', 'pistage') },
   ],
 } satisfies LivreDeTest;
+
+/** Le profil à la carte : le Test d'Orientation au départ, Intermédiaire, Accessible quand le groupe porte la carte de
+ *  fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.163 */
+export const LIVRE_DE_LA_CARTE = {
+  profil: {
+    type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, modificateurs: [],
+    orientation: {
+      kind: 'test', test: { skill: { id: 'orientation' }, difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
+      echec: { kind: 'sequence', etapes: [] },
+    },
+  },
+  carte: { id: CARTE_DE_FIXTURE, type: 'trappings', label: 'Carte de fixture', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, specsSource: 'lieuxDeLaCarte' },
+} as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; carte: NonNullable<LivreDeTest['trappings.json']>[number] };
 
 /** Le catalogue `cat`, ses profils de voyage remplacés par ceux de la fixture. */
 export const avecLesProfils = (cat: Catalogue): Catalogue => {

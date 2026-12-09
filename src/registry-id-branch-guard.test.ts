@@ -123,7 +123,7 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
   'src/noyau/mount.ts': 1,
-  'src/noyau/seaVoyageFlow.ts': 2,
+  'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/travelFlow.ts': 6,
   'src/noyau/travelPostes.ts': 1,
   'src/noyau/verdictsDInterlude.ts': 1,
