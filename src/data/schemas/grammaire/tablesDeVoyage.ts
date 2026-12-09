@@ -1,13 +1,12 @@
 /**
- * Les TABLES DE VOYAGE (EDOC 07 l.150-174, l.259-264 ; EDOC 08 l.182-233) : les champs communs de leurs rangées, la
- * rangée des Rencontres d'étape et la séquelle d'un Incident de monte.
+ * Les TABLES DE VOYAGE (EDOC 07 l.150-174, l.259-264) : les champs communs de leurs rangées et la séquelle d'un Incident
+ * de monte.
  *
- * Structures du domaine (`structureDuDomaine`) : la rangée de Rencontre, que seul `rencontres-edoc` compose (ses trois
- * tables sœurs), et la séquelle d'un Incident de monte, que seul `incidents-monture` compose.
+ * Structure du domaine (`structureDuDomaine`) : la séquelle d'un Incident de monte, que seul `incidents-monture` compose.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { mecaniqueDe, porteurDeTestFixe, REGIMES_DE_SCENE, testFixeSchema } from './mecanique';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité, son texte. */
@@ -17,19 +16,6 @@ export const metaDeRangeeDeVoyage = {
   min: { label: 'minimum' }, max: { label: 'maximum' }, id: { label: 'identifiant', texte: { regime: 'technique' } },
   label: { label: 'libellé', texte: { regime: 'designation' } },
 } as const;
-
-/** Rangée des Rencontres d'étape. EDOC 08 l.182-233 ; `fullRecovery` : l.198 ; `consequence`, un Flow de la famille
- *  de scène joué par `runFlow` (`etapeRencontre`, `src/noyau/travelPostes.ts`) : l.225, l.232 */
-export const rangeeDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  ...champsDeRangeeDeVoyage,
-  stageOutcome: z.literal('fullRecovery').optional(),
-  consequence: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
-}), {
-  ...metaDeRangeeDeVoyage,
-  desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/rencontres-edoc.ts:schema' } } },
-  stageOutcome: { label: 'issue d’étape' },
-  consequence: { label: 'Conséquence' },
-}), { raison: 'la rangée des trois tables sœurs de Rencontres d’étape, que seul `rencontres-edoc` compose', ticket: 4005 });
 
 const DE_LA_MONTE = { raison: 'la séquelle d’un Incident de monte, que seul `incidents-monture` compose', ticket: 4005 } as const;
 

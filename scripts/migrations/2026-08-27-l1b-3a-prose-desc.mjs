@@ -8,8 +8,7 @@
  *
  * PORTEURS, un par un (le périmètre est DÉCLARÉ, jamais un renommage aveugle de toute clé `text`) :
  *   - `travelTableEntry` (schéma PARTAGÉ, `grammaire/mecanique.ts`) : `incidents-monture.json`,
- *     `problemes-vehicule.json`, `rencontres-edoc.json` ;
- *   - `interludeEvents.json`, `peripeties.json` (entrées de racine) ;
+ *     `problemes-vehicule.json` ;
  *   - `mass-battle.json › hazards` ; `land-cargo.json › rumeurs` ;
  *   - dans les 4 projets de scène : les NŒUDS de dialogue (`dialogues[].nodes[]`) et les effets
  *     `journal` / `document` / `setObjective`.
@@ -19,8 +18,7 @@
  * et `TrappingRef.text` (clé RÉSERVÉE, `grammaire/reference.ts`). Aucun de ces trois n'est un
  * porteur reconnu ci-dessous : la reconnaissance est POSITIVE (chemin + forme), jamais par exclusion.
  *
- * ENTRÉES : `src/data/{incidents-monture,problemes-vehicule,rencontres-edoc,interludeEvents,
- * peripeties,mass-battle,land-cargo}.json` et les projets livrés `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`).
+ * ENTRÉES : `src/data/{incidents-monture,problemes-vehicule,mass-battle,land-cargo}.json` et les projets livrés `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`).
  *
  * FORMATAGE PRÉSERVÉ : `src/data` est `JSON.stringify(doc, null, 2)` ; les documents de scène ont
  * leur PROPRE sérialiseur `JSON.stringify(doc, null, 1) + '\n'` (précédent déclaré par
@@ -59,17 +57,11 @@ function porteur(o, ou) {
 // ── Racine `src/data` : chemins DÉCLARÉS vers un tableau de porteurs ─────────────────────────────
 /** Un chemin vide = le document EST le tableau de porteurs. Plusieurs chemins = graphies de la MÊME
  *  table, le premier qui résout en tableau est retenu : `rumeurs` était un tableau à l'écriture de cette
- *  migration, `rumeurs.entries` et `hazards.entries` sont la forme que `2026-11-06-1667-tables-tirees-nichees.mjs` pose, et
- *  les `entries` d'`interludeEvents`/`peripeties` celle de `2026-11-06-1667-tableaux-racines-mono-tables.mjs`
+ *  migration, `rumeurs.entries` et `hazards.entries` sont la forme que `2026-11-06-1667-tables-tirees-nichees.mjs` pose
  *  — une migration ANTÉRIEURE dans l'ordre lexical reconnaît la forme qu'une POSTÉRIEURE produit. */
 const DATA_CIBLES = [
   ['src/data/incidents-monture.json', ['entries']],
   ['src/data/problemes-vehicule.json', ['entries']],
-  ['src/data/rencontres-edoc.json', ['tables', 'positives']],
-  ['src/data/rencontres-edoc.json', ['tables', 'fortuites']],
-  ['src/data/rencontres-edoc.json', ['tables', 'dangereuses']],
-  ['src/data/interludeEvents.json', ['entries'], []],
-  ['src/data/peripeties.json', ['entries'], []],
   ['src/data/mass-battle.json', ['hazards', 'entries'], ['hazards']],
   ['src/data/land-cargo.json', ['rumeurs', 'entries'], ['rumeurs']],
 ];
@@ -79,7 +71,6 @@ const docs = new Map();
 for (const [rel] of DATA_CIBLES) {
   if (docs.has(rel)) continue;
   const fichier = path.join(ROOT, rel);
-  if (rel === 'src/data/interludeEvents.json' && !fs.existsSync(fichier)) continue;
   const brut = fs.readFileSync(fichier, 'utf8');
   const doc = JSON.parse(brut);
   if (JSON.stringify(doc, null, 2) !== brut) { echecs.push(`${rel} : FORME NON CANONIQUE (pas \`JSON.stringify(doc, null, 2)\`)`); continue; }

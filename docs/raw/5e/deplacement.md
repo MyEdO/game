@@ -1,0 +1,119 @@
+# Atlas RAW — Déplacement & Voyage (hors combat)
+
+> Référentiel **autosuffisant** des règles du cœur **5e** (RAW), consolidé sur les livres autorisés, à usage
+> d'agent (répondre + auditer le code sans rouvrir les livres). Chaque règle cite `LIVRE NN l.X-Y`
+> (last-recours = la source). Abréviations : [`sources.md`](../sources.md). Index : [`00-index.md`](00-index.md).
+>
+> Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
+
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Les déplacements de *Getting Around* (escalade, nage, monte, véhicules, `CRB 032`) restent à extraire dans cette fiche (#1825).
+
+Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
+
+## Sommaire
+
+- [Cadre — les dangers du voyage](#cadre--les-dangers-du-voyage)
+- [Roads & Rivers](#roads--rivers)
+- [Travel Times](#travel-times)
+- [Sights and Sounds of the Empire — quand tirer](#sights-and-sounds-of-the-empire--quand-tirer)
+- [TRAVELLING BY ROAD — table d10](#travelling-by-road--table-d10)
+- [TRAVELLING BY RIVER — table d10](#travelling-by-river--table-d10)
+- [FELLOW TRAVELLERS — table d10](#fellow-travellers--table-d10)
+- [CITY LIFE — table d10](#city-life--table-d10)
+
+---
+
+## Cadre — les dangers du voyage
+
+Voyager dans le Vieux Monde est réputé périlleux, surtout hors des routes fréquentées (`CRB 076 l.144`). La façon de représenter ces dangers est laissée au GM (`CRB 076 l.146`) **[au MJ]** : l'arbitrage est la règle optionnelle `voyage-rencontres-du-jour` (`src/data/reglesOptionnelles.json`, voir [Sights and Sounds](#sights-and-sounds-of-the-empire--quand-tirer)).
+
+> « Roads are generally held to be slightly more dangerous than river travel, but cheaper, though seldom as swift — unless you are trying to travel against the current. » — `CRB 076 l.146`
+
+## Roads & Rivers
+
+Description du réseau (`CRB 076 l.150-156`), sans mécanique chiffrée : routes de commerce plus sûres et mieux patrouillées (`l.150`), compagnies de coches, dont The Four Seasons (`l.152`), auberges tous les quinze à vingt miles sur les meilleures routes, camp au bord de la route ailleurs (`l.154`), barges à passagers entre quais fixés, affrètement ou passage sur un cargo pour le reste (`l.156`).
+
+## Travel Times
+
+> « As a rule of thumb, a traveller on foot or in a horse-drawn wagon can cover around 15 miles in a day, while a traveller mounted on a horse can manage around 30. » — `CRB 076 l.175`
+
+| Mode | Distance par jour | Réf |
+|---|---|---|
+| À pied, chariot attelé | ~15 miles | `CRB 076 l.175` |
+| À cheval | ~30 miles | `CRB 076 l.175` |
+| Coche express (relais) | ~60 miles | `CRB 076 l.175` |
+| Barge, à la descente | ~40 miles | `CRB 076 l.175` |
+| Barge, à la remontée | 15 miles au plus | `CRB 076 l.175` |
+
+Ces valeurs supposent de bonnes routes ; leur réduction (route, météo, terrain) est laissée à l'appréciation (`CRB 076 l.177`) **[au MJ]**.
+
+## Sights and Sounds of the Empire — quand tirer
+
+> « You may roll on the following tables to randomly determine what your Player Characters encounter while travelling by road or river, or while traversing a city. » — `CRB 076 l.183`
+
+Le livre ne fixe ni cadence ni probabilité de rencontre, et permet de choisir au lieu de tirer (`CRB 076 l.183`) **[au MJ]**. Arbitrage : règle optionnelle `voyage-rencontres-du-jour` (valeur `maison`) — un d10 par jour de trajet sur la face de la route ; la rencontre se tire sur la table du lieu traversé (route ou rivière).
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementsights-and-sounds-of-the-empire-quand-tirer)
+
+## TRAVELLING BY ROAD — table d10
+
+Table `CRB 076 l.158-171`, donnée `src/data/tables.json › rencontres-de-route` (lieu `route`). Chaque rangée est une description d'ambiance, sans Test ni effet chiffré, sauf la rangée 5 qui renvoie à une autre table.
+
+| d10 | Rencontre | Réf | Effet |
+|:---:|---|---|---|
+| 1 | Roadside Shrine | `CRB 076 l.162` | Ambiance. |
+| 2 | Toll Gate | `CRB 076 l.163` | Ambiance ; aucun péage chiffré. |
+| 3 | Funeral Procession | `CRB 076 l.164` | Ambiance. |
+| 4 | Gibbet | `CRB 076 l.165` | Ambiance. |
+| 5 | Fellow Travellers | `CRB 076 l.166` | « Roll on the Fellow Travellers Table to determine who shares the road. » |
+| 6 | Roadside Inn | `CRB 076 l.167` | Ambiance. |
+| 7 | Beastman Totem | `CRB 076 l.168` | Ambiance. |
+| 8 | Marching Troops | `CRB 076 l.169` | Ambiance. |
+| 9 | Corpse | `CRB 076 l.170` | Ambiance. |
+| 0 | Pyre | `CRB 076 l.171` | Ambiance. |
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementtravelling-by-road-table-d10)
+
+## TRAVELLING BY RIVER — table d10
+
+Table `CRB 076 l.185-198`, donnée `src/data/tables.json › rencontres-de-riviere` (lieu `riviere`). Descriptions d'ambiance, sauf la rangée 5.
+
+| d10 | Rencontre | Réf | Effet |
+|:---:|---|---|---|
+| 1 | Drowned Tree | `CRB 076 l.189` | Ambiance. |
+| 2 | Ferry Crossing | `CRB 076 l.190` | Ambiance. |
+| 3 | Dead Man's Boat | `CRB 076 l.191` | Ambiance. |
+| 4 | Fisherman's Catch | `CRB 076 l.192` | Ambiance. |
+| 5 | Fellow Travellers | `CRB 076 l.193` | « Roll on the Fellow Travellers Table to determine who shares the river. » |
+| 6 | Plague Barge | `CRB 076 l.194` | Ambiance. |
+| 7 | Waterborne Revels | `CRB 076 l.195` | Ambiance. |
+| 8 | Abandoned Camp | `CRB 076 l.196` | Ambiance. |
+| 9 | Warning Shot | `CRB 076 l.197` | Ambiance ; une flèche se plante dans la coque, aucun dégât chiffré. |
+| 0 | Riverbank Gallows | `CRB 076 l.198` | Ambiance. |
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementtravelling-by-river-table-d10)
+
+## FELLOW TRAVELLERS — table d10
+
+Table `CRB 076 l.200-213`, donnée `src/data/tables.json › compagnons-de-route`, atteinte par la rangée 5 des deux tables précédentes. Chaque rangée décrit des voyageurs et leur attitude possible (« may share gossip », « may question »), sans Test ni effet chiffré **[au MJ]**.
+
+| d10 | Rencontre | Réf |
+|:---:|---|---|
+| 1 | Salt of the Old World | `CRB 076 l.204` |
+| 2 | Merchants | `CRB 076 l.205` |
+| 3 | The Law | `CRB 076 l.206` |
+| 4 | Shady Sorts | `CRB 076 l.207` |
+| 5 | Entertainers | `CRB 076 l.208` |
+| 6 | Nobility | `CRB 076 l.209` |
+| 7 | Halflings | `CRB 076 l.210` |
+| 8 | Dwarfs | `CRB 076 l.211` |
+| 9 | Elves | `CRB 076 l.212` |
+| 0 | Travellers from Distant Lands | `CRB 076 l.213` |
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementfellow-travellers-table-d10)
+
+## CITY LIFE — table d10
+
+Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu `ville`), destinée à la traversée d'une ville (`CRB 076 l.183`). Descriptions d'ambiance, sans Test ni effet chiffré : Midden (`l.219`), Butcher's Shop (`l.220`), Burned Witch (`l.221`), Noble's Carriage (`l.222`), Witch Hunter's Notice (`l.223`), Sewer Grate (`l.224`), Street Preacher (`l.225`), Halfling Pie Stall (`l.226`), On Leave (`l.227`), Sleeping Ogre (`l.228`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementcity-life-table-d10)

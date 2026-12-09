@@ -1,12 +1,14 @@
 /**
  * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83), que désigne une région
  * de la carte (`Region.profilDeVoyage`). Un profil porte les modificateurs du nombre d'Étapes, appliqués dans l'ordre sur
- * le total courant (`stageCount`), et le Test au départ qui le change encore (`orientation`). Exactement un profil est `parDefaut` : celui d'une route sans profil déclaré.
- * MyEdO/game#6498
+ * le total courant (`stageCount`), le Test au départ qui le change encore (`orientation`), et les tables de rencontre que
+ * tire chaque Étape (`tablesDEtape`, `tables.json`). Exactement un profil est `parDefaut` : celui d'une route sans profil
+ * déclaré. MyEdO/game#6498 ; MyEdO/game#6551
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { modificateurDEtapesSchema } from '../grammaire/profilDeVoyage';
+import { refs } from '../grammaire/ref';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 
 export const file = 'profils-de-voyage.json';
@@ -21,11 +23,14 @@ const doc = document(
     /** Le Test au départ du trajet qui change son nombre d'Étapes, un Flow de la famille de scène joué par `runFlow`
      *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 08 l.27 ; Lustria 83 l.17 */
     orientation: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
+    // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131
+    tablesDEtape: refs('table', { min: 1 }),
   },
   {
     parDefaut: { label: 'Profil par défaut', hint: 'Le profil d’une route dont aucune région ne déclare de profil de voyage' },
     modificateurs: { label: 'Modificateurs d’Étapes', hint: 'Appliqués dans l’ordre sur le nombre d’Étapes du trajet, chacun quand sa Condition sur le groupe en route est vraie' },
     orientation: { label: 'Orientation au départ', hint: 'Le Test que le groupe tente avant le départ pour changer le nombre d’Étapes du trajet' },
+    tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
   },
   {
     codex: { keys: ['profilsDeVoyage'] },

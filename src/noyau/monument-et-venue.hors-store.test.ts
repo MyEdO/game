@@ -164,7 +164,7 @@ describe('la Communion avec les Anciens (Lustria 88 l.23, l.27)', () => {
 describe('la Faveur des cieux (Lustria 87 l.143)', () => {
   it('tout le groupe gagne +20 aux Prières des Bénédictions ouvertes, après la clôture ; rien sur un sort qu’aucun séjour n’ouvre', () => {
     const banc = ouvrir(monter([etablissement(MONUMENT, BENI)], [heros('a'), heros('b')]));
-    jouerLaRangee(banc.getState, banc.setState, FAVEUR, [h(banc)]);
+    jouerLaRangee(banc.getState, banc.setState, FAVEUR, [h(banc)], 'chaqueHeros');
     const pendant = [differees(banc), differees(banc, 'b')];
     clore(banc);
     const mods = ['a', 'b'].map((id) => [castPenaltyMod(h(banc, id), 'priere', BENI, CAT), castPenaltyMod(h(banc, id), 'priere', AUTRE, CAT)]);

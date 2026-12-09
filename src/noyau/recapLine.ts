@@ -59,12 +59,13 @@ export function recapDe(entrees: readonly EntreeDuJournal[]): RecapLine[] {
 }
 
 /** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574) : un récit (titre et texte verbatim de l'entrée tirée, règle 5
- *  d'AGENTS.md), distinct d'une `RecapLine` de routine ; `source` : la table et l'id de son entrée ; `jet` : le dé
- *  naturel et le dé effectif du tirage (`CascadeTableResult.roll`, `.die`), absent d'un événement forcé. */
+ *  d'AGENTS.md), distinct d'une `RecapLine` de routine ; `source` : la table et l'id de son entrée, dont la fiche porte la
+ *  prose adressée au livre quand l'entrée n'a pas de texte (`text`) ; `jet` : le dé naturel et le dé effectif du tirage
+ *  (`CascadeTableResult.roll`, `.die`), absent d'un événement forcé. */
 export interface RecapEvent {
   source: { table: string; id: string };
   title: string;
-  text: string;
+  text?: string;
   jet?: { naturel: number; effectif: number };
   tone?: RecapTone;
 }
@@ -79,7 +80,7 @@ interface DayPhaseDef {
 
 const DAY_PHASE_CATALOG: DayPhaseDef[] = [
   { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
-  { key: 'rencontre', match: (k) => k.startsWith('perilATerre') },
+  { key: 'rencontre', match: (k) => k.startsWith('rencontreDeVoyage') },
   { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') },
 ];
 

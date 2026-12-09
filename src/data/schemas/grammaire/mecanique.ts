@@ -796,6 +796,8 @@ const DECLARATIONS_D_OPS = {
     ]),
   }), { op: { label: "opération" }, hauteur: { label: "hauteur" } }),
   heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, perSL: perSLSchema.optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" } }),
+  /** Le héros visé guérit toutes ses Blessures par soin naturel (`applyHealWounds`). LDB 51 l.212 ; EDOC 08 l.198 */
+  guerisonComplete: nommerChamps(z.strictObject({ op: z.literal('guerisonComplete') }), { op: { label: "opération" } }),
   wounds: nommerChamps(z.strictObject({
     op: z.literal('wounds'),
     amount: formulaSchema,
@@ -1049,7 +1051,10 @@ const DECLARATIONS_D_OPS = {
   /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
   /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`). EDOC 08 l.227 */
-  embuscadeDeRoute: nommerChamps(z.strictObject({ op: z.literal('embuscadeDeRoute') }), { op: { label: "opération" } }),
+  embuscadeDeRoute: nommerChamps(z.strictObject({ op: z.literal('embuscadeDeRoute'), surpris: z.boolean() }), { op: { label: "opération" }, surpris: { label: "groupe surpris" } }),
+  /** Le trajet terrestre en cours prend un jour de retard : l'horloge, l'Exposition et la contagion d'un jour de route.
+   *  LDB 51 l.215 */
+  jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard') }), { op: { label: "opération" } }),
   /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`TravelPlan.montureEnFuite`). EDOC 08 l.233 */
   montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite') }), { op: { label: "opération" } }),
   /** La bête en fuite est retrouvée. EDOC 08 l.233 */
@@ -1577,6 +1582,39 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" } }),
 };
 
+/** Une op lue pour ses renvois de table : `rollTable` à table référencée, ou à rangées en ligne. */
+type OpARenvois = { op: string; table?: { id: string }; entries?: readonly { ops: readonly OpARenvois[] }[] };
+/** Les tables que renvoient les `rollTable` des ops `ops`, rangées en ligne comprises. */
+const renvoisDesOps = (ops: readonly OpARenvois[]): string[] =>
+  ops.flatMap((o) => (o.op !== 'rollTable' ? [] : o.table ? [o.table.id] : renvoisDesOps((o.entries ?? []).flatMap((r) => r.ops))));
+/** Le tirage de la table `depart` ne finit-il jamais ? Une table finit quand l'une de ses rangées ne renvoie (`rollTable`)
+ *  qu'à des tables qui finissent, une rangée sans renvoi comprise ; une relance sur la table même finit donc dès qu'une
+ *  autre rangée s'arrête. Le tirage ne finit pas quand une table qu'il atteint ne finit pas ; une table absente, que la
+ *  référence refuse, n'en décide pas. #6551 */
+function neFinitPas(depart: string, cat: Catalogue): boolean {
+  const atteintes = new Map<string, string[][]>();
+  const pile = [depart];
+  while (pile.length) {
+    const id = pile.pop()!;
+    if (atteintes.has(id)) continue;
+    const table = entreeDe('effectTables', id, cat);
+    const rangees = table ? table.entries.map((r) => renvoisDesOps(r.ops as readonly OpARenvois[])) : [[]];
+    atteintes.set(id, rangees);
+    pile.push(...rangees.flat());
+  }
+  const finissent = new Set<string>();
+  for (let change = true; change;) {
+    change = false;
+    for (const [id, rangees] of atteintes) {
+      if (!finissent.has(id) && rangees.some((renvois) => renvois.every((cible) => finissent.has(cible)))) {
+        finissent.add(id);
+        change = true;
+      }
+    }
+  }
+  return [...atteintes.keys()].some((id) => !finissent.has(id));
+}
+
 const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObject({
   ...nomDOpRollTable,
   mod: z.number().optional(),
@@ -1592,6 +1630,9 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     // `tirerLaTable` (`engine/ops.ts`) ne rend que les `ops` des rangées, appliquées par `applyOps`. #5650
     if (table.entries.some((r) => r.consequence !== undefined || r.ops.some(estOpDuMonde))) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.',
+    });
+    if (neFinitPas(o.table.id, catalogue())) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.',
     });
     if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
@@ -2864,6 +2905,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   wounds: 'Blessures (ignore BE/PA)',
   fall: 'Chute (hauteur lue dans une table)',
   heal: 'Soin (Blessures rendues)',
+  guerisonComplete: 'Guérison de toutes les Blessures',
   healCaster: 'Soin au lanceur',
   condition: 'Poser un État',
   removeCondition: 'Retirer un État',
@@ -2952,6 +2994,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   etapes: 'Nombre d’Étapes du trajet (voyage)',
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   embuscadeDeRoute: 'Embuscade de la route (voyage)',
+  jourDeRetard: 'Jour de retard du trajet (voyage)',
   montureEnFuite: 'Monture en fuite (voyage)',
   montureRetrouvee: 'Monture retrouvée (voyage)',
   monturePerdue: 'Monture perdue (voyage)',

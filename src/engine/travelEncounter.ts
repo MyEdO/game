@@ -19,11 +19,14 @@
  * Seuls les héros ayant réellement passé un Test comptent (Activités sans Test ignorées).
  */
 import type { TravelActivityResult } from './activities';
-import type { EncounterCategory } from './travelTables';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { isImpressiveSuccess } from './tests';
 import { getTestPolicy } from './testPolicy';
 
-export function stageEncounterCategory(results: readonly TravelActivityResult[]): EncounterCategory | null {
+/** La catégorie d'une table de rencontre d'Étape (`tables.json`, `categorie`). EDOC 08 l.186 */
+export type CategorieDeRencontre = NonNullable<EntreeDuDataset<'effectTables'>['categorie']>;
+
+export function stageEncounterCategory(results: readonly TravelActivityResult[]): CategorieDeRencontre | null {
   const tested = results.filter((r) => r.roll != null);
   if (!tested.length) return null;
   const coeur = getTestPolicy().coeur;

@@ -35,7 +35,7 @@
     { "cle": "intrigue", "titre": "Larcins & Subterfuges (vol, discrétion, jeu, pièges)", "ticket": "#1825" },
     { "cle": "social", "titre": "Interactions sociales (statut, influence, beuverie, mensonge)", "ticket": "#1825" },
     { "cle": "enquete", "titre": "Enquête, Recherche & Pistage", "ticket": "#1825" },
-    { "cle": "deplacement", "titre": "Déplacement & Voyage (hors combat)", "ticket": "#1825" },
+    { "cle": "deplacement", "titre": "Déplacement & Voyage (hors combat)" },
     { "cle": "artisanat", "titre": "Artisanat : fabrication d'objets, de remèdes et de poisons", "ticket": "#1825" },
     { "cle": "combat", "titre": "Combat" },
     { "cle": "traumatisme", "titre": "Traumatisme & Blessures critiques" },

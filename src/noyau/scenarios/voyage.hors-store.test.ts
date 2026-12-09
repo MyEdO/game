@@ -112,8 +112,8 @@ describe('16-voyage — la piste de Federholz mène à l’embuscade du sous-boi
     banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, banc.getState().catalogue).party);
     banc.getState().chargerLeProjet({ scenes: [scenarioConstruit.scene, ...(scenarioConstruit.extraScenes ?? [])], entryId: 'test-voyage-village', worldMap: scenarioConstruit.worldMap!, projet: null });
     banc.getState().partirEnVoyage('r-piste', 'pied');
-    // Aucune péripétie d10 (seuil manqué) ; le péril d'auteur de la piste survient.
-    const pose: PoseDe = (etape) => (etape.kind === 'perilATerre' ? 1 : etape.kind === AUTHOR_PERIL_KIND ? 1 : undefined);
+    // Aucune rencontre du jour (seuil manqué) ; le péril d'auteur de la piste survient.
+    const pose: PoseDe = (etape) => (etape.kind === 'rencontreDeVoyageDuJour' ? 1 : etape.kind === AUTHOR_PERIL_KIND ? 1 : undefined);
     draineCascade(banc.getState, 200, pose);
     expect(banc.getState().travelRecap?.then?.kind).toBe('effects');
     banc.getState().fenetreFermer('recitDeVoyage');

@@ -15,7 +15,7 @@ import type { TravelRecapDay } from './travelFlow';
 export function noteEvent(get: Get, set: Set, event: RecapEvent): string {
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan, evenements: [...(plan.evenements ?? []), event] } });
-  return `${event.title} — ${event.text}`;
+  return event.text === undefined ? event.title : `${event.title} — ${event.text}`;
 }
 
 /** Une SORTIE de jour : recopie les événements du trajet dans le jour clos `jour`, puis les vide. */
