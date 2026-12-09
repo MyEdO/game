@@ -157,7 +157,8 @@
     "localisations": [
       "corps"
     ],
-    "rang": 50
+    "rang": 50,
+    "couvreLeTorse": true
   },
   {
     "id": "epaulieres",
@@ -572,6 +573,12 @@
     "kind": "variante",
     "piece": {
       "id": "brassards"
+    },
+    "dessins": {
+      "epaules": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10,-56C-17.6,-57.6 -19.6,-50 -16,-45.6L-8.6,-49ZM10,-56C17.6,-57.6 19.6,-50 16,-45.6L8.6,-49Z\" fill=\"url(#f-acier)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    },
+    "manches": {
+      "id": "acier-poli"
     }
   },
   {
@@ -581,6 +588,82 @@
     "kind": "variante",
     "piece": {
       "id": "brassards"
+    },
+    "dessins": {
+      "epaules": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10,-56C-17.6,-57.6 -19.6,-50 -16,-45.6L-8.6,-49ZM10,-56C17.6,-57.6 19.6,-50 16,-45.6L8.6,-49Z\" fill=\"#6e482a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "plastron-en-cuir",
+    "type": "garde-robe",
+    "label": "Plastron en cuir",
+    "kind": "variante",
+    "piece": {
+      "id": "plastron"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z\" fill=\"#8a5a34\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-7,-57Q0,-52.4 7,-57L8.6,-53.2Q0,-47.6 -8.6,-53.2Z\" fill=\"#684427\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-52V-35\" stroke=\"#3a2414\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-49h3.6M-1.8,-45h3.6M-1.8,-41h3.6M-1.8,-37.4h3.6\" stroke=\"#e6d2a6\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+    }
+  },
+  {
+    "id": "plastron-en-mailles",
+    "type": "garde-robe",
+    "label": "Plastron en mailles",
+    "kind": "variante",
+    "piece": {
+      "id": "plastron"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-11,-34.6L-12.8,-20.6Q0,-18 12.8,-20.6L11,-34.6Q0,-32.6 -11,-34.6Z\" fill=\"#9a9fa8\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z\" fill=\"#9a9fa8\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-7,-57Q0,-52.4 7,-57L8.6,-53.2Q0,-47.6 -8.6,-53.2Z\" fill=\"#9a9fa8\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-10.6,-50.6Q0,-48 10.6,-50.6M-11.6,-46.6Q0,-44 11.6,-46.6M-11.8,-42.6Q0,-40 11.8,-42.6M-11.4,-38.6Q0,-36 11.4,-38.6M-11.8,-30Q0,-27.6 11.8,-30M-12.2,-26Q0,-23.6 12.2,-26M-7.6,-55Q0,-50.6 7.6,-55\" stroke=\"#4a4e56\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke-dasharray=\"1.1 .9\"/></svg>"
+    }
+  },
+  {
+    "id": "plastron-en-plates",
+    "type": "garde-robe",
+    "label": "Plastron en plates",
+    "kind": "variante",
+    "piece": {
+      "id": "plastron"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z\" fill=\"url(#f-acier)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-7,-57Q0,-52.4 7,-57L8.6,-53.2Q0,-47.6 -8.6,-53.2Z\" fill=\"#c6cad0\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-51V-35M-10.8,-41Q0,-39 10.8,-41\" stroke=\"#3a3e46\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-6.6,-51C-7.8,-47 -7.6,-44 -7,-41.6\" stroke=\"#f4f6f8\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" opacity=\".7\"/></svg>"
+    }
+  },
+  {
+    "id": "tassettes-en-mailles",
+    "type": "garde-robe",
+    "label": "Tassettes en mailles",
+    "kind": "variante",
+    "piece": {
+      "id": "tassettes"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-11,-34.6L-12.8,-20.6Q0,-18 12.8,-20.6L11,-34.6Q0,-32.6 -11,-34.6Z\" fill=\"#9a9fa8\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "tassettes-en-plates",
+    "type": "garde-robe",
+    "label": "Tassettes en plates",
+    "kind": "variante",
+    "piece": {
+      "id": "tassettes"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-11,-34.6L-12.8,-20.6Q0,-18 12.8,-20.6L11,-34.6Q0,-32.6 -11,-34.6Z\" fill=\"#8a8e96\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4.4,-33.4L-5,-20.4M4.4,-33.4L5,-20.4M-12.2,-27Q0,-24.6 12.2,-27\" stroke=\"#3a3e46\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>",
+      "jambes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.6,-3.4L8.4,-36Z\" fill=\"#7a7e86\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-9.6,-12V0H-.4L-1.6,-3.4L-1.5,-12ZM1.6,-12V0H12L10.6,-3.4L9.5,-12Z\" fill=\"#5a5e66\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "brassards-en-mailles",
+    "type": "garde-robe",
+    "label": "Brassards en mailles",
+    "kind": "variante",
+    "piece": {
+      "id": "brassards"
+    },
+    "manches": {
+      "id": "acier"
     }
   },
   {

@@ -64,6 +64,8 @@ const gardeRobe = { type: 'garde-robe' } as const;
 const trappings = { type: 'trappings', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
 const groupes = { type: 'weaponGroups', kind: 'armour', source: SOURCE } as const;
 const traitNaval = { type: 'naval-traits', desc: 'Trait de fixture.' } as const;
+const groupeCuir = { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', matiere: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } } as const;
+const groupeMetal = { ...groupes, id: GROUPE_METAL, label: 'Métal de test', matiere: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } } as const;
 const mutation = { id: 'combattant-mutation', type: 'mutations', label: 'Mutation de test', kind: 'physique', desc: 'Mutation de fixture.' } as const;
 
 const cat = catalogueDeTest({
@@ -128,8 +130,8 @@ const cat = catalogueDeTest({
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'weaponGroups.json': [
-    { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', matiere: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } },
-    { ...groupes, id: GROUPE_METAL, label: 'Métal de test', matiere: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } },
+    groupeCuir,
+    groupeMetal,
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
   'materials.json': [
@@ -335,8 +337,6 @@ describe('porteeDuCombattant', () => {
     const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
     const equipe = heros({ items: [armureDeCuir] });
     expect(pieces(equipe, cat)).toEqual(attendues);
-    expect(porteeDuCombattant(equipe, cat)!.portees.filter((p) => p.cle.champ === 'piece').map((p) => p.groupeDArmure))
-      .toEqual([GROUPE_CUIR, GROUPE_CUIR]);
     expect(pieces(heros({ items: [{ ...armureDeCuir, teinte: 'teinte-personnelle' }] }), cat))
       .toEqual(attendues.map((p) => ({ ...p, teinte: 'teinte-personnelle' })));
   });
@@ -348,11 +348,33 @@ describe('porteeDuCombattant', () => {
     ]);
   });
 
+  describe('les variantes de pièces du Groupe d’armure (#6485)', () => {
+    const VESTE_DE_METAL = 'combattant-veste-de-metal' as Id<'gardeRobe', 'variante'>;
+    const VESTE_DE_TENUE = 'combattant-veste-de-tenue' as Id<'gardeRobe', 'variante'>;
+    const varie = catalogueDeTest({ ...livreDe(cat),
+      'weaponGroups.json': [groupeCuir, { ...groupeMetal, variantesPieces: { [PIECE_VESTE]: { id: VESTE_DE_METAL } } }],
+      'garde-robe.json': [
+        ...cat['garde-robe.json'].map((e) => (e.kind === 'tenue' && e.id === TENUE ? { ...e, variantesPieces: { [PIECE_VESTE]: { id: VESTE_DE_TENUE } } } : e)),
+        { ...gardeRobe, id: VESTE_DE_METAL, kind: 'variante', label: 'Veste de métal de test', piece: { id: PIECE_VESTE } },
+        { ...gardeRobe, id: VESTE_DE_TENUE, kind: 'variante', label: 'Veste de tenue de test', piece: { id: PIECE_VESTE } },
+      ] });
+    const nu = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
+
+    it('une armure porte chaque pièce sous la variante qu’en nomme son Groupe, armure de statbloc comprise, et la pièce elle-même sans elle', () => {
+      expect(pieces(heros({ items: [armureDeMetal] }), varie).map((p) => p.piece)).toEqual([VESTE_DE_METAL]);
+      expect(pieces({ ...nu, armour: { ...nu.armour, corps: 3 } }, varie).map((p) => p.piece)).toEqual([VESTE_DE_METAL]);
+      expect(pieces(heros({ items: [armureDeCuir] }), varie).map((p) => p.piece)).toEqual([PIECE_VESTE, PIECE_MANCHE]);
+    });
+
+    it('la variante qu’en porte la tenue de sa carrière l’emporte sur celle du Groupe', () => {
+      expect(pieces(heros({ career: CARRIERE, items: [armureDeMetal] }), varie).filter((p) => p.par === armureDeMetal.trappingId).map((p) => p.piece)).toEqual([VESTE_DE_TENUE]);
+    });
+  });
+
   it('montre l’armure de statbloc déclarée portée au palier atteint, à défaut d’armure équipée', () => {
     const nu = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
     const c = { ...nu, armour: { ...nu.armour, corps: 3 } };
     expect(pieces(c, cat)).toEqual([{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }]);
-    expect(porteeDuCombattant(c, cat)!.portees.find((p) => p.cle.id === PIECE_VESTE)?.groupeDArmure).toBe(GROUPE_METAL);
     expect(pieces({ ...c, appearanceOverride: { armurePortee: false } }, cat)).toEqual([]);
     expect(pieces({ ...c, items: [armureDeCuir] }, cat).map((p) => p.teinte)).toEqual([TEINTE_CUIR, TEINTE_CUIR]);
   });

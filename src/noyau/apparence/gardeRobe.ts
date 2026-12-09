@@ -5,6 +5,8 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-robe';
+import { couleurDe } from '../../data/schemas/catalogue/apparences';
+import type { Slot } from '../../lib/palette';
 import type { CorpsDeRaceId, CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/garde-robe';
 import type { Allure } from '../../data/schemas/defs/raceAppearance';
 import { garanti } from '../../lib/garanti';
@@ -86,27 +88,37 @@ export function dessinDeLaCoiffure({ id }: { id: string }, cat: Catalogue = cata
   return { ...(svg === undefined ? {} : { svg, sommet }), rase: rase ?? false };
 }
 
+/** La couleur des bras : un emplacement de palette, ou une couleur `#rrggbb` du nuancier. MyEdO/game#6485 */
+export type CouleurDesManches = Slot | { couleur: string };
+
+/** Les `manches` d'une ligne de la garde-robe, leur couleur du nuancier résolue sous `cat` (`couleurDe`). */
+const couleurDesManches = (manches: LigneDeGardeRobe<'piece'>['manches'], cat: Catalogue): CouleurDesManches | undefined =>
+  manches === undefined || typeof manches === 'string' ? manches : { couleur: garanti(couleurDe(manches.id, cat), manches.id, 'couleur du nuancier').color };
+
 /** Le dessin d'une pièce portée sur le pion : ses dessins par partie du corps, ses coupes par allure (#6485) et le
  *  sommet de son dessin de la tête, ceux de la variante qui a des dessins, sinon ceux de sa pièce ; les points qu'il offre et la taille de l'emblème, ceux de la variante qui en porte, sinon ceux de
- *  sa pièce sous une variante sans dessin ; son rang, qu'elle couvre le torse, la couleur de ses manches et de ses mains
- *  et le point où elle se pose, ceux de sa pièce. */
-export type DessinDeLaPiece = Pick<LigneDeGardeRobe<'piece'>, 'rang' | 'dessins' | 'allures' | 'sommet' | 'couvreLeTorse' | 'manches' | 'mains' | 'points' | 'tailleDeLEmbleme' | 'pose'>;
+ *  sa pièce sous une variante sans dessin ; la couleur de ses manches (`couleurDesManches`), celle de la variante qui en
+ *  déclare, sinon celle de sa pièce ; son rang, qu'elle couvre le torse, la couleur de ses mains et le point où elle se
+ *  pose, ceux de sa pièce. */
+export type DessinDeLaPiece = Pick<LigneDeGardeRobe<'piece'>, 'rang' | 'dessins' | 'allures' | 'sommet' | 'couvreLeTorse' | 'mains' | 'points' | 'tailleDeLEmbleme' | 'pose'> & { manches?: CouleurDesManches };
 
 /** Le dessin de la pièce ou de la variante `id` de la garde-robe (`pieceRacine`). MyEdO/game#6455 */
 export function dessinDeLaPiece({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaPiece {
   const { rang, dessins, allures, sommet, couvreLeTorse, manches, mains, points, tailleDeLEmbleme, pose } = garanti(pieceRacine(id, cat), id, 'pièce de la garde-robe');
   const variante = varianteDePiece(id, cat);
   const dessin = variante?.dessins ? { dessins: variante.dessins, allures: variante.allures, sommet: variante.sommet } : { dessins, allures, sommet, points, tailleDeLEmbleme };
-  return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, manches, mains, pose }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
+  return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, manches: couleurDesManches(variante?.manches ?? manches, cat), mains, pose }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
 }
 
-/** Le dessin d'un corps de race : ses dessins par partie, ses flancs, la couleur de ses bras et de ses mains, et ses griffes. */
-export type DessinDuCorpsDeRace = Pick<LigneDeGardeRobe<'corps-de-race'>, 'dessins' | 'flancs' | 'manches' | 'mains' | 'griffes'>;
+/** Le dessin d'un corps de race : ses dessins par partie, ses flancs, la couleur de ses bras (`couleurDesManches`) et de
+ *  ses mains, et ses griffes. */
+export type DessinDuCorpsDeRace = Pick<LigneDeGardeRobe<'corps-de-race'>, 'dessins' | 'flancs' | 'mains' | 'griffes'> & { manches?: CouleurDesManches };
 
 /** Le dessin du corps de race `corps` de la garde-robe. MyEdO/game#6464 */
 export function dessinDuCorpsDeRace({ id }: { id: CorpsDeRaceId }, cat: Catalogue = catalogueDuProcessus()): DessinDuCorpsDeRace {
   const { dessins, flancs, manches, mains, griffes } = garanti(ligneDeGardeRobe('corps-de-race', id, cat), id, 'corps de race de la garde-robe');
-  return { dessins, flancs, ...(manches && { manches }), ...(mains && { mains }), ...(griffes && { griffes }) };
+  const bras = couleurDesManches(manches, cat);
+  return { dessins, flancs, ...(bras && { manches: bras }), ...(mains && { mains }), ...(griffes && { griffes }) };
 }
 
 /** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), la coiffure que porte chaque sexe et
