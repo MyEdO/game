@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { peutTenterLEpreuve, combattreEnAuto, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
+import { voiesTentables, combattreEnAuto, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { EPREUVES } from '../jeu';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
@@ -71,12 +71,12 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
 
   it('désarmer : chaque héros jette la meilleure des voies qu’il peut tenter, qui n’en tente aucune ne la tente pas (LDB 09 l.30 ; EDOC 08 l.27)', () => {
     const [soldat, chasseur] = groupe();
-    expect(peutTenterLEpreuve(soldat, DESARMER.flux)).toBe(false);
-    expect(peutTenterLEpreuve(soldat, FOUILLE.flux)).toBe(true);
+    expect(voiesTentables(soldat, DESARMER.flux)).toEqual([]);
+    expect(voiesTentables(soldat, FOUILLE.flux).map((v) => v.skill?.id)).toEqual(['perception']);
     expect(jouerLEpreuve([chasseur], DESARMER, 1)).toMatchObject({ testeur: chasseur.id, competence: 'Piégeage' });
     const crocheteur = groupe()[0];
     crocheteur.skills.push({ id: 'crochetage', characteristic: 'dexterite', advances: 20 });
-    expect(peutTenterLEpreuve(crocheteur, DESARMER.flux)).toBe(true);
+    expect(voiesTentables(crocheteur, DESARMER.flux).map((v) => v.skill?.id)).toEqual(['crochetage']);
     expect(jouerLEpreuve([crocheteur], DESARMER, 1)).toMatchObject({ testeur: crocheteur.id, competence: 'Crochetage' });
     const lesDeux = groupe()[1];
     lesDeux.skills.push({ id: 'crochetage', characteristic: 'dexterite', advances: 60 });

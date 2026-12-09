@@ -243,7 +243,7 @@ export const DESTINATIONS: readonly Destination[] = [
  *  (`Destination.or`) prise sur la bourse de l'expédition. */
 export type Consequence = { type: 'combat'; adversaires: readonly string[] } | { type: 'bourse'; part: number };
 /** Une action à jet d'une salle à choix : son geste, la question au socle, son épreuve (le héros choisi jette la
- *  meilleure des voies qu'il peut tenter, `peutTenterLEpreuve`), ce que disent sa réussite et son échec, et la
+ *  voie choisie parmi celles qu'il peut tenter, `voiesTentables`, sinon la meilleure), ce que disent sa réussite et son échec, et la
  *  conséquence de l'échec. */
 export interface ActionAJet { libelle: string; question: string; epreuve: Epreuve; reussite: string; echec: string; consequence?: Consequence }
 /** Une salle à choix jouée par le noyau (`jouerLEpreuve`) : son titre, son annonce, ses actions à jet, « passer », et
