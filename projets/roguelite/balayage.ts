@@ -31,6 +31,7 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
+import { bilanDesCombats } from '../../src/hote/combat';
 import { combattreEnAuto, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, refLabel, suivreLePlan, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
@@ -71,14 +72,15 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
     if (auPalier) console.log(`${d.id} : ${groupes.map((g) => g.map((c) => `${c.career}${c.careerLevel}`).join('+')).join(' · ')}`);
     for (const [genre, liste] of [['meute', d.meutes], ['élite', d.elites], ['maître', [d.boss]]] as const) {
       for (const ennemis of liste) {
-        let v = 0, imp = 0, courts = 0, morts = 0; const t0 = Date.now();
-        for (let i = 0; i < N; i++) {
-          const g = groupes[i];
+        const t0 = Date.now();
+        const issues = groupes.map((g, i) => {
           const r = combattreEnAuto(g, ennemis, 9000 + i, d);
-          if (r.issue === 'victoire') v++; if (r.issue === 'impasse') imp++; if (r.pas.length < 5) courts++; morts += r.morts.length;
           if (r.groupe.length + r.morts.length < g.length) console.log('   groupe rendu incomplet', r.issue, r.groupe.length, r.morts.length);
-        }
-        console.log(`${d.id} ${genre} ${ennemis.map(nomDeCreature).join('+')} : ${v}/${N} victoires, ${imp} impasses, ${courts} courts, ${morts} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
+          return r;
+        });
+        const { victoires, impasses, parCamp } = bilanDesCombats(issues);
+        const courts = issues.filter((r) => r.pas.length < 5).length;
+        console.log(`${d.id} ${genre} ${ennemis.map(nomDeCreature).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.heros?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
       }
     }
   }
