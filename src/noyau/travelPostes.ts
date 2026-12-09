@@ -449,11 +449,11 @@ export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
 }
 
 /** Joue le Flow de donnée `flow` du voyage sous la cascade du jour, à moins qu'il ne s'ouvre pas (`refusDOuvrirLeFlow`) :
- *  rend ce refus, `null` s'il se joue. */
-function jouerLeFlowDuVoyage(get: Get, set: Set, flow: Flow, label: string): string | null {
-  const refus = refusDOuvrirLeFlow(get(), flow);
-  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label));
-  return refus;
+ *  rend les lignes du journal, l'annonce de ce qui le porte puis ce refus. */
+function jouerLeFlowDuVoyage(get: Get, set: Set, flow: Flow | undefined, label: string, annonce?: string): EntreeDuJournal[] {
+  const refus = flow ? refusDOuvrirLeFlow(get(), flow) : null;
+  if (flow && !refus) jouerFlowEntier(runFlow(get, set, flow, label));
+  return [annonce, refus].flatMap((texte) => (texte ? [ligneDeTexte(texte)] : []));
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -681,8 +681,7 @@ export const TABLES = {
     etapeOrientation: (get, set) => {
       const plan = garanti(get().travelPlan, 'etapeOrientation', 'trajet en cours');
       const { orientation } = profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, get().catalogue);
-      const refus = jouerLeFlowDuVoyage(get, set, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation'));
-      return { applique: refus ? [ligneDeTexte(refus)] : [] };
+      return { applique: jouerLeFlowDuVoyage(get, set, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation')) };
     },
     /** EDOC 08 l.182-233 */
     etapeRencontre: (get, set, step) => {
@@ -691,8 +690,7 @@ export const TABLES = {
       const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
       const evenement = noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] });
-      const refus = entree.consequence ? jouerLeFlowDuVoyage(get, set, entree.consequence, entree.label) : null;
-      const j: EntreeDuJournal[] = (refus ? [evenement, refus] : [evenement]).map((texte) => ligneDeTexte(texte));
+      const j = jouerLeFlowDuVoyage(get, set, entree.consequence, entree.label, evenement);
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           const sortie: Applique = [];
