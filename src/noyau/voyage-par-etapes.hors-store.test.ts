@@ -5,7 +5,7 @@
  * leurs péripéties (LDB 51 l.208).
  */
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
 import { avecLesTables } from './noyau.testkit';
@@ -308,10 +308,10 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     banc.setState({ party: [hilda(), otto()] });
     partir();
     const test = jusquAuTestDOrientation();
-    expect([test.actorId, test.candidates?.map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
+    expect([test.actorId, candidatsDuTest(get()).map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
     get().jetRegler('test', 'testeur', 'h');
     expect(get().pendingTest?.actorId).toBe('h');
-    // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30, soutenue par Otto) échoue.
+    // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30) échoue. LDB 12 l.189
     jeterLeTest(50);
     expect(get().travelPlan?.etapes).toBe(3);
   });
