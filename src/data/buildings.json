@@ -66,7 +66,7 @@
     "id": "ouvrage",
     "type": "buildings",
     "label": "Ouvrage fortifié",
-    "maison": "rempart, tour ou porterie : une maçonnerie à ciel ouvert, couronnée de son parapet crénelé, que nulle toiture ne coiffe."
+    "maison": "rempart, tour, porterie ou voûte de passage : une maçonnerie à ciel ouvert, couronnée de son parapet crénelé quand ses façades en portent un, que nulle toiture ne coiffe."
   },
   {
     "id": "taverne",

@@ -168,8 +168,8 @@ function peindre(scene: Scene, ctx: ContexteDuPointeur, trait: Extract<GesteEnCo
 const rectangle = (p: Pt): EffetDuPointeur => ({ geste: { sorte: 'rectangle', depart: p, rect: { x: p.x, y: p.y, w: 1, h: 1 } } });
 
 /** L'appui de l'outil de sélection : une façade sous le point, la façade posée sur l'arête en action « façade » (de
- *  l'apparence préréglée du crénelage, sur le corps actif, sinon sur un corps neuf du premier type de bâtiment à ciel
- *  ouvert du catalogue, `buildings.json › roofMaterial` absent), la chose désignée sous la case en mode architecture ; hors de lui, une arête de mur proche l'emporte sur la case. Une
+ *  l'apparence préréglée du crénelage, sur le corps actif, sinon sur un corps neuf du type
+ *  `defauts-de-compilation.json › ouvrage`), la chose désignée sous la case en mode architecture ; hors de lui, une arête de mur proche l'emporte sur la case. Une
  *  chose désignée sous la case ouvre son déplacement ; sans elle, une case des ponts d'un navire désigne son entité
  *  (`provenanceDesNavires`), sans la déplacer. */
 function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): EffetDuPointeur {
