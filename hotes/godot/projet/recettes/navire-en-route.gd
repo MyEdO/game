@@ -5,10 +5,11 @@ extends SceneTree
 ## des échantillons servi (`ARETE.servir_le_fige`), une coque à flottaison et un décor qu'elle emporte, tous deux sous la
 ## base du figé, et un combattant à bord. Reposée ailleurs et virée d'un quart de tour, la coque glisse de sa pose de
 ## départ T0 à sa pose d'arrivée T1 (`MontageDesModeles.glissement`) : à mi-glissement, elle est entre les deux, à
-## T(t) ; le combattant emporté (`Combattant.suivre`) et le décor emporté y sont à T(t) · T0⁻¹ appliquée à leur
-## départ, sa mer n'est pas rebordée ; suivre une seconde fois le même glissement ne relance pas le trajet du
-## combattant. À l'arrivée, la coque est à T1, le combattant sur sa case, le décor à sa pose servie, et la mer est
-## rebordée (`VolumeDeScene.border_la_mer`).
+## T(t), l'interpolée de T0 à T1 ; le combattant emporté (`Combattant.suivre`) et le décor emporté y sont à T(t) · T0⁻¹
+## appliquée à leur départ (l'arc du virage, pas la corde), sa mer n'est pas rebordée ; suivre une seconde fois le même
+## glissement ne relance pas le trajet du combattant. À l'arrivée, la coque est à T1, le combattant sur sa case, son
+## nœud sans tour et son modèle tourné du virage une seule fois, le décor à sa pose servie, et la mer est rebordée
+## (`VolumeDeScene.border_la_mer`).
 ##
 ## Rendu réel, sous chacun des deux rendus : `node hotes/godot/construire.mjs --rendus`.
 
@@ -81,33 +82,37 @@ func _en_route(volume: VolumeDeScene, modeles: MontageDesModeles, scene: Node3D)
 	_verifier(g != null, "la coque reposée ailleurs glisse")
 	if g == null:
 		return
-	_verifier(coque.transform.is_equal_approx(t0) and g.au(0.0).is_equal_approx(t0), "le glissement part de la pose placée T0")
-	_verifier(montes[NAVIRE].scene == coque, "le virage ne remonte pas la coque")
-	var t1 := g.au(1.0)
+	_verifier(coque.transform.is_equal_approx(t0), "le glissement part de la pose placée T0")
+	_verifier(montes[NAVIRE].scene == coque and modeles.coque(NAVIRE) == coque, "le virage ne remonte pas la coque")
+	var t1: Transform3D = modeles.call("_transformee", NAVIRE, modeles.get("_servis")[NAVIRE])
 	var porte := t1 * t0.affine_inverse()
 	var arrivee := porte * depart
 	combattant.montrer(c, arrivee, false, null, null, METRES_PAR_CASE)
-	combattant.suivre(g)
+	var tenue: Basis = (combattant.get("_montage") as Node3D).global_basis
+	combattant.suivre(coque, g)
 	var trajet := combattant.trajet_en_cours()
-	combattant.suivre(g)
+	combattant.suivre(coque, g)
 	_verifier(trajet != null and combattant.trajet_en_cours() == trajet, "un second effet du même porteur pendant le même glissement ne relance rien")
 
-	if not await _attendre(func() -> bool: return g.avance >= 0.4, "la mi-course du glissement"):
+	if not await _attendre(func() -> bool: return g.get_total_elapsed_time() >= 0.4 * Combattant.DUREE_DEPLACEMENT_S, "la mi-course du glissement"):
 		return
-	var w := g.avance
-	var a_mi := g.au(w)
-	_verifier(w < 1.0 and coque.transform.is_equal_approx(a_mi), "à mi-glissement (%.2f) la coque est à T(t)" % w)
+	var w := g.get_total_elapsed_time() / Combattant.DUREE_DEPLACEMENT_S
+	var a_mi := coque.transform
+	_verifier(w < 1.0 and a_mi.is_equal_approx(t0.interpolate_with(t1, w)), "à mi-glissement (%.2f) la coque est à T(t) : %s, attendu %s" % [w, a_mi, t0.interpolate_with(t1, w)])
 	_verifier(a_mi.origin.distance_to(t0.origin) > EPSILON and a_mi.origin.distance_to(t1.origin) > EPSILON, "à mi-glissement la coque est entre T0 et T1")
 	var mi := a_mi * t0.affine_inverse()
 	_verifier(combattant.position.distance_to(mi * depart) < EPSILON, "le combattant emporté à T(t)·T0⁻¹·départ : %s, attendu %s" % [combattant.position, mi * depart])
 	_verifier(decor.transform.origin.distance_to((mi * d0).origin) < EPSILON, "le décor emporté à T(t)·T0⁻¹·départ : %s, attendu %s" % [decor.transform.origin, (mi * d0).origin])
 	_verifier(volume.get("_coques")[NAVIRE] == bordee, "pendant le glissement, la mer garde son bord")
 
-	if not await _attendre(func() -> bool: return modeles.glissement(NAVIRE) == null and not combattant.se_deplace(), "la fin du glissement"):
+	if not await _attendre(func() -> bool: return (modeles.get("_tweens") as Dictionary).is_empty() and not combattant.se_deplace(), "la fin du glissement"):
 		return
 	_verifier(coque.transform.is_equal_approx(t1), "à l'arrivée la coque est à T1")
 	_verifier(combattant.position.distance_to(arrivee) < EPSILON, "à l'arrivée le combattant est sur sa case : %s, attendu %s" % [combattant.position, arrivee])
+	var tourne := porte.basis.orthonormalized() * tenue
+	_verifier(combattant.basis.is_equal_approx(Basis.IDENTITY) and (combattant.get("_montage") as Node3D).global_basis.is_equal_approx(tourne), "à l'arrivée le combattant n'a de tour que celui de son modèle, du virage une fois : %s, attendu %s" % [(combattant.get("_montage") as Node3D).global_basis, tourne])
 	_verifier(decor.transform.origin.distance_to((porte * d0).origin) < EPSILON, "à l'arrivée le décor est à sa pose servie : %s, attendu %s" % [decor.transform.origin, (porte * d0).origin])
+	_verifier(coque.get_children().all(func(n: Node) -> bool: return not n is RemoteTransform3D), "à l'arrivée la coque ne porte plus rien")
 	_verifier(volume.get("_coques")[NAVIRE] != bordee, "à l'arrivée la mer est rebordée par la coque")
 	print("[navire-en-route] mi-glissement à %.2f, coque de %s à %s" % [w, t0.origin, t1.origin])
 

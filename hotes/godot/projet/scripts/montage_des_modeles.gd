@@ -11,8 +11,8 @@
 ## `VolumeDeScene.COUCHE_DES_LUMINAIRES`), ce que son modèle porte sous `NOEUD_EMISSIF` luisant alors (`_allumer`) ;
 ## retirée quand le regard retire sa case ou lève la nappe de toit qui la porte (`case`, `nappe`, `_retirer`). Une
 ## pose dont seul le lieu change se repose sans se recharger, d'un coup ; celles qui ne sont plus servies se retirent.
-## Une coque à flottaison déjà placée dont la pose change y glisse (`Glissement`, en `Combattant.DUREE_DEPLACEMENT_S`), sa mer
-## bordée à l'arrivée ; un décor que son navire emporte (`navire`, `PoseDeDecorServie`) suit ce glissement. Chacune
+## Une coque à flottaison déjà placée dont la pose change y glisse (`glissement`, en `Combattant.DUREE_DEPLACEMENT_S`), sa mer
+## bordée à l'arrivée ; un décor que son navire emporte (`navire`, `PoseDeDecorServie`) suit ce glissement (`porter`). Chacune
 ## se voile par la vision du groupe que le volume tient (`VolumeDeScene.voile`, `MontageDeVehicule.voiler`), case
 ## par case.
 ## Un décor que la saison change (`palette`, `caches`) se remonte quand son corps change, ceux qu'elle ne change pas
@@ -44,9 +44,9 @@ var _montes: Dictionary = {}
 var _servis: Dictionary = {}
 var _reperes: Dictionary = {}
 var _places: Dictionary = {}
-## Par clé de coque, son glissement en cours (`Glissement`) ; par clé de pose, le tween qui la fait glisser.
-var _en_route: Dictionary = {}
+## Par clé de pose, le tween qui la fait glisser, coque ou décor emporté ; par clé de décor emporté, son porteur (`porter`).
 var _tweens: Dictionary = {}
+var _porteurs: Dictionary = {}
 ## Les décors revenus à leur recette, d'un index de `modeles` au suivant.
 var _decors_retablis: Dictionary = {}
 var _index_des_decors: Dictionary = MontageDeComposition.modeles
@@ -141,9 +141,31 @@ func _exit_tree() -> void:
 	_montes.clear()
 
 
-## Le glissement en cours de la coque `cle` (`Glissement`), `null` posée.
-func glissement(cle: String) -> Glissement:
-	return _en_route.get(cle)
+## Le tween qui fait glisser la coque `cle` (`_glisser`), `null` posée.
+func glissement(cle: String) -> Tween:
+	return _tweens.get(cle)
+
+
+## La scène du modèle posé de la coque `cle`.
+func coque(cle: String) -> Node3D:
+	return _montes[cle].scene
+
+
+## Le porteur de `mobile` sur la scène `scene` d'une coque : un `RemoteTransform3D` enfant d'elle, posé où `mobile` se
+## tient, qui lui pousse sa place et son orientation tant qu'il vit, jamais son échelle ; `lacher` le libère.
+static func porter(scene: Node3D, mobile: Node3D) -> RemoteTransform3D:
+	var porteur := RemoteTransform3D.new()
+	porteur.update_scale = false
+	scene.add_child(porteur)
+	porteur.global_transform = mobile.global_transform
+	porteur.remote_path = porteur.get_path_to(mobile)
+	return porteur
+
+
+## Le porteur `porteur` (`porter`) libéré, s'il vit encore : la scène de sa coque retirée l'a libéré avec elle.
+static func lacher(porteur: Variant) -> void:
+	if is_instance_valid(porteur):
+		porteur.free()
 
 
 ## Les clés des poses dont le modèle est posé.
@@ -211,7 +233,7 @@ func _placer(cle: String, scene: Node3D) -> void:
 ## métrique du plateau, le +Z de son repère tourné vers son cap, son origine au point de la carte de la pose, à la
 ## hauteur de son pied.
 func _transformee(cle: String, servie: Dictionary) -> Transform3D:
-	return Glissement.poser(_repere_a_l_echelle(cle), MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[servie.cap]), _origine(servie))
+	return _repere_a_l_echelle(cle).rotated(Vector3.UP, MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[servie.cap])).translated(_origine(servie))
 
 
 ## Le repère de la scène nue de la pose `cle`, à l'échelle métrique du plateau.
@@ -226,65 +248,47 @@ func _origine(servie: Dictionary) -> Vector3:
 
 
 ## Si la scène `scene` de la pose `cle`, déjà placée, glisse vers sa pose servie : une coque à flottaison, de là où elle
-## est (son glissement en cours repris) jusqu'à elle, en `Combattant.DUREE_DEPLACEMENT_S`, sa mer bordée à l'arrivée ; un
-## décor que son navire emporte (`navire`), avec le glissement en cours de ce navire (`Glissement.porter`). Toute autre
+## est (son glissement en cours repris) jusqu'à elle, en `Combattant.DUREE_DEPLACEMENT_S`, par le tween de sa transformée
+## (rotation au plus court), sa mer bordée à l'arrivée ; un décor que son navire emporte (`navire`), porté par sa coque
+## (`porter`) le temps qui reste à son glissement (`MiseEnPage.duree_restante`), puis posé à sa pose servie. Toute autre
 ## pose se place d'un coup.
 func _glisser(cle: String, scene: Node3D) -> bool:
 	var servie: Dictionary = _servis[cle]
 	if not _places.has(cle):
 		return false
 	if servie.has("flottaison"):
-		var courant: Glissement = _en_route.get(cle)
-		var place: Dictionary = _places[cle]
-		var lacet := courant.lacet(courant.avance) if courant != null else MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[place.cap])
-		var origine := courant.origine(courant.avance) if courant != null else _origine(place)
-		var g := Glissement.new(_repere_a_l_echelle(cle), lacet, origine, MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[servie.cap]), _origine(servie))
 		_arreter(cle)
-		_en_route[cle] = g
 		_places[cle] = servie
 		var tween := create_tween()
-		tween.tween_method(_porter_la_coque.bind(scene, g), 0.0, 1.0, Combattant.DUREE_DEPLACEMENT_S)
-		tween.tween_callback(_arriver.bind(cle, g))
+		tween.tween_property(scene, "transform", _transformee(cle, servie), Combattant.DUREE_DEPLACEMENT_S)
+		tween.tween_callback(_arriver.bind(cle, tween))
 		_tweens[cle] = tween
 		return true
-	var navire: Glissement = _en_route.get(servie.get("navire", ""))
+	var navire: Tween = glissement(servie.get("navire", ""))
 	if navire == null:
 		return false
-	var depart := scene.transform
-	var arrivee := _transformee(cle, servie)
-	var avance := navire.avance
 	_arreter(cle)
 	_places[cle] = servie
+	_porteurs[cle] = porter(coque(servie.navire), scene)
 	var tween := create_tween()
-	tween.tween_method(_porter_le_decor.bind(scene, navire, avance, depart, arrivee), avance, 1.0, Combattant.DUREE_DEPLACEMENT_S * (1.0 - avance))
-	tween.tween_callback(_decor_arrive.bind(cle, tween))
+	tween.tween_interval(MiseEnPage.duree_restante(Combattant.DUREE_DEPLACEMENT_S, navire.get_total_elapsed_time()))
+	tween.tween_callback(_decor_arrive.bind(cle, scene, _transformee(cle, servie), tween))
 	_tweens[cle] = tween
 	return true
 
 
-## La scène `scene` d'une coque à l'avance `avance` de son glissement `g`.
-func _porter_la_coque(avance: float, scene: Node3D, g: Glissement) -> void:
-	g.avance = avance
-	scene.transform = g.au(avance)
-
-
-## La scène `scene` d'un décor emporté par le glissement `g` depuis l'avance `depuis` (`Glissement.porter`), de sa
-## transformée `depart` à `arrivee`, à l'avance `w`.
-func _porter_le_decor(w: float, scene: Node3D, g: Glissement, depuis: float, depart: Transform3D, arrivee: Transform3D) -> void:
-	scene.transform = arrivee if w >= 1.0 else g.porter(w, depuis, depart, arrivee)
-
-
-## Le glissement du décor `cle` par `tween` arrivé : s'il est toujours le sien, oublié.
-func _decor_arrive(cle: String, tween: Tween) -> void:
-	if _tweens.get(cle) == tween:
-		_tweens.erase(cle)
-
-
-## Le glissement `g` de la coque `cle` arrivé : s'il est toujours le sien, sa mer bordée.
-func _arriver(cle: String, g: Glissement) -> void:
-	if _en_route.get(cle) != g:
+## Le décor `cle` emporté par `tween` arrivé : s'il est toujours le sien, lâché par sa coque et posé à `arrivee`.
+func _decor_arrive(cle: String, scene: Node3D, arrivee: Transform3D, tween: Tween) -> void:
+	if _tweens.get(cle) != tween:
 		return
-	_en_route.erase(cle)
+	_arreter(cle)
+	scene.transform = arrivee
+
+
+## Le glissement `tween` de la coque `cle` arrivé : s'il est toujours le sien, sa mer bordée.
+func _arriver(cle: String, tween: Tween) -> void:
+	if _tweens.get(cle) != tween:
+		return
 	_tweens.erase(cle)
 	_border(cle)
 
@@ -295,7 +299,8 @@ func _arreter(cle: String) -> void:
 	if tween != null:
 		tween.kill()
 	_tweens.erase(cle)
-	_en_route.erase(cle)
+	lacher(_porteurs.get(cle))
+	_porteurs.erase(cle)
 
 
 ## Chaque mesh du modèle de la pose `cle` sur la couche des luminaires si elle éclaire (`luminaire`), que la lampe d'un
