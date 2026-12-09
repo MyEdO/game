@@ -91,7 +91,7 @@ import {
   capsSolid,
   capsSolidDirect,
   DECK_THICKNESS_M,
-  METRES_PER_LEVEL,
+  hauteurLibreSousLaVoute,
   roofMaterial,
   solDuTerrain,
   horsCarteVuDeHaut,
@@ -334,8 +334,9 @@ export type FaceDuMotif = keyof MotifDeTerrain;
  *  coiffe un bloc plein (`capsSolidDirect`) ; pour une case posée par un navire dessiné, `coques`, le pont le plus bas
  *  au-dessus de sa cale, sa coque dessinée remplaçant ses flancs dessous ; pour le plancher d'une autre couche haute,
  *  le dessous de ce qui surplombe : la dalle d'un tablier (`DECK_THICKNESS_M`), ou, sur un passage que borde une masse
- *  pleine (`capsSolid`), sa maçonnerie descendue jusqu'à un étage (`METRES_PER_LEVEL`) au-dessus du sol du passage, la hauteur
- *  d'un cavalier sous la voûte d'une porte d'enceinte (#6529).
+ *  pleine (`capsSolid`), sa maçonnerie descendue jusqu'à la hauteur libre de sa voûte
+ *  (`hauteurLibreSousLaVoute`) au-dessus du sol du passage : un étage par défaut, la hauteur d'un cavalier sous la voûte
+ *  d'une porte d'enceinte (#6529), celle de son type de bâtiment sinon (#6532).
  *  `sous` est la case montrée dessous, dans sa colonne, quand elle surplombe ; `navire`, l'id du navire dont un pont
  *  la pose (`provenanceDesNavires`), absent hors des ponts. MyEdO/game#6518 */
 export interface CaseEnVue { z: number; terrain: string; teintes: [clair: string, sombre: string]; bati: boolean; hauteurM: number; piedM: number; vue: 1 | 2; appareil: string | null; pente: PenteEnVue | null; sous: CaseEnVue | null; navire?: string }
@@ -900,7 +901,7 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
     if (coque !== undefined || rang === 0 || capsSolidDirect(scene, x, y, z, cat)) return { ...montre, piedM: coque ?? 0, sous: null };
     const sous = caseSous(x, y, z);
     const dalle = sol.hauteurM - DECK_THICKNESS_M;
-    return { ...montre, piedM: sous && capsSolid(scene, x, y, z, cat) ? Math.min(dalle, sous.hauteurM + METRES_PER_LEVEL) : dalle, sous };
+    return { ...montre, piedM: sous && capsSolid(scene, x, y, z, cat) ? Math.min(dalle, sous.hauteurM + hauteurLibreSousLaVoute(scene, x, y, z, cat)) : dalle, sous };
   };
   const cases = Array.from({ length: w * h }, (_, i) => caseSous(i % w, Math.floor(i / w), Infinity));
   const n = scene.layers.length;

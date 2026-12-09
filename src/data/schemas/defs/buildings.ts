@@ -31,6 +31,7 @@ const doc = document(
   {
     roofMaterial: ref('material', undefined, 'roof').optional(),
     features: z.array(ref('prop', { anchor: nommerNoeud(buildingAnchorSchema, { nom: 'ancrage' }) })).optional(),
+    hauteurLibreM: z.number().positive().optional(),
   },
   {
     roofMaterial: {
@@ -40,6 +41,10 @@ const doc = document(
     features: {
       label: 'Ornements d’identité',
       hint: 'Décors qui font reconnaître le type au premier coup d’œil (clocheton, cheminée, enseigne, étal) : une entrée du catalogue de décor et son ancrage sur le bâtiment',
+    },
+    hauteurLibreM: {
+      label: 'Hauteur libre sous voûte',
+      hint: 'En mètres : la hauteur du passage qu’une voûte d’un corps de ce type couvre ; absente, un étage',
     },
   },
   {
