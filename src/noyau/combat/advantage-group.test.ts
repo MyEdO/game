@@ -1,3 +1,5 @@
+import { poserLElan } from '../../engine/elan';
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import {
   appliquerLAvantage,
@@ -19,11 +21,12 @@ import type { AdvantagePools } from '../../engine/advantagePool';
 import { creatures } from '../../data';
 import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../monde/spawn';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../../engine/combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], groups: [],
+    id, name: id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], groups: [],
     wounds: blessuresDeBase(10),
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 35, agilite: 40, dexterite: 45, intelligence: 40, 'force-mentale': 45, sociabilite: 30 },
     skills: [], weapons: [], items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -43,7 +46,7 @@ describe('campGain — mode Livre de base (défaut) : per-combattant, INCHANGÉ'
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b]);
-    campGain(get, a, 2);
+    campGain(get, a, 2, 'contenu');
     expect(a.advantage).toBe(2);
     expect(b.advantage).toBe(0);
     expect(battle.advantagePools).toBeUndefined();
@@ -57,8 +60,8 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
     const b = mk('h2', 'heros');
     const e = mk('e1', 'ennemi');
     const { get, battle } = makeGet([a, b, e]);
-    campGain(get, a, 1);
-    campGain(get, b, 2); // même camp → même réserve cumulée
+    campGain(get, a, 1, 'contenu');
+    campGain(get, b, 2, 'contenu'); // même camp → même réserve cumulée
     expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 0 });
     expect(a.advantage).toBe(3); // projection
     expect(b.advantage).toBe(3);
@@ -70,7 +73,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi');
     const { get } = makeGet([a, e]);
-    campGain(get, a, 2);
+    campGain(get, a, 2, 'contenu');
     expect(baseTestMods(a)).toBe(20); // 2 Avantages de camp × 10
     expect(baseTestMods(e)).toBe(0);
   });
@@ -81,7 +84,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
     const e = mk('e1', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 0 });
     // l’op `topUpAdvantage` (Redoutable) a complété l’Avantage de l’ennemi jusqu’à l’Indice sur la projection…
-    e.advantage = 3;
+    poserLElan(e, 3);
     reconcileAdvantageToPool(get, e); // …on relève la réserve adverse en conséquence
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 3 });
     expect(e.advantage).toBe(3);
@@ -90,7 +93,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
 
 describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => {
   it('mode Livre de base : débite l’Avantage du SEUL combattant (aucune réserve)', () => {
-    const a = mk('h1', 'heros', { advantage: 3 });
+    const a = mk('h1', 'heros', { advantage: elanFixe(3)});
     const { get, battle } = makeGet([a]);
     campSpend(get, a, 2);
     expect(a.advantage).toBe(1);
@@ -113,7 +116,7 @@ describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => 
   });
 
   it('spendableAdvantage : réserve du camp (groupe) vs Avantage individuel (LDB)', () => {
-    const a = mk('h1', 'heros', { advantage: 4 });
+    const a = mk('h1', 'heros', { advantage: elanFixe(4)});
     const e = mk('e1', 'ennemi');
     const noPools = makeGet([a, e]);
     expect(spendableAdvantage(noPools.battle, a)).toBe(4); // LDB : individuel
@@ -125,21 +128,21 @@ describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => 
 });
 
 describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage', () => {
-  it('campGain refuse tout gain tant que distractedRounds > 0', () => {
-    const a = mk('h1', 'heros', { distractedRounds: 2 });
+  it('campGain refuse tout gain tant que l’effet distrait dure', () => {
+    const a = mk('h1', 'heros', { activeEffects: [distraitDeTest(2)] });
     const { get } = makeGet([a]);
-    campGain(get, a, 3);
+    campGain(get, a, 3, 'contenu');
     expect(a.advantage).toBe(0); // aucun gain (LDB : ni pour lui, ni pour sa réserve)
   });
 
   it('mode groupe : un distrait ne crédite pas la réserve de son camp', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const a = mk('h1', 'heros', { distractedRounds: 1 });
+    const a = mk('h1', 'heros', { activeEffects: [distraitDeTest(1)] });
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
-    campGain(get, a, 2); // a est distrait → rien
+    campGain(get, a, 2, 'contenu'); // a est distrait → rien
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 0 });
-    campGain(get, b, 2); // b n’est pas distrait → crédite
+    campGain(get, b, 2, 'contenu'); // b n’est pas distrait → crédite
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
   });
 });
@@ -150,10 +153,10 @@ describe('reconcileAdvantageToPool — bidirectionnel (octroi/dépense par op)',
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
-    campGain(get, a, 4); // réserve alliés = 4, projetée sur a ET b
+    campGain(get, a, 4, 'contenu'); // réserve alliés = 4, projetée sur a ET b
     expect(a.advantage).toBe(4);
     expect(b.advantage).toBe(4);
-    a.advantage = 1; // 3 dépensés DIRECTEMENT sur la projection d’un allié
+    poserLElan(a, 1); // 3 dépensés DIRECTEMENT sur la projection d’un allié
     reconcileAdvantageToPool(get, a);
     expect(battle.advantagePools).toEqual({ allies: 1, adversaires: 0 }); // réserve abaissée
     expect(b.advantage).toBe(1); // re-projeté sur tout le camp
@@ -170,7 +173,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
     const thief = renverseur();
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.renversement).toBe(true);
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 1 });
@@ -183,7 +186,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
     const thief = renverseur();
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 0, adversaires: 0 });
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.renversement).toBeUndefined();
     expect(battle.advantagePools).toEqual({ allies: 1, adversaires: 0 });
@@ -198,10 +201,10 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
 
   it('mode groupe : la réserve adverse garde son Avantage, aucun fait', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const thief = renverseur({ distractedRounds: 1 });
+    const thief = renverseur({ activeEffects: [distraitDeTest(1)] });
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup).toMatchObject({ faits: [], aGagne: true });
     expect(coup.renversement).toBeUndefined();
@@ -209,10 +212,10 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
   });
 
   it('par combattant : le distrait ne prend pas l’Avantage du vaincu, qui le garde', () => {
-    const thief = renverseur({ distractedRounds: 1, advantage: 1 });
-    const victim = mk('e1', 'ennemi', { advantage: 3 });
+    const thief = renverseur({ activeEffects: [distraitDeTest(1)], advantage: elanFixe(1)});
+    const victim = mk('e1', 'ennemi', { advantage: elanFixe(3)});
     const { get, battle } = makeGet([thief, victim]);
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.faits).toEqual([]);
     expect(coup.renversement).toBeUndefined();
@@ -220,10 +223,10 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
   });
 
   it('témoin : le même vainqueur non distrait renverse', () => {
-    const thief = renverseur({ advantage: 1 });
-    const victim = mk('e1', 'ennemi', { advantage: 3 });
+    const thief = renverseur({ advantage: elanFixe(1)});
+    const victim = mk('e1', 'ennemi', { advantage: elanFixe(3)});
     const { get, battle } = makeGet([thief, victim]);
-    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false);
+    const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
     expect(coup.renversement).toBe(true);
     expect(victim.advantage).toBe(0);
@@ -247,7 +250,7 @@ describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redou
   it('mode groupe : crédite la réserve ADVERSE de `n` et re-projette', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
-    const e = mk('e1', 'ennemi', { advantage: 3 }); // l'op appelante venait d'écrire cette projection AVANT de créditer l'adverse
+    const e = mk('e1', 'ennemi', { advantage: elanFixe(3)}); // l'op appelante venait d'écrire cette projection AVANT de créditer l'adverse
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
     creditOpposingAdvantage(get, e, 3);
     expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 3 }); // + Indice (3) côté alliés (camp OPPOSÉ de la créature)
@@ -276,7 +279,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
   it('début de tour : regain propre jusqu’à l’Indice + génération PLEINE pour la réserve adverse', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
-    const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: 0 });
+    const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: elanFixe(0)});
     const { get, set, battle } = makeGet([a, e], { allies: 0, adversaires: 0 });
     fireTurnStartTriggers(get, set, e);
     expect(e.advantage).toBe(3); // regain propre (op topUpAdvantage) jusqu'à l'Indice
@@ -288,7 +291,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     // Avantage déjà À l'Indice (le proxy `c.advantage >= indice` aurait crédité la réserve adverse ici).
-    const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: 3, conditions: [{ id: 'surpris', value: 1 }] });
+    const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: elanFixe(3), conditions: [{ id: 'surpris', value: 1 }] });
     const { get, set, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
     fireTurnStartTriggers(get, set, e);
     expect(e.advantage).toBe(3); // inchangé (Surpris bloque le regain, déjà à l'Indice de toute façon)
@@ -297,7 +300,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
 
   it('hors mode groupe : aucune réserve créée (non-régression)', () => {
     const a = mk('h1', 'heros');
-    const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: 0 });
+    const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: elanFixe(0)});
     const { get, set, battle } = makeGet([a, e]);
     fireTurnStartTriggers(get, set, e);
     expect(e.advantage).toBe(3); // regain propre per-combattant (LDB), toujours câblé
@@ -307,7 +310,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
   it('créature sans Trait Redoutable : no-op', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
-    const e = mk('e1', 'ennemi', { advantage: 3 });
+    const e = mk('e1', 'ennemi', { advantage: elanFixe(3)});
     const { get, set, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
     fireTurnStartTriggers(get, set, e);
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 3 });
@@ -339,7 +342,7 @@ describe('Redoutable — la clause AA suit le MODULE de règles, pas le livre du
       const carrier = carriersByBook(book)[0];
       const indice = traitsDuPorteur(carrier.traits ?? [], porteurDuProfil(carrier.id, carrier.char)).find((t) => t.id === 'redoutable')!.value ?? 1;
       const a = mk('h1', 'heros');
-      const e = mk(carrier.id, 'ennemi', { traits: [{ id: 'redoutable', value: indice }], advantage: 0 });
+      const e = mk(carrier.id, 'ennemi', { traits: [{ id: 'redoutable', value: indice }], advantage: elanFixe(0)});
       const { get, set, battle } = makeGet([a, e], { allies: 0, adversaires: 0 });
       fireTurnStartTriggers(get, set, e);
       expect(e.advantage).toBe(indice); // regain propre jusqu'à l'Indice
@@ -353,7 +356,7 @@ describe('Redoutable — la clause AA suit le MODULE de règles, pas le livre du
       const carrier = carriersByBook(book)[0];
       const indice = traitsDuPorteur(carrier.traits ?? [], porteurDuProfil(carrier.id, carrier.char)).find((t) => t.id === 'redoutable')!.value ?? 1;
       const a = mk('h1', 'heros');
-      const e = mk(carrier.id, 'ennemi', { traits: [{ id: 'redoutable', value: indice }], advantage: 0 });
+      const e = mk(carrier.id, 'ennemi', { traits: [{ id: 'redoutable', value: indice }], advantage: elanFixe(0)});
       const { get, set, battle } = makeGet([a, e]);
       fireTurnStartTriggers(get, set, e);
       expect(e.advantage).toBe(indice); // regain propre per-combattant (LDB), toujours câblé

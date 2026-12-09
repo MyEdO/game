@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
@@ -98,6 +99,7 @@ describe('buildScene — multi-niveaux + relief métrique', () => {
     levels: { z0: '...\n...\n...', z1: 'WWW\nWWW\nWWW' },
     legend: { W: 'pierre' },
     relief: [
+      { rect: [0, 0, 2, 1], height: 3, z: 1 }, // plancher de z1 à 3 m
       { rect: [0, 2, 2, 2], height: 4, z: 1 }, // rangée du bas de z1 à 4 m
       { ramp: [0, 0, 0, 2], from: 0, to: 2, z: 0 }, // colonne x=0 de z0 : 0→1→2 m
     ],
@@ -125,6 +127,7 @@ describe('buildScene — peintures rectangulaires de terrain', () => {
         { rect: [1, 0, 2, 2], terrain: 'plancher' },
         { rect: [0, 1, 1, 1], terrain: 'dalle', z: 1 },
       ],
+      relief: [{ cell: [0, 1], height: 3, z: 1 }],
     }, CAT);
     expect(layerTiles(s, 0)).toEqual([
       'herbe', 'plancher', 'plancher', 'herbe',
@@ -687,7 +690,7 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
   it('startAdvantagePools dérive l’Avantage initial depuis la rencontre buildée (bout en bout authoring → moteur)', async () => {
     const { startAdvantagePools } = await import('./combat/advantagePool');
     const mk = (id: string, kind: 'heros' | 'ennemi') =>
-      ({ id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
+      ({ id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
     const hero = mk('h1', 'heros');
     const foe = mk('e1', 'ennemi');
     // Manœuvrabilité 'groupe' (+2) + Terrain 'groupe' heavy (+2) côté alliés ; Menace 'ennemis' dangereuse (+1) côté adverses.
@@ -1395,6 +1398,7 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
       z1: grid((x, y) => (dedans(etage, x, y) ? 'P' : '.')), // base d'étage = 'vide' hors 'P'
     },
     legend: { P: 'plancher' as const },
+    elevate: { P: 3 },
     architecture: [
       {
         id: 'corps-rez', style: { id: 'maison' },

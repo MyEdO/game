@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { meleeAttackerBonus, incomingMeleeAdvantage, addCondition, COND, poserEtatAAuteur } from './conditions';
 import type { Combatant } from './types';
@@ -16,7 +17,7 @@ function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, vale
 const mk = (): Combatant => (blessuresSurLeProfil({
   id: 'x', name: 'X', kind: 'ennemi', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
-  wounds: blessuresDeBase(10), advantage: 0,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;
 
 describe('meleeAttackerBonus — bonus à l’attaquant lu en DONNÉES (etats.json, plus de branche par-nom)', () => {

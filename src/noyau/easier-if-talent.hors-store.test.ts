@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
@@ -21,7 +22,7 @@ const CHARS = {
 const hero = (talents: Combatant['talents']): Combatant => (blessuresSurLeProfil({
   id: 'h1', name: 'h1', label: 'h1', kind: 'heros',
   characteristics: { ...CHARS },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: 'charme', characteristic: 'sociabilite', advances: 5 }], talents, items: [], psychState: [], engagedWith: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
 }) as unknown as Combatant);

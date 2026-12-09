@@ -64,6 +64,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
       ? { ...r, exclusDeCorruption: [fiche.id], motifExclusionDeCorruption: 'Arbitrage de la fixture' }
       : r));
     onTestFinished(() => setDataset('regles', reglesOriginales));
+    banc.recomposerSurLaBase();
 
     const pos = { x: 7, y: 11 };
     const presetId = 'pnj-fixture-exclu';

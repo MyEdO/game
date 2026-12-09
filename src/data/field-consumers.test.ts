@@ -181,7 +181,7 @@ dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
     const sources = {
       'src/data/a.json': '{"id":"a","lu":"oui"}',
       'src/vue.ts': `import a from './data/a.json'; export const vue = a as { id: string; lu: string };`,
-      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { rule: string; equals?: boolean } };`,
+      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { coeur?: string; rule?: string; equals?: boolean } };`,
     };
     const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
     try {
@@ -459,7 +459,7 @@ describe('DÉTERMINISME cross-OS — le rapport ne dépend pas du système de fi
  */
 const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['DetailRecipe', 'tintVar', 'src/noyau/monde/volume/matieres.ts @tv'],
-  ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatbloc'],
+  ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatblocPortee'],
   ['CritEscalation', 'onRepeat', 'src/engine/critical.ts @repeat'],
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],

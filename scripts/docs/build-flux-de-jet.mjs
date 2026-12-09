@@ -267,7 +267,15 @@ ${SANS_MODALE.length ? `Flux sans clé du même nom dans \`MODAL_DEFS\` : ${SANS
 
 ## 2. Réutiliser le flux de la situation
 
-Commencer par la fenêtre et la cascade qui portent la situation. Pour ajouter un Test ou sa conséquence :
+Commencer par la fenêtre et la cascade qui portent la situation. Un Test s'ouvre de deux façons, selon qui le jette :
+
+- **Le groupe choisit qui tente** : un nœud \`test\` de Flow en donnée, joué par \`runFlow\`
+  (\`src/noyau/combatEffects.ts\`), qui ouvre le Test de scène (\`openSkillTest\`) : candidats du groupe, Soutien,
+  meilleur proposé, désignation par le réglage \`test.testeur\`. Une étape de cascade qui doit le jouer appelle
+  \`runFlow\` depuis son applier (patron : l'applier \`etapeOrientation\` de \`src/noyau/travelPostes.ts\`).
+- **L'acteur est déjà fixé** (le héros à son poste, le combattant qui agit) : une étape de la cascade, ci-dessous.
+
+Pour ajouter une étape de Test ou sa conséquence :
 
 1. Monter la ligne avec \`rollLine\` (\`src/noyau/ligneDeJet.ts\`) ou \`rollStep\`, qui en projette les champs
    sur l'étape. Dans \`src/noyau/rollSeam.ts\`, utiliser \`monoStep\` pour une étape mono, et les rangées avec

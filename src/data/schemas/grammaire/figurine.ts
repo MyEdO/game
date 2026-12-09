@@ -1,0 +1,45 @@
+/**
+ * LA COUPE ET LES FLANCS D'UNE FIGURINE (MyEdO/game#6485) : la coupe d'une pièce de la garde-robe au corps d'une allure,
+ * et les flancs du tronc d'un corps de race, au repère de la figurine tournée vers la droite. Structures du domaine
+ * (`structureDuDomaine`) : `garde-robe.json` seul les compose.
+ */
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { structureDuDomaine } from './interne/domaine';
+import { enumNomme, plageSchema, pointDuPlanSchema } from './valeurs';
+
+const DE_LA_GARDE_ROBE = { raison: 'la coupe d’une pièce et les flancs d’un corps de race, que seul `garde-robe.json` compose', ticket: 6485 } as const;
+
+/** Les parties du tronc que couvre le dessin d'une pièce, celles qu'une coupe d'allure redessine. */
+export const LIBELLES_DU_TRONC = { dos: 'Dos', torse: 'Torse', jambes: 'Jambes', epaules: 'Épaules' } as const;
+
+/** Une partie du tronc que redessine une coupe d'allure. */
+const partieDuTroncSchema = enumNomme(LIBELLES_DU_TRONC);
+
+/** Le nom d'un point qu'une pièce ou une variante offre : le cimier où se pose un plumet, l'emblème du porteur. */
+export const nomDePointSchema = enumNomme({ cimier: 'Cimier', embleme: 'Emblème' });
+
+/** Les points qu'offre une pièce, une variante ou une coupe, dans le cadre de leur partie. */
+export const pointsSchema = z.partialRecord(nomDePointSchema, pointDuPlanSchema);
+
+/** La coupe d'une pièce au corps d'une allure : ses dessins du tronc, ses points et la taille de l'emblème. */
+export const coupeSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ dessins: z.partialRecord(partieDuTroncSchema, z.string()), points: pointsSchema.optional(), tailleDeLEmbleme: z.number().positive().optional() }),
+  {
+    dessins: { label: 'Dessins', hint: 'Le dessin du dos, du torse, des jambes ou des épaules de la pièce sur le corps de cette allure, dans le cadre de la figurine' },
+    points: { label: 'Points', hint: 'Les points que la coupe offre dans le cadre de sa partie' },
+    tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la coupe' },
+  },
+), DE_LA_GARDE_ROBE);
+
+/** L'arrière (`min`) puis l'avant (`max`) d'une partie du tronc. */
+const flancSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, min: plageSchema.shape.min.negative() }), {
+  min: { label: 'Arrière', hint: 'Le bord arrière de la partie du tronc, en négatif' },
+  max: { label: 'Avant', hint: 'Le bord avant de la partie du tronc' },
+}).refine(({ min, max }) => min < max, { error: 'l’arrière précède l’avant' }), DE_LA_GARDE_ROBE);
+
+/** Les flancs d'un corps de race : l'arrière et l'avant de son tronc au torse et aux jambes. */
+export const flancsSchema = structureDuDomaine(nommerChamps(z.strictObject({ torse: flancSchema, jambes: flancSchema }), {
+  torse: { label: 'Torse', hint: 'L’arrière puis l’avant du torse, entre l’épaule et la hanche' },
+  jambes: { label: 'Jambes', hint: 'L’arrière puis l’avant des cuisses, sous la hanche' },
+}), DE_LA_GARDE_ROBE);

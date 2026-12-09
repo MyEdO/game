@@ -110,6 +110,7 @@ import {
   FORMULAIRES,
   accesDe,
   entiteDeLaSelection,
+  fautesDeLEntite,
   formeDuPorteur,
   porteurDeLaPortee,
   porteurDeLaSel,
@@ -555,7 +556,7 @@ export interface SessionDEdition {
   brouillon: BrouillonDArete | null;
   /** La dernière case qu'un appui a visée, sur la couche `z` de cet appui. */
   pointee: (Pt & { z: number }) | null;
-  /** L'entité copiée, que coller pose sur la case pointée ; `null` avant toute copie. */
+  /** L'entité copiée, ou la dernière entité donnée à coller, que coller pose sur la case pointée ; `null` avant. */
   presse: SceneEntity | null;
   /** Le dépôt d'où le projet s'est ouvert : le projet tel qu'il le porte, et celui qu'un enregistrement en cours lui
    *  écrit. `null` : le projet vient du jeu, il ne s'enregistre pas. */
@@ -607,8 +608,8 @@ export interface SessionDEdition {
  *  sélectionné (l'action d'un décor, le nœud d'un dialogue, par la table, `renommerElement`), adressé par son parent
  *  `parent` quand sa clé n'est unique que dans lui (la réponse d'un nœud), ou sans sélection du
  *  porteur singulier du document ouvert qui s'identifie (`gestesDuSingulier`, la scène) ; éditer une autre scène du projet, en ajouter une vide, dupliquer
- *  ou retirer l'éditée ; changer la couche de l'entrée sélectionnée ; copier l'entité sélectionnée, la coller
- *  sur la case pointée, la dupliquer ; poser une troupe de `nombre` copies du personnage sélectionné (`poserUneTroupe`,
+ *  ou retirer l'éditée ; changer la couche de l'entrée sélectionnée ; copier l'entité sélectionnée, coller
+ *  sur la case pointée la copie ou l'entité `entite` donnée (`pasteEntity`), la dupliquer ; poser une troupe de `nombre` copies du personnage sélectionné (`poserUneTroupe`,
  *  `nombre` entre `BORNES_DE_LA_TROUPE`) ; supprimer la sélection, par la table de sa sorte s'il y a lieu (`projetSansLePorteur`),
  *  ou l'élément `element` de la sous-collection à clé du porteur sélectionné (le stade d'un indice, la valeur d'un état,
  *  par la table, `retirerElement`),
@@ -656,7 +657,7 @@ export type GesteDEdition =
   | { geste: 'identifier'; id: string; element?: string; parent?: string }
   | { geste: 'entree'; z: number }
   | { geste: 'copier' }
-  | { geste: 'coller' }
+  | { geste: 'coller'; entite?: SceneEntity }
   | { geste: 'dupliquer' }
   | { geste: 'troupe'; nombre: number }
   | { geste: 'supprimer'; element?: string }
@@ -1217,13 +1218,13 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
  *  le calage, l'appui du plan ouvert cale son calque et le glissé n'ouvre aucun geste ; demander une planche l'abandonne,
  *  cacher le calque et ouvrir le plan d'un lieu aussi. Écrire sur l'entité, l'entrée, la zone sélectionnée la garde sélectionnée, l'entrée et le déclencheur sous
  *  leur nouveau nom, le dialogue aussi ;
- *  ajouter un porteur le sélectionne, sur un cran ; coller ou dupliquer sélectionne l'entité posée ; poser une troupe garde l'original sélectionné, ses copies sur un seul
+ *  ajouter un porteur le sélectionne, sur un cran ; coller ou dupliquer sélectionne l'entité posée, l'entité donnée à coller remplissant la presse ; poser une troupe garde l'original sélectionné, ses copies sur un seul
  *  cran. Un geste sans objet (retirer la couche 0 ou une couche que seuls les ponts d'un navire posent, une couche
  *  absente, poser un navire dans une scène qui n'est pas à l'échelle de son plan, poser
  *  une volée que son plan refuse, écrire sans arête, entité ou entrée sélectionnée, écrire une valeur que refuse
  *  `refusDeLaValeur`, sélectionner un porteur absent du projet, ajouter un porteur d'une sorte qui ne se crée pas
  *  par la table, renommer une entrée, un déclencheur, un dialogue ou une rencontre, ou réidentifier une zone d'effet ou un
- *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée,
+ *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée, ou une entité donnée fautive (`fautesDeLEntite`),
  *  dupliquer sans entité sélectionnée, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
  *  d'un chargement qui n'est pas en cours, d'un chapitre qui n'est pas celui qu'elle attend, demander une planche pendant un chargement ou sans plan à calque (`emplacementOuvert`), régler ou retirer un calque
  *  absent, ouvrir le plan d'un lieu absent de la carte ouverte ou celui déjà ouvert, changer la forme d'un état
@@ -1419,9 +1420,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return ent ? { ...s, presse: ent } : s;
     }
     case 'coller': {
-      if (!s.presse || s.pointee?.z !== s.z) return s;
-      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), s.presse, s.pointee, s.z, s.catalogue);
-      return ecrire(s, out.scene, { type: 'entity', id: out.id });
+      const collee = g.entite ?? s.presse;
+      if (!collee || s.pointee?.z !== s.z || (g.entite && fautesDeLEntite(g.entite, s.catalogue).length)) return s;
+      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), collee, s.pointee, s.z, s.catalogue);
+      return { ...ecrire(s, out.scene, { type: 'entity', id: out.id }), presse: collee };
     }
     case 'dupliquer': {
       const ent = entiteDeLaSelection(scene, s.sel);

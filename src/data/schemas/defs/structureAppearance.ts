@@ -204,7 +204,7 @@ const doc = document(
     },
     edit: { none: 'apparences de structure éditées au fichier' },
   },
-  { espace: { marqueurs: ['parapet'] } },
+  { espace: { marqueurs: ['parapet', 'detail'] } },
 );
 
 export const schema = doc.schema;

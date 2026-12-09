@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -20,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const marin = (id: string, pos = { x: 5, y: 5 }): Combatant =>
   combattantDeTest({ id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 70, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], fortune: 0, resilience: 0,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 0, resilience: 0,
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos });
 
@@ -120,7 +121,7 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
   const gunnerPJ = (): Combatant =>
     combattantDeTest({ id: 'gunner', label: 'Artilleur', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 80, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], fortune: 0, resilience: 0,
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 0, resilience: 0,
       skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const onePoste = (): ShipPoste =>
@@ -133,7 +134,7 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
   const foe = (): Combatant =>
     combattantDeTest({ id: 'target', label: 'Cogue', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'knarr', pos: { x: 9, y: 5 },
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-      wounds: blessuresDeBase(90), advantage: 0, conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
+      wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
 
   it('une pièce qui a tiré ne re-tire pas ; elle redevient prête après un Test de recharge réussi', () => {
     seedBattleRng(1);

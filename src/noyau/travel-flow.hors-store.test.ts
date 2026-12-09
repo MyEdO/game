@@ -7,6 +7,7 @@
  * du jour se clôt sur le calcul de la progression puis enchaîne la halte
  * de nuit / l'arrivée. La marche forcée reste une étape de la cascade de NUIT (inchangée).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -15,6 +16,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
 import type { BatchParticipant } from './pendings';
@@ -35,6 +37,7 @@ import {
   PERIPETIE_EREINTANTE,
   PERIPETIE_REPOSANTE,
   TABLES_D_ETAPE,
+  avecLesTablesDEtape,
   avecLesTablesDuJour,
   rangeeDeFixture,
   tablesDEtapeDeFixture,
@@ -45,7 +48,7 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { documentDeProjet, parseProject, type MapRouteTrace, type RoutePeril, type WorldMap } from './worldMap';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { campaignStart, dayIndex } from '../engine/clock';
-import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
+import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { applierQuiOuvre, avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { addCondition, stacks } from '../engine/conditions';
@@ -62,7 +65,7 @@ import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep } from './cascade';
-import { bandStep, monoStep, rollStep } from './rollSeam';
+import { bandStep, monoStep, rollStep, testeurDOffice } from './rollSeam';
 import {
   inexplique,
   soutienDe,
@@ -74,7 +77,7 @@ import {
   type PoseDe,
   lignesDeLApplier,
 } from './cascade.testkit';
-import { skillBaseValue, testValue, soutienDetail, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue, soutienDetail } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
@@ -100,7 +103,7 @@ const ration = (uid: string): ItemInstance => ({ ...itemFromTrappingById('ration
 const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'Hilda', kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   items: [], movement: 4, ...p,
 }) as Combatant);
@@ -142,7 +145,7 @@ type CategorieDEtape = Parameters<Parameters<typeof tablesDEtapeDeFixture>[1]>[0
  *  que `etape` lui donne. */
 function poserLesTablesDuVoyage(peripetie = rangeeDeFixture('peripetie-de-fixture'), etape = (c: CategorieDEtape) => rangeeDeFixture(`rencontre-${c}`)): void {
   const { regles, ...livre } = livreDe(avecLesTablesDuJour(get().catalogue, [{ id: 'peripeties', rangee: peripetie }], '4e'));
-  banc.recomposer(catalogueDeTest({ ...livre, regles, ...LIVRE_DES_PROFILS, 'tables.json': [...(livre['tables.json'] ?? []), ...tablesDEtapeDeFixture({ n: 1, sides: 100 }, (c) => [etape(c)])] }));
+  banc.recomposer(catalogueDeTest({ ...livre, regles, ...LIVRE_DES_PROFILS, 'tables.json': avecLesTablesDEtape(livre['tables.json'] ?? [], { n: 1, sides: 100 }, (c) => [etape(c)]) }));
 }
 
 /** Déroule la cascade OUVERTE (jour ou nuit) — pilote PARTAGé `cascade.testkit › draineCascade`. */
@@ -191,7 +194,7 @@ function passerLaMeteo(): void {
 // (b) INFLUENCE : les jets du JOUR terrestre sont des étapes influençables d'une cascade travelDay.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('cascade du JOUR terrestre — les jets d’Étape sont influençables (purpose travelDay)', () => {
-  beforeEach(() => reglerLaPartie('voyage-etapes', true));
+  beforeEach(() => allumerLesEtapes());
 
   it('la Météo d’Étape déclare la table de SA SAISON, SANS modificateur hors d’une région décalée (#1426)', () => {
     seedBattleRng(1);
@@ -295,7 +298,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
 
   // EDOC 8 l.145 ; LDB 09 l.558-560
   it('Approvisionnement seed 1 : fourrage réussi (DR 7), 8 rations reçues par le seul héros', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(1);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -313,7 +316,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Approvisionnement seed 5 : échec 78/70 → Exténué, 0 ration', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(5);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -328,7 +331,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Exposition seed 2 : transi → escalade de froid (3 effets exposition-froid, rang 1)', () => {
-    reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', true);
+    reglerLaPartie('voyage-attraper-froid', true); allumerLesEtapes();
     seedBattleRng(2);
     const h = hero({ travelRole: { activityId: 'recuperer' } });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -381,7 +384,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Rencontre seed 7 : Succès Impressionnant → Rencontre positive de guérison complète (routé par applyHealWounds, #473)', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(7);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 60 } as any], wounds: blessuresDeBase(12, 5) });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -394,7 +397,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Rencontre seed 7 : « guerisonComplete » avec munition logée → soin plafonné (LDB 62 l.250)', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(7);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 60 } as any], wounds: blessuresDeBase(12, 5), conditions: [{ id: 'munition-logee', value: 1 }] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -406,7 +409,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Rencontre seed 2 : échec d’Approvisionnement → Rencontre dangereuse, une entrée de journal qui la désigne', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(2);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 0 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -431,7 +434,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', language: 'VF', folder: null }],
       ...LIVRE_DES_PROFILS,
-      'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture(die, (c) => (c === 'positives' ? positives : c === 'fortuites' ? [autre] : [{ ...autre, id: 'detour' }]))],
+      'tables.json': avecLesTablesDEtape(fond['tables.json'], die, (c) => (c === 'positives' ? positives : c === 'fortuites' ? [autre] : [{ ...autre, id: 'detour' }])),
     });
   }
 
@@ -555,7 +558,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
   /** Ouvre le jour de la Rencontre de la graine 2 (échec d'Approvisionnement → « Territoire hostile ») et avance pas à
    *  pas jusqu'à ce que l'étape de Rencontre soit appliquée, la journée encore ouverte. */
   function jourDeRencontre(wm: WorldMap): void {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(2);
     setup(wm, [hero({ travelRole: { activityId: 'approvisionnement' }, items: [ration('r1'), ration('r2')], skills: [{ id: 'survie-en-exterieur', advances: 0 } as any] })]);
     poserLesTablesDuVoyage();
@@ -615,7 +618,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
 describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => {
 
   it('trajet long (30 km) avec Étapes : le jour ouvre la cascade, sa clôture pose la halte de nuit', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(1);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [ration('r1'), ration('r2')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
     setup(map({ km: 30, perilDie: 0 }), [h]);
@@ -632,7 +635,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   });
 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
-    banc.recomposer(catalogueDuBanc({ 'voyage-etapes': etapes }));
+    banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
     const rhume = () => contractDisease('rhume-commun', makeRNG(2), { incubation: 1, duration: 5 })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
@@ -775,7 +778,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
 
 describe('#341 — breakdown de mods sur les rangées BATCH d’activité (source unique avec le mono)', () => {
   it('Pluie diluvienne : Plein air porte la ligne « Météo » ; carto (Métier=Dex) la ligne « Tests physiques »', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
@@ -794,7 +797,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
   /** #1153 L2bis (sonde du juge B3) : la rangée batch monte sa ligne par le MONTEUR — un `mods` posé
    *  APRÈS l'étalement l'écrasait, et l'écart météo repartait en chip « autres ». */
   it('la rangée d’Étape n’a AUCUNE part anonyme : base nue, chips météo, cible et écrêtage du monteur', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
@@ -886,17 +889,32 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('1ᵉʳ km : base NUE, Soutien NOMMÉ, aucune chip anonyme', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     expect(st.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(st)).toBe(picked.support.bonus);
     expect(st.target).toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(st)).toBe(0);
   });
 
+  it('le conducteur que le groupe désigne au 1ᵉʳ km garde les rênes au km suivant (LDB 12 l.189 ; EDOC 07 l.229)', () => {
+    ouvreJournee();
+    const st = () => get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    expect(st().actorId, 'le plus fort est proposé').toBe('lead');
+    get().jetRegler('cascade', 'testeur', 'aide', st().id);
+    expect(st().actorId).toBe('aide');
+    const designe = st();
+    const reussi = { ...designe, result: { roll: 5, target: designe.target!, sl: 3, success: true } } as typeof designe;
+    const aide = get().party.find((h) => h.id === 'aide')!;
+    const out = applierDe('rythmeForceATerre')!(get, set, reussi, aide, { steps: [reussi], index: 0 });
+    const km2 = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerre')!;
+    expect(km2.actorId).toBe('aide');
+    expect(km2.candidats, 'le conducteur ne se désigne qu’une fois').toBeUndefined();
+  });
+
   it('2ᵉ km : le −10/km est NOMMÉ une seule fois et la cible ne le compte pas deux fois (B1)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     // Le km courant RÉUSSIT → l'applier insère le km suivant (`galloped = 1`, pénalité −10).
     const reussi = { ...st, result: { roll: 5, target: st.target!, sl: 3, success: true } } as typeof st;
     const out = applierDe('rythmeForceATerre')!(get, set, reussi, get().party[0], { steps: [reussi], index: 0 });
@@ -979,7 +997,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     // Échec STUPÉFIANT (−6 DR) : l'applier tire le Tableau des problèmes ; sur « Incontrôlable » il
     // insère la reprise de contrôle. Les autres tirages n'en insèrent pas — on cherche la graine qui
     // produit le cas, sans stub (le d100 vit dans `battleRng`).
@@ -1273,7 +1291,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
 // halte ou arrivée.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée pilotée (#4006)', () => {
-  beforeEach(() => { setCadence('rapide'); reglerLaPartie('voyage-etapes', true); });
+  beforeEach(() => { setCadence('rapide'); allumerLesEtapes(); });
   afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const OUVREURS: { ouvreur: string; etape: string; flow: FlowDeScene }[] = [
@@ -1385,7 +1403,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
         incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [],
       }],
       ...LIVRE_DES_PROFILS,
-      'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('gue-positif')] : c === 'fortuites' ? [rangee('gue-fortuit')] : [rangee('gue-dangereux')]))],
+      'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('gue-positif')] : c === 'fortuites' ? [rangee('gue-fortuit')] : [rangee('gue-dangereux')])),
     });
   }
   /** Les États Exténué de chaque héros juste avant la Rencontre, relevés au seam des tables ; `n` : passages de l'applier. */
@@ -1438,7 +1456,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
   };
 
   describe('cadence rapide', () => {
-    beforeEach(() => { setCadence('rapide'); reglerLaPartie('voyage-etapes', true); });
+    beforeEach(() => { setCadence('rapide'); allumerLesEtapes(); });
     afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
     for (const [issue, d100, n] of [['échec', 96, 1], ['réussite', 5, 0]] as const) it(`Test de Survie, ${issue} : ${n} Exténué à chaque héros du groupe, puis la halte`, () => {
       partir(survie);
@@ -1470,7 +1488,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
 
   it('cadence manuelle, Test de Survie échoué : le jour parqué puis repris jusqu’à la halte', () => {
     setCadence('manuel');
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     try {
       partir(survie);
       leTestTientLeJour();
@@ -1481,7 +1499,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
   });
 
   it('sous ordres (cadence commande), Test de Survie échoué : le Test arrête le jour, la halte s’ouvre une fois résolu', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     try {
       partir(survie, { cadence: 'commande' });
       leTestTientLeJour();
@@ -1521,7 +1539,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
         physicalTestChars: [],
       },
       ...LIVRE_DES_PROFILS,
-      'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (c) => (c === 'positives' ? rangees('positif') : c === 'fortuites' ? rangees('fortuit') : rangees('dangereux')))],
+      'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? rangees('positif') : c === 'fortuites' ? rangees('fortuit') : rangees('dangereux'))),
     });
   }
   /** Les Météos jouées, relevées au seam des tables : le `mod` déclaré, la rangée et le total lus ; et le modificateur
@@ -1564,7 +1582,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     setup(carte, groupe());
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
   };
-  beforeEach(() => { reglerLaPartie('voyage-etapes', true); setDesFixes(true); });
+  beforeEach(() => { allumerLesEtapes(); setDesFixes(true); });
   afterEach(() => { retablirLaPartie('voyage-etapes'); resetDesFixes(); });
 
   it('la Météo de l’Étape suivante se tire à +40 : le naturel 70 lit la dernière rangée, ouverte (110), puis l’Étape d’après revient à +0', () => {
@@ -1640,7 +1658,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         physicalTestChars: [],
       },
       ...LIVRE_DES_PROFILS,
-      'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('libre-positif')] : c === 'fortuites' ? [rangee('libre-fortuit')] : [rangee('libre-dangereux')]))],
+      'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('libre-positif')] : c === 'fortuites' ? [rangee('libre-fortuit')] : [rangee('libre-dangereux')])),
     });
   }
   type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
@@ -1703,7 +1721,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       ['manuelle', () => setCadence('manuel'), { cadence: 'jourParJour' }],
       ['sous ordres', () => setCadence('manuel'), { cadence: 'commande' }],
     ] as const;
-    beforeEach(() => { reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', true); });
+    beforeEach(() => { reglerLaPartie('voyage-attraper-froid', true); allumerLesEtapes(); });
     afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
     for (const [nom, poserLaCadence, orders] of CADENCES) it(`cadence ${nom} : le choix s’ouvre sans défaut, puis la bande supplémentaire, son bilan, la fin d’Étape à l’arrivée`, () => {
       poserLaCadence();
@@ -1732,7 +1750,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
   });
 
   describe('cadence manuelle, dés posés', () => {
-    beforeEach(() => { reglerLaPartie('voyage-etapes', true); setDesFixes(true); });
+    beforeEach(() => { allumerLesEtapes(); setDesFixes(true); });
     afterEach(() => { retablirLaPartie('voyage-etapes'); resetDesFixes(); });
     /** Beau temps, la Rencontre au 1, chaque rangée au dé que `rangs` lui donne (5 sinon). */
     const poser = (rangs: Record<string, number>): PoseDe => (etape, rangee) =>
@@ -1807,7 +1825,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   };
 
   it('sous ordres, quatre postes tenus : du départ à la halte sans arrêt, chaque Test au journal', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(1);
     setup(map({ km: 30, perilDie: 0 }), quatrePostes());
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
@@ -1818,7 +1836,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   it('jour par jour (défaut du départ), la même journée s’arrête sur la bande des postes', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(1);
     setup(map({ km: 30, perilDie: 0 }), quatrePostes());
     get().partirEnVoyage('r1', 'pied');
@@ -1858,7 +1876,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   it('fixerLaCadence en route : jour par jour → commandée, le jour suivant se joue sans arrêt', () => {
     seedBattleRng(1);
     setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     banc.setState({ party: get().party.map((h) => ({ ...h, travelRole: { activityId: 'approvisionnement' } })) });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     expect(get().pendingCascade?.purpose, 'jour 1 : la journée ouvre ses fenêtres').toBe('travelDay');
@@ -1874,7 +1892,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   it('fixerLaCadence en route : commandée → jour par jour, le jour suivant s’arrête', () => {
     seedBattleRng(1);
     setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     banc.setState({ party: get().party.map((h) => ({ ...h, travelRole: { activityId: 'approvisionnement' } })) });
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     expect(get().pendingCascade, 'jour 1 : aucune fenêtre').toBeNull();
@@ -1906,8 +1924,8 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     { moyen: 'attelage conduit au galop', mode: 'diligence', opts: { allure: 'galop' }, montures: false },
   ] as const)('$moyen : sous ordres, aucune fenêtre ; sans cadence déclarée, jour par jour, la journée ouvre la sienne', ({ mode, opts, montures }) => {
     for (const cadence of ['commande', undefined] as const) {
-      reglerLaPartie('voyage-etapes', true);
       reglerLaPartie('voyage-allures', true);
+      allumerLesEtapes();
       seedBattleRng(1);
       setup(map({ km: 30, modes: ['pied', 'diligence'] }), [
         hero({ id: 'h1', label: 'Hilda', travelRole: { activityId: 'approvisionnement' }, items: [ration('a'), ration('b')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any, { id: 'conduite-d-attelage', advances: 40 } as any, { id: 'equitation', advances: 20 } as any] }),
@@ -1927,7 +1945,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   it('hors mode local, un jour de terre aux ordres commandés reste jour par jour', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     seedBattleRng(1);
     setup(map({ km: 30, perilDie: 0 }), quatrePostes());
     banc.setState({ net: { ...get().net, mode: 'hote' } });
@@ -1992,7 +2010,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   const surpriseEnCours = () => get().pendingCascade?.participants.map((s) => s.stake) ?? [];
 
   beforeEach(() => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setCadence('manuel');
     setDesFixes(true);
   });
@@ -2142,7 +2160,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres de la lande', abbr: 'TEST', language: 'VF', folder: null }],
       ...LIVRE_DES_PROFILS,
-      'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('lande-positive')] : c === 'fortuites' ? [rangee('lande-fortuite')] : [rangee('lande-dangereuse')]))],
+      'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('lande-positive')] : c === 'fortuites' ? [rangee('lande-fortuite')] : [rangee('lande-dangereuse')])),
     });
   }
   /** Anna se fond dans la lande (Discrétion 95), Bert pas (30). */
@@ -2204,7 +2222,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
 
   for (const [cadence, orders] of [['rapide', undefined], ['manuel', undefined], ['commande', { cadence: 'commande' } as const]] as const) {
     describe(`cadence ${cadence}`, () => {
-      beforeEach(() => { if (cadence !== 'commande') setCadence(cadence); reglerLaPartie('voyage-etapes', true); });
+      beforeEach(() => { if (cadence !== 'commande') setCadence(cadence); allumerLesEtapes(); });
       afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
 
       it('traverser, chacun réussit : pas d’embuscade, la halte', () => {
@@ -2232,7 +2250,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
   }
 
   it('route sans embuscade : un échec le dit, rien d’autre', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     try {
       partir({});
       decider('oui', 50);
@@ -2281,7 +2299,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
         physicalTestChars: [],
       },
       ...LIVRE_DES_PROFILS,
-      'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('fuite-positive')] : c === 'fortuites' ? [rangee('fuite-fortuite')] : [rangee('fuite-dangereuse')]))],
+      'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('fuite-positive')] : c === 'fortuites' ? [rangee('fuite-fortuite')] : [rangee('fuite-dangereuse')])),
     });
   }
   /** La bête de fixture dressée à la monte : elle porte son propriétaire. */
@@ -2340,7 +2358,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
   const extenues = () => get().party.map((h) => [h.id, stacks(h, 'extenue')]);
   const expositions = () => jouees.filter((j) => j.kind === 'etapeExposition').map((j) => [j.actorId, j.difficulty]);
 
-  beforeEach(() => { reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', false); });
+  beforeEach(() => { reglerLaPartie('voyage-attraper-froid', false); allumerLesEtapes(); });
   afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
 
   for (const [nom, poserLaCadence, orders] of CADENCES) describe(`cadence ${nom}`, () => {

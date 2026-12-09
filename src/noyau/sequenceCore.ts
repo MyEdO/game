@@ -37,7 +37,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
 import { applyOps, type GameOp } from '../engine/ops';
-import { campAdvantageHooks } from './combat/advantagePool';
+import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep, PendingCascade } from './pendings';
@@ -266,9 +266,6 @@ export function sequenceAttritionEvery(params: SequenceParams, actor: Combatant 
   return actor ? bonusDe(actor, every.charBonus) : 0;
 }
 
-export const PERTE_DU_TOUR: readonly GameOp[] = [{ op: 'spendAdvantage' }]; // LDB 14 l.219 ; AA 11 l.42-44
-export const DECROISSANCE_DU_TOUR: readonly GameOp[] = [{ op: 'spendAdvantage', amount: 1 }]; // LDB 14 l.219 ; AA 11 l.44
-
 /**
  * Applique les ops DÉCLARÉES d'une manche : `winner` aux vainqueurs de la manche, `attrition` à tous
  * les porteurs dont l'intervalle échoit à cette manche. Les porteurs sont NOMMÉS PAR ID (résolus ici : `actorIn`
@@ -280,8 +277,9 @@ export const DECROISSANCE_DU_TOUR: readonly GameOp[] = [{ op: 'spendAdvantage', 
  * sans que personne n'ait gagné », NADJ 16 l.34) — la manche qui donne un vainqueur n'est pas de
  * celles-là. C'est un invariant de la FAMILLE, tenu ICI : aucun client n'a à s'en souvenir. Les ops de
  * `winner`, elles, tombent aussi sur la manche conclusive (le vainqueur du tour reste le vainqueur du
- * tour, l.34). Sous `SequenceParams.avantage`, hors Avantage de groupe : `PERTE_DU_TOUR` aux perdants,
- * `DECROISSANCE_DU_TOUR` aux autres non-vainqueurs. LDB 14 l.219 ; AA 11 l.42-44.
+ * tour, l.34). Sous `SequenceParams.avantage`, hors Avantage de groupe, les pertes d'élan de la manche : tout aux
+ * perdants (`opposeDeMeleePerdu`), et à qui a raté son Test de Corps à corps (`meleeRate`), 1 aux autres
+ * non-vainqueurs (`finDeRound`). LDB 14 l.219 ; CRB 037 l.17 ; AA 11 l.42-44.
  */
 export function sequenceRoundOps<P>(
   get: Get,
@@ -303,8 +301,12 @@ export function sequenceRoundOps<P>(
   };
   appliquer(decl.winner, targets.vainqueurs);
   if (seq.parametres.avantage && !groupAdvantage()) {
-    appliquer(PERTE_DU_TOUR, targets.perdants);
-    appliquer(DECROISSANCE_DU_TOUR, (targets.tous ?? []).filter((id) => !targets.vainqueurs?.includes(id) && !targets.perdants?.includes(id)));
+    const pertes = [...new Set([...(targets.perdants ?? []), ...(targets.corpsACorpsRates ?? [])])].flatMap((id) => {
+      const c = porteur(id);
+      return c ? [{ c, regles: [...(targets.perdants?.includes(id) ? ['opposeDeMeleePerdu' as const] : []), ...(targets.corpsACorpsRates?.includes(id) ? ['meleeRate' as const] : [])] }] : [];
+    });
+    const autres = (targets.tous ?? []).filter((id) => !targets.vainqueurs?.includes(id) && !targets.perdants?.includes(id)).flatMap((id) => porteur(id) ?? []);
+    lines.push(...perdreLElanDeLaManche(get, pertes, autres, seq.parametres.source));
   }
   // L'attrition frappe aussi le PNJ de scène (`acteurOuPnjDeScene`), dont la fiche se garde ; l'Avantage d'un camp sans
   // fiche reste à la charge utile du domaine (`TavernPayload.advantage`). #2333

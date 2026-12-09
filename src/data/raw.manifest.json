@@ -207,6 +207,20 @@
     "bloque": "Lustria 85 l.7 : l’acheteur préféré ; le marchand n’a aucune catégorie d’acheteur"
   },
   {
+    "id": "4e/lustrie#colonie-fortifications-ports-monuments-venues-capitols",
+    "type": "raw.manifest",
+    "label": "Colonie : Fortifications, Ports, Monuments, Venues, Capitols",
+    "ticket": "#6516",
+    "bloque": "Lustria 86 l.72 : le bateau laissé au Port ne sert à aucun voyage fluvial en aventure, le voyage fluvial n'ayant pas encore les règles de Lustria 83 l.129-158 (#6516) ; Lustria 86 l.48 : la Fortification d'une colonie attaquée en aventure n'a aucun combat qui la lise (#6075)."
+  },
+  {
+    "id": "4e/lustrie#activites-lustriennes-new-endeavours",
+    "type": "raw.manifest",
+    "label": "Activités lustriennes (New Endeavours)",
+    "ticket": "#6498",
+    "bloque": "Lustria 88 l.68 : la borne de 3 Étapes des vivres d'une expédition de jungle, et Lustria 88 l.60 : Patrolling the Border sur une Rencontre de jungle, attendent les Étapes d'expédition (#6498) ; Lustria 88 l.35, l.60 : le bateau construit en voyage fluvial et Patrolling the Border sur une Rencontre fluviale attendent le voyage fluvial (#6516)."
+  },
+  {
     "id": "4e/lustrie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Campagne en Lustrie (Lustria)",

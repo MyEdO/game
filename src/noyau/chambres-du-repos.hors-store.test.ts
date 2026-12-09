@@ -2,6 +2,7 @@
  * Les chambres de la nuit à l'auberge : une chambre loge 2 invités, une grande chambre 4 au double du prix, la chambre
  * se dérive du couchage de chaque dormeur et le verbe de choix refuse une chambre pleine. LDB 66 l.5, l.13, l.28
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chambresDuRepos, restCost, prixDuCouchage } from './restFlow';
@@ -21,7 +22,7 @@ const heros = (id: string): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 12), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12, 12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], movement: 4,
   }) as Combatant);

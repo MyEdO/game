@@ -40,7 +40,10 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
   porteur (`kind === …`) = drapeau rouge, un héros au même cas suit le même code. Un plan ou une spec
   se juge d'abord sur son découpage, quel que soit le cadre du brief : chaque lot nomme le système
   existant qu'il étend (`fichier:ligne`) ; un lot qui en crée un parallèle (nommé d'après un livre, un
-  projet ou un cas) est bloquant (credo : « Réutiliser l'existant, le canonique »).
+  projet ou un cas) est bloquant (credo : « Réutiliser l'existant, le canonique »). Un plan qui fait
+  naître un symbole se juge avec le rendu de son audit du neuf (`aborder-un-sujet` § 3, étape 4) ; sans
+  lui, rends « BRIEF REFUSÉ : audit du neuf absent ». Un EXISTE ou un PATRON-DETTE de l'audit que le plan
+  n'a ni suivi ni réfuté par une sonde est bloquant. #6560
 - **Une trouvaille est un défaut, pas un souhait** (#3223) : elle nomme son scénario d'échec ou la règle
   violée, le style se tait ; un relecteur qui cherche trouve toujours, et tout corriger fait pousser des
   abstractions et des tests de cas impossibles. Les verdicts des rondes précédentes te sont donnés : un
@@ -71,3 +74,7 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
 7. Surconception (#3223) : abstraction, paramètre ou option pour un seul cas réel, branche défensive pour un
    cas que les types ou le moteur excluent, fichier, doc ou outil que rien n'attend → défaut, à retirer.
    Le correctif que tu proposes ajoute le minimum qui ferme le défaut.
+8. Même exigence que le découpage d'un plan, au niveau du diff (credo : « Réutiliser l'existant, le
+   canonique »), quel que soit le brief : chaque symbole neuf du diff a sa ligne dans la table
+   « neuf → canonique » du codeur (`codeur.md`) ; une ligne manquante, ou un canonique que tu trouves là
+   où le codeur prouvait l'absence, est bloquant. Contre-grep chaque preuve d'absence.

@@ -1,3 +1,4 @@
+import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -185,7 +186,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     const g = banc.getState;
     E.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
     E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
-    E.advantage = 3;
+    poserLElan(E, 3);
     H.wounds = blessuresDeBase(200, 200, H);
     banc.setState({ battle: { ...g().battle! } });
     imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23);
@@ -194,7 +195,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     g().jetImposerLeResultat('defense', 97);
     expect(g().pendingDefense!.result).toMatchObject({ hit: true, location: 'tete' });
     g().jetValider('defense');
-    const gratuites = () => g().battle!.combatants.find((c) => c.id === E.id)!.freeAttacksThisTurn?.['assaut-feroce'];
+    const gratuites = () => g().battle!.combatants.find((c) => c.id === E.id)!.freeAttacksThisRound?.['assaut-feroce'];
     const ouvertes = g().pendingCascade!.participants.filter((x) => !x.committed);
     expect(ouvertes.map((x) => x.kind)).toEqual(['testDeclenche']);
     expect(gratuites()).toBeUndefined();

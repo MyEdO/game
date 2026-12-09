@@ -140,7 +140,7 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     passerAuTourSuivant(banc);
     expect(jeu().battle!.order[jeu().battle!.turn]).toBe(rate.id);
     engage(rate, allie);
-    campGain(jeu, rate, 2);
+    campGain(jeu, rate, 2, 'contenu');
     jeu().rompreLEngagement();
     expect(jeu().pendingDisengage).toMatchObject({ canSacrifice: true, canFuir: false });
     expect(gesteOffert(banc, FUIR)).toMatchObject({ ouvert: false });

@@ -5,6 +5,7 @@
  * masqué chez l'invité (`jetFigeRevele`), dans la fenêtre comme dans ses jets en vue (`jetsEnVue`) ; après, les deux côtés
  * voient la même ligne. En Défense, puis au Contre-sort.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
@@ -68,7 +69,7 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endu
 const rapiere: Weapon = { name: 'Rapière', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ra', qualities: [{ id: 'rapide' }] } as unknown as Weapon;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
-     weapons: [rapiere], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(18),
+     weapons: [rapiere], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
 /** Ce que la Défense montre de l'attaque figée : son verdict de révélation, et la ligne de l'attaquant. */

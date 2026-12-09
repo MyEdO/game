@@ -28,7 +28,8 @@ import { Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
-import { reachable, flyReachable, distancesDeMarcheVers, manhattan, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from './path';
+import { franchissementsDeLaScene } from '../aretes';
+import { reachable, flyReachable, distancesDeMarcheVers, manhattan, pointDeCase, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from './path';
 import { chebyshev } from '../../engine/grid';
 import { corpsDe, footprintChebyshev, footprintN, distanceDeContact } from './footprint';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
@@ -69,7 +70,7 @@ import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
-import { areGrappling, membreDeLaPrise } from '../../engine/grapple';
+import { areGrappling, dominePartenaireDEmpoignade, membreDeLaPrise } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
@@ -127,6 +128,7 @@ export type EnemyAction =
   | { kind: 'melee'; targetId: string; weaponUid?: string; deuxArmes?: true }
   | { kind: 'poussee'; targetId: string; to: Pt }
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
+  | { kind: 'franchir'; vers: Pt; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
@@ -408,6 +410,23 @@ function bestAreaCenter(
     }
   }
   return best && best.covered >= 2 ? best : null;
+}
+
+/** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
+ *  (`franchissementsDeLaScene`) : au plus un franchissement, compté du Mouvement qu'il coûte. */
+function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, cat?: Catalogue): DistancesDeMarche {
+  const marche = distancesDeMarcheVers(scene, buts, env);
+  const relais = franchissementsDeLaScene(scene, cat).flatMap((f) => {
+    const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
+    return apres === undefined ? [] : [{ avant: distancesDeMarcheVers(scene, [f.de], env), cout: f.mouvement + apres }];
+  });
+  return {
+    vers(k) {
+      const longueurs = [marche.vers(k), ...relais.map(({ avant, cout }) => { const d = avant.vers(k); return d === undefined ? undefined : d + cout; })];
+      const connues = longueurs.filter((d): d is number => d !== undefined);
+      return connues.length ? Math.min(...connues) : undefined;
+    },
+  };
 }
 
 /**
@@ -731,7 +750,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           }
       if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => chebyshev(tileFromKey(k), c))) : null;
       else {
-        const route = distancesDeMarcheVers(scene, contacts, envDeMarche);
+        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue);
         // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
         let depart = route.vers(hereKey);
         if (depart === undefined) for (const [k, d] of reach) {
@@ -936,7 +955,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
-      const resolution: 'briser' | 'test' = enemy.advantage > foe.advantage && isShooterOrCaster ? 'briser' : 'test';
+      const resolution: 'briser' | 'test' = dominePartenaireDEmpoignade(enemy, foe) && isShooterOrCaster ? 'briser' : 'test';
       return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
@@ -1006,6 +1025,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       if (k === hereKey || reste === undefined) continue; // ne pas « bouger » sur place
       const to = tileFromKey(k);
       out.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(to, target) - Weff.approachDist * reste, targetId: target.id, coord: to });
+    }
+    // Le geste d'arête depuis sa case (`franchissementsDeLaScene`), dont l'arrivée rapproche la route, Mouvement couvert.
+    const ici = mesure(hereKey);
+    for (const f of franchissementsDeLaScene(scene, input.catalogue)) {
+      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
+      const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
+      if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
+      out.push({ action: { kind: 'franchir', vers: f.vers, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(f.arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: f.arrivee });
     }
     return out;
   };

@@ -1249,6 +1249,23 @@
     }
   },
   {
+    "id": "etape-orientation",
+    "type": "stakes",
+    "label": "Orientation avant le départ",
+    "cascade": "voyage",
+    "template": "Réussi : le trajet compte une Étape de moins, au minimum 1. Échec : le nombre d’Étapes ne change pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "orientation",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 31,
+      "note": "EDOC 8 l.27"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",
@@ -2558,6 +2575,23 @@
     }
   },
   {
+    "id": "momentum-transmis",
+    "type": "stakes",
+    "label": "Transmettre le Momentum",
+    "cascade": "combat",
+    "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.29"
+    }
+  },
+  {
     "id": "competence-avantage",
     "type": "stakes",
     "label": "Cumuler l’Avantage par une Compétence",
@@ -2874,6 +2908,20 @@
       "book": "livre-de-base",
       "page": 119,
       "note": "LDB 09 l.97"
+    }
+  },
+  {
+    "id": "expedition-lustrienne",
+    "type": "stakes",
+    "label": "Issue de l’expédition",
+    "cascade": "combat",
+    "template": "At the start of the next period of downtime, roll 1d100 + the number of gold crowns invested to determine the outcome of the enterprise.",
+    "form": "verbatim",
+    "entryFromSource": true,
+    "source": {
+      "book": "lustria",
+      "page": 217,
+      "note": "Lustria 88 l.78"
     }
   },
   {

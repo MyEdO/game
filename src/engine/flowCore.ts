@@ -54,7 +54,17 @@ import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
-import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import {
+  attitudeEnvers,
+  factionsPresentes,
+  memeTenant,
+  tenantDe,
+  tenuParLeGroupe,
+  tenantDesigne,
+  type CarteTenue,
+  type MondeEnLecture,
+  type TrajetEnLecture,
+} from './factions';
 import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
@@ -196,7 +206,7 @@ export type { Condition } from '../data/schemas/grammaire/mecanique';
 export interface ConditionCtx {
   flags: Record<string, boolean>;
   gameTime: number;
-  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number }[];
+  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number; spec?: string }[];
     /** Compétences possédées (#711 `skill`) — instances brutes, comme `Combatant.skills`. */
     skills?: { id: string; spec?: string; advances?: number }[];
     /** Talents possédés (`talent`) — instances brutes, comme `Combatant.talents`. */
@@ -264,6 +274,9 @@ export interface ConditionCtx {
   engaged?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
+  /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
+   *  défense réussie — lu par `elanEnJeu`. */
+  elanEnJeu?: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -315,6 +328,14 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 
+/** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) est la route du trajet `trajet` ou une
+ *  région de sa lignée ; aucun hors trajet. EDOC 08 l.163 ; MDG 15 l.290 */
+function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
+  if (!trajet) return [];
+  const sujets = [trajet.route, ...trajet.regions];
+  return porteurs.map((p) => ({ items: (p.items ?? []).filter((i) => i.spec !== undefined && sujets.includes(i.spec)) }));
+}
+
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
     case 'always': return true;
@@ -332,7 +353,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet.id;
       const porteurs = cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(porteurs ?? [], id) >= need;
+      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -447,6 +468,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
+    case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
@@ -749,11 +771,11 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
   }
 }
 
-/** Un `si` du Flow lit-il, à quelque profondeur, la Condition `roundDeCombat` ? */
-export function flowLitLeRoundDeCombat<E = EffectOp>(flow: Flow<E>): boolean {
+/** Un `si` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */
+export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition['kind']): boolean {
   let lu = false;
   walkFlow(flow, (n) => {
-    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === 'roundDeCombat'; });
+    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === kind; });
     return lu ? 'stop' : undefined;
   });
   return lu;

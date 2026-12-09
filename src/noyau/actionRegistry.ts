@@ -14,6 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
+import { elanDe, regleDElanJoue } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
@@ -33,23 +34,27 @@ import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
-import { isEngaged } from '../engine/engagement';
+import { engagesDe, isEngaged } from '../engine/engagement';
+import { sizeGap } from '../engine/size';
+import { armeADesarmer } from '../engine/combat';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
 import { compatibleAmmo, activeLoadout, itemLabel, loadoutLabel } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
-import { hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, hasBattement } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
-  battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
-import { canAidTeam } from './monde/commandTeam';
+import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
+import { spendableAdvantage } from './combat/advantagePool';
+import { alliesSansBouclier, prixDeLaReaction, reactionDeBouclierOuverte, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
@@ -70,7 +75,6 @@ import {
   refusSetDejaChange,
 } from './refusDuTour';
 import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
-import { estPoseParSesPonts } from './planDeNavire';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -174,11 +178,11 @@ function prierePourLAction(ctx: ActionCtx): string | null {
   return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(active);
 }
 
-/** Désengagement (LDB 15 l.43-49) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
+/** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
  *  l'Esquive, l'Avantage ou le départ libre. Sa pertinence (être Engagé) est le gate `engage`. */
 function desengagementGate(ctx: ActionCtx): ActionGate {
   const refus = refusDEsquiveDeDesengagement(ctx);
-  return !refus || desengagementSansAction(ctx) ? ok : no(refus);
+  return !refus || desengagementSansAction(ctx, catalogueDu(ctx)) ? ok : no(refus);
 }
 
 /** Le Mouvement du Tour est-il ENCORE INTACT ? Prédicat PARTAGÉ (gestes qui exigent l'élan complet). */
@@ -268,7 +272,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
       const { active, args } = contexte;
       const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
-      return methode && active.advantage >= methode.cap
+      return methode && elanDe(active) >= methode.cap
         ? no(t('agate.advantageCapped', { n: methode.cap }))
         : ok;
     })(ctx),
@@ -288,10 +292,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  a un adversaire à traiter, sinon refusée AVEC sa raison. */
   'battement-cible-eligible': (ctx) =>
     battementFoes(ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noBattementTarget')),
-  /** Distraire (`LDB 10 l.364` · `AA 13 l.46-51`) : même prédicat que le verbe (`distraireFoes`) —
+  /** Distraire (`LDB 10 l.364` · `AA 13 l.46-51` · CRB 021 l.199) : même prédicat que le verbe (`distraireFoes`) —
    *  offerte si et seulement si `tenterDeDistraire` a un adversaire à traiter. */
   'distraire-cible-eligible': (ctx) =>
-    distraireFoes(ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDistraireTarget')),
+    distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDistraireTarget')),
   /** Focalisation (`LDB 46` — fiche `regles/focalisation-etendue`) : le SORT visé vient des ARGS de
    *  l'alvéole (le geste secondaire de la case d'un sort), et le verdict porte donc sur CE sort.
    *  MÊMES prédicats que le verbe `focaliserLeSort` (`isArcaneSpell`, `castBlockedBy`) et que
@@ -341,22 +345,33 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'pas-deja-en-joue': ({ active }) => (active.aiming ? no(t('agate.alreadyAiming')) : ok),
   'set-de-melee': (ctx) => et(fantassin, ({ active }) => (setDeMelee(active) ? ok : no(t('agate.noMeleeSet'))))(ctx),
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no(t('agate.noRangedWeapon'))),
+  /** Une arme Perturbante, ou la réaction de Porte-Bouclier encore ouverte ce Round, payée du Momentum que gagne le Test
+   *  opposé. LDB 62 l.272-274 ; CRB 021 l.592 ; CRB 037 l.11 */
   'arme-de-repousse': (ctx) =>
-    (ctx.active.weapons.some((w) => w.type === 'melee' && canPushback(w, catalogueDu(ctx))) ? ok : no(t('agate.noPushbackWeapon'))),
+    (ctx.active.weapons.some((w) => w.type === 'melee' && canPushback(w, catalogueDu(ctx)))
+      || reactionDeBouclierOuverte(ctx.active, 'porteBouclierApresOpposeGagne', catalogueDu(ctx)) ? ok : no(t('agate.noPushbackWeapon'))),
+  /** CRB 021 l.63 */
+  'battement-de-lame-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'battement', catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
+  /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
+  'adversaire-a-battre': (ctx) =>
+    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size) <= 0) ? ok : no(t('agate.adversairesPlusGrands'))),
+  /** CRB 021 l.195 */
+  'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no(t('agate.noDesarmement'))),
+  /** Un adversaire Engagé qui n'est pas de Taille supérieure et tient une arme à perdre. CRB 021 l.195 ; CRB 115 l.204-215 */
+  'adversaire-a-desarmer': (ctx) =>
+    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size) <= 0 && !!armeADesarmer(f, undefined, catalogueDu(ctx)))
+      ? ok : no(t('agate.aucuneArmeADesarmer'))),
   engage: ({ active, battle }) => (isEngaged(active, battle.combatants) ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
-  'distraire-connu': (ctx) => (hasDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
+  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
   'frenesie-possible': ({ active }) => (isFrenzyCapable(active) && !isFrenzied(active) ? ok : no(t('agate.noFrenzy'))),
   'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no(t('agate.noTeamToAid'))),
   monte: ({ active }) => (active.mountId ? ok : no(t('agate.notMounted'))),
   'poste-servi': ({ active }) => (active.mannedPoste ? ok : no(t('agate.noPosteManned'))),
   /** La barre : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
-    const { active, battle, scene } = ctx;
-    const cat = catalogueDu(ctx);
-    const navire = estNavire(active, cat) ? active : shipOfCrew(battle.combatants, active.id);
-    if (!navire) return no(t('agate.notAtHelm'));
-    return estPoseParSesPonts(scene, navire.id, cat) ? no(t('agate.navireAncre')) : ok;
+    const { active, battle } = ctx;
+    return estNavire(active, catalogueDu(ctx)) || shipOfCrew(battle.combatants, active.id) ? ok : no(t('agate.notAtHelm'));
   },
   navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.notAVessel'))),
   vehicule: ({ active }) => (isVehicle(active) ? ok : no(t('agate.notAVehicle'))),
@@ -366,13 +381,26 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
+  /** Le Momentum se transmet sous la règle `leadership`. CRB 037 l.29 */
+  'regle-de-leadership': (ctx) => (regleDElanJoue('leadership', catalogueDu(ctx)) ? ok : no(t('agate.noLeadership'))),
+  /** L'actif a le Momentum. CRB 037 l.29 */
+  'momentum-transmissible': ({ active, battle }) => (spendableAdvantage(battle, active) > 0 ? ok : no(t('agate.noMomentum'))),
+  /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
+  'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no(t('agate.noRank'))),
+  /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
+  'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no(t('agate.noShieldsman'))),
+  /** La réaction de ce Round libre et payable. CRB 021 l.592 */
+  'reaction-de-bouclier-disponible': (ctx) => {
+    if (ctx.active.usedShieldReactionRound) return no(t('defense.refus.bouclierUtilise'));
+    return prixDeLaReaction(ctx.battle, ctx.active, 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no(t('agate.noMomentum'));
+  },
 };
 
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu',
-  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
+  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'frenesie-possible', 'equipe-a-aider', 'regle-de-leadership', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -454,6 +482,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     healableTargets(campAuContact(scene, battle, active)).filter((c) => modesDOuverture(c, active).length > 0),
   'cibles-aspersion': ({ active, battle, scene }) =>
     hasWaterContainer(active) ? waterSprayCandidates(active, campAuContact(scene, battle, active)) : [],
+  'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
+  'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : sans elle, rien n'est dissipable par ce porteur. Le
    *  mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
   'sorts-dissipables': sortsDissipables,
@@ -596,6 +626,16 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'cibles-aspersion': declarerPorteur(['targetId'], (c) => {
     const cible = c as Combatant;
     return { porteurId: cible.id, args: { targetId: cible.id } };
+  }),
+  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
+  'allies-a-portee-de-voix': declarerPorteur(['targetId'], (c) => {
+    const allie = c as Combatant;
+    return { porteurId: allie.id, args: { targetId: allie.id } };
+  }),
+  /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
+  'allies-sans-bouclier-adjacents': declarerPorteur(['targetId'], (c) => {
+    const allie = c as Combatant;
+    return { porteurId: allie.id, args: { targetId: allie.id } };
   }),
   /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
   'competences-avantage': declarerPorteur(['skillId'], (c, cat) => {
@@ -743,7 +783,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],
     requis: ['ammoUid'],
   },
-  basculerLaRepousse: {},
+  basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene }) => waterSprayCandidates(active, campAuContact(scene, battle, active))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
@@ -753,7 +793,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   seRemettreDeLEtat: { args: [{ entree: etatDeclare }] },
   seRelever: {},
   faireUnBattement: { args: [{ cle: 'targetId', defaut: (ctx) => battementFoes(ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
-  tenterDeDistraire: { args: [{ cle: 'targetId', defaut: (ctx) => distraireFoes(ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  tenterDeDistraire: { args: [{ cle: 'targetId', defaut: (ctx) => distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
@@ -762,6 +802,9 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   quitterLePoste: {},
   pousserLEngin: {},
   aiderLEquipe: {},
+  transmettreLeMomentum: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
+  transmettreLaProtection: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
+  transmettreLeMomentumAuRang: {},
   // La barre : le barreur la tient, ou la coque elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre).
   manoeuvrerLeNavire: { args: [{ cle: 'crewId', defaut: lActif }] },
   chanterLaChanson: { args: [{ cle: 'shipId', defaut: lActif }] },

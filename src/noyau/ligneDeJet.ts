@@ -27,7 +27,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
-import { clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type SourceDeCible } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
@@ -62,6 +62,9 @@ interface RollLineBase {
    *  jets de COMBAT : valeur MAISON (`LDB 12` silencieux sur le cumul ; `l.137`
    *  est permissif hors combat ; la combinaison vit au chapitre Combat, `LDB 14 l.48` et `l.95`). */
   plafond?: 'difficultes';
+  /** Les sources d'Avantage que porte la cible sans porteur qui les tienne (`SourceDeCible`), hors de l'aide d'un
+   *  `soutien` : le Momentum d'un camp sans fiche. CRB 037 l.13 */
+  sources?: readonly SourceDeCible[];
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
@@ -96,7 +99,7 @@ export type RollLineCombat = { kind: 'melee' | 'distance'; weapon?: Weapon } | {
  *  Un `soutien` sans `valeur` est INEXPRIMABLE : le Soutien n'existe que fondu dans une valeur. */
 type RollLineValeur =
   | {
-    /** Valeur FONDUE dont la cible dérive : valeur SOUTENUE de `partyAssisted`, valeur d'un porteur MONDE. */
+    /** Valeur FONDUE dont la cible dérive : valeur SOUTENUE du testeur (`candidatsDuTest`), valeur d'un porteur MONDE. */
     valeur: number;
     /** Détail du Soutien (LDB 12) DÉJÀ fondu dans `valeur` — il ressort en ligne NOMMÉE. */
     soutien?: SupportDetail;
@@ -297,7 +300,7 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   return {
     base: split.base - fusedSum,
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget(cibleSoutenue(cible, spec.soutien), policy)),
+    ...cibleMesuree(clampTarget((spec.sources ?? []).reduce((c, src) => avecSource(c, src), cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

@@ -2,6 +2,7 @@
  * Réserve de Focalisation : LDB 46 l.128-132 (option désactivée) ; VDM 02 l.48, l.131-137 sous
  * `magie-vdm-incantation`, l.139-141 pour l'Interruption volontaire. Couture unique `castingNumberOf(…, caster)` → `reserveDeFocalisation`.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import type { Combatant } from './types';
 import { resetRule, setRule } from './policy';
@@ -28,7 +29,7 @@ function wiz(focus?: Combatant['focus'], focalisation: { spec?: string } = { spe
   return blessuresSurLeProfil({
     id: 'w', label: 'Sorcière', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 50, 'force-mentale': 45, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [
       { id: 'langue', spec: 'magick', advances: 10 },

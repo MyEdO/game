@@ -364,6 +364,10 @@ const ATTENDU = {
     'scripts/git-hooks/journal.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs',
     'scripts/migrations/replay-head.mjs', 'scripts/test/verrou.mjs'],
   'test:ops': [
+    // +1 le 2026-12-09 (#6602) : le banc des chevauchements prend un dépôt `instanceDeDepot` sous os.tmpdir(), y écrit
+    // ses objets git par un index jetable sous un `mkdtempSync` d'os.tmpdir(), et retire les deux en finally ; l'arbre
+    // n'est jamais écrit.
+    'scripts/ops/chevauchements.test.mjs',
     // +2 le 2026-11-29 (#5233) : `poserLeProjet` écrit le projet, `COUCHES` et `docs/architecture.md` sous la racine
     // qu'on lui passe ; le banc lui passe une copie de travail sous un `mkdtempSync` d'os.tmpdir(), y écrit la config
     // Vitest de la recette et la retire par `t.after` ; l'arbre n'est écrit que par le CLI, sous `import.meta.main`.

@@ -5,6 +5,7 @@
  * gratuite IA → `aiCreatureFreeAttacks`) : (1) ouvre l'étape influençable (Brisé DIFFÉRÉ), (2) SUSPEND
  * le tour, (3) reprend proprement à la fermeture (pas de double, pas d'orphelin).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -35,7 +36,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
     const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
-    E.traits = [{ id: 'hurlement-fantomatique' }]; E.advantage = 4; E.characteristics.initiative = 40; // portée 20 m
+    E.traits = [{ id: 'hurlement-fantomatique' }]; poserLElan(E, 4); E.characteristics.initiative = 40; // portée 20 m
     E.pos = { x: 5, y: 5 };
     for (const h of b.combatants.filter((c) => c.kind === 'heros')) {
       h.wounds = blessuresDeBase(40, 40, h);

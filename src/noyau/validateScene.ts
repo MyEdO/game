@@ -58,7 +58,7 @@ import {
   sceneAubergeOffer,
   type WorldMap,
 } from './worldMap';
-import { scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
+import { PLAN_DEFECT_FAMILIES, scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
 import { seatAssignmentDefects } from './monde/seating';
 import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -636,7 +636,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // corrige dans l'éditeur, pas en ligne de commande — chaque défaut porte sa famille et l'endroit.
     for (const d of scenePlanDefects(s, cat))
       out.push({
-        level: 'warn',
+        level: PLAN_DEFECT_FAMILIES.find((f) => f.id === d.family)!.level,
         sceneId: s.id,
         scope: 'plan',
         refId: d.at.kind === 'zone' ? d.at.zoneId : undefined,

@@ -7,7 +7,7 @@
 import type { Catalogue } from './catalogue';
 import { lecteurDe } from './references';
 import { lecturesDesIds, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
-import { SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
+import { sourceAuCatalogue, SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../grammaire/valeurs';
 
 /** Les lectures liées à `cat`. */
@@ -39,9 +39,10 @@ export const estSpecialisable = (type: TypeEntite, id: string, cat: Catalogue): 
 export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Catalogue): RefusDeSpec | null => sous(cat).refusDeSpec(type, id, spec);
 
 /** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
- *  sinon ses entrées `specs[]` sans `pool: false`. */
+ *  aucun pour une source de lieux, dont le sujet se pose en jeu, sinon ses entrées `specs[]` sans `pool: false`. */
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
+  if (!sourceAuCatalogue(def.specsSource)) return [];
   const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
   return [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
 }

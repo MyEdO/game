@@ -10,7 +10,9 @@
 ## `VolumeDeScene.border_la_mer`) ; rangée sur la couche des luminaires si elle éclaire (`luminaire`,
 ## `VolumeDeScene.COUCHE_DES_LUMINAIRES`), ce que son modèle porte sous `NOEUD_EMISSIF` luisant alors (`_allumer`) ;
 ## retirée quand le regard retire sa case ou lève la nappe de toit qui la porte (`case`, `nappe`, `_retirer`). Une
-## pose dont seul le lieu change se repose sans se recharger ; celles qui ne sont plus servies se retirent. Chacune
+## pose dont seul le lieu change se repose sans se recharger, d'un coup ; celles qui ne sont plus servies se retirent.
+## Une coque à flottaison déjà placée dont la pose change y glisse (`glissement`, en `Combattant.DUREE_DEPLACEMENT_S`), sa mer
+## bordée à l'arrivée ; un décor que son navire emporte (`navire`, `PoseDeDecorServie`) suit ce glissement (`porter`). Chacune
 ## se voile par la vision du groupe que le volume tient (`VolumeDeScene.voile`, `MontageDeVehicule.voiler`), case
 ## par case.
 ## Un décor que la saison change (`palette`, `caches`) se remonte quand son corps change, ceux qu'elle ne change pas
@@ -42,6 +44,9 @@ var _montes: Dictionary = {}
 var _servis: Dictionary = {}
 var _reperes: Dictionary = {}
 var _places: Dictionary = {}
+## Par clé de pose, le tween qui la fait glisser, coque ou décor emporté ; par clé de décor emporté, son porteur (`porter`).
+var _tweens: Dictionary = {}
+var _porteurs: Dictionary = {}
 ## Les décors revenus à leur recette, d'un index de `modeles` au suivant.
 var _decors_retablis: Dictionary = {}
 var _index_des_decors: Dictionary = MontageDeComposition.modeles
@@ -86,6 +91,7 @@ func poser(coques: Dictionary, decors: Dictionary, coupes: Dictionary, metres_pa
 
 
 func _retirer_la_pose(cle: String) -> void:
+	_arreter(cle)
 	var montage: MontageDeVehicule = _montes.get(cle)
 	if montage != null:
 		remove_child(montage)
@@ -101,16 +107,18 @@ func vider() -> void:
 
 
 ## Les poses de `coques` (`vue.corps.coques`) et de `decors` (`vue.corps.decors`), par clé : chaque coque sous l'id de
-## son entité, son corps, son `centre` à la hauteur 0, au `cap` de son corps, sa `flottaison` si elle en porte une ;
-## chaque pose d'un décor
+## son entité, son corps hors de son cap (un virage ne le remonte pas), son `centre` à la hauteur 0, au `cap` de son
+## corps, sa `flottaison` si elle en porte une ; chaque pose d'un décor
 ## sous sa `cle` (`PoseDeDecor.cle`), son élément monté nu (`DECOR_NU`), peint de sa `palette` et ses `caches` cachés
-## (`MontageDeVehicule.monter`), son `ancre` à son `piedM`, à son `cap`, sa `case`, `luminaire` s'il éclaire, et la
-## `nappe` qui la porte.
+## (`MontageDeVehicule.monter`), son `ancre` à son `piedM`, à son `cap`, sa `case`, `luminaire` s'il éclaire, la
+## `nappe` qui la porte et le `navire` qui l'emporte.
 static func _poses_servies(coques: Dictionary, decors: Dictionary) -> Dictionary:
 	var poses := {}
 	for id: String in coques:
 		var coque: Dictionary = coques[id]
-		poses[id] = {corps = coque.corps, x = coque.centre.x, y = coque.centre.y, piedM = 0.0, cap = coque.corps.cap}
+		var corps: Dictionary = coque.corps.duplicate()
+		corps.erase("cap")
+		poses[id] = {corps = corps, x = coque.centre.x, y = coque.centre.y, piedM = 0.0, cap = coque.corps.cap}
 		if coque.has("flottaison"):
 			poses[id].flottaison = coque.flottaison
 	for prop: String in decors:
@@ -121,6 +129,8 @@ static func _poses_servies(coques: Dictionary, decors: Dictionary) -> Dictionary
 				servie.luminaire = true
 			if p.has("nappe"):
 				servie.nappe = p.nappe
+			if p.has("navire"):
+				servie.navire = p.navire
 			poses[p.cle] = servie
 	return poses
 
@@ -129,6 +139,33 @@ static func _poses_servies(coques: Dictionary, decors: Dictionary) -> Dictionary
 ## oubliées, et le montage en vol de chacune ne poursuit rien (`_montes`, `_monter`).
 func _exit_tree() -> void:
 	_montes.clear()
+
+
+## Le tween qui fait glisser la coque `cle` (`_glisser`), `null` posée.
+func glissement(cle: String) -> Tween:
+	return _tweens.get(cle)
+
+
+## La scène du modèle posé de la coque `cle`.
+func coque(cle: String) -> Node3D:
+	return _montes[cle].scene
+
+
+## Le porteur de `mobile` sur la scène `scene` d'une coque : un `RemoteTransform3D` enfant d'elle, posé où `mobile` se
+## tient, qui lui pousse sa place et son orientation tant qu'il vit, jamais son échelle ; `lacher` le libère.
+static func porter(scene: Node3D, mobile: Node3D) -> RemoteTransform3D:
+	var porteur := RemoteTransform3D.new()
+	porteur.update_scale = false
+	scene.add_child(porteur)
+	porteur.global_transform = mobile.global_transform
+	porteur.remote_path = porteur.get_path_to(mobile)
+	return porteur
+
+
+## Le porteur `porteur` (`porter`) libéré, s'il vit encore : la scène de sa coque retirée l'a libéré avec elle.
+static func lacher(porteur: Variant) -> void:
+	if is_instance_valid(porteur):
+		porteur.free()
 
 
 ## Les clés des poses dont le modèle est posé.
@@ -142,8 +179,8 @@ func coques() -> Array:
 
 
 ## Le corps de la pose `cle` monté (`MontageDeVehicule.monter`), sa scène nue placée (`_placer`) ; son corps inchangé,
-## sa scène replacée si sa pose a changé ; montée ou replacée, sa couche posée et sa case retirée (`_ranger`), sa
-## flottaison bordée, et `pose` émis.
+## sa scène replacée si sa pose a changé, en glissant si elle glisse (`_glisser`) ; montée ou replacée, sa couche posée et
+## sa case retirée (`_ranger`), sa flottaison bordée, à l'arrivée d'un glissement, et `pose` émis.
 func _monter(cle: String) -> void:
 	var montage: MontageDeVehicule = _montes[cle]
 	var index := _index_des_decors
@@ -167,24 +204,103 @@ func _monter(cle: String) -> void:
 					_retirer_la_pose(autre)
 			pose.emit()
 		return
+	var glisse := false
 	if not monte:
 		if _places.get(cle) == _servis[cle]:
 			return
-		_placer(cle, montage.scene)
+		glisse = _glisser(cle, montage.scene)
+		if not glisse:
+			_placer(cle, montage.scene)
 	_ranger(cle)
-	if _servis[cle].has("flottaison"):
-		volume.border_la_mer(_servis[cle].flottaison, montage.contour_sous(MiseEnPage.hauteur_au_plateau(0.0, _metres_par_case)))
+	if _servis[cle].has("flottaison") and not glisse:
+		_border(cle)
 	pose.emit()
 
 
-## La scène `scene` de la pose `cle`, depuis le repère de sa scène nue, à l'échelle métrique du plateau, le +Z de son
-## repère tourné vers son cap, son origine au point de la carte de la pose, à la hauteur de son pied.
+## La mer de la coque `cle` bordée par son modèle posé (`VolumeDeScene.border_la_mer`).
+func _border(cle: String) -> void:
+	volume.border_la_mer(_servis[cle].flottaison, _montes[cle].contour_sous(MiseEnPage.hauteur_au_plateau(0.0, _metres_par_case)))
+
+
+## La scène `scene` de la pose `cle` posée d'un coup à sa pose servie (`_transformee`), son glissement arrêté.
 func _placer(cle: String, scene: Node3D) -> void:
-	var servie: Dictionary = _servis[cle]
+	_arreter(cle)
+	scene.transform = _transformee(cle, _servis[cle])
+	_places[cle] = _servis[cle]
+
+
+## La transformée de la scène de la pose `cle` à la pose `servie` : depuis le repère de sa scène nue, à l'échelle
+## métrique du plateau, le +Z de son repère tourné vers son cap, son origine au point de la carte de la pose, à la
+## hauteur de son pied.
+func _transformee(cle: String, servie: Dictionary) -> Transform3D:
+	return _repere_a_l_echelle(cle).rotated(Vector3.UP, MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[servie.cap])).translated(_origine(servie))
+
+
+## Le repère de la scène nue de la pose `cle`, à l'échelle métrique du plateau.
+func _repere_a_l_echelle(cle: String) -> Transform3D:
 	var echelle := MiseEnPage.echelle_metrique(_metres_par_case)
-	var origine := MiseEnPage.point_de_la_carte(servie.x, servie.y, MiseEnPage.hauteur_au_plateau(servie.piedM, _metres_par_case))
-	scene.transform = (_reperes[cle] as Transform3D).scaled(Vector3(echelle, echelle, echelle)).rotated(Vector3.UP, MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[servie.cap])).translated(origine)
+	return (_reperes[cle] as Transform3D).scaled(Vector3(echelle, echelle, echelle))
+
+
+## Le point de la carte de la pose `servie`, à la hauteur de son pied.
+func _origine(servie: Dictionary) -> Vector3:
+	return MiseEnPage.point_de_la_carte(servie.x, servie.y, MiseEnPage.hauteur_au_plateau(servie.piedM, _metres_par_case))
+
+
+## Si la scène `scene` de la pose `cle`, déjà placée, glisse vers sa pose servie : une coque à flottaison, de là où elle
+## est (son glissement en cours repris) jusqu'à elle, en `Combattant.DUREE_DEPLACEMENT_S`, par le tween de sa transformée
+## (rotation au plus court), sa mer bordée à l'arrivée ; un décor que son navire emporte (`navire`), porté par sa coque
+## (`porter`) le temps qui reste à son glissement (`MiseEnPage.duree_restante`), puis posé à sa pose servie. Toute autre
+## pose se place d'un coup.
+func _glisser(cle: String, scene: Node3D) -> bool:
+	var servie: Dictionary = _servis[cle]
+	if not _places.has(cle):
+		return false
+	if servie.has("flottaison"):
+		_arreter(cle)
+		_places[cle] = servie
+		var tween := create_tween()
+		tween.tween_property(scene, "transform", _transformee(cle, servie), Combattant.DUREE_DEPLACEMENT_S)
+		tween.tween_callback(_arriver.bind(cle, tween))
+		_tweens[cle] = tween
+		return true
+	var navire: Tween = glissement(servie.get("navire", ""))
+	if navire == null:
+		return false
+	_arreter(cle)
 	_places[cle] = servie
+	_porteurs[cle] = porter(coque(servie.navire), scene)
+	var tween := create_tween()
+	tween.tween_interval(MiseEnPage.duree_restante(Combattant.DUREE_DEPLACEMENT_S, navire.get_total_elapsed_time()))
+	tween.tween_callback(_decor_arrive.bind(cle, scene, _transformee(cle, servie), tween))
+	_tweens[cle] = tween
+	return true
+
+
+## Le décor `cle` emporté par `tween` arrivé : s'il est toujours le sien, lâché par sa coque et posé à `arrivee`.
+func _decor_arrive(cle: String, scene: Node3D, arrivee: Transform3D, tween: Tween) -> void:
+	if _tweens.get(cle) != tween:
+		return
+	_arreter(cle)
+	scene.transform = arrivee
+
+
+## Le glissement `tween` de la coque `cle` arrivé : s'il est toujours le sien, sa mer bordée.
+func _arriver(cle: String, tween: Tween) -> void:
+	if _tweens.get(cle) != tween:
+		return
+	_tweens.erase(cle)
+	_border(cle)
+
+
+## Le glissement de la pose `cle` arrêté là où il est.
+func _arreter(cle: String) -> void:
+	var tween: Tween = _tweens.get(cle)
+	if tween != null:
+		tween.kill()
+	_tweens.erase(cle)
+	lacher(_porteurs.get(cle))
+	_porteurs.erase(cle)
 
 
 ## Chaque mesh du modèle de la pose `cle` sur la couche des luminaires si elle éclaire (`luminaire`), que la lampe d'un

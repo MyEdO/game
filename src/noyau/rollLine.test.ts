@@ -1,7 +1,8 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { rollStep } from './rollSeam';
+import { rollStep, testeurDOffice } from './rollSeam';
 import { rollLine, withDifficulty, type RollLineSpec } from './ligneDeJet';
-import { testValue, skillBaseValue, partyAssisted, soutienMod, testValueSplit } from '../engine/skills';
+import { testValue, skillBaseValue, soutienMod, testValueSplit } from '../engine/skills';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -23,7 +24,7 @@ const hero = (over: Partial<Combatant> = {}, adv = 10, skillId = 'ramer'): Comba
     'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30,
     agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
   },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: skillId, characteristic: 'force', advances: adv }], talents: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
@@ -154,7 +155,7 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
 
   it('Test de GROUPE soutenu : base nue, Soutien nommé, cible SOUTENUE inchangée', () => {
     const party = [solo, aide1, aide2];
-    const picked = partyAssisted(party, { skill: { id: 'ragot' } })!;
+    const picked = testeurDOffice({ membres: party }, { skill: { id: 'ragot' } }, 'horsHote')!;
     expect(picked.support.bonus).toBeGreaterThan(0);
     const p = rollLine({ actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'intermediaire' });
     expect(p.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'ragot' } }));
@@ -164,7 +165,7 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
 
   it('base SOUTENUE qui franchit le plafond : la cible est écrêtée et l’écart est NOMMABLE', () => {
     const party = [colosse, aide1, aide2];
-    const picked = partyAssisted(party, { skill: { id: 'ragot' } })!;
+    const picked = testeurDOffice({ membres: party }, { skill: { id: 'ragot' } }, 'horsHote')!;
     const p = rollLine({ actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'tresFacile' });
     expect(p.target).toBe(99);
     expect(p.clamped).toBe(cibleLegacy(picked.value, 'tresFacile') - (picked.value + modificateurDeDifficulte('tresFacile', '4e')));
@@ -176,7 +177,7 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
   });
 
   it('`withDifficulty` conserve la déclaration (le Soutien reste lié à sa valeur)', () => {
-    const picked = partyAssisted([solo, aide1], { skill: { id: 'ragot' } })!;
+    const picked = testeurDOffice({ membres: [solo, aide1] }, { skill: { id: 'ragot' } }, 'horsHote')!;
     const decl = { actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support };
     const p = rollLine(withDifficulty(decl, 'complexe'));
     expect(p.target).toBe(cibleLegacy(picked.value, 'complexe'));

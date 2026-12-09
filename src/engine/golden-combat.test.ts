@@ -1,4 +1,5 @@
 import { findTrappingById } from '../data';
+import { ELAN_NUL } from './elan';
 import { describe, it, expect } from 'vitest';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { makeRNG } from './dice';
@@ -13,7 +14,7 @@ function mk(name: string, chars: Partial<Characteristics>, weapon: Weapon, armou
     id: name, name, kind: 'ennemi',
     characteristics: { ...base, ...chars },
     wounds: blessuresDeBase(25),
-    advantage: 0, conditions: [],
+    advantage: ELAN_NUL, conditions: [],
     weapons: [weapon],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: armourCorps, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4,

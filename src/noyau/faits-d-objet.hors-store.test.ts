@@ -4,6 +4,7 @@
  * l'armure touchée (LDB 62 l.307) ; l'étape d'affichage du Piège-lame porte la lame brisée, lâchée ou retenue
  * (LDB 62 l.280) ; la Maladresse tirée prévoit ce que sa validation fait de l'arme, puis le dit (LDB 14 l.21-30).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -33,7 +34,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, name: id, label: id, kind, important: true, characteristics: { ...CHARS },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -207,7 +208,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   });
 
   it('« se blesse » (LDB 14 l.24) : la fenêtre prévoit la Blessure et l’Avantage perdus, que la validation applique', () => {
-    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 11, kind: 'selfWound', label: 'x' }, { advantage: 2 });
+    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 11, kind: 'selfWound', label: 'x' }, { advantage: elanFixe(2)});
     const attendus = [['blessures', -1], ['avantage', -2]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('maladresse');
@@ -223,7 +224,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   });
 
   it('Incident de tir (LDB 14 l.34 ; LDB 13 l.159) : la fenêtre prévoit l’arme brisée et les Blessures du porteur, que la validation applique', () => {
-    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 96, kind: 'misfire', label: 'x' }, { advantage: 1 });
+    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 96, kind: 'misfire', label: 'x' }, { advantage: elanFixe(1)});
     const attendus = [['objet', -1], ['blessures', -7], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('maladresse');
@@ -232,7 +233,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
 
   it('Incident de tir d’une arme d’équipe (MDG 12 l.464) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
     const arme = { ...gourdin, trappingId: 'gourdin', qualities: [{ id: 'arme-d-equipe' }] } as Weapon;
-    tirer(arme, { roll: 96, kind: 'misfire', label: 'x' }, { mannedPoste: { crewIds: ['hilda', 'aide'] } as never }, [mk('heros', 'aide', { advantage: 1 })]);
+    tirer(arme, { roll: 96, kind: 'misfire', label: 'x' }, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { kind: 'ranged' } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })]);
     const attendus = [['objet', -1], ['blessures', -7], ['blessures', -7], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('maladresse');

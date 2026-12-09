@@ -97,6 +97,7 @@ import {
   echantillonDessine,
   famillesDEchantillons,
   posesDesDecors,
+  provenanceDesNavires,
   sceneDEchantillon,
   currentSeason,
   seasonLabel,
@@ -320,7 +321,7 @@ export interface DecorServi {
   /** l'id de son élément `decor` (`ModelesDeLAtelier.decors`). */
   element: string;
   /** chaque pose de ce décor dans la scène (`posesDesDecors`, section « Monde »), dans l'ordre du volume. */
-  poses: PoseDeDecor[];
+  poses: PoseDeDecorServie[];
   /**
    * par emplacement de palette, la couleur de la saison du décor
    * (`selon.<saison>.palette` de son manifeste, `paletteSelon`) ; `{}` sans saison.
@@ -331,6 +332,18 @@ export interface DecorServi {
    * `selon` de son manifeste, `sans-<saison>` si c'est la sienne, `avec-<saison>` sinon.
    */
   caches: string[];
+}
+
+/**
+ * @contrat Corps d'un combattant
+ * Une pose d'un décor servi (`PoseDeDecor`, section « Monde »), et le navire qui la porte.
+ */
+export interface PoseDeDecorServie extends PoseDeDecor {
+  /**
+   * l'id de l'entité du navire posé par ses ponts qui emporte son entité (`provenanceDesNavires`), absent pour un décor
+   * qu'aucun navire n'emporte : elle suit le glissement de sa coque (`MontageDesModeles`).
+   */
+  navire?: string;
 }
 
 /**
@@ -445,10 +458,12 @@ export interface CorpsDuVehicule {
  * ses armes tenues, chacune à sa main (`prise`), puis rangées, chacune par ses apparences candidates
  * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ni les mains nues ; les
  * objets équipés qui revêtent des pièces (`piecesDeLObjet`) ; son armure : ses armures équipées, chacune par ses
- * localisations (`locs`), sinon, si son apparence déclare son armure de statbloc portée (`armurePortee`, de son
- * apparence d'auteur, sinon de sa créature, #774), un objet par Groupe d'armure atteint, couvrant les localisations
- * dont les PA (`armour`) ont ce Groupe pour palier (`palierPA` le plus haut atteint), de la `couche` la plus haute à la
- * plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
+ * localisations (`locs`), sinon les pièces que le profil de son porteur décrit par son Trait Armure
+ * (`decritLeTraitArmure`, #6487), chacune par les localisations et le Groupe d'armure de son trapping, sinon, si son
+ * armure de statbloc est portée (`armurePortee` de son apparence d'auteur, sinon de sa créature, #774 ; sans
+ * déclaration, quand la matière lue de son Trait Armure n'est pas la peau), un objet par Groupe d'armure atteint,
+ * couvrant les localisations dont les PA ont ce Groupe pour palier (`seuil` le plus haut atteint), de la `couche` la
+ * plus haute à la plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
  * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue et la coiffure de sa carrière et de son culte
  * (`tenueDeLaCarriere`, #3456, #5408), hors les pièces que masque la tenue (`sansLesPiecesMasquees`). Une pièce n'y est
  * portée qu'une fois, par le premier qui la revêt (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
@@ -1105,11 +1120,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   const decorsServis = (scene: Scene, { index, servies }: SelectionDeDecors, saison: Saison | null, cat: Catalogue): Record<string, DecorServi> => {
     const servis: Record<string, DecorServi> = Object.create(null);
     if (!index || !servies.size) return servis;
+    const { entites } = provenanceDesNavires(scene, cat);
     for (const pose of posesDesDecors(scene, cat)) {
       if (!servies.has(pose.prop)) continue;
       const element = index.modeles.decors[pose.prop];
       const manifeste = index.manifestes[element];
-      (servis[pose.prop] ??= { element, poses: [], palette: paletteSelon(manifeste, saison), caches: noeudsCaches(manifeste, saison ? [saison] : [], [], {}) }).poses.push(pose);
+      const navire = pose.entId === undefined ? undefined : entites.get(pose.entId);
+      (servis[pose.prop] ??= { element, poses: [], palette: paletteSelon(manifeste, saison), caches: noeudsCaches(manifeste, saison ? [saison] : [], [], {}) }).poses.push(navire ? { ...pose, navire } : pose);
     }
     return servis;
   };

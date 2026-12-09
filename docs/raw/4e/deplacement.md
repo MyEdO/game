@@ -163,6 +163,16 @@ Ces règles s'appliquent en et hors combat.
 
 - Les quatre essences des forêts du Reikland : chêne, pin, orme, hêtre.
 
+## Vorbergland (couleur locale)
+
+**Source :** LDB 52 l.26
+
+> « Plus au sud, les arbres se dispersent sur les plaines et les collines exposées du fertile
+> Vorbergland qui s'étend entre la forêt de Reikwald et les dangereuses Montagnes Grises »
+
+- Les milieux du Vorbergland : plaines (`prairie`) et collines (`colline`), lus par les créatures que le
+  livre y place (basilic, LDB 79 l.11 ; peau-de-loup, ZI 07 l.81). MyEdO/game#6550
+
 ---
 
 ## Transports payants
@@ -484,7 +494,7 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 
 ### Nombre d'Étapes
 
-**Source :** EDOC 08 l.21-27+40
+**Source :** EDOC 08 l.21-27+40 ; Lustria 83 l.17
 
 - Déterminé par le MJ (l.23) ; courts voyages = 1 Étape, villes importantes = 2-4, très longs = divisés (l.40).
   Le jeu lit la base sur la route (`MapRoute.etapes`, valeur de scénario) ; sans elle, une Étape par tranche de
@@ -500,8 +510,14 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
   `docs/raw/4e/avancement.md`) ; la Course divisée par 10, arrondie à l'inférieur, minimum 1 (`docs/raw/4e/combat.md`).
 - Expérience de voyage plus complexe → +2 Étapes ou plus (l.40) : règle `voyage-etapes-supplementaires`, au nombre
   `voyage-etapes-supplementaires-nombre` (2 à 4, plafond maison), ajouté avant la moitié.
-- Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1).
-- Carte correcte de l'itinéraire → Test **Accessible (+20)**.
+- Test **Orientation Intermédiaire (+0)** ou Savoir (région) réussi → −1 Étape (min 1) (l.27). Joué : le Test
+  d'Orientation que porte le profil (`orientation`), tenté au départ par le groupe, qui désigne son testeur, avant la
+  Météo de la première Étape ; sa réussite joue l'op `etapes` (−1, min 1). Le Savoir du lieu arrive au lot B2c (#6498).
+  En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
+- Carte appropriée d'une région → Test **Accessible (+20)** (l.163). Joué : la Difficulté du Test du profil passe à
+  Accessible quand un membre du groupe porte une carte dont le sujet est la route du trajet ou une région de sa lignée
+  (Condition `hasItem` à `duTrajet`). Le sujet d'une carte est un lieu de la carte du monde, posé à la naissance de
+  l'objet : la route du trajet où elle est dessinée.
 
 ### Déroulé des Étapes
 
@@ -680,6 +696,10 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 | **Pratiquer une Compétence** | Test Intermédiaire (+0) d'une compétence praticable en voyage | Peut inverser un jet sur cette compétence lors de la prochaine aventure ou Étape. |
 | **Récupérer** | (Aucun test) — condition : pas d'*Exténué* cette Étape | Compte comme repos (guérison de Blessures). |
 | **Monter un Camp** | Survie en extérieur ou Guérison Intermédiaire (+0) | Le joueur dépense les DR du campeur pour retirer un *Exténué* par DR ou rendre des PB. Le soin d'un patient vaut le Bonus d'Intelligence du campeur, une fois par test, plus les DR affectés à ce patient ([arbitrage du 2026-11-20][camp-arbitrage]). |
+
+La carte achevée (l.161) va à l'auteur du jet qui atteint les DR requis ; son sujet est la route du trajet. La carte
+d'une région n'a pas encore de sujet en jeu : ni celle que dote une carrière (la « carte de la région » du Gardechamps,
+AA Annexe I), ni celle vendue ou trouvée en scène (#6581).
 
 L'Activité dure toute l'Étape (EDOC 08 l.131-133). « Rester aux aguets » protège le groupe
 jusqu'à la fin de cette Étape (EDOC 08 l.157), sur chacun de ses jours de route, et un Plein air
@@ -1313,6 +1333,8 @@ Pour chaque **semaine (8 jours)** en mer, chaque Personnage peut faire une Activ
 
 - **Commerce d'opportunité** : investir jusqu'à la valeur d'Enc disponible en CO ; **Test étendu Marchandage Complexe (–10)**, 10 DR, 3 tentatives ; Échec de 6 DR = tout perdu, Échec = ½, Succès = +10 %, Succès de 6 DR = +20 %. `MDG 15 l.274-286`
 - **Cartographie** : **Métier (Cartographe) Complexe (–10)** entre deux ports ; succès = carte valant en CO le nombre de DR et **+2 DR** d'Orientation entre ces ports. `MDG 15 l.288-292`
+  Lecture maison, révisable : les deux ports désignés sont ceux du voyage en cours ; la carte a pour sujet sa route
+  maritime, et ses +2 DR ne valent que sur cette route.
 - **Entraînement d'équipage** : **Commandement Difficile (–20)** + Test **Difficile (–20)** dans la Compétence ; succès = +DR du Commandement à la Compétence de l'équipage (plafonné à ses propres Augmentations ; seuls les PNJ progressent), 2 pistoles/membre. `MDG 15 l.294-300`
 
 **Entretien du navire** (Activité) : voir topic dédié. `MDG 15 l.302-306`

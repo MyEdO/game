@@ -29,8 +29,9 @@ const sceneAvec = (seg: Partial<WallSeg>): Scene => {
 };
 const ARETE = (s: Scene): WallSeg => s.walls![0];
 
-/** Les Structures déclarées non occultantes : la clôture et la herse (#1680), le muret (#4105, 2026-11-13). */
-const TRANSPARENTES = ['cloture-en-clayonnage', 'herse', 'mur-en-pierres-seches'];
+/** Les Structures déclarées non occultantes : la clôture et la herse (#1680), le muret (#4105, 2026-11-13), le plat-bord
+ *  (#6523). */
+const TRANSPARENTES = ['cloture-en-clayonnage', 'herse', 'mur-en-pierres-seches', 'plat-bord'];
 
 describe('areteOcculte — la liste de CE QUI LAISSE VOIR est nominative et sourcée', () => {
   it('exactement les Structures de `TRANSPARENTES` sont déclarées non occultantes, et chacune porte son `maison`', () => {

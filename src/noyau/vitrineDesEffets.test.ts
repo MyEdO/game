@@ -253,7 +253,7 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     const d = v.metresParCase;
     expect(v.deplacement).toEqual({ quoi: 'deplacement', qui: v.de, cases: [
       { x: 0, y: 0, z: 0, metres: 0 }, { x: 1, y: 0, z: 0, metres: d }, { x: 2, y: 1, z: 0, metres: Math.SQRT2 * d }, { x: 2, y: 2, z: 0, metres: d },
-    ], allure: null, trainee: null });
+    ], allure: null, trainee: null, emportePar: null });
   });
 
   it('chaque action à traînée parcourt le chemin de l’auteur à son allure, et son rendu ne se montre pas parmi les armes (#5871)', () => {

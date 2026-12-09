@@ -27,6 +27,7 @@ import type { Jeton } from './plateforme';
 import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
 import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
+import type { CandidatDuTest } from './pendings';
 import { nomDuSiege, worldSeat } from './sieges';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
@@ -208,6 +209,10 @@ export function partieDuBanc(banc: Banc): Pick<Partie, 'etat' | 'recomposer' | '
 
 /** Le document d'auteur remis (`DocumentDAuteur`) ; `null` sans document, ou pour un document de naufrage. */
 export const documentDAuteur = (s: Pick<Jeu, 'document'>): DocumentDAuteur | null => (s.document?.genre === 'auteur' ? s.document : null);
+
+/** Les candidats du Test de groupe de l'étape courante (`CascadeStep.candidats`) : aucun quand un seul héros peut le jeter. */
+export const candidatsDuTest = (s: Pick<Jeu, 'pendingCascade'>): readonly CandidatDuTest[] =>
+  s.pendingCascade?.participants[s.pendingCascade.cursor]?.candidats ?? [];
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */
 export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): string => t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });

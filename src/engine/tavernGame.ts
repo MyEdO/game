@@ -1,6 +1,6 @@
 /** NADJ 16 l.9-11 */
 import { RNG } from './dice';
-import { rollTest, resolveOpposed, easeDifficulty, bumpSL, TestResult, type JetDeTest } from './tests';
+import { cibleDuTest, jeterLeTest, resolveOpposed, easeDifficulty, bumpSL, TestResult, type Cible, type JetDeTest } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -66,10 +66,11 @@ export function roundSL(t: TestResult, cap?: number): number {
  * le seam). N'accepte QU'un rng — ne décide rien (#370).
  * `value` d'un adversaire ABSTRAIT est déjà la valeur NUE de la table : elle se pose en grandeur de
  * départage (LDB 12 l.160). Un adversaire INCARNÉ (héros) a une valeur de Test fondue — son porteur
- * (`noyau/tavernFlow.ts`) réécrit alors `base` à l'accesseur canon.
+ * (`noyau/tavernFlow.ts`) réécrit alors `base` à l'accesseur canon. `cible` : celle du Test, Difficulté, Avantage et
+ * sources d'Avantage de la cible comprises (`avecSource`).
  */
-export function rollTavernTest(jet: JetDeTest, value: number, rng: RNG, difficulty: Difficulty = TAVERN_TEST_DIFFICULTY, modifier = 0): TestResult {
-  return { ...rollTest(jet, value, difficulty, rng, modifier), base: value };
+export function rollTavernTest(jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY)): TestResult {
+  return { ...jeterLeTest(jet, cible, rng), base: value };
 }
 
 /** Issue d'UNE manche entre deux `TestResult` DÉJÀ roulés — PUR (aucun rng, aucune décision de

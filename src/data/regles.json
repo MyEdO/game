@@ -675,6 +675,33 @@
         "valeur": 10,
         "famille": "jet"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "037",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gaining-momentum",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "39a4f3801a28e8a7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 168,
+          "note": "CRB 037 l.13"
+        },
+        "rangees": []
+      }
     ]
   },
   {

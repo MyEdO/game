@@ -10,6 +10,7 @@
  * `combatFlow` fait sur un Critique) → `resolveFlowChoice` → étape de cascade `choixDeclenche` →
  * `jetRegler('cascade', 'choix')` → dépense d'Avantage + 2ᵉ État.
  */
+import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -87,7 +88,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('cimeterre (1A) : Hémorragique automatique + OFFRE de dépenser 1 Avantage, libellée « (1 Av) »', () => {
     const { H, E } = setup();
-    H.advantage = 2;
+    poserLElan(H, 2);
     porterUnCritique(H, E, armeDuCatalogue('cimeterre'));
 
     expect(hemorragies(cible(E.id)), 'l’État automatique du Critique manque').toBe(1);
@@ -100,7 +101,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('cimeterre (1A), OUI : −1 Avantage et un 2ᵉ État Hémorragique', () => {
     const { H, E } = setup();
-    H.advantage = 2;
+    poserLElan(H, 2);
     porterUnCritique(H, E, armeDuCatalogue('cimeterre'));
     repondre('oui');
 
@@ -110,7 +111,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('cimeterre (1A), NON : l’Avantage reste, l’État automatique seul', () => {
     const { H, E } = setup();
-    H.advantage = 2;
+    poserLElan(H, 2);
     porterUnCritique(H, E, armeDuCatalogue('cimeterre'));
     repondre('non');
 
@@ -120,7 +121,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('pertuisane/fauchard (2A) : le coût suit l’Indice — « (2 Av) » et −2 Avantages', () => {
     const { H, E } = setup();
-    H.advantage = 3;
+    poserLElan(H, 3);
     porterUnCritique(H, E, armeDuCatalogue('pertuisane-fauchard'));
 
     const pc = banc.getState().pendingCascade!;
@@ -144,7 +145,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     ['Escrime', 'escrime', 'Ouvrir la plaie (1 Av)'],
   ])('sabre à pied avec Corps à Corps (%s) : l’arme tirée porte l’Indice du maniement', (_nom, spec, offre) => {
     const { H, E } = setup();
-    H.advantage = 3;
+    poserLElan(H, 3);
     const sabre = sabreAPied(H, spec);
     porterUnCritique(H, E, firedWeapon(findTrappingById, banc.getState().scene, H, E, sabre.uid));
 
@@ -154,7 +155,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('Avantages INSUFFISANTS : l’option est refusée AVEC sa raison, et rien n’est dépensé', () => {
     const { H, E } = setup();
-    H.advantage = 0;
+    poserLElan(H, 0);
     porterUnCritique(H, E, armeDuCatalogue('cimeterre'));
 
     const pc = banc.getState().pendingCascade!;
@@ -168,7 +169,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('un coup NON critique avec une arme de Taillade n’offre RIEN (le RAW gate sur la Blessure Critique)', () => {
     const { H, E } = setup();
-    H.advantage = 2;
+    poserLElan(H, 2);
     porterUneTouche(H, E, armeDuCatalogue('cimeterre'));
 
     expect(hemorragies(cible(E.id))).toBe(0);
@@ -177,21 +178,21 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('ENNEMI (cadence auto) : il dépense inline s’il peut — 2 Hémorragiques ; sans Avantage, un seul', () => {
     const { H, E } = setup();
-    E.advantage = 2;
+    poserLElan(E, 2);
     porterUnCritique(E, H, armeDuCatalogue('cimeterre'));
     expect(hemorragies(cible(H.id))).toBe(2);
     expect(cible(E.id)!.advantage).toBe(1);
     expect(banc.getState().pendingCascade, 'l’IA a ouvert une modale au lieu de trancher inline').toBeNull();
 
     const { H: H2, E: E2 } = setup();
-    E2.advantage = 0;
+    poserLElan(E2, 0);
     porterUnCritique(E2, H2, armeDuCatalogue('cimeterre'));
     expect(hemorragies(cible(H2.id))).toBe(1);
   });
 
   it('Indice ABSENT (`{id:"taillade"}` sans value) : AUCUNE offre — jamais un 2ᵉ État gratuit', () => {
     const { H, E } = setup();
-    H.advantage = 5;
+    poserLElan(H, 5);
     const sansIndice: Weapon = { ...armeDuCatalogue('cimeterre'), qualities: [{ id: 'taillade' }] };
     porterUnCritique(H, E, sansIndice);
 
@@ -219,7 +220,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('Avantage 0 + Critique au cimeterre : le coup crédite 1 Avantage, l’offre est PAYABLE, oui → Avantage 0, 2 Hémorragiques', () => {
     const { H, E } = setup();
-    H.advantage = 0;
+    poserLElan(H, 0);
     applyAttackResult(banc.getState, banc.setState, H, E, armeDuCatalogue('cimeterre'), coupCritique());
     const etape = offreDeTaillade()!;
     // Les Hémorragiques DÉJÀ posés par la Blessure critique (table LDB 18) + l'État automatique de
@@ -237,7 +238,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   it('Avantage 0 + Critique à la pertuisane (2A) : le coup n’en crédite qu’1 — refus « 2 requis, 1 disponible(s) »', () => {
     const { H, E } = setup();
-    H.advantage = 0;
+    poserLElan(H, 0);
     applyAttackResult(banc.getState, banc.setState, H, E, armeDuCatalogue('pertuisane-fauchard'), coupCritique());
     const etape = offreDeTaillade()!;
     const hemoAvant = hemorragies(cible(E.id));
@@ -269,7 +270,7 @@ describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libell
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-    H.advantage = 3;
+    poserLElan(H, 3);
     const arme = weaponFromItem(itemFromTrappingById('serpe-de-guerre', idsDeTest)!); // Défensive, Taille, Déstabilisante
     emitCombatEvent('onHit', {
       get: banc.getState, set: banc.setState, battle: banc.getState().battle!, self: H, sink: () => {},

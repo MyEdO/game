@@ -1801,7 +1801,7 @@
         "page": 317,
         "note": "LDB 79 l.11"
       },
-      "maison": "Les espaces sauvages du Vorbergland, collines et prairies (LDB 52 l.22) ; la montagne d’après les hautes vallées (ZI 05 l.267)."
+      "maison": "Les espaces sauvages du Vorbergland, plaines et collines (LDB 52 l.26) ; la montagne d’après les hautes vallées (ZI 05 l.267)."
     }
   },
   {
@@ -3510,7 +3510,8 @@
     },
     "appearance": {
       "species": "gobelin",
-      "tenue": "mendiant"
+      "tenue": "mendiant",
+      "armurePortee": true
     },
     "grantGroups": [
       "peau-verte"
@@ -3663,7 +3664,8 @@
       "note": "TT 03 l.226-232"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "armurePortee": true
     },
     "grantGroups": [
       "peau-verte"
@@ -11181,7 +11183,7 @@
         "page": 68,
         "note": "ZI 07 l.81-84"
       },
-      "maison": "Le Vorbergland lu en collines et prairies (LDB 52 l.22) ; le village : maudit sous une apparence humaine (ZI 07 l.99)."
+      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 07 l.99)."
     }
   },
   {
@@ -97221,7 +97223,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "armurePortee": true
     },
     "followsCharacterRules": true,
     "grantGroups": [

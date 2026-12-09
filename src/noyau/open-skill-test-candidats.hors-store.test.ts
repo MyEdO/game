@@ -1,5 +1,6 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -21,7 +22,7 @@ function hero(id: string, agilite: number, over: Partial<Combatant> = {}): Comba
   return blessuresSurLeProfil({
     id, name: id, label: id, kind: 'heros',
     characteristics: { ...CHARS, agilite },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], talents: [], items: [], psychState: [], engagedWith: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
@@ -39,6 +40,6 @@ describe('openSkillTest — candidats', () => {
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('a');
-    expect(pt.candidates?.map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
+    expect(candidatsDuTest(banc.getState()).map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
   });
 });

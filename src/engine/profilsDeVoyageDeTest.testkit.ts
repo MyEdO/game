@@ -4,7 +4,12 @@
  * - l'Empire, par défaut : groupe lent (Mouvement ≤ 3) + la règle `voyage-etapes-groupe-lent`, puis tous en selle à
  *   Mouvement ≥ 6 : moitié (EDOC 08 l.25) ;
  * - la jungle : groupe lent + 1, puis Mouvement ≥ 6 : − 1 (la forme de Lustria 83 l.15) ;
- * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre.
+ * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
+ * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
+ *   une Étape à sa réussite, à la Difficulté d'EDOC 08 l.27 puis à celle de Lustria 83 l.17 ;
+ * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise ;
+ * - à part (`LIVRE_DE_LA_CARTE`), l'orientation à la carte : le Test au départ, Accessible quand le groupe porte la carte de
+ *   fixture du trajet (EDOC 08 l.163), et cette carte.
  * Chacun tire les trois tables d'Étape de la fixture, une par catégorie (`tablesDEtapeDeFixture`).
  */
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -23,6 +28,13 @@ export const EMPIRE = profilDeTest('empire-de-fixture');
 export const JUNGLE = profilDeTest('jungle-de-fixture');
 export const AJOUT_D_ABORD = profilDeTest('ajout-d-abord-de-fixture');
 export const MOITIE_D_ABORD = profilDeTest('moitie-d-abord-de-fixture');
+export const ORIENTATION_INTERMEDIAIRE = profilDeTest('orientation-intermediaire-de-fixture');
+export const ORIENTATION_DIFFICILE = profilDeTest('orientation-difficile-de-fixture');
+export const TEST_AVANCE_AU_DEPART = profilDeTest('test-avance-au-depart-de-fixture');
+export const ORIENTATION_A_LA_CARTE = profilDeTest('orientation-a-la-carte-de-fixture');
+/** La carte de fixture, dont le sujet est un lieu de la carte du monde (`lieuxDeLaCarte`). */
+export const CARTE_DE_FIXTURE = idDeFixtureSousCatalogue('trapping', 'carte-de-fixture', undefined, VIDE);
+
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
 
 /** Les catégories des tables d'Étape. EDOC 08 l.186 */
@@ -41,6 +53,10 @@ export const tablesDEtapeDeFixture = (die: DocumentDeTable['die'], rangees: (cat
     type: 'tables', id: TABLES_D_ETAPE[i], label: `Rencontres ${categorie}`, source, die, kind: 'rencontre', categorie,
     enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: rangees(categorie).map((rangee) => ({ ops: [], ...rangee })),
   }));
+/** Les documents `tables` de `tables.json`, leurs tables d'Étape de fixture remplacées par celles au dé `die` et aux rangées
+ *  `rangees` (`tablesDEtapeDeFixture`). */
+export const avecLesTablesDEtape = (tables: readonly DocumentDeTable[], die: DocumentDeTable['die'], rangees: Parameters<typeof tablesDEtapeDeFixture>[1]): DocumentDeTable[] =>
+  [...tables.filter((d) => !TABLES_D_ETAPE.some((id) => id === d.id)), ...tablesDEtapeDeFixture(die, rangees)];
 
 /** Les ops de la guérison complète d'une rangée : toutes les Blessures, tous les Exténué. LDB 51 l.212 ; EDOC 08 l.198 */
 export const GUERISON: RangeeDEtape['ops'] = [{ op: 'guerisonComplete' }, { op: 'removeCondition', id: { id: 'extenue' }, all: true }];
@@ -85,6 +101,13 @@ const ajoutDuGroupeLent: Modificateur = { quand: lent, effet: { ajoute: { rule: 
 const moitie: Modificateur = { quand: { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'mouvementDuGroupe', op: '>=', value: 6 }] }, effet: { divise: 2 } };
 const unEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { ajoute: 1 } };
 const moitieEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { divise: 2 } };
+/** Le Test au départ de la Compétence `skill` à la Difficulté `difficulty` : une Étape de moins à sa réussite, rien à son
+ *  échec. */
+const orientation = (difficulty: 'intermediaire' | 'difficile', skill = 'orientation'): NonNullable<ProfilDeVoyage['orientation']> => ({
+  kind: 'test', test: { skill: { id: skill }, difficulty },
+  reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
+  echec: { kind: 'sequence', etapes: [] },
+});
 
 /** Le document des profils de la fixture ; l'Empire est le profil par défaut. */
 export const LIVRE_DES_PROFILS = {
@@ -96,13 +119,33 @@ export const LIVRE_DES_PROFILS = {
     ], tablesDEtape },
     { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, modificateurs: [unEnSelle, moitieEnSelle], tablesDEtape },
     { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, modificateurs: [moitieEnSelle, unEnSelle], tablesDEtape },
+    { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, modificateurs: [], orientation: orientation('intermediaire'), tablesDEtape },
+    { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, modificateurs: [], orientation: orientation('difficile'), tablesDEtape },
+    { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, modificateurs: [], orientation: orientation('intermediaire', 'pistage'), tablesDEtape },
   ],
 } satisfies LivreDeTest;
 
-/** Le catalogue `cat`, ses profils de voyage remplacés par ceux de la fixture. */
+/** Le profil à la carte : le Test d'Orientation au départ, Intermédiaire, Accessible quand le groupe porte la carte de
+ *  fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.163 */
+export const LIVRE_DE_LA_CARTE = {
+  profil: {
+    type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, modificateurs: [],
+    orientation: {
+      kind: 'test', test: { skill: { id: 'orientation' }, difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
+      echec: { kind: 'sequence', etapes: [] },
+    },
+    tablesDEtape,
+  },
+  carte: { id: CARTE_DE_FIXTURE, type: 'trappings', label: 'Carte de fixture', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, specsSource: 'lieuxDeLaCarte' },
+} as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; carte: NonNullable<LivreDeTest['trappings.json']>[number] };
+
+/** Le catalogue `cat`, ses profils de voyage remplacés par ceux de la fixture et les tables d'Étape qu'ils tirent posées,
+ *  chacune à la seule rangée `rencontre-<catégorie>`. */
 export const avecLesProfils = (cat: Catalogue): Catalogue => {
   const { regles, ...documents } = livreDe(cat);
-  return composer({ ...documents, ...LIVRE_DES_PROFILS }, { regles: regles ?? {} });
+  const tables = avecLesTablesDEtape(documents['tables.json'] ?? [], { n: 1, sides: 100 }, (c) => [rangeeDeFixture(`rencontre-${c}`)]);
+  return composer({ ...documents, ...LIVRE_DES_PROFILS, 'tables.json': tables }, { regles: regles ?? {} });
 };
 
 /** Le profil `id` de la fixture, lu sous `cat` (`avecLesProfils`). */

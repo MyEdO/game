@@ -4,6 +4,7 @@
  * le hook RÉEL de frontière de Round (`runCombatHooks('onRoundEnd')`, `fire-round-start-triggers`), puis
  * le socle `targetsFor` par sa couture publique (`applyTriggeredEffects`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -60,7 +61,7 @@ describe('Encensoir à peste — exposition au début du Round (#4202)', () => {
 const mk = (id: string, x: number): Combatant => (blessuresSurLeProfil({
   id, label: id, kind: 'ennemi', pos: { x, y: 0 },
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  wounds: blessuresDeBase(20), advantage: 0, conditions: [], skills: [], talents: [], weapons: [], items: [],
+  wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
 }) as unknown as Combatant);
 

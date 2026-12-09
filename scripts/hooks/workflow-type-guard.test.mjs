@@ -70,3 +70,15 @@ test('#2712 — `Agent` : un `model` passé à un type qui épingle le sien est 
   assert.equal(agent({ subagent_type: 'general-purpose', model: 'sonnet', prompt: 'p' }), null)
   assert.ok(garde.outils.includes('Agent') && garde.outils.includes('Task'))
 })
+
+// #6560, `.claude/agents/codeur.md`.
+test('#6560 — `Agent` : un brief de `codeur` sans ligne `## Audit du neuf :` est refusé ; avec elle, même au milieu, ou pour un autre type, l’appel passe', () => {
+  const agent = (tool_input) => garde.evaluer({ hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_input }, {})
+  const refus = agent({ subagent_type: 'codeur', prompt: 'Brief de codeur — #1.\n\n## À faire\n1. x' })
+  assert.equal(refus?.decision, 'deny')
+  assert.match(refus.raison, /^⛔ Agent : un brief de codeur porte une ligne `## Audit du neuf :`[^]*#6560\) — relancer le même appel avec cette section\.$/)
+  assert.equal(agent({ subagent_type: 'codeur', prompt: '## Audit du neuf : aucun symbole neuf — une branche dans une garde existante.\n\n## À faire' }), null)
+  assert.equal(agent({ subagent_type: 'codeur', prompt: 'Brief de codeur — #1.\n\n## Audit du neuf : aucun symbole neuf — une branche.\n\n## À faire' }), null)
+  assert.equal(agent({ subagent_type: 'juge', prompt: 'Juge ce plan.' }), null)
+  assert.match(agent({ subagent_type: 'codeur', model: 'sonnet', prompt: 'p' })?.raison, /`codeur` épingle `model: opus`/)
+})

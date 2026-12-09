@@ -1,6 +1,6 @@
 /**
- * LA JOURNÉE DE ROUTE PAR LE PONT (#3534) : le trajet de Weiler à Steinbruck joué comme Godot le joue. La journée de route ne
- * s'arrête qu'aux vrais choix, les jets des héros ; la météo, le bilan de l'Étape et la Rencontre qu'il fait tirer vont
+ * LA JOURNÉE DE ROUTE PAR LE PONT (#3534) : le trajet de Weiler à Steinbruck joué comme Godot le joue. Le départ s'arrête
+ * d'abord au Test d'Orientation du groupe ; la journée de route ne s'arrête ensuite qu'aux vrais choix, les jets des héros ; la météo, le bilan de l'Étape et la Rencontre qu'il fait tirer vont
  * au journal. Chaque arrêt se dessine dans la scène du voyage : son paysage, le jour, le moment et la météo, la carte du
  * trajet, ses km, sa frise, et le groupe en cartes, chaque héros son portrait, ses Blessures et son jet.
  */
@@ -35,6 +35,13 @@ function enRoute(avecContagion = false) {
   }
   s = jouer(s.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu);
   s = jouer(departDeLaCarte(s.vue, 'r-grandroute').valeurs[0].jeu);
+  const depart = s.vue.projection.fenetre;
+  expect(depart?.etape?.genre, 'le départ s’arrête d’abord au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
+  expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'testeur'), 'le groupe y désigne qui tente').toBe(true);
+  for (let pas = 0; s.vue.disposition !== 'voyage'; pas++) {
+    expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
+    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);
+  }
   return { suite: s, lignes, jouer, appel, stockage };
 }
 

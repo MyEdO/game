@@ -19,7 +19,7 @@
 import { describe, expect, it } from 'vitest';
 import { executeesDe, flowSchema, passifsDe } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
-import { rangee } from '../defs/tables';
+import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as psychologiesSchema } from '../defs/psychology';
 import { entree as sortEntree } from '../defs/spells';
 import { noeudDuChamp } from '../validate';
@@ -33,6 +33,7 @@ const CREATURE = idDeFixture('creature', 'creature-de-la-fixture-5698');
 const TABLE_QUI_POUSSE = idDeFixture('table', 'table-qui-pousse-de-la-fixture-5698');
 const TABLE_QUI_TIRE_LA_POUSSEE = idDeFixture('table', 'table-qui-tire-la-poussee-de-la-fixture-5698');
 const TABLE_QUI_SOIGNE = idDeFixture('table', 'table-qui-soigne-de-la-fixture-5698');
+const TABLE_A_CONSEQUENCE = idDeFixture('table', 'table-a-consequence-de-la-fixture-5698');
 const table = (id: string, ops: readonly unknown[]) => ({ id, type: 'tables', label: id, die: { n: 1, sides: 10 }, source: { book: 'livre-de-base', page: 1 }, entries: [{ min: 1, max: 10, ops }] });
 /** La base vivante, plus la créature qu'invoque le témoin de `summon` et les tables que tire le témoin de `rollTable`. */
 const CATALOGUE = catalogueAvec({
@@ -96,7 +97,7 @@ const CONTENEURS = {
   'Flow de catalogue (critique, maladie)': (o: unknown) => parse(flowSchema, effet([o])),
   'liste exécutée (`executeesDe`)': (o: unknown) => parse(executeesDe(), [o]),
   'rangée `ops` de `tables.json`': (o: unknown) => parse(rangee, { min: 1, max: 10, ops: [o] }),
-  'conséquence d’une rangée de `tables.json`': (o: unknown) => parse(rangee, { min: 1, max: 10, ops: [], consequence: effet([o], 'heros') }),
+  'conséquence d’une rangée de `tables.json`': (o: unknown) => parse(tablesSchema, [{ ...table(TABLE_A_CONSEQUENCE, []), entries: [{ min: 1, max: 10, ops: [], consequence: effet([o], 'heros') }] }]),
   'souffle de zone d’une scène': (o: unknown) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }),
 };
 type Conteneur = keyof typeof CONTENEURS;

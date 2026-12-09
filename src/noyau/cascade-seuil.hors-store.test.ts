@@ -11,6 +11,7 @@
  *  - le seuil DÉCLARÉ à la porte voyage jusqu'à l'étape (`dieStep`), qui naît NON RÉSOLUE : c'est la
  *    fenêtre qui jette le dé, et la rangée peut MONTRER contre quoi il est tombé.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { lireEnSeuil, stepInteraction, stepReady, startCascade } from './cascade';
@@ -91,7 +92,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
   const PORTEUR: Combatant = blessuresSurLeProfil({
     id: 'ilyanwe', label: 'Ilyanwe la Voilée', kind: 'heros',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

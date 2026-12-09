@@ -51,6 +51,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
+export { elanDe } from '../engine/elan';
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -125,6 +126,7 @@ export {
   cibleDuTest,
   libellesDesDifficultes,
   probabiliteDeReussite,
+  type SourceDeCible,
   type VerdictDuJet,
 } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
@@ -160,7 +162,6 @@ export {
   findCreatureById,
   findQualityById,
   findSpeciesById,
-  findTalentById,
   findTrappingById,
   idDObjet,
   races,
@@ -342,7 +343,7 @@ export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { stepInteraction } from './cascade';
+export { fenetreDuTesteur, stepInteraction } from './cascade';
 export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
@@ -374,6 +375,7 @@ export {
   aretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  murDeLApparence,
   paletteDeLApparence,
   plateauDeLaScene,
   regardDuJeu,
@@ -404,7 +406,9 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { capsSolid } from './monde/volume/floors';
+export { cretesDePerimetre } from './monde/volume/creneaux';
+export { faceDepthM } from './monde/volume/profondeur';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -807,7 +811,7 @@ export {
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
-export { sceneDuRegistre } from './monde/registreDesScenes';
+export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
@@ -842,6 +846,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  nomDeLaRoute,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
   placeById,

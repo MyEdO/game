@@ -3,6 +3,7 @@
  * schéma refuse ce qu'aucune pose ne peut nommer, l'upsert ne garde d'une entrée que ce que la pose ne
  * redit pas (#1463, #3045). Entrées de donnée choisies par leur forme, jamais par leur nom.
  */
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -20,7 +21,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const porteur = (psychState: PsychAffliction[] = []): Combatant => (blessuresSurLeProfil({
-  id: 'h1', label: 'h1', kind: 'heros', advantage: 0, conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
+  id: 'h1', label: 'h1', kind: 'heros', advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
   groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10),
 }) as unknown as Combatant);
 

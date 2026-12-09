@@ -2,6 +2,7 @@
  * Frappe Mortelle sous une étape de Blessure critique : la chaîne suspendue reprend à la fermeture, une
  * fois, et seulement sur une mise à mort (LDB 14 l.9 ; LDB 63 l.30 ; #1595 7d-B, #1858).
  */
+import { poserLElan } from '../engine/elan';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -52,7 +53,7 @@ function monte() {
   H1.dead = true; H1.wounds.current = 0;
   E.pos = { x: 11, y: 10 }; E.size = 'moyenne';
   E.characteristics['capacite-de-combat'] = 85; E.characteristics.force = 45;
-  E.advantage = 4;
+  poserLElan(E, 4);
   banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: true } });
   return { H1, H2, H3, E };
 }

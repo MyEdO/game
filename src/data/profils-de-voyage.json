@@ -6,7 +6,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 31,
-      "note": "EDOC 8 l.25"
+      "note": "EDOC 8 l.25, l.27, l.163"
     },
     "parDefaut": true,
     "modificateurs": [
@@ -41,6 +41,52 @@
         }
       }
     ],
+    "orientation": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "orientation"
+        },
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "stake": {
+          "key": {
+            "dataset": "voyage",
+            "kind": "etape-orientation",
+            "entryId": "edoc",
+            "entryCategory": "profilsDeVoyage"
+          }
+        }
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "groupe",
+          "ops": [
+            {
+              "op": "etapes",
+              "n": -1
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
     "tablesDEtape": [
       "rencontres-positives",
       "rencontres-fortuites",

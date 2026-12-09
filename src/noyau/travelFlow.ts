@@ -47,6 +47,7 @@ import {
   type MapRoute,
   type WorldMap,
   decalageMeteoDeLaRoute,
+  profilDeVoyageDeLaRoute,
 } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
@@ -71,7 +72,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
-import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { formatMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
@@ -87,7 +88,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
+import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
@@ -741,16 +742,16 @@ function runTravelDays(get: Get, set: Set): void {
     // (Tests de Conduite d'attelage) — sinon, progression linéaire à la vitesse du mode.
     const kmLeft = plan.km - plan.kmDone;
     const forcedEligible = plan.allure === 'galop' && plan.mode !== 'monture' && !plan.vehicleLame && !!vehicleTravel(plan.mode, get().catalogue)?.draft;
-    // Sans conducteur qui puisse tenter la Conduite d'attelage (`peutTenter`, lu par `partyAssisted`),
+    // Sans conducteur qui puisse tenter la Conduite d'attelage (`peutTenter`, lu par `forcedPaceDriver`),
     // l'attelage ne part pas au pas de course : la journée suit la cadence de base.
-    const forcedDriver = forcedEligible ? partyAssisted(party, { skill: { id: 'conduite-d-attelage' } }, undefined, undefined, get().catalogue) : null;
+    const forcedDriver = forcedEligible ? forcedPaceDriver(get) : null;
     // Conducteur dont le jet se SURFACE (#1262) : chaque Test de Conduite d'attelage au km devient une
     // ÉTAPE de la cascade `travelDay` (Chance/Pacte/Résilience possibles), chaînée par insertions
     // successives jusqu'au premier échec. `finalizeForcedPace` avance le temps et `continueTravelDayAfterCascade`
     // reporte la progression et l'état de l'attelage.
     // Repli : allure forcée non éligible, ou aucun siège humain ne tient le conducteur → chemin SYNCHRONE (`forcedPaceDay`).
     const premierKm = forcedDriver && surfaceOf(get, forcedDriver.actor.id)
-      ? buildForcedPaceStep(forcedDriver, kmLeft, 0, 0, 0, get().catalogue)
+      ? buildForcedPaceStep(party, undefined, kmLeft, 0, 0, 0, get().catalogue)
       : undefined;
     if (premierKm) {
       const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: [], entries: [], ...meteoQuiTient(plan) };
@@ -915,17 +916,27 @@ function etapeDeMeteo(get: Get, index: number, kmFin: number): BuiltCascadeStep[
   return steps;
 }
 
+/** Le Test au départ du trajet que porte le profil de voyage de sa route (`etapeOrientation`), aucun sans. EDOC 08 l.27 */
+function etapeDOrientation(get: Get): BuiltCascadeStep[] {
+  const { catalogue, worldMap, travelPlan } = get();
+  const plan = garanti(travelPlan, 'etapeOrientation', 'trajet en cours');
+  return profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue).orientation
+    ? [displayStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), worldOwner: true })]
+    : [];
+}
+
 /** La fin de l'Étape de rang `index` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son applier insère les jets
  *  d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
 const etapeDeFinDEtape = (index: number, kmFin: number): BuiltCascadeStep =>
   displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin } });
 
 /**
- * La première Étape EDOC que le jour terrestre, `kmFin` km parcourus à son soir, ouvre ou clôt (EDOC 08 l.9) : la Météo de
- * la première au départ (l.50), sinon la fin de l'Étape en cours si la suivante s'ouvre ou si l'arrivée la clôt (l.90).
- * La suite se chaîne pas à pas, chaque ouverture construite quand on l'atteint : l'applier de la Météo de k insère la fin
- * de k si elle est due, celui de la fin de k la Météo de k+1. Un jour qui n'en ouvre aucune ne tire ni Météo, ni Activité,
- * ni Rencontre : celle de l'Étape en cours tient (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte.
+ * La première Étape EDOC que le jour terrestre, `kmFin` km parcourus à son soir, ouvre ou clôt (EDOC 08 l.9) : au départ,
+ * le Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si
+ * la suivante s'ouvre ou si l'arrivée la clôt (l.90). La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
+ * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
+ * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte.
  *
  * La Météo est un dé de MONDE sur la table de SA SAISON ; le siège qui possède l'environnement la POSE (« Dés fixés »)
  * ou la voit passer. Ce qui DÉPEND du résultat (Test de Résistance de traversée, postes d'Étape) vit dans son APPLIER.
@@ -934,7 +945,7 @@ function etapesDuJour(get: Get, kmFin: number): BuiltCascadeStep[] {
   const { catalogue, travelPlan: plan } = get();
   if (!plan || plan.etapes === undefined || !regle('voyage-etapes', catalogue)) return [];
   const ouvertes = plan.etapesOuvertes ?? 0;
-  if (ouvertes === 0) return etapeDeMeteo(get, 0, kmFin);
+  if (ouvertes === 0) return [...etapeDOrientation(get), ...etapeDeMeteo(get, 0, kmFin)];
   return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(ouvertes - 1, kmFin)] : [];
 }
 
@@ -1316,30 +1327,29 @@ function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): Entr
   };
 }
 
-/** Le CONDUCTEUR d'un attelage forcé et son Soutien (`LDB 12 l.189` : « le Personnage qui possède la
- *  plus forte chance de réussite lance les dés. Chaque Personnage qui apporte son soutien octroie un
- *  bonus de +10 au Test ») — les passagers d'un même véhicule sont adjacents (l.196) et la Conduite
- *  d'attelage n'est pas un Test de résistance (l.197). SOURCE UNIQUE : le km courant, le km SUIVANT et
- *  la reprise de contrôle désignent le conducteur par CETTE fonction, jamais par une valeur figée. */
-function forcedPaceDriver(get: Get) {
-  return partyAssisted(get().party, CONDUITE_D_ATTELAGE, undefined, undefined, get().catalogue);
+/** Le CONDUCTEUR d'un attelage forcé et son Soutien, quand aucune étape ne le fait désigner : `conducteur` s'il tient
+ *  déjà les rênes, sinon le testeur d'office (`testeurDOffice`). Les passagers d'un même véhicule sont adjacents
+ *  (LDB 12 l.196) et la Conduite d'attelage n'est pas un Test de résistance (l.197). LDB 12 l.189 */
+function forcedPaceDriver(get: Get, conducteur?: Combatant) {
+  const cat = get().catalogue;
+  const tenu = conducteur && peutTenter(conducteur, CONDUITE_D_ATTELAGE, cat) ? { impose: conducteur } : {};
+  return testeurDOffice({ membres: get().party, ...tenu }, CONDUITE_D_ATTELAGE, 'sansSiege', cat);
 }
 
-/** Construit l'ÉTAPE-JET de Conduite d'attelage au kilomètre COURANT (#270, conducteur JOUEUR) — pénalité
- *  d'allure forcée (`EDOC 07 l.229`), DÉJÀ fondue dans la valeur jetée et déclarée en `dansLaValeur` :
- *  elle compte UNE fois (chip nommée + cible), jamais deux. `meta` porte l'accumulateur (km/heures déjà
- *  acquis) relu par l'applier pour chaîner le km SUIVANT (`insert`) ou finaliser (`finalizeForcedPace`). */
-function buildForcedPaceStep(driver: { actor: Combatant; value: number; support?: SupportDetail }, kmLeft: number, galloped: number, km: number, hours: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
+/** L'étape du km `galloped` de l'allure forcée : le `conducteur` qui tient les rênes (`forcedPaceDriver`), sinon le groupe
+ *  désigne qui conduit (régime de groupe de `monoStep`). EDOC 07 l.229 ; LDB 12 l.189 */
+function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefined, kmLeft: number, galloped: number, km: number, hours: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
   const penalty = ligneAllureForcee(galloped); // l.229, SOURCE UNIQUE avec le résolveur pur
   return monoStep({
-    id: `land-forced-${galloped}`, kind: 'rythmeForceATerre', actor: driver.actor, icon: 'voyage/charrette',
-    label: t('step.conduiteForcee'), rollLabel: 'Conduite d’attelage',
+    id: `land-forced-${galloped}`, kind: 'rythmeForceATerre', icon: 'voyage/charrette',
+    label: t('step.conduiteForcee'),
     difficulty: DIFFICULTE_DE_L_ALLURE_FORCEE,
     stake: stakeRef('voyage', 'route-allure-forcee', undefined, catalogue),
-    ligne: {
-      test: { skill: { id: 'conduite-d-attelage' } }, valeur: driver.value + (penalty?.value ?? 0), soutien: driver.support,
-      ...(penalty ? { dansLaValeur: [penalty] } : {}),
+    groupe: {
+      membres: party, ...(conducteur ? { impose: conducteur } : {}),
+      ...(penalty ? { dansLaValeur: () => [penalty] } : {}),
     },
+    test: CONDUITE_D_ATTELAGE,
     meta: { kmLeft, galloped, km, hours },
   }, catalogue);
 }
@@ -1519,10 +1529,10 @@ export const TABLES = {
       if (!step.result) return;
       const m = step.meta!;
       const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
-      // Conducteur RE-RÉSOLU (acteur + Soutien du moment) : le km suivant et la reprise de contrôle
+      // Le conducteur désigné garde les rênes, son Soutien RE-RÉSOLU : le km suivant et la reprise de contrôle
       // testent la MÊME chose que le km courant, ils ne rejouent pas une valeur figée (LDB 12 l.189).
       // `null` : plus personne ne peut tenter la Conduite d'attelage — pas de km suivant, pas de reprise de contrôle.
-      const driver = forcedPaceDriver(get);
+      const driver = forcedPaceDriver(get, hero);
       let km = Number(m.km), hours = Number(m.hours);
       const name = nomDe(garanti(hero, step.actorId, 'conducteur'));
       const plan = get().travelPlan!;
@@ -1535,7 +1545,7 @@ export const TABLES = {
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         const j = [ligneDeTexte(t('tf.marcheForceeReussie', { name }))];
         if (hours < plan.hoursPerDay - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
-          const suivant = buildForcedPaceStep(driver, kmLeft, galloped + 1, km, hours, get().catalogue);
+          const suivant = buildForcedPaceStep(get().party, driver.actor, kmLeft, galloped + 1, km, hours, get().catalogue);
           if (suivant) return { applique: j, insert: [suivant] };
         }
         return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false, vehicleLame: false }, j);
@@ -1562,14 +1572,14 @@ export const TABLES = {
         j.push(ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label })));
         if (step.actorId && hero && driver) {
           const st = monoStep({
-            id: `${step.id}-control`, kind: 'rythmeForceATerreControle', actor: driver.actor, icon: 'voyage/charrette',
-            label: t('step.reprendreControle'), rollLabel: 'Conduite d’attelage',
+            id: `${step.id}-control`, kind: 'rythmeForceATerreControle', icon: 'voyage/charrette',
+            label: t('step.reprendreControle'),
             difficulty: DIFFICULTE_DE_REPRISE,
             stake: stakeRef('voyage', 'route-allure-forcee-controle', undefined, get().catalogue),
             // MÊME jet que le km (Conduite d'attelage soutenue, `LDB 12 l.189`) : ni la pénalité de km
             // (`EDOC 07 l.253` ne la reconduit pas), ni une valeur figée. Les deux surfaces — étape
             // influençable et repli sans pilote ci-dessous — lisent le MÊME conducteur soutenu.
-            ligne: { test: CONDUITE_D_ATTELAGE, valeur: driver.value, soutien: driver.support },
+            groupe: { membres: get().party, impose: driver.actor }, test: CONDUITE_D_ATTELAGE,
             meta: { finalKm, finalHours },
           }, get().catalogue);
           if (st) return { applique: j, insert: [st] };

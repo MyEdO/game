@@ -9,6 +9,7 @@
  * En SOLO les deux prédicats coïncident : ces régressions y sont INVISIBLES — d'où le harnais à deux
  * sièges.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -60,7 +61,7 @@ describe('Le héros d’un siège DISTANT garde ses fenêtres chez l’hôte (#1
     expect(defenseSurfaced(g(), H[0]), '…mais un siège humain le tient').toBe(true);
 
     E[0].traits = [{ id: 'souffle', value: 14, arg: 'feu' }];
-    E[0].advantage = 2;
+    poserLElan(E[0], 2);
     E[0].characteristics['capacite-de-tir'] = 85;
     E[0].characteristics.endurance = 40;
     E[0].pos = { x: 5, y: 5 };

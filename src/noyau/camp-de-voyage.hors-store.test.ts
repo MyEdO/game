@@ -6,6 +6,7 @@ import { contractDiseaseOnce } from '../engine/disease';
 import { deFixe } from '../engine/dice.testkit';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Jeu } from './etat';
@@ -31,7 +32,7 @@ const carte: WorldMap = {
 function preparerVoyage(options: {
   fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean;
 }) {
-  const catalogue = catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'voyage-etapes': true } });
+  const catalogue = catalogueDeTest({ ...livreDe(avecLesProfils(catalogueDuBanc())), regles: { 'voyage-etapes': true } });
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({

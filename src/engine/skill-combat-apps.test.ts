@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
@@ -36,7 +37,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
     id: 'a', name: 'A', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 45, 'force-mentale': 30, sociabilite: 38 },
     conditions: [], activeEffects: [], skills: [], talents: [], traits: [], psychState: [],
-    weapons: [], armour: [], wounds: blessuresDeBase(10), advantage: 0,
+    weapons: [], armour: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
     ...over,
   }) as unknown as Combatant;
 }

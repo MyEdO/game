@@ -637,7 +637,7 @@ Le CRB porte **une** occurrence de `lose Advantage` — recensement exhaustif :
 
 | Occurrence verbatim | Où | Réf |
 |---|---|---|
-| `all within the Area of Effect except you lose Advantage at the start of each Round` | Miracle **Heart of Winter** (Ulric) | `CRB 067 l.410` |
+| `all within the Area of Effect except you lose Advantage at the start of each Round` | Miracle **Hoarfrost's Chill** (Ulric) | `CRB 067 l.410` |
 
 Les deux autres pertes nommées hors du chapitre de combat s'écrivent en Momentum — Weapon Quality **Trap Blade** : « you can lose Momentum, to catch it in a free hand » (`CRB 086 l.272`) ; Creature Trait **Furious Assault** : « they may lose Momentum to make an extra attack » (`CRB 114 l.89`).
 
@@ -645,7 +645,7 @@ L'**Appendix I** réécrit en Momentum toute perte d'Advantage, dans la même ph
 
 > « In this edition, Advantage refers to swapping the results of a die roll when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead. » — `CRB 116 l.15`
 
-Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials », et l'occurrence de *Heart of Winter* est dans le CRB 5e lui-même. Le **Momentum** relève de l'aire `combat` ([MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)), la conversion 4e→5e de l'aire `conversion` (fiche à extraire).
+Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials », et l'occurrence de *Hoarfrost's Chill* est dans le CRB 5e lui-même. Le **Momentum** relève de l'aire `combat` ([MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)), la conversion 4e→5e de l'aire `conversion` (fiche à extraire).
 
 **Silences du RAW** (aucune règle lue ne les couvre — ce sont des lacunes, pas des règles) :
 - l'**ordre de résolution** quand se mêlent annulation mutuelle et conversion en ±1 SL n'est jamais posé, et aucun **plafond** de sources cumulables n'est donné (`CRB 024 l.54`) ;
@@ -664,7 +664,7 @@ Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials »,
 - `CRB 025 l.9-10` — dépenses de Fortune : gagner Advantage sur un Test **avant** de lancer (l.9) ; relancer un Test en gardant le nouveau résultat (l.10).
 - `CRB 076 l.91-99` — **THE GM'S TEST TOOLKIT** : tous les modificateurs de SL s'appliquent après le lancer (l.91) ; l'inversion vient de Momentum, de certains Talents, Spells et Miracles, et de la dépense de Fortune, et le GM ne devrait presque jamais l'accorder hors des cas prévus (l.95) ; **Reroll** = on garde obligatoirement le second résultat (l.97) ; **Rolling a Double** = même chiffre sur le dé des dizaines et celui des unités (l.99).
 - `CRB 116 l.13-15` — **Appendix I, Advantage and Momentum** : l'Advantage des matériels 4e se lit Momentum, y compris à la perte et à la dépense ; l'Advantage 5e est l'échange des chiffres du dé quand il profite.
-- `CRB 067 l.410` — l'occurrence résiduelle de `lose Advantage` dans le CRB 5e (Miracle *Heart of Winter*) ; `CRB 086 l.272`, `CRB 114 l.89` — *Trap Blade* et *Furious Assault*, qui perdent du Momentum.
+- `CRB 067 l.410` — l'occurrence résiduelle de `lose Advantage` dans le CRB 5e (Miracle *Hoarfrost's Chill*) ; `CRB 086 l.272`, `CRB 114 l.89` — *Trap Blade* et *Furious Assault*, qui perdent du Momentum.
 - `CRB 036 l.19` — Hit Location : avec Advantage, on inverse le résultat final, pas le jet d'origine.
 
 > « Sometimes a rule, ability, or circumstance will grant you Advantage or Disadvantage on a Test. When making a Test with Advantage, you may reverse the digits of a roll if that would improve your result, so a 71 could become a 17. When making a Test with Disadvantage, you must reverse the digits if the result would be worse, so a 19 becomes a 91. » — `CRB 024 l.52`
