@@ -165,6 +165,16 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.useRealTimers();
   });
 
+  it('l’écran recadre son plateau quand la fenêtre change de taille, sans que le projet qui l’ouvre s’en charge (#6603)', () => {
+    ouvrir([]);
+    const cadre = ecran.querySelector<HTMLElement>('.plateau-cadre')!;
+    const cadrage = [cadre.style.width, cadre.style.height];
+    cadre.style.width = cadre.style.height = '';
+    dispatchEvent(new Event('resize'));
+    expect([cadre.style.width, cadre.style.height]).toEqual(cadrage);
+    expect(cadrage.every((v) => /^\d+(\.\d+)?px$/.test(v)), cadrage.join(' × ')).toBe(true);
+  });
+
   it('un flottant porté par une case monte de la place d’un pion sur cette case, et s’en va avec son repère', () => {
     ouvrir([{ quoi: 'flottant', sur: null, case: { x: b.pos![0], y: b.pos![1], z: 0 }, flottant: { genre: 'rate', texte: 'Dévie', couleur: '#b8b8c0', critique: false } }]);
     vi.advanceTimersByTime(10);
