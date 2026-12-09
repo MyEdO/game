@@ -1977,7 +1977,7 @@ function applyHit(
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
     : sansDegats ? 'sans-degats'
     : isStructure(defender) && structureImmune(weapon, defender, cat) ? 'structure-immune' : undefined;
-  // EDO 11 l.91-95 : un objet noté BE et B encaisse le DR plus le Bonus de Force, ou la moitié des Dégâts de l'arme.
+  // EDO 11 l.91-95
   const armeDeBris = weapon.unarmed ? undefined : weapon;
   if (isObjet(defender) && !sansDegats) damage = degatsDEnfoncement(attacker, armeDeBris, dr, 0);
   const woundsLost = hullBlocked || sansDegats ? 0

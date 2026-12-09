@@ -17,7 +17,7 @@ describe('le véhicule des combattants dans la vue', () => {
   let barge: CombattantProjete;
   beforeAll(() => {
     const { vue } = suiteDe(appel('demarrer', { scenario: 'embuscade-fluviale', graine: 7 }));
-    barge = vue.projection.combat!.voisins.liste.find((c) => c.vehicule?.definition === 'barge-fluviale')!;
+    barge = vue.projection.combat!.voisins.liste.find((c) => c.vehicule?.definition === 'barge-fluviale' && c.camp === 'heros')!;
   });
 
   it('une coque se projette en véhicule, sa fiche, son empreinte, son cap et ses postes, sans portée', () => {

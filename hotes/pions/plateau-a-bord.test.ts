@@ -157,7 +157,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     }
   });
 
-  it('garde la barge, montrée par ses ponts, dans l’ordre du tour et le rang des héros, Blessures lisibles', () => {
+  it('garde la barge du groupe, montrée par ses ponts, dans l’ordre du tour et le rang des héros, Blessures lisibles', () => {
     const o = partieDuScenario('embuscade-fluviale', 3, 'manuel');
     try {
       const ecran = document.createElement('div');
@@ -166,8 +166,8 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const racine = ecran.firstElementChild as HTMLElement;
       avancerJusquALaMain(ecran, racine);
       const etat = o.partie.etat();
-      const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id))!;
-      expect(barge, 'la barge au plateau du pas').toBeDefined();
+      const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'heros')!;
+      expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
       expect([...racine.querySelectorAll<HTMLElement>('.ordre li')].map((li) => li.dataset.bulle), 'la barge dans l’ordre du tour').toContain(barge.nom);
       expect(racine.querySelector('.rang-heros')!.textContent, 'la barge au rang des héros').toContain(barge.nom);
@@ -192,7 +192,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const terrain = terrainEnVue(etat);
       const montrees = new Set(terrain.cases.flatMap((c, i) => (c ? [cleDeLaCase(i % terrain.w, Math.floor(i / terrain.w), c.z)] : [])));
       const atteignables = casesAtteignables(etat).map((c) => cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0)).filter((cle) => montrees.has(cle));
-      expect(atteignables.some((cle) => tileFromKey(cle).z > 0), 'une case atteignable sur un pont').toBe(true);
+      expect(atteignables.some((cle) => (tileFromKey(cle).z ?? 0) > 0), 'une case atteignable sur un pont').toBe(true);
       const jouables = [...racine.querySelectorAll<SVGElement>('.plateau .case.jouable')];
       expect(jouables.map((el) => el.dataset.cle).sort()).toEqual([...new Set(atteignables)].sort());
       for (const el of jouables) {
