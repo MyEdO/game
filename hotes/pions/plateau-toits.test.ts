@@ -3,9 +3,11 @@
  * Les toits du plateau des pions (MyEdO/game#6476) : la projection sert chaque nappe de toit montrée avec ses faces et
  * la tuile de couverture de sa matière, et dresse jusqu'à sa hauteur le mur qu'un toit couvre ; le plateau découpe
  * chaque pan par case, trié après ce que la case porte, couvert de sa tuile posée sur son plan, et empile les pans d'une
- * arête couverte, le mur porteur au-dessus de sa pièce.
+ * arête couverte, le mur porteur au-dessus de sa pièce ; un décor qu'un toit gardé couvre ne se montre pas.
  */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { terrainDeLaScene } from '../../src/hote/projection';
 import { buildRoofs, emptyScene, roofMaterial, type Scene } from '../../src/noyau';
 import { dessinerLePlateau } from './plateau';
@@ -89,5 +91,20 @@ describe('une arête couverte (#6476)', () => {
     expect(pans.map((g) => el.querySelector(`${g.querySelector('use')!.getAttribute('href')} path`)!.getAttribute('class'))).toEqual(['porte-d-epreuve', 'mur-d-epreuve']);
     const hauteur = (g: Element) => Number(/translate\([\d.-]+,([\d.-]+)\)/.exec(g.getAttribute('transform')!)![1]);
     expect(hauteur(pans[0]) - hauteur(pans[1])).toBeCloseTo(40, 3);
+  });
+});
+
+describe('ce qu’un toit gardé couvre (MyEdO/game#6522)', () => {
+  const decor = collectionDuCatalogue('props', catalogueDuProcessus())[0].id;
+  const avecDecors = (): Scene => ({
+    ...scene(),
+    entities: [
+      { id: 'sous-le-toit', kind: 'prop', decor: { id: decor }, pos: { x: 3, y: 2 } },
+      { id: 'a-ciel-ouvert', kind: 'prop', decor: { id: decor }, pos: { x: 0, y: 0 } },
+    ],
+  });
+
+  it('ne montre pas le décor posé sous un toit que le regard ne lève pas : le toit le cache', () => {
+    expect(terrainDeLaScene(avecDecors()).decors.map((d) => d.id)).toEqual(['a-ciel-ouvert']);
   });
 });

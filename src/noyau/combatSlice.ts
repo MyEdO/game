@@ -303,7 +303,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { structureCombatant } from '../engine/structures';
+import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { facingToward } from '../geometry/dir8';
@@ -1948,7 +1948,7 @@ export function createCombatSlice(get: Get, set: Set) {
         .map((w) => {
           const data = entreeDe('structures', w.structure, cat);
           if (!data) return null;
-          const c = structureCombatant(data, `structure-${w.x}-${w.y}-${w.side}-${w.z ?? 0}`, cat);
+          const c = structureCombatant(data, idDeLaStructure(w), cat);
           c.pos = { x: w.x, y: w.y };
           c.structureEdge = { x: w.x, y: w.y, side: w.side, z: w.z ?? 0 };
           return c;

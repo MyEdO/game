@@ -45,9 +45,9 @@ export function cadreDeLaCoque({ w, h, hauteurM }: { w: number; h: number; haute
   return { x: -demiLargeur, y: -demiHauteur - haut, largeur: 2 * demiLargeur, hauteur: 2 * demiHauteur + haut };
 }
 
-/** Le cadre exact du dessin d'un véhicule entier dont l'empreinte a `empreinte` cases de côté : celui d'un décor
+/** Le cadre exact du dessin d'un corps entier (véhicule, engin de siège) dont l'empreinte a `empreinte` cases de côté : celui d'un décor
  *  (`decor`) à l'échelle de son empreinte, l'origine au centre de l'empreinte, au sol ou à la flottaison. PUR. */
-export function cadreDuVehicule(empreinte: number): CadreDeRepere {
+export function cadreDeLEmpreinte(empreinte: number): CadreDeRepere {
   const { x, y, largeur, hauteur } = REPERES.decor;
   return { x: x * empreinte, y: y * empreinte, largeur: largeur * empreinte, hauteur: hauteur * empreinte };
 }
