@@ -420,6 +420,12 @@ describe('porteeDuCombattant', () => {
       traits: [{ id: traitArmure.id, parLocalisation: { ...emptyArmour(), corps: 3 }, ...(matiere ? { matiere } : {}) }],
     });
     const statbloc = [{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }];
+    const VESTE_DE_METAL = 'combattant-veste-de-metal-decrite' as Id<'gardeRobe', 'variante'>;
+    const decritVarie = catalogueDeTest({
+      ...livreDe(decrit),
+      'weaponGroups.json': [groupeCuir, { ...groupeMetal, variantesPieces: { [PIECE_VESTE]: { id: VESTE_DE_METAL } } }],
+      'garde-robe.json': [...decrit['garde-robe.json'], { ...gardeRobe, id: VESTE_DE_METAL, kind: 'variante', label: 'Veste de métal décrite de test', piece: { id: PIECE_VESTE } }],
+    });
 
     it('sans déclaration, porte l’armure de statbloc d’un Trait Armure dont la matière lue n’est pas la peau', () => {
       expect(pieces(cuirasse('metal'), decrit)).toEqual(statbloc);
@@ -435,7 +441,7 @@ describe('porteeDuCombattant', () => {
       const porteurDeFiche: PorteurDeFiche = { statblock: { type: 'statblock', label: 'Statbloc de test', char: {}, trappings: [{ id: OBJET_PLASTRON, decritLeTraitArmure: true }] } };
       const c = { ...cuirasse('metal'), porteurDeFiche };
       expect(pieces(c, decrit)).toEqual([{ piece: PIECE_VESTE, par: OBJET_PLASTRON, teinte: TEINTE_METAL }]);
-      expect(porteeDuCombattant(c, decrit)!.portees.find((p) => p.cle.id === PIECE_VESTE)?.groupeDArmure).toBe(GROUPE_METAL);
+      expect(pieces(c, decritVarie).map((p) => p.piece), 'la pièce prend la variante que nomme le Groupe de son trapping').toEqual([VESTE_DE_METAL]);
       expect(pieces({ ...c, items: [armureDeCuir] }, decrit).map((p) => p.par)).toEqual([armureDeCuir.trappingId, armureDeCuir.trappingId]);
     });
   });
@@ -448,13 +454,16 @@ describe('porteeDuCombattant', () => {
       const portees = piecesDe('guerrier-du-chaos-chef-de-guerre');
       expect(decrits).toHaveLength(3);
       expect(portees.map((p) => p.par?.id)).toEqual(decrits);
-      expect(portees.map((p) => p.groupeDArmure)).toEqual(decrits.map((id) => entreeDe('trappings', id, catalogueDuProcessus())!.subType?.id));
+      const variantesDuGroupe = (id: string): Readonly<Record<string, { id: string } | undefined>> => entreeDe('weaponGroups', entreeDe('trappings', id, catalogueDuProcessus())!.subType?.id, catalogueDuProcessus())?.variantesPieces ?? {};
+      expect(portees.map((p) => p.cle.id), 'chaque pièce sous la variante qu’en nomme le Groupe de son trapping')
+        .toEqual(portees.map((p) => variantesDuGroupe(p.par!.id)[('racine' in p.cle && p.cle.racine) || p.cle.id]?.id ?? p.cle.id));
     });
 
     it('les seigneurs de guerre portent l’armure de statbloc de leur Trait Armure de métal', () => {
       const portees = piecesDe('seigneurs-de-guerre');
       expect(portees.length).toBeGreaterThan(0);
-      expect(portees.every((p) => p.par === undefined && p.groupeDArmure !== undefined)).toBe(true);
+      expect(portees.every((p) => p.par === undefined)).toBe(true);
+      expect(portees.some((p) => 'racine' in p.cle && p.cle.racine !== undefined), 'au moins une pièce sous la variante du Groupe de son palier').toBe(true);
     });
   });
 
