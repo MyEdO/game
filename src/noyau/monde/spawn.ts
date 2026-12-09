@@ -105,22 +105,26 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
- * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) ne quitte pas sa case : `false`, rien ne bouge.
+ * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
+ * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
 export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const z = p.z ?? 0;
-  if (c.pos && porteParLaScene(c, cat) && (c.pos.x !== p.x || c.pos.y !== p.y || (c.pos.z ?? 0) !== z)) return false;
-  c.pos = positionPosee(scene, p);
+  const porte = porteParLaScene(c, cat);
+  const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
+  const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
+  const pose = ancre ?? p;
+  const z = pose.z ?? 0;
+  c.pos = positionPosee(scene, pose);
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
   const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
-  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, p.x, p.y, z, cat));
+  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, pose.x, pose.y, z, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
-  return true;
+  return pose.x === p.x && pose.y === p.y && z === (p.z ?? 0);
 }
 
 /** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le

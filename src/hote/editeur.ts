@@ -1622,7 +1622,7 @@ const surLArete = (patch: PatchDArete | null, brouillon?: BrouillonDArete | null
 
 /** L'inspecteur de l'arête sélectionnée de la session `s` (vide sans elle) : cloison ou porte ; d'une porte, fermée au
  *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre ; d'une cloison, fenêtre, volets
- *  clos, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
+ *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
  *  paroi : difficulté, Grimpeur requis) ; la supprimer. Ce que le schéma exige sans valeur par défaut (la difficulté et
  *  la face d'une porte secrète, l'allège d'une croisée franchissable) attend au brouillon de la session, dit en alerte. */
 function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
@@ -1660,11 +1660,11 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
       );
     }
   } else {
-    elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, sans('crossable')) : surLArete({ window: true })));
-    if (seg.window) {
+    elements.push(bascule('fenetre', !!seg.window, seg.window ? surLArete({ window: null }, seg.structure ? undefined : sans('crossable')) : surLArete({ window: true })));
+    if (seg.window) elements.push(bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })));
+    if (seg.window || seg.structure) {
       const franchissable = !!(seg.crossable || brouillon.crossable);
       elements.push(
-        bascule('volets', !!seg.shuttered, surLArete({ shuttered: seg.shuttered ? null : true })),
         bascule('franchissable', franchissable, franchissable ? surLArete(seg.crossable ? { crossable: null } : null, sans('crossable')) : surLArete(null, { ...brouillon, crossable: true })),
       );
       if (franchissable) {

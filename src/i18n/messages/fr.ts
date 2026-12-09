@@ -1134,7 +1134,7 @@ export const fr = {
   'ecran.editeur.inspecteur.volets': 'Volets clos (coupe la vue)',
   'ecran.editeur.inspecteur.franchissable': 'Franchissable (enjamber, sauter)',
   'ecran.editeur.inspecteur.allege': 'Hauteur d’allège : {m} m',
-  'ecran.editeur.inspecteur.allege.manquante': 'Croisée franchissable sans hauteur d’allège : saisissez-la',
+  'ecran.editeur.inspecteur.allege.manquante': 'Arête franchissable sans hauteur d’allège : saisissez-la',
   'ecran.editeur.inspecteur.suspendu': 'Chute si l’on se suspend d’abord : {m} m',
   'ecran.editeur.inspecteur.suspendu.aucune': 'Aucune suspension offerte',
   'ecran.editeur.inspecteur.aucune': 'Aucune',
@@ -2063,8 +2063,8 @@ export const fr = {
   'fall.option.suspendreSauter': 'Se suspendre, puis se lâcher (chute de {metres}\u00a0m)',
   'fall.option.suspendreTenter': 'Se suspendre, puis tenter le Test ({metres}\u00a0m)',
   'franchir.caseOccupee': '{name} ne peut franchir : la case d’arrivée est occupée.',
-  'fenetre.enjambe': '{name} enjambe la fenêtre.',
-  'fenetre.mouvementInsuffisant': '{name} n’a plus assez de Mouvement pour enjamber la fenêtre ({cout} cases).',
+  'enjamber.fait': '{name} enjambe le rebord.',
+  'enjamber.mouvementInsuffisant': '{name} n’a plus assez de Mouvement pour enjamber le rebord ({cout} cases).',
   'saut.aucuneSurface': 'Saut refusé : rien ne recevrait une chute dans ce gouffre.',
   'marche.horsDePas': 'Pas refusé : le groupe marche d’une case voisine à la suivante.',
   'marche.aucunChemin': 'Marche refusée : aucun chemin du groupe ne mène à ({x},{y}).',
@@ -3307,6 +3307,7 @@ export const fr = {
   'arete.descendreEnEscalade': 'Descendre en escalade',
   'arete.sauterEnBas': 'Sauter en bas ({m} m)',
   'arete.enjamberFenetre': 'Enjamber la fenêtre',
+  'arete.enjamber': 'Enjamber',
 
   'store.cargoRaid': 'Vol terrestre — {issue} : {enc} Enc de cargaison pillée ({pct} %{porteurs}).',
   'store.cargoRaidFled': 'le convoi fuit',
@@ -4652,6 +4653,10 @@ export const fr = {
   // ── #1318 V8c₅ — MANŒUVRE DE NAVIRE ratée (`noyau/shipManeuver.ts`, MDG 13).
   'shipManv.failLine': '{helmsman} rate la manœuvre de {ship} (DR {dr}) — le cap tient.',
   'shipManv.crewFallback': "L'équipage",
+  'shipManv.refusHorsDeLaZone': '{ship} ne passe pas : sa coque sortirait de la zone de jeu.',
+  'shipManv.refusEchouage': '{ship} ne passe pas : sa coque s’échouerait.',
+  'shipManv.refusOccupee': '{ship} ne passe pas : quelqu’un ou quelque chose est sur sa route.',
+  'shipManv.refusCollision': '{ship} ne vire pas : un autre navire est sur sa route.',
 
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
@@ -4844,7 +4849,6 @@ export const fr = {
   'agate.noTeamToAid': 'aucune équipe à aider',
   'agate.notMounted': 'pas en selle',
   'agate.noPosteManned': 'ne sert aucune pièce',
-  'agate.navireAncre': 'Les ponts de ce navire font partie de la carte de combat.',
   'agate.notAtHelm': 'ni navire ni à la barre',
   'agate.notAVehicle': 'pas un véhicule',
   'agate.notRoundStart': 'hors de la pause de début de Round',
