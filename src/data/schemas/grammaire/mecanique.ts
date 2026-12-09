@@ -951,6 +951,8 @@ const DECLARATIONS_D_OPS = {
   activitesDuGroupe: nommerChamps(z.strictObject({ op: z.literal('activitesDuGroupe'), n: z.number().int().min(1) }), { op: { label: "opération" }, n: { label: "Activités dépensées par le groupe" } }),
   /** Le modificateur du prochain jet de Météo d'Étape du trajet terrestre (`TravelPlan.prochaineMeteo`). EDOC 08 l.230 */
   meteoDuProchainJet: nommerChamps(z.strictObject({ op: z.literal('meteoDuProchainJet'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur du prochain jet de Météo" } }),
+  /** Le nombre d'Étapes du trajet terrestre en cours (`TravelPlan.etapes`) change de `n`, au minimum 1. EDOC 08 l.27 ; Lustria 83 l.17 */
+  etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)" } }),
   /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
   /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`). EDOC 08 l.227 */
@@ -2737,6 +2739,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsRestreints: 'Dépôts bancaires restreints (intermède)',
   activitesDuGroupe: 'Activités dépensées par le groupe (intermède)',
   meteoDuProchainJet: 'Modificateur du prochain jet de Météo (voyage)',
+  etapes: 'Nombre d’Étapes du trajet (voyage)',
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   embuscadeDeRoute: 'Embuscade de la route (voyage)',
   montureEnFuite: 'Monture en fuite (voyage)',
