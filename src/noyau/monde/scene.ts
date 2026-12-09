@@ -956,18 +956,18 @@ export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
  *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée sans
- *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte que `climb`, sans porte, croisée ni Structure, dont la
- *  falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
+ *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte que `climb`, sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
+ *  — sous un plancher, l'échelle de trappe reste un mur (#4106) —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
-export function areteOcculte(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(seg.climb && !porteAuteur(seg) && !seg.window && !seg.structure) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
+export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(seg.climb && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
  *  qui tient et dont la Structure déclare `arreteLeCoup` : on la regarde à travers sans frapper par-dessus.
  *  LDB 13 l.114 ; #4105. */
-export function areteSepareLeCoup(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
   return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
 

@@ -10,11 +10,12 @@
  * (liste nominative), que le PASSAGE n'a pas bougé pour autant, et que les DEUX lecteurs de l'opacité
  * (combat et vision) rendent le même verdict sur la même arête.
  *
- * Hors des Structures, laissent voir : la croisée sans volets (#1712) et une arête d'escalade seule (#6523).
+ * Hors des Structures, laissent voir : la croisée sans volets (#1712) et une arête d'escalade seule à ciel ouvert (#6523, #4106).
  */
 import { describe, it, expect } from 'vitest';
 import { emptyScene, areteOcculte, wallBetween, wallIsOpen, setDoorOpen, setStructureDown, wallOnSight, type Scene, type WallSeg } from '../noyau/monde/scene';
 import { buildOpaque } from '../noyau/monde/vision';
+import { METRES_PER_LEVEL } from '../noyau/monde/relief';
 import { schema as schemaStructures } from '../data/schemas/defs/structures';
 import { refsInLine } from '../../scripts/guards/lib/rawRefIntegrity.mjs';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -67,10 +68,16 @@ describe('areteOcculte — les défauts OCCULTENT, seul un arbitrage déclaré l
     ['clôture en clayonnage (`occulte: false`)', { structure: 'cloture-en-clayonnage' }, false],
     ['herse (`occulte: false`)', { structure: 'herse' }, false],
     ['mur en pierres sèches (`occulte: false`)', { structure: 'mur-en-pierres-seches' }, false],
-    ['une arête d’escalade seule (`climb`, la falaise se voit par le relief)', { climb: { kind: 'ladder' } }, false],
+    ['une arête d’escalade seule à ciel ouvert (`climb`, la falaise se voit par le relief)', { climb: { kind: 'ladder' } }, false],
   ])('%s → occulte = %s', (_nom, seg, attendu) => {
     const s = sceneAvec(seg as Partial<WallSeg>);
     expect(areteOcculte(s, ARETE(s))).toBe(attendu);
+  });
+
+  it('une arête d’escalade seule SOUS UN PLANCHER (échelle de trappe sous un pont) occulte : seule l’escalade à ciel ouvert laisse voir (#4106)', () => {
+    const s = sceneAvec({ climb: { kind: 'ladder' } });
+    const sous = { ...s, layers: [...s.layers, { z: 1, tiles: s.layers[0].tiles, height: s.layers[0].tiles.map(() => METRES_PER_LEVEL) }] };
+    expect(areteOcculte(sous, ARETE(sous))).toBe(true);
   });
 
   it('une PORTE FERMÉE occulte ; OUVERTE elle laisse voir (les deux modes d’ouverture restent ceux de `wallIsOpen`)', () => {
