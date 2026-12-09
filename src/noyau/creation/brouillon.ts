@@ -935,8 +935,8 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
 }
 /** Le brouillon `d` au Talent de carrière que posent les défauts de la création : celui qu'il tient, désigné ; sinon le
  *  joker qu'il tient sans spécialisation, ou la première option dont le Maxi n'est pas atteint ; la spécialisation d'un
- *  joker tirée au flux des spécialisations de sa graine (`designer`) parmi celles dont le Maxi n'est pas atteint. LDB 05
- *  l.535 ; LDB 10 l.17-18 */
+ *  joker tirée au flux des spécialisations de sa graine (`designer`) parmi celles dont le Maxi n'est pas atteint.
+ *  LDB 05 l.535 ; LDB 10 l.17-18 */
 export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (d.careerTalent?.spec) return d;
   const probe = probeHero(d, false, false, cat);
