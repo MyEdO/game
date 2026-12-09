@@ -5,8 +5,9 @@
  * qu'une SECTION d'un `MapSpec` déjà écrit rend quand elle laisse le terrain implicite. Deux
  * documents parce que ce sont deux moments : créer une scène, compiler une déclaration.
  *
- * Chaque champ est un `ref('terrain')` : un défaut hors registre est refusé AU PARSE, jamais au
- * premier rendu. N+1 défaut de compilateur = un champ de plus ici, zéro littéral de plus en code.
+ * Chaque champ est une `ref` au registre de son domaine (terrain, type de bâtiment) : un défaut hors
+ * registre est refusé AU PARSE, jamais au premier rendu. N+1 défaut de compilateur = un champ de plus
+ * ici, zéro littéral de plus en code.
  */
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
@@ -21,11 +22,13 @@ const doc = document(
     cheminDeRonde: ref('terrain'),
     masse: ref('terrain'),
     pont: ref('terrain'),
+    ouvrage: ref('building'),
   },
   {
     cheminDeRonde: { label: 'Chemin de ronde', hint: 'Terrain MARCHABLE du chemin de ronde auto-posé par une `cells` d’enceinte (dessus du mur plein)' },
     masse: { label: 'Masse d’un mur plein', hint: 'Terrain de la MASSE d’un mur plein `cells` — le bloc dont le moteur dérive toutes les faces' },
     pont: { label: 'Pont de navire', hint: 'Tuile de base d’une scène de bord compilée sans terrain authoré (abordage)' },
+    ouvrage: { label: 'Type d’un ouvrage', hint: 'Type de bâtiment (`buildings.json`) du corps d’ouvrage que posent une `cells` d’enceinte et l’outil Crénelage : un type à ciel ouvert, sans couverture' },
   },
   { codex: { keys: ['defautsDeCompilation'] }, edit: { object: 'unique' } },
   { exiges: ['maison'] },

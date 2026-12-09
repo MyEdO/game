@@ -385,35 +385,36 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     expect(roof.states.ghost).toBe(false); // toit solide, opaque
   });
 
-  /** Une file de `portee` cases du terrain `terrain` à z1, à 4 m, entre deux blocs `mur` à z0, chacune de ses cases
-   *  (x de 1 à `portee`) crénelée de ce que lui donne `crenelure`. */
-  function fileEntreDeuxBlocs(portee: number, terrain: string, crenelure: (x: number) => string | null): Scene {
+  /** Une file de `portee` cases du terrain `terrain` à z1, à 4 m, entre deux blocs `mur` à z0 ; et, s'il est dit, un
+   *  corps d'architecture dont l'étage 1 a une partie sur chaque case x de la file que `voute` retient, et l'étage 0 une
+   *  partie sur chaque case x que `dessous` retient. */
+  function fileEntreDeuxBlocs(portee: number, terrain: string, corps?: { voute: (x: number) => boolean; dessous: (x: number) => boolean }): Scene {
     const W = portee + 2;
     const s = emptyScene('scene-test', W, 3, CAT);
     s.layers[0].tiles[W] = 'mur';
     s.layers[0].tiles[2 * W - 1] = 'mur';
     const file = (i: number) => i > W && i < 2 * W - 1;
-    s.layers.push({ z: 1, tiles: s.layers[0].tiles.map((_, i) => (file(i) ? terrain : 'vide')), height: s.layers[0].tiles.map((_, i) => (file(i) ? 4 : 0)), crenellated: s.layers[0].tiles.map((_, i) => (file(i) ? crenelure(i % W) : null)) });
-    return s;
+    s.layers.push({ z: 1, tiles: s.layers[0].tiles.map((_, i) => (file(i) ? terrain : 'vide')), height: s.layers[0].tiles.map((_, i) => (file(i) ? 4 : 0)) });
+    if (!corps) return s;
+    const parties = (retenue: (x: number) => boolean) => Array.from({ length: portee }, (_, k) => k + 1).filter(retenue).map((x) => ({ id: `partie-${x}`, foot: { x, y: 1, w: 1, h: 1 } }));
+    return { ...s, architecture: [{ id: 'ouvrage', storeys: [{ id: 'z0', z: 0, parts: parties(corps.dessous), roomZoneIds: [] }, { id: 'z1', z: 1, parts: parties(corps.voute), roomZoneIds: [] }], facades: [], masses: [] }] };
   }
 
-  const CRENELURE = CAT['structureAppearance.json'].find((a) => a.parapet)!.id;
-
-  it('VOÛTE : le chemin de ronde crénelé qui enjambe un passage large d’un bloc plein à l’autre le coiffe, sans montant', () => {
-    const s = fileEntreDeuxBlocs(4, 'pierre', () => CRENELURE);
+  it('VOÛTE : l’étage d’un corps qui enjambe un passage large d’un bloc plein à l’autre, sans partie dessous, le coiffe, sans montant (#6529)', () => {
+    const s = fileEntreDeuxBlocs(4, 'pierre', { voute: () => true, dessous: () => false });
     expect([1, 2, 3, 4].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([true, true, true, true]);
     expect(montantsDeLaCouche(s, 1, CAT).size).toBe(0);
   });
 
-  it('un tablier non crénelé d’un bloc plein à l’autre reste un tablier : seuls ses bouts coiffent, ses montants le portent', () => {
-    const s = fileEntreDeuxBlocs(12, 'plancher', () => null);
+  it('un tablier hors de tout corps d’un bloc plein à l’autre reste un tablier : seuls ses bouts coiffent, ses montants le portent', () => {
+    const s = fileEntreDeuxBlocs(12, 'plancher');
     expect(Array.from({ length: 12 }, (_, k) => capsSolid(s, k + 1, 1, 1, CAT))).toEqual([true, ...Array(10).fill(false), true]);
     expect(montantsDeLaCouche(s, 1, CAT).size).toBeGreaterThan(0);
   });
 
-  it('une file que coupe une case non crénelée ne fait pas voûte, ni la case non crénelée, ni la case crénelée qu’elle sépare d’un bloc', () => {
-    const s = fileEntreDeuxBlocs(4, 'pierre', (x) => (x === 2 ? null : CRENELURE));
-    expect([2, 3].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([false, false]);
+  it('ne fait pas voûte la case hors des parties de l’étage, ni celle qu’une partie d’un étage inférieur du corps porte', () => {
+    const s = fileEntreDeuxBlocs(6, 'pierre', { voute: (x) => x !== 2, dessous: (x) => x === 4 });
+    expect([2, 3, 4, 5].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([false, true, false, true]);
   });
 });
 

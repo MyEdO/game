@@ -50,6 +50,7 @@ export const MAISON_MASQUEES = [
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["forge","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["maison","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["manoir","maison","",""]', occurrence: 1 },
+  { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["ouvrage","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["taverne","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["tour","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/defauts-de-compilation.json', ref: '["defauts-de-compilation","maison","",""]', occurrence: 1 },

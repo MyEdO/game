@@ -1129,8 +1129,6 @@ export const fr = {
   'ecran.formulaire.valeur.refus.requis': 'le champ « {chemin} » est requis',
   'ecran.formulaire.valeur.refus.regle': 'le champ « {chemin} » ainsi écrit est refusé : {regle}',
   'ecran.editeur.crenelage': 'Parapet',
-  'ecran.editeur.crenelage.gomme': 'Gomme (effacer la marque)',
-  'ecran.editeur.pointee.crenelage': 'Parapet crénelé : {structure}',
   'ecran.editeur.volee.etage': 'Étage rejoint',
   'ecran.editeur.volee.trace': 'Tracé : {n} case{s}',
   'ecran.editeur.volee.cotes': '{de} m → {a} m · cotes {cotes} m',

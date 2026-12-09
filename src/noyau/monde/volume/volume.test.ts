@@ -17,7 +17,7 @@ import {
 } from './volume';
 import { clearedSpace, nappeKey, shelterField } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
-import { emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { canonEdge, emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
 import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { decorDuTerrain, terrainAbsent } from '../terrain';
@@ -38,6 +38,7 @@ import { buildScene } from '../../mapSpec';
 import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../planDeNavire';
 import { buildOpaque } from '../vision';
 import { capsSolid } from './floors';
+import { cretesDesFacades } from './creneaux';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { catalogueDuBanc } from '../../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -60,19 +61,19 @@ function deuxEtages(): Scene {
   return s;
 }
 
-/** Un bloc `mur` en (1, 1) au rez, coiffé à l'étage d'un chemin de ronde de pierre crénelé portant un tonneau, et un
- *  tablier de planches en (0, 0) à l'étage. */
+/** Un bloc `mur` en (1, 1) au rez, coiffé à l'étage d'un chemin de ronde de pierre portant un tonneau, que ceint la
+ *  façade couronnée d'un corps d'ouvrage, et un tablier de planches en (0, 0) à l'étage. */
 function cheminDeRonde(): Scene {
   const s = emptyScene('scene-test', 3, 3, CAT);
   s.layers[0].tiles[4] = 'mur';
-  s.layers.push({ z: 1, tiles: Array(9).fill('vide'), height: Array(9).fill(0), crenellated: Array(9).fill(null) });
+  s.layers.push({ z: 1, tiles: Array(9).fill('vide'), height: Array(9).fill(0) });
   s.layers[1].tiles[4] = 'pierre';
   s.layers[1].height![4] = 4;
-  s.layers[1].crenellated![4] = 'mur-en-pierre';
   s.layers[1].tiles[0] = 'planches';
   s.layers[1].height![0] = 4;
   s.entities.push({ id: 'tonneau-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 1, y: 1 }, z: 1 });
-  return s;
+  const edges = (['N', 'E', 'S', 'O'] as const).map((side) => canonEdge(1, 1, side));
+  return { ...s, architecture: [{ id: 'ouvrage', storeys: [], facades: [{ id: 'couronne', z: 1, appearance: 'mur-en-pierre', edges }], masses: [] }] };
 }
 
 /** La couleur d'un sommet de la matière `matiere` (`<domaine>--<id>`) teintée à sa position `sommet`. */
@@ -499,14 +500,15 @@ describe('toitsDuMonde, toitsLeves (#3476)', () => {
 describe('la crénelure du volume (#3476)', () => {
   const hauteurs = (positions: number[]) => positions.filter((_, i) => i % 3 === 1);
 
-  it('une zone crénelée : sa crête ceinture le chemin de ronde, de la matière de son apparence, au-dessus de sa surface', () => {
-    const rempart = (crenellated?: (string | null)[]): Scene => {
+  it('une façade couronnée : sa crête ceinture le chemin de ronde, de la matière de son apparence, au-dessus de sa surface (#6529)', () => {
+    const rempart = (couronnee: boolean): Scene => {
       const s = emptyScene('chemin-de-ronde', 3, 1, CAT);
-      s.layers[0] = { ...s.layers[0], tiles: ['plancher', 'plancher', 'plancher'], height: [0, 4, 0], ...(crenellated ? { crenellated } : {}) };
-      return s;
+      s.layers[0] = { ...s.layers[0], tiles: ['plancher', 'plancher', 'plancher'], height: [0, 4, 0] };
+      const edges = (['N', 'E', 'S', 'O'] as const).map((side) => canonEdge(1, 0, side));
+      return couronnee ? { ...s, architecture: [{ id: 'ouvrage', storeys: [], facades: [{ id: 'couronne', z: 0, appearance: 'mur-en-pierre', edges }], masses: [] }] } : s;
     };
-    const nu = volumeDuMonde(rempart(), undefined, CAT);
-    const v = volumeDuMonde(rempart([null, 'mur-en-pierre', null]), undefined, CAT);
+    const nu = volumeDuMonde(rempart(false), undefined, CAT);
+    const v = volumeDuMonde(rempart(true), undefined, CAT);
     expect(trianglesDuVolume(nu).map((t) => t.matiere)).not.toContain('structure--mur-en-pierre');
     const ys = trianglesDuVolume(v).filter((t) => t.matiere === 'structure--mur-en-pierre').flatMap((t) => t.ys);
     expect(Math.min(...ys), 'assise à la surface').toBeGreaterThanOrEqual(4);
@@ -605,12 +607,12 @@ describe('la tuile effondrée, absente du volume (#4044)', () => {
     for (const [cle, empreinte] of eb) if (!cle.endsWith(`/${bloc}`)) expect(empreinte, cle).toBe(ea.get(cle));
   });
 
-  it('la tuile effondrée est une case où rien n’est bâti : même volume que la case absente de sa couche, qui garde sa crénelure', () => {
+  it('la tuile effondrée est une case où rien n’est bâti : même volume que la case absente de sa couche, crête comprise', () => {
     const absente = setStructureDown(siege, 14, 37, 'N', 0, true);
     const k = 37 * siege.dimensions.w + 14;
     const etage = absente.layers.find((l) => l.z === 1)!;
     const couche = { ...etage, tiles: etage.tiles.map((t, i) => (i === k ? terrainAbsent(CAT) : t)) };
-    expect(etage.crenellated![k], 'la case effondrée était crénelée').not.toBeNull();
+    expect(cretesDesFacades(siege, CAT).some((c) => c.case.x === 14 && c.case.y === 37 && c.case.z === 1), 'la case effondrée portait une crête').toBe(true);
     expect(empreintes(volumeDuMonde(abattu(), undefined, CAT))).toEqual(empreintes(volumeDuMonde({ ...absente, layers: absente.layers.map((l) => (l.z === 1 ? couche : l)) }, undefined, CAT)));
   });
 });

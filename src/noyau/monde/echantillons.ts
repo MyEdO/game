@@ -3,7 +3,7 @@
  * décor, chaque sol, chaque matière de relief et de toit, chaque apparence de mur), chacun posé dans une scène que
  * bâtissent les écrivains de l'éditeur (`sceneEdit`) et dessiné par les lecteurs que le jeu sert à son hôte : le volume
  * (`volumeDuMonde`), les arêtes (`aretesDeLaScene`), les nappes de toit
- * (`toitsDuMonde`) et les couronnes crénelées (`couronnesDuMonde`).
+ * (`toitsDuMonde`) et les couronnes crénelées (`couronnesDuMonde`, `cretesDesFacades`).
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -16,11 +16,12 @@ import { roofProfileSchema, eaveSideSchema } from '../../data/schemas/defs-scene
 import {
   addArchitectureBody,
   addBuildingMass,
+  addFacadeSection,
   addLayer,
   fillTerrainRect,
-  paintCrenellated,
   paintHeight,
   patchBuildingMass,
+  patchFacadeSection,
   patchWall,
   placeEntity,
   setEdgeWall,
@@ -164,12 +165,13 @@ const ENCLOS: readonly PanDeLEnclos[] = [
   { x: 3, y: 2, side: 'N', arete: 'wall', patch: { climb: { kind: 'ladder' } }, hausse: true },
 ];
 
-/** La case crénelée d'une apparence à couronne (`parapet`), à l'écart de l'enclos : haussée d'un étage au-dessus de ses
- *  voisines, pour que sa crête la ceigne de chaque côté (`cretesDePerimetre`). */
+/** La case maçonnée d'une apparence à couronne (`parapet`), à l'écart de l'enclos : haussée d'un étage au-dessus de ses
+ *  voisines, pour que la façade couronnée de ses quatre côtés la ceigne (`cretesDesFacades`). */
 const CRENELEE = { x: 4, y: 1 };
 
-/** L'enclos (`ENCLOS`) dont chaque pan porte l'apparence `id`, et, pour une apparence à couronne, la case crénelée
- *  (`CRENELEE`) de cette apparence. */
+/** L'enclos (`ENCLOS`) dont chaque pan porte l'apparence `id`, et, pour une apparence à couronne, la case maçonnée
+ *  (`CRENELEE`), corps du premier type de bâtiment à ciel ouvert du catalogue (`buildings.json › roofMaterial` absent)
+ *  dont une façade de cette apparence ceint les quatre côtés. */
 function sceneDuMur(id: string, cat: Catalogue): Scene {
   const crenelee = structureAppearance(id, cat).parapet !== undefined;
   const enclos = ENCLOS.reduce((s, { x, y, side, arete, patch, abattu, hausse }) => {
@@ -177,7 +179,11 @@ function sceneDuMur(id: string, cat: Catalogue): Scene {
     const haussee = hausse ? paintHeight(pose, { x, y }, METRES_PER_LEVEL, 1) : pose;
     return abattu ? setStructureDown(haussee, x, y, side, 0, true) : haussee;
   }, sceneVide(crenelee ? CRENELEE.x + 1 + BORD : 4, 4, cat));
-  return crenelee ? paintCrenellated(paintHeight(enclos, CRENELEE, METRES_PER_LEVEL, 1), CRENELEE, id, 1) : enclos;
+  if (!crenelee) return enclos;
+  const corps = addArchitectureBody(paintHeight(enclos, CRENELEE, METRES_PER_LEVEL, 1), cat['defauts-de-compilation.json'].ouvrage, { ...CRENELEE, w: 1, h: 1 });
+  const aretes = (['N', 'E', 'S', 'O'] as const).map((side) => canonEdge(CRENELEE.x, CRENELEE.y, side));
+  const facade = addFacadeSection(corps.scene, corps.id, aretes[0], id, cat)!;
+  return patchFacadeSection(facade.scene, corps.id, facade.id, { edges: aretes });
 }
 
 /** Chaque famille : son libellé, ses entrées, et la scène qui montre l'une d'elles. */
