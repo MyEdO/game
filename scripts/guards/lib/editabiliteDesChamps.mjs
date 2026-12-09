@@ -236,20 +236,24 @@ function fichierSource(program, root, fichier) {
 const typeDeLaDonnee = (d) =>
   (ts.isInterfaceDeclaration(d) || ts.isTypeAliasDeclaration(d)) && norm(d.getSourceFile().fileName).includes(`/${dossierDe('data')}/`);
 
+/** Le symbole auquel un identifiant se résout, alias d'import traversés ; `undefined` sans symbole ou d'un alias
+ *  irrésoluble. */
+function symboleResolu(checker, id) {
+  const sym = checker.getSymbolAtLocation(id);
+  if (!sym || !(sym.flags & SymbolFlags.Alias)) return sym;
+  try {
+    return checker.getAliasedSymbol(sym);
+  } catch {
+    return undefined;
+  }
+}
+
 /** Déclarations de `const`, de fonction (une fabrique, à corps) et de type de la donnée (`typeDeLaDonnee`) auxquelles un
  *  identifiant se résout — alias d'import traversés. Résolution par SYMBOLE : un homonyme d'un autre module ne fait
  *  entrer personne dans le périmètre. */
 function declarationsMarchees(checker, id) {
-  let sym = checker.getSymbolAtLocation(id);
-  if (!sym) return [];
-  if (sym.flags & SymbolFlags.Alias) {
-    try {
-      sym = checker.getAliasedSymbol(sym);
-    } catch {
-      return [];
-    }
-  }
-  return (sym.declarations ?? []).map((d) => d.resolve()).filter((d) => ts.isVariableDeclaration(d) || (ts.isFunctionDeclaration(d) && !!d.body) || typeDeLaDonnee(d));
+  const sym = symboleResolu(checker, id);
+  return (sym?.declarations ?? []).map((d) => d.resolve()).filter((d) => ts.isVariableDeclaration(d) || (ts.isFunctionDeclaration(d) && !!d.body) || typeDeLaDonnee(d));
 }
 
 const isCustomSchema = (init) =>
@@ -289,11 +293,24 @@ export function documentDeclarations(program, root, racine) {
   const manuscrit = fichierSource(program, root, racine.fichierType);
   for (const st of manuscrit?.statements ?? []) if (ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) enfiler(st);
 
+  /** L'identifiant peut-il désigner une déclaration de module, donc une déclaration marchée ? Un nom de membre déclaré se
+   *  résout en symbole de membre ; le nom `b` d'un accès `a.b` ne désigne une déclaration de module que si `a` est un espace
+   *  de noms (`z.globalRegistry`). Décidé sur la forme et le symbole de `a`, sans demander celui de `b`, dont la résolution
+   *  type l'expression `a`. */
+  const designeUnModule = (id) => {
+    const p = id.parent;
+    if (p.name === id && (ts.isPropertyAssignment(p) || ts.isPropertySignatureDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignatureDeclaration(p) || ts.isAccessorDeclaration(p))) return false;
+    if (!ts.isPropertyAccessExpression(p) || p.name !== id) return true;
+    const gauche = ts.isIdentifier(p.expression) ? p.expression : ts.isPropertyAccessExpression(p.expression) && designeUnModule(p.expression.name) ? p.expression.name : undefined;
+    const sym = gauche && symboleResolu(checker, gauche);
+    return !!sym && !!(sym.flags & SymbolFlags.Module);
+  };
+
   for (let i = 0; i < file.length; i++) {
     const visiter = (n) => {
       if (isCustomSchema(n)) return;
       if (ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n) || ts.isPropertySignatureDeclaration(n)) noeuds.add(n);
-      if (ts.isIdentifier(n)) for (const d of declarationsMarchees(checker, n)) enfiler(d);
+      if (ts.isIdentifier(n) && designeUnModule(n)) for (const d of declarationsMarchees(checker, n)) enfiler(d);
       n.forEachChild(visiter);
     };
     const d = file[i];
