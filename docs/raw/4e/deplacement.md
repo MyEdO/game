@@ -459,7 +459,7 @@ C'est ce que confirme LDB 51 l.195 (« État *Exténué* supplémentaire si Enco
 **Source :** LDB 51 l.200-225
 
 Mécanisme : le MJ peut lancer **1d10 par jour** de voyage ; événement si résultat **= 8** (le
-symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage ≥ 1 jour. LDB 51 l.209.
+symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage ≥ 1 jour. LDB 51 l.208.
 
 | 1d10 | Péripétie |
 |:---:|---|
@@ -473,6 +473,8 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 | 8 | **Mauvaise influence !** : compagnon de route aux intentions sinistres. |
 | 9 | **Même la nature vous déteste !** : danger naturel (animaux, orages, maladies, insectes). |
 | 10 | **Attaqués !** : attaque pendant le voyage. Test **Perception Accessible (+20)** raté → embuscade. |
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementperipeties-ldb)
 
 ---
 
@@ -838,7 +840,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; journée en selle (`resolveMountedTravelDay`) et attelage forcé au pas de course (`forcedPaceDay` : Test de Conduite d'attelage par km, Échec Stupéfiant → `applyVehicleProblem` + Dégâts occupants `occupantOps` en GameOp). |
 | `src/data/vehicles.json` | Table des transports payants RAW (Diligence/Barge/Fiacre/Ferry), éditable au Compendium. |
 | `src/data/montures.json` | Table « Mouvement pour les montures » + Endurance des profils (verbatim EDOC 07), liée aux trappings `animaux-et-vehicules`. |
-| `src/data/peripeties.ts` | Table des péripéties de voyage (1d10, verbatim LDB 51 l.212-222). |
+| `src/data/tables.json` › `peripeties` | Table des péripéties de voyage (`kind: rencontre`, LDB 51 l.210-221), tirée au seuil du jour par `src/noyau/rencontresDeVoyage.ts`. |
 
 ### Écarts code ↔ RAW relevés
 

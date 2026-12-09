@@ -80,6 +80,7 @@ import { type Combatant, type Difficulty, type NavalTraitRef, type VehicleData }
 import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, worldStep, type LigneNommee } from './rollSeam';
+import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -447,6 +448,9 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     // routée au siège MJ), pas un héros qu'il faudrait nommer pour la forme.
     steps.push(pilot ? displayStep({ ...commun, actorId: pilot.actor.id }) : displayStep({ ...commun, worldOwner: true }));
   }
+
+  // LDB 51 l.208 ; CRB 076 l.183
+  pousseSi(steps, deDeRencontreDuJour(get, route, 'fleuve-rencontre'));
 
   return { steps, log: logs };
 }

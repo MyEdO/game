@@ -11,9 +11,7 @@ import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
 import type { Pont, Suite } from './pont';
-import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
-import { encounterTable } from '../../../src/engine/travelTables';
-import { noteEvent } from '../../../src/noyau/evenementDuJour';
+import { garanti } from '../../../src/lib/garanti';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
 import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
@@ -141,7 +139,7 @@ describe('la journée de route par le pont', () => {
     expect(corps(s)['scene/meteo']).toMatchObject({ type: 'icone', icone: 'meteo/sec' });
   });
 
-  it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom et son texte verbatim) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
+  it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
     const r = enRoute();
     expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok, 'la partie se sauvegarde en route').toBe(true);
     const etapes = (JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame).data.travelPlan?.etapes;
@@ -158,8 +156,9 @@ describe('la journée de route par le pont', () => {
     const bilans = [t('tp.mapDone', { dr: cible }), ...Array.from({ length: cible }, (_, total) => t('tp.mapProgress', { total, target: cible }))];
     const carte = textes.findIndex((x) => bilans.some((b) => b === x));
     expect(carte, 'le bilan de l’Étape, au journal').toBeGreaterThanOrEqual(0);
-    const utile = encounterTable('positives', catalogueDuBanc()).find((e) => e.id === 'utile')!;
-    const ligne = noteEvent(() => ({ travelPlan: null }) as never, () => {}, { source: { table: 'rencontres-positives', id: utile.id }, title: utile.label, text: utile.desc });
-    expect(textes.slice(carte + 1), 'puis la Rencontre tirée, par la ligne de l’événement du jour : son nom et son texte verbatim, sans redire sa catégorie').toContain(ligne);
+    expect(r.appel('sauvegarder', { sauvegarder: 2 }).ok, 'la partie se sauvegarde à la halte').toBe(true);
+    const plan = garanti((JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 2))!) as SaveGame).data.travelPlan, 'travelPlan', 'trajet sauvegardé');
+    const [tiree] = garanti(plan.log?.[plan.log.length - 1]?.events, 'events', 'Rencontre du jour clos');
+    expect(textes.slice(carte + 1).filter((x) => x.includes(tiree.title)), 'puis la Rencontre tirée, une ligne qui la nomme, sans redire sa catégorie').toHaveLength(1);
   });
 });

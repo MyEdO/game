@@ -21,6 +21,7 @@ import { TABLES as travelPostes } from './travelPostes';
 import { TABLES as triggeredTest } from './combat/triggeredTest';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
 import { TABLES as travelFlow } from './travelFlow';
+import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
 import { TABLES as combatManeuvers } from './combatManeuvers';
@@ -85,7 +86,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 }
 
 function assembler() {
-  const appliers = disjointes('appliers', authorPerils.appliers, merchantFlow.appliers, travelPostes.appliers, triggeredTest.appliers,
+  const appliers = disjointes('appliers', authorPerils.appliers, merchantFlow.appliers, travelPostes.appliers, rencontresDeVoyage.appliers, triggeredTest.appliers,
     riverVoyageFlow.appliers, travelFlow.appliers, restFlow.appliers, seaVoyageFlow.appliers,
     combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, pursuitFlow.appliers, combatEffects.appliers,
     corruptionFlow.appliers, shipwreck.appliers, roundHooks.appliers, turnHooks.appliers, combatFlow.appliers,
@@ -102,7 +103,7 @@ function assembler() {
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
-    famillesTirables: [...travelPostes.famillesTirables, ...travelFlow.famillesTirables, ...seaVoyageFlow.famillesTirables, ...tavernFlow.famillesTirables,
+    famillesTirables: [...rencontresDeVoyage.famillesTirables, ...travelFlow.famillesTirables, ...seaVoyageFlow.famillesTirables, ...tavernFlow.famillesTirables,
       ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...sites.famillesTirables, ...interludeFlow.famillesTirables, ...combatEffects.famillesTirables, ...creationEnCours.famillesTirables],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),

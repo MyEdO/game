@@ -1024,7 +1024,7 @@ export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides
 
 /** Dé de TIRAGE d'une table à fourchettes (`die`) ou d'une quantité (`CountSpec.roll`) : le `DiceSpec` restreint
  *  à NdM, N et M entiers de 1. UNE déclaration pour la fabrique (`options.deDeTirage`, `grammaire/document.ts`),
- *  les tables de `arcane-phenomena.json`, les porteurs de N tables (`defs/rencontres-edoc.ts`,
+ *  les tables de `arcane-phenomena.json`, les porteurs de N tables (
  *  `defs/ship-criticals.ts`, `defs/tavernGames.ts`), l'op `rollTable` (`grammaire/mecanique.ts`) et
  *  `countSpecSchema`. #1669 #4056 */
 const metaDuDe = metaDesChamps(diceSpecSchema, { exigees: true });

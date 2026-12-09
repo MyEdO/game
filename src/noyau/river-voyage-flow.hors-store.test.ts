@@ -52,6 +52,7 @@ import type { Possession } from '../engine/possession';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 import { texteDe, jetDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -1530,5 +1531,39 @@ describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la m
     expect(tests, 'le Test du Brisé s’est ouvert en fenêtre').toContain('r-otto:Récupération du Brisé');
     expect(get().travelPlan, 'la descente est arrivée').toBeNull();
     expect(get().travelRecap?.status).toBe('arrived');
+  });
+});
+
+// #6551 — le jour sur la rivière tire la rencontre du jour par le même dé et le même applier que le jour à terre, sur la
+// table que le modèle de l'édition nomme pour la rivière ; aucune sans table nommée. Les tables du jour sont posées en
+// fixture. LDB 51 l.208 ; CRB 076 l.183
+describe('rencontre du jour sur la rivière : la table que le modèle nomme pour la rivière (#6551)', () => {
+  const rangee = (id: string) => ({ id, label: id, min: 1, max: 10 });
+  /** Le jour sur la rivière sous l'édition `progression`, le dé du jour à la face de la route : la rangée tirée, aucune
+   *  sans dé du jour. */
+  const tireeSurLaRiviere = (progression?: '5e') => {
+    launch(false, 45, { perilDie: 3 });
+    if (progression) set({ party: get().party.map((h) => ({ ...h, progression })) });
+    banc.recomposer(avecLesTablesDuJour(get().catalogue, [
+      { id: 'peripeties', rangee: rangee('rangee-des-peripeties') },
+      { id: 'rencontres-de-route', lieu: 'route', rangee: rangee('rangee-de-la-route') },
+      { id: 'rencontres-de-riviere', lieu: 'riviere', rangee: rangee('rangee-de-la-riviere') },
+    ], progression ?? '4e'));
+    const trajet = get().worldMap!.routes[0];
+    set({ travelPlan: garanti(buildRiverPlan(get, trajet.id, lieuDeTest('A'), lieuDeTest('B'), trajet, 'barge-fluviale'), trajet.id, 'plan fluvial') });
+    const duJour = buildRiverDayCascade(get, set, trajet).steps.find((s) => s.kind === 'rencontreDeVoyageDuJour');
+    if (!duJour) return null;
+    const tire = { ...duJour, table: { ...duJour.table!, result: { id: 'rencontre', roll: 3, die: 3, lines: [] } } };
+    const [tirage] = applierDe(tire.kind)!(get, set, tire, undefined, { steps: [tire], index: 0 })!.insert!;
+    const table = garanti(entreeDe('effectTables', tirage.table!.tableId, get().catalogue), tirage.table!.tableId, 'table tirée');
+    return { kind: tirage.kind, rangee: table.entries[0].id };
+  };
+
+  it('édition 5e : le dé du jour fait tirer la table de rivière du modèle', () => {
+    expect(tireeSurLaRiviere('5e')).toEqual({ kind: 'rencontreDeVoyage', rangee: 'rangee-de-la-riviere' });
+  });
+
+  it('édition 4e : le modèle ne nomme aucune table pour la rivière, le jour fluvial ne tire rien', () => {
+    expect(tireeSurLaRiviere()).toBeNull();
   });
 });

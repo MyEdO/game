@@ -376,12 +376,11 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
   });
 });
 
-describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Critiques de coque, Rencontres, Longs voyages en mer, Exposition hydrique)', () => {
-  it('les 16 nouvelles catégories tableaux sont exposées, peuplées et ÉDITABLES au Codex', () => {
+describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Critiques de coque, Longs voyages en mer, Exposition hydrique)', () => {
+  it('les 13 nouvelles catégories tableaux sont exposées, peuplées et ÉDITABLES au Codex', () => {
     const keys = [
       'shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements',
       'riverCriticalsGreement', 'riverCriticalsAvirons', 'riverCriticalsGouvernail', 'riverCriticalsCoque', 'riverCriticalsSuperstructure',
-      'rencontresPositives', 'rencontresFortuites', 'rencontresDangereuses',
       'seaManannFactors', 'seaBoardEvents', 'seaPortEvents',
     ];
     for (const key of keys) {
@@ -432,12 +431,6 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     const coque = items.find((i) => i.id === 'coque-fluvial')!;
     expect(coque.sections?.some((s) => s.title === 'Coup à l’équipage')).toBe(false);
     expect(coque.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
-  });
-
-  it('une Rencontre de voyage (EDOC 8) porte sa plage d100 + son texte verbatim', () => {
-    const items = categoryByKey('rencontresPositives')!.items;
-    expect(items.length).toBeGreaterThan(0);
-    for (const it of items) { expect(it.sub).toMatch(/^1d100 \d+–\d+$/); expect(it.desc).toBeTruthy(); }
   });
 
   it('un Facteur d’Humeur de Manann (MDG 15) affiche son effet signé (Nd10 + constante)', () => {

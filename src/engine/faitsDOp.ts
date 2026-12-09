@@ -134,8 +134,9 @@ export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
 /** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, l'Activité de voyage
- *  supplémentaire, l'embuscade de la route et la monture en fuite, retrouvée ou perdue. EDOC 08 l.195, l.227, l.230, l.233 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+ *  supplémentaire, l'embuscade de la route, le jour de retard et la monture en fuite, retrouvée ou perdue.
+ *  EDOC 08 l.195, l.227, l.230, l.233 ; LDB 51 l.215 */
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];

@@ -73,8 +73,9 @@ import { crediterLesPx } from './partyFlow';
 import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
-import { ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition, rangeeDeRencontreDuJour } from './travelPostes';
-import { tomberDansLEmbuscade } from './travelFlow';
+import { ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
+import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
+import { prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 
 /** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue, du déplacement et du
@@ -107,7 +108,7 @@ const beteEnFuite = (s: Jeu): (Possession & { nature: 'bete' }) | undefined => {
 };
 
 /** La rangée de Rencontre qui cause l'op `op` (`rangeeDeRencontreDuJour`). EDOC 08 l.233 */
-const rangeeQuiLaCause = (s: Jeu, op: NomDOpDuTrajet) => garanti(rangeeDeRencontreDuJour(s), op, 'rangée de Rencontre du jour');
+const rangeeQuiLaCause = (s: Jeu & CatalogueDeLaPartie, op: NomDOpDuTrajet) => garanti(rangeeDeRencontreDuJour(s), op, 'rangée de Rencontre du jour');
 
 /** Réécrit le trajet terrestre en cours, que l'op `op` exige, par `f` : seul écrivain du plan des ops du trajet. */
 const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonNullable<Jeu['travelPlan']>) => NonNullable<Jeu['travelPlan']>): void =>
@@ -117,7 +118,8 @@ const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonN
 const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
   reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
 
-/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.195, l.227, l.230, l.233 */
+/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.195, l.227, l.230, l.233 ;
+ *  LDB 51 l.215 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : t('eff.meteoHorsDuTrajet')),
@@ -129,12 +131,16 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   },
   embuscadeDeRoute: {
     refus: (s) => (trajetTerrestre(s)?.land ? null : t('eff.embuscadeHorsDuTrajet')),
-    jouer: (get, set) => {
+    jouer: (get, set, o) => {
       const { worldMap, travelPlan } = get();
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
-      return tomberDansLEmbuscade(get, set, route, garanti(plan.land, plan.routeId, 'journée du trajet').destLabel);
+      return tomberDansLEmbuscade(get, set, route, garanti(plan.land, plan.routeId, 'journée du trajet').destLabel, o.surpris);
     },
+  },
+  jourDeRetard: {
+    refus: (s) => (trajetTerrestre(s)?.land ? null : t('eff.jourDeRetardHorsDuTrajet')),
+    jouer: (get, set) => prendreUnJourDeRetard(get, set),
   },
   montureEnFuite: {
     refus: (s) => (!trajetTerrestre(s) ? t('eff.montureHorsDuTrajet') : betesTirables(s).length ? null : t('eff.montureSansBete')),

@@ -466,7 +466,6 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
   ['FlowTest', 'argDifficulty', 'src/noyau/triggeredEffects.ts @visit'],
-  ['RencontreDEtape', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],
 ];
 

@@ -131,7 +131,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#regles', ref: '[].rangees[]', occurrence: 1 },
   { fichier: 'src/data#regles', ref: '[].tests[]', occurrence: 1 },
   { fichier: 'src/data#reglesOptionnelles', ref: '[].action', occurrence: 1 },
-  { fichier: 'src/data#rencontres-edoc', ref: '.tables', occurrence: 1 },
   { fichier: 'src/data#river-criticals', ref: '.tables', occurrence: 1 },
   { fichier: 'src/data#river-navigation', ref: '.capsize', occurrence: 1 },
   { fichier: 'src/data#river-navigation', ref: '.echouage', occurrence: 1 },

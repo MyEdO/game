@@ -393,7 +393,7 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
     return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops }] : [];
   });
   const heros = get().party.filter((h) => !h.dead && get().interlude?.perHero[h.id]);
-  return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros));
+  return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros, 'chaqueHeros'));
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé et la table de l'étape sont
@@ -409,7 +409,7 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, evenement };
   set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
-  return [...lines.map((x) => ligneDeTexte(x)), ...jouerLaRangee(get, set, ev, [hero])];
+  return [...lines.map((x) => ligneDeTexte(x)), ...jouerLaRangee(get, set, ev, [hero], 'chaqueHeros')];
 }
 
 /** Le choix du héros `hero` dont le jet d'intermède `evenement` est tombé, quand l'inverser lui est offert (`inverse`) :
@@ -438,7 +438,7 @@ function finishRegionalEvent(get: Get, set: Set, roll: number): Applique {
   const heros = get().party.filter((h) => !h.dead && regional.heros.includes(h.id));
   return [
     entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementRegional', jet: roll, libelle: dataLabel(ev.label) }),
-    ...jouerLaRangee(get, set, ev, heros),
+    ...jouerLaRangee(get, set, ev, heros, 'chaqueHeros'),
   ];
 }
 

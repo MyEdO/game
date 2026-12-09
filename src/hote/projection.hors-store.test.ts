@@ -1,3 +1,4 @@
+import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
@@ -304,10 +305,11 @@ describe('projection du temps, du voyage et de la carte', () => {
     const { banc, route } = surLaCarte(8 * 60);
     const ambiant = ouvrirLeBanc();
     const cat = ambiant.getState().catalogue;
-    const document = cat['rencontres-edoc.json']!;
-    const rencontre = document.tables.positives[0];
+    const tables = cat['tables.json']!;
+    const document = garanti(tables.find((t) => t.kind === 'rencontre'), 'tables.json', 'table de rencontre');
+    const rencontre = document.entries[0];
     const evenement = {
-      source: { table: 'rencontres-positives', id: rencontre.id }, title: rencontre.label, text: rencontre.desc,
+      source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') }, title: garanti(rencontre.label, document.id, 'libellé de rangée'),
       jet: { naturel: 5, effectif: 5 },
     };
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
@@ -321,11 +323,7 @@ describe('projection du temps, du voyage et de la carte', () => {
       const dansLaPlage = (rangee: typeof rencontre) => ({ ...rangee, min: de.n, max: de.n * de.sides });
       banc.recomposer(catalogueDeTest({
         ...bibliothequeDe(cat), regles: cat.composition.regles,
-        'rencontres-edoc.json': { ...document, die: de, tables: {
-          positives: [dansLaPlage(rencontre)],
-          fortuites: [dansLaPlage(document.tables.fortuites[0])],
-          dangereuses: [dansLaPlage(document.tables.dangereuses[0])],
-        } },
+        'tables.json': tables.map((t) => (t === document ? { ...document, die: de, entries: [dansLaPlage(rencontre)] } : t)),
       }));
       expect(catalogueDu({})).toBe(cat);
       banc.setState({ travelRecap: null, travelPlan: { ...plan, evenements: [evenement] } });

@@ -244,7 +244,7 @@
           "files": [
             "tables.json"
           ],
-          "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos"
+          "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`kind: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83)"
         },
         {
           "files": [
@@ -601,16 +601,9 @@
         },
         {
           "files": [
-            "rencontres-edoc.json"
-          ],
-          "desc": "Rencontres EDOC (tables)"
-        },
-        {
-          "files": [
-            "peripeties.json",
             "oups.json"
           ],
-          "desc": "Péripéties de voyage · « Oups ! » (fourchettes)"
+          "desc": "« Oups ! » (fourchettes)"
         }
       ]
     },

@@ -949,9 +949,9 @@
   {
     "id": "route-peripetie",
     "type": "stakes",
-    "label": "Péripéties de la route — le dé du jour",
+    "label": "Rencontres de la route — le dé du jour",
     "cascade": "voyage",
-    "template": "Sur un résultat de {seuil}, un événement survient et se tire sur la table des Péripéties ; sinon, aucune péripétie ce jour-là.",
+    "template": "Sur un résultat de {seuil}, un événement survient et se tire sur la table de rencontres du jour ; sinon, rien ce jour-là.",
     "form": "descripteur",
     "rule": {
       "id": "peripeties-de-voyage",
@@ -985,7 +985,7 @@
     "type": "stakes",
     "label": "Rencontre de l'Étape",
     "cascade": "voyage",
-    "template": "La Rencontre de l'Étape : l'entrée tirée sur la table de sa catégorie arrive au groupe.",
+    "template": "La Rencontre de l’Étape : l’entrée tirée arrive au groupe.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",
@@ -995,6 +995,19 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
       "note": "EDOC 8 l.182-233"
+    }
+  },
+  {
+    "id": "rencontre-du-jour",
+    "type": "stakes",
+    "label": "Rencontre du jour",
+    "cascade": "voyage",
+    "template": "La rencontre du jour : l’entrée tirée arrive au groupe.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.183"
     }
   },
   {
