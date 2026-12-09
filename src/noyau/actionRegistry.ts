@@ -70,7 +70,6 @@ import {
   refusSetDejaChange,
 } from './refusDuTour';
 import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
-import { estPoseParSesPonts } from './planDeNavire';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -352,11 +351,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'poste-servi': ({ active }) => (active.mannedPoste ? ok : no(t('agate.noPosteManned'))),
   /** La barre : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
-    const { active, battle, scene } = ctx;
-    const cat = catalogueDu(ctx);
-    const navire = estNavire(active, cat) ? active : shipOfCrew(battle.combatants, active.id);
-    if (!navire) return no(t('agate.notAtHelm'));
-    return estPoseParSesPonts(scene, navire.id, cat) ? no(t('agate.navireAncre')) : ok;
+    const { active, battle } = ctx;
+    return estNavire(active, catalogueDu(ctx)) || shipOfCrew(battle.combatants, active.id) ? ok : no(t('agate.notAtHelm'));
   },
   navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.notAVessel'))),
   vehicule: ({ active }) => (isVehicle(active) ? ok : no(t('agate.notAVehicle'))),

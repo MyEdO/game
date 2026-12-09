@@ -117,10 +117,10 @@ export interface WallSpec extends WallOverlay {
   window?: boolean;
   /** Croisée aux VOLETS CLOS (`WallSeg.shuttered`, #1712) : la vue ne passe plus. Exige `window`. */
   shuttered?: boolean;
-  /** Croisée FRANCHISSABLE (`WallSeg.crossable`, #700) : on l'enjambe ou on saute par elle, par un
-   *  geste explicite — le pathfinding ne la traverse jamais. Exige `window`. */
+  /** Arête FRANCHISSABLE (`WallSeg.crossable`, #700), croisée ou Structure : on l'enjambe ou on saute par elle, par
+   *  un geste explicite — le pathfinding ne la traverse jamais. Exige `window` ou `structure`. */
   crossable?: boolean;
-  /** Hauteur d'ALLÈGE (m) de CETTE croisée (`WallSeg.allege`, `LDB 15 l.55`). Exigée par `crossable`. */
+  /** Hauteur d'ALLÈGE (m) de CETTE arête franchissable (`WallSeg.allege`, `LDB 15 l.55`). Exigée par `crossable`. */
   allege?: number;
   /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 01 l.231`) :
    *  valeur de CETTE fenêtre, offerte au saut seulement sous sa hauteur réelle. Exige `crossable`. */
