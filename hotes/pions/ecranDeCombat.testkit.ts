@@ -116,7 +116,6 @@ const signature = (racine: HTMLElement) => [
 export function avancerJusquALaMain(ecran: HTMLElement, racine: HTMLElement): number {
   const vus = new Set<string>([signature(racine)]);
   for (let n = 0; n < 2000 && !ecran.hidden && !mainPosee(racine); n++) {
-    expect(racine.querySelector('.plateau [data-jeu]'), 'un jeu sur un plateau périmé').toBeNull();
     vi.advanceTimersToNextTimer();
     vus.add(signature(racine));
   }

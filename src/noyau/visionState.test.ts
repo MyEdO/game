@@ -179,6 +179,16 @@ describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutu
     expect(typeof both.light.at(0, 0)).toBe('number'); // lumière exploitable (voile d'éclairage des sols)
   });
 
+  it('un pas qui ne change ni lumière, ni fumée, ni regard du groupe rend la MÊME vue ; un héros qui marche en rend une autre', () => {
+    const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
+    const ennemi = (pv: number) => ({ id: 'e1', kind: 'ennemi', pos: { x: 5, y: 0 }, wounds: { current: pv, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
+    const vue = (h: Combatant, e: Combatant) => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: { combatants: [h, e] }, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
+    const avant = vue(hero(0, 0), ennemi(10));
+    expect(vue(hero(0, 0), ennemi(4)), 'l’ennemi blessé').toBe(avant);
+    const apres = vue(hero(3, 0), ennemi(4));
+    expect([apres === avant, apres.visible.has('4,0,0'), avant.visible.has('4,0,0')], 'le héros passé le mur').toEqual([false, true, false]);
+  });
+
   it('scène absente : `visible` vide + lumière PLATE valide (jamais undefined)', () => {
     const both = computeStateVisibleAndLight({ catalogue: CAT, scene: null, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(both.visible.size).toBe(0);
