@@ -409,7 +409,7 @@ const doc = document(
     },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
-    milieux: { label: 'Emplacement', hint: 'Les milieux où pousse l’herbe, ou où se récoltent les ingrédients de la potion' },
+    milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, ou où se récoltent les ingrédients de la potion' },
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },

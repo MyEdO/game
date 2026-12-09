@@ -583,13 +583,27 @@ export function exclusiviteAdapteDe(schema: z.ZodObject<z.ZodRawShape>): (v: unk
 /** Les champs de PROVENANCE d'une entrée ou d'une sous-entrée. */
 export interface Provenance { source?: unknown; maison?: unknown }
 
+const sansProvenance = (sujet: string): string => `provenance manquante : cite le livre et la page, ou dis la raison maison ${sujet}.`;
+
 /** PROVENANCE : `source` OU `maison`, jamais NI L'UN NI L'AUTRE — refine UNIQUE, partagé par la
  *  fabrique `document()` et toute sous-entrée qui porte sa propre provenance. `sujet` nomme ce qui
  *  la doit (« de l’entrée », « du billet »). */
 export function refuserSansProvenance(v: Provenance, ctx: z.RefinementCtx, sujet: string): void {
   if (v.source === undefined && v.maison === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['source'], message: `provenance manquante : cite le livre et la page, ou dis la raison maison ${sujet}.` });
+    ctx.addIssue({ code: 'custom', path: ['source'], message: sansProvenance(sujet) });
   }
+}
+
+/** Une VALEUR d'auteur, le champ de sa PROVENANCE et l'objet que nomme le refus (« de la taille »). */
+type PaireDeProvenance = readonly [valeur: string, provenance: string, objet: string];
+
+/** Refine qui exige, pour chaque `paire`, la provenance de toute valeur posée, refusée au chemin de la provenance.
+ *  Doctrine #1993 ; MyEdO/game#6550 */
+export function exigerLesProvenances(paires: readonly PaireDeProvenance[]): (v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx) => void {
+  return (v, ctx) => {
+    for (const [valeur, provenance, objet] of paires)
+      if (v[valeur] !== undefined && v[provenance] === undefined) ctx.addIssue({ code: 'custom', path: [provenance], message: sansProvenance(objet) });
+  };
 }
 
 /**

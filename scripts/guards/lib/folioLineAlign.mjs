@@ -70,8 +70,7 @@ export function folioAnchors(lines) {
 export function anchorsAt(lines) {
   const out = []
   lines.forEach((l, i) => {
-    const [m] = l.matchAll(FOLIO_ATTR)
-    if (m) out.push({ folio: Number(m[1]), line: i + 1 })
+    for (const m of l.matchAll(FOLIO_ATTR)) out.push({ folio: Number(m[1]), line: i + 1 })
   })
   return out
 }
@@ -154,7 +153,7 @@ function continues(chapterLines, ch, folio) {
 
 /** Toute entrée d'un dataset qui porte À LA FOIS `source:{book,page}` et une citation à la ligne
  *  (`source.note` ou le champ `ref` frère), et une citation par réf à la ligne de chaque item
- *  `alsoIn[i]` à `{book, page}`, d'id `<id>.alsoIn[i]`. PUR (aucun disque) — `data` est le JSON
+ *  `alsoIn[i]` à `{book, page}`, d'id `<id>.alsoIn[i]` ; une sous-entrée sans id, `<id de l'ancêtre>.<clé>`. PUR (aucun disque) — `data` est le JSON
  *  déjà parsé.
  *  @param {unknown} data @param {string} file
  *  @returns {{file:string,id:string,book:string,page:number,cite:string}[]} */
@@ -163,6 +162,7 @@ export function citedEntries(data, file) {
   const walk = (node, path) => {
     if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}[${i}]`))
     if (!node || typeof node !== 'object') return
+    // Une sous-entrée sans `id` se nomme depuis l'id de son ancêtre le plus proche, jamais par un index. MyEdO/game#6550
     const id = typeof node.id === 'string' ? node.id : path || '(racine)'
     const s = node.source
     if (estObjet(s) && typeof s.book === 'string' && typeof s.page === 'number') {
@@ -175,7 +175,7 @@ export function citedEntries(data, file) {
         for (const cite of refsALaLigne(a.note)) out.push({ file, id: `${id}.alsoIn[${i}]`, book: a.book, page: a.page, cite })
       })
     }
-    for (const [k, v] of Object.entries(node)) if (k !== 'source') walk(v, `${path}.${k}`)
+    for (const [k, v] of Object.entries(node)) if (k !== 'source') walk(v, `${typeof node.id === 'string' ? node.id : path}.${k}`)
   }
   walk(data, '')
   return out
